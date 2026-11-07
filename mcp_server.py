@@ -872,12 +872,15 @@ TOOLS = {
             "usage {classe, skill?, amostra?:10 (sem cache, dezenas de segundos por personagem), liga?, momento?:'day-3'|'week-4', config?} "
             "uso real do poe.ninja × teste de remoção no PoB × nota do mapa: tira cada unique, joia, nó de ascendência e keystone de "
             "builds reais e mede DPS/EHP; marca 'lacuna do leitor' (muito usado, pesa, mapa 0) e 'valor fora do PoB' (muito usado, "
-            "mede ~0); amostra com viés de topo; relatório em builds-teste/uso/. "
+            "mede ~0); amostra com viés de topo; relatório em builds-teste/uso/ · "
+            "amplifier_scan {ascendencias?, nivel?:80, pontos?:8, qualidade?:20} detector de amplificador universal: ganho dos melhores "
+            "pontos de cada ascendência numa bateria de 18 skills variadas (sem árvore, gear nem supports); ranking por mediana x fração "
+            "de skills com ganho >= 15%; a primeira rodada de todas as ascendências leva minutos; relatório em builds-teste/amplificador/. "
             "Números são do PoB nas condições configuradas, não desempenho no jogo."),
         "schema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "description": "open, status, close, add_skill, equip, config, config_options, allocate, select, stats, tree_search, gear_search, export, stages, judge, hypothesis, patch_diff, usage"},
+                "action": {"type": "string", "description": "open, status, close, add_skill, equip, config, config_options, allocate, select, stats, tree_search, gear_search, export, stages, judge, hypothesis, patch_diff, usage, amplifier_scan"},
                 "params": {"type": "object", "description": "Parâmetros da ação (ver descrição)."},
             },
             "required": ["action"],

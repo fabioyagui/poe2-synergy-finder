@@ -594,11 +594,26 @@ def act_usage(p: dict) -> dict:
     return out
 
 
+def act_amplifier_scan(p: dict) -> dict:
+    """amplifier_scan {ascendencias?:[...], nivel?:80, pontos?:8, qualidade?:20, limite?:25}: detector de amplificador
+    universal. Para cada ascendência, mede no PoB o ganho dos melhores pontos dela (gulosa, por skill) numa bateria
+    de 18 skills variadas, sem árvore nem gear; ranking por mediana do ganho x fração de skills que ganham >= 15%.
+    Motor próprio, cache por ascendência e skill; grava builds-teste/amplificador/."""
+    from src.lab import amplifier
+    asc = p.get("ascendencias") or p.get("ascendancies")
+    out = amplifier.scan(asc if isinstance(asc, list) and asc else None, int(p.get("nivel") or 80),
+                         int(p.get("pontos") or 8), int(p.get("qualidade") or 20))
+    limit = max(1, min(40, int(p.get("limite") or 25)))
+    out["ranking"] = out["ranking"][:limit]
+    out.pop("por_skill", None)
+    return out
+
+
 ACTIONS = {
     "open": act_open, "status": act_status, "close": act_close, "add_skill": act_add_skill, "equip": act_equip,
     "config": act_config, "config_options": act_config_options, "allocate": act_allocate, "select": act_select,
     "stats": act_stats, "tree_search": act_tree_search, "gear_search": act_gear_search, "export": act_export,
-    "stages": act_stages, "judge": act_judge, "hypothesis": act_hypothesis, "patch_diff": act_patch_diff, "usage": act_usage,
+    "stages": act_stages, "judge": act_judge, "hypothesis": act_hypothesis, "patch_diff": act_patch_diff, "usage": act_usage, "amplifier_scan": act_amplifier_scan,
 }
 
 

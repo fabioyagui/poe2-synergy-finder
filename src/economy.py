@@ -373,6 +373,10 @@ MAGNITUDE_CATEGORY = {"damage as extra": "stat", "additional projectiles": "stat
                       "ailment types": "stat", "gem levels": "stat", "gem quality": "stat", "support gems": "entity",
                       "granted skill": "entity", "allocated node": "item", "mirrored item": "item"}
 CATEGORY.update(MAGNITUDE_CATEGORY)
+# Grupo "ferramenta": efeitos sobre as gems e as skills em geral, não sobre um tipo de dano, arma ou recurso. É o
+# amplificador universal (Gemling): vale para qualquer skill, então a força aparece na amplitude, não num "more".
+# A medida no PoB é `lab amplifier_scan` (src/lab/amplifier.py).
+TOOL_RESOURCES = {"gem levels", "gem quality", "support gems", "granted skill"}
 
 # Atalhos aceitos no filtro `kinds` das ferramentas: JEWELS = só joias, AUGMENTS = só augments de item.
 KIND_GROUPS = {
@@ -760,10 +764,34 @@ class EconomyMap:
         # Onde há mais multiplicadores possíveis: recursos com mais âncoras distintas.
         by_resource = [{"resource": name, "anchors": count, "producers": self.resources[name]["producers"],
                         "amplifies": self.resources[name]["amplifies"], "unlocks": self.resources[name]["unlocks"],
-                        "paga_em": self.resources[name]["paga_em"]}
+                        "paga_em": self.resources[name]["paga_em"],
+                        "grupo": "ferramenta" if name in TOOL_RESOURCES else "skill"}
                        for name, count in per_resource.most_common(15)]
         return {"ok": True, "total": len(seen), "by_resource": by_resource, "results": results,
                 "hint": "Próximo: economy_resource no recurso da âncora com verbs=[PRODUCES, UNLOCKS] para listar conectores."}
+
+    def tool_mass(self, kinds=("ASCENDANCY_NODE",), top: int = 6) -> list[dict]:
+        """Por ascendência: soma das `top` maiores notas de nó no grupo "ferramenta" e no resto. Massa de ferramenta
+        alta = candidata a amplificador universal (Gemling 2026-11-07: a única com massa de ferramenta relevante)."""
+        best = defaultdict(lambda: {"ferramenta": defaultdict(float), "skill": defaultdict(float)})
+        for e in self.edges:
+            r = self.records[e["i"]]
+            if r["kind"] not in kinds or not r.get("ascendancy"):
+                continue
+            score = self._anchor_score(e, False)
+            if not score:
+                continue
+            group = "ferramenta" if e["resource"] in TOOL_RESOURCES else "skill"
+            slot = best[r["ascendancy"]][group]
+            slot[r["name"]] = max(slot[r["name"]], score)
+        out = []
+        for asc, groups in best.items():
+            tool = sum(sorted(groups["ferramenta"].values(), reverse=True)[:top])
+            skill = sum(sorted(groups["skill"].values(), reverse=True)[:top])
+            out.append({"ascendencia": asc, "ferramenta": round(tool, 1), "skill": round(skill, 1),
+                        "nos_ferramenta": sorted(groups["ferramenta"], key=lambda n: -groups["ferramenta"][n])[:top]})
+        out.sort(key=lambda x: (-x["ferramenta"], -x["skill"]))
+        return out
 
     def resource(self, resource: str, verbs=None, kinds=None, ascendancy: str = "", limit_per_verb: int = 25) -> dict:
         name = self.resolve(resource)

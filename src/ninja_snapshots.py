@@ -211,6 +211,58 @@ def shares(path: Path, top: int = 10) -> list[tuple[str, float]]:
     return [(k, round(100 * v / total, 1)) for k, v in list(data["ascendencias"].items())[:top]]
 
 
+def _load(league: str, label: str, root: Path = ROOT) -> dict | None:
+    path = root / league / f"{label}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def growth_report(league: str, start: str = "day-3", end: str = "week-4", root: Path = ROOT, top_skills: int = 5) -> dict:
+    """Por ascendência: fatia no `start` e no `end`, crescimento e diversidade de skills.
+
+    - crescimento: pontos de fatia e razão entre os marcos. O Gemling na Runes of Aldur foi de 2,0% para 8,5% (+6,5
+      pontos, ×4,2) e virou 37,5% no dia 3 da liga seguinte: o que sobe no meio de uma liga é candidato a starter da
+      próxima.
+    - diversidade: quantas skills são usadas por ≥15% da ascendência e a fatia da skill mais usada. Amplificador
+      universal (Gemling) espalha por muitas skills; build de uma skill (Deadeye de Ice Shot, ~90%) concentra.
+    - troca: quantas das `top_skills` mais usadas no `end` não estavam entre as do `start` (a base fica, a skill muda).
+    """
+    a, b = _load(league, start, root), _load(league, end, root)
+    if not a or not b:
+        raise FileNotFoundError(f"faltam os marcos {start} e/ou {end} de {league} em {root}")
+    ta, tb = a["total"] or 1, b["total"] or 1
+    rows = []
+    for asc in set(a["ascendencias"]) | set(b["ascendencias"]):
+        sa, sb = 100 * a["ascendencias"].get(asc, 0) / ta, 100 * b["ascendencias"].get(asc, 0) / tb
+        info = b["por_ascendencia"].get(asc) or {}
+        total = info.get("total") or 0
+        skills = info.get("skills") or {}
+        used = [n for n, c in skills.items() if total and c / total >= 0.15]
+        top_share = max(skills.values()) / total if skills and total else 0
+        before = list((a["por_ascendencia"].get(asc) or {}).get("skills", {}))[:top_skills]
+        after = list(skills)[:top_skills]
+        rows.append({"ascendencia": asc, start: round(sa, 1), end: round(sb, 1), "pontos": round(sb - sa, 1),
+                     "razao": round(sb / max(sa, 0.3), 2), "skills_15pct": len(used),
+                     "skill_topo": round(100 * top_share), "troca_top": sum(1 for x in after if x not in before),
+                     "skills": after})
+    rows.sort(key=lambda r: -r["pontos"])
+    return {"liga": b.get("liga", league), "de": start, "ate": end, "linhas": rows}
+
+
+def write_growth_report(league: str, **kw) -> Path:
+    rep = growth_report(league, **kw)
+    s, e = rep["de"], rep["ate"]
+    lines = [f'# Crescimento e diversidade — {rep["liga"]} ({s} → {e})', "",
+             "Fonte: snapshots do poe.ninja em data/ninja. Skills = personagens da ascendência que usam a skill.", "",
+             f"| Ascendência | {s} | {e} | Pontos | Razão | Skills ≥15% | Skill do topo | Troca no top 5 | Top skills ({e}) |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r in rep["linhas"]:
+        lines.append(f'| {r["ascendencia"]} | {r[s]}% | {r[e]}% | {r["pontos"]:+} | ×{r["razao"]} | {r["skills_15pct"]} | '
+                     f'{r["skill_topo"]}% | {r["troca_top"]} | {", ".join(r["skills"])} |')
+    path = ROOT / league / f"crescimento-{s}-{e}.md"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="python -m src.ninja_snapshots", description=__doc__.splitlines()[0])
@@ -222,7 +274,14 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("show", help="fatias por ascendência de um snapshot salvo")
     s.add_argument("liga")
     s.add_argument("marco", nargs="?", default="day-3")
+    g = sub.add_parser("growth", help="crescimento e diversidade de skills entre dois marcos")
+    g.add_argument("liga")
+    g.add_argument("--de", default="day-3")
+    g.add_argument("--ate", default="week-4")
     a = ap.parse_args(argv)
+    if a.cmd == "growth":
+        print(write_growth_report(a.liga, start=a.de, end=a.ate))
+        return 0
     if a.cmd == "capture":
         labels = tuple(a.marcos.split(",")) if a.marcos else LABELS
         out = capture_all(labels, "all" if a.todas else "softcore", only=a.liga)
