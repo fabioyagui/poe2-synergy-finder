@@ -55,3 +55,13 @@ nas seis etapas (antes: duas aprovadas, quatro reprovadas só em vida). O resto 
 `tests/test_lab_stages.py`: `attribute_choice`, `parse_attributes`, `node_value`, `with_attribute_override` (puros) e, no
 motor, `test_stages_write_one_build_per_level` aloca o nó "+5" mais perto do início, confirma que sem a escolha o atributo
 não muda e que a etapa L45 grava o nó no `<AttributeOverride>` e o atributo sobe. `tests/test_judge.py` fixa as metas novas.
+
+## 3. Regex de busca dos vendedores por etapa (adendo do mesmo dia)
+
+Pedido do autor: cada etapa traz uma regex para colar na busca da loja dos vendedores, com o que o gear daquela etapa
+pede. `stages.vendor_regex(items)` monta, nesta ordem, as bases das armas (nome completo; Tower/Crest Shield pela
+família), um token curto por afixo explícito do gear (`VENDOR_TOKENS`: "phys", "to arm", "ed arm", "life", "fire r",
+"as mana", "melee", ...) e a primeira palavra das outras bases, sem repetição, cortando em `VENDOR_REGEX_MAX` = 250
+caracteres sem partir token. Implícitos ficam de fora (a base já os traz). A regex vai para `regex_vendedor` da etapa,
+para o `<Notes>` do XML da etapa (`stages.with_notes`, `stages.stage_notes`), para as Notes do arquivo de loadouts e
+para o `etapas.md`. Supõe busca sem distinguir maiúsculas e o limite de 250 caracteres do PoE 2 [VERIFY in game].

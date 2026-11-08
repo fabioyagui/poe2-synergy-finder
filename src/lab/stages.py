@@ -31,6 +31,9 @@ MAPS_LEVEL = 65
 # O nível do personagem faz as vezes do nível da área. Conferido em 2026-11-07. [VERIFY in game]
 RESIST_PENALTY = ((1, 0), (16, -10), (33, -20), (46, -30), (54, -40), (60, -50), (MAPS_LEVEL, -60))
 APROXIMACOES = [
+    "Regex da busca dos vendedores por etapa (Notes do XML e abaixo do gear): bases das armas, tokens curtos dos afixos do "
+    "gear da etapa e as outras bases, nessa ordem, cortada em VENDOR_REGEX_MAX caracteres. Supõe busca sem distinguir "
+    "maiúsculas e o limite de 250 caracteres da busca de itens do PoE 2 [VERIFY in game].",
     "Pontos de passiva = nível − 1 + pontos de missão do último ato cujo nível o personagem já alcançou (tabela que "
     "Modules/Build.lua do PoB monta de Data/QuestRewards.lua; supõe todas as missões de ponto feitas). Pontos de "
     "conjunto de armas (weapon set) não são contados à parte.",
@@ -242,6 +245,118 @@ def xml_items(xml: str) -> list[dict]:
     return out
 
 
+# Regex para a busca de itens nos vendedores (o PoE 2 aceita regex no campo de busca; limite de 250 caracteres
+# [VERIFY in game]). Cada par é (padrão sobre a linha do mod, token curto que aparece no texto do item na loja); a
+# ordem é a prioridade quando a regex estoura o limite.
+VENDOR_REGEX_MAX = 250
+VENDOR_TOKENS = (
+    (r"level of all .*skills", "melee"),
+    (r"physical damage", "phys"),
+    (r"as mana", "as mana"),
+    (r"as life", "as life"),
+    (r"\+\d+ to armour", "to arm"),
+    (r"increased armour", "ed arm"),
+    (r"maximum life", "life"),
+    (r"maximum mana", "um mana"),
+    (r"mana regeneration", "regen"),
+    (r"fire resistance", "fire r"),
+    (r"cold resistance", "cold r"),
+    (r"lightning resistance", "lightning r"),
+    (r"chaos resistance", "chaos r"),
+    (r"all elemental resistances", "elemental"),
+    (r"to strength", "streng"),
+    (r"to dexterity", "dext"),
+    (r"to intelligence", "intell"),
+    (r"to all attributes", "attrib"),
+    (r"attack speed", "attack sp"),
+    (r"movement speed", "movement"),
+    (r"accuracy rating", "accur"),
+    (r"evasion rating", "evasion"),
+    (r"energy shield", "energy"),
+    (r"spirit", "spirit"),
+)
+# Família da base cujo token é mais curto que o nome (o nome da família já identifica a base na loja).
+VENDOR_FAMILIES = (("tower shield", "tower"), ("crest shield", "crest"))
+_ITEM_HEADER = ("item level", "implicits", "rarity", "sockets", "rune:", "quality:", "levelreq", "armour:", "evasion:", "energy shield:")
+
+
+def explicit_mods(texto: str) -> list[str]:
+    """Linhas de mod explícito do texto de um item (sem cabeçalho e sem os implícitos declarados em 'Implicits: N')."""
+    lines = [l.strip() for l in str(texto or "").splitlines() if l.strip()]
+    out, skip, started = [], 0, False
+    for line in lines:
+        low = line.lower()
+        if low.startswith("implicits:"):
+            try:
+                skip = int(low.split(":", 1)[1])
+            except ValueError:
+                skip = 0
+            started = True
+            continue
+        if not started or low.startswith(_ITEM_HEADER):
+            continue
+        if skip:
+            skip -= 1
+            continue
+        out.append(line)
+    return out
+
+
+def vendor_base_token(base: str, slot: str = "") -> str:
+    low = re.sub(r"\s*\([^)]*\)\s*$", "", str(base or "").strip().lower())  # "Hunting Spear (Weapon 1)": nome do plano, não da loja
+    for family, token in VENDOR_FAMILIES:
+        if low.endswith(family):
+            return token
+    if slot.startswith("Weapon"):
+        return low  # na loja a arma aparece pelo nome da base
+    words = low.split()
+    return words[0] if len(words) > 1 else low
+
+
+def vendor_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
+    """Regex da busca dos vendedores para o gear de uma etapa: bases das armas, tokens dos afixos (VENDOR_TOKENS) e as
+    outras bases, sem repetição, cortada no limite sem partir token. Itens como os de xml_items: {slot, base, nome, texto}."""
+    weapons, others, affixes = [], [], []
+    for it in items:
+        base = str(it.get("base") or it.get("nome") or "").strip()
+        slot = str(it.get("slot") or "")
+        if base:
+            (weapons if slot.startswith("Weapon") else others).append(vendor_base_token(base, slot))
+        for line in explicit_mods(it.get("texto") or ""):
+            low = line.lower()
+            for pattern, token in VENDOR_TOKENS:
+                if re.search(pattern, low):
+                    affixes.append(token)
+                    break
+    regex, seen = "", set()
+    for token in weapons + affixes + others:
+        if not token or token in seen:
+            continue
+        candidate = token if not regex else f"{regex}|{token}"
+        if len(candidate) > limit:
+            break
+        seen.add(token)
+        regex = candidate
+    return regex
+
+
+def with_notes(xml: str, text: str) -> str:
+    """Grava `text` em <Notes> do XML do PoB (substitui o que havia)."""
+    escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    pattern = r"<Notes\s*/>|<Notes>.*?</Notes>"
+    if re.search(pattern, xml, re.S):
+        return re.sub(pattern, lambda m: f"<Notes>{escaped}</Notes>", xml, count=1, flags=re.S)
+    return xml.replace("</PathOfBuilding2>", f"<Notes>{escaped}</Notes></PathOfBuilding2>", 1)
+
+
+def stage_notes(level: int, regex: str, respec: str | None = None) -> str:
+    title = f"L{level}" + (f" respec - {respec}" if respec else "")
+    if not regex:
+        return f"{title}: sem gear planejada nesta etapa, sem regex de vendedor."
+    return (f"{title}: regex para a busca nos vendedores (bases e afixos do gear desta etapa, até {VENDOR_REGEX_MAX} "
+            f"caracteres; cole no campo de busca da loja):\n{regex}")
+
+
 def _fmt(v) -> str:
     if isinstance(v, float):
         return f"{v:,.1f}".replace(",", " ")
@@ -286,6 +401,9 @@ def render_md(name: str, class_name: str, ascendancy: str, stages: list[dict], n
                 if mods:
                     lines += [f"  - {g['slot']}: " + " / ".join(mods[:8])]
             lines.append("")
+        if s.get("regex_vendedor"):
+            lines += [f"Regex para a busca nos vendedores (bases e afixos desta etapa, até {VENDOR_REGEX_MAX} caracteres): "
+                      f"`{s['regex_vendedor']}`", ""]
         if s.get("antes") is not None:
             keys = sorted(set(s["antes"]) | set(s["stats"]))
             lines += ["| Stat | Antes | Depois |", "|---|---|---|"]
@@ -557,7 +675,10 @@ def loadout_notes(name: str, stages: list[dict]) -> str:
             parts = [f"{g['name']} (L{g.get('libera', 1)})" for g in group if g.get("liberada")]
             if parts and group[0].get("liberada"):  # skill ainda presa: o grupo não entra na etapa
                 lines.append(f"  grupo {i}: " + ", ".join(parts))
-    lines += ["", "(Lx) = nível do personagem em que a gem libera."]
+        if s.get("regex_vendedor"):
+            lines.append(f"  regex dos vendedores: {s['regex_vendedor']}")
+    lines += ["", "(Lx) = nível do personagem em que a gem libera. Regex dos vendedores: bases e afixos do gear da etapa, "
+              f"até {VENDOR_REGEX_MAX} caracteres, para colar na busca da loja."]
     return "\n".join(lines)
 
 
@@ -686,12 +807,14 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
         raw = lab.stats(FIELDS + DEFENCE_FIELDS + ["Spirit", "SpiritUnreserved"], minion=True)
         minion = compact(raw.pop("minion", None) or {}, MINION_FIELDS) if raw.get("minion") else {}
         stats = compact(raw)
-        xml = lab.export_xml()
+        regex = vendor_regex(stage_items) if gear_plan else ""
+        xml = with_notes(lab.export_xml(), stage_notes(level, regex, motivo))
         filename = stage_filename(level, motivo)
         (folder / filename).write_text(xml, encoding="utf-8")
         (folder / filename.replace(".xml", ".codigo-pob.txt")).write_text(pob_code(xml), encoding="utf-8")
         current = set(nodes) | set(asc_nodes)
         return {"arquivo": filename, "level": level, "respec": motivo, "config": config, "atributos": atributos,
+                "regex_vendedor": regex,
                 "pontos": {"disponiveis": budget, "usados": len(nodes), "cortados": max(0, len(planned) - len(nodes)),
                            "ascendencia": len(asc_nodes)},
                 "gems": plan, "nos_novos": names(sorted(current - previous_nodes)),

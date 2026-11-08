@@ -132,6 +132,33 @@ class PureTests(unittest.TestCase):
             stages.parse_attributes("Vida")
         self.assertEqual((stages.node_value({"stats": ["+5 to any Attribute"]}), stages.node_value({})), (5, 5))
 
+    def test_vendor_regex_lists_weapon_bases_then_affix_tokens_then_other_bases(self):
+        items = [
+            {"slot": "Weapon 1", "base": "Warpick", "nome": "Warpick (Weapon 1)",
+             "texto": "Rarity: MAGIC\nWarpick (Weapon 1)\nWarpick\nItem Level: 22\nImplicits: 1\n+10% to Critical Damage Bonus\nAdds 5 to 9 Physical Damage"},
+            {"slot": "Weapon 2", "base": "Effigial Tower Shield", "nome": "x",
+             "texto": "Rarity: MAGIC\nx\nEffigial Tower Shield\nItem Level: 22\nImplicits: 0\n+77 to Armour"},
+            {"slot": "Helmet", "base": "Wrapped Greathelm", "nome": "y",
+             "texto": "Rarity: RARE\ny\nWrapped Greathelm\nItem Level: 22\nImplicits: 0\n+39 to maximum Life\n+12% to Fire Resistance\n+39 to maximum Life"},
+            {"slot": "Ring 2", "base": "Lazuli Ring", "nome": "Lazuli Ring",
+             "texto": "Rarity: NORMAL\nLazuli Ring\nLazuli Ring\nItem Level: 15\nImplicits: 1\n+30 to maximum Mana"},
+        ]
+        # implícito (crit, mana do anel) fora; afixo repetido uma vez só; arma pelo nome, tower shield pela família, resto pela 1ª palavra
+        self.assertEqual(stages.vendor_regex(items), "warpick|tower|phys|to arm|life|fire r|wrapped|lazuli")
+        self.assertEqual(stages.vendor_regex(items, limit=20), "warpick|tower|phys")  # corta sem partir token
+        self.assertEqual(stages.vendor_base_token("Hunting Spear (Weapon 1)", "Weapon 1"), "hunting spear")  # item mágico: nome = base + slot
+        self.assertEqual(stages.vendor_base_token("Braced Tower Shield (Weapon 2)", "Weapon 2"), "tower")
+        self.assertEqual(stages.explicit_mods(items[0]["texto"]), ["Adds 5 to 9 Physical Damage"])
+        self.assertEqual(stages.vendor_regex([]), "")
+        self.assertLessEqual(len(stages.vendor_regex(items * 40)), stages.VENDOR_REGEX_MAX)
+        self.assertEqual(stages.with_notes("<PathOfBuilding2><Build/><Notes/></PathOfBuilding2>", "a & b|c"),
+                         "<PathOfBuilding2><Build/><Notes>a &amp; b|c</Notes></PathOfBuilding2>")
+        self.assertEqual(stages.with_notes("<PathOfBuilding2><Build/><Notes>velho</Notes></PathOfBuilding2>", "novo"),
+                         "<PathOfBuilding2><Build/><Notes>novo</Notes></PathOfBuilding2>")
+        self.assertTrue(stages.with_notes("<PathOfBuilding2><Build/></PathOfBuilding2>", "x").endswith("<Notes>x</Notes></PathOfBuilding2>"))
+        self.assertIn("warpick|tower", stages.stage_notes(22, "warpick|tower"))
+        self.assertIn("sem regex", stages.stage_notes(22, ""))
+
     def test_attribute_override_is_written_into_the_spec(self):
         from src.lab.engine import with_attribute_override
         self.assertEqual(with_attribute_override('<Spec a="1"/>', [1, 2], [3]),
@@ -303,6 +330,9 @@ class RealStagesTests(unittest.TestCase):
             measured = dict(zip(("Str", "Dex", "Int"), juiz["etapas"][-1]["medidas"]["atributos"]))
             self.assertGreaterEqual(measured[chosen], before[chosen] + 5)  # L45 sem gear: o nó agora vale
             self.assertRegex((folder / "etapas.md").read_text(encoding="utf-8"), r"Nós de atributo \(\+5\): \d+ em ")
+            # Sem plano de gear não há regex de vendedor, mas a nota da etapa vai para o <Notes> do XML.
+            self.assertEqual(e45["regex_vendedor"], "")
+            self.assertIn("<Notes>L45: sem gear planejada", l45)
             self.assertEqual(_gem_level(l15, "Explosive Spear"), 5)
             self.assertEqual(_gem_level(l30, "Explosive Spear"), 8)
             self.assertNotIn("Glacial Lance", l15)
