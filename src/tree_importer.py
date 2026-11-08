@@ -160,7 +160,10 @@ def parse(tree,ascendancies,translations=None,node_texts=None):
         # Stat sem tradução no RePoE (ex.: life_regeneration_rate_per_minute_%, "Grants Skill" de ascendência):
         # vale o texto do tree.json do PoB 2, ao lado do que o RePoE deu. Sem isso o mapa de âncoras não via o efeito.
         name_only=bool(translated) and all(plain(r['text']).strip()==node['name'] for r in translated)
-        pob_lines=(node_texts or {}).get(str(node.get('hash',key))) if missing or name_only else None
+        # Nó sem nenhum stat no RePoE (Hollow Focus/Form/Resonance Technique, Implanted Gems: 66% e 84% de uso nas
+        # suas ascendências em 2026-11-07) também ganha o texto do PoB; antes ficava fora do mapa.
+        empty=not translated and not stat_map and not e['texts']
+        pob_lines=(node_texts or {}).get(str(node.get('hash',key))) if missing or name_only or empty else None
         if pob_lines:
             have={x['text'] for x in e['texts']}
             added=0

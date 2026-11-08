@@ -56,6 +56,15 @@ class PobTreeTextTests(unittest.TestCase):
         self.assertFalse(any(x.get("source") == "pob_tree" for x in shock["texts"]))
         self.assertEqual((diag["pob_text_nodes"], diag["pob_text_lines"], diag["untranslated_stats"]), (2, 2, 2))
 
+    def test_node_without_any_repoe_stat_gets_the_pob_text(self):
+        # Hollow Focus Technique (Martial Artist): o RePoE não traz stat nenhum, o PoB traz "Grants Skill: Hollow Focus".
+        tree = {"passives": {"7": node(7, "Hollow Focus Technique", {}, ascendancy="Witch3")}}
+        pob = {"nodes": {"7": {"skill": 7, "name": "Hollow Focus Technique", "stats": ["Grants Skill: Hollow Focus"]}}}
+        rows, diag, _e, _n = tree_importer.parse(tree, ASC, TRANSLATIONS, node_texts=tree_importer.node_texts_from_tree(pob))
+        hollow = next(e for e, _ in rows if e["name"] == "Hollow Focus Technique")
+        self.assertEqual([x["text"] for x in hollow["texts"]], ["Grants Skill: Hollow Focus"])
+        self.assertEqual(diag["pob_text_nodes"], 1)
+
     def test_parse_without_pob_text_keeps_the_old_behaviour(self):
         rows, diag, _e, _n = tree_importer.parse(TREE, ASC, TRANSLATIONS)
         by_name = {e["name"]: e for e, _ in rows}

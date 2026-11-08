@@ -368,15 +368,30 @@ MAGNITUDE = [
     ("allocated node", "UNLOCKS", 4, re.compile(r"^allocates? ", re.I)),
     # PoE 1 (ITEM_GRANTS) -> PoE 2: Kalandra's Touch (30% dos mesmos Gemlings, −19% DPS) "Reflects opposite Ring"
     ("mirrored item", "REPLICATES", 3, re.compile(r"^reflects (?:the )?(?:opposite|other) ", re.I)),
+    # PoE 2, Martial Artist Runic Meridians (39% no dia 3 da Runes of Aldur, a liga das runas): "additional Rune-only
+    # sockets" (cada socket é mais um item de poder)
+    ("extra sockets", "UNLOCKS", 3,
+     re.compile(r"\badditional (?:[\w-]+ ){0,2}sockets?\b|\+\d+ (?:[\w-]+ ){0,2}sockets? to\b", re.I)),
+    # PoE 2, Martial Artist Way of the Stonefist (90%): "Gloves you equip have their Base Type transformed to Fists of
+    # Stone" / "their Explicit Modifiers are transformed into more powerful related Modifiers"
+    ("item transformation", "AMPLIFIES", 3,
+     re.compile(r"\bbase type transformed\b|\bmodifiers are transformed into more powerful\b", re.I)),
 ]
 MAGNITUDE_CATEGORY = {"damage as extra": "stat", "additional projectiles": "stat", "resistance overcap": "stat",
                       "ailment types": "stat", "gem levels": "stat", "gem quality": "stat", "support gems": "entity",
-                      "granted skill": "entity", "allocated node": "item", "mirrored item": "item"}
+                      "granted skill": "entity", "allocated node": "item", "mirrored item": "item",
+                      "extra sockets": "item", "item transformation": "item"}
 CATEGORY.update(MAGNITUDE_CATEGORY)
 # Grupo "ferramenta": efeitos sobre as gems e as skills em geral, não sobre um tipo de dano, arma ou recurso. É o
 # amplificador universal (Gemling): vale para qualquer skill, então a força aparece na amplitude, não num "more".
 # A medida no PoB é `lab amplifier_scan` (src/lab/amplifier.py).
-TOOL_RESOURCES = {"gem levels", "gem quality", "support gems", "granted skill"}
+TOOL_RESOURCES = {"gem levels", "gem quality", "support gems"}
+# Grupo "skill concedida": uma skill a mais sem slot de gem (Hollow Focus do Martial Artist, djinns do Disciple of
+# Varashta, Virtuous Barrier do Gemling). É fonte de dano ou defesa extra, não amplificação das gems.
+GRANT_RESOURCES = {"granted skill"}
+# Grupo "equipamento": mais item ou item mais forte (Martial Artist: sockets de runa e luvas transformadas). Só aparece
+# no PoB com gear; a bateria do amplifier_scan tem uma rodada com kit de gear degrau 2 para isso.
+GEAR_RESOURCES = {"extra sockets", "item transformation", "mirrored item"}
 
 # Atalhos aceitos no filtro `kinds` das ferramentas: JEWELS = só joias, AUGMENTS = só augments de item.
 KIND_GROUPS = {
@@ -620,6 +635,11 @@ class EconomyMap:
                 edge["i"] = index
                 self.edges.append(edge)
         self.resources = self._resource_table()
+        # Recursos com consumidor "more" (lê, consome ou replica o recurso para mais dano). Um produtor desses recursos
+        # em nó de ascendência ou keystone vale como conector (Martial Artist: Martial Master gera Combo, e Culmination
+        # e Tempest Bell gastam Combo para dano).
+        self.more_consumers = {e["resource"] for e in self.edges
+                               if e["verb"] in ("READS", "CONSUMES", "REPLICATES") and MORE_RX.search(e["text"])}
 
     @classmethod
     def from_entities(cls, entities, meta: dict | None = None) -> "EconomyMap":
@@ -765,31 +785,47 @@ class EconomyMap:
         by_resource = [{"resource": name, "anchors": count, "producers": self.resources[name]["producers"],
                         "amplifies": self.resources[name]["amplifies"], "unlocks": self.resources[name]["unlocks"],
                         "paga_em": self.resources[name]["paga_em"],
-                        "grupo": "ferramenta" if name in TOOL_RESOURCES else "skill"}
+                        "grupo": "ferramenta" if name in TOOL_RESOURCES else
+                                 "equipamento" if name in GEAR_RESOURCES else
+                                 "skill concedida" if name in GRANT_RESOURCES else "skill"}
                        for name, count in per_resource.most_common(15)]
         return {"ok": True, "total": len(seen), "by_resource": by_resource, "results": results,
                 "hint": "Próximo: economy_resource no recurso da âncora com verbs=[PRODUCES, UNLOCKS] para listar conectores."}
 
+    PRODUCER_SCORE = 1.5
+    PRODUCER_KINDS = {"ASCENDANCY_NODE", "KEYSTONE"}
+
+    def score(self, e: dict, include_plain_reads: bool = False) -> float:
+        """Nota da aresta: a de âncora, ou PRODUCER_SCORE para um produtor (nó de ascendência ou keystone) de recurso
+        que tem consumidor "more" no mapa."""
+        base = self._anchor_score(e, include_plain_reads)
+        if base or e["verb"] != "PRODUCES" or e["resource"] not in self.more_consumers:
+            return base
+        return self.PRODUCER_SCORE if self.records[e["i"]]["kind"] in self.PRODUCER_KINDS else 0
+
     def tool_mass(self, kinds=("ASCENDANCY_NODE",), top: int = 6) -> list[dict]:
         """Por ascendência: soma das `top` maiores notas de nó no grupo "ferramenta" e no resto. Massa de ferramenta
         alta = candidata a amplificador universal (Gemling 2026-11-07: a única com massa de ferramenta relevante)."""
-        best = defaultdict(lambda: {"ferramenta": defaultdict(float), "skill": defaultdict(float)})
+        best = defaultdict(lambda: {"ferramenta": defaultdict(float), "equipamento": defaultdict(float),
+                                    "skill_concedida": defaultdict(float), "skill": defaultdict(float)})
         for e in self.edges:
             r = self.records[e["i"]]
             if r["kind"] not in kinds or not r.get("ascendancy"):
                 continue
-            score = self._anchor_score(e, False)
+            score = self.score(e)
             if not score:
                 continue
-            group = "ferramenta" if e["resource"] in TOOL_RESOURCES else "skill"
+            group = ("ferramenta" if e["resource"] in TOOL_RESOURCES else
+                     "equipamento" if e["resource"] in GEAR_RESOURCES else
+                     "skill_concedida" if e["resource"] in GRANT_RESOURCES else "skill")
             slot = best[r["ascendancy"]][group]
             slot[r["name"]] = max(slot[r["name"]], score)
         out = []
         for asc, groups in best.items():
-            tool = sum(sorted(groups["ferramenta"].values(), reverse=True)[:top])
-            skill = sum(sorted(groups["skill"].values(), reverse=True)[:top])
-            out.append({"ascendencia": asc, "ferramenta": round(tool, 1), "skill": round(skill, 1),
-                        "nos_ferramenta": sorted(groups["ferramenta"], key=lambda n: -groups["ferramenta"][n])[:top]})
+            mass = {g: round(sum(sorted(v.values(), reverse=True)[:top]), 1) for g, v in groups.items()}
+            out.append({"ascendencia": asc, **mass,
+                        "nos_ferramenta": sorted(groups["ferramenta"], key=lambda n: -groups["ferramenta"][n])[:top],
+                        "nos_equipamento": sorted(groups["equipamento"], key=lambda n: -groups["equipamento"][n])[:top]})
         out.sort(key=lambda x: (-x["ferramenta"], -x["skill"]))
         return out
 

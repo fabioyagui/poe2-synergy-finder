@@ -873,8 +873,8 @@ TOOLS = {
             "uso real do poe.ninja × teste de remoção no PoB × nota do mapa: tira cada unique, joia, nó de ascendência e keystone de "
             "builds reais e mede DPS/EHP; marca 'lacuna do leitor' (muito usado, pesa, mapa 0) e 'valor fora do PoB' (muito usado, "
             "mede ~0); amostra com viés de topo; relatório em builds-teste/uso/ · "
-            "amplifier_scan {ascendencias?, nivel?:80, pontos?:8, qualidade?:20} detector de amplificador universal: ganho dos melhores "
-            "pontos de cada ascendência numa bateria de 18 skills variadas (sem árvore, gear nem supports); ranking por mediana x fração "
+            "amplifier_scan {ascendencias?, nivel?:80, pontos?:8, qualidade?:20, gear?:false, inimigo?:'ambos'|'normal'|'chefe'} detector de amplificador universal: ganho dos melhores "
+            "pontos de cada ascendência numa bateria de 18 skills variadas (sem árvore nem supports; gear:true usa um kit degrau 2 com runas; soma o dano das skills concedidas e mede EHP); ranking por mediana x fração "
             "de skills com ganho >= 15%; a primeira rodada de todas as ascendências leva minutos; relatório em builds-teste/amplificador/. "
             "Números são do PoB nas condições configuradas, não desempenho no jogo."),
         "schema": {

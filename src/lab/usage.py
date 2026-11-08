@@ -188,7 +188,7 @@ def map_scores() -> dict:
         r = em.records[e["i"]]
         if r["kind"] not in kinds:
             continue
-        score = EconomyMap._anchor_score(e, False)
+        score = em.score(e)
         best, tags = out.get(r["name"], (0, []))
         if score:
             tags = tags + [f'{e["verb"]}:{e["resource"]}']

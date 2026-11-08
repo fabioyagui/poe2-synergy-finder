@@ -52,7 +52,38 @@ class FakeLab:
         self.nodes = set(nodes)
 
     def stats(self, fields, minion=False):
-        return {"CombinedDPS": 100 + sum(self.bonus.get(n, 0) for n in self.nodes), "minion": None}
+        return {"CombinedDPS": 100 + sum(self.bonus.get(n, 0) for n in self.nodes), "TotalEHP": 1000, "minion": None}
+
+    def export_xml(self):
+        return '<Skills><Skill mainActiveSkill="1"><Gem nameSpec="Arc"/></Skill></Skills>'
+
+    def equip(self, slot, text):
+        self.equipped = getattr(self, "equipped", {}) | {slot: text}
+
+
+class GrantedLab(FakeLab):
+    """Com o nó 3 alocado, o PoB tem um segundo grupo concedido pela árvore, com dano só na parte 2."""
+    def export_xml(self):
+        extra = '<Skill source="Tree:3"><Gem nameSpec="Bells"/></Skill>' if 3 in self.nodes else ""
+        return '<Skills><Skill mainActiveSkill="1"><Gem nameSpec="Arc"/></Skill>' + extra + "</Skills>"
+
+    def select_part(self, group, part, active=1):
+        if part > 2:
+            raise RuntimeError("sem parte")
+        self.part = (group, part)
+
+    def select(self, group, active=1, part=None):
+        self.part = None
+
+    def load_xml(self, xml, name):
+        pass
+
+    def stats(self, fields, minion=False):
+        if getattr(self, "part", None) == (2, 2):
+            return {"CombinedDPS": 25, "TotalEHP": 1000, "minion": None}
+        if getattr(self, "part", None) == (2, 1):
+            return {"CombinedDPS": 0, "TotalEHP": 1000, "minion": None}
+        return super().stats(fields, minion)
 
 
 class AmplifierTests(unittest.TestCase):
@@ -69,6 +100,21 @@ class AmplifierTests(unittest.TestCase):
         self.assertEqual(sorted(row["nos"]), ["Big", "Option A"])
         self.assertEqual((row["base"], row["melhor"], row["pontos"]), (100.0, 180.0, 5))
         self.assertAlmostEqual(row["ganho"], 0.8)
+
+    def test_granted_skill_damage_is_added(self):
+        cands, names, parent = amplifier.ascendancy_nodes(TREE, "Gem")
+        row = amplifier.measure_skill(GrantedLab(), "Cls", "Gem", "Arc", None, 80, 20, 2, cands, names, {}, parent)
+        # Big: +30 na skill principal e +25 da skill concedida (melhor parte), sobre 100.
+        self.assertEqual((row["nos"], row["melhor"]), (["Big"], 155.0))
+        self.assertEqual(row["ehp_ganho"], 0.0)
+
+    def test_gear_kit_is_equipped_on_both_builds(self):
+        lab = FakeLab()
+        cands, names, parent = amplifier.ascendancy_nodes(TREE, "Gem")
+        amplifier.measure_skill(lab, "Cls", "Gem", "Arc", None, 80, 20, 2, cands, names, {}, parent,
+                                amplifier.GEAR_KIT)
+        self.assertEqual(set(lab.equipped), set(amplifier.GEAR_KIT))
+        self.assertIn("Rune: Iron Rune", amplifier.GEAR_KIT["Body Armour"].splitlines())
 
     def test_budget_cuts_expensive_paths(self):
         cands, names, parent = amplifier.ascendancy_nodes(TREE, "Gem")
@@ -109,6 +155,57 @@ class GrowthReportTests(unittest.TestCase):
         self.assertEqual((gem["ascendencia"], gem["pontos"], gem["razao"]), ("Gem", 7.0, 4.5))
         self.assertEqual((gem["skills_15pct"], gem["skill_topo"], gem["troca_top"]), (3, 22, 3))
         self.assertEqual((eye["pontos"], eye["skill_topo"], eye["troca_top"]), (-5.0, 89, 0))
+
+
+class MartialArtistMapTests(unittest.TestCase):
+    """Martial Artist (top 1 do dia 3 da 0.5.0) saía com nota 0: equipamento, skill concedida e Combo."""
+
+    def node(self, name, text, asc="Martial Artist", kind="ASCENDANCY_NODE"):
+        return {"id": name, "name": name, "kind": kind, "ascendancy": asc, "availability": "released",
+                "tags": [], "texts": [{"original": text, "text": text}]}
+
+    def test_gear_and_granted_groups(self):
+        m = economy.EconomyMap.from_entities([
+            self.node("Runic Meridians", "additional Rune-only sockets:"),
+            self.node("Way of the Stonefist", "Gloves you equip have their Base Type transformed to Fists of Stone while equipped, and"),
+            self.node("Hollow Focus Technique", "Grants Skill: Hollow Focus"),
+        ])
+        row = {r["ascendencia"]: r for r in m.tool_mass()}["Martial Artist"]
+        self.assertEqual((row["equipamento"], row["skill_concedida"], row["ferramenta"]), (6, 2, 0))
+        self.assertEqual(sorted(row["nos_equipamento"]), ["Runic Meridians", "Way of the Stonefist"])
+
+    def test_producer_scores_only_with_a_more_consumer(self):
+        producer = self.node("Martial Master", "Gain [Combo] from all Attack Hits")
+        consumer = self.node("Culmination", "Supported Skills deal 4% more Damage per [Combo]", asc="", kind="SUPPORT")
+        with_consumer = economy.EconomyMap.from_entities([producer, consumer])
+        alone = economy.EconomyMap.from_entities([producer])
+        self.assertIn("combo", with_consumer.more_consumers)
+        edge = next(e for e in with_consumer.edges if e["verb"] == "PRODUCES")
+        self.assertEqual(with_consumer.score(edge), economy.EconomyMap.PRODUCER_SCORE)
+        edge_alone = next(e for e in alone.edges if e["verb"] == "PRODUCES")
+        self.assertEqual(alone.score(edge_alone), 0)
+
+
+class EnemyTypeTests(unittest.TestCase):
+    def test_enemy_types_and_comparison_report(self):
+        self.assertEqual(amplifier.ENEMIES["chefe"], {"enemyIsBoss": "Boss"})
+        with self.assertRaises(ValueError):
+            amplifier.scan(enemy="pinnacle", lab_factory=FakeLab)
+        def out(enemy, median):
+            return {"nivel": 80, "pontos": 8, "gear": False, "inimigo": enemy,
+                    "condicoes": f"classe base L80, inimigo L80 {enemy} sem condições",
+                    "ranking": [{"ascendencia": "Witchhunter", "mediana": median, "amplitude": 0.9, "ganha_em": 17,
+                                 "skills": 18, "ehp_mediana": 0.0, "melhores": ["Arc +5%"]}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            old = amplifier.REPORTS
+            amplifier.REPORTS = Path(tmp)
+            try:
+                path = Path(amplifier.write_comparison(out("normal", 0.54), out("chefe", 0.05)))
+            finally:
+                amplifier.REPORTS = old
+            text = path.read_text(encoding="utf-8")
+        self.assertIn("| Witchhunter | +54% | +5% | 17/18 |", text)
+        self.assertIn("normal-x-chefe", path.name)
 
 
 if __name__ == "__main__":

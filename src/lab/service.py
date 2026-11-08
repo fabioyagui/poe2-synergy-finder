@@ -595,14 +595,24 @@ def act_usage(p: dict) -> dict:
 
 
 def act_amplifier_scan(p: dict) -> dict:
-    """amplifier_scan {ascendencias?:[...], nivel?:80, pontos?:8, qualidade?:20, limite?:25}: detector de amplificador
+    """amplifier_scan {ascendencias?:[...], nivel?:80, pontos?:8, qualidade?:20, gear?:false, inimigo?:'ambos'|'normal'|'chefe', limite?:25}: detector de amplificador
     universal. Para cada ascendência, mede no PoB o ganho dos melhores pontos dela (gulosa, por skill) numa bateria
     de 18 skills variadas, sem árvore nem gear; ranking por mediana do ganho x fração de skills que ganham >= 15%.
     Motor próprio, cache por ascendência e skill; grava builds-teste/amplificador/."""
     from src.lab import amplifier
     asc = p.get("ascendencias") or p.get("ascendancies")
-    out = amplifier.scan(asc if isinstance(asc, list) and asc else None, int(p.get("nivel") or 80),
-                         int(p.get("pontos") or 8), int(p.get("qualidade") or 20))
+    args = (asc if isinstance(asc, list) and asc else None, int(p.get("nivel") or 80), int(p.get("pontos") or 8),
+            int(p.get("qualidade") or 20))
+    enemy = str(p.get("inimigo") or "ambos")
+    if enemy == "ambos":
+        normal = amplifier.scan(*args, gear=bool(p.get("gear")), enemy="normal")
+        out = amplifier.scan(*args, gear=bool(p.get("gear")), enemy="chefe")
+        out["comparacao"] = amplifier.write_comparison(normal, out)
+        medians = {r["ascendencia"]: r["mediana"] for r in normal["ranking"]}
+        for r in out["ranking"]:
+            r["mediana_normal"] = medians.get(r["ascendencia"])
+    else:
+        out = amplifier.scan(*args, gear=bool(p.get("gear")), enemy=enemy)
     limit = max(1, min(40, int(p.get("limite") or 25)))
     out["ranking"] = out["ranking"][:limit]
     out.pop("por_skill", None)
