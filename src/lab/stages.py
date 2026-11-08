@@ -10,6 +10,7 @@ usa a sessão de laboratório aberta.
 from __future__ import annotations
 
 import copy
+import math
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -49,6 +50,9 @@ APROXIMACOES = [
     "acima do personagem.",
     "Skills concedidas por item ou nó (ex.: Hysseg's Claw, Wild Protector) ficam como o PoB as gera; os números de "
     "minion são de um minion, não do grupo.",
+    "Nós \"+5 to any Attribute\": o PoB só os conta com a escolha gravada no XML (AttributeOverride); cada etapa escolhe "
+    "com as gems e o gear postos: primeiro o que falta para os requisitos de Str/Dex/Int, a sobra em `atributos.sobra` "
+    "(padrão Str, que dá vida).",
 ]
 
 
@@ -269,6 +273,10 @@ def render_md(name: str, class_name: str, ascendancy: str, stages: list[dict], n
         if s.get("nos_removidos"):
             lines += ["Nós que saem: " + ", ".join(s["nos_removidos"]) + ".", ""]
         lines += ["Nós novos: " + (", ".join(s["nos_novos"]) if s["nos_novos"] else "nenhum") + ".", ""]
+        if s.get("atributos"):
+            a = s["atributos"]
+            lines += [f"Nós de atributo (+{a['valor']}): " + ", ".join(f"{a[k]} em {k}" for k in ATTRIBUTES if a[k])
+                      + f" (requisitos primeiro, sobra em {a['sobra']})" + (f"; faltam {a['faltam']} para os requisitos" if a["faltam"] else "") + ".", ""]
         if s.get("gear"):
             lines += ["Gear:", ""] + [f"- {g['slot']}: {g['nome']}" + (f" ({g['base']})" if g['base'] != g['nome'] else "")
                                        + (f" · degrau {g['degrau']}" if g.get("degrau") else "") + (f" · {g['nota']}" if g.get("nota") else "")
@@ -291,6 +299,44 @@ def render_md(name: str, class_name: str, ascendancy: str, stages: list[dict], n
         lines.append("")
     lines += ["## Aproximações", ""] + [f"- {n}" for n in notas] + [""]
     return "\n".join(lines)
+
+
+ATTRIBUTES = ("Str", "Dex", "Int")
+ATTRIBUTE_SURPLUS = "Str"  # padrão da sobra: Str dá vida no PoE 2 (+2 por ponto no PoB 0.5) [VERIFY in game]
+ATTRIBUTE_NODE_VALUE = 5   # "+5 to any Attribute"; lido do texto do nó quando o PoB o expõe
+
+
+def parse_attributes(raw) -> str:
+    """`atributos`: "Str" | "Dex" | "Int" ou {"sobra": ...}: para onde vão os nós "+5" que sobram dos requisitos."""
+    if raw is None:
+        return ATTRIBUTE_SURPLUS
+    value = raw.get("sobra", ATTRIBUTE_SURPLUS) if isinstance(raw, dict) else raw
+    value = str(value).strip().capitalize()[:3]
+    if value not in ATTRIBUTES:
+        raise ValueError(f"atributos.sobra deve ser Str, Dex ou Int, não {raw!r}")
+    return value
+
+
+def node_value(node: dict) -> int:
+    """Valor de um nó de atributo pelo texto ("+5 to any Attribute"); ATTRIBUTE_NODE_VALUE sem texto."""
+    for s in node.get("stats") or []:
+        m = re.match(r"\+(\d+) to any Attribute", str(s))
+        if m:
+            return int(m.group(1))
+    return ATTRIBUTE_NODE_VALUE
+
+
+def attribute_choice(have: dict, n_nodes: int, sobra: str = ATTRIBUTE_SURPLUS, value: int = ATTRIBUTE_NODE_VALUE) -> dict:
+    """Divide os nós "+5 to any Attribute" alocados: primeiro cobre o que falta para ReqStr/ReqDex/ReqInt (na ordem do
+    maior déficit), a sobra vai para `sobra`. `faltam` = nós que ainda seriam precisos para fechar os requisitos."""
+    deficit = {a: max(0, math.ceil((float(have.get("Req" + a) or 0) - float(have.get(a) or 0)) / value)) for a in ATTRIBUTES}
+    out = {a: 0 for a in ATTRIBUTES}
+    left = n_nodes
+    for a in sorted(ATTRIBUTES, key=lambda a: -deficit[a]):
+        out[a] = min(deficit[a], left)
+        left -= out[a]
+    out[sobra] += left
+    return {**out, "sobra": sobra, "faltam": sum(deficit.values()) - (n_nodes - left), "valor": value}
 
 
 def parse_gear(raw) -> dict[int, list[dict]]:
@@ -552,6 +598,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
     items = xml_items(base_xml)
     gear_plan = parse_gear(params.get("gear"))
     config_plan = parse_config(params.get("config"))  # condições com produtor na build, por nível
+    sobra = parse_attributes(params.get("atributos"))  # atributo dos nós "+5" que sobram depois dos requisitos
     name = safe_name(params.get("name") or session["name"]) or "lab"
     folder = Path(out_dir) / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -621,6 +668,21 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
                     avisos.append(f"gear {row['slot']} não equipada: {str(exc)[:100]}")
             stage_items = [{**g, "degrau": degraus.get(g["slot"], {}).get("degrau", ""), "nota": degraus.get(g["slot"], {}).get("nota", "")}
                            for g in xml_items(lab.export_xml())]
+        # Nós "+5 to any Attribute": o PoB só os conta com a escolha gravada no XML; sem ela valem zero. A escolha é feita
+        # com as gems e o gear da etapa já postos: primeiro o que falta para os requisitos, a sobra em `sobra`.
+        atributos = None
+        attr_nodes = [n for n in nodes if by_id[n].get("is_attribute")]
+        if attr_nodes:
+            have = lab.stats(["Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt"])
+            atributos = attribute_choice(have, len(attr_nodes), sobra, node_value(by_id[attr_nodes[0]]))
+            split, start = {}, 0
+            for attr in ATTRIBUTES:
+                split[attr] = attr_nodes[start:start + atributos[attr]]
+                start += atributos[attr]
+            lab.attribute_override(split["Str"], split["Dex"], split["Int"])
+            if atributos["faltam"]:
+                tem = ", ".join(f"{a} {have.get(a) or 0:g}/{have.get('Req' + a) or 0:g}" for a in ATTRIBUTES)  # o PoB omite Req sem exigência
+                avisos.append(f"{atributos['faltam']} nó(s) de atributo a menos do que os requisitos pedem ({tem} antes dos nós)")
         raw = lab.stats(FIELDS + DEFENCE_FIELDS + ["Spirit", "SpiritUnreserved"], minion=True)
         minion = compact(raw.pop("minion", None) or {}, MINION_FIELDS) if raw.get("minion") else {}
         stats = compact(raw)
@@ -629,7 +691,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
         (folder / filename).write_text(xml, encoding="utf-8")
         (folder / filename.replace(".xml", ".codigo-pob.txt")).write_text(pob_code(xml), encoding="utf-8")
         current = set(nodes) | set(asc_nodes)
-        return {"arquivo": filename, "level": level, "respec": motivo, "config": config,
+        return {"arquivo": filename, "level": level, "respec": motivo, "config": config, "atributos": atributos,
                 "pontos": {"disponiveis": budget, "usados": len(nodes), "cortados": max(0, len(planned) - len(nodes)),
                            "ascendencia": len(asc_nodes)},
                 "gems": plan, "nos_novos": names(sorted(current - previous_nodes)),

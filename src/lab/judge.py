@@ -37,14 +37,19 @@ ASCENSIONS = ((22, 2, "1ª ascensão"), (38, 4, "2ª ascensão"), (60, 6, "3ª a
 # Escolha de método do juiz, não regra do jogo; a penalidade de resistência da faixa já vem da config.
 # Resistência só a partir dos mapas (decisão do autor, 2026-11-05, portada do PoE 1 em 2026-11-07): na campanha
 # (Atos 1–4 e Interlúdios, abaixo de MAPS_LEVEL) ela vem do que cair; o juiz mostra o valor e não reprova.
+# Vida recalibrada para o PoE 2 em 2026-11-08 (decisão do autor): os valores anteriores (300/500/900/1400/1900/2800/4000)
+# vinham do PoE 1, onde a árvore tem vida. No PoE 2 a vida vem do gear e de Str; uma Huntress com vida em todas as
+# peças que CAMPAIGN_GEAR permite e todos os nós "+5 atributo" em Str mediu 338/726/1352/2243/2635/2875 nos
+# L15/30/45/60/65/75 (builds-teste/starter-spiritwalker-twister). A meta fica abaixo do que essa build alcança no
+# primeiro nível de cada faixa, para reprovar só build sem vida no gear. [VERIFY] com personagens reais por faixa.
 METAS = (
-    (1, 0, 300),      # Ato 1
-    (12, 0, 500),     # Ato 2
-    (28, 0, 900),     # Ato 3
-    (44, 0, 1400),    # Ato 4
-    (51, 0, 1900),    # Interlúdios
-    (65, 75, 2800),   # mapas: resistência no teto
-    (80, 75, 4000),   # mapas de tier alto
+    (1, 0, 200),      # Ato 1
+    (12, 0, 300),     # Ato 2
+    (28, 0, 650),     # Ato 3
+    (44, 0, 1200),    # Ato 4
+    (51, 0, 1600),    # Interlúdios
+    (65, 75, 2500),   # mapas: resistência no teto
+    (80, 75, 3200),   # mapas de tier alto
 )
 # Gear da campanha (escolha de método calibrável, 2026-11-07, [VERIFY in game]): drop não é escolhido. Por faixa,
 # quantas peças podem ter afixo útil e quantos afixos cada uma; o resto é base branca. Faixas pelo início de cada ato

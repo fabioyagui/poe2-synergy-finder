@@ -110,7 +110,8 @@ class TablesAndRecords(unittest.TestCase):
         self.assertEqual(judge.meta_for(15)["resistencia"], 0)
         self.assertEqual(judge.meta_for(51)["resistencia"], 0)  # campanha não cobra resistência (autor, 2026-11-05)
         self.assertEqual([judge.campaign_gear(l) for l in (1, 15, 16, 33, 46, 64)], [(3, 1), (3, 1), (5, 1), (10, 1), (10, 2), (10, 2)])
-        self.assertEqual(judge.meta_for(65), {"desde": 65, "resistencia": 75, "vida_es": 2800})
+        self.assertEqual(judge.meta_for(65), {"desde": 65, "resistencia": 75, "vida_es": 2500})
+        self.assertEqual([judge.meta_for(l)["vida_es"] for l in (1, 15, 30, 45, 60, 80)], [200, 300, 650, 1200, 1600, 3200])  # PoE 2 (2026-11-08)
         self.assertEqual(judge.max_item_level(30), 32)
         self.assertEqual(judge.max_item_level(90), 82)
 

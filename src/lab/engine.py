@@ -56,6 +56,23 @@ def with_stat_set(xml: str, index: int, skill_id: str | None = None) -> str:
     return out
 
 
+def with_attribute_override(xml: str, str_ids=(), dex_ids=(), int_ids=()) -> str:
+    """Grava no <Spec> a escolha dos nós "+5 to any Attribute" (PoB 2: <Overrides><AttributeOverride .../>).
+
+    Sem essa escolha o PoB não dá atributo nenhum por esses nós (o bridge aplica a árvore com hashOverrides vazio).
+    """
+    lists = {k: ",".join(str(int(i)) for i in ids) for k, ids in (("strNodes", str_ids), ("dexNodes", dex_ids), ("intNodes", int_ids))}
+    over = "<Overrides><AttributeOverride " + " ".join(f'{k}="{v}"' for k, v in lists.items()) + "/></Overrides>"
+    if re.search(r"<Overrides\b", xml):
+        return re.sub(r"<Overrides\s*/>|<Overrides>.*?</Overrides>", over, xml, count=1, flags=re.S)
+    out = re.sub(r"(<Spec\b[^>]*?)/>", lambda m: m.group(1) + ">" + over + "</Spec>", xml, count=1)
+    if out == xml:
+        out = re.sub(r"(<Spec\b[^>]*>)", lambda m: m.group(1) + over, xml, count=1)
+    if out == xml:
+        raise ValueError("<Spec> não encontrado no XML para gravar a escolha de atributos")
+    return out
+
+
 def xml_groups(xml: str) -> list[dict]:
     """Grupos de skill do XML, na ordem do PoB: [{index, gems:[nome], skill_id}]."""
     out = []
@@ -125,6 +142,10 @@ class Lab:
     def set_nodes(self, class_name: str, nodes, ascendancy: str | None = None):
         class_id, asc_id = self.class_ids(class_name, ascendancy)
         self.req("set_tree", {"classId": class_id, "ascendClassId": asc_id, "nodes": sorted(nodes)})
+
+    def attribute_override(self, str_ids=(), dex_ids=(), int_ids=()):
+        """Escolhe Str/Dex/Int dos nós "+5 to any Attribute" alocados (grava no XML e recarrega; set_nodes apaga a escolha)."""
+        self.load_xml(with_attribute_override(self.export_xml(), str_ids, dex_ids, int_ids), "lab")
 
     def allocated(self) -> set:
         """Nós alocados como o PoB os tem agora (o PoB poda os desconectados ao aplicar a árvore)."""

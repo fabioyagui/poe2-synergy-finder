@@ -9,6 +9,6 @@ em número. Os módulos:
 - tree: busca gulosa de passivas medida no PoB.
 - gear: melhor base e melhores mods por slot, medidos no PoB.
 """
-from src.lab.engine import FIELDS, Lab, gem_level, normal, score, with_stat_set
+from src.lab.engine import FIELDS, Lab, gem_level, normal, score, with_attribute_override, with_stat_set
 
-__all__ = ["FIELDS", "Lab", "gem_level", "normal", "score", "with_stat_set"]
+__all__ = ["FIELDS", "Lab", "gem_level", "normal", "score", "with_attribute_override", "with_stat_set"]

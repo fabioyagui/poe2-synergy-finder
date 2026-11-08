@@ -1,4 +1,5 @@
 """Build por etapas (src/lab/stages, PoE 2): parte pura sempre; o fluxo real no motor é pulado sem o PoB."""
+import json
 import re
 import tempfile
 import unittest
@@ -119,6 +120,27 @@ class PureTests(unittest.TestCase):
         self.assertEqual(stages.parse_config(None), {})
         with self.assertRaises(ValueError):
             stages.parse_config({"24": 15})
+
+    def test_attribute_nodes_cover_requirements_first_and_surplus_goes_to_str(self):
+        have = {"Str": 24, "Dex": 52, "Int": 7, "ReqStr": 13, "ReqDex": 66, "ReqInt": 0}
+        self.assertEqual(stages.attribute_choice(have, 9), {"Str": 6, "Dex": 3, "Int": 0, "sobra": "Str", "faltam": 0, "valor": 5})
+        short = stages.attribute_choice({"Str": 5, "Dex": 5, "Int": 5, "ReqStr": 20, "ReqDex": 30, "ReqInt": 10}, 4, "Dex")
+        self.assertEqual((short["Dex"], short["Str"], short["Int"], short["faltam"]), (4, 0, 0, 5))  # maior déficit primeiro
+        self.assertEqual(stages.attribute_choice({"Str": 0, "Dex": 0, "Int": 0, "ReqStr": 7, "ReqDex": 0, "ReqInt": 0}, 2, value=10), {"Str": 2, "Dex": 0, "Int": 0, "sobra": "Str", "faltam": 0, "valor": 10})
+        self.assertEqual([stages.parse_attributes(x) for x in (None, {"sobra": "dex"}, "INT")], ["Str", "Dex", "Int"])
+        with self.assertRaises(ValueError):
+            stages.parse_attributes("Vida")
+        self.assertEqual((stages.node_value({"stats": ["+5 to any Attribute"]}), stages.node_value({})), (5, 5))
+
+    def test_attribute_override_is_written_into_the_spec(self):
+        from src.lab.engine import with_attribute_override
+        self.assertEqual(with_attribute_override('<Spec a="1"/>', [1, 2], [3]),
+                         '<Spec a="1"><Overrides><AttributeOverride strNodes="1,2" dexNodes="3" intNodes=""/></Overrides></Spec>')
+        replaced = with_attribute_override('<Spec><URL>x</URL><Overrides><AttributeOverride strNodes="5" intNodes="" dexNodes=""/></Overrides></Spec>', (), (), [8])
+        self.assertEqual(replaced, '<Spec><URL>x</URL><Overrides><AttributeOverride strNodes="" dexNodes="" intNodes="8"/></Overrides></Spec>')
+        self.assertIn('<Overrides><AttributeOverride strNodes="7"', with_attribute_override('<Spec><URL>x</URL><Overrides/></Spec>', [7]))
+        with self.assertRaises(ValueError):
+            with_attribute_override("<Build/>", [1])
 
     def test_nodes_for_keeps_allocation_order_and_budget(self):
         self.assertEqual(stages.nodes_for([9, 8], [1, 2, 3, 8], 3), [9, 8, 1])
@@ -259,13 +281,28 @@ class RealStagesTests(unittest.TestCase):
         found = service.handle("tree_search", {"budget": 2, "metrics": {"dano": {"group": 1, "field": "CombinedDPS"}},
                                                "weights": {"dano": 1}})
         self.assertEqual(service._session["ordem"], [x["id"] for x in found["ordem"]])
+        # Um nó "+5 to any Attribute" perto do início: sem a escolha gravada o PoB não dá atributo por ele.
+        lab = service._session["lab"]
+        ctx = lab.tree_context()["nodes"]
+        attr = min((n for n in ctx if n.get("is_attribute") and n.get("path_distance") and not n["allocated"]), key=lambda n: n["path_distance"])
+        before = lab.stats(["Str", "Dex", "Int"])
+        service.handle("allocate", {"add": [attr["id"]]})
+        self.assertEqual(lab.stats(["Str", "Dex", "Int"]), before)  # alocado, mas sem valor: é o que o override corrige
         with tempfile.TemporaryDirectory() as td:
             with mock.patch.object(service, "EXPORT_DIR", Path(td)):
-                out = service.handle("stages", {"levels": [15, 30, 45], "name": "etapas"})
+                out = service.handle("stages", {"levels": [15, 30, 45], "name": "etapas", "atributos": {"sobra": "Dex"}})
             folder = Path(out["pasta"])
             self.assertEqual(sorted(p.name for p in folder.glob("*.xml")), ["L15.xml", "L30.xml", "L45.xml", "etapas.loadouts.xml"])
             self.assertTrue((folder / "juiz.json").exists() and (folder / "etapas.md").exists())
             l15, l30, l45 = ((folder / f"L{l}.xml").read_text(encoding="utf-8") for l in (15, 30, 45))
+            e45 = out["etapas"][-1]
+            self.assertEqual(e45["atributos"]["sobra"], "Dex")
+            self.assertGreaterEqual(sum(e45["atributos"][a] for a in ("Str", "Dex", "Int")), 1)  # a busca pode ter passado por outros
+            chosen = re.search(r'<AttributeOverride\b[^>]*\b(str|dex|int)Nodes="[^"]*\b%d\b' % attr["id"], l45).group(1).capitalize()
+            juiz = json.loads((folder / "juiz.json").read_text(encoding="utf-8"))
+            measured = dict(zip(("Str", "Dex", "Int"), juiz["etapas"][-1]["medidas"]["atributos"]))
+            self.assertGreaterEqual(measured[chosen], before[chosen] + 5)  # L45 sem gear: o nó agora vale
+            self.assertRegex((folder / "etapas.md").read_text(encoding="utf-8"), r"Nós de atributo \(\+5\): \d+ em ")
             self.assertEqual(_gem_level(l15, "Explosive Spear"), 5)
             self.assertEqual(_gem_level(l30, "Explosive Spear"), 8)
             self.assertNotIn("Glacial Lance", l15)
@@ -275,7 +312,7 @@ class RealStagesTests(unittest.TestCase):
             md = (folder / "etapas.md").read_text(encoding="utf-8")
             self.assertIn("Aviso: grupo 2 (Glacial Lance) fora da etapa L15: tier 7", md)
         e15, e30, e45 = out["etapas"]
-        self.assertEqual((e15["pontos"]["disponiveis"], e15["pontos"]["usados"]), (stages.passive_points(15, stages.load_acts()), 2))
+        self.assertEqual((e15["pontos"]["disponiveis"], e15["pontos"]["usados"]), (stages.passive_points(15, stages.load_acts()), 2 + attr["path_distance"]))
         self.assertGreater(e45["stats"]["Life"], e15["stats"]["Life"])
         self.assertIn("aprovada", out["juiz"])
         status = service.handle("status", {})
