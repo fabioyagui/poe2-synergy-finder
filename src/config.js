@@ -13,7 +13,9 @@ const DEFAULTS = {
   bounds: null,
   progress: { stepId: null },
   // PoE2 Synergy Finder (etapas da build por loadout): URL local e a build escolhida (caminho do .loadouts.xml)
-  finder: { url: 'http://127.0.0.1:8777', build: null },
+  finder: { url: 'http://127.0.0.1:8777', build: null, root: 'C:/PoE2/poe2-synergy-finder' },
+  // Build por etapas lida da pasta (aba Regex): caminho do etapas.md escolhido
+  regexBuild: null,
   showBuild: true,
   showActMap: true,
   tab: '',

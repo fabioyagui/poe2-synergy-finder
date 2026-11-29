@@ -273,6 +273,41 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
   req.on('timeout', () => req.destroy(new Error('timeout')));
   req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE2_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 8 s' : e.message) }));
 }));
+// Builds por etapas do Finder lidas direto da pasta (sem o Finder aberto): <raiz>/builds-teste/<nome>/etapas.md,
+// gerado por `lab stages`. De cada "## L<N>" sai a regex de vendedor (entre crases), as gems e o gear da etapa.
+const FINDER_ROOT_DEFAULT = 'C:/PoE2/poe2-synergy-finder';
+function parseEtapas(md) {
+  const out = { nome: '', classe: '', etapas: [] };
+  let cur = null;
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trimEnd();
+    let m;
+    if ((m = /^# (.+)$/.exec(line)) && !out.nome) { out.nome = m[1].trim(); continue; }
+    if ((m = /^Classe: (.+?)\. Etapas:/.exec(line))) { out.classe = m[1].trim(); continue; }
+    if ((m = /^## L(\d+)(?: respec - (.+))?$/.exec(line))) { cur = { level: parseInt(m[1], 10), respec: m[2] || null, regex: '', gems: [], gear: [] }; out.etapas.push(cur); continue; }
+    if (!cur) continue;
+    if ((m = /^Regex para a busca nos vendedores.*?: `([^`]*)`/.exec(line))) { cur.regex = m[1]; continue; }
+    if ((m = /^- grupo \d+: (.+)$/.exec(line))) { cur.gems.push(m[1]); continue; }
+    if ((m = /^- ([A-Za-z 0-9]+): (.+?)(?: · degrau (\d))?(?: · (.+))?$/.exec(line)) && !/^grupo/.test(m[1])) { cur.gear.push({ slot: m[1], nome: m[2].replace(/ \([^)]*\)$/, ''), degrau: m[3] ? parseInt(m[3], 10) : null }); continue; }
+  }
+  return out;
+}
+ipcMain.handle('stages:list', () => {
+  const root = (config.finder && config.finder.root) || FINDER_ROOT_DEFAULT;
+  const dir = path.join(root, 'builds-teste');
+  const out = { root, builds: [] };
+  let names = [];
+  try { names = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); }
+  catch (e) { out.erro = 'pasta não encontrada: ' + dir; return out; }
+  for (const n of names.sort()) {
+    const f = path.join(dir, n, 'etapas.md');
+    try {
+      const b = parseEtapas(fs.readFileSync(f, 'utf8'));
+      if (b.etapas.length) out.builds.push({ path: f, pasta: n, nome: b.nome || n, classe: b.classe, etapas: b.etapas, mtime: fs.statSync(f).mtimeMs });
+    } catch (e) { /* sem etapas.md */ }
+  }
+  return out;
+});
 ipcMain.handle('guide:open', (_e, info) => guideOpen(info));
 ipcMain.handle('guide:toggle', (_e, info) => { if (guideWin && guideInfo && info && guideInfo.url === info.url) { guideClose(); return false; } return guideOpen(info); });
 ipcMain.handle('guide:close', () => { guideClose(); return false; });

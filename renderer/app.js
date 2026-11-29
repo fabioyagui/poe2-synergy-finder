@@ -142,6 +142,7 @@
       if (ev.cls && noteClass(ev.cls)) render();
       renderFooter();
       renderBuild(cur());
+      renderRegex(cur());
       const s = cur();
       if (s && s.lvl && ev.level > s.lvl + 3) showToast(`Nível ${ev.level}: você está ${ev.level - s.lvl} acima do alvo — mate menos!`);
       return;
@@ -848,6 +849,66 @@
     }).join('');
   }
 
+  // ---------- Regex da loja por ato: builds por etapas lidas da pasta do Finder (builds-teste/<nome>/etapas.md) ----------
+  // Cada etapa do `lab stages` traz a regex de vendedor (bases e afixos do gear daquela etapa). Para cada ato da rota o
+  // overlay escolhe a etapa de maior nível que ainda cabe no ato (nível <= último nível de área do ato): é o gear que
+  // dá para comprar e usar ali. Não precisa do Finder aberto: lê os arquivos.
+  const rx = { list: [], error: null, root: '' };
+  async function loadRegexBuilds() {
+    const r = await window.overlay.stagesList();
+    rx.list = (r && r.builds) || []; rx.error = (r && r.erro) || null; rx.root = (r && r.root) || '';
+    fillRegexSelect();
+    renderRegex(cur());
+  }
+  function fillRegexSelect() {
+    const sel = $('regexBuild'); if (!sel) return;
+    const want = state.cfg.regexBuild || '';
+    sel.innerHTML = '<option value="">— build —</option>';
+    rx.list.forEach((b) => { const o = document.createElement('option'); o.value = b.path; o.textContent = `${b.nome}${b.classe ? ' · ' + b.classe : ''}`; o.title = b.path; sel.appendChild(o); });
+    sel.value = rx.list.some((b) => b.path === want) ? want : '';
+    const fr = $('finderRoot'); if (fr && !fr.matches(':focus')) fr.value = (state.cfg.finder && state.cfg.finder.root) || rx.root || '';
+  }
+  // faixa de níveis de cada ato da rota: do menor ao maior nível das áreas que a rota visita no ato (cidade incluída)
+  function actLevelRange(act) {
+    const lv = state.all.filter((x) => x.act === act).map((x) => (AREAS[x.area] || {}).lv).filter((v) => v);
+    return lv.length ? { start: Math.min(...lv), end: Math.max(...lv) } : null;
+  }
+  function stageForAct(build, act) {
+    const r = actLevelRange(act); if (!r || !build.etapas.length) return null;
+    const fit = build.etapas.filter((e) => e.level <= r.end);
+    return fit.length ? fit[fit.length - 1] : build.etapas[0];
+  }
+  function regexBuild() { return rx.list.find((b) => b.path === state.cfg.regexBuild) || null; }
+  function rxBlock(e, label, sub, isCur) {
+    const gems = (e.gems || []).map((g) => esc(g.replace(/~~/g, ''))).join(' · ');
+    return `<div class="rx-act${isCur ? ' cur' : ''}"><div class="rx-head"><b>${esc(label)}</b><span class="rx-lv">${esc(sub)}</span><span class="spacer"></span>` +
+      (e.regex ? `<button class="copy" data-copy="${esc(e.regex)}">📋 Copiar</button>` : '<span class="rx-lv">sem gear planejada</span>') + `</div>` +
+      (e.regex ? `<span class="regex">${esc(e.regex)}</span>` : '') + (gems ? `<div class="rx-gems">${gems}</div>` : '') + `</div>`;
+  }
+  function renderRegex(step) {
+    const body = $('regexBody'); if (!body || !step) return;
+    const b = regexBuild();
+    if (rx.error && !rx.list.length) { body.innerHTML = `<div class="it-line">⚠ ${esc(rx.error)}</div><div class="it-line muted small">Aponte a pasta do Finder em ⚙ (campo abaixo da build) ou gere uma build com <b>lab stages</b>.</div>`; return; }
+    if (!b) { body.innerHTML = `<div class="it-line muted">Escolha a build acima (${rx.list.length} com etapas em builds-teste). A regex vem do gear planejado em cada etapa; cole na busca da loja.</div>`; return; }
+    let h = '';
+    R.acts.forEach((a) => {
+      const e = stageForAct(b, a.act); if (!e) return;
+      const r = actLevelRange(a.act);
+      h += rxBlock(e, a.name, `etapa L${e.level}${e.respec ? ' respec' : ''} · zonas ${r.start}-${r.end}`, a.act === step.act);
+    });
+    const lvl = state.playerLevel;
+    if (lvl) {
+      const mine = b.etapas.filter((e) => e.level <= lvl).pop() || b.etapas[0];
+      h += `<div class="it-line muted small">Sua etapa pelo nível do log (Lv ${lvl}): <b>L${mine.level}</b>. A regex do ato vale para o que a loja daquele ato vende; a da sua etapa, para o gear que você já pode usar.</div>`;
+    }
+    h += `<details class="rx-all"><summary>Todas as etapas (${b.etapas.length})</summary>` + b.etapas.map((e) => rxBlock(e, `L${e.level}${e.respec ? ' respec - ' + e.respec : ''}`, (e.gear || []).map((g) => g.nome).join(', '), false)).join('') + `</details>`;
+    body.innerHTML = h;
+    body.querySelectorAll('button[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+      await window.overlay.copyText(btn.dataset.copy);
+      showToast('Regex copiada: cole na busca da loja do vendedor');
+    }));
+  }
+
   // ---------- Consertar: personagem real (snapshot do PoB) contra a etapa do plano, o mais distante primeiro ----------
   const fix = { data: null, error: null, loading: false };
   async function loadFix() {
@@ -1013,7 +1074,7 @@
   }
 
   // ---------- Abas: um painel por vez (itens, build, mapa do ato, leitura da zona); nenhuma aberta = tela limpa ----------
-  const TABS = [['items', 'Itens'], ['build', 'Build'], ['fix', 'Consertar'], ['actmap', 'Mapa do ato'], ['layout', 'Zona']];
+  const TABS = [['items', 'Itens'], ['regex', 'Regex'], ['build', 'Build'], ['fix', 'Consertar'], ['actmap', 'Mapa do ato'], ['layout', 'Zona']];
   function renderTabs() {
     const bar = $('tabs'); if (!bar) return;
     const tab = state.cfg.tab || '';
@@ -1078,6 +1139,7 @@
     followGuide(s);
     renderItems(s);
     renderBuild(s);
+    renderRegex(s);
     renderActMap(s);
     renderNext(s);
     renderSkips(s);
@@ -1231,6 +1293,9 @@
     $('fixRefresh').addEventListener('click', () => loadFix());
     $('buildRefresh').addEventListener('click', () => { loadStages(); showToast('Recarregando as etapas do Finder…'); });
     $('buildListRefresh').addEventListener('click', () => loadBuildList());
+    $('regexRefresh').addEventListener('click', () => { loadRegexBuilds(); showToast('Procurando builds por etapas…'); });
+    $('regexBuild').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ regexBuild: e.target.value || null }); renderRegex(cur()); });
+    $('finderRoot').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ finder: { root: e.target.value.trim() || 'C:\\PoE2\\poe2-synergy-finder' } }); loadRegexBuilds(); });
     $('buildSelect').addEventListener('change', async (e) => {
       state.cfg = await window.overlay.setConfig({ finder: { build: e.target.value || null } });
       loadStages();
@@ -1296,6 +1361,7 @@
     state.timerHandle = setInterval(tick, 1000);
     loadBuildList();
     loadStages();
+    loadRegexBuilds();
     if (!state.cfg.clientTxt) $('statusText').textContent = 'Client.txt não encontrado — abra ⚙';
   }
   init();

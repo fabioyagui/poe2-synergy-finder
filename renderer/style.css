@@ -262,7 +262,7 @@ button.small { font-size: 0.8rem; padding: 1px 5px; }
 .tabs .tab:hover { border-color: var(--border); color: var(--gold2); }
 .tabs .tab.on { background: rgba(215,182,92,0.2); border-color: var(--gold); color: var(--gold2); font-weight: 700; }
 #app .tabbox { display: none; }
-#app[data-tab="fix"] #fixBox, #app[data-tab="items"] #itemsBox, #app[data-tab="build"] #buildBox, #app[data-tab="actmap"] #actMapBox, #app[data-tab="layout"] #mapBox { display: block; }
+#app[data-tab="fix"] #fixBox, #app[data-tab="regex"] #regexBox, #app[data-tab="items"] #itemsBox, #app[data-tab="build"] #buildBox, #app[data-tab="actmap"] #actMapBox, #app[data-tab="layout"] #mapBox { display: block; }
 #app:not([data-tab="actmap"]) #actStrip { display: none; }
 
 /* Consertar: distância do personagem ao plano */
@@ -543,3 +543,15 @@ select:focus, input[type=text]:focus { outline: none; border-color: var(--gold);
 .todo:empty { display: none; }
 .panel.compact .ignore, .panel.compact .here-meta, .panel.compact .todo-label { display: none; }
 .step-id { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.3px; color: var(--muted); background: rgba(255,255,255,0.06); vertical-align: 1px; user-select: all; }
+
+/* aba Regex: um bloco por ato, o ato atual em destaque; a regex inteira fica visível para conferir antes de colar */
+#regexBuild { max-width: 52%; font-size: 0.78rem; padding: 1px 4px; }
+.rx-act { margin-top: 5px; padding: 5px 8px; border-radius: 0 8px 8px 0; background: var(--surface); border-left: 2px solid rgba(127, 182, 220, 0.55); }
+.rx-act.cur { border-left-color: var(--gold); background: rgba(201, 166, 78, 0.09); }
+.rx-act .rx-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rx-act .rx-head b { color: var(--gold2); font-size: 0.86rem; }
+.rx-act .rx-lv { font-size: 0.74rem; color: var(--muted); }
+.rx-act .regex { display: block; margin-top: 3px; }
+.rx-act .rx-gems { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+.rx-all { margin-top: 6px; }
+.rx-all summary { cursor: pointer; font-size: 0.8rem; color: var(--muted); }

@@ -98,6 +98,16 @@
           <div id="buildBody"></div>
         </div>
 
+        <div id="regexBox" class="itemsbox tabbox">
+          <div class="row map-head">
+            <span class="link fx-title">📋 Regex da loja por ato</span>
+            <span class="spacer"></span>
+            <select id="regexBuild" title="Build por etapas (pasta builds-teste do Finder, gerada por lab stages)"><option value="">— build —</option></select>
+            <button id="regexRefresh" class="icon small" title="Procurar builds de novo na pasta do Finder">↻</button>
+          </div>
+          <div id="regexBody"></div>
+        </div>
+
         <div id="fixBox" class="itemsbox tabbox">
           <div class="row map-head">
             <span class="link fx-title">🩺 Consertar: o que está mais longe do plano</span>
@@ -189,6 +199,9 @@
           </div>
           <div class="row">
             <input id="finderUrl" type="text" placeholder="http://127.0.0.1:8777">
+          </div>
+          <div class="row">
+            <input id="finderRoot" type="text" placeholder="C:\PoE2\poe2-synergy-finder" title="Pasta do Finder: as builds por etapas são lidas de builds-teste/<nome>/etapas.md (aba Regex)">
           </div>
           <small id="buildStatus" class="muted">O PoE2 Synergy Finder precisa estar aberto (START_POE2_SYNERGY_FINDER.bat). As builds vêm da pasta Builds do PoB e de builds-teste.</small>
         </div>

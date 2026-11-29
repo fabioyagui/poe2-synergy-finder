@@ -50,6 +50,11 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
 - **Mapa do ato (🧭)**: sem a tabela MapPins do PoE 2 ainda, as zonas da rota são desenhadas num layout automático
   pelas ligações (`renderer/actmap.js`). Quando houver extração dos pinos do jogo, basta preencher
   `renderer/data/mappins.js` no mesmo formato do PoE 1.
+- **Regex da loja por ato (📋, aba Regex)**: escolha uma build por etapas (as pastas `builds-teste/<nome>/` do Finder,
+  geradas por `lab stages`; o overlay lê o `etapas.md` direto, sem o Finder aberto) e cada ato ganha um botão
+  **Copiar** com a regex de vendedor da etapa que cabe naquele ato (a de maior nível que não passa do último nível de
+  área do ato). O ato atual fica em destaque; "Todas as etapas" lista cada L<N> com o gear planejado. A pasta do Finder
+  é configurável em ⚙ (padrão `C:/PoE2/poe2-synergy-finder`).
 - **Build do Finder (🧪) e Consertar (🩺)**: o painel está pronto, mas o PoE2 Synergy Finder ainda não expõe
   `/api/pob/stages`, `/api/pob/stages/builds` e `/api/pob/diagnose` (o do PoE 1 expõe). Até lá o painel avisa
   "Finder fechado" e o resto segue normal.

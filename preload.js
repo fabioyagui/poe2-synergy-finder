@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('overlay', {
   onClickThrough: (cb) => ipcRenderer.on('click-through', (_e, on) => cb(on)),
   simulate: (ev) => ipcRenderer.invoke('simulate', ev),
   finderGet: (p) => ipcRenderer.invoke('finder:get', p),
+  stagesList: () => ipcRenderer.invoke('stages:list'),
   lockHover: (on) => ipcRenderer.send('lock-hover', !!on),
   copyText: (t) => ipcRenderer.invoke('clipboard:write', t),
   guideOpen: (info) => ipcRenderer.invoke('guide:open', info),
