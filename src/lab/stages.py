@@ -340,6 +340,28 @@ def vendor_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
     return regex
 
 
+def vendor_affix_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
+    """Regex mais larga para caçar upgrade: só os tokens dos afixos (VENDOR_TOKENS) que o gear da etapa pede, sem as
+    bases. Acha qualquer item da loja com vida, resistência ou atributo que o plano quer."""
+    affixes, seen, regex = [], set(), ""
+    for it in items:
+        for line in explicit_mods(it.get("texto") or ""):
+            low = line.lower()
+            for pattern, token in VENDOR_TOKENS:
+                if re.search(pattern, low):
+                    affixes.append(token)
+                    break
+    for token in affixes:
+        if not token or token in seen:
+            continue
+        candidate = token if not regex else f"{regex}|{token}"
+        if len(candidate) > limit:
+            break
+        seen.add(token)
+        regex = candidate
+    return regex
+
+
 def with_notes(xml: str, text: str) -> str:
     """Grava `text` em <Notes> do XML do PoB (substitui o que havia)."""
     escaped = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

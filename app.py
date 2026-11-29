@@ -60,6 +60,10 @@ def make_handler(application):
         def valid_host(self):
             host=self.headers.get('Host','')
             return host in {f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'}
+        LOCAL_APPS={'poe2-overlay','poe2-explorer'}
+        def local_app(self):
+            # Cliente local identificado (overlay do jogo, interface do Finder), conectado desta maquina.
+            return self.client_address[0] in ('127.0.0.1','::1') and self.headers.get('X-Local-App') in self.LOCAL_APPS
         def json(self,data,status=200):
             raw=json.dumps(data,ensure_ascii=False).encode()
             self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8')
@@ -78,6 +82,20 @@ def make_handler(application):
             try:
                 if p.path=='/api/status':return self.json(cat.status())
                 if p.path=='/api/pob/current':return self.json(pob_bridge.load_current() or {'imported':False})
+                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/diagnose'):
+                    # Overlay de campanha (PoE2 Rush Overlay) e outros clientes locais: só com o cabecalho da app local,
+                    # vindo desta maquina (o navegador nao consegue mandar o cabecalho de outra origem).
+                    if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
+                    from src.lab import pob_api
+                    if p.path=='/api/pob/stages/builds':return self.json({'ok':True,'builds':pob_api.list_loadout_builds()})
+                    try:
+                        if p.path=='/api/pob/stages':return self.json(pob_api.stages_for_file(get('path')))
+                        # Personagem real (snapshot importado no PoB 2) contra a etapa do plano: o mais distante primeiro.
+                        from src.lab import diagnose,service as lab_service
+                        lab_service._require_engine()
+                        with lab_service._lock:return self.json(diagnose.diagnose_files(get('plan'),get('snapshot') or None))
+                    except (FileNotFoundError,ValueError) as e:return self.json({'ok':False,'erro':str(e)},404)
+                    except RuntimeError as e:return self.json({'ok':False,'erro':str(e)},503)
                 if p.path=='/api/build/tree-analysis':return self.json(pob_bridge.current_tree_analysis(cat))
                 if p.path=='/api/ggg/status':
                     st=ggg_api.status()

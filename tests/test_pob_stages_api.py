@@ -1,0 +1,400 @@
+"""Endpoints do overlay de campanha (src/lab/pob_api, src/lab/diagnose): leitura pura dos loadouts, rotas GET
+/api/pob/stages/builds, /api/pob/stages e /api/pob/diagnose no app.py, e o diagnóstico no PoB 2 headless.
+
+A build de teste é um arquivo de loadouts sintético (Huntress Spirit Walker, L15 e L30, Twister), no formato que
+`lab stages` grava (um Spec, SkillSet, ItemSet e ConfigSet por etapa, mesmo título). O teste com o motor real usa
+builds-teste/starter-spiritwalker-twister quando a pasta e o motor existem.
+"""
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+from src import pob_engine
+from src.lab import diagnose, pob_api, stages
+
+REPO = Path(__file__).resolve().parent.parent
+TWISTER = REPO / "builds-teste" / "starter-spiritwalker-twister"
+
+try:
+    POB_SKIP = "" if pob_engine.setup_status()["ready"] else "Motor PoB não configurado nesta máquina"
+except Exception as exc:  # pragma: no cover
+    POB_SKIP = f"diagnóstico do motor falhou: {exc}"
+
+
+def catalog_ok() -> bool:
+    try:
+        from src.lab import data
+        return bool(data.gem_levels("Twister"))
+    except Exception:
+        return False
+
+
+SPEAR = """Rarity: MAGIC
+Heavy Hunting Spear of the Hunter
+Hunting Spear
+Quality: 20
+LevelReq: 10
+Implicits: 1
+Grants Skill: Spear Throw
+Adds 6 to 11 Physical Damage"""
+RING = """Rarity: NORMAL
+Two-Stone Ring
+Two-Stone Ring
+LevelReq: 0
+Implicits: 1
++16% to Fire and Cold Resistances"""
+BODY = """Rarity: MAGIC
+Healthy Rogue Armour
+Rogue Armour
+LevelReq: 11
+Implicits: 0
++29 to maximum Life"""
+
+
+def _skill(gems, source=None):
+    src = f' source="{source}"' if source else ""
+    rows = "".join(f'<Gem nameSpec="{n}" level="{l}" quality="0" enabled="true" skillId="{s}"/>' for n, l, s in gems)
+    return f'<Skill{src} label="" mainActiveSkill="1" enabled="true">{rows}</Skill>'
+
+
+LOADOUTS = f"""<PathOfBuilding2>
+<Build characterLevelAutoMode="false" mainSocketGroup="1" ascendClassName="Spirit Walker" className="Huntress" level="30" targetVersion="0_1"/>
+<Tree activeSpec="2">
+<Spec treeVersion="0_5" classId="8" ascendClassId="2" nodes="28992,42781,50459,30695,22049,56651,35660,22795,63493,4313,55429,13783,60505,6789,18548,35234" title="L15"/>
+<Spec treeVersion="0_5" classId="8" ascendClassId="2" nodes="42781,50459,18818,50912,63493,4313,55429,56651,35234,56493,34233,62743,21746,65009,29517,22049,56045,28992,46782,31855,35660,51522,43877,20916,32701,6789,21314,61196,30695,37408,22795,18548,19808,43691,24647,32545,13783,37769,53698,49461,60505" title="L30"/>
+</Tree>
+<Skills activeSkillSet="2">
+<SkillSet id="1" title="L15">{_skill([("Twister", 5, "TwisterPlayer"), ("Heft", 1, "SupportHeftPlayer")])}{_skill([("Whirling Slash", 5, "WhirlingSlashPlayer")])}{_skill([("Spear Throw", 1, "SpearThrowPlayer")], "Item:1:Hunting Spear")}</SkillSet>
+<SkillSet id="2" title="L30">{_skill([("Twister", 8, "TwisterPlayer"), ("Heft", 1, "SupportHeftPlayer"), ("Rapid Attacks I", 1, "SupportRapidAttacksPlayer")])}{_skill([("Whirling Slash", 8, "WhirlingSlashPlayer")])}{_skill([("Spear Throw", 1, "SpearThrowPlayer")], "Item:1:Hunting Spear")}</SkillSet>
+</Skills>
+<Items activeItemSet="2">
+<Item id="1">{SPEAR}</Item><Item id="2">{RING}</Item><Item id="3">{BODY}</Item>
+<ItemSet useSecondWeaponSet="false" id="1" title="L15"><Slot name="Weapon 1" itemId="1"/><Slot name="Ring 1" itemId="2"/><Slot name="Body Armour" itemId="0"/></ItemSet>
+<ItemSet useSecondWeaponSet="false" id="2" title="L30"><Slot name="Weapon 1" itemId="1"/><Slot name="Ring 1" itemId="2"/><Slot name="Body Armour" itemId="3"/></ItemSet>
+</Items>
+<Config activeConfigSet="2">
+<ConfigSet title="L15" id="1"><Input name="enemyLevel" number="15"/><Input name="resistancePenalty" number="0"/></ConfigSet>
+<ConfigSet title="L30" id="2"><Input name="enemyLevel" number="30"/></ConfigSet>
+</Config>
+<Notes>teste</Notes>
+</PathOfBuilding2>"""
+
+ETAPAS_MD = """# teste
+
+Classe: Huntress (Spirit Walker). Etapas: L15.xml, L30.xml.
+
+## L15
+
+Arquivo: `L15.xml`. Inimigo nível 15, penalidade de resistência 0.
+Pontos: 14 de 18 disponíveis, 83 do plano fora do orçamento.
+
+Gems:
+
+- grupo 1: Twister 5, Heft 1, ~~Rapid Attacks I~~ (libera no L18, nível mínimo acima de 15)
+- grupo 2: Whirling Slash 5
+
+Gear:
+
+- Weapon 1: Heavy Hunting Spear of the Hunter (Hunting Spear) · degrau 2 · lança mágica: dano físico plano (Transmute)
+- Ring 1: Two-Stone Ring · degrau 1 · +16% fogo e gelo implícito
+
+Regex para a busca nos vendedores (bases e afixos desta etapa, até 250 caracteres): `hunting spear|phys|two-stone`
+
+| Stat | Valor |
+|---|---|
+| Life | 338 |
+
+- Aviso: 4 pontos de passiva sem uso
+
+## L30 respec - mais dano
+
+Motivo: mais dano.
+"""
+
+GUIDE = """<PathOfBuilding2><Build level="90" className="Witch" mainSocketGroup="1"/>
+<Tree activeSpec="1"><Spec title="Act 1" nodes=""/><Spec title="Act 3" nodes=""/><Spec title="---- Maps ----" nodes=""/>
+<Spec title="Level 75 - Swap {1}" nodes=""/><Spec title="Endgame {2,3}" nodes=""/></Tree>
+<Skills><SkillSet id="1" title="Act 1"><Skill><Gem nameSpec="Spark"/></Skill></SkillSet>
+<SkillSet id="2" title="Acts 2-3"><Skill><Gem nameSpec="Arc"/></Skill></SkillSet>
+<SkillSet id="3" title="Swap {1}"><Skill><Gem nameSpec="Fireball"/></Skill></SkillSet>
+<SkillSet id="4" title="End {2,3}"><Skill><Gem nameSpec="Frostbolt"/></Skill></SkillSet></Skills>
+<Items><ItemSet id="1" title="Acts 1-4 Gear"/><ItemSet id="2" title="Gear {1,2,3}"/></Items>
+<Config><ConfigSet id="1" title="A {1}"/><ConfigSet id="2" title="B {2,3}"/></Config></PathOfBuilding2>"""
+
+
+class PureTests(unittest.TestCase):
+    def test_title_level_and_md_parsing(self):
+        self.assertEqual(pob_api.title_level("L45 respec - dano", 1), 45)
+        self.assertEqual(pob_api.title_level("A1 Nome (L12)", 1), 12)
+        self.assertEqual(pob_api.title_level("Level 75 - Swap {1}", 90), 75)
+        self.assertEqual(pob_api.title_level("Default", 7), 7)
+        self.assertEqual(pob_api.title_level("Act 2", 90), sorted(stages.load_acts())[2][0])
+        parsed = pob_api.parse_etapas_md(ETAPAS_MD)
+        self.assertEqual(parsed["L15"]["gear"], {"Weapon 1": {"degrau": "2", "nota": "lança mágica: dano físico plano (Transmute)"},
+                                                 "Ring 1": {"degrau": "1", "nota": "+16% fogo e gelo implícito"}})
+        self.assertEqual((parsed["L15"]["regex"], parsed["L15"]["avisos"]), ("hunting spear|phys|two-stone", ["4 pontos de passiva sem uso"]))
+        self.assertEqual(parsed["L15"]["presas"], {1: ["Rapid Attacks I"], 2: []})
+        self.assertEqual(parsed["L30 respec - mais dano"]["motivo"], "mais dano")
+
+    def test_parse_loadouts_one_per_stage(self):
+        parsed = pob_api.parse_loadouts(LOADOUTS)
+        self.assertEqual((parsed["classe"], parsed["ascendencia"], parsed["level"]), ("Huntress", "Spirit Walker", 30))
+        self.assertNotIn("bandit", parsed)
+        self.assertEqual([l["titulo"] for l in parsed["loadouts"]], ["L15", "L30"])
+        self.assertEqual([l["ativo"] for l in parsed["loadouts"]], [False, True])
+        l15, l30 = parsed["loadouts"]
+        self.assertEqual([g["name"] for grp in l15["grupos"] for g in grp["gems"]], ["Twister", "Heft", "Whirling Slash", "Spear Throw"])
+        self.assertTrue(l15["grupos"][2]["source"])  # grupo concedido pelo item fica na lista para o índice bater com o PoB
+        self.assertEqual([g["slot"] for g in l15["gear"]], ["Weapon 1", "Ring 1"])  # itemId 0 não é item
+        self.assertEqual([g["slot"] for g in l30["gear"]], ["Weapon 1", "Ring 1", "Body Armour"])
+        weapon = l15["gear"][0]
+        self.assertEqual((weapon["base"], weapon["raridade"], weapon["mods"]), ("Hunting Spear", "MAGIC", ["Adds 6 to 11 Physical Damage"]))
+        self.assertEqual(l15["config"], {"enemyLevel": "15", "resistancePenalty": "0"})
+        self.assertEqual(len(l15["nodes"]), 16)
+
+    def test_guide_link_ids_and_act_sets(self):
+        """Como o menu Loadouts do PoB: o mesmo id entre chaves liga conjuntos de nomes diferentes; guia com "Act 3"
+        na árvore e "Acts 2-3" nas gems vira uma etapa por ato, marcada `inferido`."""
+        p = pob_api.parse_loadouts(GUIDE)
+        got = [(l["titulo"], l["inferido"], [g["name"] for grp in l["grupos"] for g in grp["gems"]]) for l in p["loadouts"]]
+        self.assertEqual(got, [("Act 1", True, ["Spark"]), ("Act 3", True, ["Arc"]), ("Level 75 - Swap {1}", False, ["Fireball"]),
+                               ("Endgame {2}", False, ["Frostbolt"]), ("Endgame {3}", False, ["Frostbolt"])])
+
+    def test_vendor_affix_regex(self):
+        items = pob_api.parse_loadouts(LOADOUTS)["loadouts"][1]["gear"]
+        self.assertEqual(stages.vendor_affix_regex(items), "phys|life")
+        self.assertTrue(stages.vendor_regex(items).startswith("hunting spear|phys|life|two-stone"))
+
+    @unittest.skipUnless(catalog_ok(), "catálogo de gems do PoB 2 indisponível")
+    def test_stages_for_pob_reads_folder_and_next_milestone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "teste"
+            folder.mkdir()
+            (folder / "etapas.md").write_text(ETAPAS_MD, encoding="utf-8")
+            (folder / "juiz.json").write_text(json.dumps({"etapas": [{"arquivo": "L15.xml", "aprovada": True, "medidas": {"DPS": 369.5},
+                                                                       "reprovas": [], "avisos": ["aviso do juiz"]}]}), encoding="utf-8")
+            out = pob_api.stages_for_pob(LOADOUTS, str(folder / "teste.loadouts.xml"))
+        self.assertTrue(out["ok"])
+        self.assertEqual((out["ativo"], out["recompensas"], out["fonte"]), ("L30", {}, {"etapas_md": True, "juiz_json": True, "rota_campanha": False}))
+        self.assertEqual([e["titulo"] for e in out["etapas"]], ["L15", "L30"])
+        e15, e30 = out["etapas"]
+        # config da etapa: o Input vale; sem Input, a penalidade da faixa (stages.RESIST_PENALTY) marcada como estimada
+        self.assertEqual((e15["config"]["resistancePenalty"], e15["config"]["penalidade_estimada"]), (0, False))
+        self.assertEqual((e30["config"]["resistancePenalty"], e30["config"]["penalidade_estimada"]), (stages.resistance_penalty(30), True))
+        # pontos sem bandido; nós menos os inícios e a ascendência do nível (bate com o etapas.md: 14 de 18)
+        self.assertEqual(e15["pontos"], {"disponiveis": stages.passive_points(15, stages.load_acts()), "usados_estimado": 14, "ascendencia": 0})
+        self.assertNotIn("bandido", e15["pontos"])
+        self.assertEqual(e15["metas"]["trilha"], "campanha")
+        self.assertEqual((e15["metas"]["resistencia"], e15["metas"]["gear_campanha"]), (0, {"pecas_com_afixo": 3, "afixos_por_peca": 1}))
+        # gear com degrau e nota do etapas.md; juiz.json por etapa
+        weapon = next(g for g in e15["gear"] if g["slot"] == "Weapon 1")
+        self.assertEqual((weapon["degrau"], weapon["base"]), ("2", "Hunting Spear"))
+        self.assertNotIn("texto", weapon)
+        self.assertEqual((e15["aprovada"], e15["medidas"]), (True, {"DPS": 369.5}))
+        self.assertEqual(e15["avisos"], ["4 pontos de passiva sem uso", "aviso do juiz"])
+        self.assertIsNone(e30["aprovada"])
+        # gem presa do etapas.md entra riscada no grupo do plano; `onde` diz a gema bruta
+        gems15 = {g["name"]: g for grp in e15["gems"] for g in grp["gems"]}
+        self.assertFalse(gems15["Rapid Attacks I"]["liberada"])
+        self.assertTrue(gems15["Twister"]["liberada"] and gems15["Twister"]["nova"])
+        self.assertTrue(gems15["Twister"]["onde"].startswith("gema bruta de skill"))
+        self.assertTrue(gems15["Heft"]["suporte"] and gems15["Heft"]["onde"].startswith("gema bruta de suporte"))
+        self.assertEqual(gems15["Twister"]["marco"], "")
+        self.assertEqual(e15["grupo_principal"], 1)
+        # regex: bases e afixos do gear, sem loja por ato nem soquetes
+        self.assertEqual(e15["regex_vendedor"], "hunting spear|phys|two-stone")
+        self.assertIsNone(e15["regex_por_ato"])
+        self.assertEqual(e30["regex_afixos"], "phys|life")
+        # o que pegar: na primeira etapa tudo que está liberado (como drop de gema bruta); na segunda só o novo
+        self.assertEqual(sorted(p["name"] for p in e15["pegar"]), ["Heft", "Twister", "Whirling Slash"])
+        self.assertTrue(all(p["tipo"] == "drop" and p["npc"] == "" and p["onde"] for p in e15["pegar"]))
+        self.assertEqual([p["name"] for p in e30["pegar"]], ["Rapid Attacks I"])
+        # próximo marco
+        self.assertEqual(e15["proximo"]["titulo"], "L30")
+        self.assertIn("gems que liberam: Rapid Attacks I", e15["proximo"]["mudancas"])
+        self.assertIn("gear nova: Body Armour", e15["proximo"]["mudancas"])
+        self.assertIn(f"+{e30['pontos']['disponiveis'] - e15['pontos']['disponiveis']} pontos de passiva", e15["proximo"]["mudancas"])
+        self.assertIsNone(e30["proximo"])
+        with self.assertRaises(ValueError):
+            pob_api.stages_for_pob("<nope", None)
+        with self.assertRaises(ValueError):
+            pob_api.stages_for_pob("", None)
+
+    def test_maps_stage_targets(self):
+        """Do nível de mapas em diante a trilha é a da build e a resistência conta (sem gear de campanha)."""
+        xml = LOADOUTS.replace('title="L30"', 'title="L70"').replace('level="30"', 'level="70"')
+        e70 = pob_api.stages_for_pob(xml, None)["etapas"][1]
+        self.assertEqual((e70["level"], e70["metas"]["trilha"], e70["metas"]["resistencia"], e70["metas"]["gear_campanha"]), (70, "starter", 75, None))
+        self.assertEqual(e70["config"]["resistancePenalty"], -60)
+
+
+class FileTests(unittest.TestCase):
+    def test_list_and_read_from_known_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            etapas = Path(tmp) / "etapas"
+            (etapas / "Teste").mkdir(parents=True)
+            (etapas / "Teste" / "Teste.loadouts.xml").write_text(LOADOUTS, encoding="utf-8")
+            pob = Path(tmp) / "pob"
+            pob.mkdir()
+            (pob / "Guia.xml").write_text(GUIDE, encoding="utf-8")
+            (pob / "Teste.xml").write_text(GUIDE, encoding="utf-8")  # mesmo nome da build de etapas: vale a de etapas
+            outside = Path(tmp) / "fora.loadouts.xml"
+            outside.write_text(LOADOUTS, encoding="utf-8")
+            from src.lab import service
+            with mock.patch.object(service, "_pob_builds_dir", return_value=pob), \
+                    mock.patch.object(pob_api, "_project", return_value=Path(tmp) / "nada"):
+                with mock.patch.object(pob_api, "_loadout_dirs", return_value=[pob, etapas]):
+                    builds = {b["nome"]: b["tipo"] for b in pob_api.list_loadout_builds()}
+                    self.assertEqual(builds, {"Teste": "etapas", "Guia (PoB)": "pob"})
+                    out = pob_api.stages_for_file(str(etapas / "Teste" / "Teste.loadouts.xml"))
+                    self.assertEqual([e["titulo"] for e in out["etapas"]], ["L15", "L30"])
+                    self.assertEqual(out["arquivo"]["nome"], "Teste.loadouts.xml")
+                    self.assertEqual(len(pob_api.stages_for_file(str(pob / "Guia.xml"))["etapas"]), 5)
+                    with self.assertRaises(FileNotFoundError):
+                        pob_api.stages_for_file(str(outside))
+                    with self.assertRaises(FileNotFoundError):
+                        diagnose.diagnose_files(str(outside))
+
+
+class DiagnosePureTests(unittest.TestCase):
+    def test_select_loadout_and_stage_for(self):
+        plan = pob_api.parse_loadouts(LOADOUTS)
+        self.assertEqual(diagnose.stage_for(plan, 20, {"Twister"}, "Twister")["titulo"], "L15")
+        self.assertEqual(diagnose.stage_for(plan, 31, {"Twister"}, "Twister")["titulo"], "L30")
+        self.assertIsNone(diagnose.stage_for(plan, 9, set(), None))
+        # quem ainda usa a skill antiga é comparado com a etapa de antes da troca
+        swapped = LOADOUTS.replace('nameSpec="Twister" level="8"', 'nameSpec="Lightning Spear" level="8"')
+        plan2 = pob_api.parse_loadouts(swapped)
+        self.assertEqual(diagnose.stage_for(plan2, 40, {"Twister", "Heft"}, "Twister")["titulo"], "L15")
+        self.assertEqual(diagnose.stage_for(plan2, 40, {"Lightning Spear"}, "Lightning Spear")["titulo"], "L30")
+        one = diagnose.select_loadout(LOADOUTS, "L15")
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(one)
+        self.assertEqual([s.get("title") for s in root.findall("Tree/Spec")], ["L15"])
+        self.assertEqual([s.get("title") for s in root.findall("Items/ItemSet")], ["L15"])
+        self.assertEqual(sorted(i.get("id") for i in root.findall("Items/Item")), ["1", "2"])  # só os itens que o loadout usa
+        with self.assertRaises(ValueError):
+            diagnose.select_loadout(LOADOUTS, "L99")
+        from src.lab import judge
+        facts = judge.parse_build(one)
+        self.assertEqual(diagnose.main_of(facts["groups"]), ("Twister", 1, 1))
+
+
+class HttpTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import app
+        from src import storage
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.folder = Path(cls.temp.name) / "builds"
+        cls.folder.mkdir()
+        (cls.folder / "Teste.loadouts.xml").write_text(LOADOUTS, encoding="utf-8")
+        from src.lab import service
+        cls.patches = [mock.patch.object(storage, "DB", Path(cls.temp.name) / "db.sqlite"),
+                       mock.patch.object(pob_api, "_loadout_dirs", return_value=[cls.folder]),
+                       mock.patch.object(service, "_pob_builds_dir", return_value=None)]
+        for p in cls.patches:
+            p.start()
+        cls.server = ThreadingHTTPServer(("127.0.0.1", 0), app.make_handler(app.Application()))
+        cls.url = f"http://127.0.0.1:{cls.server.server_port}"
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        for p in reversed(cls.patches):
+            p.stop()
+        cls.temp.cleanup()
+
+    def get(self, route, app_name="poe2-overlay"):
+        headers = {"X-Local-App": app_name} if app_name else {}
+        req = urllib.request.Request(self.url + route, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
+
+    def test_routes_contract(self):
+        from urllib.parse import quote
+        code, out = self.get("/api/pob/stages/builds")
+        self.assertEqual(code, 200, out)
+        self.assertEqual([b["nome"] for b in out["builds"]], ["Teste"])
+        path = out["builds"][0]["path"]
+        code, out = self.get("/api/pob/stages?path=" + quote(path))
+        self.assertEqual(code, 200, out)
+        self.assertEqual([e["titulo"] for e in out["etapas"]], ["L15", "L30"])
+        self.assertEqual(out["pob_stages_api"], pob_api.POB_STAGES_API)
+        self.assertEqual(self.get("/api/pob/stages?path=" + quote(str(self.folder / "nada.xml")))[0], 404)
+        # sem o cabeçalho da app local, ou com outro nome: recusado
+        self.assertEqual(self.get("/api/pob/stages/builds", app_name=None)[0], 403)
+        self.assertEqual(self.get("/api/pob/stages/builds", app_name="poe1-overlay")[0], 403)
+        self.assertEqual(self.get("/api/pob/stages/builds", app_name="poe2-explorer")[0], 200)
+
+    def test_diagnose_route_passthrough_and_errors(self):
+        from urllib.parse import quote
+        from src.lab import service
+        plan = str(self.folder / "Teste.loadouts.xml")
+        with mock.patch.object(service, "_require_engine"), \
+                mock.patch.object(diagnose, "diagnose_files", return_value={"ok": True, "nivel": 20, "etapa": "L15", "consertar": [], "em_dia": []}) as d:
+            code, out = self.get("/api/pob/diagnose?plan=" + quote(plan))
+            self.assertEqual((code, out["etapa"]), (200, "L15"))
+            d.assert_called_once_with(plan, None)
+        with mock.patch.object(service, "_require_engine"), \
+                mock.patch.object(diagnose, "diagnose_files", side_effect=FileNotFoundError("não achei o snapshot")):
+            code, out = self.get("/api/pob/diagnose?plan=" + quote(plan))
+            self.assertEqual((code, out["ok"]), (404, False))
+            self.assertIn("snapshot", out["erro"])
+        with mock.patch.object(service, "_require_engine", side_effect=RuntimeError("Motor PoB não configurado")):
+            self.assertEqual(self.get("/api/pob/diagnose?plan=" + quote(plan))[0], 503)
+        self.assertEqual(self.get("/api/pob/diagnose?plan=" + quote(plan), app_name=None)[0], 403)
+
+
+@unittest.skipIf(POB_SKIP, POB_SKIP)
+@unittest.skipUnless((TWISTER / "starter-spiritwalker-twister.loadouts.xml").exists(), "build de etapas da Twister ausente")
+class RealEngineTests(unittest.TestCase):
+    """O diagnóstico mede snapshot e etapa no PoB 2 headless: a própria etapa L30 como snapshot (nível 30) tem de sair
+    toda em dia, e um personagem sem nada tem de ficar longe do alvo em vida, dano e gems."""
+
+    def test_diagnose_stage_against_itself_and_against_nothing(self):
+        import xml.etree.ElementTree as ET
+        from src.lab.engine import Lab
+        plan_xml = (TWISTER / "starter-spiritwalker-twister.loadouts.xml").read_text(encoding="utf-8")
+        snap_xml = diagnose.select_loadout(plan_xml, "L30")
+        root = ET.fromstring(snap_xml)
+        root.find("Build").set("level", "30")
+        snap_xml = ET.tostring(root, encoding="unicode")
+        with Lab() as lab:
+            out = diagnose.diagnose(snap_xml, plan_xml, lab)
+            self.assertEqual((out["ok"], out["nivel"], out["etapa"], out["classe"]), (True, 30, "L30", "Huntress"))
+            self.assertEqual([r["nome"] for r in out["consertar"]], [], out["consertar"])
+            names = {r["nome"] for r in out["em_dia"]}
+            self.assertIn("Vida", names)
+            self.assertIn("Supports na skill principal (Twister)", names)
+            self.assertTrue(any(n.startswith("Dano da skill principal") for n in names))
+            # personagem nu no nível 30: longe em vida, dano, gems e gear; cada linha traz distância e como consertar
+            bare = ('<PathOfBuilding2><Build level="30" className="Huntress" ascendClassName="Spirit Walker" mainSocketGroup="1"/>'
+                    '<Tree activeSpec="1"><Spec treeVersion="0_5" classId="8" ascendClassId="2" nodes="28992"/></Tree>'
+                    '<Skills activeSkillSet="1"><SkillSet id="1"/></Skills><Items activeItemSet="1"><ItemSet id="1"/></Items>'
+                    '<Config activeConfigSet="1"><ConfigSet id="1"/></Config></PathOfBuilding2>')
+            out2 = diagnose.diagnose(bare, plan_xml, lab)
+            far = {r["nome"]: r for r in out2["consertar"]}
+            self.assertEqual(out2["etapa"], "L30")  # sem a skill do plano, vale a última etapa de nível <= 30
+            self.assertEqual(far["Gems da etapa no personagem"]["atual"], 0)
+            self.assertTrue(far["Gems da etapa no personagem"]["detalhe"] and "gema bruta" in far["Gems da etapa no personagem"]["detalhe"][0])
+            self.assertEqual(far["Slots de equipamento preenchidos"]["atual"], 0)
+            self.assertGreaterEqual(far["Vida"]["distancia"], 0.15)
+            self.assertEqual(out2["consertar"], sorted(out2["consertar"], key=lambda r: -r["distancia"]))
+            self.assertTrue(all(r["estado"] in ("longe", "médio", "perto") and r["como"] for r in out2["consertar"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
