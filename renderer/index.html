@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
-  <title>PoE Rush Overlay</title>
+  <title>PoE2 Rush Overlay</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -54,7 +54,7 @@
       <span class="spacer"></span>
       <button id="btnPrev" class="icon" title="Passo anterior (Ctrl+Alt+←)">◀</button>
       <button id="btnNext" class="icon" title="Próximo passo (Ctrl+Alt+→)">▶</button>
-      <button id="btnCompact" class="icon" title="Modo compacto (Ctrl+Alt+C)">▭</button>
+      <button id="btnCompact" class="icon" title="Modo compacto (Ctrl+Alt+K)">▭</button>
       <button id="btnLock" class="icon" title="Travar / clique atravessa (Ctrl+Alt+L)">🔓</button>
       <button id="btnSettings" class="icon" title="Configurações (Ctrl+Alt+O)">⚙</button>
       <button id="btnMin" class="icon" title="Minimizar para a barra de tarefas (Ctrl+Alt+H mostra/oculta)">–</button>
@@ -111,7 +111,7 @@
           <div class="row map-head"><button id="actMapToggle" class="link">🧭 Mapa do ato ▾</button></div>
           <div id="actMapBody">
             <svg id="actMap" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa esquemático do ato"></svg>
-            <div class="am-legend"><span class="am-k cur">você</span><span class="am-k nxt">próxima</span><span class="am-k seen">já passou</span><span class="am-k off">fora da rota</span><span class="am-wp">◆ waypoint</span><span class="muted">Posições iguais às do mapa-múndi do jogo (tecla U). Linha tracejada = vai de waypoint ou pela cidade.</span></div>
+            <div class="am-legend"><span class="am-k cur">você</span><span class="am-k nxt">próxima</span><span class="am-k seen">já passou</span><span class="am-k off">fora da rota</span><span class="am-wp">◆ waypoint</span><span class="muted">Layout automático pelas ligações entre zonas (sem as posições do mapa do jogo por enquanto). Linha tracejada = vai de waypoint ou pela cidade.</span></div>
           </div>
         </div>
 
@@ -119,9 +119,9 @@
           <div class="row map-head">
             <button id="mapToggle" class="link">🗺 Mapa ▾</button>
             <span class="spacer"></span>
-            <button id="mapGuide" class="icon small" title="Layouts desta zona numa janela do overlay (Definitiv Guide, Cyclon): imagem de cada variante, já rolada na seção Layout. Clique de novo para fechar.">📐</button>
-            <button id="mapWiki" class="icon small" title="Fotos reais desta zona na wiki">📷</button>
-            <button id="mapDb" class="icon small" title="Dados da zona no poedb (boss, monstros, áreas Vaal)">🗃</button>
+            <button id="mapGuide" class="icon small" title="Layouts desta zona numa janela do overlay (Definitiv Guide PoE2, Cyclon). Clique de novo para fechar.">📐</button>
+            <button id="mapWiki" class="icon small" title="Fotos reais desta zona na poe2wiki">📷</button>
+            <button id="mapDb" class="icon small" title="Dados da zona no poe2db (boss, monstros)">🗃</button>
             <button id="mapClear" class="icon small" title="Limpar marcações desta zona">↺</button>
           </div>
           <div id="mapBody">
@@ -178,20 +178,8 @@
           <span>Sua classe (recompensas de quest e lojas)</span>
           <select id="clsSelect">
             <option value="auto">Automático (pelo log)</option>
-            <option>Witch</option><option>Shadow</option><option>Ranger</option><option>Duelist</option><option>Marauder</option><option>Templar</option><option>Scion</option>
           </select>
           <small id="clsDetected" class="muted"></small>
-        </label>
-        <label class="field">
-          <span>Bandidos do Ato 2 (o overlay diz quem ajudar e quem matar)</span>
-          <select id="banditSelect">
-            <option value="">Ainda não decidi</option>
-            <option value="Kraityn">Ajudar Kraityn (velocidade de ataque, conjuração e movimento)</option>
-            <option value="Alira">Ajudar Alira (mana, crítico e resistências)</option>
-            <option value="Oak">Ajudar Oak (vida, regeneração e dano físico)</option>
-            <option value="todos">Matar os três (+1 ponto de passiva)</option>
-          </select>
-          <small class="muted">O guia da sua build diz qual. Dá para trocar depois com uma receita de vendedor.</small>
         </label>
         <div class="field">
           <span>Build do Finder (etapas, gemas a pegar, regex da loja)</span>
@@ -202,7 +190,7 @@
           <div class="row">
             <input id="finderUrl" type="text" placeholder="http://127.0.0.1:8777">
           </div>
-          <small id="buildStatus" class="muted">O PoE1 Synergy Finder precisa estar aberto (START_POE1_SYNERGY_FINDER.bat). As builds vêm da pasta Builds do PoB e de builds-teste.</small>
+          <small id="buildStatus" class="muted">O PoE2 Synergy Finder precisa estar aberto (START_POE2_SYNERGY_FINDER.bat). As builds vêm da pasta Builds do PoB e de builds-teste.</small>
         </div>
         <label class="field row">
           <input id="stripCheck" type="checkbox">
@@ -213,8 +201,8 @@
           <span>Janela do guia (📐) acompanha a zona atual (troca a página quando você muda de zona)</span>
         </label>
         <label class="field row">
-          <input id="labCheck" type="checkbox">
-          <span>Trials dos atos 1-3 + Labirinto Normal (como os racers; +2 pontos de ascendência, ~7 min)</span>
+          <input id="ascCheck" type="checkbox">
+          <span>Trials de ascendência na campanha (Sekhemas no Ato 2, Chaos no Ato 3: 2 pontos de ascendência cada)</span>
         </label>
         <div class="field">
           <span>Client.txt (detecção automática de zona)</span>
@@ -223,7 +211,7 @@
             <button id="btnDetect" title="Procurar automaticamente">Auto</button>
             <button id="btnPick" title="Escolher arquivo">…</button>
           </div>
-          <small class="muted">Padrão: …\Path of Exile\logs\Client.txt. O jogo deve estar em janela/janela sem borda para o overlay aparecer.</small>
+          <small class="muted">Padrão: …\Path of Exile 2\logs\Client.txt (Steam ou standalone; o mais recente vence). O jogo deve estar em janela/janela sem borda para o overlay aparecer.</small>
         </div>
         <label class="field">
           <span>Opacidade <span id="opacityVal"></span></span>
@@ -254,27 +242,19 @@
         </div>
         <div class="field">
           <span>Fontes da rota</span>
-          <ul class="tips small">
-            <li><a href="#" data-url="https://www.youtube.com/watch?v=n4QmSWbIFk0">Imexile: 1:55:44 A10 Kitava any% (3.26) — splits e skips de referência</a></li>
-            <li><a href="#" data-url="https://www.youtube.com/watch?v=o99-e6IlgL4">Imexile: 55:17 A5 Kitava deathless (2026)</a></li>
-            <li><a href="#" data-url="https://www.pathofexile.com/forum/view-thread/2679955">Tytykiller: Definitive Guide to Speedrunning (rota de 2h10)</a></li>
-            <li><a href="#" data-url="https://www.youtube.com/watch?v=7VPGwRlzqog">PoE University: How to level through the acts faster ft. Tytykiller</a></li>
-            <li><a href="#" data-url="https://www.youtube.com/watch?v=iOjBhZ96kHs">Cyclon: 5 speedrunner tricks que todo mundo pode fazer</a></li>
-            <li><a href="#" data-url="https://www.youtube.com/watch?v=wM-zLCdPmmk">Zizaran: Tips for a smoother Act 1-10</a></li>
-            <li><a href="#" data-url="https://www.definitivguide.com/docs/category/path-of-exile-1">Cyclon: Definitiv Guide (leitura de layout e imagens por variante, 148 zonas; base do bloco "Leitura rápida")</a></li>
-            <li><a href="#" data-url="https://maxroll.gg/poe/getting-started/campaign-guide">Maxroll: Campaign Guide (layouts e bosses)</a></li>
-            <li><a href="#" data-url="https://heartofphos.github.io/exile-leveling/">Exile Leveling (direções por zona)</a></li>
-          </ul>
+          <ul class="tips small" id="sourcesList"></ul>
         </div>
         <div class="field small muted" id="versionLabel"></div>
       </div>
     </div>
   </div>
+  <script src="data/classes.js"></script>
   <script src="data/route.js"></script>
   <script src="data/maps.js"></script>
   <script src="data/areas.js"></script>
   <script src="data/layouts.js"></script>
   <script src="data/rewards.js"></script>
+  <script src="data/items-notes.js"></script>
   <script src="data/items.js"></script>
   <script src="data/mappins.js"></script>
   <script src="actmap.js"></script>

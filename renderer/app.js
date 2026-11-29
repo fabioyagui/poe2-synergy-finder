@@ -1,17 +1,20 @@
-/* PoE Rush Overlay — renderer */
+/* PoE2 Rush Overlay — renderer */
 (() => {
   'use strict';
   const R = window.ROUTE;
   const $ = (id) => document.getElementById(id);
 
-  const labOn = () => state.cfg.lab !== false;
+  const ascOn = () => state.cfg.asc !== false;   // trials de ascendência da campanha (Sekhemas, Chaos)
   const MODE_FILTER = {
-    rush: (s) => s.req === 'req' || s.req === 'cheap' || (s.req === 'lab' && labOn()),
-    pontos: (s) => s.req === 'req' || s.req === 'cheap' || s.sp === true || (s.req === 'lab' && labOn()),
+    rush: (s) => s.req === 'req' || s.req === 'cheap' || (s.req === 'asc' && ascOn()),
+    pontos: (s) => s.req === 'req' || s.req === 'cheap' || s.sp === true || (s.req === 'asc' && ascOn()),
     completo: () => true
   };
-  // Imexile 1:55:44 any% (3.26): tempo acumulado ao chegar em cada ato (segundos)
-  const REF_SPLITS = { 2: 1004, 3: 1860, 4: 3056, 5: 3744, 6: 4393, 7: 5055, 8: 5625, 9: 6096, 10: 6562, 11: 6962 };
+  // Tempo de referência ao chegar em cada ato (segundos), quando a rota traz uma run de referência (route.js: refSplits)
+  const REF_SPLITS = R.refSplits || {};
+  const START_AREA = R.startArea;   // onde todo personagem nasce (The Riverbank): reinicia rota e timer
+  const END_ACT = R.endAct;         // "ato" marcado ao entrar na cidade do fim de jogo = campanha terminada
+  const areaName = (id) => ((window.AREAS || {})[id] || {}).n || id || '';
   const KIND_ICON = { zone: '➜', boss: '☠', town: '⌂', quest: '★', tip: '💡', trial: '◈' };
   const DIR_ARROW = { 0: '↑', 45: '↗', 90: '→', 135: '↘', 180: '↓', 225: '↙', 270: '←', 315: '↖' };
   const DIR_WORD = { 0: 'CIMA', 45: 'CIMA-DIR', 90: 'DIREITA', 135: 'BAIXO-DIR', 180: 'BAIXO', 225: 'BAIXO-ESQ', 270: 'ESQUERDA', 315: 'CIMA-ESQ' };
@@ -130,9 +133,13 @@
       $('statusText').title = ev.msg || '';
       return;
     }
+    if (ev.type === 'points') {
+      if (!ev.replay) showToast(ev.weaponSet ? `+${ev.n} ponto(s) de passiva de conjunto de arma` : `+${ev.n} ponto(s) de passiva`);
+      return;
+    }
     if (ev.type === 'levelup') {
       state.playerLevel = ev.level;
-      if (ev.cls && CLASSES.includes(ev.cls) && state.detectedCls !== ev.cls) { state.detectedCls = ev.cls; render(); }
+      if (ev.cls && noteClass(ev.cls)) render();
       renderFooter();
       renderBuild(cur());
       const s = cur();
@@ -140,9 +147,10 @@
       return;
     }
     if (ev.type === 'zone') {
+      if (!ev.name) ev.name = areaName(ev.areaId);
       state.lastZone = ev.name;
       if (ev.areaId) state.lastArea = ev.areaId;
-      if (ev.areaId === '1_1_1' && isNewRun()) {
+      if (ev.areaId === START_AREA && isNewRun()) {
         state.cfg.timer = { startedAt: null, splits: {} };
         showToast('Nova run detectada: rota e timer reiniciados');
         setIdx(0);
@@ -167,12 +175,12 @@
     if (!events.length) return;
     const beforeIdx = state.idx;
     const zones = events.filter((e) => e.type === 'zone' && e.areaId);
-    for (const ev of events) if (ev.type === 'levelup') { state.playerLevel = ev.level; if (ev.cls && CLASSES.includes(ev.cls)) state.detectedCls = ev.cls; }
+    for (const ev of events) if (ev.type === 'levelup') { state.playerLevel = ev.level; if (ev.cls) noteClass(ev.cls); }
     zones.forEach((z) => state.visited.add(z.areaId));
-    if (zones.length) { state.lastZone = zones[zones.length - 1].name; state.lastArea = zones[zones.length - 1].areaId; }
+    if (zones.length) { state.lastZone = areaName(zones[zones.length - 1].areaId); state.lastArea = zones[zones.length - 1].areaId; }
 
-    // Timer: if this run's Twilight Strand is in the history, rebuild start + act splits from log timestamps.
-    const startK = zones.map((z) => z.areaId).lastIndexOf('1_1_1');
+    // Timer: if this run's start area (The Riverbank) is in the history, rebuild start + act splits from log timestamps.
+    const startK = zones.map((z) => z.areaId).lastIndexOf(START_AREA);
     if (startK >= 0) {
       const T = { startedAt: zones[startK].at, splits: {}, pausedMs: 0, lastAt: zones[startK].at };
       for (let k = startK + 1; k < zones.length; k++) {
@@ -230,10 +238,10 @@
     return best;
   }
 
-  // A new character entering the Twilight Strand while the route is past act 1 (or a run already finished).
+  // A new character entering the start area while the route is past act 1 (or a run already finished).
   function isNewRun() {
     const T = state.cfg.timer || {};
-    const finished = T.splits && T.splits[11] !== undefined;
+    const finished = T.splits && T.splits[END_ACT] !== undefined;
     const c = cur();
     return finished || (c && c.act > 1);
   }
@@ -251,7 +259,7 @@
       T.lastAt = now;
       if (act && act > 1 && T.splits[act] === undefined) {
         T.splits[act] = elapsedAt(T, now);   // time when act N was reached (= end of act N-1)
-        if (act === 11) showToast('CAMPANHA FINALIZADA! ' + fmt(T.splits[act]));
+        if (act === END_ACT) showToast('CAMPANHA FINALIZADA! ' + fmt(T.splits[act]));
       }
     }
     state.cfg.timer = T;
@@ -267,7 +275,7 @@
     const T = state.cfg.timer;
     const el = $('timer');
     if (T && T.startedAt) {
-      if (T.splits && T.splits[11] !== undefined) { el.textContent = fmt(T.splits[11]); el.classList.remove('paused'); return; }
+      if (T.splits && T.splits[END_ACT] !== undefined) { el.textContent = fmt(T.splits[END_ACT]); el.classList.remove('paused'); return; }
       const now = Date.now();
       const idle = T.lastAt ? now - T.lastAt : 0;
       // while idle beyond the pause gap, freeze the display (that time will be discounted on the next zone change)
@@ -281,7 +289,7 @@
     state.cfg.timer = { startedAt: startNow ? now : null, splits: {}, pausedMs: 0, lastAt: startNow ? now : null };
     window.overlay.setConfig({ timer: state.cfg.timer });
     tick(); renderSplits();
-    showToast(startNow ? 'Timer iniciado' : 'Timer zerado (inicia ao entrar na Twilight Strand)');
+    showToast(startNow ? 'Timer iniciado' : 'Timer zerado (inicia ao entrar em ' + areaName(START_AREA) + ')');
   }
 
 
@@ -289,7 +297,7 @@
   const MAPS = window.MAPS || {};
   const LAYOUTS = window.LAYOUTS || {};   // leitura de layout por área (data/layouts.js)
   const ATOS = window.ATOS || {};
-  const GUIDE_URL = 'https://www.definitivguide.com/docs/PoE1/';
+  const GUIDE_URL = 'https://www.definitivguide.com/docs/PoE2/';
   // Dados para a janela do guia: URL da pagina da zona e o texto da barra.
   function guideInfoFor(step) {
     const L = step && LAYOUTS[step.area];
@@ -545,7 +553,16 @@
   const AREAS = window.AREAS || {};
   const REWARDS = window.REWARDS || {};
   const ITEMS = window.ITEMS || { thresholds: [], summary: [], zoneNotes: {}, rules: [] };
-  const CLASSES = ['Witch', 'Shadow', 'Ranger', 'Duelist', 'Marauder', 'Templar', 'Scion'];
+  const CLASSES = (window.CLASSES && window.CLASSES.classes) || [];          // data/classes.js (RePoE)
+  const ASC_OF = (window.CLASSES && window.CLASSES.ascendancyOf) || {};     // ascendência -> classe
+  const classOf = (c) => (CLASSES.includes(c) ? c : (ASC_OF[c] || null));
+  // o log diz "(Deadeye)" depois de ascender: guarda a classe e a ascendência
+  function noteClass(c) {
+    const kc = classOf(c); if (!kc) return false;
+    const asc = CLASSES.includes(c) ? null : c;
+    if (state.detectedCls === kc && state.detectedAsc === asc) return false;
+    state.detectedCls = kc; state.detectedAsc = asc; return true;
+  }
   function playerClass() { return (state.cfg.cls && state.cfg.cls !== 'auto') ? state.cfg.cls : (state.detectedCls || null); }
   function areaLevel(id) { const a = AREAS[id]; return a ? a.lv : null; }
   // first visible step (route order) where each threshold becomes reachable
@@ -570,7 +587,7 @@
     let h = '';
     if (a && !a.town) {
       const lv = a.lv;
-      h += `<div class="it-line"><b>Zona nível ${lv}</b> · drops ilvl ${lv} (mágico ${lv + 1}, raro ${lv + 2})</div>`;
+      h += `<div class="it-line"><b>Zona nível ${lv}</b> · drops ilvl ${lv}</div>`;
       // best possible per summary category
       const best = ITEMS.summary.map((cat) => {
         const cands = ITEMS.thresholds.filter((t) => t.cat === cat && t.lv <= lv + 2);
@@ -584,28 +601,18 @@
       if (a.bench) h += `<div class="it-line">🔨 Banco de craft: <b>${esc(a.bench)}</b></div>`;
       (ITEMS.zoneNotes[step.area] || []).forEach((n) => { h += `<div class="it-line">💡 ${esc(n)}</div>`; });
     }
-    // quest rewards for the player's class
-    const cls = playerClass();
+    // recompensas permanentes das quests entregues neste passo (data/rewards.js): iguais para todas as classes
     quests.forEach((qid) => {
       const q = REWARDS[qid]; if (!q) return;
-      h += `<div class="it-quest"><b>${esc(q.n)}</b>`;
-      q.o.forEach((o) => {
-        const gems = cls ? (o.q[cls] || []) : null;
-        const vend = cls ? (o.v[cls] || []) : null;
-        const inPlan = planGems();   // realce só casa quando o nome da tabela é o do jogo
-        if (gems && gems.length) h += `<div class="it-line">★ ${esc(o.npc || '')} dá (${esc(cls)}): ${gems.map((g) => `<span class="gem${inPlan[gemKey(g)] !== undefined ? ' new' : ''}">${esc(g)}</span>`).join(' ')}</div>`;
-        if (vend && vend.length) h += `<div class="it-line muted">🛒 ${esc(o.vnpc || o.npc || 'Loja')} passa a vender: ${vend.map((g) => esc(g)).join(', ')}</div>`;
-        if (!cls) {
-          const n = Object.values(o.q).reduce((m, g) => Math.max(m, g.length), 0);
-          h += `<div class="it-line muted">★ ${esc(o.npc || '')}: recompensa de gema (${n} opções por classe). Defina sua classe em ⚙ ou suba de nível com o jogo aberto.</div>`;
-        }
-      });
+      h += `<div class="it-quest"><b>${esc(q.n)}</b>${q.npc ? ` <span class="muted">· ${esc(q.npc)}</span>` : ''}`;
+      (q.r || []).forEach((r) => { h += `<div class="it-line">★ ${esc(r)}</div>`; });
+      if (q.nota) h += `<div class="it-line muted">${esc(q.nota)}</div>`;
       h += `</div>`;
     });
     body.innerHTML = h || '<div class="it-line muted">Nada de especial aqui.</div>';
   }
 
-  // ---------- Build do Finder (PoE1 Synergy Finder: uma etapa por loadout do PoB) ----------
+  // ---------- Build do Finder (PoE2 Synergy Finder: uma etapa por loadout do PoB) ----------
   // O Finder le o <build>.loadouts.xml e devolve, por etapa, as gemas (com onde pegar), o que pegar naquela
   // entrega (`pegar`), a regex da loja, o gear com degrau e o proximo marco. O overlay so escolhe a etapa:
   // num passo de town, a etapa cujo marco e a quest entregue ali; nos outros, a etapa do nivel atual e a seguinte.
@@ -703,7 +710,7 @@
     $('buildToggle').textContent = `🧪 Build (Finder) ${open ? '▾' : '▸'}`;
     if (!open) return;
     const body = $('buildBody');
-    if (!finderCfg().build) { body.innerHTML = '<div class="it-line muted">Escolha a build por etapas em ⚙ (precisa do PoE1 Synergy Finder aberto).</div>'; return; }
+    if (!finderCfg().build) { body.innerHTML = '<div class="it-line muted">Escolha a build por etapas em ⚙ (precisa do PoE2 Synergy Finder aberto).</div>'; return; }
     if (build.loading && !build.stages) { body.innerHTML = '<div class="it-line muted">Perguntando ao Finder…</div>'; return; }
     if (build.error && !build.stages) { body.innerHTML = `<div class="it-line">⚠ ${esc(build.error)}</div>`; return; }
     if (!build.stages || !build.stages.length) { body.innerHTML = '<div class="it-line muted">Essa build não tem etapas (loadouts).</div>'; return; }
@@ -757,7 +764,7 @@
     $('actMapBody').classList.toggle('hidden', !open);
     $('actMapToggle').textContent = `🧭 Mapa do ato ${open ? '▾' : '▸'}`;
     if (!open) return;
-    const m = actMapCache[s.act] || (actMapCache[s.act] = window.ACTMAP.layout(s.act, window.MAPPINS || {}, AREAS));
+    const m = actMapCache[s.act] || (actMapCache[s.act] = window.ACTMAP.layout(s.act, window.MAPPINS || {}, AREAS, state.all.filter((x) => x.act === s.act).map((x) => x.area)));
     if (!m.nodes.length) { svg.innerHTML = ''; return; }
     const here = m.pinOf[s.area] || null;
     let next = null;   // o próximo pino diferente do atual, na rota visível
@@ -826,28 +833,13 @@
     const box = $('curReward'); if (!box) return;
     box.innerHTML = '';
     const ids = (s.quests || []).filter((q) => REWARDS[q]);
-    const cls = playerClass();
     if (!ids.length) return;
-    if (!build.stages || !build.stages.length || !build.rewards) {
-      box.innerHTML = '<div class="reward unk">Recompensa de gema nesta entrega. Escolha a build do plano em ⚙ para eu dizer se importa.</div>';
-      return;
-    }
-    // O Finder diz, por quest, quais gems do plano a classe recebe de recompensa e quais passa a poder comprar
-    // (com o nome do jogo; os nomes da tabela de recompensas deste overlay são internos, ex.: "Fire Beam").
-    let h = '';
-    ids.forEach((qid) => {
-      const q = REWARDS[qid], r = build.rewards[qid] || { missao: [], compra: [] };
-      const offers = q.o.some((o) => !cls || (o.q[cls] || []).length);
-      const want = r.missao, buy = r.compra;
-      if (want.length) {
-        h += `<div class="reward yes"><span class="rw-tag">Recompensa importa</span> ${esc(q.n)}: pegue <b>${esc(want[0].name)}</b> com ${esc(want[0].npc || 'o NPC')}.` +
-          (want.length > 1 ? ` As outras do plano (${want.slice(1).map((g) => esc(g.name)).join(', ')}) são recompensa também: se for a mesma escolha, compre na loja depois.` : '') + '</div>';
-      } else if (offers) {
-        h += `<div class="reward no"><span class="rw-tag">Recompensa não importa</span> ${esc(q.n)}: nenhuma das opções está no plano. Pegue qualquer uma.</div>`;
-      }
-      if (buy.length) h += `<div class="reward buy"><span class="rw-tag">Comprar</span> Depois desta quest, ${esc(buy[0].npc || 'a loja')} vende gems do plano: <b>${buy.map((g) => esc(g.name)).join(', ')}</b>.</div>`;
-    });
-    box.innerHTML = h;
+    // No PoE 2 a recompensa de quest é permanente e igual para todas as classes (+res, +spirit, +vida, charm, pontos):
+    // não depende da build. A gema vem de Uncut Skill Gem, não da quest.
+    box.innerHTML = ids.map((qid) => {
+      const q = REWARDS[qid];
+      return `<div class="reward yes"><span class="rw-tag">Recompensa</span> ${esc(q.n)}: <b>${(q.r || []).map(esc).join('</b> · <b>')}</b>${q.npc ? ` <span class="muted">(${esc(q.npc)})</span>` : ''}</div>`;
+    }).join('');
   }
 
   // ---------- Consertar: personagem real (snapshot do PoB) contra a etapa do plano, o mais distante primeiro ----------
@@ -1029,7 +1021,6 @@
     }));
   }
 
-  const BANDIT_STEP = { 'a2-14': 'Oak', 'a2-18': 'Kraityn', 'a2-19': 'Alira' };   // passo da rota -> bandido que está ali
   function render() {
     const s = cur();
     if (!s) return;
@@ -1053,22 +1044,10 @@
       dirEl.title = 'Direção no mapa (Tab): ' + (DIR_WORD[s.dir] || '');
     } else { dirEl.innerHTML = ''; dirEl.title = ''; }
     // Fora do modo Rush, passo opcional que o modo mostra é para fazer: o título de corrida dizia "SKIP no rush".
-    let title = stepTitle(s);
-    const bandit = BANDIT_STEP[s.id], pick = state.cfg.bandit || '';
-    if (bandit && pick === bandit) title = title.replace(new RegExp('mate ' + bandit, 'i'), 'AJUDE ' + bandit);
+    const title = stepTitle(s);
     $('curTitle').innerHTML = `<span class="badge k-${s.kind}">${KIND_ICON[s.kind] || '➜'}</span> ` + esc(title) + (s.sp ? ' <span class="sp">+PONTO</span>' : '') + idTag(s);
     const ul = $('curNotes');
     ul.innerHTML = '';
-    if (bandit || s.id === 'a2-21') {
-      const li = document.createElement('li'); li.className = 'bandit';
-      const plan = pick === 'todos' ? 'matar os três' : `ajudar ${pick}`;
-      if (!pick) li.textContent = 'BANDIDOS: escolha em ⚙ quem ajudar (ou matar os três) e o overlay diz o que fazer com cada um.';
-      else if (s.id === 'a2-21') li.textContent = pick === 'todos' ? 'BANDIDOS: você matou os três. Fale com o Eramir: ele dá o livro (+1 ponto) e a quest The Apex.'
-        : `BANDIDOS: você ajudou ${pick}, que já entregou a recompensa. Não há ponto de passiva do Eramir.`;
-      else if (pick === bandit) li.textContent = `BANDIDOS: AJUDE ${bandit}. Fale com ele e escolha ajudar; NÃO ataque (seu plano: ${plan}).`;
-      else li.textContent = `BANDIDOS: MATE ${bandit} (seu plano: ${plan}).`;
-      ul.appendChild(li);
-    }
     (s.notes || []).forEach((n) => { const li = document.createElement('li'); li.textContent = modeText(n, s.act); ul.appendChild(li); });
 
     // Follow-up steps in the SAME zone (boss arena, quest item): the log never announces them,
@@ -1142,13 +1121,17 @@
     const box = $('splits');
     const T = state.cfg.timer || {};
     box.innerHTML = '';
-    for (let a = 2; a <= 11; a++) {
+    // uma coluna por chegada: ato 2 .. último ato, e o fim da campanha (END_ACT)
+    const seq = R.acts.map((a) => a.act).concat([END_ACT]);
+    for (let k = 1; k < seq.length; k++) {
+      const a = seq[k], prev = R.acts[k - 1];
       const d = document.createElement('div');
       const v = T.splits && T.splits[a];
       const ref = REF_SPLITS[a];
       const diff = v !== undefined && ref ? Math.round(v / 1000 - ref) : null;
-      d.innerHTML = `<b>A${a - 1}</b><br>${v !== undefined ? fmt(v) : '--:--'}<br><span class="ref ${diff === null ? '' : diff <= 0 ? 'good' : 'bad'}">${diff === null ? 'ref ' + fmt(ref * 1000) : (diff > 0 ? '+' : '-') + fmt(Math.abs(diff) * 1000)}</span>`;
-      d.title = (a === 11 ? 'Fim da campanha' : `Chegada ao Ato ${a}`) + ` · referência Imexile 1:55: ${fmt(ref * 1000)}`;
+      const refTxt = ref ? (diff === null ? 'ref ' + fmt(ref * 1000) : (diff > 0 ? '+' : '-') + fmt(Math.abs(diff) * 1000)) : '';
+      d.innerHTML = `<b>${esc(prev.short || 'A' + prev.act)}</b><br>${v !== undefined ? fmt(v) : '--:--'}<br><span class="ref ${diff === null ? '' : diff <= 0 ? 'good' : 'bad'}">${refTxt}</span>`;
+      d.title = (a === END_ACT ? 'Fim da campanha' : `Chegada: ${R.acts[k].name}`) + (ref ? ` · referência ${fmt(ref * 1000)}` : '');
       box.appendChild(d);
     }
   }
@@ -1173,12 +1156,13 @@
   }
   function fillSettings() {
     $('modeSelect').value = state.cfg.mode;
-    $('labCheck').checked = labOn();
+    $('ascCheck').checked = ascOn();
     $('stripCheck').checked = state.cfg.actStrip !== false;
     $('guideCheck').checked = state.cfg.guideFollow !== false;
-    $('clsSelect').value = state.cfg.cls || 'auto';
-    $('banditSelect').value = state.cfg.bandit || '';
-    $('clsDetected').textContent = state.detectedCls ? `detectada pelo log: ${state.detectedCls}` : 'nenhuma detectada ainda (sobe de nível com o overlay aberto)';
+    const cs = $('clsSelect');
+    if (cs.options.length <= 1) CLASSES.forEach((c) => { const o = document.createElement('option'); o.value = c; o.textContent = c; cs.appendChild(o); });
+    cs.value = state.cfg.cls || 'auto';
+    $('clsDetected').textContent = state.detectedCls ? `detectada pelo log: ${state.detectedCls}${state.detectedAsc ? ' (' + state.detectedAsc + ')' : ''}` : 'nenhuma detectada ainda (sobe de nível com o overlay aberto)';
     $('clientPath').value = state.cfg.clientTxt || '';
     $('opacity').value = state.cfg.opacity; $('opacityVal').textContent = Math.round(state.cfg.opacity * 100) + '%';
     $('fontScale').value = state.cfg.fontScale; $('fontVal').textContent = Math.round(state.cfg.fontScale * 100) + '%';
@@ -1197,6 +1181,7 @@
     });
     const tips = $('tipsList'); tips.innerHTML = '';
     R.tips.forEach((t) => { const li = document.createElement('li'); li.textContent = t; tips.appendChild(li); });
+    const src = $('sourcesList'); if (src) { src.innerHTML = ''; (R.sources || []).forEach((f) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = '#'; a.textContent = f.t; a.addEventListener('click', (e) => { e.preventDefault(); window.overlay.openExternal(f.url); }); li.appendChild(a); if (f.d) li.appendChild(document.createTextNode(' (' + f.d + ')')); src.appendChild(li); }); }
     const aj = $('actJump'); aj.innerHTML = '';
     R.acts.forEach((a) => { const o = document.createElement('option'); o.value = a.act; o.textContent = a.name; aj.appendChild(o); });
     $('versionLabel').textContent = `Rota v${R.version} · ${state.steps.length} passos visíveis neste modo`;
@@ -1226,14 +1211,13 @@
     $('board').addEventListener('click', onBoardClick);
     $('mapToggle').addEventListener('click', () => { state.cfg.showMap = state.cfg.showMap === false; window.overlay.setConfig({ showMap: state.cfg.showMap }); renderBoard(cur()); });
     $('mapClear').addEventListener('click', () => { const s = cur(); if (s) { delete state.boards[s.id]; renderBoard(s); } });
-    $('mapWiki').addEventListener('click', () => { const s = cur(); const m = s && mapFor(s); if (m && m.wiki) window.overlay.openExternal('https://www.poewiki.net/wiki/' + m.wiki); });
+    $('mapWiki').addEventListener('click', () => { const s = cur(); const m = s && mapFor(s); if (m && m.wiki) window.overlay.openExternal('https://www.poe2wiki.net/wiki/' + m.wiki); });
     $('mapGuide').addEventListener('click', () => { const info = guideInfoFor(cur()); if (!info) return; state.guideArea = info.area; window.overlay.guideToggle(info); });
     $('guideCheck').addEventListener('change', (e) => { state.cfg.guideFollow = e.target.checked; window.overlay.setConfig({ guideFollow: state.cfg.guideFollow }); followGuide(cur()); });
-    $('mapDb').addEventListener('click', () => { const s = cur(); const ai = s && AREAS[s.area]; if (ai) window.overlay.openExternal('https://poedb.tw/us/' + encodeURIComponent(ai.n.replace(/ /g, '_'))); });
+    $('mapDb').addEventListener('click', () => { const s = cur(); const ai = s && AREAS[s.area]; if (ai) window.overlay.openExternal('https://poe2db.tw/us/' + encodeURIComponent(ai.n.replace(/ /g, '_'))); });
     $('mapHowToggle').addEventListener('click', () => { state.cfg.mapHow = !state.cfg.mapHow; window.overlay.setConfig({ mapHow: state.cfg.mapHow }); renderBoard(cur()); });
     $('stripCheck').addEventListener('change', (e) => { state.cfg.actStrip = e.target.checked; window.overlay.setConfig({ actStrip: state.cfg.actStrip }); renderActStrip(cur()); });
 
-    $('banditSelect').addEventListener('change', (e) => { state.cfg.bandit = e.target.value; window.overlay.setConfig({ bandit: state.cfg.bandit }); render(); });
     $('clsSelect').addEventListener('change', (e) => { state.cfg.cls = e.target.value; window.overlay.setConfig({ cls: state.cfg.cls }); render(); });
     $('itemsToggle').addEventListener('click', () => { state.cfg.showItems = state.cfg.showItems === false; window.overlay.setConfig({ showItems: state.cfg.showItems }); renderItems(cur()); });
     $('buildToggle').addEventListener('click', () => { state.cfg.showBuild = state.cfg.showBuild === false; window.overlay.setConfig({ showBuild: state.cfg.showBuild }); renderBuild(cur()); });
@@ -1249,9 +1233,9 @@
       state.cfg = await window.overlay.setConfig({ finder: { url: e.target.value.trim() || 'http://127.0.0.1:8777' } });
       await loadBuildList(); loadStages();
     });
-    $('labCheck').addEventListener('change', (e) => {
-      state.cfg.lab = e.target.checked;
-      window.overlay.setConfig({ lab: state.cfg.lab });
+    $('ascCheck').addEventListener('change', (e) => {
+      state.cfg.asc = e.target.checked;
+      window.overlay.setConfig({ asc: state.cfg.asc });
       rebuildVisible(); render(); fillSettings();
     });
     $('modeSelect').addEventListener('change', (e) => {

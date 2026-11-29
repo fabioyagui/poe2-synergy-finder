@@ -12,12 +12,13 @@ const DEFAULTS = {
   showSkips: true,
   bounds: null,
   progress: { stepId: null },
-  // PoE1 Synergy Finder (etapas da build por loadout): URL local e a build escolhida (caminho do .loadouts.xml)
+  // PoE2 Synergy Finder (etapas da build por loadout): URL local e a build escolhida (caminho do .loadouts.xml)
   finder: { url: 'http://127.0.0.1:8777', build: null },
   showBuild: true,
   showActMap: true,
   tab: '',
-  bandit: '',
+  // Trials de ascendência durante a campanha (Sekhemas no Ato 2, Chaos no Ato 3): ligados por padrão
+  asc: true,
   // Janela do guia (📐): posicao/tamanho salvos e se ela acompanha a zona atual do overlay
   guide: { bounds: null },
   guideFollow: true,
@@ -27,7 +28,7 @@ const DEFAULTS = {
     prev: 'Ctrl+Alt+Left',
     toggleVisible: 'Ctrl+Alt+H',
     toggleClickThrough: 'Ctrl+Alt+L',
-    // Ctrl+Alt+C e a copia avancada de item do jogo (preco de mapas, Awakened): o atalho global a roubava do PoE.
+    // Ctrl+Alt+C e a copia avancada de item do jogo: o atalho global a roubava do PoE 2.
     toggleCompact: 'Ctrl+Alt+K',
     resetTimer: 'Ctrl+Alt+T',
     settings: 'Ctrl+Alt+O'
@@ -43,7 +44,6 @@ function loadConfig() {
     const raw = fs.readFileSync(configPath(), 'utf8');
     const saved = JSON.parse(raw);
     const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
-    if (hotkeys.toggleCompact === 'Ctrl+Alt+C') hotkeys.toggleCompact = DEFAULTS.hotkeys.toggleCompact; // padrao antigo
     return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) } };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULTS));
@@ -61,28 +61,30 @@ function saveConfig(cfg) {
   }, 150);
 }
 
-// Candidate Client.txt locations (standalone, Steam, Epic) on common drives.
+// Locais candidatos do Client.txt do Path of Exile 2 (standalone, Steam, Epic) nos drives comuns.
 function candidateClientPaths() {
   const drives = ['C', 'D', 'E', 'F', 'G'];
   const rel = [
-    'Program Files (x86)/Grinding Gear Games/Path of Exile/logs/Client.txt',
-    'Program Files/Grinding Gear Games/Path of Exile/logs/Client.txt',
-    'Grinding Gear Games/Path of Exile/logs/Client.txt',
-    'Program Files (x86)/Steam/steamapps/common/Path of Exile/logs/Client.txt',
-    'Program Files/Steam/steamapps/common/Path of Exile/logs/Client.txt',
-    'Steam/steamapps/common/Path of Exile/logs/Client.txt',
-    'SteamLibrary/steamapps/common/Path of Exile/logs/Client.txt',
-    'Games/Steam/steamapps/common/Path of Exile/logs/Client.txt',
-    'Games/Path of Exile/logs/Client.txt',
-    'Program Files/Epic Games/PathOfExile/logs/Client.txt',
-    'Epic Games/PathOfExile/logs/Client.txt'
+    'Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+    'Program Files (x86)/Grinding Gear Games/Path of Exile 2 - poe2_production/logs/Client.txt',
+    'Program Files/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+    'Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+    'Program Files (x86)/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Program Files/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'SteamLibrary/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Games/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Games/Path of Exile 2/logs/Client.txt',
+    'Program Files/Epic Games/PathOfExile2/logs/Client.txt',
+    'Epic Games/PathOfExile2/logs/Client.txt'
   ];
   const out = [];
   for (const d of drives) for (const r of rel) out.push(`${d}:/${r}`);
   return out;
 }
 
-// Returns the most recently modified existing Client.txt among the candidates.
+// Devolve o Client.txt existente modificado mais recentemente entre os candidatos
+// (quem tem Steam e standalone fica com o que jogou por último).
 function detectClientTxt() {
   let best = null;
   for (const p of candidateClientPaths()) {

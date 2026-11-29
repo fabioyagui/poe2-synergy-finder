@@ -48,7 +48,7 @@ function createWindow() {
     resizable: true,
     hasShadow: false,
     fullscreenable: false,
-    title: 'PoE Rush Overlay',
+    title: 'PoE2 Rush Overlay',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -79,7 +79,7 @@ function createWindow() {
         try {
           if (EXEC) { await win.webContents.executeJavaScript(EXEC); await new Promise((r) => setTimeout(r, 700)); }
           const img = await win.webContents.capturePage();
-          const out = typeof SCREENSHOT === 'string' ? SCREENSHOT : path.join(app.getPath('temp'), 'poe-rush-overlay.png');
+          const out = typeof SCREENSHOT === 'string' ? SCREENSHOT : path.join(app.getPath('temp'), 'poe2-rush-overlay.png');
           fs.writeFileSync(out, img.toPNG());
           if (guideView) {   // dev: a janela do guia tambem, pagina e barra em separado
             await new Promise((r) => setTimeout(r, 3500));
@@ -241,7 +241,7 @@ ipcMain.handle('config:set', (_e, patch) => {
 ipcMain.handle('detect-client-txt', () => detectClientTxt());
 ipcMain.handle('pick-client-txt', async () => {
   const r = await dialog.showOpenDialog(win, {
-    title: 'Selecione o Client.txt do Path of Exile (pasta logs)',
+    title: 'Selecione o Client.txt do Path of Exile 2 (pasta logs)',
     filters: [{ name: 'Client.txt', extensions: ['txt'] }],
     properties: ['openFile']
   });
@@ -252,7 +252,7 @@ ipcMain.handle('pick-client-txt', async () => {
   return config.clientTxt;
 });
 ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-// PoE1 Synergy Finder (servidor local): GET feito aqui no main, fora da CSP da pagina. So 127.0.0.1/localhost.
+// PoE2 Synergy Finder (servidor local): GET feito aqui no main, fora da CSP da pagina. So 127.0.0.1/localhost.
 // Resolve sempre com um objeto: { ok:false, erro } quando o Finder esta fechado ou a resposta nao e JSON.
 ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
   const base = (config.finder && config.finder.url) || 'http://127.0.0.1:8777';
@@ -260,7 +260,7 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
   try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
   if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
   // o diagnóstico mede duas builds no PoB headless: leva bem mais que os 8 s das outras consultas
-  const req = http.get(url, { headers: { 'X-Local-App': 'poe1-overlay' }, timeout: /\/api\/pob\/diagnose/.test(String(p)) ? 90000 : 8000 }, (res) => {
+  const req = http.get(url, { headers: { 'X-Local-App': 'poe2-overlay' }, timeout: /\/api\/pob\/diagnose/.test(String(p)) ? 90000 : 8000 }, (res) => {
     let body = '';
     res.setEncoding('utf8');
     res.on('data', (c) => { body += c; });
@@ -270,7 +270,7 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
     });
   });
   req.on('timeout', () => req.destroy(new Error('timeout')));
-  req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE1_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 8 s' : e.message) }));
+  req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE2_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 8 s' : e.message) }));
 }));
 ipcMain.handle('guide:open', (_e, info) => guideOpen(info));
 ipcMain.handle('guide:toggle', (_e, info) => { if (guideWin && guideInfo && info && guideInfo.url === info.url) { guideClose(); return false; } return guideOpen(info); });

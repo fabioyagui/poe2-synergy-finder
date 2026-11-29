@@ -1,7 +1,7 @@
 {
-  "name": "poe-rush-overlay",
+  "name": "poe2-rush-overlay",
   "version": "1.0.0",
-  "description": "Overlay de rush de campanha para Path of Exile 1 (atos 1-10) com rota de speedrun, skips e detecção automática de zona via Client.txt",
+  "description": "Overlay de rush de campanha para Path of Exile 2 com rota, skips e detecção automática de zona via Client.txt",
   "main": "main.js",
   "private": true,
   "scripts": {
