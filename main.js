@@ -132,12 +132,13 @@ function startWatcher() {
 }
 
 
-// ---- Janela do guia (Definitiv Guide, Cyclon) ----
+// ---- Janela do guia (Definitiv Guide, Cyclon / Mobalytics) ----
 // Uma BrowserWindow sem moldura, sempre por cima: a barra superior e nossa (renderer/guide.html) e a pagina
 // da zona vive numa WebContentsView. Nada e copiado do site: ele aparece como num navegador, so com a barra,
 // o menu lateral e o rodape escondidos por CSS e rolado ate a secao "Layout".
 const GUIDE_HEADER = 30;
-const GUIDE_HOST = /^https:\/\/(www\.)?definitivguide\.com\//;
+// Hosts aceitos na janela do guia: Definitiv Guide (PoE2/layout) e Mobalytics (campaign layout act N, com imagens)
+const GUIDE_HOST = /^https:\/\/(www\.)?(definitivguide\.com|mobalytics\.gg)\//;
 const GUIDE_CSS = `
 nav.navbar, aside.theme-doc-sidebar-container, nav.theme-doc-breadcrumbs, footer.footer, nav.pagination-nav,
 .theme-doc-toc-desktop, .theme-doc-toc-mobile, .theme-edit-this-page, .theme-last-updated, .theme-doc-footer { display: none !important; }

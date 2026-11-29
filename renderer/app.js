@@ -304,7 +304,10 @@
     if (!L || !L.guia) return null;
     const n = L.variantes || 0;
     const tipo = L.tipo === 'variantes' ? (n ? n + ' layouts' : 'layouts variam') : (L.tipo === 'semi' ? 'semi-fixo' : 'fixo');
-    return { url: GUIDE_URL + encodeURI(L.guia), title: step.zone, sub: tipo + ' · Definitiv Guide (Cyclon)', area: step.area };
+    // guia: caminho dentro do Definitiv Guide PoE2 ou URL completa (ex.: Mobalytics campaign layout do ato)
+    const url = /^https?:\/\//.test(L.guia) ? L.guia : GUIDE_URL + encodeURI(L.guia);
+    const site = /mobalytics/.test(url) ? 'Mobalytics' : 'Definitiv Guide (Cyclon)';
+    return { url, title: step.zone, sub: tipo + ' · ' + site, area: step.area };
   }
   // A janela do guia acompanha a zona atual (opcao em ⚙); zona sem pagina no guia deixa a janela como esta.
   function followGuide(step) {
