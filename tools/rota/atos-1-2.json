@@ -1,0 +1,1436 @@
+{
+ "meta": {
+  "patch_base": "0.5 Return of the Ancients (lancado 2026-05-29); 1.0 sai em 2026-12-11 e pode mudar zonas, quests e recompensas",
+  "compilado_em": "2026-11-29",
+  "escopo": "Atos 1 e 2",
+  "ids": "RePoE world_areas (fornecidos pelo chamador); zonas sem id vao em unmapped",
+  "sp_nota": "sp=true marca o passo de pegar o item/matar o boss; a entrega na cidade tem sp=false para nao contar duas vezes. Ato 1 = 4 pontos (Crowbell, Lute); Ato 2 = 4 pontos (Kabala, Final Letter)."
+ },
+ "fontes": [
+  {
+   "titulo": "poe2wiki - Guide:Acts quick guide (recriacao do Acts Quick Guide do PoE1, por u/youGottaBeKiddink)",
+   "url": "https://www.poe2wiki.net/wiki/Guide:Acts_quick_guide",
+   "data_publicacao_ou_atualizacao": "2026-09-22",
+   "o_que_usei": "ordem da rota, voltas a cidade, o que pular, dicas de direcao ('opposite side', 'top-left of Una', 'center of zone'), tabela de boosts permanentes, Well of Souls e Watchful Twins na rota"
+  },
+  {
+   "titulo": "Maxroll - The Comprehensive League Start Leveling Guide (ZiggyD)",
+   "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide",
+   "data_publicacao_ou_atualizacao": "2026-09-08",
+   "o_que_usei": "rota zona a zona dos Atos 1 e 2, voltas a cidade e NPCs, opcionais com recompensa, nivel 15 antes da Mawdun Mine, itens de vendedor nivel 30"
+  },
+  {
+   "titulo": "Maxroll - Permanent Stats from the Campaign",
+   "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign",
+   "data_publicacao_ou_atualizacao": "2026-09-18",
+   "o_que_usei": "lista de bonus permanentes por ato (+4 pontos, +10% cold, +30 spirit, +20 vida no Ato 1; +4 pontos, +10% lightning, charm no Ato 2)"
+  },
+  {
+   "titulo": "Maxroll - Path of Exile 2 Campaign Guide",
+   "url": "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+   "data_publicacao_ou_atualizacao": "2026-06-02",
+   "o_que_usei": "walkthrough por zona, nomes das quests, opcionais e recompensas (gems, orbs, aneis), avisos de boss"
+  },
+  {
+   "titulo": "Maxroll - Act 1 Campaign Secrets",
+   "url": "https://maxroll.gg/poe2/getting-started/act-1-campaign-secrets",
+   "data_publicacao_ou_atualizacao": "2025-08-27 (patch 0.3.0)",
+   "o_que_usei": "eventos opcionais do Ato 1 e recompensas"
+  },
+  {
+   "titulo": "Maxroll - Act 2 Campaign Secrets",
+   "url": "https://maxroll.gg/poe2/getting-started/act-2-campaign-secrets",
+   "data_publicacao_ou_atualizacao": "2025-09-04 (patch 0.3.0)",
+   "o_que_usei": "eventos opcionais do Ato 2 e recompensas (Watchful Twins = Djinn Barya, Elemental Offering, Golden Chest, Titan's Sword, Unremembered)"
+  },
+  {
+   "titulo": "Mobalytics - PoE 0.5 Campaign Checklist: Stats, rewards, skillpoints and more (Mordarim)",
+   "url": "https://mobalytics.gg/poe-2/guides/0-5-campaign-checklist-stats-rewards-skillpoints-and-more",
+   "data_publicacao_ou_atualizacao": "2026-10-27 (nota de atualizacao 2026-06-02 para 0.5)",
+   "o_que_usei": "checklist 0.5 de bonus permanentes por ato; recompensas extras (Devastated Camp, Bellchest, Elemental Shrine ring+rune, Watchful Twins Barya lvl 28); totais 24 pontos / 100 spirit"
+  },
+  {
+   "titulo": "Mobalytics - How To Complete Act 1 in 30 Minutes (GuyThatDies)",
+   "url": "https://mobalytics.gg/poe-2/guides/act-1-guide-guythatdies",
+   "data_publicacao_ou_atualizacao": "2026-11-20",
+   "o_que_usei": "rota rush do Ato 1, o que pular (Devourer, Brambleghast), deixar o anel de Lachlann no chao, Sapphire Charm para Geonor, Pounce no bloqueio das Farmlands, truque de ficar no checkpoint enquanto Una canta"
+  },
+  {
+   "titulo": "Mobalytics - Campaign Layout Guide: Act 1 (Lolcohol / Campaign Codex)",
+   "url": "https://mobalytics.gg/poe-2/guides/campaign-layout-act-1",
+   "data_publicacao_ou_atualizacao": "2026-05-23 (pre-0.5; aviso de que 0.5 reformaria areas)",
+   "o_que_usei": "layouts e direcoes do Ato 1 (Clearfell boss ao norte, Grelwood em diamante, Executioner ao norte, Ramparts em U, Manor andares), pistas ambientais, truques de checkpoint"
+  },
+  {
+   "titulo": "Mobalytics - Campaign Layout Guide: Act 2 (Lolcohol / Campaign Codex)",
+   "url": "https://mobalytics.gg/poe-2/guides/campaign-layout-act-2",
+   "data_publicacao_ou_atualizacao": "2026-05-23 (pre-0.5)",
+   "o_que_usei": "layouts e direcoes do Ato 2 (Vastiri Z, Quarry S/Z, Mine diamante ao norte, selos amarelos ate Balbala, Keth quadrado, Lost City dois retangulos, Bone Pits em linha, Tor Gul em linha reta, Sisters tile em G, padrao 3-3-3)"
+  },
+  {
+   "titulo": "poe2db - Act 1",
+   "url": "https://poe2db.tw/us/Act_1",
+   "data_publicacao_ou_atualizacao": "dados ao vivo do jogo (0.5), lido em 2026-11-29",
+   "o_que_usei": "lista de quests do Ato 1 com tipo (normal/opcional) e recompensa, areas e bosses, Root Hollow (lv15, boss Rotten Druid)"
+  },
+  {
+   "titulo": "poe2db - Act 2",
+   "url": "https://poe2db.tw/us/Act_2",
+   "data_publicacao_ou_atualizacao": "dados ao vivo do jogo (0.5), lido em 2026-11-29",
+   "o_que_usei": "lista de quests do Ato 2 com recompensa (Earning Passage 200 gold + gem L5; City of Seven Waters / Theft of Ivory / Crown of Stone 400 gold + support gem; Tradition's Toll = Book of Specialisation), areas e bosses"
+  },
+  {
+   "titulo": "poe2db - Root Hollow",
+   "url": "https://poe2db.tw/us/Root_Hollow",
+   "data_publicacao_ou_atualizacao": "dados ao vivo (0.5), lido em 2026-11-29",
+   "o_que_usei": "G1_10 conecta a Grelwood, quest 'The Hooded One's Request' com texto marcado [DNT-UNUSED]"
+  },
+  {
+   "titulo": "poe2wiki - The Hunt Begins / Ominous Altars / The Well of Souls (paginas de quest e area)",
+   "url": "https://www.poe2wiki.net/wiki/Ominous_Altars",
+   "data_publicacao_ou_atualizacao": "historico de versao ate 0.4.0 (lido 2026-11-29)",
+   "o_que_usei": "The Hunt Begins = intro aos Azmeri wisps, sem bonus permanente, uma vez por liga; Ominous Altars = charm normal ilvl 11 (Ruby/Sapphire/Topaz); Well of Souls acessivel em qualquer liga desde 0.4, revela mods desecrated"
+  },
+  {
+   "titulo": "poe-vault - The Fastest Path Through PoE2's Campaign? Players Think So",
+   "url": "https://www.poe-vault.com/poe2/news/the-fastest-path-through-poe2s-campaign-players-think-so",
+   "data_publicacao_ou_atualizacao": "sem data na pagina (busca indica set/2025)",
+   "o_que_usei": "so aponta para o Acts quick guide da poe2wiki e para o thread do Reddit; sem rota propria"
+  },
+  {
+   "titulo": "kami-labs - Patch Notes 0.5.0 Return of the Ancients (copia integral)",
+   "url": "https://kami-labs.fr/en/path-of-exile-2/poe2-patch-0-5-return-of-the-ancients-notes-complet-en/",
+   "data_publicacao_ou_atualizacao": "2026-05 (notas do 0.5.0)",
+   "o_que_usei": "Dreadnought Vanguard removido (boss do Ato 2 agora no Dreadnought); Traitor's Passage acessivel sem visitar Halani Gates se Risu ja foi libertado; 'algumas areas encurtadas'"
+  }
+ ],
+ "fontes_nao_acessadas": [
+  {
+   "titulo": "Reddit r/PathOfExile2 - thread do Acts quick guide (1nrqorg)",
+   "url": "https://www.reddit.com/r/PathOfExile2/comments/1nrqorg/",
+   "motivo": "bloqueado para fetch e para o browser embutido"
+  },
+  {
+   "titulo": "speedrun.com/poe2 guides",
+   "url": "https://www.speedrun.com/poe2/guides",
+   "motivo": "HTTP 403 / navegacao negada"
+  },
+  {
+   "titulo": "poe2wiki - Quest reward / Act 1 / Act 2 / Ascent to Power",
+   "url": "https://www.poe2wiki.net/wiki/Quest_reward",
+   "motivo": "Anubis/Cloudflare 429 depois de algumas paginas; a lista de quests por ato veio da navbox das paginas que abriram"
+  }
+ ],
+ "atos": [
+  {
+   "act": 1,
+   "nome": "Ato 1",
+   "town": "G1_town",
+   "townName": "Clearfell Encampment",
+   "passos": [
+    {
+     "area": "G1_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Reaching Clearfell",
+     "recompensa": "Uncut Skill Gem (nivel 1), com Renly na cidade",
+     "title": "Pegue a arma no zumbi e a gem no bau grande; corra ate o Bloated Miller e mate.",
+     "notes": [
+      "Nao limpe nada no caminho.",
+      "O slam do Miller doi: vida cheia antes do golpe."
+     ],
+     "boss": "The Bloated Miller",
+     "lvl": 2,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Reaching Clearfell",
+     "recompensa": "Uncut Skill Gem (nivel 1)",
+     "title": "Renly: gem da quest. Olhe botas com velocidade e arma.",
+     "notes": [
+      "Renly = armas/armaduras; Una = casters, aneis, flasks; Finn = gamble.",
+      "Talisma de wolf form so serve para andar mais rapido entre lutas (troca de set)."
+     ],
+     "boss": null,
+     "lvl": 2,
+     "dir": null
+    },
+    {
+     "area": "G1_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": null,
+     "recompensa": null,
+     "title": "Pegue o WP; entrada do Mud Burrow e campsite ficam a esquerda/direita do inicio; saida para Grelwood no alto.",
+     "notes": [
+      "Layout quase fixo: boss sempre ao norte.",
+      "Mysterious Campsite (Abandoned Stash): Uncut Skill Gem L1 garantida, perto de checkpoint e do 'Notice of Criminality'."
+     ],
+     "boss": null,
+     "lvl": 3,
+     "dir": null
+    },
+    {
+     "area": "G1_2",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "+10% Cold Resistance permanente (Head of the Winter Wolf, drop do boss)",
+     "title": "Mate Beira of the Rotten Pack no Frostblood Ritual (centro-norte).",
+     "notes": [
+      "Cuidado quando ela invoca lobos.",
+      "Da para fazer no nivel 2-3 sem problema."
+     ],
+     "boss": "Beira of the Rotten Pack",
+     "lvl": 3,
+     "dir": 0
+    },
+    {
+     "area": "G1_2",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Skill Gem (nivel 1) garantida",
+     "title": "Abra o Abandoned Stash no Mysterious Campsite (fogueira).",
+     "notes": [
+      "Fica do lado oposto a entrada do Mud Burrow."
+     ],
+     "boss": null,
+     "lvl": 3,
+     "dir": null
+    },
+    {
+     "area": "G1_3",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": "Treacherous Ground",
+     "recompensa": "Boss dropa Uncut Skill Gem (nivel 2); Renly da 100 Gold + Uncut Support Gem (nivel 1)",
+     "title": "Mate The Devourer e reporte a Renly.",
+     "notes": [
+      "Zona estreita e sinuosa, sem WP.",
+      "Hatchery (ovos) na lateral: so gear aleatorio."
+     ],
+     "skipWhy": "Beco sem saida e so da gems; rush pula.",
+     "boss": "The Devourer",
+     "lvl": 4,
+     "dir": null
+    },
+    {
+     "area": "G1_4",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Secrets in the Dark",
+     "recompensa": null,
+     "title": "4 pontos em diamante: WP/Tree of Souls, Areagne, Brambleghast, Grim Tangle. Pegue o WP, invoque Una, va ao Red Vale.",
+     "notes": [
+      "Siga o rio: leva ao Red Vale (87% no mesmo quadrante do Brambleghast).",
+      "Raizes brilhantes levam a Tree of Souls; cogumelos laranja levam a Grim Tangle.",
+      "Se achar a Grim Tangle antes, entre, pegue o WP e volte."
+     ],
+     "boss": null,
+     "lvl": 5,
+     "dir": null
+    },
+    {
+     "area": "G1_4",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Caldeirao: Medium Life Flask + Medium Mana Flask; Areagne: Uncut Support Gem (nivel 1)",
+     "title": "Na Witch Hut clique o caldeirao, pegue as flasks e mate Areagne quando ela atacar.",
+     "notes": [
+      "Da para pegar as flasks sem matar."
+     ],
+     "boss": "Areagne, the Forgotten Witch",
+     "lvl": 5,
+     "dir": null
+    },
+    {
+     "area": "G1_4",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Skill Gem (nivel 2 segundo GuyThatDies; 'garantida' segundo Maxroll)",
+     "title": "Brambleghast na arena de espinhos.",
+     "notes": [
+      "Arena sela ao entrar."
+     ],
+     "skipWhy": "Muito tanque para o dano do nivel 4-5.",
+     "boss": "The Brambleghast",
+     "lvl": 5,
+     "dir": null
+    },
+    {
+     "area": "G1_5",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Secrets in the Dark",
+     "recompensa": "Runed Girdle, Runed Guard, Runed Skull Cap (itens de quest); Rust King dropa Uncut Skill Gem (nivel 3)",
+     "title": "Ative 3 Obelisks of Rust (loop); o 3o invoca o Rust King. Mate e portal.",
+     "notes": [
+      "Padrao circular com ~8 layouts; obeliscos espalhados, as vezes um no meio junto ao rio de sangue.",
+      "Abra todo Refined Arms chest: garantem uma arma marcial de cada tipo."
+     ],
+     "boss": "The Rust King",
+     "lvl": 6,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Secrets in the Dark",
+     "recompensa": "Runed Spikes",
+     "title": "Renly: entregue os 3 Runed e pegue os Runed Spikes. Venda raros, nao identifique magicos.",
+     "notes": [
+      "Botas com velocidade no Renly; arma no Renly (ataque) ou na Una (caster/minion)."
+     ],
+     "boss": null,
+     "lvl": 6,
+     "dir": null
+    },
+    {
+     "area": "G1_4",
+     "kind": "quest",
+     "req": "req",
+     "sp": false,
+     "quest": "Secrets in the Dark",
+     "recompensa": null,
+     "title": "WP Grelwood: espete os Runed Spikes nos 3 Runic Seals da Tree of Souls e liberte o Hooded One. Portal.",
+     "notes": [],
+     "boss": null,
+     "lvl": 6,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Secrets in the Dark",
+     "recompensa": null,
+     "title": "Fale com Una (fecha Secrets in the Dark). WP Grelwood e va a Grim Tangle (acima-esquerda de Una).",
+     "notes": [],
+     "boss": null,
+     "lvl": 6,
+     "dir": null
+    },
+    {
+     "area": "G1_6",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Mysterious Shade",
+     "recompensa": null,
+     "title": "Invoque Una, ela canta e abre as raizes; siga para o lado oposto a entrada ate o Cemetery.",
+     "notes": [
+      "Truque: clique Una, Esc, Respawn at Checkpoint pula a musica. Ou fique junto ao checkpoint: da para passar pelas raizes antes da animacao acabar.",
+      "Entrada em cima = saida embaixo e vice-versa."
+     ],
+     "boss": null,
+     "lvl": 7,
+     "dir": null
+    },
+    {
+     "area": "G1_6",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Support Gem (nivel 1) garantida",
+     "title": "Ervig, the Rotten Druid.",
+     "notes": [
+      "Nem sempre fica no caminho da saida.",
+      "Evite o fungo amarelo brilhante."
+     ],
+     "skipWhy": "Fora do caminho; so uma support gem.",
+     "boss": "Ervig, the Rotten Druid",
+     "lvl": 7,
+     "dir": null
+    },
+    {
+     "area": "G1_7",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Sorrow Among Stones",
+     "recompensa": "Uncut Support Gem (poe2db) [VERIFY: GuyThatDies lista 'Level 3 Skill Gem' de Lachlann]",
+     "title": "Fale com Lachlann; ache Mausoleum e Tomb (qualquer ordem). Portao Memorial fica junto ao WP.",
+     "notes": [
+      "57% das vezes uma tumba fica na mesma parede da arena de Lachlann; tumbas tendem as paredes laterais.",
+      "Ancient Ruins (sarcofago na borda oposta): Iron Ring ou Lazuli Ring."
+     ],
+     "boss": null,
+     "lvl": 8,
+     "dir": null
+    },
+    {
+     "area": "G1_7",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Anel normal: Iron Ring ou Lazuli Ring (50/50)",
+     "title": "Mexa no sarcofago das Ancient Ruins.",
+     "notes": [],
+     "skipWhy": "Anel branco; so se cair no caminho.",
+     "boss": null,
+     "lvl": 8,
+     "dir": null
+    },
+    {
+     "area": "G1_8",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Sorrow Among Stones",
+     "recompensa": "Draven's Memorial Key Piece",
+     "title": "Mate Draven, Eternal Praetor e volte ao Cemetery.",
+     "notes": [
+      "Grade 6x7: linha reta da entrada pelo 'Wheel Tile' ate o fundo acha Draven em ~75%; senao, na parede longa alinhada a entrada.",
+      "Arena tem borda 'nervurada' visivel antes do checkpoint."
+     ],
+     "boss": "Draven, the Eternal Praetor",
+     "lvl": 8,
+     "dir": null
+    },
+    {
+     "area": "G1_8",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Gold + Rare Chest (Maxroll); GuyThatDies cita Uncut Support Gem [VERIFY]",
+     "title": "Forgotten Riches: alavanca escondida num pilar, desca.",
+     "notes": [
+      "Repetivel resetando a zona (loot aleatorio)."
+     ],
+     "skipWhy": "Loot aleatorio.",
+     "boss": null,
+     "lvl": 8,
+     "dir": null
+    },
+    {
+     "area": "G1_9",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Sorrow Among Stones",
+     "recompensa": "Asinia's Memorial Key Piece",
+     "title": "Mate Asinia, Praetor Consort e volte ao Cemetery.",
+     "notes": [
+      "Arena quase sempre no topo da area; siga corredores pelo centro ate o alto.",
+      "Fica do lado oposto ao WP do Cemetery (wiki)."
+     ],
+     "boss": "Asinia, the Praetor's Consort",
+     "lvl": 8,
+     "dir": null
+    },
+    {
+     "area": "G1_9",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Support Gem (nivel 1) garantida + loot",
+     "title": "Haunted Treasure (Embattled Trove): mate o fantasma raro ANTES de abrir.",
+     "notes": [
+      "Se abrir e morrer, perde a gem."
+     ],
+     "skipWhy": "Perigoso em corredor estreito; so uma support.",
+     "boss": null,
+     "lvl": 8,
+     "dir": null
+    },
+    {
+     "area": "G1_7",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Sorrow Among Stones",
+     "recompensa": "Count Lachlann's Ring (item de quest)",
+     "title": "Abra o Memorial Gate junto ao WP com as 2 chaves e mate Lachlann of Endless Lament.",
+     "notes": [
+      "Truque: abra o portao, ative o checkpoint, Esc + Respawn at Checkpoint pula o dialogo.",
+      "Rush: deixar o anel no chao pula a cutscene de Una; o Hooded One abre no fim do Ato 1 de qualquer jeito (GuyThatDies) [VERIFY em 0.5]."
+     ],
+     "boss": "Lachlann of Endless Lament",
+     "lvl": 9,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Sorrow Among Stones",
+     "recompensa": "Uncut Support Gem (poe2db) e cena do Hooded One",
+     "title": "Una: entregue o anel de Lachlann (pode juntar com a volta de Freythorn).",
+     "notes": [],
+     "boss": null,
+     "lvl": 9,
+     "dir": null
+    },
+    {
+     "area": "G1_11",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": null,
+     "recompensa": null,
+     "title": "Pontos de interesse nos 4 cantos; cole nas bordas e evite o meio. Tag WP de Freythorn e de Ogham Farmlands.",
+     "notes": [
+      "Placa de sinalizacao aponta para Ogham Farmlands.",
+      "Rastro de sangue leva ao Crowbell.",
+      "Completar o Ritual do meio solta gafanhotos que apontam para Freythorn."
+     ],
+     "boss": null,
+     "lvl": 10,
+     "dir": null
+    },
+    {
+     "area": "G1_11",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": true,
+     "quest": null,
+     "recompensa": "+2 Passive Skill Points (Book of Specialisation, weapon set) + Uncut Skill Gem (nivel 3)",
+     "title": "Mate The Crowbell: porta de madeira vai-e-vem, funil estreito, arena no poco.",
+     "notes": [],
+     "boss": "The Crowbell",
+     "lvl": 10,
+     "dir": null
+    },
+    {
+     "area": "G1_11",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Support Gem (nivel 1) garantida na 1a morte",
+     "title": "Dryadic Ritual (borda): mate a treant rara que as arvores invocam.",
+     "notes": [],
+     "skipWhy": "Borda, so uma support.",
+     "boss": null,
+     "lvl": 10,
+     "dir": null
+    },
+    {
+     "area": "G1_11",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Skill Gem (nivel 4)",
+     "title": "Ritual Site no meio da zona.",
+     "notes": [],
+     "skipWhy": "Meio da zona, longe das bordas.",
+     "boss": null,
+     "lvl": 10,
+     "dir": null
+    },
+    {
+     "area": "G1_11",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": "The Hunt Begins",
+     "recompensa": "Sem bonus permanente: introducao aos Azmeri wisps (uma vez por liga)",
+     "title": "Fale com Delwyn, siga o Spirit, mate o monstro cacado, fale de novo.",
+     "notes": [
+      "Desde 0.3 precisa ser feita numa instancia so."
+     ],
+     "skipWhy": "Sem recompensa permanente.",
+     "boss": null,
+     "lvl": 10,
+     "dir": null
+    },
+    {
+     "area": "G1_12",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Ominous Altars",
+     "recompensa": "Gembloom Skull: +30 Spirit permanente + Uncut Spirit Gem (nivel 4). Finn: charm normal ilvl 11 (Ruby, Sapphire ou Topaz)",
+     "title": "Limpe 3 Ritual Altars, depois o altar final (vortex negro some) e mate The King in the Mists. Ative o Gembloom Skull.",
+     "notes": [
+      "Layout 'maldito': faca um loop; arena costuma ficar oposta a entrada.",
+      "Depois de cada ritual, gafanhotos/rastro de escuridao apontam o proximo.",
+      "Na arena, redemoinhos negros apontam rituais pendentes.",
+      "Maior variavel do any% do Ato 1: 4 a 10 min."
+     ],
+     "boss": "The King in the Mists",
+     "lvl": 11,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Ominous Altars",
+     "recompensa": "Charm normal ilvl 11 (escolha: Ruby/Sapphire/Topaz)",
+     "title": "Finn: pegue o charm (Sapphire para Geonor). Una: anel de Lachlann se ainda nao entregou. Olhe Greater flasks.",
+     "notes": [],
+     "boss": null,
+     "lvl": 11,
+     "dir": null
+    },
+    {
+     "area": "G1_13_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Lost Lute",
+     "recompensa": null,
+     "title": "Siga a estrada ate o bloqueio de carrocas; Una's Home fica atras do galpao comprido. Saida sempre na parede oposta a entrada.",
+     "notes": [
+      "Bloqueio existe ~9/10; Pounce (gem L3 + talisma, 9 Str/Int) pula por cima.",
+      "Entrada NE -> saida SW, ou SE -> NW (padrao rotacionado)."
+     ],
+     "boss": null,
+     "lvl": 12,
+     "dir": null
+    },
+    {
+     "area": "G1_13_1",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": true,
+     "quest": "The Lost Lute",
+     "recompensa": "+2 Passive Skill Points + 2 Passive Respec Points (Book of Specialisation), ao entregar a Una na cidade",
+     "title": "Pegue Una's Lute no Lute Box dentro da casa.",
+     "notes": [],
+     "boss": null,
+     "lvl": 12,
+     "dir": null
+    },
+    {
+     "area": "G1_13_1",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Skill Gem (nivel 4) na 1a morte",
+     "title": "Crop Circle no plantio: mate Vargir, the Feral Mutt e a matilha.",
+     "notes": [],
+     "skipWhy": "Escondido na plantacao; so uma gem.",
+     "boss": "Vargir, the Feral Mutt",
+     "lvl": 12,
+     "dir": null
+    },
+    {
+     "area": "G1_13_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Finding the Forge",
+     "recompensa": null,
+     "title": "Cole na parede direita e suba ao norte: Executioner sempre na parte norte.",
+     "notes": [
+      "Sala das ferramentas tem checkpoint e placa de bigorna; costuma estar na parede norte; senao, do WP siga a parede esquerda para o sul."
+     ],
+     "boss": null,
+     "lvl": 13,
+     "dir": 0
+    },
+    {
+     "area": "G1_13_2",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Finding the Forge",
+     "recompensa": "Salvage Bench (uma vez por liga). Blacksmith's Chest ao lado: Artificer's Orb + Blank Rune (quest Blank Runes: Lesser Rune a escolha no Renly)",
+     "title": "Pegue Renly's Smithing Tools e abra o Blacksmith's Chest.",
+     "notes": [
+      "Se nao entregar no Ato 1, aparece 'Tinker's Tools' na Mawdun Quarry (Ato 2)."
+     ],
+     "boss": null,
+     "lvl": 13,
+     "dir": null
+    },
+    {
+     "area": "G1_13_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": "Leitis na cidade: Uncut Skill Gem (nivel 5)",
+     "title": "Mate The Executioner (fim da zona), use a alavanca, liberte Leitis e siga aos Ramparts.",
+     "notes": [
+      "Antes dele: portal, troque a Blank Rune (Lesser Storm Rune = mais dano), compre arma nivel 10-11 e Greater Life Flask."
+     ],
+     "boss": "The Executioner",
+     "lvl": 13,
+     "dir": 0
+    },
+    {
+     "area": "G1_14",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": null,
+     "recompensa": null,
+     "title": "Tag WP. Padrao em U: se abre para SW, a entrada do Manor fica N/NE; U invertido = saida NW.",
+     "notes": [
+      "Gallows (forca): clique o enforcado = Uncut Support Gem (nivel 1); parede NW no seed 1, SW no seed 2."
+     ],
+     "boss": null,
+     "lvl": 14,
+     "dir": null
+    },
+    {
+     "area": "G1_14",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Support Gem (nivel 1) garantida",
+     "title": "Suba a escada junto ao checkpoint e clique o Hanged Man na forca.",
+     "notes": [],
+     "skipWhy": "Desvio pequeno, so uma support.",
+     "boss": null,
+     "lvl": 14,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Lost Lute",
+     "recompensa": "+2 Passive Skill Points (Lute, Una); Uncut Skill Gem nivel 5 (Leitis); Salvage Bench e Lesser Rune (Renly)",
+     "title": "WP cidade: Una (alaude, +2 pontos), Leitis (gem L5), Renly (ferramentas, runa). WP Ramparts.",
+     "notes": [
+      "Os +2 pontos estao contados no passo em que se pega o item (sp=true la); aqui e so a entrega."
+     ],
+     "boss": null,
+     "lvl": 14,
+     "dir": null
+    },
+    {
+     "area": "G1_15",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "+20 Maximum Life permanente",
+     "title": "1o andar: leia o Psalm of Madness e mate Candlemass, the Living Rite.",
+     "notes": [
+      "Va NE, cruze a ponte, siga ao norte; Candlemass sempre na parede NE ou NW.",
+      "Slash e explosao de fogo canalizada matam com defesa baixa.",
+      "Nota: o layout guide da Mobalytics diz '+10% Fire Res' para Candlemass; todas as outras fontes dizem +20 vida."
+     ],
+     "boss": "Candlemass, the Living Rite",
+     "lvl": 15,
+     "dir": null
+    },
+    {
+     "area": "G1_15",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Mad Wolf of Ogham",
+     "recompensa": "Uncut Support Gem (poe2db)",
+     "title": "Andares 2 e 3: sempre direcao oposta a entrada, cruze a ponte; elevador desce a arena. Mate Count Geonor.",
+     "notes": [
+      "A 50% de vida pare de bater e espere a transformacao.",
+      "Raios de gelo: Sapphire Charm ou Raise Shield."
+     ],
+     "boss": "Count Geonor",
+     "lvl": 15,
+     "dir": null
+    },
+    {
+     "area": "G1_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Mad Wolf of Ogham",
+     "recompensa": null,
+     "title": "Hooded One: 'Follow the Beast's trail' -> Ato 2.",
+     "notes": [],
+     "boss": null,
+     "lvl": 16,
+     "dir": null
+    }
+   ],
+   "skipsResumo": "Rush pula Mud Burrow (Devourer), Brambleghast, Rotten Druid, Forgotten Riches, Haunted Treasure, Dryadic Ritual, Crop Circle, Gallows e The Hunt Begins; faz Beira, Crowbell, Freythorn, alaude, ferramentas e Candlemass.",
+   "aprenda": [
+    "G1_4",
+    "G1_5",
+    "G1_7",
+    "G1_12",
+    "G1_13_1",
+    "G1_14",
+    "G1_15"
+   ]
+  },
+  {
+   "act": 2,
+   "nome": "Ato 2",
+   "town": "G2_town",
+   "townName": "The Ardura Caravan",
+   "passos": [
+    {
+     "area": "G2_1",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Earning Passage",
+     "recompensa": "Zarka: 200 Gold + Uncut Skill Gem (nivel 5)",
+     "title": "Saia da vila pelo lado para onde ela 'inclina', cole nessa parede (padrao Z) ate o canyon estreito; mate Rathbreaker.",
+     "notes": [
+      "Evite as bordas do precipicio na luta.",
+      "Devastated Camp: Uncut Support Gem (nivel 2) (Mobalytics)."
+     ],
+     "boss": "Rathbreaker",
+     "lvl": 16,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Earning Passage",
+     "recompensa": "Uncut Skill Gem (nivel 5) + 200 Gold",
+     "title": "Zarka (gem), Hooded One, Sekhema Asala (Desert Map). Desert Map -> Mawdun Quarry.",
+     "notes": [
+      "A caravana se move; o Desert Map e a sua viagem rapida alem dos WPs."
+     ],
+     "boss": null,
+     "lvl": 16,
+     "dir": null
+    },
+    {
+     "area": "G2_10_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Padrao S/Z de cima para baixo, duas areas abertas separadas por ponte; ultima ponte + checkpoint antes da Mine. Cole numa parede.",
+     "notes": [
+      "Pontes que dao em beco sem saida existem."
+     ],
+     "boss": null,
+     "lvl": 17,
+     "dir": null
+    },
+    {
+     "area": "G2_10_1",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Artificer's Orb garantido",
+     "title": "Faridun War Cache: siga a parede externa, depois de uma ponte perto de checkpoint.",
+     "notes": [
+      "Dificil de achar; se passar, nao volte."
+     ],
+     "skipWhy": "Escondido; nao volte por ele.",
+     "boss": null,
+     "lvl": 17,
+     "dir": null
+    },
+    {
+     "area": "G2_10_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Forgotten Prisoner",
+     "recompensa": "Liberta Risu (necessario para seguir)",
+     "title": "Diamante: entra embaixo, boss no topo. Suba ao norte, mate Rudja, abra a jaula de Risu.",
+     "notes": [
+      "Rudja faz muito dano de fogo: suba Fire Res.",
+      "Maxroll: ter ~nivel 15 antes da Mine.",
+      "Essence garantida: Lesser Essence of Insulation."
+     ],
+     "boss": "Rudja, the Dread Engineer",
+     "lvl": 18,
+     "dir": 0
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Risu e Asala na carroca da frente. Desert Map -> Traitor's Passage.",
+     "notes": [
+      "0.5: nao precisa mais visitar o Halani Gates fechado antes do Traitor's Passage se Risu ja foi libertado (patch notes).",
+      "No Desert Map o Traitor's Passage aparece como 'Halani Gates'."
+     ],
+     "boss": null,
+     "lvl": 18,
+     "dir": null
+    },
+    {
+     "area": "G2_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Tag WP. Va na direcao oposta a entrada ate a saida para Halani Gates; 'Six Sisters' (ponte em C) avisa que esta perto.",
+     "notes": [
+      "Pilar 'Decree of Imprisonment' (livro no minimapa) fica numa bifurcacao: um lado Balbala, outro Halani Gates.",
+      "Bell Chest: Uncut Skill Gem (nivel 6).",
+      "Trilha de ouro leva a Rare Chest perto de checkpoint."
+     ],
+     "boss": null,
+     "lvl": 19,
+     "dir": null
+    },
+    {
+     "area": "G2_2",
+     "kind": "boss",
+     "req": "asc",
+     "sp": false,
+     "quest": "Ascent to Power",
+     "recompensa": "Balbala's Barya (chave do Trial of the Sekhemas) + Urn Relic; Barya nivel 22",
+     "title": "Siga os selos de papel amarelo nas paredes ate o Prison of the Disgraced; ative o Ancient Seal e 3 Runic Seals; mate Balbala.",
+     "notes": [
+      "Se a escada Six Sisters aparecer logo no inicio, a arena de Balbala fica num loop que volta para a direcao da entrada."
+     ],
+     "boss": "Balbala, the Traitor",
+     "lvl": 19,
+     "dir": null
+    },
+    {
+     "area": "G2_3",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": "Zarka na cidade: Uncut Skill Gem (nivel 7)",
+     "title": "Tag WP, invoque Asala, proteja-a nas alavancas; mate Jamanra, the Risen King; escada no canto, corra para a tempestade ate o aviso. Portal.",
+     "notes": [
+      "Layout fixo e estreito: direcao oposta a entrada, siga as pontes.",
+      "Jamanra = muito dano de raio: Lightning Res > 50% ou Topaz Charm.",
+      "L'im the Impaler (opcional): Uncut Skill Gem (nivel 6).",
+      "G2_3a / G2_3s sao variantes da mesma zona."
+     ],
+     "boss": "Jamanra, the Risen King",
+     "lvl": 20,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": "Uncut Skill Gem (nivel 7)",
+     "title": "Zarka (gem L7), Asala na carroca da frente: abre Keth, Mastodon Badlands e Valley of the Titans (qualquer ordem).",
+     "notes": [
+      "Ordem recomendada: Keth -> Badlands/Bone Pits -> Valley (Maxroll); o Valley pede os 2 relics."
+     ],
+     "boss": null,
+     "lvl": 20,
+     "dir": null
+    },
+    {
+     "area": "G2_13",
+     "kind": "trial",
+     "req": "asc",
+     "sp": false,
+     "quest": "Ascent to Power",
+     "recompensa": "2 Ascendancy Points (Altar of Ascendancy na sala do tesouro)",
+     "title": "Desert Map -> Trial. Balbala: Barya no altar, depois o Urn Relic; 1 andar, mate Rattlecage, toque o Altar of Ascendancy.",
+     "notes": [
+      "Pode repetir se falhar; equipar Relics ajuda.",
+      "Area nivel 22: muitos fazem depois de Keth/Buried Shrines.",
+      "2a chave: Djinn Barya (Watchful Twins em Deshar) ou Inscribed Ultimatum (Ato 3)."
+     ],
+     "boss": "Rattlecage, the Earthbreaker",
+     "lvl": 22,
+     "dir": null
+    },
+    {
+     "area": "G2_4_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The City of Seven Waters",
+     "recompensa": null,
+     "title": "Pontos nos cantos de um quadrado central; saida quase sempre no canto oposto, depois de uma ponte grande. Corra uma borda e depois a outra.",
+     "notes": [
+      "XP excelente; nao se preocupe se perder tempo aqui.",
+      "Kabala Clan Relic (quest Ancient Vows) dropa de monstros aqui: Maxroll/wiki dizem serpentes, Mobalytics diz hienas [VERIFY].",
+      "Abandoned Shrine: emboscada, Rare Chest com Magic Amulet garantido.",
+      "Looted Vault: vazio."
+     ],
+     "boss": null,
+     "lvl": 21,
+     "dir": null
+    },
+    {
+     "area": "G2_4_1",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": true,
+     "quest": null,
+     "recompensa": "+2 Passive Skill Points (Book of Specialisation, weapon set)",
+     "title": "Mate Kabala, Constrictor Queen no Venom Pit (poco subterraneo com checkpoint).",
+     "notes": [
+      "Checkpoint dela fica junto ao topo de um predio redondo semi-enterrado; minimapa parece 'cara brava'.",
+      "Tile em forma de cabeca no terco superior: Kabala a esquerda ou a direita dele."
+     ],
+     "boss": "Kabala, Constrictor Queen",
+     "lvl": 21,
+     "dir": null
+    },
+    {
+     "area": "G2_4_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The City of Seven Waters",
+     "recompensa": null,
+     "title": "Dois retangulos separados por ponte em V (canto esquerdo ou direito do 1o). Cruze, va a parede oposta do 2o; saida num canto, tile em forma de asa.",
+     "notes": [
+      "Golden Chest (Gilded Scarabs): Uncut Spirit Gem (nivel 6) na 1a abertura.",
+      "Gilded Beetle (Ninth Treasure of Keth): Jewel garantida, mas explode forte; raramente vale."
+     ],
+     "boss": null,
+     "lvl": 22,
+     "dir": null
+    },
+    {
+     "area": "G2_4_2",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Spirit Gem (nivel 6)",
+     "title": "Golden Chest: mate o enxame de escaravelhos e abra.",
+     "notes": [],
+     "skipWhy": "Fora do caminho.",
+     "boss": null,
+     "lvl": 22,
+     "dir": null
+    },
+    {
+     "area": "G2_4_3",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The City of Seven Waters",
+     "recompensa": "Essence of Water; Zarka: 400 Gold + Uncut Support Gem",
+     "title": "Dois retangulos com 2 pontes. Tile do boss parece uma coroa, apos ponte em V/longa (voltado NE). Mate Azarian, fale com a Water Goddess, use os Everburning Cinders. Portal.",
+     "notes": [
+      "Cruzou ponte de S para N subindo = boss no ponto mais ao norte; de N para S descendo = boss virado a leste.",
+      "Heart of Keth (arena/sala da Water Goddess) e sub-area sem id proprio na lista."
+     ],
+     "boss": "Azarian, the Forsaken Son",
+     "lvl": 23,
+     "dir": null
+    },
+    {
+     "area": "G2_4_3",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "1 anel magico de resistencia + runa correspondente (Fire: Ruby Ring + Desert Rune; Lightning: Topaz + Storm; Cold: Sapphire + Glacial)",
+     "title": "Elemental Offering (sala com checkpoint e livro): escolha 1 dos 3 baus.",
+     "notes": [
+      "Fogo e a escolha padrao se Fire Res estiver baixa.",
+      "Guarded Sarcophagus: terracota + Uncut gem (opcional)."
+     ],
+     "boss": null,
+     "lvl": 23,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The City of Seven Waters",
+     "recompensa": "400 Gold + Uncut Support Gem",
+     "title": "Zarka. Desert Map -> Mastodon Badlands.",
+     "notes": [],
+     "boss": null,
+     "lvl": 23,
+     "dir": null
+    },
+    {
+     "area": "G2_5_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "A Theft of Ivory",
+     "recompensa": null,
+     "title": "Sem padrao: cole numa parede (a oposta ao WP costuma levar aos Bone Pits mais rapido).",
+     "notes": [
+      "Shrine of Bones / Effigy junto a checkpoint: Uncut Support Gem (nivel 1-2).",
+      "Sun Clan Relic pode cair aqui, mas e mais confiavel nos Bone Pits."
+     ],
+     "boss": null,
+     "lvl": 21,
+     "dir": null
+    },
+    {
+     "area": "G2_5_1",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": "The Well of Souls",
+     "recompensa": "Desbloqueia revelar modificadores Desecrated (craft de Abyss); sem bonus de personagem",
+     "title": "Entre na Lightless Passage (centro da zona) ate o Well of Souls; fale com a Lurking Creature e com Sin; WP de volta.",
+     "notes": [
+      "Lightless Passage e Well of Souls nao tem id na lista (ver unmapped).",
+      "O Acts quick guide inclui isso na rota; Maxroll tambem."
+     ],
+     "skipWhy": "So craft; sem bonus permanente de personagem.",
+     "boss": null,
+     "lvl": 22,
+     "dir": null
+    },
+    {
+     "area": "G2_5_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "A Theft of Ivory",
+     "recompensa": "Mastodon Tusks; Zarka: 400 Gold + Uncut Support Gem",
+     "title": "Tag WP. Mate monstros ate cair o Sun Clan Relic; passe o arco de ossos e siga reto ate a parede oposta: Blackrib Pit. Mate Iktab e Ekbab. Portal.",
+     "notes": [
+      "Sun Clan Relic: Mobalytics diz que dropa de serpentes [VERIFY]; semi-aleatorio, matar Ekbab ajuda (Maxroll)."
+     ],
+     "boss": "Iktab, the Deathlord & Ekbab, Ancient Steed",
+     "lvl": 22,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "A Theft of Ivory",
+     "recompensa": "400 Gold + Uncut Support Gem",
+     "title": "Zarka. Desert Map -> Valley of the Titans.",
+     "notes": [],
+     "boss": null,
+     "lvl": 22,
+     "dir": null
+    },
+    {
+     "area": "G2_6",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "A Crown of Stone",
+     "recompensa": null,
+     "title": "Tag WP. Ache a entrada selada do Grotto (linha reta, camera afasta, checkpoint com mao vermelha). Corra a borda ativando os 3 Ancient Seals (junto a checkpoints).",
+     "notes": [
+      "Um selo pode estar na borda interna do canyon central; se faltar um, corra a borda do canyon.",
+      "Abyss garantido aqui: bom XP e loot."
+     ],
+     "boss": null,
+     "lvl": 24,
+     "dir": null
+    },
+    {
+     "area": "G2_6",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Ancient Vows",
+     "recompensa": "+1 Charm Slot + escolha trocavel: 30% increased Charm Charges gained OU 30% increased Charm Effect Duration",
+     "title": "Relic Altar/Medallion junto ao WP: coloque Kabala Clan Relic e Sun Clan Relic, escolha o buff.",
+     "notes": [
+      "Pode trocar a escolha depois no altar."
+     ],
+     "boss": null,
+     "lvl": 24,
+     "dir": null
+    },
+    {
+     "area": "G2_7",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "A Crown of Stone",
+     "recompensa": "The Flame Ruby; Zarka: 400 Gold + Uncut Support Gem + The Horn of the Vastiri",
+     "title": "Quadrado de corredores com 2 passagens longas nas pontas: va ao lado oposto; a escada-ponte para Zalmarath fica nessa parede. Mate e portal.",
+     "notes": [
+      "Fase 1 fique as 12h dele, fase 2 as 3h; cuidado com os mobs.",
+      "Titan's Sword junto a checkpoint: Lesser Rune aleatoria."
+     ],
+     "boss": "Zalmarath, the Colossus",
+     "lvl": 25,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": "The Horn of the Vastiri",
+     "title": "Zarka (Horn). Desert Map -> Halani Gates; va a frente da caravana e toque o Horn; fale com Asala. Desert Map -> Deshar.",
+     "notes": [
+      "Wiki diz 'Desert Map to Traitor's Passage' para tocar o Horn; Maxroll diz Halani Gates. Mesma viagem no mapa."
+     ],
+     "boss": null,
+     "lvl": 25,
+     "dir": null
+    },
+    {
+     "area": "G2_3",
+     "kind": "quest",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Frente da caravana: toque The Horn of the Vastiri (limpa a tempestade). Fale com Asala.",
+     "notes": [],
+     "boss": null,
+     "lvl": 25,
+     "dir": null
+    },
+    {
+     "area": "G2_8",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Tradition's Toll",
+     "recompensa": null,
+     "title": "Dois quadrados: o 1o deserto, o 2o com predios grandes. Saida para Path of Mourning na borda mais distante do 2o.",
+     "notes": [
+      "Unremembered Skeleton junto a checkpoint na borda: Artificer's Orb; se o container esta a esquerda, as Twins estao a direita e vice-versa (Mobalytics)."
+     ],
+     "boss": null,
+     "lvl": 27,
+     "dir": null
+    },
+    {
+     "area": "G2_8",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": true,
+     "quest": "Tradition's Toll",
+     "recompensa": "+2 Passive Skill Points + 2 Passive Respec Points (Book of Specialisation) ao entregar a Final Letter a Shambrin na caravana",
+     "title": "Ache a Fallen Dekhara (corpo de Lailuma) na base de um dos predios redondos; pegue a Final Letter.",
+     "notes": [
+      "Sem pista fixa: cheque a base de cada predio."
+     ],
+     "boss": null,
+     "lvl": 27,
+     "dir": null
+    },
+    {
+     "area": "G2_8",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Djinn Barya (nivel 28; chave de uso unico do Trial of the Sekhemas, 2 pontos de ascendancia a mais) + loot raro",
+     "title": "Watchful Twins: Hunin, Storm Caller e Mugin, Frost Bringer na arena de ossos.",
+     "notes": [
+      "Luta perigosa; o Acts quick guide inclui na rota para os pontos 3-4 de ascendancia.",
+      "Alternativa: Inscribed Ultimatum no Ato 3."
+     ],
+     "skipWhy": "Any% nao precisa dos pontos 3-4 de ascendancia; luta dura.",
+     "boss": "Hunin, Storm Caller & Mugin, Frost Bringer",
+     "lvl": 28,
+     "dir": null
+    },
+    {
+     "area": "G2_9_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Predios circulares ligados por pontes; saida do lado oposto. Padrao 3-3-3: desce-1-2-3, sobe-1-2-3, desce-1-2-3, sobe.",
+     "notes": [
+      "Shifting Vases / Hushed Urn: emboscada, Uncut Support Gem (nivel 2)."
+     ],
+     "boss": null,
+     "lvl": 28,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Tradition's Toll",
+     "recompensa": "+2 Passive Skill Points + 2 Respec Points",
+     "title": "WP cidade: entregue a Final Letter a Shambrin. WP de volta ao Path of Mourning.",
+     "notes": [
+      "Maxroll faz a volta do Path of Mourning; o quick guide junta com a volta depois de Tor Gul.",
+      "Os +2 pontos estao contados no passo em que se pega o item (sp=true la); aqui e so a entrega."
+     ],
+     "boss": null,
+     "lvl": 28,
+     "dir": null
+    },
+    {
+     "area": "G2_9_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Tag WP. Tor Gul fica em linha reta, oposto a entrada: ache o checkpoint dele primeiro.",
+     "notes": [
+      "Vendedores da cidade passam a vender itens nivel 30: botas 20% MS, Colossal Flasks, Solar Amulets."
+     ],
+     "boss": null,
+     "lvl": 29,
+     "dir": null
+    },
+    {
+     "area": "G2_9_2",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "+10% Lightning Resistance permanente",
+     "title": "Clique o Sisters of Garukhan shrine (nao precisa matar nada).",
+     "notes": [
+      "Tile em 'G': ponte embaixo e a direita, plataformas acima e a esquerda.",
+      "Clicar solta enxames de raio em todas as plataformas: ache o checkpoint de Tor Gul antes e volte."
+     ],
+     "boss": null,
+     "lvl": 29,
+     "dir": null
+    },
+    {
+     "area": "G2_9_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Mate Tor Gul, the Defiler. Portal.",
+     "notes": [],
+     "boss": "Tor Gul, the Defiler",
+     "lvl": 29,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Asala (e Shambrin se ainda tem a carta). Compre botas 20% MS nivel 30. Desert Map -> Dreadnought.",
+     "notes": [],
+     "boss": null,
+     "lvl": 29,
+     "dir": null
+    },
+    {
+     "area": "G2_12",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Linear: carrocas em movimento, siga oposto a entrada ate a carroca da frente. Mate Jamanra, the Abomination. Fale com Asala, portal.",
+     "notes": [
+      "0.5 removeu a 2a area (Dreadnought Vanguard): o boss esta no proprio Dreadnought.",
+      "Densidade alta e perigosa: paciencia e mais rapido; mobs azuis no ultimo checkpoint dao farm resetando."
+     ],
+     "boss": "Jamanra, the Abomination",
+     "lvl": 30,
+     "dir": null
+    },
+    {
+     "area": "G2_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Trail of Corruption",
+     "recompensa": null,
+     "title": "Asala, Hooded One, Asala de novo: 'Travel to the Sandswept Marsh' -> Ato 3.",
+     "notes": [],
+     "boss": null,
+     "lvl": 30,
+     "dir": null
+    }
+   ],
+   "skipsResumo": "Rush pula War Cache, Bell Chest, L'im, Golden Chest/Beetle, Guarded Sarcophagus, Well of Souls, Titan's Sword, Watchful Twins e Shifting Vases; faz Balbala + Trial (asc), Kabala, Elemental Offering, Relic Altar, Final Letter e Sisters of Garukhan.",
+   "aprenda": [
+    "G2_2",
+    "G2_4_1",
+    "G2_4_2",
+    "G2_4_3",
+    "G2_6",
+    "G2_8",
+    "G2_9_1",
+    "G2_9_2"
+   ]
+  }
+ ],
+ "dicas_gerais": [
+  "Nao limpe zona: mate so o que bloqueia o caminho; XP vem de bosses e das zonas obrigatorias.",
+  "Cole numa parede e va na direcao oposta a entrada: na maioria das zonas a saida fica do lado oposto.",
+  "Checkpoint = respawn gratis: Esc + 'Respawn at Checkpoint' pula dialogos (Lachlann, musica de Una) e teleporta de volta ao inicio da zona.",
+  "Tag todo WP de zona lateral assim que vir a entrada (Grim Tangle, Freythorn, Farmlands): economiza a volta.",
+  "Portal para a cidade depois de cada boss com entrega; agrupe entregas (Finn + Una; Una + Leitis + Renly) numa volta so.",
+  "Botas com velocidade de movimento primeiro; arma nova a cada ~10 niveis com '+X to Level of all ... Skills' (wiki).",
+  "Spirit: so depois do Gembloom Skull (Freythorn, +30) da para ligar Spirit gems; a conta de Spirit tem de fechar.",
+  "Charms por boss: Sapphire para Count Geonor (raios de gelo), Topaz para Jamanra (raio); Fire Res para Rudja.",
+  "Penalidade de resistencia: 0 no Ato 1, -10 a partir do Ato 2 (nivel 16); a campanha nao cobra resistencia ate os mapas.",
+  "Nao identifique itens magicos (Wisdom custa mais que o ganho de venda); venda raros.",
+  "Red Vale: abra todos os Refined Arms chests (garantem uma arma marcial de cada tipo).",
+  "Pistas ambientais: rio -> Red Vale; raizes brilhantes -> Tree of Souls; cogumelos laranja -> Grim Tangle; placa -> Ogham Farmlands; gafanhotos/escuridao -> proximo Ritual ou Freythorn; rastro de sangue -> Crowbell; selos amarelos -> Balbala.",
+  "Trial of the Sekhemas (Ato 2, 1 andar) pode esperar ate nivel ~22 e Elemental Offering; os pontos 3-4 vem da Djinn Barya (Twins em Deshar) ou do Inscribed Ultimatum (Ato 3).",
+  "Desert Map (Ato 2) e a viagem rapida: a caravana muda de lugar; o 'cinzel dourado' marca a proxima quest.",
+  "Layout seeds: Softcore, Hardcore e SSF rotacionam/espelham o mesmo padrao; aprenda o padrao, nao a imagem.",
+  "0.5 encurtou algumas areas e removeu o Dreadnought Vanguard; guias de layout anteriores a 2026-05-29 podem estar desatualizados; 1.0 (2026-12-11) pode mudar de novo."
+ ],
+ "unmapped": [
+  "Lightless Passage (Ato 2, nivel 22, sub-area de Mastodon Badlands/Bone Pits; leva ao Well of Souls)",
+  "The Well of Souls (id interno Abyss_Hub; nivel 22; revela mods Desecrated; acessivel em qualquer liga desde 0.4)",
+  "Heart of Keth (sala da Water Goddess/arena de Azarian citada pelo Acts quick guide; parte de Buried Shrines)",
+  "Skull of the Titan (Ato 2, nivel 28, 'Ancient Arsenal' no poe2db; nenhum guia de rota cita)",
+  "Lost Catacombs (Ato 1, nivel 12, listado no poe2db e na poe2wiki; nenhum guia de rota cita)",
+  "The Dreadnought Vanguard (removida no 0.5; boss agora no Dreadnought = G2_12)",
+  "Trial of the Sekhemas 'floor 1 treasure room' e 'Prison of the Disgraced' (sub-areas, sem id)",
+  "Six Sisters (trecho em C dentro de Traitor's Passage, nao e zona)"
+ ],
+ "pendente_verificar": [
+  "G1_10 Root Hollow: poe2db diz nivel 15, conexao Grelwood, boss The Rotten Druid, quest 'The Hooded One's Request' com texto [DNT-UNUSED]; a poe2wiki nao tem pagina e nenhum guia de rota (set-nov/2026) a cita. Nao coloquei passo. Confirmar no jogo se existe/e acessivel na 0.5 e como se chega (o chamador disse que conecta a G1_town).",
+  "G2_11 The Dreadnought's Wake (nivel 30): nenhum guia nem o poe2db a cita; pode ser area nova 0.5 (trecho encurtado antes do Dreadnought?) ou nao usada. Nao coloquei passo.",
+  "poe2wiki Acts quick guide (2026-09-22) atribui '2 skillpoints' a The Executioner (Ogham Village); Maxroll (2026-09-18), Mobalytics (2026-10-27, 2026-11-20) e poe2db dizem que os 2 pontos vem de The Lost Lute (Una). Usei Una's Lute; a tabela da wiki parece ter trocado a linha.",
+  "Mobalytics Campaign Layout Act 1 (2026-05-23) diz Candlemass = +10% Fire Res; todas as outras fontes dizem +20 Maximum Life. Usei +20 vida.",
+  "Recompensa de 'Sorrow Among Stones': poe2db = Uncut Support Gem; GuyThatDies lista 'Level 3 Skill Gem' de Lachlann. Pode ser drop do boss + recompensa de quest; confirmar.",
+  "Forgotten Riches (Mausoleum): Maxroll = gold + Rare Chest aleatorio; GuyThatDies = Uncut Support Gem.",
+  "Brambleghast: GuyThatDies = Uncut Skill Gem nivel 2; Maxroll secrets (0.3) = 'Uncut Skill Gem garantida' sem nivel.",
+  "Kabala Clan Relic e Sun Clan Relic: Mobalytics diz Kabala relic de hienas e Sun relic de serpentes 'exclusivamente'; Maxroll/wiki dizem Kabala relic de serpentes em Keth e Sun relic de monstros nos Bone Pits (Ekbab ajuda). Fonte do drop nao confirmada.",
+  "Deixar o Count Lachlann's Ring no chao para pular a cutscene de Una (GuyThatDies, 2026-11-20): confirmar se o Hooded One ainda libera no fim do Ato 1 sem isso na 0.5/1.0.",
+  "Niveis alvo (lvl) sao estimativa minha ~nivel da area (Ato 1) e um pouco abaixo da area no fim do Ato 2; so dois pontos tem fonte: ~15 antes da Mawdun Mine e itens de vendedor nivel 30 apos Spires of Deshar (Maxroll).",
+  "Direcoes absolutas (dir) so onde a fonte da norte fixo: Beira (Clearfell), Rudja (Mawdun Mine) e Executioner (Ogham Village); as demais zonas sao 'oposto a entrada' e dependem do seed (SC/HC/SSF rotacionam).",
+  "Quests 'Grim Portents', 'Grave Tidings' (Ato 1) e 'Desert Omens', 'Ash and Bone', 'The Trial of Time' (Ato 2) aparecem no poe2db com texto incompleto ({0}) e sem recompensa; parecem ligadas a mecanicas de liga (Ritual/Confluence). Nao incluidas.",
+  "'Back in the Bottle' (Ato 2, poe2db, sem recompensa listada): nao identifiquei a que passo corresponde (possivelmente Djinn/Essence of Water).",
+  "Guias de layout da Mobalytics sao de 2026-05-23, antes do 0.5 (que encurtou areas): padroes de Clearfell, Grelwood, Keth etc. podem ter mudado.",
+  "Freythorn marcado como 'cheap' (todos os guias de rush fazem pelo +30 Spirit) embora seja opcional para fechar a campanha.",
+  "Watchful Twins em Deshar: wiki quick guide inclui na rota (Djinn Barya para ascendancia 3-4); Maxroll trata como opcional. Marcado opt.",
+  "Fontes nao acessadas: thread do Reddit (1nrqorg) e speedrun.com; nenhuma nota de speedrunner lida diretamente alem do quick guide da wiki."
+ ]
+}

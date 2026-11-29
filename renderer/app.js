@@ -496,7 +496,9 @@
       const name = TOWNS.has(c.area) ? '⌂' : esc(c.zone.replace(/^The /, ''));
       h += `<span class="${cls}" data-idx="${c.idx}" title="${esc(c.zone)}${ai.lv ? ' · Lv ' + ai.lv : ''}">${name}${mk}</span>`;
     });
-    const A = ATOS[s.act];
+    // resumo do ato: layouts.js (ATOS) ou, sem ele, o que a rota traz (aprenda + resumo dos skips)
+    const RA = R.acts[s.actIdx] || {};
+    const A = ATOS[s.act] || ((RA.aprenda && RA.aprenda.length) || RA.skipsResumo ? { aprenda: RA.aprenda || [], nota: RA.skipsResumo || '' } : null);
     if (A) h += `<span class="zn info ${state.actInfoOpen ? 'on' : ''}" data-info="1" title="Resumo do ato: zonas para aprender, NPCs, nota">ⓘ</span>`;
     strip.innerHTML = h;
     strip.querySelectorAll('[data-idx]').forEach((el) => el.addEventListener('click', () => setIdx(parseInt(el.dataset.idx, 10))));
@@ -841,7 +843,8 @@
     // não depende da build. A gema vem de Uncut Skill Gem, não da quest.
     box.innerHTML = ids.map((qid) => {
       const q = REWARDS[qid];
-      return `<div class="reward yes"><span class="rw-tag">Recompensa</span> ${esc(q.n)}: <b>${(q.r || []).map(esc).join('</b> · <b>')}</b>${q.npc ? ` <span class="muted">(${esc(q.npc)})</span>` : ''}</div>`;
+      const r = s.reward ? [s.reward] : (q.r || []);   // a entrega deste passo; sem ela, tudo o que a quest dá
+      return `<div class="reward yes"><span class="rw-tag">Recompensa</span> ${esc(q.n)}: <b>${r.map(esc).join('</b> · <b>')}</b>${q.npc ? ` <span class="muted">(${esc(q.npc)})</span>` : ''}</div>`;
     }).join('');
   }
 

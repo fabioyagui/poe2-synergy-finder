@@ -1,0 +1,1550 @@
+{
+ "meta": {
+  "patch_referencia": "0.5 (Return of the Ancients / Runes of Aldur), dados lidos em 2026-11-29",
+  "aviso": "1.0 (2026-12-11) traz Atos 5-6; a GGG disse em 0.3.0 que os Interlúdios são temporários e saem quando os Atos 5-6 chegarem. Peças da arma do Ato 4 e a prisão de Matiki trocam de ilha a cada liga (tabela da poe2wiki): a rota obrigatória abaixo é a de 0.5.0.",
+  "lvl_nota": "lvl = nível alvo estimado = nível da área (RePoE world_areas); nenhuma fonte dá nível por zona."
+ },
+ "fontes": [
+  {
+   "titulo": "Mobalytics - PoE 0.5 Campaign Checklist - Stats, rewards, skillpoints and more (Mordarim)",
+   "url": "https://mobalytics.gg/poe-2/guides/0-5-campaign-checklist-stats-rewards-skillpoints-and-more",
+   "data_publicacao_ou_atualizacao": "2026-10-27 (nota de atualização interna 2.6.2026)",
+   "o_que_usei": "lista de bônus permanentes por zona nos Atos 3, 4 e Interlúdios (24 pontos, 100 spirit, +5% vida/mana), ordem sugerida dos Interlúdios, relocação de Servi/Azak Bog em 0.5, recompensa do Shark Fin"
+  },
+  {
+   "titulo": "Maxroll - Permanent Stats from the Campaign",
+   "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign",
+   "data_publicacao_ou_atualizacao": "2026-09-18",
+   "o_que_usei": "valores exatos de cada bônus permanente, nomes de quests/bosses, Siege of Oriath (+2 pontos)"
+  },
+  {
+   "titulo": "Maxroll - Path of Exile 2 Campaign Guide",
+   "url": "https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide",
+   "data_publicacao_ou_atualizacao": "2026-06-02",
+   "o_que_usei": "rota passo a passo dos Atos 3 e 4 e dos três Interlúdios, NPCs a falar em cada cidade, mecânicas de boss (balista do Prisoner, Soul Cores)"
+  },
+  {
+   "titulo": "Maxroll - The Comprehensive League Start Leveling Guide",
+   "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide",
+   "data_publicacao_ou_atualizacao": "2026-09-08 (patch 0.5.5)",
+   "o_que_usei": "ordem das ilhas do Ato 4, o que vale/não vale no Ato 3, dicas de rush (checkpoints, Ctrl+clique, respawn para Soul Core), resistências"
+  },
+  {
+   "titulo": "Maxroll - Act 3 Campaign Secrets",
+   "url": "https://maxroll.gg/poe2/getting-started/act-3-campaign-secrets",
+   "data_publicacao_ou_atualizacao": "2025-09-02 (0.3.0)",
+   "o_que_usei": "segredos e recompensas não permanentes do Ato 3 (Orok Campsite, Hanging Tree, Troubled Camps, Gentle Crone)"
+  },
+  {
+   "titulo": "Maxroll - Trials of Ascendancy",
+   "url": "https://maxroll.gg/poe2/getting-started/trials-of-ascendancy",
+   "data_publicacao_ou_atualizacao": "2026-06-21 (patch 0.5.3)",
+   "o_que_usei": "Trial of Chaos do Ato 3 dá os pontos de ascendência 3 e 4; Ato 4 não dá pontos de ascendência; pontos 5-8 só no endgame"
+  },
+  {
+   "titulo": "Mobalytics - Campaign Layout Guide: Act 3 (Lolcohol / Campaign Codex)",
+   "url": "https://mobalytics.gg/poe-2/guides/campaign-layout-act-3",
+   "data_publicacao_ou_atualizacao": "2026-05-23",
+   "o_que_usei": "direções e padrões de layout por zona do Ato 3, Temple of Chaos sempre ao norte, Ignagduk no quadrante superior direito, Azak Bog ligado às Waterways em 0.5"
+  },
+  {
+   "titulo": "Mobalytics - Campaign Layout Guide: Act 4 (Lolcohol / Campaign Codex)",
+   "url": "https://mobalytics.gg/poe-2/guides/campaign-layout-act-4",
+   "data_publicacao_ou_atualizacao": "2025-12-09",
+   "o_que_usei": "ordem any% x 100% das ilhas, padrões de layout (Shrike linear, Solitary 'parede das ondas', Arastas sinos, Heart of the Tribe norte), Dark Mists passou a dar +2 pontos em 0.4"
+  },
+  {
+   "titulo": "Mobalytics - PoE 2 The Third Edict: Interludes",
+   "url": "https://mobalytics.gg/poe-2/guides/interlude-acts",
+   "data_publicacao_ou_atualizacao": "2025-08-20",
+   "o_que_usei": "Interlúdios substituem o Cruel e são obrigatórios antes dos mapas; temporários até os Atos 5-6"
+  },
+  {
+   "titulo": "poe2wiki - List of quest rewards",
+   "url": "https://www.poe2wiki.net/wiki/List_of_quest_rewards",
+   "data_publicacao_ou_atualizacao": "sem data (histórico 0.1.0; página marcada para limpeza e desatualizada após The Third Edict)",
+   "o_que_usei": "cruzamento dos bônus permanentes; nome Kochai's Pillar; Navali's Rest"
+  },
+  {
+   "titulo": "poe2wiki - Interlude",
+   "url": "https://www.poe2wiki.net/wiki/Interlude",
+   "data_publicacao_ou_atualizacao": "sem data (histórico até 0.3.0b)",
+   "o_que_usei": "os três Interlúdios podem ser feitos em qualquer ordem; níveis das áreas sobem +4 por interlúdio concluído; penalidade de resistência 54-59 -40%, 60-64 -50%, 65+ -60%; grafo das zonas; quests Recruit the Ezomytes/Maraketh/Vaal, Clearing the Way e Howling Winds (opcionais)"
+  },
+  {
+   "titulo": "poe2wiki - Siege of Oriath",
+   "url": "https://www.poe2wiki.net/wiki/Siege_of_Oriath",
+   "data_publicacao_ou_atualizacao": "sem data (0.3.0)",
+   "o_que_usei": "quest obrigatória após os três Interlúdios: Hooded One em Kingsmarch, Book of Specialisation, viagem termina no Ziggurat Refuge"
+  },
+  {
+   "titulo": "poe2wiki - Act 4",
+   "url": "https://www.poe2wiki.net/wiki/Act_4",
+   "data_publicacao_ou_atualizacao": "sem data (tabela com 0.3.0, 0.4.0 e 0.5.0)",
+   "o_que_usei": "quais ilhas são obrigatórias (3 peças da arma) e onde está Matiki em 0.5.0: Volcanic Warrens, Shrike Island, Solitary Confinement; Matiki em Singing Caverns; Eye of Hinekora e Plunder's Point não obrigatórios"
+  },
+  {
+   "titulo": "poe2wiki - Act 3",
+   "url": "https://www.poe2wiki.net/wiki/Act_3",
+   "data_publicacao_ou_atualizacao": "sem data",
+   "o_que_usei": "grafo das zonas do Ato 3 (Venom Crypts a partir de Jungle Ruins, Azak Bog a partir de Matlan Waterways), quests opcionais"
+  },
+  {
+   "titulo": "poe2db - Act 3 / Act 4 / Interlude",
+   "url": "https://poe2db.tw/us/Act_4",
+   "data_publicacao_ou_atualizacao": "sem data (site com tags até v0.5)",
+   "o_que_usei": "lista de quests com categoria (Normal/Optional) e recompensas de gem (Uncut L12/L13), Torn Map Pieces, Trial of the Ancestors, Tests dos Halls of the Dead; níveis dos Interlúdios 60-65"
+  },
+  {
+   "titulo": "GGG - Content Update 0.3.0 -- Path of Exile 2: The Third Edict",
+   "url": "https://www.pathofexile.com/forum/view-thread/3826682",
+   "data_publicacao_ou_atualizacao": "2025-08-20 (inferido do caminho das imagens)",
+   "o_que_usei": "Ato 4 não linear, oito ilhas; três interlúdios temporários que levam ao nível 65 onde o endgame começa; remoção do Cruel"
+  },
+  {
+   "titulo": "poe-vault - The Fastest Path Through PoE2's Campaign? Players Think So",
+   "url": "https://www.poe-vault.com/poe2/news/the-fastest-path-through-poe2s-campaign-players-think-so",
+   "data_publicacao_ou_atualizacao": "2025-09-29 (data do snippet de busca; a página não exibe data)",
+   "o_que_usei": "critério de rush: manter quests de pontos, buffs permanentes e bancadas; pular side quests de gem/orb e mapas de tesouro (Expedition do Ato 4)"
+  },
+  {
+   "titulo": "aoeah - PoE 2 0.5.5 Forbidden Rites Campaign Speedrun Guide",
+   "url": "https://www.aoeah.com/news/4799--poe-2-055-forbidden-rites-campaign-speedrun-guide",
+   "data_publicacao_ou_atualizacao": "2026-09-07",
+   "o_que_usei": "só faixas de nível por ato (A3 32-45, A4 45-53, Interlúdios 54-65); fonte fraca, não usada para rota"
+  }
+ ],
+ "atos": [
+  {
+   "act": 3,
+   "nome": "Ato 3",
+   "town": "G3_town",
+   "townName": "Ziggurat Encampment",
+   "passos": [
+    {
+     "area": "G3_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Atravesse o pântano até o Ziggurat Encampment",
+     "notes": [
+      "Saída fica no lado oposto à entrada: siga a direção em que saiu da área do waypoint até a parede do fundo e corra por ela",
+      "Pegue o checkpoint da entrada do Ziggurat antes de entrar"
+     ],
+     "boss": null,
+     "lvl": 33,
+     "dir": null
+    },
+    {
+     "area": "G3_1",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Lesser Jeweller's Orb garantido (não permanente)",
+     "title": "Orok/Azak Campfire: mate os 2 raros e abra o baú",
+     "notes": [
+      "Fica à esquerda ou à direita da entrada do Ziggurat, na mesma parede; checkpoint ao lado de cabanas com folhas verdes",
+      "Maxroll marca como 'Highly Recommended' no league start"
+     ],
+     "boss": null,
+     "lvl": 33,
+     "dir": null
+    },
+    {
+     "area": "G3_1",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Uncut Skill Gem nível 9",
+     "title": "Rootdredge (Foul Ritual)",
+     "notes": [
+      "Costuma estar no meio do primeiro terço da área",
+      "Hanging Tree: árvore com cadáver clicável dá um anel mágico"
+     ],
+     "skipWhy": "Só uma gem L9; desvio sem bônus permanente",
+     "boss": "Rootdredge",
+     "lvl": 33,
+     "dir": null
+    },
+    {
+     "area": "G3_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Fale com Alva, Oswald e o Hooded One; saia pelo topo para Jungle Ruins",
+     "notes": [
+      "Servi (Venom Crypts, Azak Bog) e Oswald (Molten Vault) entregam quests opcionais aqui"
+     ],
+     "boss": null,
+     "lvl": 33,
+     "dir": null
+    },
+    {
+     "area": "G3_3",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Jungle Ruins: pegue o waypoint e ache a saída para Infested Barrens",
+     "notes": [
+      "Saída fica na parede oposta à entrada; siga uma parede até o outro lado em vez de cortar pelo meio",
+      "Falar com Gwendolyn Albright (Troubled Camp) revela a entrada das Infested Barrens no minimapa; baú com luvas raras",
+      "Entrada das Venom Crypts (com waypoint) em um de 9 pontos espalhados"
+     ],
+     "boss": null,
+     "lvl": 34,
+     "dir": null
+    },
+    {
+     "area": "G3_3",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": true,
+     "quest": null,
+     "recompensa": "+2 Weapon Set Passive Skill Points (Book of Specialisation)",
+     "title": "Mate Mighty Silverfist",
+     "notes": [
+      "Arena quase sempre no terço superior da área, às vezes no meio"
+     ],
+     "boss": "Mighty Silverfist",
+     "lvl": 34,
+     "dir": null
+    },
+    {
+     "area": "G3_4",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": "The Slithering Dead",
+     "recompensa": "Escolha PERMANENTE (não troca): 25% increased Stun Threshold, 30% increased Elemental Ailment Threshold ou 25% increased Mana Regeneration Rate; + Artificer's Orb",
+     "title": "Venom Crypts: pegue o Corpse-snake Venom e entregue a Servi",
+     "notes": [
+      "Entrada a partir de Jungle Ruins",
+      "Sem padrão de layout conhecido (Campaign Codex)",
+      "Pegue o waypoint das Infested Barrens antes e volte pelo waypoint para fazer a cripta sem perder a instância"
+     ],
+     "skipWhy": "Zona lateral inteira sem layout previsível; o bônus é defensivo/utilidade, sem dano nem pontos",
+     "boss": null,
+     "lvl": 35,
+     "dir": null
+    },
+    {
+     "area": "G3_2_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Infested Barrens: corra a borda e marque os checkpoints",
+     "notes": [
+      "Todos os checkpoints importantes ficam na borda externa; não entre no meio",
+      "Chimeral Wetlands na borda sem pista de cenário; Matlan Waterways ao lado do waypoint e de Alva (submersa até ter o Large Soul Core)",
+      "Troubled Camp: Sebastian Carroway (armas) e baú com botas raras (chance de velocidade)"
+     ],
+     "boss": null,
+     "lvl": 35,
+     "dir": null
+    },
+    {
+     "area": "G3_5",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": "Chimeral Inscribed Ultimatum (abre o Trial of Chaos)",
+     "title": "Chimeral Wetlands: mate Xyclucian e entre em Jiquani's Machinarium",
+     "notes": [
+      "Arena de Xyclucian (= entrada do Machinarium) sempre virada para a esquerda/oeste; siga a parede externa",
+      "Temple of Chaos sempre no topo da área, virado para o norte"
+     ],
+     "boss": "Xyclucian, the Chimera",
+     "lvl": 36,
+     "dir": null
+    },
+    {
+     "area": "G3_10_Airlock",
+     "kind": "trial",
+     "req": "asc",
+     "sp": false,
+     "quest": "The Trials of Chaos",
+     "recompensa": "Pontos de ascendência 3 e 4 (completar o trial de 4 câmaras com o Chimeral Inscribed Ultimatum)",
+     "title": "Temple of Chaos (G3_10_Airlock) -> Trial of Chaos: 4 câmaras, boss no fim",
+     "notes": [
+      "Entra pelo Temple of Chaos (G3_10_Airlock, WP); o Trial em si e a area G3_10.",
+      "Entrada pelo topo das Chimeral Wetlands, voltada para o norte",
+      "Cada câmara: escolha 1 de 3 Tribulations; falhar perde tudo",
+      "Maxroll/poe2db: pegue níveis e gear antes; muitos fazem depois de Jiquani (lvl 38-40)",
+      "Ato 4 NÃO dá pontos de ascendência; 5-8 só no endgame (Barya lvl 60+/Ultimatum lvl 65+)"
+     ],
+     "boss": "boss aleatório do Trial of Chaos",
+     "lvl": 38,
+     "dir": 0
+    },
+    {
+     "area": "G3_6_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Jiquani's Machinarium: 1 Small Soul Core abre a porta de Alva, outro leva ao Sanctum",
+     "notes": [
+      "1ª seção: o core está numa das duas salas laterais",
+      "2ª seção: a passagem para o Sanctum fica em linha reta a partir do início da seção",
+      "Respawn no checkpoint reposiciona os cores (aparecem como ! verde); mas respawnar com um core no inventário o remove",
+      "Treasure Vault (3º core) é baixa prioridade"
+     ],
+     "boss": null,
+     "lvl": 37,
+     "dir": null
+    },
+    {
+     "area": "G3_6_1",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "+10% Fire Resistance permanente (The Flame Core)",
+     "title": "Mate Blackjaw, the Remnant",
+     "notes": [
+      "Spawna na extremidade esquerda ou direita da 2ª seção",
+      "Única resistência permanente do Ato 3; ajuda nas Matlan Waterways e no Molten Vault"
+     ],
+     "boss": "Blackjaw, the Remnant",
+     "lvl": 37,
+     "dir": null
+    },
+    {
+     "area": "G3_6_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": "Large Soul Core (drena as Matlan Waterways)",
+     "title": "Jiquani's Sanctum: 2 Medium Soul Cores nos geradores, fale com Alva, mate Zicoatl",
+     "notes": [
+      "Duas metades espelhadas, gerador no fundo de cada uma",
+      "Sem o 2º core: checkpoint do gerador + Esc + Respawn at Checkpoint reroda o spawn perto",
+      "Paquate's Mechanism = Vaal Orb grátis: só em item que pode perder"
+     ],
+     "boss": "Zicoatl, Warden of the Core",
+     "lvl": 38,
+     "dir": null
+    },
+    {
+     "area": "G3_2_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Volte com o Large Soul Core e abra a entrada submersa das Matlan Waterways",
+     "notes": [
+      "Mobalytics/poe2db: altar nas Infested Barrens (ao lado do waypoint e de Alva); Maxroll fala em Stone Altar nas Jungle Ruins [VERIFY]"
+     ],
+     "boss": null,
+     "lvl": 38,
+     "dir": null
+    },
+    {
+     "area": "G3_2_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Matlan Waterways: pise nas placas de pressão para baixar a água, puxe a alavanca final",
+     "notes": [
+      "Tenha resistência a fogo decente",
+      "Pegue o waypoint do meio: em 0.5 é daqui que se entra no Azak Bog (Servi e a Jungle Grave foram realocadas junto)",
+      "Jungle Grave: belt raro grátis com Servi, quase no caminho em 0.5",
+      "Narag's Hut: arma rara por membro"
+     ],
+     "boss": null,
+     "lvl": 39,
+     "dir": null
+    },
+    {
+     "area": "G3_7",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": "Tribal Vengeance",
+     "recompensa": "+30 Spirit permanente (Gembloom Skull) + Uncut Spirit Gem L10; Ghastly Spear para Servi dá 1 charm mágico à escolha (Thawing, Staunching, Antidote, Dousing, Grounding)",
+     "title": "Azak Bog: invoque Servi e mate Ignagduk, the Bog Witch",
+     "notes": [
+      "Entrada em 0.5 pelas Matlan Waterways (antes era pelas Infested Barrens)",
+      "Ignagduk spawna no quadrante superior direito da área (área dividida em 4)",
+      "Flameskin Ritual: acender todas as fogueiras = buff temporário de fire res/raridade e ótimo spot de XP até ~34",
+      "Zona grande e estreita: use o waypoint para voltar"
+     ],
+     "skipWhy": "Zona grande e lenta; os +30 Spirit valem para quem precisa de buff/minion, não para qualquer rush",
+     "boss": "Ignagduk, the Bog Witch",
+     "lvl": 40,
+     "dir": null
+    },
+    {
+     "area": "G3_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Fale com Alva na base do Ziggurat para abrir a Drowned City",
+     "notes": [
+      "Se fez Tribal Vengeance: entregue a Ghastly Spear a Servi (charm)"
+     ],
+     "boss": null,
+     "lvl": 39,
+     "dir": null
+    },
+    {
+     "area": "G3_8",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Drowned City: ache o Apex of Filth",
+     "notes": [
+      "Dois blocos ligados por uma passagem com emboscada; depois dela o Apex fica à direita ou à esquerda",
+      "Molten Vault no canto inferior do 1º bloco ou na lateral direita do 2º",
+      "Comece a procurar flasks Gargantuan a partir daqui (lvl 40)"
+     ],
+     "boss": null,
+     "lvl": 40,
+     "dir": null
+    },
+    {
+     "area": "G3_9",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": "Treasures of Utzaal",
+     "recompensa": "Desbloqueia a Reforging Bench (permanente, com Oswald); 1000 Gold, Uncut Skill Gem L10/11, Artificer's Orb; entregar o Hammer of Kamasa a Oswald",
+     "title": "Molten Vault: mate Mektul, the Forgemaster (limite de tempo rígido)",
+     "notes": [
+      "Quest começa com Oswald no Ziggurat Encampment",
+      "DPS baixo: volte depois do Ato 3 (Maxroll)",
+      "Fire res ajuda muito"
+     ],
+     "skipWhy": "Boss com timer e zona lateral; a Reforging Bench é QoL de craft, não poder",
+     "boss": "Mektul, the Forgemaster",
+     "lvl": 41,
+     "dir": null
+    },
+    {
+     "area": "G3_11",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": "Temple Door idol (abre o Temple of Kopec)",
+     "title": "Apex of Filth: mate a Queen of Filth",
+     "notes": [
+      "Do waypoint, vá à plataforma central com o Lore Book, siga na direção do livro, passe o arco até o checkpoint; vire à 'esquerda', cruze a ponte e suba para a área principal; o boss fica na parede do topo, canto esquerdo ou direito",
+      "Gentle Crone's Cauldron: cogumelo azul+verde+vermelho = flasks de vida/mana com qualidade"
+     ],
+     "boss": "Queen of Filth",
+     "lvl": 41,
+     "dir": null
+    },
+    {
+     "area": "G3_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Entregue o idol a Alva para abrir o Temple of Kopec",
+     "notes": [],
+     "boss": null,
+     "lvl": 41,
+     "dir": null
+    },
+    {
+     "area": "G3_12",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Temple of Kopec (sem waypoint): mate Ketzuli, High Priest of the Sun",
+     "notes": [
+      "Layout triangular; a subida fica num dos 3 cantos (1º andar sem pista)",
+      "2º andar: se houver uma fenda intransponível, a arena fica na direção em que você a cruza",
+      "Leap Slam pula o vão grande",
+      "Depois Alva abre o portal do tempo para o Ziggurat do passado"
+     ],
+     "boss": "Ketzuli, High Priest of the Sun",
+     "lvl": 42,
+     "dir": null
+    },
+    {
+     "area": "G3_14",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": "Sacrificial Heart (drop dos Vaal Goliaths, em Utzaal ou Aggorat) para o altar de Aggorat",
+     "title": "Utzaal (passado): mate Viper Napuatzi e ache a subida para Aggorat",
+     "notes": [
+      "Mesmo mapa da Drowned City; Viper spawna onde foi a emboscada, caminho com blocos de pedra planos",
+      "Depois dela vire à direita ou à esquerda e siga; a subida fica logo após um checkpoint",
+      "Golden Idols vendem por 500-3000 gold (Oswald)"
+     ],
+     "boss": "Viper Napuatzi",
+     "lvl": 43,
+     "dir": null
+    },
+    {
+     "area": "G3_16",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Aggorat: suba até a plataforma de adoração, siga até o arco com checkpoint e continue na mesma direção até a escadaria das Black Chambers",
+     "notes": [
+      "Depois do checkpoint a área abre à esquerda ou à direita (o outro lado é beco); vire e suba de novo na direção original",
+      "Library of Kamasa (G3_15) não aparece em nenhuma fonte: ver pendente"
+     ],
+     "boss": null,
+     "lvl": 44,
+     "dir": null
+    },
+    {
+     "area": "G3_16",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": true,
+     "quest": null,
+     "recompensa": "+2 Weapon Set Passive Skill Points (Blood Sacrifice)",
+     "title": "Sacrificial Dais: apunhale o Sacrificial Heart com a Sacrificial Dagger",
+     "notes": [
+      "Altar costuma ficar em linha com o caminho principal, às vezes do lado oposto",
+      "Precisa do Heart dos Vaal Goliaths (Utzaal/Aggorat)"
+     ],
+     "boss": null,
+     "lvl": 44,
+     "dir": null
+    },
+    {
+     "area": "G3_17",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": null,
+     "title": "Black Chambers: mate Doryani, Royal Thaumaturge",
+     "notes": [
+      "Três seções separadas por pontes; arena no lado oposto à entrada",
+      "Da entrada, esquerda ou direita e depois para cima até a 1ª ponte; checkpoint na 2ª ponte; fique no centro até o checkpoint do boss"
+     ],
+     "boss": "Doryani, Royal Thaumaturge",
+     "lvl": 45,
+     "dir": null
+    },
+    {
+     "area": "G3_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Legacy of the Vaal",
+     "recompensa": "Waystone (Tier 1) [VERIFY, poe2db]",
+     "title": "Fale com Doryani (Cataclysm), depois Doryani, Hooded One e Alva para viajar a Kingsmarch",
+     "notes": [],
+     "boss": null,
+     "lvl": 45,
+     "dir": null
+    }
+   ],
+   "skipsResumo": "Rush pula Rootdredge, Venom Crypts, Azak Bog e Molten Vault; mantém Orok Campfire, Silverfist, Blackjaw, o Trial of Chaos e o altar de Aggorat.",
+   "aprenda": [
+    "G3_3",
+    "G3_2_1",
+    "G3_6_1",
+    "G3_8",
+    "G3_12",
+    "G3_14",
+    "G3_16"
+   ]
+  },
+  {
+   "act": 4,
+   "nome": "Ato 4",
+   "town": "G4_town",
+   "townName": "Kingsmarch",
+   "passos": [
+    {
+     "area": "G4_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": "Boat Charter",
+     "title": "Fale com Doryani e Alva, pegue o Boat Charter com Rog, fale com Makoru e Kanu no cais e zarpe",
+     "notes": [
+      "Ato não linear: Makoru leva a qualquer ilha; o nível das ilhas sobe conforme você completa as outras",
+      "Em 0.5.0 as 3 peças da arma estão em Volcanic Warrens, Shrike Island e Solitary Confinement (poe2wiki); troca por liga",
+      "Ange (hideout, Hostile Takeover), Tujen, Dannig e Rog ficam aqui"
+     ],
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_1_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Land of the Kin",
+     "recompensa": null,
+     "title": "Isle of Kin: saia do cais na direção oposta e siga a parede até a entrada das Volcanic Warrens (parede mais distante do início)",
+     "notes": [
+      "Torn Map Piece no Wrecked Boat / Flayed Sailor (1 de 4 para Plunder's Point)",
+      "Interagível na parede externa dá um Lesser Jeweller's Orb (Mobalytics 0.5)",
+      "Obrigatória em 0.5.0 porque a peça da arma está nas Warrens"
+     ],
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_1_1",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": "The Blind Beast",
+     "recompensa": "Blank Greater Rune (trocar por Greater Rune à escolha com Dannig), Uncut Skill Gem L12, Sulphite Potion",
+     "title": "Primal Arena: mate The Blind Beast",
+     "notes": [
+      "Arena costuma ficar no fundo da área, na parede do fundo",
+      "Guias antigos (0.3) davam +2 pontos aqui; desde 0.4 os pontos vieram para Dark Mists (Journey's End)"
+     ],
+     "skipWhy": "Só itens; os pontos saíram daqui em 0.4",
+     "boss": "The Blind Beast",
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_1_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Land of the Kin",
+     "recompensa": "Peça da arma Precursor (0.5.0)",
+     "title": "Volcanic Warrens: mate Krutog, Lord of Kin (lado oposto à entrada); invoque o Hooded One para pegar a peça",
+     "notes": [
+      "Zona longa e sinuosa, não resolvida",
+      "Volcanic Nest (após checkpoint, em linha com a entrada): golems de fogo e raio; o último que morrer define Ruby ou Topaz Ring com afixos pesados"
+     ],
+     "boss": "Krutog, Lord of Kin",
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_7",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Shrike Island",
+     "recompensa": "Peça da arma Precursor (0.5.0); quest dá Ruby Ring + Uncut Skill Gem L12",
+     "title": "Shrike Island: siga o caminho linear até Scourge of the Skies",
+     "notes": [
+      "Layout totalmente linear",
+      "Corpse Nest (ao lado de um checkpoint): Torn Map Piece"
+     ],
+     "boss": "Scourge of the Skies",
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_5_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Abandoned Prison",
+     "recompensa": "Quest: Amber Amulet + Uncut Skill Gem L12",
+     "title": "Abandoned Prison: ache a entrada da Solitary Confinement",
+     "notes": [
+      "4 layouts fixos sem solução simples (ver guia do Angormus no Campaign Codex)",
+      "Armoury secreta atrás de uma alavanca"
+     ],
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_5_1",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Escolha TROCÁVEL no local: +30% increased Life Recovery from Flasks ou +30% increased Mana Recovery from Flasks",
+     "title": "Goddess of Justice: use a Chapel Key (drop de monstro aleatório da zona) e escolha o bônus",
+     "notes": [
+      "Pode trocar depois voltando à estátua"
+     ],
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_5_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Prisoner",
+     "recompensa": "Peça da arma Precursor (0.5.0)",
+     "title": "Solitary Confinement: mate The Prisoner; use a balista a 50%, 25% e 10% de vida para parar a regeneração",
+     "notes": [
+      "Linear: 'abrace a parede em que as ondas batem'",
+      "Depois fale com o Hooded One e volte à cidade"
+     ],
+     "boss": "The Prisoner",
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": null,
+     "title": "Com as 3 peças, fale com o Hooded One: ele traduz 'forja' e libera a viagem a Arastas (quest Utopia)",
+     "notes": [
+      "Faça as ilhas opcionais abaixo ANTES de Arastas/Ngakanu: o nível delas sobe com o progresso e Ngakanu/Arastas devem ficar por último (Maxroll)"
+     ],
+     "boss": null,
+     "lvl": 48,
+     "dir": null
+    },
+    {
+     "area": "G4_2_1",
+     "kind": "zone",
+     "req": "opt",
+     "sp": false,
+     "quest": "Dark Mists",
+     "recompensa": null,
+     "title": "Kedge Bay: siga o caminho até Journey's End",
+     "notes": [
+      "Layout fácil; Smuggler's Stash ao lado de um checkpoint tem Torn Map Piece (e caverna de gold atrás)",
+      "Abandoned Ship: baú raro"
+     ],
+     "skipWhy": "Só serve de corredor para Journey's End (+2 pontos); duas zonas e ida à cidade",
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_2_2",
+     "kind": "boss",
+     "req": "opt",
+     "sp": true,
+     "quest": "Dark Mists",
+     "recompensa": "+2 Weapon Set Passive Skill Points (desde 0.4) + Uncut Skill Gem L13 + 7500 Gold + Mist-shrouded Tome (com Tujen)",
+     "title": "Journey's End: invoque Tujen, mate Captain Hartlin, leve o Verisium a Dannig (Verisium Spikes), volte, use os Karui Totems para libertar Freya = Omniphobia, Fear Manifest",
+     "notes": [
+      "Objetivo fica no lado oposto à entrada; zona longa, mas o mapa empurra na direção certa",
+      "Dannig fica em Kingsmarch [VERIFY]"
+     ],
+     "skipWhy": "Duas zonas + ida e volta à cidade; só pelos +2 pontos",
+     "boss": "Omniphobia, Fear Manifest",
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_3_1",
+     "kind": "zone",
+     "req": "opt",
+     "sp": false,
+     "quest": "Whakapanu Island",
+     "recompensa": "Quest: Uncut Skill Gem L12",
+     "title": "Whakapanu Island: ache a entrada das Singing Caverns",
+     "notes": [
+      "Em 0.5.0 Matiki está presa nas Singing Caverns: sem esta ilha não há Eye of Hinekora (+5% mana, tattoos, +2 pontos)",
+      "Zona resolvida mas complexa (guia do lundburgerr); 'use para recuperar XP'",
+      "Petrified Pirate: Torn Map Piece; Crabshell Cavern: Clawcrunch dropa Uncut Support Gem"
+     ],
+     "skipWhy": "Layout mais confuso do ato; só vale pelo encadeamento até Eye of Hinekora e pelo Shark Fin",
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_3_1",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": "Whakapanu Island",
+     "recompensa": "Shark Fin -> Kaimana (barco Karui em Kingsmarch): escolha PERMANENTE entre Kaom's Lesson (30% increased Armour, Evasion e Energy Shield) ou Rakiata's Lesson (15% da Armour aplica a dano elemental, Deflection Rating = 12% da Evasion, 12% faster start of ES recharge)",
+     "title": "Mate Great White One e leve o Shark Fin a Kaimana",
+     "notes": [
+      "Fonte: Mobalytics 0.5 (atualizado 2.6.2026) e Maxroll 09/2026; o guia de layout de 12/2025 ainda dizia 'só uma gem, nunca vale' (desatualizado)"
+     ],
+     "skipWhy": "Boss opcional em zona confusa; bônus defensivo",
+     "boss": "Great White One",
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_3_2",
+     "kind": "boss",
+     "req": "opt",
+     "sp": false,
+     "quest": "Whakapanu Island",
+     "recompensa": "Liberta Matiki (0.5.0) -> abre Eye of Hinekora; Humming Pearl (Beckoning Clam) -> Rog: Pearlescent Amulet raro; abre Currency Exchange/trade assíncrono (Maxroll)",
+     "title": "Singing Caverns: pegue a Humming Pearl no Beckoning Clam e mate Diamora, Song of Death",
+     "notes": [
+      "Área circular/losango; boss do lado oposto, à esquerda, direita ou no centro",
+      "Egg Cave quase sempre do lado oposto ao Clam: raro dropa Uncut Support Gem"
+     ],
+     "skipWhy": "Só necessária para a cadeia Eye of Hinekora/Halls of the Dead",
+     "boss": "Diamora, Song of Death",
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_4_1",
+     "kind": "zone",
+     "req": "opt",
+     "sp": false,
+     "quest": "Trial of the Ancestors",
+     "recompensa": null,
+     "title": "Eye of Hinekora: complete os 3 testes (Kaom, Maata, Rakiata); após o 3º a zona bifurca: Silent Hall de um lado, Halls of the Dead do outro",
+     "notes": [
+      "Funil em forma de cobra, difícil de se perder",
+      "Só abre depois de libertar Matiki"
+     ],
+     "skipWhy": "Cadeia inteira (Eye + Halls + Trial) custa 3 zonas; dá +5% mana, 3 tattoos e +2 pontos",
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_4_1",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "+5% maximum Mana permanente (Navali's Rest / Silent Hall)",
+     "title": "Silent Hall: preste respeito no túmulo (Navali's Gift)",
+     "notes": [
+      "Ramo da bifurcação depois do 3º teste"
+     ],
+     "boss": null,
+     "lvl": 46,
+     "dir": null
+    },
+    {
+     "area": "G4_4_2",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": "Tawhoa's Test / Tasalio's Test / Ngamahu's Test",
+     "recompensa": "3 escolhas PERMANENTES (uma por tattoo, entregues a Yama/altar): Tawhoa +5 Dexterity ou +5% Lightning Res; Tasalio +5 Intelligence ou +5% Cold Res; Ngamahu +5 Strength ou +5% Fire Res",
+     "title": "Halls of the Dead: complete os 3 Hinekora Totems (testes) nos cantos da área",
+     "notes": [
+      "Imagine um retângulo vertical 9:16: os totems ficam nos cantos; entre abraçando a parede esquerda e siga a mesma parede"
+     ],
+     "boss": null,
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_4_2",
+     "kind": "boss",
+     "req": "opt",
+     "sp": true,
+     "quest": "Trial of the Ancestors",
+     "recompensa": "+2 Weapon Set Passive Skill Points (Book of Specialisation entregue no topo do Trial of the Ancestors, com Hinekora/Navali)",
+     "title": "Mate Yama, the White e entre no Trial of the Ancestors",
+     "notes": [
+      "Yama fica seguindo o mesmo retângulo imaginário",
+      "Entregue os tattoos aqui (escolha permanente)"
+     ],
+     "skipWhy": "Fim da cadeia Eye/Halls; só pelos +2 pontos",
+     "boss": "Yama, the White",
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_4_3",
+     "kind": "trial",
+     "req": "opt",
+     "sp": false,
+     "quest": "Trial of the Ancestors",
+     "recompensa": "Local da entrega dos +2 pontos de Yama (não dá pontos de ascendência)",
+     "title": "Trial of the Ancestors: suba até Hinekora/Navali e pegue o livro",
+     "notes": [
+      "NÃO é trial de ascendência: Maxroll (0.5.3) diz que o Ato 4 não tem trial de ascendência implementado",
+      "Nível de área 51"
+     ],
+     "skipWhy": "Só a entrega da recompensa de Yama",
+     "boss": null,
+     "lvl": 51,
+     "dir": null
+    },
+    {
+     "area": "G4_8a",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Utopia",
+     "recompensa": null,
+     "title": "Arastas: saia da cidade, mate Torvian, Hand of the Saviour e entre na Excavation",
+     "notes": [
+      "Duas variantes (G4_8a/G4_8b); 4 layouts, 1 por liga",
+      "Saindo da cidade, abrace a parede do topo até um checkpoint que leva a um Sino (Morning Bell: 3 Exalted Orbs); em linha com ele, do outro lado da encosta, outro Sino (3 Regal Orbs)",
+      "Loja de caster aqui; Ngakanu tem ferreiro (podem ser visitadas cedo)"
+     ],
+     "boss": "Torvian, Hand of the Saviour",
+     "lvl": 52,
+     "dir": null
+    },
+    {
+     "area": "G4_8a",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "3 Exalted Orbs (1º sino) e 3 Regal Orbs (2º sino), não permanente",
+     "title": "Toque os dois Golden Bells",
+     "notes": [
+      "Ver passo anterior para a posição"
+     ],
+     "boss": null,
+     "lvl": 52,
+     "dir": null
+    },
+    {
+     "area": "G4_10",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": null,
+     "title": "The Excavation: mate Benedictus, First Herald of Utopia; siga Tavakai e Makoru até a Arma",
+     "notes": [
+      "Solução básica: escolha uma parede e siga até o boss (dois blocos ligados por um quadrado central com checkpoint)"
+     ],
+     "boss": "Benedictus, First Herald of Utopia",
+     "lvl": 52,
+     "dir": null
+    },
+    {
+     "area": "G4_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": null,
+     "title": "Volte a Kingsmarch, fale com Rhodri e zarpe para Ngakanu",
+     "notes": [],
+     "boss": null,
+     "lvl": 52,
+     "dir": null
+    },
+    {
+     "area": "G4_11_1a",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": null,
+     "title": "Ngakanu: saia do prédio, passe o portão da cerca, ache a borda da área e siga-a até o Heart of the Tribe",
+     "notes": [
+      "Duas variantes (G4_11_1a/G4_11_1b)",
+      "Tribal Medicine (opcional) nesta ilha: recompensa 'Kaom's Lesson' segundo poe2db [VERIFY]"
+     ],
+     "boss": null,
+     "lvl": 53,
+     "dir": null
+    },
+    {
+     "area": "G4_11_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": null,
+     "title": "Heart of the Tribe: siga sempre para o norte; ao ver um checkpoint, ande na direção OPOSTA a ele até Tavakai",
+     "notes": [
+      "Boss final do Ato 4"
+     ],
+     "boss": "Tavakai, the Chieftain",
+     "lvl": 53,
+     "dir": 0
+    },
+    {
+     "area": "G4_town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "The Search",
+     "recompensa": null,
+     "title": "Fale com o Hooded One: fecha o Ato 4 e libera a viagem aos Interlúdios (Ogham, Vastiri, Azmeri)",
+     "notes": [],
+     "boss": null,
+     "lvl": 53,
+     "dir": null
+    },
+    {
+     "area": "G4_13",
+     "kind": "zone",
+     "req": "opt",
+     "sp": false,
+     "quest": "Forgotten Bounty",
+     "recompensa": "Encontro de Expedition; câmara de Verisium (Runeforging, conteúdo 0.5 Runes of Aldur)",
+     "title": "Plunder's Point: entregue os 4 Torn Map Pieces (Isle of Kin, Kedge Bay, Whakapanu, Shrike) a Makoru",
+     "notes": [
+      "poe-vault: speedrunners pulam os mapas de tesouro/Expedition",
+      "Nome da quest 'Forgotten Bounty' vem da lista de quests da poe2wiki [VERIFY]"
+     ],
+     "skipWhy": "Exige 4 fragmentos espalhados e não dá bônus permanente",
+     "boss": null,
+     "lvl": 53,
+     "dir": null
+    },
+    {
+     "area": "G4_town",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": "Hostile Takeover",
+     "recompensa": "Desbloqueia um Hideout (Ange)",
+     "title": "Hostile Takeover: limpe o local que Ange indicar",
+     "notes": [
+      "Maxroll liga a limpeza do hideout à ilha Whakapanu [VERIFY]"
+     ],
+     "skipWhy": "Hideout é conveniência, não poder",
+     "boss": null,
+     "lvl": 47,
+     "dir": null
+    },
+    {
+     "area": "G4_town",
+     "kind": "quest",
+     "req": "opt",
+     "sp": false,
+     "quest": "The Runeseeker",
+     "recompensa": "300 Verisium (Farrow)",
+     "title": "The Runeseeker: fale com Farrow",
+     "notes": [
+      "Conteúdo da liga 0.5 (Runes of Aldur); pode não existir em 1.0"
+     ],
+     "skipWhy": "Recurso de liga, sem bônus permanente",
+     "boss": null,
+     "lvl": 47,
+     "dir": null
+    }
+   ],
+   "skipsResumo": "Any% (0.5.0): Isle of Kin + Warrens, Shrike, Prison + Solitary, Arastas, Excavation, Ngakanu; pula Kedge/Journey's End (+2), Whakapanu/Singing Caverns, Eye/Halls/Trial (+5% mana, tattoos, +2), Blind Beast, Plunder's Point.",
+   "aprenda": [
+    "G4_3_1",
+    "G4_5_1",
+    "G4_1_2",
+    "G4_10",
+    "G4_8a"
+   ]
+  },
+  {
+   "act": 5,
+   "nome": "Interlúdios",
+   "town": "P2_Town",
+   "townName": "The Khari Bazaar (e The Glade, The Refuge)",
+   "obrigatorio": "Sim em 0.5: após Tavakai, o Hooded One leva às três regiões; a quest Siege of Oriath (obrigatória) só abre depois dos três Interlúdios e termina no Ziggurat Refuge (lvl 65), onde começa o Atlas. Não há caminho documentado para os mapas sem eles. Dão: +6 Weapon Set Passive Skill Points nos interlúdios + 2 na volta (Siege of Oriath), +40 Spirit, +5% vida máxima, 1 bônus trocável (Qimah) e nível 54->~65.",
+   "ordem": "Livre: as três regiões podem ser visitadas em qualquer ordem e até em paralelo (poe2wiki). Cada boss morto nos outros interlúdios sobe +4 o nível das áreas (+8 no fim). Mobalytics 0.5: Stolen Barya primeiro (o mais difícil e escala mal), Doryani depois (+40 Spirit cedo), Holten por último (mais fácil, só +2 pontos). Maxroll segue a ordem narrativa Holten -> Barya -> Doryani.",
+   "passos": [
+    {
+     "area": "P2_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "The Khari Bazaar (Interlúdio 2 - The Stolen Barya): fale com o Hooded One e Sekhema Asala; qualquer saída leva à Khari Crossing",
+     "notes": [
+      "Bazaar é acessível de todos os lados da Crossing"
+     ],
+     "boss": null,
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P2_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Khari Crossing (sem waypoint): marque os waypoints de Pools of Khatal e Galai Gates",
+     "notes": [
+      "Hub da região: liga Bazaar, Pools of Khatal e Galai Gates",
+      "Siga para o norte até o Molten Shrine (Maxroll)"
+     ],
+     "boss": null,
+     "lvl": 54,
+     "dir": 0
+    },
+    {
+     "area": "P2_1",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "+5% increased maximum Life permanente (Molten One's Gift)",
+     "title": "Skullmaw Stairway -> Molten Shrine: use o Molten One's Gift",
+     "notes": [
+      "Explore até o fim da escadaria; a shrine fica no final"
+     ],
+     "boss": null,
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P2_1",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": true,
+     "quest": "Clearing the Way",
+     "recompensa": "+2 Weapon Set Passive Skill Points (falar com Risu depois)",
+     "title": "Mate Akthi, the Final Sting e Anundr, the Sandworm; fale com Risu",
+     "notes": [
+      "Quest opcional segundo a poe2wiki, mas na mesma zona do caminho"
+     ],
+     "boss": "Akthi and Anundr",
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P2_2",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Pools of Khatal: atravesse até o Sel Khari Sanctuary",
+     "notes": [],
+     "boss": null,
+     "lvl": 55,
+     "dir": null
+    },
+    {
+     "area": "P2_3",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Sel Khari Sanctuary: mate Elzarah, the Cobra Lord e fale com Sekhema Asala",
+     "notes": [
+      "Cheap: ache 2 Baryas na zona e encaixe nos soquetes à esquerda e à direita do mapa (Djinns): escolha 1 de 4 amuletos raros e 1 de 4 anéis raros, com afixos pesados"
+     ],
+     "boss": "Elzarah, the Cobra Lord",
+     "lvl": 55,
+     "dir": null
+    },
+    {
+     "area": "P2_5",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Galai Gates: mate Vornas, the Fell Flame e entre em Qimah",
+     "notes": [
+      "Volte à Crossing pelo waypoint marcado antes"
+     ],
+     "boss": "Vornas, the Fell Flame",
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P2_6",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Qimah: ache o local da cerimônia e fale com Jado",
+     "notes": [],
+     "boss": null,
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P2_6",
+     "kind": "quest",
+     "req": "cheap",
+     "sp": false,
+     "quest": null,
+     "recompensa": "Escolha TROCÁVEL (1 de 7): +5 all Attributes; +5% all Elemental Resistances; 12% increased Cooldown Recovery Rate; 3% increased Movement Speed; 20% increased Presence Area of Effect; 15% increased Global Defences; ou 5% increased Experience Gain com penalidade em todos os outros",
+     "title": "The Seven Pillars (Kochai's/Orbala's Pillar): escolha um bônus",
+     "notes": [
+      "Ficam num nicho escondido na borda do mapa",
+      "Maxroll: +5% all res é a escolha segura cedo; pode trocar depois"
+     ],
+     "boss": null,
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P2_7",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Qimah Reservoir: mate Azmadi, the Faridun Prince; interaja com o Grand Barya; fale com Jado e Asala",
+     "notes": [
+      "Frascos (Vials) usados nos poços dão moeda variada"
+     ],
+     "boss": "Azmadi, the Faridun Prince",
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P2_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Maraketh",
+     "recompensa": null,
+     "title": "Volte ao Bazaar e viaje para o próximo Interlúdio",
+     "notes": [],
+     "boss": null,
+     "lvl": 57,
+     "dir": null
+    },
+    {
+     "area": "P3_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": null,
+     "title": "The Glade (Interlúdio 3 - Doryani's Contingency): fale com o Hooded One, Doryani, Hilda e Delwyn; saia para a Ashen Forest",
+     "notes": [
+      "Hilda aposta gold por itens; Delwyn vende armas marciais"
+     ],
+     "boss": null,
+     "lvl": 57,
+     "dir": null
+    },
+    {
+     "area": "P3_1",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": null,
+     "title": "Ashen Forest (sem waypoint): ache Kriar Village",
+     "notes": [
+      "Cheap: Ancient Monument dá Uncut Skill Gem L14"
+     ],
+     "boss": null,
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P3_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": "+40 Spirit permanente (Gemcrust Skull) + Uncut Spirit Gem L14",
+     "title": "Kriar Village: mate Lythara, the Wayward Spear rápido (wisps Azmeri a fortalecem); consuma o Gemcrust Skull",
+     "notes": [
+      "Boss obrigatório: o +40 Spirit vem de graça",
+      "Desde 0.3.0b não se volta de Glacial Tarn para Kriar Village: faça tudo aqui antes"
+     ],
+     "boss": "Lythara, the Wayward Spear",
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P3_3",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": null,
+     "title": "Glacial Tarn: mate Rakkar, the Frozen Talon (guarda a subida para Kriar Peaks); entrada das Howling Caves aqui",
+     "notes": [],
+     "boss": "Rakkar, the Frozen Talon",
+     "lvl": 55,
+     "dir": null
+    },
+    {
+     "area": "P3_4",
+     "kind": "boss",
+     "req": "cheap",
+     "sp": true,
+     "quest": "Howling Winds",
+     "recompensa": "+2 Weapon Set Passive Skill Points (Icy Tusks -> Hilda, no Glade)",
+     "title": "Howling Caves: mate The Abominable Yeti, pegue os Icy Tusks e volte a Hilda",
+     "notes": [
+      "Zona lateral a partir de Glacial Tarn",
+      "Dodge roll nos golpes letais"
+     ],
+     "boss": "The Abominable Yeti",
+     "lvl": 55,
+     "dir": null
+    },
+    {
+     "area": "P3_5",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": "Elder Madox: 1 unique grátis à escolha (não permanente)",
+     "title": "Kriar Peaks (sem boss): fale com Elder Madox e desça pela plataforma até a Etched Ravine",
+     "notes": [],
+     "boss": null,
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P3_6",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": null,
+     "title": "Etched Ravine: mate Stormgore, the Guardian (slams e raios: use o i-frame do dodge)",
+     "notes": [
+      "Stormgore não conta para a escalada de nível dos outros interlúdios (poe2wiki)"
+     ],
+     "boss": "Stormgore, the Guardian",
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P3_7",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": null,
+     "title": "The Cuachic Vault: mate Zelina, Blood Priestess e Zolin, Blood Priest; invoque Doryani",
+     "notes": [],
+     "boss": "Zelina and Zolin",
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P3_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Vaal",
+     "recompensa": null,
+     "title": "Volte ao Glade (entregue os Icy Tusks a Hilda se fez Howling Winds) e viaje para o próximo Interlúdio",
+     "notes": [],
+     "boss": null,
+     "lvl": 59,
+     "dir": null
+    },
+    {
+     "area": "P1_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "The Refuge (Interlúdio 1 - The Curse of Holten): fale com o Hooded One, Renly, Finn e Una; saia para as Scorched Farmlands",
+     "notes": [
+      "Renly vende armas marciais"
+     ],
+     "boss": null,
+     "lvl": 60,
+     "dir": null
+    },
+    {
+     "area": "P1_1",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "Scorched Farmlands: mate Isolde of the White Shroud e Heldra of the Black Pyre",
+     "notes": [
+      "Hub: liga Refuge, Stones of Serle e Blackwood"
+     ],
+     "boss": "Isolde and Heldra",
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P1_2",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "Stones of Serle: ative os 6 Megaliths, mate Siora no Stone Circle, fale com Una e volte à muralha de escuridão (Farmlands)",
+     "notes": [],
+     "boss": "Siora, Blade of the Mists",
+     "lvl": 54,
+     "dir": null
+    },
+    {
+     "area": "P1_3",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "The Blackwood: ache a entrada de Holten",
+     "notes": [
+      "Omen Altars opcionais"
+     ],
+     "boss": null,
+     "lvl": 55,
+     "dir": null
+    },
+    {
+     "area": "P1_4",
+     "kind": "zone",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "Holten: ache Wolvenhold e Holten Estate",
+     "notes": [
+      "Cheap: Soul of the Ferryman (centro da zona, siga o rio) vende Greater Runes por gold (~20k); compre as suas uma vez",
+      "Opt: Sigbert of the Sullied Oath e Godwin of the Shattered Creed (não contam para a escalada de nível)"
+     ],
+     "boss": null,
+     "lvl": 55,
+     "dir": null
+    },
+    {
+     "area": "P1_5",
+     "kind": "boss",
+     "req": "req",
+     "sp": true,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": "+2 Weapon Set Passive Skill Points (consumir o Warden's Ledger)",
+     "title": "Wolvenhold: mate Oswin, the Dread Warden e consuma o Warden's Ledger",
+     "notes": [
+      "Maxroll trata como obrigatória antes do Estate [VERIFY]"
+     ],
+     "boss": "Oswin, the Dread Warden",
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P1_6",
+     "kind": "boss",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "Holten Estate: ache a entrada alternativa do pátio e mate Thane Wulfric e Lady Elswyth",
+     "notes": [],
+     "boss": "Thane Wulfric and Lady Elswyth",
+     "lvl": 56,
+     "dir": null
+    },
+    {
+     "area": "P1_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Recruit the Ezomytes",
+     "recompensa": null,
+     "title": "Volte ao Refuge e viaje a Kingsmarch",
+     "notes": [],
+     "boss": null,
+     "lvl": 62,
+     "dir": null
+    },
+    {
+     "area": "G4_town",
+     "kind": "quest",
+     "req": "req",
+     "sp": true,
+     "quest": "Siege of Oriath",
+     "recompensa": "+2 Weapon Set Passive Skill Points (Book of Specialisation); total da campanha = 24",
+     "title": "Kingsmarch: fale com o Hooded One, pegue e use o Book of Specialisation, fale de novo para 'viajar a Oriath'",
+     "notes": [
+      "A viagem termina no Ziggurat Refuge (G_Endgame_Town, lvl 65): começa o Atlas",
+      "Faltou ponto? Confira cada ato: 4+4+4+4 (Atos 1-4) + 2+2+2 (Interlúdios) + 2 (aqui)"
+     ],
+     "boss": null,
+     "lvl": 64,
+     "dir": null
+    },
+    {
+     "area": "G_Endgame_Town",
+     "kind": "town",
+     "req": "req",
+     "sp": false,
+     "quest": "Siege of Oriath",
+     "recompensa": null,
+     "title": "The Ziggurat Refuge: fim da campanha, Atlas liberado",
+     "notes": [],
+     "boss": null,
+     "lvl": 65,
+     "dir": null
+    }
+   ],
+   "skipsResumo": "Nada pulável por região: todas as zonas com boss são obrigatórias; opcionais são Howling Caves (+2), Sigbert/Godwin, Omen Altars, Djinns e poços. Rush só ordena: Barya -> Doryani -> Holten.",
+   "aprenda": [
+    "P2_1",
+    "P1_4",
+    "P3_3"
+   ]
+  }
+ ],
+ "dicas_gerais": [
+  "Resistências: penalidade -20% a partir do lvl 33 (Ato 3), -30% a partir do 46 (Ato 4), -40% nos níveis 54-59, -50% 60-64, -60% 65+ (poe2wiki Interlude; tabela do Finder stages.RESIST_PENALTY). Mire o cap de 75% e troque anel/charm (Ruby/Topaz/Sapphire) antes de boss elemental; Runes em gear com soquete fecham resistência.",
+  "Bônus permanentes de resistência nestes atos: só Blackjaw (+10% fogo, Ato 3) e as 3 tattoos dos Halls of the Dead (+5% cada elemento OU +5 atributo, Ato 4); Qimah dá +5% all res trocável.",
+  "Ato 4 é um barco: Makoru leva a qualquer ilha a partir do cais de Kingsmarch. Em 0.5.0 as 3 peças da arma estão em Volcanic Warrens, Shrike Island e Solitary Confinement; Matiki (abre Eye of Hinekora) em Singing Caverns. Isso troca a cada liga: confirme no dia 1 da 1.0.",
+  "Ato 4: faça as ilhas opcionais antes de Arastas/Ngakanu; o nível das ilhas sobe conforme completa as outras. Ngakanu e Arastas por último.",
+  "Trial of Chaos (Ato 3) dá os pontos de ascendência 3 e 4; o Trial of the Ancestors (Ato 4) NÃO dá ascendência, só +2 pontos passivos. Pontos 5-8 só no endgame.",
+  "Interlúdios (0.5): obrigatórios para chegar ao Ziggurat Refuge/Atlas; ordem livre; +4 de nível nas áreas por interlúdio concluído. Dão 6 pontos + 2 na volta ao Hooded One, +40 Spirit (obrigatório, Lythara), +5% vida e o pilar de Qimah. Saem em 1.0 com os Atos 5-6.",
+  "Total de Weapon Set Passive Skill Points da campanha: 24 (Ato 3: Silverfist + altar de Aggorat; Ato 4: Omniphobia + Yama; Interlúdios: Akthi/Anundr, Yeti, Oswin; Siege of Oriath).",
+  "Checkpoints: clicar num checkpoint teleporta para outro da mesma zona. Respawn no checkpoint reseta a zona e rerola itens de quest (Soul Cores); mas remove Soul Core do inventário.",
+  "Ctrl+clique num NPC abre a loja direto. Cheque vendedores a cada visita (Gwendolyn/Sebastian no Ato 3, Gentle Crone no Apex, Arastas caster, Ngakanu ferreiro).",
+  "Layouts: a maioria das zonas só gira/espelha entre seeds; a lógica de corrida é a mesma (Campaign Codex). Norte = topo da tela."
+ ],
+ "unmapped": [
+  "Mystic Refuge (lv 35-40, Ato 3, poe2db/poe2wiki: Druid of the Broken Circle, Scrying Pool): não está na lista de ids",
+  "Ziggurat Encampment (Past): o Ziggurat do passado após o Temple of Kopec; mesma cidade G3_town na lista",
+  "Trial of the Sekhemas endgame / Trial of Chaos endgame (pontos 5-8): fora do escopo",
+  "Oriath (destino anunciado de Siege of Oriath): não existe como área; a viagem termina no Ziggurat Refuge"
+ ],
+ "pendente_verificar": [
+  "G3_15 Library of Kamasa (lv43, com WP) e G4_14 Brinerot Cove (lv53, com WP) existem nos dados mas nenhuma fonte lida descreve a zona ou uma quest nela; podem ser áreas novas de 0.5 (Brinerot = Runes of Aldur?). Não entraram na rota.",
+  "Ilhas obrigatórias do Ato 4 valem para 0.5.0 (tabela poe2wiki: 0.3.0 = Shrike/Singing/Solitary + Matiki em Warrens; 0.4.0 = Warrens/Singing/Solitary + Matiki em Shrike; 0.5.0 = Warrens/Shrike/Solitary + Matiki em Singing). Em 1.0 pode mudar de novo. Maxroll (06/2026) ainda marca Diamora como obrigatória e sportskeeda cita Whakapanu na rota mínima: ambos refletem outra liga.",
+  "Pontos passivos de Yama/Trial of the Ancestors: poe2db lista +2 por Yama E +2 por Navali no topo do Trial (4 no total); Mobalytics 0.5, Maxroll e poe2wiki contam um único +2 (total do Ato 4 = 4 com Omniphobia). Adotei um único +2.",
+  "Onde se usa o Large Soul Core: Mobalytics e poe2db dizem Infested Barrens (ao lado do waypoint/Alva); Maxroll diz Stone Altar nas Jungle Ruins.",
+  "Entrada do Azak Bog em 0.5: Mobalytics (layout 05/2026 e checklist 10/2026) e grafo da poe2wiki dizem Matlan Waterways; poe2db ainda diz Infested Barrens.",
+  "Nível do Chimeral Inscribed Ultimatum: 38 (poe2db) vs 40 (poe2wiki Act 3); ambos com 4 trials.",
+  "Treasures of Utzaal: Uncut Skill Gem L11 (quest, poe2db) vs L10 (Mektul, poe2db).",
+  "Great White One: Mobalytics layout (12/2025) diz que o Shark Fin só dá uma Uncut Skill Gem; Mobalytics checklist (atualização 2.6.2026), Maxroll (09/2026) e poe2wiki dizem escolha permanente Kaom's/Rakiata's Lesson com Kaimana. Adotei a versão nova.",
+  "Dannig (Verisium Spikes em Dark Mists) fica em Kingsmarch: inferido do Maxroll ('turn in to Dannig'), não confirmado.",
+  "Wolvenhold obrigatória antes de Holten Estate: Maxroll ordena assim ('alternate courtyard entrance'); a poe2wiki só mostra Holten ligada às duas. Pode ser que o Estate abra sem Oswin.",
+  "Tribal Medicine (Ngakanu, opcional): poe2db dá como recompensa 'Kaom's Lesson' (mesmo nome do buff do Shark Fin). Não confirmado.",
+  "Hostile Takeover (Ange, hideout): Maxroll liga à ilha Whakapanu; poe2db não especifica área.",
+  "Nome da quest de Plunder's Point ('Forgotten Bounty') vem só da lista de quests do Ato 4 na poe2wiki.",
+  "Legacy of the Vaal recompensa Waystone (Tier 1) segundo poe2db; não visto em outra fonte.",
+  "Níveis alvo (lvl) são o nível da área, não medidos; aoeah (fonte fraca) dá A3 32-45, A4 45-53, Interlúdios 54-65.",
+  "Direções (dir): só Temple of Chaos ('sempre ao norte') e Heart of the Tribe ('sempre para o norte') têm direção absoluta em fonte; as outras são relativas (oposto à entrada, seguir parede) e ficaram em notes.",
+  "poe2db diz que Venom Crypts e Matlan Waterways não têm waypoint; os dados do jogo (lista de ids) dizem que têm. Usei os dados.",
+  "Mobalytics 0.5 e Maxroll discordam sobre a ordem dos Interlúdios (Barya-Doryani-Holten vs Holten-Barya-Doryani); o jogo permite qualquer ordem. Adotei a do Mobalytics (fonte 0.5).",
+  "A afirmação 'Interlúdios obrigatórios' vem de Mobalytics (08/2025), da quest Siege of Oriath (Required: Yes, Start: Complete all three Interludes) e das notas 0.3.0 ('take you to level 65, where the Endgame begins'); nenhuma fonte 0.5 testou um atalho. Relatos de fórum sobre 'Warp to Town' no Endgame tab são de quem já tinha o Refuge."
+ ]
+}

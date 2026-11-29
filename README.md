@@ -68,9 +68,15 @@ opcional, aparece um aviso.
 
 ## Rota
 
-Em `renderer/data/route.js`. Fontes, datas e o que está pendente de confirmação em jogo estão no topo do arquivo
-e em ⚙ → Fontes da rota. A rota da 0.5 cobre Atos 1–4 e os três Interlúdios; cada afirmação vinda de guia e não
-conferida em jogo está marcada `[VERIFY]`.
+A fonte editável é `tools/rota/*.json` (um arquivo por bloco de atos: passos, notas, quests, recompensas, fontes com
+data, pendências); `python -I tools/rota.py` gera `renderer/data/route.js` e `renderer/data/rewards.js` e recusa
+qualquer id de área que não exista em `areas.js`. A rota da 0.5 cobre Atos 1–4 e os três Interlúdios (166 passos,
+46 quests com recompensa, 29 fontes: poe2wiki Acts quick guide, Maxroll campaign/league-start/permanent stats,
+Mobalytics 0.5 checklist e campaign layouts, GuyThatDies Act 1, poe2db, notas 0.3.0 e 0.5.0). Foi compilada de guias
+em 2026-11-29 e **não foi conferida em jogo**: cada divergência entre fontes está em `pendentes` no `route.js`
+(e `[VERIFY]` nas notas). Pontos conhecidos: Root Hollow (G1_10), Dreadnought's Wake (G2_11), Library of Kamasa
+(G3_15) e Brinerot Cove (G4_14) existem nos dados mas nenhuma fonte os descreve; as ilhas obrigatórias do Ato 4
+mudam por liga (0.5.0: Volcanic Warrens, Shrike Island, Solitary Confinement; Matiki em Singing Caverns).
 
 ## Atualizar para o 1.0 (Atos 5 e 6)
 
