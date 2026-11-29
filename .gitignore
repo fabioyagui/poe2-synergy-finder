@@ -1,0 +1,6 @@
+node_modules/
+tools/mappins/node_modules/
+tools/mappins/tables/
+tools/mappins/package*.json
+tools/mappins/files/
+renderer/worldmap/

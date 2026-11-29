@@ -1,0 +1,311 @@
+'use strict';
+const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, screen, dialog, shell, clipboard } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const { loadConfig, saveConfig, detectClientTxt } = require('./src/config');
+const LogWatcher = require('./src/logwatcher');
+
+// dev: --userdata=<pasta> roda com outra config (screenshot sem mexer no progresso salvo do jogador)
+{ const u = process.argv.find((a) => a.startsWith('--userdata=')); if (u) app.setPath('userData', path.resolve(u.slice(11))); }
+
+let win = null;
+let config = loadConfig();
+let clickThrough = false;
+const watcher = new LogWatcher((ev) => {
+  if (ev.type === 'status') lastStatus = ev;
+  if (ev.type === 'replay') lastReplay = ev;
+  if (win && !win.isDestroyed()) win.webContents.send('log:event', ev);
+});
+
+const argv = process.argv.slice(1);
+const flag = (name) => { const f = argv.find(a => a.startsWith('--' + name)); if (!f) return null; const i = f.indexOf('='); return i >= 0 ? f.slice(i + 1) : true; };
+const SCREENSHOT = flag('screenshot');
+const FAKE_LOG = flag('log');
+const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
+const EXEC = flag('exec');   // dev: JS to run in the page before the screenshot
+let lastStatus = null;
+let lastReplay = null;
+
+// Transparent + frameless windows misbehave with GPU compositing on some Windows setups.
+app.disableHardwareAcceleration();
+
+function createWindow() {
+  const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
+  const b = config.bounds || { x: sw - 460, y: 60, width: 440, height: 640 };
+  // keep window on screen
+  b.x = Math.max(0, Math.min(b.x, sw - 100));
+  b.y = Math.max(0, Math.min(b.y, sh - 100));
+
+  win = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    minWidth: 300, minHeight: 200,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: true,
+    hasShadow: false,
+    fullscreenable: false,
+    title: 'PoE Rush Overlay',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  });
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.setMenuBarVisibility(false);
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
+  win.on('moved', saveBounds);
+  win.on('resized', saveBounds);
+  win.on('closed', () => { win = null; guideClose(); });
+  win.on('restore', () => {
+    win.setSkipTaskbar(true);
+    win.setAlwaysOnTop(true, 'screen-saver');
+    if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); }
+  });
+
+  win.webContents.on('did-finish-load', () => {
+    if (lastStatus) win.webContents.send('log:event', lastStatus);
+    if (lastReplay) win.webContents.send('log:event', lastReplay);
+    if (SCREENSHOT) {
+      setTimeout(async () => {
+        try {
+          if (EXEC) { await win.webContents.executeJavaScript(EXEC); await new Promise((r) => setTimeout(r, 700)); }
+          const img = await win.webContents.capturePage();
+          const out = typeof SCREENSHOT === 'string' ? SCREENSHOT : path.join(app.getPath('temp'), 'poe-rush-overlay.png');
+          fs.writeFileSync(out, img.toPNG());
+          if (guideView) {   // dev: a janela do guia tambem, pagina e barra em separado
+            await new Promise((r) => setTimeout(r, 3500));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-guide.png', (await guideView.webContents.capturePage()).toPNG());
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-guidebar.png', (await guideWin.webContents.capturePage()).toPNG());
+          }
+          console.log('screenshot saved: ' + out);
+        } catch (e) { console.error(e); }
+        app.quit();
+      }, SHOT_DELAY);
+    }
+  });
+}
+
+function registerHotkeys() {
+  globalShortcut.unregisterAll();
+  const hk = config.hotkeys || {};
+  const bind = (accel, action) => {
+    if (!accel) return;
+    try {
+      globalShortcut.register(accel, () => {
+        if (action === 'toggleVisible') { toggleVisible(); return; }
+        if (action === 'toggleClickThrough') { setClickThrough(!clickThrough); return; }
+        if (win) win.webContents.send('hotkey', action);
+      });
+    } catch (e) { console.error('hotkey failed', accel, e.message); }
+  };
+  for (const [action, accel] of Object.entries(hk)) bind(accel, action);
+}
+
+function toggleVisible() {
+  if (!win) return;
+  if (win.isVisible()) { win.hide(); if (guideWin) guideWin.hide(); }
+  else { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } }
+}
+
+function setClickThrough(on) {
+  clickThrough = !!on;
+  if (!win) return;
+  // forward:true keeps receiving mouse-move so the renderer can still show hover state
+  win.setIgnoreMouseEvents(clickThrough, { forward: true });
+  if (guideWin) guideWin.setIgnoreMouseEvents(clickThrough, { forward: true });
+  win.webContents.send('click-through', clickThrough);
+}
+
+function startWatcher() {
+  const p = FAKE_LOG || config.clientTxt || detectClientTxt();
+  if (p && !config.clientTxt && !FAKE_LOG) { config.clientTxt = p; saveConfig(config); }
+  watcher.start(p);
+}
+
+
+// ---- Janela do guia (Definitiv Guide, Cyclon) ----
+// Uma BrowserWindow sem moldura, sempre por cima: a barra superior e nossa (renderer/guide.html) e a pagina
+// da zona vive numa WebContentsView. Nada e copiado do site: ele aparece como num navegador, so com a barra,
+// o menu lateral e o rodape escondidos por CSS e rolado ate a secao "Layout".
+const GUIDE_HEADER = 30;
+const GUIDE_HOST = /^https:\/\/(www\.)?definitivguide\.com\//;
+const GUIDE_CSS = `
+nav.navbar, aside.theme-doc-sidebar-container, nav.theme-doc-breadcrumbs, footer.footer, nav.pagination-nav,
+.theme-doc-toc-desktop, .theme-doc-toc-mobile, .theme-edit-this-page, .theme-last-updated, .theme-doc-footer { display: none !important; }
+html { scroll-padding-top: 0 !important; }
+main .container, main .container > .row { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+main .col { max-width: 100% !important; flex: 0 0 100% !important; padding: 0 10px 20px !important; }
+article table, article table tbody, article table tr, article table td, article table th { display: block !important; width: 100% !important; border: 0 !important; padding: 0 !important; background: transparent !important; }
+article img { max-width: 100% !important; height: auto !important; display: block; margin: 4px 0; }
+article { font-size: 14px; }
+::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: rgba(215,182,92,0.35); border-radius: 4px; }
+`;
+// Roda na pagina do guia depois de cada carga: tema escuro e rolagem ate o primeiro h2 "Layout(s)".
+// O site e um SPA (Docusaurus): o artigo so existe depois da hidratacao, por isso o laco de tentativas.
+const GUIDE_JS = `(function(){
+  try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+  var n = 0;
+  (function f(){
+    document.documentElement.setAttribute('data-theme', 'dark');
+    var h = document.querySelector('article h2[id^="layout"]');
+    if (h) { h.scrollIntoView({ block: 'start' }); return; }
+    if (++n < 40) setTimeout(f, 150);
+  })();
+})()`;
+let guideWin = null;
+let guideView = null;
+let guideInfo = null;
+
+function sendGuideState(open) { if (win && !win.isDestroyed()) win.webContents.send('guide:state', !!open); }
+function layoutGuide() {
+  if (!guideWin || !guideView) return;
+  const [w, h] = guideWin.getContentSize();
+  guideView.setBounds({ x: 0, y: GUIDE_HEADER, width: w, height: Math.max(0, h - GUIDE_HEADER) });
+}
+function guideClean() {
+  if (!guideView) return;
+  const wc = guideView.webContents;
+  wc.insertCSS(GUIDE_CSS).catch(() => {});
+  wc.executeJavaScript(GUIDE_JS, true).catch(() => {});
+}
+function guideOpen(info) {
+  if (!info || !GUIDE_HOST.test(info.url || '')) return false;
+  guideInfo = info;
+  if (!guideWin) {
+    const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
+    const ob = (win && !win.isDestroyed()) ? win.getBounds() : { x: sw - 460, y: 60, width: 440 };
+    const saved = config.guide && config.guide.bounds;
+    const b = saved ? { ...saved } : { x: ob.x - 428, y: ob.y, width: 420, height: 560 };
+    b.width = Math.max(260, Math.min(b.width, sw)); b.height = Math.max(200, Math.min(b.height, sh));
+    b.x = Math.max(0, Math.min(b.x, sw - 120)); b.y = Math.max(0, Math.min(b.y, sh - 120));
+    guideWin = new BrowserWindow({
+      x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 260, minHeight: 200,
+      frame: false, alwaysOnTop: true, skipTaskbar: true, resizable: true, show: false,
+      backgroundColor: '#15161a', title: 'Layouts · Definitiv Guide',
+      webPreferences: { preload: path.join(__dirname, 'guide-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+    });
+    guideWin.setAlwaysOnTop(true, 'screen-saver');
+    guideWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    guideWin.setMenuBarVisibility(false);
+    guideWin.loadFile(path.join(__dirname, 'renderer', 'guide.html'));
+    guideWin.webContents.on('did-finish-load', () => { if (guideInfo && guideWin) guideWin.webContents.send('guide:info', guideInfo); });
+
+    guideView = new WebContentsView({ webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    guideWin.contentView.addChildView(guideView);
+    const gwc = guideView.webContents;
+    gwc.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+    gwc.on('will-navigate', (e, url) => { if (!GUIDE_HOST.test(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
+    gwc.on('did-finish-load', guideClean);
+    gwc.on('did-navigate-in-page', guideClean);
+
+    const saveGuideBounds = () => { if (!guideWin) return; config.guide = { ...(config.guide || {}), bounds: guideWin.getBounds() }; saveConfig(config); };
+    guideWin.on('resize', layoutGuide);
+    guideWin.on('moved', saveGuideBounds);
+    guideWin.on('resized', saveGuideBounds);
+    guideWin.on('closed', () => { guideWin = null; guideView = null; sendGuideState(false); });
+    guideWin.once('ready-to-show', () => { if (!guideWin) return; guideWin.show(); layoutGuide(); if (clickThrough) guideWin.setIgnoreMouseEvents(true, { forward: true }); });
+  } else {
+    guideWin.webContents.send('guide:info', info);
+    if (!guideWin.isVisible()) guideWin.show();
+  }
+  if (guideView.webContents.getURL() !== info.url) guideView.webContents.loadURL(info.url);
+  else guideClean();
+  sendGuideState(true);
+  return true;
+}
+function guideClose() { if (guideWin) guideWin.close(); }
+
+// ---- IPC ----
+ipcMain.handle('config:get', () => config);
+ipcMain.handle('config:set', (_e, patch) => {
+  const prevClient = config.clientTxt;
+  const prevHk = JSON.stringify(config.hotkeys);
+  config = { ...config, ...patch };
+  if (patch.hotkeys) config.hotkeys = { ...config.hotkeys, ...patch.hotkeys };
+  if (patch.finder) config.finder = { ...(config.finder || {}), ...patch.finder };
+  if (patch.guide) config.guide = { ...(config.guide || {}), ...patch.guide };
+  saveConfig(config);
+  if (patch.clientTxt !== undefined && patch.clientTxt !== prevClient) startWatcher();
+  if (JSON.stringify(config.hotkeys) !== prevHk) registerHotkeys();
+  return config;
+});
+ipcMain.handle('detect-client-txt', () => detectClientTxt());
+ipcMain.handle('pick-client-txt', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Selecione o Client.txt do Path of Exile (pasta logs)',
+    filters: [{ name: 'Client.txt', extensions: ['txt'] }],
+    properties: ['openFile']
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  config.clientTxt = r.filePaths[0];
+  saveConfig(config);
+  startWatcher();
+  return config.clientTxt;
+});
+ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+// PoE1 Synergy Finder (servidor local): GET feito aqui no main, fora da CSP da pagina. So 127.0.0.1/localhost.
+// Resolve sempre com um objeto: { ok:false, erro } quando o Finder esta fechado ou a resposta nao e JSON.
+ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
+  const base = (config.finder && config.finder.url) || 'http://127.0.0.1:8777';
+  let url;
+  try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
+  if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
+  // o diagnóstico mede duas builds no PoB headless: leva bem mais que os 8 s das outras consultas
+  const req = http.get(url, { headers: { 'X-Local-App': 'poe1-overlay' }, timeout: /\/api\/pob\/diagnose/.test(String(p)) ? 90000 : 8000 }, (res) => {
+    let body = '';
+    res.setEncoding('utf8');
+    res.on('data', (c) => { body += c; });
+    res.on('end', () => {
+      try { resolve(JSON.parse(body)); }
+      catch (e) { resolve({ ok: false, erro: 'resposta inválida do Finder (HTTP ' + res.statusCode + ')' }); }
+    });
+  });
+  req.on('timeout', () => req.destroy(new Error('timeout')));
+  req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE1_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 8 s' : e.message) }));
+}));
+ipcMain.handle('guide:open', (_e, info) => guideOpen(info));
+ipcMain.handle('guide:toggle', (_e, info) => { if (guideWin && guideInfo && info && guideInfo.url === info.url) { guideClose(); return false; } return guideOpen(info); });
+ipcMain.handle('guide:close', () => { guideClose(); return false; });
+ipcMain.handle('guide:external', () => { if (guideInfo && GUIDE_HOST.test(guideInfo.url)) shell.openExternal(guideInfo.url); });
+ipcMain.handle('guide:relayout', () => guideClean());
+ipcMain.handle('clipboard:write', (_e, text) => { clipboard.writeText(String(text || '')); return true; });
+ipcMain.handle('set-click-through', (_e, on) => { setClickThrough(on); return clickThrough; });
+// Travado, o clique atravessa a janela inteira, inclusive o cadeado: sem isto só o atalho destravava. Com o mouse
+// em cima do cadeado a janela volta a receber cliques; ao sair, o clique atravessa de novo.
+ipcMain.on('lock-hover', (_e, on) => { if (clickThrough && win && !win.isDestroyed()) win.setIgnoreMouseEvents(!on, { forward: true }); });
+ipcMain.handle('resize', (_e, w, h) => { if (win) { const b = win.getBounds(); win.setBounds({ ...b, width: Math.round(w), height: Math.round(h) }); } });
+ipcMain.handle('quit', () => app.quit());
+// Minimizar: a janela nao tem moldura e fica fora da barra de tarefas (skipTaskbar). Ao minimizar ela entra na
+// barra para poder ser restaurada com um clique; ao restaurar sai de novo. O guia acompanha.
+ipcMain.handle('minimize', () => {
+  if (!win) return;
+  win.setSkipTaskbar(false);
+  win.minimize();
+  if (guideWin) guideWin.hide();
+});
+// Dev helper: feed a synthetic log event to the renderer.
+ipcMain.handle('simulate', (_e, ev) => { if (win) win.webContents.send('log:event', ev); });
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock && !SCREENSHOT) {
+  app.quit();
+} else {
+  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.whenReady().then(() => {
+    createWindow();
+    registerHotkeys();
+    startWatcher();
+  });
+}
+
+app.on('will-quit', () => { globalShortcut.unregisterAll(); watcher.stop(); });
+app.on('window-all-closed', () => app.quit());

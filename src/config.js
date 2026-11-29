@@ -1,0 +1,97 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { app } = require('electron');
+
+const DEFAULTS = {
+  clientTxt: null,
+  mode: 'rush',            // rush | pontos | completo
+  opacity: 0.92,
+  fontScale: 1.0,
+  compact: false,
+  showSkips: true,
+  bounds: null,
+  progress: { stepId: null },
+  // PoE1 Synergy Finder (etapas da build por loadout): URL local e a build escolhida (caminho do .loadouts.xml)
+  finder: { url: 'http://127.0.0.1:8777', build: null },
+  showBuild: true,
+  showActMap: true,
+  tab: '',
+  bandit: '',
+  // Janela do guia (📐): posicao/tamanho salvos e se ela acompanha a zona atual do overlay
+  guide: { bounds: null },
+  guideFollow: true,
+  timer: { startedAt: null, splits: {} },
+  hotkeys: {
+    next: 'Ctrl+Alt+Right',
+    prev: 'Ctrl+Alt+Left',
+    toggleVisible: 'Ctrl+Alt+H',
+    toggleClickThrough: 'Ctrl+Alt+L',
+    // Ctrl+Alt+C e a copia avancada de item do jogo (preco de mapas, Awakened): o atalho global a roubava do PoE.
+    toggleCompact: 'Ctrl+Alt+K',
+    resetTimer: 'Ctrl+Alt+T',
+    settings: 'Ctrl+Alt+O'
+  }
+};
+
+function configPath() {
+  return path.join(app.getPath('userData'), 'config.json');
+}
+
+function loadConfig() {
+  try {
+    const raw = fs.readFileSync(configPath(), 'utf8');
+    const saved = JSON.parse(raw);
+    const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
+    if (hotkeys.toggleCompact === 'Ctrl+Alt+C') hotkeys.toggleCompact = DEFAULTS.hotkeys.toggleCompact; // padrao antigo
+    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) } };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+}
+
+let saveTimer = null;
+function saveConfig(cfg) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+      fs.writeFileSync(configPath(), JSON.stringify(cfg, null, 2), 'utf8');
+    } catch (e) { /* ignore */ }
+  }, 150);
+}
+
+// Candidate Client.txt locations (standalone, Steam, Epic) on common drives.
+function candidateClientPaths() {
+  const drives = ['C', 'D', 'E', 'F', 'G'];
+  const rel = [
+    'Program Files (x86)/Grinding Gear Games/Path of Exile/logs/Client.txt',
+    'Program Files/Grinding Gear Games/Path of Exile/logs/Client.txt',
+    'Grinding Gear Games/Path of Exile/logs/Client.txt',
+    'Program Files (x86)/Steam/steamapps/common/Path of Exile/logs/Client.txt',
+    'Program Files/Steam/steamapps/common/Path of Exile/logs/Client.txt',
+    'Steam/steamapps/common/Path of Exile/logs/Client.txt',
+    'SteamLibrary/steamapps/common/Path of Exile/logs/Client.txt',
+    'Games/Steam/steamapps/common/Path of Exile/logs/Client.txt',
+    'Games/Path of Exile/logs/Client.txt',
+    'Program Files/Epic Games/PathOfExile/logs/Client.txt',
+    'Epic Games/PathOfExile/logs/Client.txt'
+  ];
+  const out = [];
+  for (const d of drives) for (const r of rel) out.push(`${d}:/${r}`);
+  return out;
+}
+
+// Returns the most recently modified existing Client.txt among the candidates.
+function detectClientTxt() {
+  let best = null;
+  for (const p of candidateClientPaths()) {
+    try {
+      const st = fs.statSync(p);
+      if (st.isFile() && (!best || st.mtimeMs > best.mtimeMs)) best = { path: p, mtimeMs: st.mtimeMs };
+    } catch (e) { /* not there */ }
+  }
+  return best ? best.path : null;
+}
+
+module.exports = { DEFAULTS, loadConfig, saveConfig, detectClientTxt, candidateClientPaths };
