@@ -25,6 +25,7 @@ const DEFAULTS = {
   guide: { bounds: null },
   guideFollow: true,
   timer: { startedAt: null, splits: {} },
+  compass: { on: true, side: 'right' },
   hotkeys: {
     next: 'Ctrl+Alt+Right',
     prev: 'Ctrl+Alt+Left',
@@ -33,7 +34,11 @@ const DEFAULTS = {
     // Ctrl+Alt+C e a copia avancada de item do jogo: o atalho global a roubava do PoE 2.
     toggleCompact: 'Ctrl+Alt+K',
     resetTimer: 'Ctrl+Alt+T',
-    settings: 'Ctrl+Alt+O'
+    settings: 'Ctrl+Alt+O',
+    // bússola: "achei o marco", voltar um marco, ligar/desligar
+    compassNext: 'F8',
+    compassPrev: 'F7',
+    toggleCompass: 'Ctrl+Alt+B'
   }
 };
 
@@ -46,7 +51,7 @@ function loadConfig() {
     const raw = fs.readFileSync(configPath(), 'utf8');
     const saved = JSON.parse(raw);
     const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
-    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) } };
+    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) } };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULTS));
   }

@@ -15,6 +15,7 @@ let clickThrough = false;
 const watcher = new LogWatcher((ev) => {
   if (ev.type === 'status') lastStatus = ev;
   if (ev.type === 'replay') lastReplay = ev;
+  compassOnLog(ev);
   if (win && !win.isDestroyed()) win.webContents.send('log:event', ev);
 });
 
@@ -23,7 +24,9 @@ const flag = (name) => { const f = argv.find(a => a.startsWith('--' + name)); if
 const SCREENSHOT = flag('screenshot');
 const FAKE_LOG = flag('log');
 const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
-const EXEC = flag('exec');   // dev: JS to run in the page before the screenshot
+const EXEC = flag('exec');
+const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
+const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
 let lastStatus = null;
 let lastReplay = null;
 
@@ -64,7 +67,7 @@ function createWindow() {
   const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
   win.on('moved', saveBounds);
   win.on('resized', saveBounds);
-  win.on('closed', () => { win = null; guideClose(); });
+  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); });
   win.on('restore', () => {
     win.setSkipTaskbar(true);
     win.setAlwaysOnTop(true, 'screen-saver');
@@ -86,6 +89,11 @@ function createWindow() {
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-guide.png', (await guideView.webContents.capturePage()).toPNG());
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-guidebar.png', (await guideWin.webContents.capturePage()).toPNG());
           }
+          if (compassWin) {   // dev: a bússola também
+            for (let i = 0; i < COMPASS_MARKS; i++) compassStep(1);
+            await new Promise((r) => setTimeout(r, 600));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-compass.png', (await compassWin.webContents.capturePage()).toPNG());
+          }
           console.log('screenshot saved: ' + out);
         } catch (e) { console.error(e); }
         app.quit();
@@ -103,6 +111,9 @@ function registerHotkeys() {
       globalShortcut.register(accel, () => {
         if (action === 'toggleVisible') { toggleVisible(); return; }
         if (action === 'toggleClickThrough') { setClickThrough(!clickThrough); return; }
+        if (action === 'compassNext') { compassStep(1); return; }
+        if (action === 'compassPrev') { compassStep(-1); return; }
+        if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
         if (win) win.webContents.send('hotkey', action);
       });
     } catch (e) { console.error('hotkey failed', accel, e.message); }
@@ -112,8 +123,8 @@ function registerHotkeys() {
 
 function toggleVisible() {
   if (!win) return;
-  if (win.isVisible()) { win.hide(); if (guideWin) guideWin.hide(); }
-  else { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  if (win.isVisible()) { win.hide(); if (guideWin) guideWin.hide(); if (compassWin) compassWin.hide(); }
+  else { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } if (compassWin) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
 }
 
 function setClickThrough(on) {
@@ -124,6 +135,49 @@ function setClickThrough(on) {
   if (guideWin) guideWin.setIgnoreMouseEvents(clickThrough, { forward: true });
   win.webContents.send('click-through', clickThrough);
 }
+
+// ---- Bússola: janela de tela cheia, transparente, que nunca recebe clique nem foco ----
+// Mostra a seta e o trilho de marcos da zona atual (renderer/data/nav.js). A zona vem do Client.txt; o marco atual
+// avança com o atalho "achei" (compassNext) e volta com compassPrev. O marco de cada zona fica lembrado nesta
+// sessão (ir à cidade e voltar não zera); personagem novo (The Riverbank) zera tudo.
+let compassWin = null;
+let compassReady = false;
+const compass = { area: null, idx: {} };
+// nº de marcos por zona: data/nav.js é um arquivo de página (window.NAV); aqui só se lê o tamanho de cada lista
+const NAV_LEN = (() => { try { const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, 'renderer', 'data', 'nav.js'), 'utf8'))(w); return Object.fromEntries(Object.entries(w.NAV || {}).map(([k, v]) => [k, v.length])); } catch (e) { console.error('nav.js', e.message); return {}; } })();
+function compassState() {
+  const c = config.compass || {};
+  return { on: c.on !== false, side: c.side || 'right', area: compass.area, idx: compass.idx[compass.area] || 0, hotkeys: config.hotkeys || {} };
+}
+function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); }
+function compassOnLog(ev) {
+  const zone = (z) => { if (z.areaId === LogWatcher.START_AREA) compass.idx = {}; compass.area = z.areaId; };
+  if (ev.type === 'replay') { compass.idx = {}; (ev.events || []).forEach((e) => { if (e.type === 'zone') zone(e); }); sendCompass(); }
+  else if (ev.type === 'zone') { zone(ev); sendCompass(); }
+}
+function compassStep(d) {
+  if (!compass.area) return;
+  compass.idx[compass.area] = Math.max(0, Math.min((compass.idx[compass.area] || 0) + d, NAV_LEN[compass.area] || 0));   // no teto = zona concluída
+  sendCompass();
+}
+function createCompass() {
+  const ref = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const b = COMPASS_SIZE || ref.bounds;
+  compassWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false, transparent: true, backgroundColor: '#00000000', alwaysOnTop: true, skipTaskbar: true,
+    resizable: false, movable: false, focusable: false, hasShadow: false, fullscreenable: false, show: false,
+    title: 'PoE2 Rush Overlay: bússola',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+  });
+  compassWin.setIgnoreMouseEvents(true);
+  compassWin.setAlwaysOnTop(true, 'screen-saver');
+  compassWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  compassWin.loadFile(path.join(__dirname, 'renderer', 'compass.html'));
+  compassWin.once('ready-to-show', () => { if (compassWin) compassWin.showInactive(); });
+  compassWin.on('closed', () => { compassWin = null; compassReady = false; });
+}
+ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
 
 function startWatcher() {
   const p = FAKE_LOG || config.clientTxt || detectClientTxt();
@@ -230,13 +284,16 @@ ipcMain.handle('config:get', () => config);
 ipcMain.handle('config:set', (_e, patch) => {
   const prevClient = config.clientTxt;
   const prevHk = JSON.stringify(config.hotkeys);
+  const prevCompass = config.compass || {};
   config = { ...config, ...patch };
   if (patch.hotkeys) config.hotkeys = { ...config.hotkeys, ...patch.hotkeys };
   if (patch.finder) config.finder = { ...(config.finder || {}), ...patch.finder };
   if (patch.guide) config.guide = { ...(config.guide || {}), ...patch.guide };
+  if (patch.compass) config.compass = { ...prevCompass, ...patch.compass };
   saveConfig(config);
   if (patch.clientTxt !== undefined && patch.clientTxt !== prevClient) startWatcher();
   if (JSON.stringify(config.hotkeys) !== prevHk) registerHotkeys();
+  sendCompass();
   return config;
 });
 ipcMain.handle('detect-client-txt', () => detectClientTxt());
@@ -338,6 +395,7 @@ if (!gotLock && !SCREENSHOT) {
   app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
   app.whenReady().then(() => {
     createWindow();
+    createCompass();
     registerHotkeys();
     startWatcher();
   });

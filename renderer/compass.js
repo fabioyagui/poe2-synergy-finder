@@ -1,0 +1,44 @@
+'use strict';
+// Bússola: seta grande no centro + trilho de marcos da zona atual. O estado vem do main (zona pelo Client.txt,
+// marco atual pelos atalhos "achei"/"voltar"). A janela nunca recebe clique. Os marcos ficam em data/nav.js:
+// são dicas de guia, não a posição real: o jogo não expõe onde você está nem o layout sorteado.
+(function () {
+  const NAV = window.NAV || {};
+  const AREAS = window.AREAS || {};
+  const GLYPH = { N: '↑', NE: '↗', E: '→', SE: '↘', S: '↓', SW: '↙', W: '←', NW: '↖', OPP: '⤒', FWD: '⇡', WALL: '⇥', LR: '↔', LOOP: '⟲', FIND: '⌕', HERE: '◎', WP: '⌖', BOSS: '☠' };
+  const WORD = { N: 'norte', NE: 'nordeste', E: 'leste', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'esquerda / oeste', NW: 'noroeste', OPP: 'lado oposto à entrada', FWD: 'em frente', WALL: 'cole numa parede', LR: 'esquerda ou direita', LOOP: 'dê a volta', FIND: 'procure', HERE: 'interaja', WP: 'waypoint', BOSS: 'chefe' };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const key = (accel) => accel ? `<span class="key">${esc(accel)}</span>` : '';
+
+  // innerHeight já vem dividido pelo zoom atual: recalcula a partir da altura real da janela
+  function fitReal() { document.body.style.zoom = '1'; document.body.style.zoom = String(Math.max(0.5, window.innerHeight / 1080)); }
+  window.addEventListener('resize', fitReal);
+  fitReal();
+
+  function render(st) {
+    const marks = st && st.on && st.area ? NAV[st.area] : null;
+    if (!marks || !marks.length) { document.body.classList.add('off'); return; }
+    document.body.classList.remove('off');
+    const idx = Math.max(0, Math.min(st.idx || 0, marks.length));
+    const cur = marks[idx];
+    const hk = st.hotkeys || {};
+    const a = AREAS[st.area] || {};
+
+    // seta: recriada a cada mudança para reiniciar a animação que a deixa discreta depois de alguns segundos
+    const old = document.getElementById('arrow');
+    const arrow = old.cloneNode(false);
+    arrow.innerHTML = cur ? `<span class="g">${GLYPH[cur.d] || '•'}</span><span class="w">${esc(WORD[cur.d] || '')}</span><span class="t">${esc(cur.t)}</span>` : '';
+    old.replaceWith(arrow);
+
+    const rail = document.getElementById('rail');
+    rail.className = st.side === 'left' ? 'left' : '';
+    rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 6 ? 'interlúdio' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
+      `<div class="zone">${esc(a.n || st.area)}</div><ol>` +
+      marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}</li>`).join('') + `</ol>` +
+      (cur ? `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`
+           : `<div class="foot fim">✓ marcos da zona concluídos &nbsp; <span style="color:var(--muted)">${key(hk.compassPrev)}voltar</span></div>`);
+  }
+
+  window.overlay.onCompass(render);
+  window.overlay.compassReady();
+})();

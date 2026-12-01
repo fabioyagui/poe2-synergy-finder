@@ -55,6 +55,14 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   **Copiar** com a regex de vendedor da etapa que cabe naquele ato (a de maior nível que não passa do último nível de
   área do ato). O ato atual fica em destaque; "Todas as etapas" lista cada L<N> com o gear planejado. A pasta do Finder
   é configurável em ⚙ (padrão `C:/PoE2/poe2-synergy-finder`).
+- **Bússola (seta + marcos da zona)**: uma segunda janela de tela cheia, transparente, que nunca recebe clique. Ao
+  entrar numa zona (Client.txt) ela mostra uma seta grande no centro e, na lateral, o trilho de marcos daquela zona
+  (`renderer/data/nav.js`, editado à mão). **F8** = achei o marco (avança), **F7** = voltar, **Ctrl+Alt+B** liga e
+  desliga; os três são atalhos globais e mudam em ⚙ (junto com o lado do trilho). O marco de cada zona fica lembrado
+  na sessão: ir à cidade e voltar não zera; personagem novo zera. Limite: o jogo não expõe posição nem o layout
+  sorteado, então a bússola mostra a regra do guia para o marco em que você diz estar, não a direção real. Setas
+  N/NE/... valem porque a câmera é fixa; "oposto à entrada", "cole numa parede" e afins são glifos. Cidades e zonas
+  sem marcos (quase todos os Interlúdios) não mostram nada. Nenhum marco foi conferido no jogo.
 - **Build do Finder (🧪) e Consertar (🩺)**: o painel está pronto, mas o PoE2 Synergy Finder ainda não expõe
   `/api/pob/stages`, `/api/pob/stages/builds` e `/api/pob/diagnose` (o do PoE 1 expõe). Até lá o painel avisa
   "Finder fechado" e o resto segue normal.

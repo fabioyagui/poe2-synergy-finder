@@ -1236,8 +1236,9 @@
     $('fontScale').value = state.cfg.fontScale; $('fontVal').textContent = Math.round(state.cfg.fontScale * 100) + '%';
     fillBuildSelect();
     if (!build.list.length) loadBuildList();
+    { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'right'; }
     const hk = $('hotkeys'); hk.innerHTML = '';
-    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações' };
+    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {
       const l = document.createElement('label');
       l.innerHTML = `${labels[k] || k}<input type="text" data-hk="${k}" value="${esc(v)}">`;
@@ -1293,6 +1294,8 @@
     $('fixRefresh').addEventListener('click', () => loadFix());
     $('buildRefresh').addEventListener('click', () => { loadStages(); showToast('Recarregando as etapas do Finder…'); });
     $('buildListRefresh').addEventListener('click', () => loadBuildList());
+    $('compassOn').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ compass: { on: e.target.checked } }); });
+    $('compassSide').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ compass: { side: e.target.value } }); });
     $('regexRefresh').addEventListener('click', () => { loadRegexBuilds(); showToast('Procurando builds por etapas…'); });
     $('regexBuild').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ regexBuild: e.target.value || null }); renderRegex(cur()); });
     $('finderRoot').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ finder: { root: e.target.value.trim() || 'C:\\PoE2\\poe2-synergy-finder' } }); loadRegexBuilds(); });
