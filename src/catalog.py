@@ -82,7 +82,7 @@ class Catalog:
             counts[e['kind']]=counts.get(e['kind'],0)+1
             colors[e['attribute']]=colors.get(e['attribute'],0)+1
             for l in e['links']:relations[l['relation']]=relations.get(l['relation'],0)+1
-        return {'app_version':VERSION,'entities':len(self.entries),'counts':counts,'colors':colors,
+        return {'app_version':VERSION,'game':'poe2','entities':len(self.entries),'counts':counts,'colors':colors,
                 'relations':relations,'links':self.link_count,'import':self.meta,'database':str(storage.DB),
                 'tree_import':self.tree_meta,'semantic_links':sum(v for k,v in relations.items() if k in SEMANTIC),
                 'ascendancies':[{'id':e['ascendancy_id'],'name':e['name']} for e in self.ordered if e['kind']=='ASCENDANCY'],

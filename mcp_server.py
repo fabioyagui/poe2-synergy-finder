@@ -103,30 +103,41 @@ def _request(url: str, path: str, body: dict | None = None) -> Any:
     return payload
 
 
+GAME = "poe2"
+
+
+def is_poe2_finder(status: Any) -> bool:
+    """O Finder do PoE 1 usa as mesmas portas (8777+) e a mesma API; só o campo `game` separa os dois."""
+    return isinstance(status, dict) and bool(status.get("app_version")) and status.get("game") == GAME
+
+
 def discover_url() -> str:
     configured=os.environ.get(ENV_URL,"").strip().rstrip("/")
     if configured:
         status=_request(configured,"/api/status")
-        if isinstance(status,dict) and status.get("app_version"):
+        if is_poe2_finder(status):
             return configured
-        raise FinderError(f"SYNERGY_FINDER_URL não aponta para um Finder válido: {configured}")
-    found=[]
+        raise FinderError(f"SYNERGY_FINDER_URL não aponta para um PoE2 Synergy Finder: {configured}")
+    found=[];other=[]
     for port in DEFAULT_PORTS:
         url=f"http://127.0.0.1:{port}"
         try:
             status=_request(url,"/api/status")
-            if isinstance(status,dict) and status.get("app_version"):
-                found.append((url,str(status.get("app_version"))))
         except FinderError:
             continue
+        if is_poe2_finder(status):
+            found.append((url,str(status.get("app_version"))))
+        elif isinstance(status,dict) and status.get("app_version"):
+            other.append(url)
     if len(found)==1:
         return found[0][0]
     if len(found)>1:
         detail=", ".join(f"{url} (v{version})" for url,version in found)
         raise FinderError("Há várias instâncias do Synergy Finder abertas: "+detail+". Feche as instâncias antigas e deixe apenas a que contém a build atual. O MCP não escolherá uma build silenciosamente.")
+    extra=(" Há um Finder de outro jogo (PoE 1 ou versão antiga) em "+", ".join(other)+"; ele foi ignorado.") if other else ""
     raise FinderError(
         "PoE2 Synergy Finder não está aberto. Inicie START_POE2_SYNERGY_FINDER.bat "
-        "e mantenha a janela aberta antes de usar as ferramentas no Codex."
+        "e mantenha a janela aberta antes de usar as ferramentas no Codex."+extra
     )
 
 

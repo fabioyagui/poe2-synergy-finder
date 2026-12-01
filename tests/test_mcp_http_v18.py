@@ -10,7 +10,7 @@ class H(BaseHTTPRequestHandler):
     def sendj(self,d):
         b=json.dumps(d).encode();self.send_response(200);self.send_header("Content-Type","application/json");self.send_header("Content-Length",str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
-        if self.path=="/api/status":return self.sendj({"app_version":"0.18.6"})
+        if self.path=="/api/status":return self.sendj({"app_version":"0.18.6","game":"poe2"})
         if self.path=="/api/pob/current":return self.sendj({"level":93,"class_name":"Mercenary","ascendancy":"Gemling","main_skill":"Oil Grenade","tree":{"allocated_nodes":151},"skills":[]})
         self.send_response(404);self.end_headers()
     def do_POST(self):

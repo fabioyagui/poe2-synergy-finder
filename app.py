@@ -259,6 +259,18 @@ def make_handler(application):
     return Handler
 
 
+class ExclusiveHTTPServer(ThreadingHTTPServer):
+    """Porta só deste processo. O padrão liga SO_REUSEADDR, e no Windows isso deixa abrir uma porta já em uso
+    (o Finder do PoE 1 na 8777): os dois servidores dividiam a porta e o MCP falava com o errado."""
+    allow_reuse_address = False
+
+    def server_bind(self):
+        import socket
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def _running_finders(start_port: int, count: int=10) -> list[dict]:
     found=[]
     for port in range(start_port,start_port+count):
@@ -266,7 +278,8 @@ def _running_finders(start_port: int, count: int=10) -> list[dict]:
             req=urllib.request.Request(f"http://127.0.0.1:{port}/api/status",headers={"Accept":"application/json"})
             with urllib.request.urlopen(req,timeout=0.25) as response:
                 payload=json.loads(response.read().decode("utf-8"))
-            if isinstance(payload,dict) and payload.get("app_version"):
+            # Só conta Finder do PoE 2: o do PoE 1 usa as mesmas portas.
+            if isinstance(payload,dict) and payload.get("app_version") and payload.get("game")=="poe2":
                 found.append({"port":port,"version":str(payload.get("app_version"))})
         except Exception:
             pass
@@ -275,18 +288,25 @@ def _running_finders(start_port: int, count: int=10) -> list[dict]:
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--port',type=int,default=8777)
+    parser.add_argument('--port',type=int,default=None)
     parser.add_argument('--no-browser',action='store_true')
     args=parser.parse_args()
-    running=_running_finders(args.port,10)
+    first=args.port or 8777
+    running=_running_finders(first,10)
     if running:
         detail=", ".join(f"v{x['version']} em http://127.0.0.1:{x['port']}" for x in running)
         raise SystemExit("Já existe outra instância do PoE2 Synergy Finder aberta: "+detail+". Feche a janela/terminal antigo antes de iniciar esta versão. Isso evita carregar ou analisar uma build antiga.")
     app=Application()
-    try:
-        server=ThreadingHTTPServer(('127.0.0.1',args.port),make_handler(app))
-    except OSError as exc:
-        raise SystemExit(f"A porta {args.port} já está em uso. Feche o programa que está usando essa porta e tente novamente.") from exc
+    # Sem --port, a primeira porta livre de 8777 a 8786 (a faixa que o MCP procura): o Finder do PoE 1 pode estar na 8777.
+    ports=[args.port] if args.port else list(range(8777,8787))
+    server=None
+    for port in ports:
+        try:
+            server=ExclusiveHTTPServer(('127.0.0.1',port),make_handler(app));break
+        except OSError:
+            continue
+    if server is None:
+        raise SystemExit(f"Nenhuma porta livre em {ports[0]}–{ports[-1]}. Feche o programa que está usando essas portas e tente novamente.")
     server.daemon_threads=True
     url=f'http://127.0.0.1:{server.server_port}'
     print(f'\nPoE2 Synergy Finder {VERSION} | Dados + árvore + interações\n{url}\nBase: {storage.DB}\nMantenha esta janela aberta. Ctrl+C encerra.\n',flush=True)
