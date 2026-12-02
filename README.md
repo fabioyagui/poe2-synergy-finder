@@ -57,7 +57,9 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   é configurável em ⚙ (padrão `C:/PoE2/poe2-synergy-finder`).
 - **Bússola (seta + marcos da zona)**: uma segunda janela de tela cheia, transparente, que nunca recebe clique. Ao
   entrar numa zona (Client.txt) ela mostra uma seta grande no centro e, na lateral, o trilho de marcos daquela zona
-  (`renderer/data/nav.js`, editado à mão). **F8** = achei o marco (avança), **F7** = voltar, **Ctrl+Alt+B** liga e
+  (`renderer/data/nav.js`, editado à mão; frases que só descrevem o layout ficam em `NAV_NOTE` e aparecem sob o nome
+  da zona). O trilho fica à esquerda por padrão: à direita ele disputa espaço com o rastreador de missões do jogo. A
+  seta espera 3 s ao entrar na zona, até o letreiro do jogo sair. **F8** = achei o marco (avança), **F7** = voltar, **Ctrl+Alt+B** liga e
   desliga; os três são atalhos globais e mudam em ⚙ (junto com o lado do trilho). O marco de cada zona fica lembrado
   na sessão: ir à cidade e voltar não zera; personagem novo zera. Limite: o jogo não expõe posição nem o layout
   sorteado, então a bússola mostra a regra do guia para o marco em que você diz estar, não a direção real. Setas

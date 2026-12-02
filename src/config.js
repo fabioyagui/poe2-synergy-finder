@@ -25,7 +25,7 @@ const DEFAULTS = {
   guide: { bounds: null },
   guideFollow: true,
   timer: { startedAt: null, splits: {} },
-  compass: { on: true, side: 'right' },
+  compass: { on: true, side: 'left' },
   hotkeys: {
     next: 'Ctrl+Alt+Right',
     prev: 'Ctrl+Alt+Left',

@@ -1236,7 +1236,7 @@
     $('fontScale').value = state.cfg.fontScale; $('fontVal').textContent = Math.round(state.cfg.fontScale * 100) + '%';
     fillBuildSelect();
     if (!build.list.length) loadBuildList();
-    { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'right'; }
+    { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'left'; }
     const hk = $('hotkeys'); hk.innerHTML = '';
     const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {

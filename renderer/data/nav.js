@@ -5,6 +5,7 @@
  *   OPP = lado oposto à entrada · FWD = em frente / linha reta · WALL = cole numa parede e siga ·
  *   LR = esquerda ou direita · LOOP = dê a volta / corra a borda · FIND = procurar, sem padrão ·
  *   HERE = interagir / pegar · WP = waypoint · BOSS = chefe.
+ * Frase que só descreve o layout não é marco: vai em NAV_NOTE, no fim do arquivo.
  * O overlay lembra em que marco você parou em cada zona (voltar da cidade não zera). */
 window.NAV = {
   // ---------------- Ato 1 ----------------
@@ -21,7 +22,6 @@ window.NAV = {
     { d: 'N', t: 'Saída para Grelwood no alto' }
   ],
   G1_3: [
-    { d: 'FWD', t: 'Zona estreita e sinuosa, sem waypoint' },
     { d: 'BOSS', t: 'The Devourer; depois reporte a Renly' }
   ],
   G1_4: [
@@ -61,7 +61,6 @@ window.NAV = {
     { d: 'BOSS', t: 'Asinia, quase sempre no topo da área' }
   ],
   G1_11: [
-    { d: 'LOOP', t: 'Cole nas bordas: pontos nos 4 cantos, evite o meio' },
     { d: 'WP', t: 'Waypoint' },
     { d: 'FIND', t: 'Rastro de sangue leva ao Crowbell' },
     { d: 'FIND', t: 'Placa de sinalização aponta para Ogham Farmlands' },
@@ -69,7 +68,6 @@ window.NAV = {
   ],
   G1_12: [
     { d: 'LOOP', t: 'Faça um loop: 3 Ritual Altars' },
-    { d: 'FIND', t: 'Gafanhotos/rastro escuro apontam o próximo ritual' },
     { d: 'OPP', t: 'Arena costuma ficar oposta à entrada' },
     { d: 'BOSS', t: 'The King in the Mists; ative o Gembloom Skull' }
   ],
@@ -86,7 +84,6 @@ window.NAV = {
   ],
   G1_14: [
     { d: 'WP', t: 'Waypoint' },
-    { d: 'FIND', t: 'Zona em U: veja para que lado o U abre' },
     { d: 'NE', t: 'U abre para SW: Manor ao N/NE' },
     { d: 'NW', t: 'U invertido: saída a NW' },
     { d: 'HERE', t: 'Forca junto a um checkpoint: clique o enforcado' }
@@ -106,7 +103,6 @@ window.NAV = {
   ],
   G2_10_1: [
     { d: 'WALL', t: 'Cole numa parede: S/Z de cima para baixo' },
-    { d: 'S', t: 'Duas áreas abertas separadas por ponte' },
     { d: 'HERE', t: 'War Cache: parede externa, após ponte com checkpoint' },
     { d: 'S', t: 'Última ponte + checkpoint: entrada da Mine' }
   ],
@@ -138,7 +134,6 @@ window.NAV = {
     { d: 'OPP', t: 'Parede oposta do 2º: saída num canto (tile em asa)' }
   ],
   G2_4_3: [
-    { d: 'FIND', t: 'Dois retângulos com 2 pontes' },
     { d: 'HERE', t: 'Elemental Offering: sala com checkpoint e livro' },
     { d: 'NE', t: 'Boss após ponte em V/longa, tile em coroa' },
     { d: 'BOSS', t: 'Azarian; depois Water Goddess e os Cinders' }
@@ -166,14 +161,12 @@ window.NAV = {
     { d: 'BOSS', t: 'Zalmarath: fase 1 às 12h dele, fase 2 às 3h' }
   ],
   G2_8: [
-    { d: 'FWD', t: 'Dois quadrados: 1º deserto, 2º com prédios grandes' },
     { d: 'FIND', t: 'Fallen Dekhara: base de um prédio redondo' },
     { d: 'LR', t: 'Esqueleto à esquerda = Twins à direita (e vice-versa)' },
     { d: 'OPP', t: 'Saída na borda mais distante do 2º quadrado' }
   ],
   G2_9_1: [
     { d: 'OPP', t: 'Prédios circulares e pontes: saída do lado oposto' },
-    { d: 'FIND', t: 'Padrão 3-3-3: desce 3, sobe 3, desce 3, sobe' }
   ],
   G2_9_2: [
     { d: 'WP', t: 'Waypoint' },
@@ -201,7 +194,6 @@ window.NAV = {
     { d: 'OPP', t: 'Saída na parede oposta à entrada' }
   ],
   G3_4: [
-    { d: 'FIND', t: 'Sem padrão de layout conhecido' },
     { d: 'HERE', t: 'Corpse-snake Venom; entregue a Servi' }
   ],
   G3_2_1: [
@@ -238,7 +230,6 @@ window.NAV = {
     { d: 'BOSS', t: 'Ignagduk, the Bog Witch' }
   ],
   G3_8: [
-    { d: 'FWD', t: 'Dois blocos ligados por passagem com emboscada' },
     { d: 'FIND', t: 'Molten Vault: canto inferior do 1º ou lateral direita do 2º' },
     { d: 'LR', t: 'Depois da emboscada: Apex à direita ou à esquerda' }
   ],
@@ -258,7 +249,6 @@ window.NAV = {
     { d: 'BOSS', t: 'Ketzuli, High Priest of the Sun' }
   ],
   G3_14: [
-    { d: 'FWD', t: 'Mesmo mapa da Drowned City: blocos de pedra planos' },
     { d: 'BOSS', t: 'Viper Napuatzi, onde foi a emboscada' },
     { d: 'LR', t: 'Vire à direita ou esquerda: subida após um checkpoint' }
   ],
@@ -283,17 +273,14 @@ window.NAV = {
     { d: 'OPP', t: 'Primal Arena (Blind Beast) na parede do fundo' }
   ],
   G4_1_2: [
-    { d: 'FIND', t: 'Zona longa e sinuosa, sem solução' },
     { d: 'FWD', t: 'Volcanic Nest após checkpoint, em linha com a entrada' },
     { d: 'OPP', t: 'Krutog do lado oposto à entrada' }
   ],
   G4_7: [
-    { d: 'FWD', t: 'Totalmente linear' },
     { d: 'HERE', t: 'Corpse Nest ao lado de um checkpoint: Map Piece' },
     { d: 'BOSS', t: 'Scourge of the Skies' }
   ],
   G4_5_1: [
-    { d: 'FIND', t: '4 layouts fixos, sem solução simples' },
     { d: 'HERE', t: 'Chapel Key (drop) na Goddess of Justice' },
     { d: 'FIND', t: 'Entrada da Solitary Confinement' }
   ],
@@ -310,7 +297,7 @@ window.NAV = {
     { d: 'BOSS', t: 'Captain Hartlin; depois Verisium e os Totems' }
   ],
   G4_3_1: [
-    { d: 'FIND', t: 'Zona complexa: ache a entrada das Singing Caverns' },
+    { d: 'FIND', t: 'Ache a entrada das Singing Caverns' },
     { d: 'HERE', t: 'Petrified Pirate: Torn Map Piece' },
     { d: 'BOSS', t: 'Great White One: Shark Fin para Kaimana' }
   ],
@@ -339,7 +326,6 @@ window.NAV = {
   ],
   G4_10: [
     { d: 'WALL', t: 'Escolha uma parede e siga até o boss' },
-    { d: 'FIND', t: 'Dois blocos ligados por quadrado com checkpoint' },
     { d: 'BOSS', t: 'Benedictus; siga Tavakai e Makoru' }
   ],
   G4_11_1a: [
@@ -348,7 +334,6 @@ window.NAV = {
   ],
   G4_11_2: [
     { d: 'N', t: 'Sempre para o norte' },
-    { d: 'OPP', t: 'Viu um checkpoint: ande na direção OPOSTA a ele' },
     { d: 'BOSS', t: 'Tavakai: boss final do Ato 4' }
   ],
   // ---------------- Interlúdios (fontes fracas em layout: poucos marcos) ----------------
@@ -377,3 +362,24 @@ window.NAV = {
 // G4_8b / G4_11_1b são variantes da mesma zona
 window.NAV.G4_8b = window.NAV.G4_8a;
 window.NAV.G4_11_1b = window.NAV.G4_11_1a;
+
+/* Notas da zona: descrevem o layout, não são algo que se encontra. Aparecem sob o nome da zona, fora da lista. */
+window.NAV_NOTE = {
+  G1_3: 'Zona estreita e sinuosa, sem waypoint',
+  G1_11: 'Cole nas bordas: pontos de interesse nos 4 cantos, evite o meio',
+  G1_12: 'Gafanhotos e rastro escuro apontam o próximo ritual',
+  G1_14: 'Zona em U: veja para que lado o U abre',
+  G2_10_1: 'Duas áreas abertas separadas por ponte',
+  G2_4_3: 'Dois retângulos com 2 pontes',
+  G2_8: 'Dois quadrados: o 1º deserto, o 2º com prédios grandes',
+  G2_9_1: 'Padrão 3-3-3: desce 3, sobe 3, desce 3, sobe',
+  G3_4: 'Sem padrão de layout conhecido',
+  G3_8: 'Dois blocos ligados por uma passagem com emboscada',
+  G3_14: 'Mesmo mapa da Drowned City: blocos de pedra planos',
+  G4_1_2: 'Zona longa e sinuosa, sem atalho conhecido',
+  G4_7: 'Totalmente linear',
+  G4_5_1: '4 layouts fixos, sem solução simples',
+  G4_3_1: 'Zona complexa',
+  G4_10: 'Dois blocos ligados por um quadrado com checkpoint',
+  G4_11_2: 'Viu um checkpoint: ande na direção oposta a ele'
+};

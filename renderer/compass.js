@@ -4,6 +4,9 @@
 // são dicas de guia, não a posição real: o jogo não expõe onde você está nem o layout sorteado.
 (function () {
   const NAV = window.NAV || {};
+  const NOTE = window.NAV_NOTE || {};
+  let lastArea = null;      // a seta só atrasa quando a zona muda (espera o letreiro do jogo)
+  let learned = false;      // os atalhos somem do trilho depois do primeiro "achei" da sessão
   const AREAS = window.AREAS || {};
   const GLYPH = { N: '↑', NE: '↗', E: '→', SE: '↘', S: '↓', SW: '↙', W: '←', NW: '↖', OPP: '⤒', FWD: '⇡', WALL: '⇥', LR: '↔', LOOP: '⟲', FIND: '⌕', HERE: '◎', WP: '⌖', BOSS: '☠' };
   const WORD = { N: 'norte', NE: 'nordeste', E: 'leste', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'esquerda / oeste', NW: 'noroeste', OPP: 'lado oposto à entrada', FWD: 'em frente', WALL: 'cole numa parede', LR: 'esquerda ou direita', LOOP: 'dê a volta', FIND: 'procure', HERE: 'interaja', WP: 'waypoint', BOSS: 'chefe' };
@@ -27,15 +30,18 @@
     // seta: recriada a cada mudança para reiniciar a animação que a deixa discreta depois de alguns segundos
     const old = document.getElementById('arrow');
     const arrow = old.cloneNode(false);
+    arrow.className = st.area !== lastArea ? 'late' : '';
+    lastArea = st.area;
+    if (idx > 0) learned = true;
     arrow.innerHTML = cur ? `<span class="g">${GLYPH[cur.d] || '•'}</span><span class="w">${esc(WORD[cur.d] || '')}</span><span class="t">${esc(cur.t)}</span>` : '';
     old.replaceWith(arrow);
 
     const rail = document.getElementById('rail');
-    rail.className = st.side === 'left' ? 'left' : '';
+    rail.className = st.side === 'right' ? 'right' : '';
     rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 6 ? 'interlúdio' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
-      `<div class="zone">${esc(a.n || st.area)}</div><ol>` +
+      `<div class="zone">${esc(a.n || st.area)}</div>` + (NOTE[st.area] ? `<div class="note">${esc(NOTE[st.area])}</div>` : '') + `<ol>` +
       marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}</li>`).join('') + `</ol>` +
-      (cur ? `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`
+      (cur ? (learned ? '' : `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`)
            : `<div class="foot fim">✓ marcos da zona concluídos &nbsp; <span style="color:var(--muted)">${key(hk.compassPrev)}voltar</span></div>`);
   }
 
