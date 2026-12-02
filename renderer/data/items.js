@@ -1,10 +1,105 @@
-/* Gerado por tools/items.py em 2026-11-29 do RePoE PoE 2 (mods + base_items).
+/* Gerado por tools/items.py em 2026-12-02 do RePoE PoE 2 (mods + base_items).
  * thresholds: a partir de que nível de área cada tier pode rolar (afixo) ou cair (base). Afixos de corrupção e
  * essência ficam fora. Regra do PoE 2: ilvl do drop = nível da área; o afixo só rola se ilvl >= nível do tier.
  * summary: categorias do cartão 'melhor possível aqui'. zoneNotes: notas por id de área (editar à mão em
  * renderer/data/items-notes.js, que este arquivo lê se existir). */
 window.ITEMS = {
  "thresholds": [
+  {
+   "lv": 5,
+   "cat": "+Skills",
+   "t": "+1: melee (amuleto, luva), minion (amuleto, elmo), projétil (amuleto, aljava), spell (amuleto, foco; nível 10)"
+  },
+  {
+   "lv": 41,
+   "cat": "+Skills",
+   "t": "+2: melee (amuleto, luva), minion (amuleto, elmo), projétil (amuleto), spell (amuleto, foco)"
+  },
+  {
+   "lv": 75,
+   "cat": "+Skills",
+   "t": "+3: melee (amuleto), minion (amuleto), projétil (amuleto), spell (amuleto)"
+  },
+  {
+   "lv": 1,
+   "cat": "Arma",
+   "t": "Heavy: +40-49% dano físico"
+  },
+  {
+   "lv": 8,
+   "cat": "Arma",
+   "t": "Serrated: +50-64% dano físico"
+  },
+  {
+   "lv": 16,
+   "cat": "Arma",
+   "t": "Wicked: +65-84% dano físico"
+  },
+  {
+   "lv": 33,
+   "cat": "Arma",
+   "t": "Vicious: +85-109% dano físico"
+  },
+  {
+   "lv": 46,
+   "cat": "Arma",
+   "t": "Bloodthirsty: +110-134% dano físico"
+  },
+  {
+   "lv": 60,
+   "cat": "Arma",
+   "t": "Cruel: +135-154% dano físico"
+  },
+  {
+   "lv": 75,
+   "cat": "Arma",
+   "t": "Tyrannical: +155-169% dano físico"
+  },
+  {
+   "lv": 82,
+   "cat": "Arma",
+   "t": "Merciless: +170-179% dano físico"
+  },
+  {
+   "lv": 2,
+   "cat": "Arma +skills",
+   "t": "cetro +1 minion"
+  },
+  {
+   "lv": 5,
+   "cat": "Arma +skills",
+   "t": "cajado +2 spell, varinha +1 spell"
+  },
+  {
+   "lv": 18,
+   "cat": "Arma +skills",
+   "t": "1 mão +1 melee, 2 mãos +2 melee, arco +1 projétil, besta +2 projétil, lança +1 melee, lança +1 projétil"
+  },
+  {
+   "lv": 25,
+   "cat": "Arma +skills",
+   "t": "cajado +3 spell, cetro +2 minion, varinha +2 spell"
+  },
+  {
+   "lv": 36,
+   "cat": "Arma +skills",
+   "t": "1 mão +2 melee, 2 mãos +3 melee, arco +2 projétil, besta +3 projétil, lança +2 melee, lança +2 projétil"
+  },
+  {
+   "lv": 55,
+   "cat": "Arma +skills",
+   "t": "1 mão +3 melee, 2 mãos +4 melee, arco +3 projétil, besta +4 projétil, cajado +4 spell, cetro +3 minion, lança +3 melee, lança +3 projétil, varinha +3 spell"
+  },
+  {
+   "lv": 78,
+   "cat": "Arma +skills",
+   "t": "cajado +5 spell, cetro +4 minion, varinha +4 spell"
+  },
+  {
+   "lv": 81,
+   "cat": "Arma +skills",
+   "t": "1 mão +4 melee, 2 mãos +5 melee, arco +4 projétil, besta +5 projétil, lança +4 melee, lança +4 projétil"
+  },
   {
    "lv": 1,
    "cat": "Bota",
@@ -129,6 +224,51 @@ window.ITEMS = {
    "lv": 50,
    "cat": "Charm",
    "t": "Golden Charm"
+  },
+  {
+   "lv": 5,
+   "cat": "Crítico",
+   "t": "+10-14% chance de crítico (elmo, amuleto)"
+  },
+  {
+   "lv": 20,
+   "cat": "Crítico",
+   "t": "+15-19% chance de crítico (elmo, amuleto)"
+  },
+  {
+   "lv": 30,
+   "cat": "Crítico",
+   "t": "+20-24% chance de crítico (elmo, amuleto)"
+  },
+  {
+   "lv": 44,
+   "cat": "Crítico",
+   "t": "+25-29% chance de crítico (elmo, amuleto)"
+  },
+  {
+   "lv": 58,
+   "cat": "Crítico",
+   "t": "+30-34% chance de crítico (elmo, amuleto)"
+  },
+  {
+   "lv": 1,
+   "cat": "Luva",
+   "t": "+5-7% velocidade de ataque"
+  },
+  {
+   "lv": 22,
+   "cat": "Luva",
+   "t": "+8-10% velocidade de ataque"
+  },
+  {
+   "lv": 37,
+   "cat": "Luva",
+   "t": "+11-13% velocidade de ataque"
+  },
+  {
+   "lv": 60,
+   "cat": "Luva",
+   "t": "+14-16% velocidade de ataque"
   },
   {
    "lv": 1,
@@ -335,10 +475,13 @@ window.ITEMS = {
   "Bota",
   "Vida",
   "Res",
+  "+Skills",
+  "Arma",
   "Spirit",
   "Vida flask",
   "Charm"
  ],
+ "craft": "Transmutation e Augmentation em toda peça que for usar; Regal só com dois mods bons.",
  "zoneNotes": {},
  "rules": [
   "ilvl do drop = nível da área. Um afixo só rola se o ilvl for maior ou igual ao nível do tier dele.",

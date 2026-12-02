@@ -600,6 +600,7 @@
         return cands.length ? `<span class="it-tag"><b>${esc(cat)}</b> ${esc(cands[cands.length - 1].t)}</span>` : '';
       }).join('');
       if (best) h += `<div class="it-tags">${best}</div>`;
+      if (ITEMS.craft) h += `<div class="it-line muted small">🔨 ${esc(ITEMS.craft)}</div>`;
       // new unlocks at this step (first zone on the route reaching the tier)
       const idx = state.steps.indexOf(step);
       const news = ITEMS.thresholds.filter((t) => firstReachIndex(t.lv) === idx);
