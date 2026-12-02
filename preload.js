@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('overlay', {
   onHotkey: (cb) => ipcRenderer.on('hotkey', (_e, action) => cb(action)),
   onCompass: (cb) => ipcRenderer.on('compass:state', (_e, st) => cb(st)),
   compassReady: () => ipcRenderer.send('compass:ready'),
+  onCompassCursor: (cb) => ipcRenderer.on('compass:cursor', (_e, p) => cb(p)),
   onClickThrough: (cb) => ipcRenderer.on('click-through', (_e, on) => cb(on)),
   simulate: (ev) => ipcRenderer.invoke('simulate', ev),
   finderGet: (p) => ipcRenderer.invoke('finder:get', p),

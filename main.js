@@ -26,6 +26,7 @@ const FAKE_LOG = flag('log');
 const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
 const EXEC = flag('exec');
 const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
+const COMPASS_CURSOR = (() => { const m = /^(\d+),(\d+)$/.exec(flag('compasscursor') || ''); return m ? { x: +m[1], y: +m[2] } : null; })();   // dev: cursor fixo no screenshot
 const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
 let lastStatus = null;
 let lastReplay = null;
@@ -178,6 +179,18 @@ function createCompass() {
   compassWin.on('closed', () => { compassWin = null; compassReady = false; });
 }
 ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
+// A janela da bússola não recebe o mouse, então o main avisa onde o cursor está: a página apaga o trilho ou a
+// seta enquanto o cursor estiver em cima (ex.: inventário aberto por baixo do trilho).
+let compassCursor = '';
+setInterval(() => {
+  if (!compassWin || compassWin.isDestroyed() || !compassReady || !compassWin.isVisible()) return;
+  const b = compassWin.getBounds();
+  const p = COMPASS_CURSOR || screen.getCursorScreenPoint();
+  const key = (p.x - b.x) + ',' + (p.y - b.y);
+  if (key === compassCursor) return;
+  compassCursor = key;
+  compassWin.webContents.send('compass:cursor', { x: p.x - b.x, y: p.y - b.y });
+}, 120);
 
 function startWatcher() {
   const p = FAKE_LOG || config.clientTxt || detectClientTxt();

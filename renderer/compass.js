@@ -30,20 +30,33 @@
     // seta: recriada a cada mudança para reiniciar a animação que a deixa discreta depois de alguns segundos
     const old = document.getElementById('arrow');
     const arrow = old.cloneNode(false);
-    arrow.className = st.area !== lastArea ? 'late' : '';
+    arrow.className = (st.area !== lastArea ? 'late' : '') + (old.classList.contains('ghost') ? ' ghost' : '');
     lastArea = st.area;
     if (idx > 0) learned = true;
     arrow.innerHTML = cur ? `<span class="g">${GLYPH[cur.d] || '•'}</span><span class="w">${esc(WORD[cur.d] || '')}</span><span class="t">${esc(cur.t)}</span>` : '';
     old.replaceWith(arrow);
 
     const rail = document.getElementById('rail');
-    rail.className = st.side === 'right' ? 'right' : '';
+    rail.className = (st.side === 'right' ? 'right' : '') + (rail.classList.contains('ghost') ? ' ghost' : '');
     rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 6 ? 'interlúdio' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
       `<div class="zone">${esc(a.n || st.area)}</div>` + (NOTE[st.area] ? `<div class="note">${esc(NOTE[st.area])}</div>` : '') + `<ol>` +
       marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}</li>`).join('') + `</ol>` +
       (cur ? (learned ? '' : `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`)
            : `<div class="foot fim">✓ marcos da zona concluídos &nbsp; <span style="color:var(--muted)">${key(hk.compassPrev)}voltar</span></div>`);
   }
+
+  // cursor em cima do trilho ou da seta (com folga): quase some, para deixar ver e usar o que está por baixo
+  const PAD = 28;
+  function over(el, p) {
+    if (!el || !el.firstChild) return false;
+    const z = parseFloat(document.body.style.zoom) || 1;
+    const r = el.getBoundingClientRect();
+    // getBoundingClientRect muda com a versão do Chromium quando há zoom: aceita as duas leituras
+    return [1, z].some((k) => p.x >= r.left * k - PAD && p.x <= r.right * k + PAD && p.y >= r.top * k - PAD && p.y <= r.bottom * k + PAD);
+  }
+  window.overlay.onCompassCursor((p) => {
+    for (const id of ['rail', 'arrow']) { const el = document.getElementById(id); el.classList.toggle('ghost', over(el, p)); }
+  });
 
   window.overlay.onCompass(render);
   window.overlay.compassReady();

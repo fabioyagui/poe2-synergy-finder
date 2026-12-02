@@ -24,6 +24,9 @@ body.off #arrow, body.off #rail { display:none; }
 /* Trilho: à esquerda por padrão (meio da tela, acima do chat). À direita fica abaixo do rastreador de missões do jogo. */
 #rail { position:absolute; left:32px; top:210px; width:390px; background:rgba(14,14,18,0.8); border:1px solid rgba(215,182,92,0.4); border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.5); padding:14px 18px; }
 #rail.right { left:auto; right:32px; top:600px; }
+#rail, #arrow .g, #arrow .w, #arrow .t { transition:opacity .15s; }
+#rail.ghost { opacity:0.06; }
+#arrow.ghost .g, #arrow.ghost .w, #arrow.ghost .t { opacity:0.1; }
 #rail .kicker { font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:var(--muted); }
 #rail .zone { font-size:20px; color:var(--gold2); font-weight:700; margin-top:1px; }
 #rail .note { font-size:14px; color:var(--muted); margin-top:3px; line-height:1.35; }
