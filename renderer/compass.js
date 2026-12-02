@@ -9,8 +9,10 @@
   let learned = false;      // os atalhos somem do trilho depois do primeiro "achei" da sessão
   const AREAS = window.AREAS || {};
   const GLYPH = { N: '↑', NE: '↗', E: '→', SE: '↘', S: '↓', SW: '↙', W: '←', NW: '↖', OPP: '⤒', FWD: '⇡', WALL: '⇥', LR: '↔', LOOP: '⟲', FIND: '⌕', HERE: '◎', WP: '⌖', BOSS: '☠' };
-  const WORD = { N: 'norte', NE: 'nordeste', E: 'leste', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'esquerda / oeste', NW: 'noroeste', OPP: 'lado oposto à entrada', FWD: 'em frente', WALL: 'cole numa parede', LR: 'esquerda ou direita', LOOP: 'dê a volta', FIND: 'procure', HERE: 'interaja', WP: 'waypoint', BOSS: 'chefe' };
+  const WORD = { N: 'norte', NE: 'nordeste', E: 'leste', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'esquerda / oeste', NW: 'noroeste', OPP: 'lado oposto à entrada', FWD: 'em frente', WALL: 'seguindo a parede', LR: 'esquerda ou direita', LOOP: 'pela borda', FIND: 'procure', HERE: 'interaja', WP: 'waypoint', BOSS: 'chefe' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // o: 1 = opcional (o Rush pula), 2 = bônus rápido (opcional barato, o Rush faz); sem o = obrigatório
+  const tag = (m) => m.o === 1 ? '<span class="tag opt">opcional</span>' : m.o === 2 ? '<span class="tag bonus">bônus rápido</span>' : '';
   const key = (accel) => accel ? `<span class="key">${esc(accel)}</span>` : '';
 
   // innerHeight já vem dividido pelo zoom atual: recalcula a partir da altura real da janela
@@ -33,14 +35,14 @@
     arrow.className = (st.area !== lastArea ? 'late' : '') + (old.classList.contains('ghost') ? ' ghost' : '');
     lastArea = st.area;
     if (idx > 0) learned = true;
-    arrow.innerHTML = cur ? `<span class="g">${GLYPH[cur.d] || '•'}</span><span class="w">${esc(WORD[cur.d] || '')}</span><span class="t">${esc(cur.t)}</span>` : '';
+    arrow.innerHTML = cur ? `<span class="g">${GLYPH[cur.d] || '•'}</span><span class="w">${esc(WORD[cur.d] || '')}</span><span class="t">${esc(cur.t)}</span>${tag(cur)}` : '';
     old.replaceWith(arrow);
 
     const rail = document.getElementById('rail');
     rail.className = (st.side === 'right' ? 'right' : '') + (rail.classList.contains('ghost') ? ' ghost' : '');
     rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 6 ? 'interlúdio' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
       `<div class="zone">${esc(a.n || st.area)}</div>` + (NOTE[st.area] ? `<div class="note">${esc(NOTE[st.area])}</div>` : '') + `<ol>` +
-      marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}</li>`).join('') + `</ol>` +
+      marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}${tag(m)}</li>`).join('') + `</ol>` +
       (cur ? (learned ? '' : `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`)
            : `<div class="foot fim">✓ marcos da zona concluídos &nbsp; <span style="color:var(--muted)">${key(hk.compassPrev)}voltar</span></div>`);
   }
