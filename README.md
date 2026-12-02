@@ -45,7 +45,7 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   Trial of Chaos no Ato 3): opção em ⚙, ligada por padrão.
 - **Recompensas de quest são permanentes e iguais para todas as classes** (+resistências, +spirit, +vida, slot de
   charm, pontos de passiva, Uncut Skill Gem): `renderer/data/rewards.js`. Não há gema por classe.
-- **Itens (📦)**: tiers de bota (velocidade), vida, resistências, spirit, frascos e charms por nível de área, gerados
+- **Itens (📦)**: tiers de bota (velocidade), vida, resistências, +nível de skills, dano de arma, spirit, frascos e charms por nível de área, gerados
   do RePoE (`tools/items.py`). Sem sockets de link: a skill escala por nível de gema e supports.
 - **Mapa do ato (🧭)**: sem a tabela MapPins do PoE 2 ainda, as zonas da rota são desenhadas num layout automático
   pelas ligações (`renderer/actmap.js`). Quando houver extração dos pinos do jogo, basta preencher
