@@ -148,7 +148,7 @@ const compass = { area: null, idx: {} };
 const NAV_LEN = (() => { try { const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, 'renderer', 'data', 'nav.js'), 'utf8'))(w); return Object.fromEntries(Object.entries(w.NAV || {}).map(([k, v]) => [k, v.length])); } catch (e) { console.error('nav.js', e.message); return {}; } })();
 function compassState() {
   const c = config.compass || {};
-  return { on: c.on !== false, side: c.side || 'left', area: compass.area, idx: compass.idx[compass.area] || 0, hotkeys: config.hotkeys || {} };
+  return { on: c.on !== false, side: c.side || 'left', area: compass.area, idx: compass.idx[compass.area] || 0, hotkeys: config.hotkeys || {}, guide: config.buildGuide || null };
 }
 function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); }
 function compassOnLog(ev) {

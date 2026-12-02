@@ -1,0 +1,168 @@
+"""Gera renderer/data/guides.js: guias de build (Mobalytics) que o overlay mostra na aba Guia e na bússola.
+
+Duas fontes por guia:
+  tools/cache/guias/<slug>.json   documento bruto baixado do site (fora do git). Baixar com:
+                                  npx electron tools/guia/baixar.js mobalytics.gg/poe-2/builds/<slug> tools/cache/guias/<slug>.json
+  tools/guia/<slug>.passos.json   passos da build escritos à mão, em português, presos à zona da rota (opcional)
+
+Do bruto saem só os dados: gemas e suportes por variante, ordem dos notáveis, prioridade de gear, regex da loja e as
+recompensas de escolha. O texto do autor não é copiado: o que fazer e onde fica no arquivo de passos, resumido.
+Sem o bruto no cache, o guia já gerado em guides.js é mantido como está.
+
+Uso (na raiz do overlay):  python -I tools/guia.py
+"""
+import glob
+import io
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, "renderer", "data", "guides.js")
+RAW = os.path.join(HERE, "cache", "guias")
+STEPS = os.path.join(HERE, "guia")
+AREAS_JS = os.path.join(ROOT, "renderer", "data", "areas.js")
+ROMAN = {"i", "ii", "iii", "iv", "v"}
+SMALL = {"of", "the", "to", "on", "and", "in"}
+SKIP_SLOTS = {"flask1", "flask2", "charm1", "charm2", "charm3"}
+
+
+def text(n) -> str:
+    """Texto rico do site (Lexical) em texto simples."""
+    if n is None:
+        return ""
+    if isinstance(n, list):
+        return "".join(text(x) for x in n)
+    if "root" in n:
+        return text(n["root"])
+    if isinstance(n.get("value"), dict):
+        return text(n["value"])
+    t = n.get("type")
+    if t == "text":
+        return n.get("text", "")
+    if t == "static-data-widget":
+        return n.get("label") or n.get("id", "")
+    s = "".join(text(x) for x in (n.get("children") or []))
+    return s + "\n" if t in ("paragraph", "heading", "listitem", "quote") else s
+
+
+def slug_name(slug: str) -> str:
+    w = [x for x in (slug or "").split("-") if x]
+    return " ".join(x.upper() if x in ROMAN else x if (x in SMALL and i) else x.capitalize() for i, x in enumerate(w))
+
+
+def act_of(title: str):
+    m = re.match(r"\s*act\s*(\d)", title or "", re.I)
+    if m:
+        return int(m.group(1))
+    return 5 if re.search(r"interlud", title or "", re.I) else None
+
+
+def variant(v: dict, b: dict, widgets: dict) -> dict:
+    sg = b.get("skillGems") or {}
+    gems = []
+    for g in sg.get("gems") or []:
+        a = g.get("activeSkill") or {}
+        if not a.get("name"):
+            continue
+        row = {"n": a["name"], "sup": [x.get("name") or slug_name(x.get("gemSlug")) for x in (g.get("subSkills") or [])]}
+        if a.get("level"):
+            row["lv"] = a["level"]
+        if g.get("weaponSet"):
+            row["set"] = 2 if str(g["weaponSet"]).endswith("2") else 1
+        gems.append(row)
+    pt = b.get("passiveTree") or {}
+    mt = pt.get("mainTree") or {}
+    asc = pt.get("ascendancyTree") or {}
+    eq = b.get("equipment") or {}
+    gear, seen = [], set()
+    for p in eq.get("priorityList") or []:
+        if p.get("isExcluded") or p.get("type") in SKIP_SLOTS or p["name"] in seen:
+            continue
+        seen.add(p["name"])
+        gear.append(p["name"])
+    regex = None
+    for cid in v.get("childrenIds") or []:
+        d = (widgets.get(cid) or {}).get("data") or {}
+        m = re.search(r'REGEX[^\n]*\n\s*"([^"\n]+)"', text(d.get("descriptionPoeEquipment")))
+        if m:
+            regex = '"' + m.group(1) + '"'
+    plist = mt.get("priorityList") or []
+    return {
+        "title": v.get("title") or "", "act": act_of(v.get("title")), "gems": gems,
+        "req": {k: x for k, x in (sg.get("gemRequirements") or {}).items() if x},
+        "tree": {"pts": len(mt.get("selectedSlugs") or []), "ord": [p["name"] for p in plist],
+                 "key": [p["name"] for p in plist if p.get("type") == "KEY_STONE"],
+                 "asc": [p["name"] for p in asc.get("priorityList") or []], "ascPts": len(asc.get("selectedSlugs") or [])},
+        "gear": gear, "regex": regex,
+    }
+
+
+def convert(slug: str, doc: dict) -> dict:
+    widgets = {c["id"]: c for c in doc.get("content") or []}
+    by_id = {b["id"]: b for b in ((doc.get("data") or {}).get("buildVariants") or {}).get("values") or []}
+    vs = []
+    for c in doc.get("content") or []:
+        for v in (c.get("data") or {}).get("childrenVariants") or []:
+            if v.get("id") in by_id:
+                vs.append(variant(v, by_id[v["id"]], widgets))
+    if not vs:  # guia sem variantes: uma só
+        vs = [variant({"title": "", "childrenIds": list(widgets)}, b, widgets) for b in list(by_id.values())[:1]]
+    tags = {t.get("groupSlug"): t.get("name") for t in ((doc.get("tags") or {}).get("data") or [])}
+    picks = []
+    for q in ((doc.get("data") or {}).get("questRewards") or {}).get("quests") or []:
+        qu, rw = q.get("quest") or {}, q.get("reward") or {}
+        if len(qu.get("rewards") or []) > 1 and rw.get("bakedDescription"):
+            picks.append({"act": act_of(qu.get("act")), "zone": qu.get("area"), "q": qu.get("name") or rw.get("name"), "pick": rw["bakedDescription"]})
+    return {"name": (doc.get("data") or {}).get("name") or slug, "author": (doc.get("author") or {}).get("name") or "",
+            "url": "https://mobalytics.gg/poe-2/builds/" + slug, "updated": (doc.get("updatedAt") or "")[:10],
+            "cls": tags.get("class") or "", "asc": tags.get("ascendancy") or "", "variants": vs, "picks": picks}
+
+
+def load_old() -> dict:
+    if not os.path.exists(OUT):
+        return {}
+    m = re.search(r"window\.GUIDES = (\{.*\});\s*$", io.open(OUT, encoding="utf8").read(), re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
+def main() -> int:
+    areas = set(re.findall(r'"([A-Za-z0-9_]+)":\{"n":', io.open(AREAS_JS, encoding="utf8").read()))
+    guides, errs = load_old(), []
+    for p in sorted(glob.glob(os.path.join(RAW, "*.json"))):
+        slug = os.path.splitext(os.path.basename(p))[0]
+        guides[slug] = convert(slug, json.load(io.open(p, encoding="utf8")))
+    for slug, g in guides.items():
+        for k in ("steps", "play", "warn"):
+            g.pop(k, None)
+        sp = os.path.join(STEPS, slug + ".passos.json")
+        if not os.path.exists(sp):
+            continue
+        st = json.load(io.open(sp, encoding="utf8"))
+        g["steps"], g["play"] = {}, {}
+        for act, blk in (st.get("atos") or {}).items():
+            if blk.get("jogar"):
+                g["play"][act] = blk["jogar"]
+            rows = []
+            for x in blk.get("passos") or []:
+                if x.get("area") and x["area"] not in areas:
+                    errs.append("%s ato %s: area desconhecida %s" % (slug, act, x["area"]))
+                rows.append({k: x[k] for k in ("t", "area", "lvl", "se") if x.get(k)})
+            g["steps"][act] = rows
+        if st.get("aviso"):
+            g["warn"] = st["aviso"]
+    if errs:
+        print("\n".join(errs))
+        return 1
+    head = "// GERADO por tools/guia.py: não editar. Fontes: tools/cache/guias/*.json (site) e tools/guia/*.passos.json (passos).\n"
+    body = json.dumps(guides, ensure_ascii=False, separators=(",", ":"))
+    io.open(OUT, "w", encoding="utf8", newline="\n").write(head + "window.GUIDES = " + body + ";\n")
+    for slug, g in guides.items():
+        print("%s: %d variantes, %d passos, %d escolhas" % (slug, len(g["variants"]), sum(len(v) for v in (g.get("steps") or {}).values()), len(g["picks"])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

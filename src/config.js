@@ -16,6 +16,8 @@ const DEFAULTS = {
   finder: { url: 'http://127.0.0.1:8777', build: null, root: 'C:/PoE2/poe2-synergy-finder' },
   // Build por etapas lida da pasta (aba Regex): caminho do etapas.md escolhido
   regexBuild: null,
+  // Guia de build (renderer/data/guides.js): slug do guia escolhido
+  buildGuide: null,
   showBuild: true,
   showActMap: true,
   tab: '',

@@ -262,7 +262,7 @@ button.small { font-size: 0.8rem; padding: 1px 5px; }
 .tabs .tab:hover { border-color: var(--border); color: var(--gold2); }
 .tabs .tab.on { background: rgba(215,182,92,0.2); border-color: var(--gold); color: var(--gold2); font-weight: 700; }
 #app .tabbox { display: none; }
-#app[data-tab="fix"] #fixBox, #app[data-tab="regex"] #regexBox, #app[data-tab="items"] #itemsBox, #app[data-tab="build"] #buildBox, #app[data-tab="actmap"] #actMapBox, #app[data-tab="layout"] #mapBox { display: block; }
+#app[data-tab="fix"] #fixBox, #app[data-tab="regex"] #regexBox, #app[data-tab="items"] #itemsBox, #app[data-tab="build"] #buildBox, #app[data-tab="guide"] #guideBox, #app[data-tab="actmap"] #actMapBox, #app[data-tab="layout"] #mapBox { display: block; }
 #app:not([data-tab="actmap"]) #actStrip { display: none; }
 
 /* Consertar: distância do personagem ao plano */
@@ -555,3 +555,13 @@ select:focus, input[type=text]:focus { outline: none; border-color: var(--gold);
 .rx-act .rx-gems { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 .rx-all { margin-top: 6px; }
 .rx-all summary { cursor: pointer; font-size: 0.8rem; color: var(--muted); }
+
+/* Guia de build (data/guides.js): passos presos à zona, gemas, árvore e gear da variante do ato */
+#guideHere:empty { display: none; }
+#guideHere { margin-top: 6px; }
+.gd-step { font-size: 0.86rem; color: var(--soft); line-height: 1.35; margin: 4px 0; }
+.gd-step.on { color: var(--fg); }
+.gd-when { display: inline-block; padding: 0 6px; margin-right: 5px; border-radius: 9px; border: 1px solid var(--line); color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
+.gd-step.on .gd-when { border-color: var(--gold); color: var(--gold2); }
+.gd-skill { margin: 3px 0; }
+.gd-skill b { font-size: 0.84rem; color: var(--fg); margin-right: 4px; }

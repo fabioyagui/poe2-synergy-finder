@@ -5,6 +5,12 @@
 (function () {
   const NAV = window.NAV || {};
   const NOTE = window.NAV_NOTE || {};
+  const GUIDES = window.GUIDES || {};
+  // passos do guia de build escolhido que são desta zona
+  function buildHere(st) {
+    const g = GUIDES[st.guide]; if (!g || !g.steps) return [];
+    return [].concat(...Object.keys(g.steps).map((a) => g.steps[a])).filter((x) => x.area === st.area);
+  }
   let lastArea = null;      // a seta só atrasa quando a zona muda (espera o letreiro do jogo)
   let learned = false;      // os atalhos somem do trilho depois do primeiro "achei" da sessão
   const AREAS = window.AREAS || {};
@@ -21,8 +27,9 @@
   fitReal();
 
   function render(st) {
-    const marks = st && st.on && st.area ? NAV[st.area] : null;
-    if (!marks || !marks.length) { document.body.classList.add('off'); return; }
+    const marks = st && st.on && st.area ? (NAV[st.area] || []) : null;
+    const bh = marks ? buildHere(st) : [];
+    if (!marks || (!marks.length && !bh.length)) { document.body.classList.add('off'); return; }
     document.body.classList.remove('off');
     const idx = Math.max(0, Math.min(st.idx || 0, marks.length));
     const cur = marks[idx];
@@ -43,7 +50,8 @@
     rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 6 ? 'interlúdio' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
       `<div class="zone">${esc(a.n || st.area)}</div>` + (NOTE[st.area] ? `<div class="note">${esc(NOTE[st.area])}</div>` : '') + `<ol>` +
       marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}${tag(m)}</li>`).join('') + `</ol>` +
-      (cur ? (learned ? '' : `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`)
+      (bh.length ? `<div class="build"><b>build aqui</b>${bh.map((x) => `<div>${esc(x.t)}</div>`).join('')}</div>` : '') +
+      (!marks.length ? '' : cur ? (learned ? '' : `<div class="foot">${key(hk.compassNext)}achei o marco &nbsp; ${key(hk.compassPrev)}voltar &nbsp; ${key(hk.toggleCompass)}liga/desliga</div>`)
            : `<div class="foot fim">✓ marcos da zona concluídos &nbsp; <span style="color:var(--muted)">${key(hk.compassPrev)}voltar</span></div>`);
   }
 

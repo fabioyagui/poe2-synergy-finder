@@ -82,11 +82,16 @@
         <ul id="curNotes" class="notes"></ul>
         <div id="curInline"></div>
         <div id="zoneTodo" class="todo"></div>
+        <div id="guideHere"></div>
         <div id="tabs" class="tabs"></div>
 
         <div id="itemsBox" class="itemsbox tabbox hidden">
           <div class="row map-head"><button id="itemsToggle" class="link">📦 Itens e recompensas ▾</button></div>
           <div id="itemsBody"></div>
+        </div>
+
+        <div id="guideBox" class="itemsbox tabbox">
+          <div id="guideBody"></div>
         </div>
 
         <div id="buildBox" class="itemsbox tabbox">
@@ -191,6 +196,10 @@
           </select>
           <small id="clsDetected" class="muted"></small>
         </label>
+        <label class="field">
+          <span>Guia de build (aba Guia e bússola: o que fazer em cada zona)</span>
+          <select id="guideSelect"><option value="">— nenhum —</option></select>
+        </label>
         <div class="field">
           <span>Build do Finder (etapas, gemas a pegar, regex da loja)</span>
           <div class="row">
@@ -275,6 +284,7 @@
   <script src="data/items-notes.js"></script>
   <script src="data/items.js"></script>
   <script src="data/mappins.js"></script>
+  <script src="data/guides.js"></script>
   <script src="actmap.js"></script>
   <script src="app.js"></script>
 </body>

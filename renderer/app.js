@@ -141,6 +141,7 @@
       state.playerLevel = ev.level;
       if (ev.cls && noteClass(ev.cls)) render();
       renderFooter();
+      renderGuide(cur());
       renderBuild(cur());
       renderRegex(cur());
       const s = cur();
@@ -1074,8 +1075,73 @@
     $('zoneTodo').innerHTML = later.length ? `<div class="todo-later"><b>Quando voltar aqui</b> (não agora):<ul>${later.map(line).join('')}</ul></div>` : '';
   }
 
+  // ---------- Guia de build (data/guides.js, gerado por tools/guia.py de um guia do Mobalytics) ----------
+  // Cada guia tem uma variante por ato (gemas, árvore, gear, regex) e passos em português presos à zona da rota.
+  // O passo aparece em três lugares: sob o passo da rota (quando é desta zona), na aba Guia e no trilho da bússola.
+  const GUIDES = window.GUIDES || {};
+  function guideCur() { return GUIDES[state.cfg.buildGuide] || null; }
+  function guideWhen(x) {
+    const p = [];
+    if (x.area) p.push(areaName(x.area).replace(/^The /, ''));
+    if (x.lvl) p.push('nível ' + x.lvl);
+    if (x.se) p.push(x.se);
+    return p.join(' · ');
+  }
+  function guideStepHtml(x, on) { const w = guideWhen(x); return `<div class="gd-step${on ? ' on' : ''}">${w ? `<span class="gd-when">${esc(w)}</span>` : ''}${esc(x.t)}</div>`; }
+  function renderGuide(step) {
+    const here = $('guideHere'), body = $('guideBody'); if (!here || !body || !step) return;
+    const g = guideCur();
+    if (!g) { here.innerHTML = ''; body.innerHTML = `<div class="it-line muted">Escolha o guia de build em ⚙ (${Object.keys(GUIDES).length} disponível(is)).</div>`; return; }
+    const act = Math.min(step.act, 5);
+    const steps = (g.steps && g.steps[act]) || [];
+    const lv = state.playerLevel || 0;
+    const isHere = (x) => x.area === step.area;
+    const isNow = (x) => isHere(x) || (!x.area && x.lvl && lv >= x.lvl && lv < x.lvl + 3);
+    const mine = steps.filter(isHere);
+    here.innerHTML = mine.length ? `<div class="bd-sec here"><b>Build aqui</b>${mine.map((x) => `<div class="gd-step on">${esc(x.t)}</div>`).join('')}</div>` : '';
+
+    const v = g.variants.find((x) => x.act === act) || g.variants[0];
+    let h = `<div class="bd-head">${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span> <button class="link small" id="guideOpen">abrir o guia</button></div>`;
+    if (g.warn) h += `<div class="it-line muted small">${esc(g.warn)}</div>`;
+    h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;
+    h += steps.length ? steps.map((x) => guideStepHtml(x, isNow(x))).join('') : '<div class="it-line muted">Este guia não tem passos presos à rota neste ato.</div>';
+    h += '</div>';
+    if (g.play && g.play[act]) h += `<div class="bd-sec"><b>Como jogar</b><div class="it-line">${esc(g.play[act])}</div></div>`;
+    if (v) {
+      h += `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
+      v.gems.forEach((s) => { h += `<div class="gd-skill"><b>${esc(s.n)}${s.lv ? ' ' + s.lv : ''}</b>${s.set ? `<span class="gd-when">conjunto ${s.set}</span>` : ''}${s.sup.map((n) => `<span class="gem">${esc(n)}</span>`).join(' ')}</div>`; });
+      const rq = v.req || {};
+      if (rq.str || rq.dex || rq.int) h += `<div class="it-line muted small">Atributos para os suportes: Str ${rq.str || 0} · Dex ${rq.dex || 0} · Int ${rq.int || 0}</div>`;
+      h += '</div>';
+      const t = v.tree || {};
+      if ((t.ord || []).length) {
+        h += `<div class="bd-sec"><b>Árvore: ${t.pts} pontos no fim</b><div class="it-line">${t.ord.map(esc).join(' → ')}</div>`;
+        if ((t.asc || []).length) h += `<div class="it-line">Ascendência: ${t.asc.map(esc).join(' → ')}</div>`;
+        h += '</div>';
+      }
+      if ((v.gear || []).length || v.regex) {
+        h += `<div class="bd-sec"><b>Gear, por prioridade</b><div class="it-line">${(v.gear || []).map(esc).join(' › ')}</div>`;
+        if (v.regex) h += `<div class="it-line"><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar regex da loja</button><span class="regex">${esc(v.regex)}</span></div>`;
+        h += '</div>';
+      }
+    }
+    const pk = (g.picks || []).filter((p) => p.act === act);
+    if (pk.length) h += `<div class="bd-sec"><b>Recompensas de escolha</b>${pk.map((p) => `<div class="it-line">★ ${esc(p.zone)}, ${esc(p.q)}: ${esc(p.pick)}</div>`).join('')}</div>`;
+    body.innerHTML = h;
+    const open = $('guideOpen'); if (open) open.addEventListener('click', () => window.overlay.openExternal(g.url));
+    body.querySelectorAll('button[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+      await window.overlay.copyText(b.dataset.copy);
+      showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendor)');
+    }));
+  }
+  function fillGuideSelect() {
+    const sel = $('guideSelect'); if (!sel) return;
+    sel.innerHTML = '<option value="">— nenhum —</option>' + Object.keys(GUIDES).map((k) => `<option value="${esc(k)}">${esc(GUIDES[k].name)}</option>`).join('');
+    sel.value = state.cfg.buildGuide || '';
+  }
+
   // ---------- Abas: um painel por vez (itens, build, mapa do ato, leitura da zona); nenhuma aberta = tela limpa ----------
-  const TABS = [['items', 'Itens'], ['regex', 'Regex'], ['build', 'Build'], ['fix', 'Consertar'], ['actmap', 'Mapa do ato'], ['layout', 'Zona']];
+  const TABS = [['guide', 'Guia'], ['items', 'Itens'], ['regex', 'Regex'], ['build', 'Build'], ['fix', 'Consertar'], ['actmap', 'Mapa do ato'], ['layout', 'Zona']];
   function renderTabs() {
     const bar = $('tabs'); if (!bar) return;
     const tab = state.cfg.tab || '';
@@ -1139,6 +1205,7 @@
     renderBoard(s);
     followGuide(s);
     renderItems(s);
+    renderGuide(s);
     renderBuild(s);
     renderRegex(s);
     renderActMap(s);
@@ -1236,6 +1303,7 @@
     $('opacity').value = state.cfg.opacity; $('opacityVal').textContent = Math.round(state.cfg.opacity * 100) + '%';
     $('fontScale').value = state.cfg.fontScale; $('fontVal').textContent = Math.round(state.cfg.fontScale * 100) + '%';
     fillBuildSelect();
+    fillGuideSelect();
     if (!build.list.length) loadBuildList();
     { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'left'; }
     const hk = $('hotkeys'); hk.innerHTML = '';
@@ -1300,6 +1368,7 @@
     $('regexRefresh').addEventListener('click', () => { loadRegexBuilds(); showToast('Procurando builds por etapas…'); });
     $('regexBuild').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ regexBuild: e.target.value || null }); renderRegex(cur()); });
     $('finderRoot').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ finder: { root: e.target.value.trim() || 'C:\\PoE2\\poe2-synergy-finder' } }); loadRegexBuilds(); });
+    $('guideSelect').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ buildGuide: e.target.value || null }); renderGuide(cur()); });
     $('buildSelect').addEventListener('change', async (e) => {
       state.cfg = await window.overlay.setConfig({ finder: { build: e.target.value || null } });
       loadStages();
