@@ -1,4 +1,4 @@
-/* Recompensas das quests do PoE 2 (iguais para todas as classes). GERADO por tools/rota.py em 2026-11-29.
+/* Recompensas das quests do PoE 2 (iguais para todas as classes). GERADO por tools/rota.py em 2026-12-04.
  * Chave: id usado em route.js (campo quests). n = nome da quest, act, r = lista do que dá (texto das fontes). */
 window.REWARDS = {
   "a1q-reaching-clearfell": {"n": "Reaching Clearfell", "act": 1, "r": ["Uncut Skill Gem (nivel 1), com Renly na cidade", "Uncut Skill Gem (nivel 1)"]},

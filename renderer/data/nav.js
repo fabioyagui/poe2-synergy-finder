@@ -1,6 +1,7 @@
 /* Marcos da bússola por zona (editado à mão).
  * Fontes: guia de campanha em vídeo do Angormus (youtube.com/watch?v=tm2qTidRc2E, transcrição automática, lida em
- * 2026-12-02: nomes e direções podem ter erro) e, onde o vídeo não fala da zona, as dicas de tools/rota/*.json
+ * 2026-12-02: nomes e direções podem ter erro), coaching do GuyThatDies ao Fubgun (youtube.com/watch?v=CWXpG8alTBI,
+ * 0.5.x, transcrição local lida em 2026-12-04; nomes de zonas inferidos) e, onde o vídeo não fala da zona, as dicas de tools/rota/*.json
  * (Campaign Codex, Mobalytics, Maxroll, poe2wiki; datas em route.js -> sources). Interlúdios: só as dicas antigas.
  * A ORDEM e o que é opcional vêm da rota do overlay (route.js). NADA aqui foi conferido no jogo.
  * Cada zona é uma lista ORDENADA de marcos. Cada marco é uma coisa que se FAZ ou se ALCANÇA, com verbo:
@@ -79,6 +80,7 @@ window.NAV = {
   G1_12: [   // Freythorn
     { d: 'FIND', t: 'Limpe os 3 rituais: as trilhas apontam os demais', o: 2 },
     { d: 'HERE', t: 'Abra os baús raros (cestos) nas saliências do mapa', o: 1 },
+    { d: 'HERE', t: 'Respawn at checkpoint antes do último ritual: ~5 mobs', o: 2 },
     { d: 'BOSS', t: 'Mate o King in the Mists: 4º ritual, o maior', o: 2 },
     { d: 'HERE', t: 'Ative o Gembloom Skull: +30 Spirit permanente', o: 2 }
   ],
@@ -216,7 +218,8 @@ window.NAV = {
   ],
   G2_12: [   // Dreadnought
     { d: 'OPP', t: 'Siga até a carroça da frente: oposto à entrada' },
-    { d: 'BOSS', t: 'Mate Jamanra, the Abomination' },
+    { d: 'HERE', t: 'XP: magic pack garantido + nova instância pelo WP', o: 1 },
+    { d: 'BOSS', t: 'Mate Jamanra: espere o loot (raros garantidos, 10 s)' },
     { d: 'HERE', t: 'Fale com Asala e abra portal' }
   ],
   // ---------------- Ato 3 ----------------
@@ -256,7 +259,7 @@ window.NAV = {
   G3_6_1: [   // Jiquani's Machinarium
     { d: 'LR', t: 'Pegue o Small Soul Core: numa das salas da 1ª seção' },
     { d: 'HERE', t: 'Volte e ponha o core no altar de pedra' },
-    { d: 'FIND', t: 'Pegue o outro Small Soul Core: fora da estrada' },
+    { d: 'FIND', t: 'Pegue o 2º Small Soul Core: na estrada, antes da entrada' },
     { d: 'BOSS', t: 'Mate Blackjaw: perto da saída, +10% fire res', o: 2 },
     { d: 'FWD', t: "Entre em Jiquani's Sanctum: fim da estrada principal" }
   ],
@@ -476,66 +479,68 @@ window.NAV.G4_11_1b = window.NAV.G4_11_1a;
 
 /* Notas da zona: regra de navegação que vale para a zona inteira. Aparecem sob o nome da zona, fora da lista. */
 window.NAV_NOTE = {
-  G1_2: 'Cole numa parede e dê a volta: passa por todos os pontos',
+  G1_2: 'Losango a partir do waypoint: diagonal até o objetivo, volta em diagonal pelo outro lado; ou cole numa parede',
   G1_3: 'Zona opcional: o Rush pula. A zona corre numa direção cardinal só: descubra qual e siga reto',
   G1_4: 'Losango a partir da árvore: cabana e Grim Tangle nas pontas; o personagem fala perto da Tangle',
   G1_5: 'Mapa circular: dê a volta; às vezes há um obelisco no meio, junto ao rio de sangue',
   G1_6: 'Do lado do checkpoint, espiral em volta da entrada; sem espiral, siga para fora na mesma direção',
-  G1_7: 'Cole na parede e dê a volta; faltou um ponto? Está no meio. Volte ao portão pelos checkpoints',
+  G1_7: 'Cole na parede e dê a volta; faltou um ponto? Está no meio. Lachlann costuma ficar em baixo à esquerda; não viu? Checkpoint ao início, ele está à direita',
   G1_8: 'Siga reto por um lado até achar outro canto; a arena tem borda nervurada antes do checkpoint',
   G1_9: 'Cole na parede: há becos sem saída. O Haunted Treasure dá support gem',
   G1_11: 'Pontos nos 4 cantos: cole na parede e evite o meio; tenente opcional dá support gem',
   G1_12: 'Faça um loop: a arena costuma ficar oposta à entrada; redemoinhos negros apontam rituais pendentes',
   G1_13_1: "Una's Lute dá +2 pontos de weapon set; a saída fica na parede oposta à entrada",
-  G1_13_2: 'The Executioner fica sempre na parte norte e dá support gem',
-  G1_14: 'Zona em U: se abre para SW, o Manor fica a N/NE; U invertido, saída a NW',
-  G1_15: 'Andares 2 e 3: sempre na direção oposta à entrada',
+  G1_13_2: 'The Executioner fica sempre na parte norte e dá support gem; antes da luta, suba na plataforma e traga-o ao espaço apertado (funciona ~metade das vezes)',
+  G1_14: 'Zona em U: se abre para SW, o Manor fica a N/NE; U invertido, saída a NW. No checkpoint há um bloco grande: a saída é no sentido oposto a ele',
+  G1_15: 'Andares 2 e 3: sempre na direção oposta à entrada. Geonor no centro da arena não usa o ataque grande; o loot dele demora 1m30: não espere',
   G2_1: 'Raiders camp muda de lugar; colar na parede é a melhor chance',
   G2_10_1: 'Duas áreas abertas com trecho estreito entre elas: cole numa parede; há pontes sem saída',
   G2_10_2: 'Mapa em diamante: entra embaixo, boss no topo',
-  G2_2: 'No pilar Decree of Imprisonment (bifurcação): um lado leva a Balbala, o outro a Halani Gates',
+  G2_2: 'No pilar Decree of Imprisonment (bifurcação): um lado leva a Balbala, o outro a Halani Gates; os papéis na parede levam a Balbala',
   G2_3: 'Layout fixo e estreito: direção oposta à entrada, siga as pontes',
   G2_4_1: 'Corra uma borda e depois a outra: Kabala raramente fica no meio, costuma estar junto a uma parede',
   G2_4_2: 'Duas metades ligadas por uma ponte em V',
   G2_4_3: 'Duas seções ligadas por 2 pontes com magic packs; cole na parede externa: acha quase tudo',
-  G2_5_1: 'Sem padrão: cole na parede externa, ela passa pelo que importa',
+  G2_5_1: 'Olhe o checkpoint do início e cole nessa parede; no 2º checkpoint troque de lado (entrou por baixo, segue por cima): a parede leva ao boss',
   G2_6: '3 caminhos a partir do waypoint, cada um com área lateral: Essence, Relic Altar e baú raro',
-  G2_7: 'Quadrado de corredores em duas seções, com 2 passagens longas nas pontas: vá ao lado oposto',
-  G2_8: 'Dois quadrados: o 1º deserto, o 2º com prédios grandes; saída na borda mais distante do 2º',
-  G2_9_1: 'Prédios circulares e pontes; padrão 3-3-3: desce 3, sobe 3, desce 3, sobe',
-  G2_12: 'Linear: carroças em movimento, sempre no sentido oposto à entrada',
+  G2_7: 'Quadrado de corredores em duas seções, com 2 passagens longas nas pontas: vá ao lado oposto; a entrada aponta o boss. O beco do meio tem 50% de ter a ponte; sem ponte, ela está do outro lado',
+  G2_8: 'Dois quadrados: o 1º deserto, o 2º com prédios grandes; saída na borda mais distante do 2º. Caminho longo com pedras = leva à saída',
+  G2_9_1: 'Prédios circulares e pontes; padrão 3-3-3: desce 3, sobe 3, desce 3, sobe. Siga o caminho longo do início até não dar; a escada fica colada a um prédio: contorne as casas',
+  G2_12: 'Linear: carroças em movimento, sempre no sentido oposto à entrada. Jamanra só com o nível fechado: o magic pack garantido + nova instância pelo waypoint rende XP (não morra: o respawn não o renasce)',
   G3_1: 'Entre o campfire e a cidade costuma haver uma ponte (nem sempre)',
   G3_3: 'Acampamento: mate os raros do defensor e ele aponta a saída; voltando das Crypts você sai colado nela',
-  G3_4: 'Zona opcional: o Rush pula. Sem padrão de layout conhecido; a saída cai perto da saída das Jungle Ruins',
+  G3_4: 'Zona opcional: o Rush pula. Sem padrão de layout conhecido; o baú raro da support fica num dos becos; a saída cai perto da saída das Jungle Ruins',
   G3_2_1: 'Cole numa parede: ela leva à saída; os checkpoints ficam na borda externa, não entre no meio',
-  G3_5: 'Cole numa parede: passa por todos os encontros; o acampamento aqui só aponta o Temple of Chaos',
-  G3_6_1: 'Siga a estrada principal; morrer, resetar checkpoint ou sair da zona derruba os Soul Cores',
-  G3_6_2: 'Espelhada: vá por fora, o meio nem sempre liga; Vaal Orb no meio',
+  G3_5: 'O boss fica na direção para onde a entrada aponta, na borda do mapa; cole numa parede: passa por todos os encontros. O acampamento aqui só aponta o Temple of Chaos',
+  G3_6_1: 'Siga a estrada principal e saia dela só ao ouvir o som de um core; morrer, resetar checkpoint ou sair da zona derruba os Soul Cores',
+  G3_6_2: 'Espelhada: vá por fora, o meio nem sempre liga; Vaal Orb no meio. Ouça o som dos cores; com o 2º no lugar, Respawn at checkpoint abre na hora (não conferido)',
   G3_2_2: 'Layout fixo, quase sem bifurcação',
-  G3_7: 'Zona opcional: o Rush pula. Cole numa parede: ela leva ao boss',
+  G3_7: 'Zona opcional: o Rush pula. Cole no rio do meio até o fim dele, onde há um 50-50; ou cole numa parede: ela leva ao boss',
   G3_8: 'Dois blocos ligados por uma passagem com emboscada',
-  G3_12: 'Triangular: o Sol é um triângulo duplo; subida reto da entrada (50%) ou num dos cantos',
-  G3_14: 'Mesmo mapa da Drowned City: blocos de pedra planos; se der para cruzar água, cruze sempre',
+  G3_12: 'Triangular: o Sol é um triângulo duplo; subida reto da entrada (50%) ou num dos cantos. Ketzuli: congele antes de 10% e burste até 50% para pular o laser',
+  G3_14: 'Mesmo mapa da Drowned City: blocos de pedra planos; se der para cruzar água, cruze sempre; sem estrada, vá para a direita. A T3 support da Viper é a única garantida do ato',
   G3_16: '2 idols atrás de portas aqui (os outros 2 em Utzaal); deu num templo lateral? Vá para o outro lado',
-  G3_17: 'As duas metades são espelhadas',
-  G4_1_1: 'Saia do cais no sentido oposto e abrace a parede: passa por todos os eventos',
+  G3_17: 'As duas metades são espelhadas. Doryani: pré-coloque o portal e não espere o loot cair',
+  G4_1_1: 'Saia do cais no sentido oposto e abrace a parede: passa por todos os eventos. Falta XP? Shrine + jaulas com magic mobs rendem ~1 nível',
   G4_1_2: 'A lava corre em direção ao boss; abrace a parede até achar os Magma Twins (2 golems)',
   G4_7: 'Espiral anti-horária, ramais são becos sem saída; em alguns layouts dá para andar em loop',
-  G4_5_1: 'Chapel Key some se sair da zona ou resetar checkpoint; 3 de 4 layouts: abrace uma parede até o Gate',
+  G4_5_1: 'Chapel Key some se sair da zona ou resetar checkpoint; 3 de 4 layouts: abrace uma parede (o oceano) até o Gate. A skill gem nível 13 da zona pede nível 52',
   G4_5_2: 'Linear: abrace a parede externa (onde as ondas batem); ondas dão slow, Silver Charm ignora',
   G4_2_1: 'Zona opcional: o Rush pula. Abrace a costa: sempre leva à saída',
   G4_2_2: 'Zona opcional: o Rush pula. Zona grande: corra a borda. Barco com loot explode e o portal do boss voltam você ao início',
-  G4_3_1: 'Zona opcional: o Rush pula. Abrace uma parede; o caranguejo raro não volta se você morrer ou resetar checkpoint',
+  G4_3_1: 'Zona opcional: o Rush pula. O rio de lava leva ao boss; a parede direita passa pelo resto. O caranguejo raro não volta se você morrer ou resetar checkpoint',
   G4_3_2: 'Zona opcional: o Rush pula. Área circular/losango: boss do lado oposto à entrada',
   G4_4_1: 'Zona opcional: o Rush pula. Formato de trevo de 4 folhas; o miolo é a parede interna',
-  G4_4_2: 'Parede externa o tempo todo: passa pelos 3 Totems, que ficam nos cantos',
+  G4_4_2: 'Parede externa o tempo todo: passa pelos 3 Totems, que ficam nos cantos; entregue os 3 de uma vez no fim',
   G4_8a: 'Antes fale com Hooded One e Makoru na cidade, senão não abre',
   G4_10: '3 seções; a do meio se atravessa em linha reta. Se perdido, abrace uma parede até o boss',
   G4_11_1a: 'Mecânica da liga costuma ficar no anel externo',
-  G4_11_2: 'Viu um checkpoint no meio: ande na direção oposta a ele',
+  G4_11_2: 'Viu um checkpoint no meio: ande na direção oposta a ele. Tavakai: as fases não têm a redução de dano do spawn, ataque na hora',
   P2_1: 'Hub sem waypoint: liga Bazaar, Pools of Khatal e Galai Gates',
   G3_9: 'Zona opcional: o Rush pula.',
-  G4_4_3: 'Zona opcional: o Rush pula.'
+  G4_4_3: 'Zona opcional: o Rush pula.',
+  G2_9_2: 'A zona fica em baixo à direita; em todo 50-50 vá pelo lado do checkpoint e volte ao meio',
+  G3_11: 'Pegou o coração? O 1º checkpoint cancela a animação. Não esqueça de voltar ao waypoint antes de seguir'
 };
 window.NAV_NOTE.G4_8b = window.NAV_NOTE.G4_8a;
 window.NAV_NOTE.G4_11_1b = window.NAV_NOTE.G4_11_1a;

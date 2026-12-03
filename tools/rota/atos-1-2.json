@@ -811,7 +811,8 @@
      "recompensa": "Uncut Skill Gem (nivel 5) + 200 Gold",
      "title": "Zarka (gem), Hooded One, Sekhema Asala (Desert Map). Desert Map -> Mawdun Quarry.",
      "notes": [
-      "A caravana se move; o Desert Map e a sua viagem rapida alem dos WPs."
+      "A caravana se move; o Desert Map e a sua viagem rapida alem dos WPs.",
+      "Mova a caravana ANTES de falar com os NPCs: a animacao roda enquanto voce conversa (GuyThatDies, 2026-12-04)."
      ],
      "boss": null,
      "lvl": 16,

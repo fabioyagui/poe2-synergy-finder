@@ -145,7 +145,8 @@
       renderBuild(cur());
       renderRegex(cur());
       const s = cur();
-      if (s && s.lvl && ev.level > s.lvl + 3) showToast(`Nível ${ev.level}: você está ${ev.level - s.lvl} acima do alvo — mate menos!`);
+      // rush: 2 a 5 níveis abaixo da zona (a faixa sem penalidade de XP é de 3 níveis, +1 a cada 16)
+      if (s && s.lvl && ev.level >= s.lvl) showToast(`Nível ${ev.level} numa zona ${s.lvl}: o rush fica 2 a 5 abaixo — mate só mágico e raro!`);
       return;
     }
     if (ev.type === 'zone') {
