@@ -57,6 +57,18 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   **Copiar** com a regex de vendedor da etapa que cabe naquele ato (a de maior nível que não passa do último nível de
   área do ato). O ato atual fica em destaque; "Todas as etapas" lista cada L<N> com o gear planejado. A pasta do Finder
   é configurável em ⚙ (padrão `C:/PoE2/poe2-synergy-finder`).
+- **Painel no 2º monitor** (⚙ ou Ctrl+Alt+P): uma janela de tela cheia, aberta no monitor em que o overlay não está,
+  com tudo o que o overlay sabe em três colunas. Esquerda, onde estou: a zona real (Client.txt), a próxima saída e como
+  chegar, as saídas da zona (próxima, depois, já passou, fora da rota), o mapa do ato grande (clique numa zona para
+  pular até ela), os passos seguintes e os skips do ato. Meio, o que fazer: o passo da rota com notas, recompensa e
+  "build aqui", e abas Zona (marcos da bússola com o marco atual, nota e leitura da zona, links poe2wiki/poe2db),
+  Guia de build, Build (Finder) e Consertar. Direita, o que preciso: itens que valem na zona, recompensas das quests
+  desta entrega e das próximas, regex da loja (etapa do Finder, build por etapas e guia, cada uma com Copiar), atalhos
+  nos NPCs quando está na cidade, checklist "Antes de começar" e dicas de rush. O painel não lê o Client.txt nem guarda
+  progresso: a janela principal manda um retrato do estado a cada render (`panel:sync`) e o painel devolve comandos
+  (`panel:cmd`: próximo passo, pular, recarregar). Posição, aba e tamanho da fonte (A−/A+) ficam na config
+  (`panel`). Fechar o painel só o desliga; ⚙ ou o atalho reabrem. Dev: `--screenshot` também grava `<png>-panel.png`
+  (`--panelexec` roda JS no painel antes).
 - **Bússola (seta + marcos da zona)**: uma segunda janela de tela cheia, transparente, que nunca recebe clique. Ao
   entrar numa zona (Client.txt) ela mostra uma seta grande no centro e, na lateral, o trilho de marcos daquela zona
   (`renderer/data/nav.js`, editado à mão; frases que só descrevem o layout ficam em `NAV_NOTE` e aparecem sob o nome

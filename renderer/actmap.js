@@ -62,16 +62,19 @@
       list.forEach((p, i) => { p.x = 60 + l * DX; p.y = 40 + (i - (list.length - 1) / 2) * DY + ((rows - 1) * DY) / 2; });
     });
     // relaxamento: cada pino tende à média vertical dos vizinhos; depois afasta os da mesma camada
+    const separate = () => Object.values(cols).forEach((list) => {
+      list.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < list.length; i++) if (list[i].y - list[i - 1].y < DY) { const d = (DY - (list[i].y - list[i - 1].y)) / 2; list[i].y += d; list[i - 1].y -= d; }
+    });
     for (let it = 0; it < 40; it++) {
       pins.forEach((p) => {
         const vs = [...nb[p.id]].map((q) => by[q].y);
         if (vs.length) p.y += (vs.reduce((a, b) => a + b, 0) / vs.length - p.y) * 0.3;
       });
-      Object.values(cols).forEach((list) => {
-        list.sort((a, b) => a.y - b.y);
-        for (let i = 1; i < list.length; i++) if (list[i].y - list[i - 1].y < DY) { const d = (DY - (list[i].y - list[i - 1].y)) / 2; list[i].y += d; list[i - 1].y -= d; }
-      });
+      separate();
     }
+    // a atração de um hub (a cidade) deixa a camada amontoada: só afastar até sobrar DY entre vizinhos de camada
+    for (let it = 0; it < 30; it++) separate();
     const minY = Math.min(...pins.map((p) => p.y));
     pins.forEach((p) => { p.x = Math.round(p.x); p.y = Math.round(p.y - minY + 40); });
     return pins;

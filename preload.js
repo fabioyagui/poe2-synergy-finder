@@ -25,5 +25,16 @@ contextBridge.exposeInMainWorld('overlay', {
   guideOpen: (info) => ipcRenderer.invoke('guide:open', info),
   guideToggle: (info) => ipcRenderer.invoke('guide:toggle', info),
   guideClose: () => ipcRenderer.invoke('guide:close'),
-  onGuideState: (cb) => ipcRenderer.on('guide:state', (_e, open) => cb(open))
+  onGuideState: (cb) => ipcRenderer.on('guide:state', (_e, open) => cb(open)),
+  // painel do 2º monitor: a janela principal manda um retrato do estado (panelSync); o painel recebe (onPanelState)
+  // e devolve comandos (panelCmd -> onPanelCmd na principal). config:changed avisa a principal de mudanças feitas no painel.
+  panelSync: (snap) => ipcRenderer.send('panel:sync', snap),
+  panelReady: () => ipcRenderer.send('panel:ready'),
+  onPanelState: (cb) => ipcRenderer.on('panel:state', (_e, st) => cb(st)),
+  panelCmd: (cmd) => ipcRenderer.send('panel:cmd', cmd),
+  onPanelCmd: (cb) => ipcRenderer.on('panel:cmd', (_e, cmd) => cb(cmd)),
+  onConfigChanged: (cb) => ipcRenderer.on('config:changed', (_e, c) => cb(c)),
+  panelToggle: (force) => ipcRenderer.invoke('panel:toggle', force),
+  panelMaximize: () => ipcRenderer.invoke('panel:maximize'),
+  panelMinimize: () => ipcRenderer.invoke('panel:minimize')
 });

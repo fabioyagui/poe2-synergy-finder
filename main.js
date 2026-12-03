@@ -17,6 +17,7 @@ const watcher = new LogWatcher((ev) => {
   if (ev.type === 'replay') lastReplay = ev;
   compassOnLog(ev);
   if (win && !win.isDestroyed()) win.webContents.send('log:event', ev);
+  if (panelWin && !panelWin.isDestroyed() && panelReady) panelWin.webContents.send('log:event', ev);
 });
 
 const argv = process.argv.slice(1);
@@ -25,6 +26,7 @@ const SCREENSHOT = flag('screenshot');
 const FAKE_LOG = flag('log');
 const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
 const EXEC = flag('exec');
+const PANEL_EXEC = flag('panelexec');   // dev: JS a rodar no painel antes do screenshot
 const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
 const COMPASS_CURSOR = (() => { const m = /^(\d+),(\d+)$/.exec(flag('compasscursor') || ''); return m ? { x: +m[1], y: +m[2] } : null; })();   // dev: cursor fixo no screenshot
 const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
@@ -68,7 +70,7 @@ function createWindow() {
   const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
   win.on('moved', saveBounds);
   win.on('resized', saveBounds);
-  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); });
+  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (panelWin) panelWin.close(); });
   win.on('restore', () => {
     win.setSkipTaskbar(true);
     win.setAlwaysOnTop(true, 'screen-saver');
@@ -95,6 +97,10 @@ function createWindow() {
             await new Promise((r) => setTimeout(r, 600));
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-compass.png', (await compassWin.webContents.capturePage()).toPNG());
           }
+          if (panelWin) {   // dev: o painel do 2º monitor também
+            if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, 700)); }
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-panel.png', (await panelWin.webContents.capturePage()).toPNG());
+          }
           console.log('screenshot saved: ' + out);
         } catch (e) { console.error(e); }
         app.quit();
@@ -114,6 +120,7 @@ function registerHotkeys() {
         if (action === 'toggleClickThrough') { setClickThrough(!clickThrough); return; }
         if (action === 'compassNext') { compassStep(1); return; }
         if (action === 'compassPrev') { compassStep(-1); return; }
+        if (action === 'togglePanel') { togglePanel(); return; }
         if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
         if (win) win.webContents.send('hotkey', action);
       });
@@ -150,7 +157,7 @@ function compassState() {
   const c = config.compass || {};
   return { on: c.on !== false, side: c.side || 'left', area: compass.area, idx: compass.idx[compass.area] || 0, hotkeys: config.hotkeys || {}, guide: config.buildGuide || null };
 }
-function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); }
+function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); sendPanel(); }
 function compassOnLog(ev) {
   const zone = (z) => { if (z.areaId === LogWatcher.START_AREA) compass.idx = {}; compass.area = z.areaId; };
   if (ev.type === 'replay') { compass.idx = {}; (ev.events || []).forEach((e) => { if (e.type === 'zone') zone(e); }); sendCompass(); }
@@ -191,6 +198,57 @@ setInterval(() => {
   compassCursor = key;
   compassWin.webContents.send('compass:cursor', { x: p.x - b.x, y: p.y - b.y });
 }, 120);
+
+// ---- Painel do 2º monitor: janela normal (com barra de tarefas), de tela cheia no monitor em que o overlay NÃO está ----
+// A janela principal (renderer/app.js) continua dona do estado (passo, zona, nível, builds): a cada render ela manda um
+// retrato por `panel:sync`, o main junta o estado da bússola e repassa ao painel; o painel devolve comandos
+// (`panel:cmd`: próximo passo, pular para um passo, recarregar) para a principal. Fechar o painel só o esconde da
+// config (panel.on = false); o atalho togglePanel (Ctrl+Alt+P) e a opção em ⚙ reabrem.
+let panelWin = null;
+let panelReady = false;
+let panelSnap = null;
+function panelDisplay() {
+  const all = screen.getAllDisplays();
+  const mine = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  return all.find((d) => d.id !== mine.id) || mine;
+}
+function sendPanel() {
+  if (!panelWin || panelWin.isDestroyed() || !panelReady || !panelSnap) return;
+  panelWin.webContents.send('panel:state', { ...panelSnap, compass: compassState() });
+}
+function createPanel() {
+  if (panelWin) { panelWin.show(); return; }
+  const d = panelDisplay();
+  const saved = config.panel && config.panel.bounds;
+  const inside = saved && screen.getAllDisplays().some((x) => saved.x >= x.bounds.x - 40 && saved.x < x.bounds.x + x.bounds.width && saved.y >= x.bounds.y - 40 && saved.y < x.bounds.y + x.bounds.height);
+  const b = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : inside ? saved : d.workArea;
+  panelWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 900, minHeight: 560,
+    frame: false, backgroundColor: '#0e1014', show: false, title: 'PoE2 Rush: painel',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+  });
+  panelWin.setMenuBarVisibility(false);
+  panelWin.loadFile(path.join(__dirname, 'renderer', 'panel.html'));
+  const save = () => { if (!panelWin || panelWin.isMaximized()) return; config.panel = { ...(config.panel || {}), bounds: panelWin.getBounds() }; saveConfig(config); };
+  panelWin.on('moved', save);
+  panelWin.on('resized', save);
+  panelWin.on('closed', () => { panelWin = null; panelReady = false; });
+  panelWin.once('ready-to-show', () => { if (panelWin) panelWin.showInactive(); });
+}
+function togglePanel(force) {
+  const on = force !== undefined ? !!force : !panelWin;
+  config.panel = { ...(config.panel || {}), on };
+  saveConfig(config);
+  if (on) createPanel(); else if (panelWin) panelWin.close();
+  if (win && !win.isDestroyed()) win.webContents.send('config:changed', config);
+  return on;
+}
+ipcMain.on('panel:ready', () => { panelReady = true; sendPanel(); if (lastStatus && panelWin) panelWin.webContents.send('log:event', lastStatus); });
+ipcMain.on('panel:sync', (_e, snap) => { panelSnap = snap; sendPanel(); });
+ipcMain.on('panel:cmd', (_e, cmd) => { if (win && !win.isDestroyed()) win.webContents.send('panel:cmd', cmd); });
+ipcMain.handle('panel:toggle', (_e, force) => togglePanel(force));
+ipcMain.handle('panel:maximize', () => { if (!panelWin) return false; if (panelWin.isMaximized()) panelWin.unmaximize(); else panelWin.maximize(); return panelWin.isMaximized(); });
+ipcMain.handle('panel:minimize', () => { if (panelWin) panelWin.minimize(); });
 
 function startWatcher() {
   const p = FAKE_LOG || config.clientTxt || detectClientTxt();
@@ -294,7 +352,7 @@ function guideClose() { if (guideWin) guideWin.close(); }
 
 // ---- IPC ----
 ipcMain.handle('config:get', () => config);
-ipcMain.handle('config:set', (_e, patch) => {
+ipcMain.handle('config:set', (e, patch) => {
   const prevClient = config.clientTxt;
   const prevHk = JSON.stringify(config.hotkeys);
   const prevCompass = config.compass || {};
@@ -303,7 +361,10 @@ ipcMain.handle('config:set', (_e, patch) => {
   if (patch.finder) config.finder = { ...(config.finder || {}), ...patch.finder };
   if (patch.guide) config.guide = { ...(config.guide || {}), ...patch.guide };
   if (patch.compass) config.compass = { ...prevCompass, ...patch.compass };
+  if (patch.panel) config.panel = { ...(config.panel || {}), ...patch.panel };
   saveConfig(config);
+  // mudança feita noutra janela (painel): a principal recarrega a config e re-renderiza
+  if (win && !win.isDestroyed() && e.sender !== win.webContents) win.webContents.send('config:changed', config);
   if (patch.clientTxt !== undefined && patch.clientTxt !== prevClient) startWatcher();
   if (JSON.stringify(config.hotkeys) !== prevHk) registerHotkeys();
   sendCompass();
@@ -409,6 +470,7 @@ if (!gotLock && !SCREENSHOT) {
   app.whenReady().then(() => {
     createWindow();
     createCompass();
+    if (!config.panel || config.panel.on !== false) createPanel();
     registerHotkeys();
     startWatcher();
   });

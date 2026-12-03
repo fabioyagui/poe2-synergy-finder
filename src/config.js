@@ -30,6 +30,8 @@ const DEFAULTS = {
   guideFollow: true,
   timer: { startedAt: null, splits: {} },
   compass: { on: true, side: 'left' },
+  // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba do meio, tamanho da fonte
+  panel: { on: true, bounds: null, tab: 'zona', fontScale: 1.0 },
   hotkeys: {
     next: 'Ctrl+Alt+Right',
     prev: 'Ctrl+Alt+Left',
@@ -42,7 +44,9 @@ const DEFAULTS = {
     // bússola: "achei o marco", voltar um marco, ligar/desligar
     compassNext: 'F8',
     compassPrev: 'F7',
-    toggleCompass: 'Ctrl+Alt+B'
+    toggleCompass: 'Ctrl+Alt+B',
+    // painel do 2º monitor: abrir/fechar
+    togglePanel: 'Ctrl+Alt+P'
   }
 };
 
@@ -55,7 +59,7 @@ function loadConfig() {
     const raw = fs.readFileSync(configPath(), 'utf8');
     const saved = JSON.parse(raw);
     const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
-    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) } };
+    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) }, panel: { ...DEFAULTS.panel, ...(saved.panel || {}) } };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULTS));
   }

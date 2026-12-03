@@ -753,6 +753,7 @@
       await window.overlay.copyText(b.dataset.copy);
       showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendor)');
     }));
+    syncPanel();
   }
 
   // ---------- rendering ----------
@@ -925,6 +926,7 @@
       await window.overlay.copyText(btn.dataset.copy);
       showToast('Regex copiada: cole na busca da loja do vendedor');
     }));
+    syncPanel();
   }
 
   // ---------- Consertar: personagem real (snapshot do PoB) contra a etapa do plano, o mais distante primeiro ----------
@@ -949,6 +951,7 @@
   }
   function renderFix() {
     const body = $('fixBody'); if (!body) return;
+    syncPanel();
     if (fix.loading) { body.innerHTML = '<div class="it-line muted">Medindo o personagem e a etapa no PoB… (alguns segundos)</div>'; return; }
     if (fix.error) {
       body.innerHTML = `<div class="it-line">⚠ ${esc(fix.error)}</div>` +
@@ -965,6 +968,7 @@
     if (d.em_dia.length) h += `<div class="fx-ok"><b>Em dia:</b> ${d.em_dia.map((r) => esc(r.nome)).join(' · ')}</div>`;
     h += '<div class="it-line muted small">Alvo = a etapa do plano, medida no PoB nas mesmas condições. O mercenário não entra.</div>';
     body.innerHTML = h;
+    syncPanel();
   }
 
   // ---------- Topo da zona: VOCÊ ESTÁ AQUI, PRÓXIMA SAÍDA, IGNORE ----------
@@ -1276,6 +1280,24 @@
   function renderFooter() {
     $('playerLvl').textContent = state.playerLevel ? `Lv ${state.playerLevel}` : '';
     $('lastZone').textContent = state.lastZone ? `· ${state.lastZone}` : '';
+    syncPanel();
+  }
+
+  // ---------- Painel do 2º monitor (renderer/panel.js): recebe um retrato do estado desta janela a cada render ----------
+  // Esta janela continua dona do estado; o painel só desenha e devolve comandos (onPanelCmd).
+  let syncTimer = null;
+  function syncPanel() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      const s = cur();
+      window.overlay.panelSync({
+        idx: state.idx, stepId: s ? s.id : null, lastArea: state.lastArea || null, lastZone: state.lastZone || null,
+        playerLevel: state.playerLevel, visited: [...state.visited], cls: playerClass(), asc: state.detectedAsc || null,
+        cfg: state.cfg, guideOpen: state.guideOpen,
+        build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
+        rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading }
+      });
+    }, 30);
   }
 
   function renderSplits() {
@@ -1332,8 +1354,9 @@
     fillSetup();
     if (!build.list.length) loadBuildList();
     { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'left'; }
+    $('panelOn').checked = !state.cfg.panel || state.cfg.panel.on !== false;
     const hk = $('hotkeys'); hk.innerHTML = '';
-    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar' };
+    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {
       const l = document.createElement('label');
       l.innerHTML = `${labels[k] || k}<input type="text" data-hk="${k}" value="${esc(v)}">`;
@@ -1447,6 +1470,24 @@
       else if (action === 'settings') toggleSettings();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleSettings(false); });
+    // painel do 2º monitor: comandos e config alterada lá (checklist, aba, fonte)
+    window.overlay.onPanelCmd((c) => {
+      if (!c) return;
+      if (c.a === 'setIdx') setIdx(c.i);
+      else if (c.a === 'next') setIdx(state.idx + 1);
+      else if (c.a === 'prev') setIdx(state.idx - 1);
+      else if (c.a === 'fix') loadFix();
+      else if (c.a === 'stages') loadStages();
+      else if (c.a === 'regex') loadRegexBuilds();
+      else if (c.a === 'builds') loadBuildList();
+      else if (c.a === 'guide') { const info = guideInfoFor(cur()); if (info) { state.guideArea = info.area; window.overlay.guideToggle(info); } }
+    });
+    window.overlay.onConfigChanged((c) => {
+      state.cfg = c;
+      rebuildVisible(); render();
+      if (!$('settings').classList.contains('hidden')) fillSettings();
+    });
+    $('panelOn').addEventListener('change', async (e) => { await window.overlay.panelToggle(e.target.checked); });
   }
 
   async function init() {
