@@ -18,6 +18,8 @@ const DEFAULTS = {
   regexBuild: null,
   // Guia de build (renderer/data/guides.js): slug do guia escolhido
   buildGuide: null,
+  // Checklist 'Antes de começar' (data/tips.js): índices já feitos
+  setupDone: {},
   showBuild: true,
   showActMap: true,
   tab: '',

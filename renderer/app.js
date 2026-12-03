@@ -610,6 +610,21 @@
       if (a.bench) h += `<div class="it-line">🔨 Banco de craft: <b>${esc(a.bench)}</b></div>`;
       (ITEMS.zoneNotes[step.area] || []).forEach((n) => { h += `<div class="it-line">💡 ${esc(n)}</div>`; });
     }
+    // atalhos de NPC nas cidades (data/tips.js): quem é o gambler, o marcial e a caster deste ato, e os cliques
+    const T = window.TIPS || {};
+    // vale a cidade onde o jogador está (Client.txt), mesmo quando o passo é de outra zona
+    const town = [AREAS[state.lastArea], a].find((x) => x && x.town);
+    if (town && T.keys) {
+      const n = (T.npcs || {})[town.act] || {};
+      const who = [n.gamble && `gamble: ${n.gamble}`, n.martial && `marcial: ${n.martial}`, n.caster && `caster: ${n.caster}`, n.extra].filter(Boolean).join(' · ');
+      h += `<div class="it-keys"><b>⌨ Atalhos nos NPCs</b> <span class="muted">${esc(town.n)}</span>${who ? `<div class="it-line muted">${esc(who)}</div>` : ''}` +
+        T.keys.map((x) => `<div class="it-line"><span class="k">${esc(x.k)}</span>${esc(x.t)}</div>`).join('') + '</div>';
+    }
+    if (state.steps.indexOf(step) === 0 && T.setup) {
+      const done = state.cfg.setupDone || {};
+      const left = T.setup.filter((_, i) => !done[i]);
+      if (left.length) h += `<div class="it-keys"><b>⚙ Antes de começar</b> <span class="muted">${left.length} de ${T.setup.length} por fazer; marque em ⚙</span>` + left.slice(0, 4).map((x) => `<div class="it-line">${esc(x.t)}</div>`).join('') + (left.length > 4 ? '<div class="it-line muted">…</div>' : '') + '</div>';
+    }
     // recompensas permanentes das quests entregues neste passo (data/rewards.js): iguais para todas as classes
     quests.forEach((qid) => {
       const q = REWARDS[qid]; if (!q) return;
@@ -1135,6 +1150,15 @@
       showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendor)');
     }));
   }
+  function fillSetup() {
+    const box = $('setupList'); if (!box || !window.TIPS) return;
+    const done = state.cfg.setupDone || {};
+    box.innerHTML = window.TIPS.setup.map((x, i) => `<label class="${done[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}"${done[i] ? ' checked' : ''}><span>${esc(x.t)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span></label>`).join('');
+    box.querySelectorAll('input').forEach((cb) => cb.addEventListener('change', async () => {
+      const d = { ...(state.cfg.setupDone || {}) }; if (cb.checked) d[cb.dataset.i] = true; else delete d[cb.dataset.i];
+      state.cfg = await window.overlay.setConfig({ setupDone: d }); fillSetup(); renderItems(cur());
+    }));
+  }
   function fillGuideSelect() {
     const sel = $('guideSelect'); if (!sel) return;
     sel.innerHTML = '<option value="">— nenhum —</option>' + Object.keys(GUIDES).map((k) => `<option value="${esc(k)}">${esc(GUIDES[k].name)}</option>`).join('');
@@ -1305,6 +1329,7 @@
     $('fontScale').value = state.cfg.fontScale; $('fontVal').textContent = Math.round(state.cfg.fontScale * 100) + '%';
     fillBuildSelect();
     fillGuideSelect();
+    fillSetup();
     if (!build.list.length) loadBuildList();
     { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'left'; }
     const hk = $('hotkeys'); hk.innerHTML = '';

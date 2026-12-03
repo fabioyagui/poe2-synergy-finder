@@ -565,3 +565,12 @@ select:focus, input[type=text]:focus { outline: none; border-color: var(--gold);
 .gd-step.on .gd-when { border-color: var(--gold); color: var(--gold2); }
 .gd-skill { margin: 3px 0; }
 .gd-skill b { font-size: 0.84rem; color: var(--fg); margin-right: 4px; }
+
+/* Antes de começar (⚙) e atalhos de cidade (aba Itens), de data/tips.js */
+.setup label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.86rem; color: var(--fg); margin: 3px 0; cursor: pointer; }
+.setup label input { width: 15px; height: 15px; margin-top: 2px; flex: none; }
+.setup label.done { color: var(--muted); text-decoration: line-through; }
+.setup label small { display: block; color: var(--muted); font-size: 0.78rem; text-decoration: none; }
+.it-keys { margin-top: 6px; padding: 5px 7px; border-radius: 6px; background: var(--surface); border-left: 2px solid rgba(127, 182, 220, 0.55); }
+.it-keys b { color: var(--gold2); font-size: 0.84rem; }
+.it-keys .k { display: inline-block; color: var(--gold2); font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.78rem; margin-right: 4px; }
