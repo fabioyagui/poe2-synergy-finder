@@ -15,3 +15,10 @@ os pinos são calibrados à mão, uma vez por ato:
 
 O overlay e o painel leem o tamanho natural da imagem; pinos e rótulos crescem junto. Sem imagem ou sem pinos de um
 ato, o mapa volta ao layout automático pelas ligações das zonas (`renderer/actmap.js`).
+
+## Imagens que já estão nesta máquina (2026-12-04)
+
+`pins/wiki-act1.jpg`, `pins/wiki-act2.jpg`, `pins/wiki-act3.jpg`: screenshots do mapa dos atos 1–3 da poe2wiki
+(`File:Waypoint_map_act_<N>.jpg`; arte da GGG, fora do git). Atos 2 e 3 em 2560x1440; o ato 1 só existe lá em
+800x450 (troque por um screenshot seu quando puder). A wiki não tem o ato 4 nem os Interlúdios: screenshot no jogo.
+Recorte sugerido para 2560x1440: topo 110, fundo 0 (os pinos de baixo ficam acima dos orbes; o HUD só cobre os cantos).
