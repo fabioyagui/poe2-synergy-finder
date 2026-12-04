@@ -1,0 +1,82 @@
+{
+  "_": "Passos da build presos à rota. Resumo em português do guia do Scorpius (Mobalytics, versão 0.5.5, lido em 2026-12-03); não é cópia do texto. area = id da zona (areas.js): o passo aparece quando você está nela. lvl = nível em que o passo vale. se = o que precisa cair antes.",
+  "aviso": "Guia escrito para a 0.5.5. Nada conferido no jogo; a 1.0 pode mudar gemas e árvore.",
+  "atos": {
+    "1": {
+      "jogar": "Entangle + Contagion limpam os packs. Em raro e chefe: Volcano carregado (segure o botão) junto com Entangle; depois do nível 14, Bonestorm carregado.",
+      "passos": [
+        { "area": "G1_1", "t": "Mate o Miller com Volcano (segure para carregar) e Lightning Bolt" },
+        { "area": "G1_1", "t": "Equipe o Changeling Talisman no conjunto de armas 2: o Pounce vai precisar dele" },
+        { "area": "G1_town", "t": "Skill gem do Renly: corte Entangle. É a skill que sobe de nível primeiro" },
+        { "area": "G1_town", "t": "A cada nível, olhe o vendedor com a regex da aba Guia (no nível 10 a loja sobe de tier)" },
+        { "area": "G1_2", "t": "Skill gem do baú do Campsite: corte Contagion" },
+        { "se": "1º e 2º suporte", "t": "Rapid Casting I e Controlled Destruction no Entangle" },
+        { "se": "3º e 4º suporte", "t": "Burgeon I e Prolonged Duration I no Volcano" },
+        { "se": "skill gem nível 3", "t": "Corte Pounce (mobilidade em forma de lobo; usa o talismã do conjunto 2)" },
+        { "area": "G1_12", "t": "Spirit gem nível 4 do chefe de Freythorn: corte Ravenous Swarm e ponha Corrosion nela" },
+        { "lvl": 14, "se": "skill gem nível 5", "t": "Corte Bonestorm (Burgeon I sai do Volcano para ele). Uma segunda gem nível 5 vira Thunderstorm, com Prolonged Duration I" },
+        { "lvl": 14, "t": "Árvore: no nível 14 dá para fechar Wasting Casts" },
+        { "area": "G1_15", "t": "Geonor: o guia recomenda chegar no nível 14 com Wasting Casts e Bonestorm (não é obrigatório). Carregue o Bonestorm inteiro no chefe" }
+      ]
+    },
+    "2": {
+      "jogar": "Entangle limpa. Em raro: Thunderstorm por cima das plantas. Em chefe: Bonestorm carregado. Mantenha Ravenous Swarm ligado; Pounce para andar.",
+      "passos": [
+        { "area": "G2_1", "t": "Mate o chefe hiena: a Zarka dá uma skill gem nível 5 garantida. Corte Thunderstorm se ainda não tem" },
+        { "lvl": 15, "t": "Árvore, níveis 15 e 16: pegue os nós de atributo logo abaixo do cluster de Wasting Casts" },
+        { "lvl": 16, "t": "Respec: tire os 5 pontos do cluster de Wasting Casts e pegue Wildsurge Incantation (cerca de 1k de ouro). Depois recupere Wasting Casts" },
+        { "se": "support gem tier 2", "t": "Accelerated Growth no Entangle, no lugar de Controlled Destruction" },
+        { "se": "próximos suportes", "t": "Zenith I no Entangle (Rapid Casting I vai para Thunderstorm), Zenith I no Bonestorm, Escalating Poison no Ravenous Swarm" },
+        { "se": "Lesser Jeweller's Orb", "t": "Use no Entangle e corte Considered Casting. É raro no Ato 2; guarde os próximos" },
+        { "se": "Gemcutter's Prism", "t": "Use no Entangle; guarde os próximos" },
+        { "area": "G2_2", "t": "Mate a Balbala para ganhar a Barya da ascensão (a outra fonte são os dois abutres em Deshar)" },
+        { "area": "G2_13", "t": "Ascensão: pegue The Unseen Path (abre o cluster escondido de Night's Bite)" },
+        { "area": "G2_12", "t": "Antes de entrar: faça a ascensão se ainda não fez. O guia pede nível 29 (Night's Bite) para o Jamanra; no 30 há flasks novos no vendedor" },
+        { "lvl": 29, "t": "Árvore até o 29: Bastion of the Forest, depois Constricting, depois Night's Bite" }
+      ]
+    },
+    "3": {
+      "jogar": "Entangle limpa sozinho depois do 3º suporte. Em chefe: Sigil of Power (fique em cima), Thunderstorm, Thrashing Vines e spam de Entangle. Blasphemy com Temporal Chains deixa tudo lento.",
+      "passos": [
+        { "area": "G3_1", "t": "Pegue o Lesser Jeweller's Orb garantido antes de ir ao acampamento: baú num canto, atrás de 2 raros. Use no Entangle" },
+        { "lvl": 33, "t": "Vendedor no nível 33: a loja sobe de tier. Procure armadura + energy shield, wand e focus" },
+        { "se": "support gem tier 3", "t": "Branching Fissures I no Entangle (prioridade)" },
+        { "se": "skill gem nível 9", "t": "Corte Thrashing Vines no lugar do Bonestorm. Suportes: Accelerated Growth, Concentrated Area, Prolonged Duration I" },
+        { "se": "2º Lesser Jeweller's Orb", "t": "Guarde para Thrashing Vines. Ordem dos orbs: Entangle, Thrashing Vines, Thunderstorm, Blasphemy" },
+        { "se": "Chiming Staff", "t": "Ponha no conjunto de armas 2 no lugar do talismã: sai Pounce, entra Sigil of Power. Marque Entangle, Thrashing Vines e Thunderstorm para o conjunto 1" },
+        { "area": "G3_10_Airlock", "t": "2ª ascensão (nível 33 a 40): tire The Unseen Path e vá de The Lesser Harm e Forced Outcome. O respec custa cerca de 10k de ouro" },
+        { "se": "10 a 12k de ouro", "t": "Refaça o caminho da árvore: pegue a linha horizontal de atributos até o encaixe de jewel, ligue nela Wildsurge Incantation e o cluster de Boundless Growth, e devolva os atributos da direita e Bastion of the Forest" },
+        { "area": "G3_7", "t": "Esta build quer esta zona: mate a bruxa do pântano (+30 Spirit) e troque Ravenous Swarm por Blasphemy com Temporal Chains" },
+        { "area": "G3_17", "t": "Doryani: o guia pede nível 44, com Desensitisation na árvore" }
+      ]
+    },
+    "4": {
+      "jogar": "Mesma rotação do Ato 3. Se faltar dano aqui, o problema é gear: a build já está completa.",
+      "passos": [
+        { "area": "G4_town", "t": "Dica do guia: passe em Ngakanu assim que der para ver os vendedores de lá" },
+        { "lvl": 45, "t": "Vendedor no nível 45: a loja sobe de tier. Troque também os flasks de vida e mana" },
+        { "se": "Chiming Staff de nível maior", "t": "Troque para subir o nível do Sigil of Power; suportes dele: Magnified Area II, Prolonged Duration II, Cooldown Recovery I" },
+        { "se": "Lesser Jeweller's Orb", "t": "Entangle, Thrashing Vines e Thunderstorm precisam de pelo menos um cada" },
+        { "se": "Greater Jeweller's Orb", "t": "O 1º no Entangle, com Considered Casting. Guarde o 2º. O 3º vai em Thrashing Vines e o 4º em Thunderstorm" },
+        { "se": "suportes de tier maior", "t": "Zenith II no Entangle; Prolonged Duration II em Thrashing Vines e Thunderstorm; Rapid Casting II em Thunderstorm; Magnified Area II em Blasphemy" },
+        { "se": "Gemcutter's Prism", "t": "Só os 4 primeiros no Entangle; guarde o resto" },
+        { "lvl": 50, "t": "Árvore até o 50: Blood Tearing e Shredding Force" },
+        { "area": "G4_11_2", "t": "Se o Tavakai estiver difícil: nível 53 e Heavy Buffer na árvore" }
+      ]
+    },
+    "5": {
+      "jogar": "Mesma rotação. No nível 58, Cast on Critical entra no lugar do Blasphemy.",
+      "passos": [
+        { "t": "A ordem dos Interlúdios não importa para a build. Mount Kriar primeiro só se quiser a 2ª spirit gem mais cedo" },
+        { "lvl": 54, "t": "Vendedor no nível 54: a loja sobe de tier. No 60, flasks do último tier" },
+        { "se": "1ª support gem tier 5", "t": "Branching Fissures II no Entangle" },
+        { "se": "2ª support gem tier 5", "t": "Accelerated Growth II no Entangle" },
+        { "se": "support gems tier 4", "t": "Suba os suportes que ainda estão no tier antigo" },
+        { "se": "Greater Jeweller's Orb", "t": "Guarde 1 para Cast on Critical; os outros em Thunderstorm e Thrashing Vines" },
+        { "area": "P3_Town", "t": "Mount Kriar: mate a Viper (2ª luta) para ganhar Spirit e olhe o vendedor Madox atrás das luvas Nightscale" },
+        { "lvl": 58, "t": "Corte Cast on Critical no lugar do Blasphemy: Bone Cage, Spell Cascade, Astral Projection, Efficiency II" },
+        { "t": "Árvore nos Interlúdios: Cut to the Bone, Heavy Buffer, Mind Eraser. Return to Nature só depois de Cut to the Bone" }
+      ]
+    }
+  }
+}

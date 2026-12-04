@@ -1,0 +1,114 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { app } = require('electron');
+
+const DEFAULTS = {
+  clientTxt: null,
+  mode: 'rush',            // rush | pontos | completo
+  opacity: 0.92,
+  fontScale: 1.0,
+  compact: false,
+  showSkips: true,
+  bounds: null,
+  progress: { stepId: null },
+  // PoE2 Synergy Finder (etapas da build por loadout): URL local e a build escolhida (caminho do .loadouts.xml)
+  finder: { url: 'http://127.0.0.1:8777', build: null, root: 'C:/PoE2/poe2-synergy-finder' },
+  // Build por etapas lida da pasta (aba Regex): caminho do etapas.md escolhido
+  regexBuild: null,
+  // Guia de build (renderer/data/guides.js): slug do guia escolhido
+  buildGuide: null,
+  // Checklist 'Antes de começar' (data/tips.js): índices já feitos
+  setupDone: {},
+  showBuild: true,
+  showActMap: true,
+  tab: '',
+  // Trials de ascendência durante a campanha (Sekhemas no Ato 2, Chaos no Ato 3): ligados por padrão
+  asc: true,
+  // Janela do guia (📐): posicao/tamanho salvos e se ela acompanha a zona atual do overlay
+  guide: { bounds: null },
+  guideFollow: true,
+  timer: { startedAt: null, splits: {} },
+  compass: { on: true, side: 'left' },
+  // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba do meio, tamanho da fonte
+  panel: { on: true, bounds: null, tab: 'zona', fontScale: 1.0 },
+  hotkeys: {
+    next: 'Ctrl+Alt+Right',
+    prev: 'Ctrl+Alt+Left',
+    toggleVisible: 'Ctrl+Alt+H',
+    toggleClickThrough: 'Ctrl+Alt+L',
+    // Ctrl+Alt+C e a copia avancada de item do jogo: o atalho global a roubava do PoE 2.
+    toggleCompact: 'Ctrl+Alt+K',
+    resetTimer: 'Ctrl+Alt+T',
+    settings: 'Ctrl+Alt+O',
+    // bússola: "achei o marco", voltar um marco, ligar/desligar
+    compassNext: 'F8',
+    compassPrev: 'F7',
+    toggleCompass: 'Ctrl+Alt+B',
+    // painel do 2º monitor: abrir/fechar
+    togglePanel: 'Ctrl+Alt+P'
+  }
+};
+
+function configPath() {
+  return path.join(app.getPath('userData'), 'config.json');
+}
+
+function loadConfig() {
+  try {
+    const raw = fs.readFileSync(configPath(), 'utf8');
+    const saved = JSON.parse(raw);
+    const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
+    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) }, panel: { ...DEFAULTS.panel, ...(saved.panel || {}) } };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+}
+
+let saveTimer = null;
+function saveConfig(cfg) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+      fs.writeFileSync(configPath(), JSON.stringify(cfg, null, 2), 'utf8');
+    } catch (e) { /* ignore */ }
+  }, 150);
+}
+
+// Locais candidatos do Client.txt do Path of Exile 2 (standalone, Steam, Epic) nos drives comuns.
+function candidateClientPaths() {
+  const drives = ['C', 'D', 'E', 'F', 'G'];
+  const rel = [
+    'Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+    'Program Files (x86)/Grinding Gear Games/Path of Exile 2 - poe2_production/logs/Client.txt',
+    'Program Files/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+    'Grinding Gear Games/Path of Exile 2/logs/Client.txt',
+    'Program Files (x86)/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Program Files/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'SteamLibrary/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Games/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
+    'Games/Path of Exile 2/logs/Client.txt',
+    'Program Files/Epic Games/PathOfExile2/logs/Client.txt',
+    'Epic Games/PathOfExile2/logs/Client.txt'
+  ];
+  const out = [];
+  for (const d of drives) for (const r of rel) out.push(`${d}:/${r}`);
+  return out;
+}
+
+// Devolve o Client.txt existente modificado mais recentemente entre os candidatos
+// (quem tem Steam e standalone fica com o que jogou por último).
+function detectClientTxt() {
+  let best = null;
+  for (const p of candidateClientPaths()) {
+    try {
+      const st = fs.statSync(p);
+      if (st.isFile() && (!best || st.mtimeMs > best.mtimeMs)) best = { path: p, mtimeMs: st.mtimeMs };
+    } catch (e) { /* not there */ }
+  }
+  return best ? best.path : null;
+}
+
+module.exports = { DEFAULTS, loadConfig, saveConfig, detectClientTxt, candidateClientPaths };

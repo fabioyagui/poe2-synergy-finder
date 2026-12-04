@@ -1,0 +1,480 @@
+'use strict';
+const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, screen, dialog, shell, clipboard } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const { loadConfig, saveConfig, detectClientTxt } = require('./src/config');
+const LogWatcher = require('./src/logwatcher');
+
+// dev: --userdata=<pasta> roda com outra config (screenshot sem mexer no progresso salvo do jogador)
+{ const u = process.argv.find((a) => a.startsWith('--userdata=')); if (u) app.setPath('userData', path.resolve(u.slice(11))); }
+
+let win = null;
+let config = loadConfig();
+let clickThrough = false;
+const watcher = new LogWatcher((ev) => {
+  if (ev.type === 'status') lastStatus = ev;
+  if (ev.type === 'replay') lastReplay = ev;
+  compassOnLog(ev);
+  if (win && !win.isDestroyed()) win.webContents.send('log:event', ev);
+  if (panelWin && !panelWin.isDestroyed() && panelReady) panelWin.webContents.send('log:event', ev);
+});
+
+const argv = process.argv.slice(1);
+const flag = (name) => { const f = argv.find(a => a.startsWith('--' + name)); if (!f) return null; const i = f.indexOf('='); return i >= 0 ? f.slice(i + 1) : true; };
+const SCREENSHOT = flag('screenshot');
+const FAKE_LOG = flag('log');
+const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
+const EXEC = flag('exec');
+const PANEL_EXEC = flag('panelexec');   // dev: JS a rodar no painel antes do screenshot
+const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
+const COMPASS_CURSOR = (() => { const m = /^(\d+),(\d+)$/.exec(flag('compasscursor') || ''); return m ? { x: +m[1], y: +m[2] } : null; })();   // dev: cursor fixo no screenshot
+const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
+let lastStatus = null;
+let lastReplay = null;
+
+// Transparent + frameless windows misbehave with GPU compositing on some Windows setups.
+app.disableHardwareAcceleration();
+
+function createWindow() {
+  const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
+  const b = config.bounds || { x: sw - 460, y: 60, width: 440, height: 640 };
+  // keep window on screen
+  b.x = Math.max(0, Math.min(b.x, sw - 100));
+  b.y = Math.max(0, Math.min(b.y, sh - 100));
+
+  win = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    minWidth: 300, minHeight: 200,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    resizable: true,
+    hasShadow: false,
+    fullscreenable: false,
+    title: 'PoE2 Rush Overlay',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  });
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  win.setMenuBarVisibility(false);
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
+  win.on('moved', saveBounds);
+  win.on('resized', saveBounds);
+  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (panelWin) panelWin.close(); });
+  win.on('restore', () => {
+    win.setSkipTaskbar(true);
+    win.setAlwaysOnTop(true, 'screen-saver');
+    if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); }
+  });
+
+  win.webContents.on('did-finish-load', () => {
+    if (lastStatus) win.webContents.send('log:event', lastStatus);
+    if (lastReplay) win.webContents.send('log:event', lastReplay);
+    if (SCREENSHOT) {
+      setTimeout(async () => {
+        try {
+          if (EXEC) { await win.webContents.executeJavaScript(EXEC); await new Promise((r) => setTimeout(r, 700)); }
+          const img = await win.webContents.capturePage();
+          const out = typeof SCREENSHOT === 'string' ? SCREENSHOT : path.join(app.getPath('temp'), 'poe2-rush-overlay.png');
+          fs.writeFileSync(out, img.toPNG());
+          if (guideView) {   // dev: a janela do guia tambem, pagina e barra em separado
+            await new Promise((r) => setTimeout(r, 3500));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-guide.png', (await guideView.webContents.capturePage()).toPNG());
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-guidebar.png', (await guideWin.webContents.capturePage()).toPNG());
+          }
+          if (compassWin) {   // dev: a bússola também
+            for (let i = 0; i < COMPASS_MARKS; i++) compassStep(1);
+            await new Promise((r) => setTimeout(r, 600));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-compass.png', (await compassWin.webContents.capturePage()).toPNG());
+          }
+          if (panelWin) {   // dev: o painel do 2º monitor também
+            if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, 700)); }
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-panel.png', (await panelWin.webContents.capturePage()).toPNG());
+          }
+          console.log('screenshot saved: ' + out);
+        } catch (e) { console.error(e); }
+        app.quit();
+      }, SHOT_DELAY);
+    }
+  });
+}
+
+function registerHotkeys() {
+  globalShortcut.unregisterAll();
+  const hk = config.hotkeys || {};
+  const bind = (accel, action) => {
+    if (!accel) return;
+    try {
+      globalShortcut.register(accel, () => {
+        if (action === 'toggleVisible') { toggleVisible(); return; }
+        if (action === 'toggleClickThrough') { setClickThrough(!clickThrough); return; }
+        if (action === 'compassNext') { compassStep(1); return; }
+        if (action === 'compassPrev') { compassStep(-1); return; }
+        if (action === 'togglePanel') { togglePanel(); return; }
+        if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
+        if (win) win.webContents.send('hotkey', action);
+      });
+    } catch (e) { console.error('hotkey failed', accel, e.message); }
+  };
+  for (const [action, accel] of Object.entries(hk)) bind(accel, action);
+}
+
+function toggleVisible() {
+  if (!win) return;
+  if (win.isVisible()) { win.hide(); if (guideWin) guideWin.hide(); if (compassWin) compassWin.hide(); }
+  else { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } if (compassWin) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
+}
+
+function setClickThrough(on) {
+  clickThrough = !!on;
+  if (!win) return;
+  // forward:true keeps receiving mouse-move so the renderer can still show hover state
+  win.setIgnoreMouseEvents(clickThrough, { forward: true });
+  if (guideWin) guideWin.setIgnoreMouseEvents(clickThrough, { forward: true });
+  win.webContents.send('click-through', clickThrough);
+}
+
+// ---- Bússola: janela de tela cheia, transparente, que nunca recebe clique nem foco ----
+// Mostra a seta e o trilho de marcos da zona atual (renderer/data/nav.js). A zona vem do Client.txt; o marco atual
+// avança com o atalho "achei" (compassNext) e volta com compassPrev. O marco de cada zona fica lembrado nesta
+// sessão (ir à cidade e voltar não zera); personagem novo (The Riverbank) zera tudo.
+let compassWin = null;
+let compassReady = false;
+const compass = { area: null, idx: {} };
+// nº de marcos por zona: data/nav.js é um arquivo de página (window.NAV); aqui só se lê o tamanho de cada lista
+const NAV_LEN = (() => { try { const w = {}; new Function('window', fs.readFileSync(path.join(__dirname, 'renderer', 'data', 'nav.js'), 'utf8'))(w); return Object.fromEntries(Object.entries(w.NAV || {}).map(([k, v]) => [k, v.length])); } catch (e) { console.error('nav.js', e.message); return {}; } })();
+function compassState() {
+  const c = config.compass || {};
+  return { on: c.on !== false, side: c.side || 'left', area: compass.area, idx: compass.idx[compass.area] || 0, hotkeys: config.hotkeys || {}, guide: config.buildGuide || null };
+}
+function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); sendPanel(); }
+function compassOnLog(ev) {
+  const zone = (z) => { if (z.areaId === LogWatcher.START_AREA) compass.idx = {}; compass.area = z.areaId; };
+  if (ev.type === 'replay') { compass.idx = {}; (ev.events || []).forEach((e) => { if (e.type === 'zone') zone(e); }); sendCompass(); }
+  else if (ev.type === 'zone') { zone(ev); sendCompass(); }
+}
+function compassStep(d) {
+  if (!compass.area) return;
+  compass.idx[compass.area] = Math.max(0, Math.min((compass.idx[compass.area] || 0) + d, NAV_LEN[compass.area] || 0));   // no teto = zona concluída
+  sendCompass();
+}
+function createCompass() {
+  const ref = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const b = COMPASS_SIZE || ref.bounds;
+  compassWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false, transparent: true, backgroundColor: '#00000000', alwaysOnTop: true, skipTaskbar: true,
+    resizable: false, movable: false, focusable: false, hasShadow: false, fullscreenable: false, show: false,
+    title: 'PoE2 Rush Overlay: bússola',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+  });
+  compassWin.setIgnoreMouseEvents(true);
+  compassWin.setAlwaysOnTop(true, 'screen-saver');
+  compassWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  compassWin.loadFile(path.join(__dirname, 'renderer', 'compass.html'));
+  compassWin.once('ready-to-show', () => { if (compassWin) compassWin.showInactive(); });
+  compassWin.on('closed', () => { compassWin = null; compassReady = false; });
+}
+ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
+// A janela da bússola não recebe o mouse, então o main avisa onde o cursor está: a página apaga o trilho ou a
+// seta enquanto o cursor estiver em cima (ex.: inventário aberto por baixo do trilho).
+let compassCursor = '';
+setInterval(() => {
+  if (!compassWin || compassWin.isDestroyed() || !compassReady || !compassWin.isVisible()) return;
+  const b = compassWin.getBounds();
+  const p = COMPASS_CURSOR || screen.getCursorScreenPoint();
+  const key = (p.x - b.x) + ',' + (p.y - b.y);
+  if (key === compassCursor) return;
+  compassCursor = key;
+  compassWin.webContents.send('compass:cursor', { x: p.x - b.x, y: p.y - b.y });
+}, 120);
+
+// ---- Painel do 2º monitor: janela normal (com barra de tarefas), de tela cheia no monitor em que o overlay NÃO está ----
+// A janela principal (renderer/app.js) continua dona do estado (passo, zona, nível, builds): a cada render ela manda um
+// retrato por `panel:sync`, o main junta o estado da bússola e repassa ao painel; o painel devolve comandos
+// (`panel:cmd`: próximo passo, pular para um passo, recarregar) para a principal. Fechar o painel só o esconde da
+// config (panel.on = false); o atalho togglePanel (Ctrl+Alt+P) e a opção em ⚙ reabrem.
+let panelWin = null;
+let panelReady = false;
+let panelSnap = null;
+function panelDisplay() {
+  const all = screen.getAllDisplays();
+  const mine = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  return all.find((d) => d.id !== mine.id) || mine;
+}
+function sendPanel() {
+  if (!panelWin || panelWin.isDestroyed() || !panelReady || !panelSnap) return;
+  panelWin.webContents.send('panel:state', { ...panelSnap, compass: compassState() });
+}
+function createPanel() {
+  if (panelWin) { panelWin.show(); return; }
+  const d = panelDisplay();
+  const saved = config.panel && config.panel.bounds;
+  const inside = saved && screen.getAllDisplays().some((x) => saved.x >= x.bounds.x - 40 && saved.x < x.bounds.x + x.bounds.width && saved.y >= x.bounds.y - 40 && saved.y < x.bounds.y + x.bounds.height);
+  const b = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : inside ? saved : d.workArea;
+  panelWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 900, minHeight: 560,
+    frame: false, backgroundColor: '#0e1014', show: false, title: 'PoE2 Rush: painel',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+  });
+  panelWin.setMenuBarVisibility(false);
+  panelWin.loadFile(path.join(__dirname, 'renderer', 'panel.html'));
+  const save = () => { if (!panelWin || panelWin.isMaximized()) return; config.panel = { ...(config.panel || {}), bounds: panelWin.getBounds() }; saveConfig(config); };
+  panelWin.on('moved', save);
+  panelWin.on('resized', save);
+  panelWin.on('closed', () => { panelWin = null; panelReady = false; });
+  panelWin.once('ready-to-show', () => { if (panelWin) panelWin.showInactive(); });
+}
+function togglePanel(force) {
+  const on = force !== undefined ? !!force : !panelWin;
+  config.panel = { ...(config.panel || {}), on };
+  saveConfig(config);
+  if (on) createPanel(); else if (panelWin) panelWin.close();
+  if (win && !win.isDestroyed()) win.webContents.send('config:changed', config);
+  return on;
+}
+ipcMain.on('panel:ready', () => { panelReady = true; sendPanel(); if (lastStatus && panelWin) panelWin.webContents.send('log:event', lastStatus); });
+ipcMain.on('panel:sync', (_e, snap) => { panelSnap = snap; sendPanel(); });
+ipcMain.on('panel:cmd', (_e, cmd) => { if (win && !win.isDestroyed()) win.webContents.send('panel:cmd', cmd); });
+ipcMain.handle('panel:toggle', (_e, force) => togglePanel(force));
+ipcMain.handle('panel:maximize', () => { if (!panelWin) return false; if (panelWin.isMaximized()) panelWin.unmaximize(); else panelWin.maximize(); return panelWin.isMaximized(); });
+ipcMain.handle('panel:minimize', () => { if (panelWin) panelWin.minimize(); });
+
+function startWatcher() {
+  const p = FAKE_LOG || config.clientTxt || detectClientTxt();
+  if (p && !config.clientTxt && !FAKE_LOG) { config.clientTxt = p; saveConfig(config); }
+  watcher.start(p);
+}
+
+
+// ---- Janela do guia (Definitiv Guide, Cyclon / Mobalytics) ----
+// Uma BrowserWindow sem moldura, sempre por cima: a barra superior e nossa (renderer/guide.html) e a pagina
+// da zona vive numa WebContentsView. Nada e copiado do site: ele aparece como num navegador, so com a barra,
+// o menu lateral e o rodape escondidos por CSS e rolado ate a secao "Layout".
+const GUIDE_HEADER = 30;
+// Hosts aceitos na janela do guia: Definitiv Guide (PoE2/layout) e Mobalytics (campaign layout act N, com imagens)
+const GUIDE_HOST = /^https:\/\/(www\.)?(definitivguide\.com|mobalytics\.gg)\//;
+const GUIDE_CSS = `
+nav.navbar, aside.theme-doc-sidebar-container, nav.theme-doc-breadcrumbs, footer.footer, nav.pagination-nav,
+.theme-doc-toc-desktop, .theme-doc-toc-mobile, .theme-edit-this-page, .theme-last-updated, .theme-doc-footer { display: none !important; }
+html { scroll-padding-top: 0 !important; }
+main .container, main .container > .row { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+main .col { max-width: 100% !important; flex: 0 0 100% !important; padding: 0 10px 20px !important; }
+article table, article table tbody, article table tr, article table td, article table th { display: block !important; width: 100% !important; border: 0 !important; padding: 0 !important; background: transparent !important; }
+article img { max-width: 100% !important; height: auto !important; display: block; margin: 4px 0; }
+article { font-size: 14px; }
+::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: rgba(215,182,92,0.35); border-radius: 4px; }
+`;
+// Roda na pagina do guia depois de cada carga: tema escuro e rolagem ate o primeiro h2 "Layout(s)".
+// O site e um SPA (Docusaurus): o artigo so existe depois da hidratacao, por isso o laco de tentativas.
+const GUIDE_JS = `(function(){
+  try { localStorage.setItem('theme', 'dark'); } catch (e) {}
+  var n = 0;
+  (function f(){
+    document.documentElement.setAttribute('data-theme', 'dark');
+    var h = document.querySelector('article h2[id^="layout"]');
+    if (h) { h.scrollIntoView({ block: 'start' }); return; }
+    if (++n < 40) setTimeout(f, 150);
+  })();
+})()`;
+let guideWin = null;
+let guideView = null;
+let guideInfo = null;
+
+function sendGuideState(open) { if (win && !win.isDestroyed()) win.webContents.send('guide:state', !!open); }
+function layoutGuide() {
+  if (!guideWin || !guideView) return;
+  const [w, h] = guideWin.getContentSize();
+  guideView.setBounds({ x: 0, y: GUIDE_HEADER, width: w, height: Math.max(0, h - GUIDE_HEADER) });
+}
+function guideClean() {
+  if (!guideView) return;
+  const wc = guideView.webContents;
+  wc.insertCSS(GUIDE_CSS).catch(() => {});
+  wc.executeJavaScript(GUIDE_JS, true).catch(() => {});
+}
+function guideOpen(info) {
+  if (!info || !GUIDE_HOST.test(info.url || '')) return false;
+  guideInfo = info;
+  if (!guideWin) {
+    const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
+    const ob = (win && !win.isDestroyed()) ? win.getBounds() : { x: sw - 460, y: 60, width: 440 };
+    const saved = config.guide && config.guide.bounds;
+    const b = saved ? { ...saved } : { x: ob.x - 428, y: ob.y, width: 420, height: 560 };
+    b.width = Math.max(260, Math.min(b.width, sw)); b.height = Math.max(200, Math.min(b.height, sh));
+    b.x = Math.max(0, Math.min(b.x, sw - 120)); b.y = Math.max(0, Math.min(b.y, sh - 120));
+    guideWin = new BrowserWindow({
+      x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 260, minHeight: 200,
+      frame: false, alwaysOnTop: true, skipTaskbar: true, resizable: true, show: false,
+      backgroundColor: '#15161a', title: 'Layouts · Definitiv Guide',
+      webPreferences: { preload: path.join(__dirname, 'guide-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
+    });
+    guideWin.setAlwaysOnTop(true, 'screen-saver');
+    guideWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    guideWin.setMenuBarVisibility(false);
+    guideWin.loadFile(path.join(__dirname, 'renderer', 'guide.html'));
+    guideWin.webContents.on('did-finish-load', () => { if (guideInfo && guideWin) guideWin.webContents.send('guide:info', guideInfo); });
+
+    guideView = new WebContentsView({ webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    guideWin.contentView.addChildView(guideView);
+    const gwc = guideView.webContents;
+    gwc.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+    gwc.on('will-navigate', (e, url) => { if (!GUIDE_HOST.test(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
+    gwc.on('did-finish-load', guideClean);
+    gwc.on('did-navigate-in-page', guideClean);
+
+    const saveGuideBounds = () => { if (!guideWin) return; config.guide = { ...(config.guide || {}), bounds: guideWin.getBounds() }; saveConfig(config); };
+    guideWin.on('resize', layoutGuide);
+    guideWin.on('moved', saveGuideBounds);
+    guideWin.on('resized', saveGuideBounds);
+    guideWin.on('closed', () => { guideWin = null; guideView = null; sendGuideState(false); });
+    guideWin.once('ready-to-show', () => { if (!guideWin) return; guideWin.show(); layoutGuide(); if (clickThrough) guideWin.setIgnoreMouseEvents(true, { forward: true }); });
+  } else {
+    guideWin.webContents.send('guide:info', info);
+    if (!guideWin.isVisible()) guideWin.show();
+  }
+  if (guideView.webContents.getURL() !== info.url) guideView.webContents.loadURL(info.url);
+  else guideClean();
+  sendGuideState(true);
+  return true;
+}
+function guideClose() { if (guideWin) guideWin.close(); }
+
+// ---- IPC ----
+ipcMain.handle('config:get', () => config);
+ipcMain.handle('config:set', (e, patch) => {
+  const prevClient = config.clientTxt;
+  const prevHk = JSON.stringify(config.hotkeys);
+  const prevCompass = config.compass || {};
+  config = { ...config, ...patch };
+  if (patch.hotkeys) config.hotkeys = { ...config.hotkeys, ...patch.hotkeys };
+  if (patch.finder) config.finder = { ...(config.finder || {}), ...patch.finder };
+  if (patch.guide) config.guide = { ...(config.guide || {}), ...patch.guide };
+  if (patch.compass) config.compass = { ...prevCompass, ...patch.compass };
+  if (patch.panel) config.panel = { ...(config.panel || {}), ...patch.panel };
+  saveConfig(config);
+  // mudança feita noutra janela (painel): a principal recarrega a config e re-renderiza
+  if (win && !win.isDestroyed() && e.sender !== win.webContents) win.webContents.send('config:changed', config);
+  if (patch.clientTxt !== undefined && patch.clientTxt !== prevClient) startWatcher();
+  if (JSON.stringify(config.hotkeys) !== prevHk) registerHotkeys();
+  sendCompass();
+  return config;
+});
+ipcMain.handle('detect-client-txt', () => detectClientTxt());
+ipcMain.handle('pick-client-txt', async () => {
+  const r = await dialog.showOpenDialog(win, {
+    title: 'Selecione o Client.txt do Path of Exile 2 (pasta logs)',
+    filters: [{ name: 'Client.txt', extensions: ['txt'] }],
+    properties: ['openFile']
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  config.clientTxt = r.filePaths[0];
+  saveConfig(config);
+  startWatcher();
+  return config.clientTxt;
+});
+ipcMain.handle('open-external', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
+// PoE2 Synergy Finder (servidor local): GET feito aqui no main, fora da CSP da pagina. So 127.0.0.1/localhost.
+// Resolve sempre com um objeto: { ok:false, erro } quando o Finder esta fechado ou a resposta nao e JSON.
+ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
+  const base = (config.finder && config.finder.url) || 'http://127.0.0.1:8777';
+  let url;
+  try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
+  if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
+  // o diagnóstico mede duas builds no PoB headless: leva bem mais que os 8 s das outras consultas
+  const req = http.get(url, { headers: { 'X-Local-App': 'poe2-overlay' }, timeout: /\/api\/pob\/diagnose/.test(String(p)) ? 90000 : 8000 }, (res) => {
+    let body = '';
+    res.setEncoding('utf8');
+    res.on('data', (c) => { body += c; });
+    res.on('end', () => {
+      try { resolve(JSON.parse(body)); }
+      catch (e) { resolve({ ok: false, erro: 'resposta inválida do Finder (HTTP ' + res.statusCode + ')' }); }
+    });
+  });
+  req.on('timeout', () => req.destroy(new Error('timeout')));
+  req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE2_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 8 s' : e.message) }));
+}));
+// Builds por etapas do Finder lidas direto da pasta (sem o Finder aberto): <raiz>/builds-teste/<nome>/etapas.md,
+// gerado por `lab stages`. De cada "## L<N>" sai a regex de vendedor (entre crases), as gems e o gear da etapa.
+const FINDER_ROOT_DEFAULT = 'C:/PoE2/poe2-synergy-finder';
+function parseEtapas(md) {
+  const out = { nome: '', classe: '', etapas: [] };
+  let cur = null;
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trimEnd();
+    let m;
+    if ((m = /^# (.+)$/.exec(line)) && !out.nome) { out.nome = m[1].trim(); continue; }
+    if ((m = /^Classe: (.+?)\. Etapas:/.exec(line))) { out.classe = m[1].trim(); continue; }
+    if ((m = /^## L(\d+)(?: respec - (.+))?$/.exec(line))) { cur = { level: parseInt(m[1], 10), respec: m[2] || null, regex: '', gems: [], gear: [] }; out.etapas.push(cur); continue; }
+    if (!cur) continue;
+    if ((m = /^Regex para a busca nos vendedores.*?: `([^`]*)`/.exec(line))) { cur.regex = m[1]; continue; }
+    if ((m = /^- grupo \d+: (.+)$/.exec(line))) { cur.gems.push(m[1]); continue; }
+    if ((m = /^- ([A-Za-z 0-9]+): (.+?)(?: · degrau (\d))?(?: · (.+))?$/.exec(line)) && !/^grupo/.test(m[1])) { cur.gear.push({ slot: m[1], nome: m[2].replace(/ \([^)]*\)$/, ''), degrau: m[3] ? parseInt(m[3], 10) : null }); continue; }
+  }
+  return out;
+}
+ipcMain.handle('stages:list', () => {
+  const root = (config.finder && config.finder.root) || FINDER_ROOT_DEFAULT;
+  const dir = path.join(root, 'builds-teste');
+  const out = { root, builds: [] };
+  let names = [];
+  try { names = fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); }
+  catch (e) { out.erro = 'pasta não encontrada: ' + dir; return out; }
+  for (const n of names.sort()) {
+    const f = path.join(dir, n, 'etapas.md');
+    try {
+      const b = parseEtapas(fs.readFileSync(f, 'utf8'));
+      if (b.etapas.length) out.builds.push({ path: f, pasta: n, nome: b.nome || n, classe: b.classe, etapas: b.etapas, mtime: fs.statSync(f).mtimeMs });
+    } catch (e) { /* sem etapas.md */ }
+  }
+  return out;
+});
+ipcMain.handle('guide:open', (_e, info) => guideOpen(info));
+ipcMain.handle('guide:toggle', (_e, info) => { if (guideWin && guideInfo && info && guideInfo.url === info.url) { guideClose(); return false; } return guideOpen(info); });
+ipcMain.handle('guide:close', () => { guideClose(); return false; });
+ipcMain.handle('guide:external', () => { if (guideInfo && GUIDE_HOST.test(guideInfo.url)) shell.openExternal(guideInfo.url); });
+ipcMain.handle('guide:relayout', () => guideClean());
+ipcMain.handle('clipboard:write', (_e, text) => { clipboard.writeText(String(text || '')); return true; });
+ipcMain.handle('set-click-through', (_e, on) => { setClickThrough(on); return clickThrough; });
+// Travado, o clique atravessa a janela inteira, inclusive o cadeado: sem isto só o atalho destravava. Com o mouse
+// em cima do cadeado a janela volta a receber cliques; ao sair, o clique atravessa de novo.
+ipcMain.on('lock-hover', (_e, on) => { if (clickThrough && win && !win.isDestroyed()) win.setIgnoreMouseEvents(!on, { forward: true }); });
+ipcMain.handle('resize', (_e, w, h) => { if (win) { const b = win.getBounds(); win.setBounds({ ...b, width: Math.round(w), height: Math.round(h) }); } });
+ipcMain.handle('quit', () => app.quit());
+// Minimizar: a janela nao tem moldura e fica fora da barra de tarefas (skipTaskbar). Ao minimizar ela entra na
+// barra para poder ser restaurada com um clique; ao restaurar sai de novo. O guia acompanha.
+ipcMain.handle('minimize', () => {
+  if (!win) return;
+  win.setSkipTaskbar(false);
+  win.minimize();
+  if (guideWin) guideWin.hide();
+});
+// Dev helper: feed a synthetic log event to the renderer.
+ipcMain.handle('simulate', (_e, ev) => { if (win) win.webContents.send('log:event', ev); });
+
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock && !SCREENSHOT) {
+  app.quit();
+} else {
+  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.whenReady().then(() => {
+    createWindow();
+    createCompass();
+    if (!config.panel || config.panel.on !== false) createPanel();
+    registerHotkeys();
+    startWatcher();
+  });
+}
+
+app.on('will-quit', () => { globalShortcut.unregisterAll(); watcher.stop(); });
+app.on('window-all-closed', () => app.quit());

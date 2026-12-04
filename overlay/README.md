@@ -1,0 +1,128 @@
+# PoE2 Rush Overlay (Path of Exile 2)
+
+Overlay transparente, sempre no topo, que guia a **campanha do Path of Exile 2 em modo rush**: zona por zona,
+com os skips, a próxima saída, o nível alvo e as recompensas permanentes de cada quest. Ele lê o `Client.txt`
+do jogo e **avança sozinho** quando você entra na zona do próximo passo.
+
+Porte do [PoE Rush Overlay do PoE 1](../POE%201/README.md) (mesmo motor), feito em 2026-11-29 para a 0.5 e
+preparado para o 1.0 (11/12/2026: Atos 5 e 6 entram pelos dados, ver "Atualizar para o 1.0").
+
+## Instalar e rodar
+
+Requer Node.js. Na pasta do projeto:
+
+```bash
+npm install
+npm start
+```
+
+Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
+
+**No PoE 2**: use *Windowed Fullscreen* ou *Windowed*. Em *Fullscreen* exclusivo o overlay não aparece por cima.
+
+## Como usar
+
+1. Abra o overlay. Ele procura o `Client.txt` sozinho (Steam, standalone `Path of Exile 2` e
+   `Path of Exile 2 - poe2_production`; o modificado mais recentemente vence). Se não achar, ⚙ → **Auto** ou **…**.
+2. Pode abrir no meio da campanha: ele lê o fim do `Client.txt` (últimos 3 MB, a partir do nascimento do seu
+   personagem atual em The Riverbank), descobre em que zona você está e recupera o timer e os splits por ato.
+3. Jogue. Ao entrar em cada zona, o overlay pula para o passo certo. Em town, ele mostra o que entregar.
+4. Pular ou voltar à mão: **Ctrl+Alt+→ / ←**. **Ctrl+Alt+L** trava (cliques atravessam), **Ctrl+Alt+H** oculta,
+   **Ctrl+Alt+K** compacto, **Ctrl+Alt+T** zera o timer, **Ctrl+Alt+O** configurações.
+
+## O que muda em relação ao PoE 1
+
+- **O log do PoE 2 não diz o nome da zona.** Só existe `Generating level N area "G2_10_1"`; a linha
+  `You have entered …` do PoE 1 não existe. O nome, o nível, o waypoint, as ligações e os chefes de cada área vêm
+  do `world_areas.json` do RePoE (`renderer/data/areas.js`, gerado por `tools/areas.py`).
+- **Ids de área**: `G1_*`–`G4_*` (Atos 1–4), `P1_*`/`P2_*`/`P3_*` (Interlúdios), `G_Endgame_Town` (The Ziggurat
+  Refuge). `G1_1` (The Riverbank) é o nascimento de todo personagem: reinicia rota e timer.
+- **Classe e ascendência**: o log mostra `(Deadeye) is now level 23` depois de ascender; `renderer/data/classes.js`
+  (gerado por `tools/classes.py` do RePoE) mapeia ascendência → classe. Shadow e Duelist entram quando o RePoE do 1.0
+  publicar as ascendências deles.
+- O log também traz `You have received N Passive Skill Points` (e `Weapon Set Passive Skill Points`): o overlay avisa.
+- **Sem bandidos e sem Labirinto.** O equivalente são os **trials de ascendência** (Trial of the Sekhemas no Ato 2,
+  Trial of Chaos no Ato 3): opção em ⚙, ligada por padrão.
+- **Recompensas de quest são permanentes e iguais para todas as classes** (+resistências, +spirit, +vida, slot de
+  charm, pontos de passiva, Uncut Skill Gem): `renderer/data/rewards.js`. Não há gema por classe.
+- **Guia**: guia de build do Mobalytics escolhido em ⚙. Mostra o que fazer no ato (cada passo com a zona, o nível ou o item que o libera), como jogar, gemas e suportes, ordem dos notáveis, prioridade de gear e a regex da loja. Os passos da zona atual aparecem também sob o passo da rota e no trilho da bússola ("build aqui"). Para incluir outro guia: `npx electron tools/guia/baixar.js mobalytics.gg/poe-2/builds/<slug> tools/cache/guias/<slug>.json` e `python -I tools/guia.py`; os passos por zona são escritos à mão em `tools/guia/<slug>.passos.json` (sem esse arquivo o guia entra só com os dados).
+- **Antes de começar** (⚙ e, no primeiro passo, na aba Itens): checklist das configurações do jogo que valem para o rush (transparência do mapa, tecla de dodge roll, alocação rápida de atributo, restrições de gem desligadas, canais de áudio). Nas cidades a aba Itens mostra os atalhos de clique nos NPCs (Ctrl+clique no Hooded One identifica, Alt+clique abre o respec, Alt+clique direito no gambler) e quem é o gambler, o marcial e a caster do ato (`renderer/data/tips.js`).
+- **Itens (📦)**: tiers de bota (velocidade), vida, resistências, +nível de skills, dano de arma, spirit, frascos e charms por nível de área, gerados
+  do RePoE (`tools/items.py`). Sem sockets de link: a skill escala por nível de gema e supports.
+- **Mapa do ato (🧭, e no painel)**: com a arte do jogo de fundo e as zonas na posição real quando o ato tem
+  `renderer/worldmap/act<N>.jpg` (fora do git) e pinos em `renderer/data/mappins.js`; sem isso, layout automático das
+  zonas da rota pelas ligações (`renderer/actmap.js`). O mapa-múndi do PoE 2 é um cenário gerado por tiles, sem
+  imagem nem posições no cliente (a `MapPins` do PoE 2 não tem coordenadas): o fundo vem de um screenshot do mapa
+  (tecla U) e os pinos são calibrados uma vez por ato em `tools/mappins/calibrar.html` → `node tools/mappins/gerar.js`
+  (`tools/mappins/README.md`).
+- **Regex da loja por ato (📋, aba Regex)**: escolha uma build por etapas (as pastas `builds-teste/<nome>/` do Finder,
+  geradas por `lab stages`; o overlay lê o `etapas.md` direto, sem o Finder aberto) e cada ato ganha um botão
+  **Copiar** com a regex de vendedor da etapa que cabe naquele ato (a de maior nível que não passa do último nível de
+  área do ato). O ato atual fica em destaque; "Todas as etapas" lista cada L<N> com o gear planejado. A pasta do Finder
+  é configurável em ⚙ (padrão `C:/PoE2/poe2-synergy-finder`).
+- **Painel no 2º monitor** (⚙ ou Ctrl+Alt+P): uma janela de tela cheia, aberta no monitor em que o overlay não está,
+  com tudo o que o overlay sabe em três colunas. Esquerda, onde estou: a zona real (Client.txt), a próxima saída e como
+  chegar, as saídas da zona (próxima, depois, já passou, fora da rota), o mapa do ato grande (clique numa zona para
+  pular até ela), os passos seguintes e os skips do ato. Meio, o que fazer: o passo da rota com notas, recompensa e
+  "build aqui", e abas Zona (marcos da bússola com o marco atual, nota e leitura da zona, links poe2wiki/poe2db),
+  Guia de build, Build (Finder) e Consertar. Direita, o que preciso: itens que valem na zona, recompensas das quests
+  desta entrega e das próximas, regex da loja (etapa do Finder, build por etapas e guia, cada uma com Copiar), atalhos
+  nos NPCs quando está na cidade, checklist "Antes de começar" e dicas de rush. O painel não lê o Client.txt nem guarda
+  progresso: a janela principal manda um retrato do estado a cada render (`panel:sync`) e o painel devolve comandos
+  (`panel:cmd`: próximo passo, pular, recarregar). Posição, aba e tamanho da fonte (A−/A+) ficam na config
+  (`panel`). Fechar o painel só o desliga; ⚙ ou o atalho reabrem. Dev: `--screenshot` também grava `<png>-panel.png`
+  (`--panelexec` roda JS no painel antes).
+- **Bússola (seta + marcos da zona)**: uma segunda janela de tela cheia, transparente, que nunca recebe clique. Ao
+  entrar numa zona (Client.txt) ela mostra uma seta grande no centro e, na lateral, o trilho de marcos daquela zona
+  (`renderer/data/nav.js`, editado à mão; frases que só descrevem o layout ficam em `NAV_NOTE` e aparecem sob o nome
+  da zona). O trilho fica à esquerda por padrão: à direita ele disputa espaço com o rastreador de missões do jogo. A
+  seta espera 3 s ao entrar na zona, até o letreiro do jogo sair. Com o cursor em cima, o trilho e a seta quase somem (inventário aberto por baixo). **F8** = achei o marco (avança), **F7** = voltar, **Ctrl+Alt+B** liga e
+  desliga; os três são atalhos globais e mudam em ⚙ (junto com o lado do trilho). O marco de cada zona fica lembrado
+  na sessão: ir à cidade e voltar não zera; personagem novo zera. Limite: o jogo não expõe posição nem o layout
+  sorteado, então a bússola mostra a regra do guia para o marco em que você diz estar, não a direção real. Setas
+  N/NE/... valem porque a câmera é fixa; "oposto à entrada", "cole numa parede" e afins são glifos. Cidades e zonas
+  sem marcos (quase todos os Interlúdios) não mostram nada. Nenhum marco foi conferido no jogo.
+- **Build do Finder (🧪) e Consertar (🩺)**: o painel está pronto, mas o PoE2 Synergy Finder ainda não expõe
+  `/api/pob/stages`, `/api/pob/stages/builds` e `/api/pob/diagnose` (o do PoE 1 expõe). Até lá o painel avisa
+  "Finder fechado" e o resto segue normal.
+- **Leitura da zona (🗺)** e tabuleiros 3x3: estruturas vazias (`layouts.js`, `maps.js`); preencher zona a zona.
+
+## Modos da rota (⚙ → Modo)
+
+| Modo | O que mostra |
+|---|---|
+| **Corrida pura** | Só o obrigatório + bônus permanentes praticamente no caminho. |
+| **Corrida + pontos** | Corrida + todas as quests de ponto de passiva. |
+| **Começo de liga: tudo** | Tudo, inclusive quests opcionais que só dão item. |
+
+Em qualquer modo, **Skips neste ato** lista o que a rota está pulando e por quê. Se você entrar numa zona
+opcional, aparece um aviso.
+
+## Rota
+
+A fonte editável é `tools/rota/*.json` (um arquivo por bloco de atos: passos, notas, quests, recompensas, fontes com
+data, pendências); `python -I tools/rota.py` gera `renderer/data/route.js` e `renderer/data/rewards.js` e recusa
+qualquer id de área que não exista em `areas.js`. A rota da 0.5 cobre Atos 1–4 e os três Interlúdios (166 passos,
+46 quests com recompensa, 29 fontes: poe2wiki Acts quick guide, Maxroll campaign/league-start/permanent stats,
+Mobalytics 0.5 checklist e campaign layouts, GuyThatDies Act 1, poe2db, notas 0.3.0 e 0.5.0). Foi compilada de guias
+em 2026-11-29 e **não foi conferida em jogo**: cada divergência entre fontes está em `pendentes` no `route.js`
+(e `[VERIFY]` nas notas). Pontos conhecidos: Root Hollow (G1_10), Dreadnought's Wake (G2_11), Library of Kamasa
+(G3_15) e Brinerot Cove (G4_14) existem nos dados mas nenhuma fonte os descreve; as ilhas obrigatórias do Ato 4
+mudam por liga (0.5.0: Volcanic Warrens, Shrike Island, Solitary Confinement; Matiki em Singing Caverns).
+
+## Atualizar para o 1.0 (Atos 5 e 6)
+
+1. Quando o RePoE do PoE 2 publicar os dados do 1.0: `python -I tools/areas.py`, `python -I tools/classes.py`,
+   `python -I tools/items.py` (precisa de internet; `--offline` usa `tools/cache/`).
+2. Acrescentar os atos novos em `route.js` (`acts`, `actStart`, `towns`, `endAct`) com os ids que `areas.js` trouxer.
+3. Conferir se `G_Endgame_Town` continua sendo a chegada do fim de jogo.
+
+## Arquivos
+
+- `main.js` — janela Electron (transparente, always-on-top), atalhos globais, IPC, janela do guia.
+- `src/logwatcher.js` — lê o `Client.txt` do PoE 2 (`Generating level`, `is now level`, `Passive Skill Points`).
+- `src/config.js` — config em `%APPDATA%\poe2-rush-overlay\config.json`, detecção do `Client.txt`.
+- `renderer/data/route.js` — **a rota**. `renderer/data/rewards.js` — recompensas permanentes por quest.
+- `renderer/data/areas.js`, `classes.js`, `items.js` — gerados (`tools/areas.py`, `tools/classes.py`, `tools/items.py`).
+- `renderer/data/items-notes.js` — notas de itens por zona (à mão). `layouts.js`, `maps.js` — vazios por enquanto; `mappins.js` — pinos do mapa do ato, escrito por `tools/mappins/gerar.js`.
+- `renderer/app.js` — lógica do overlay. `renderer/actmap.js` — mapa do ato (pinos do jogo ou layout automático).
