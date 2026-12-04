@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Calibrar o mapa do ato (PoE2 Rush)</title>
+<style>
+  :root { --bg:#0e1014; --bg2:#1a1d23; --line:#2a2f39; --fg:#e8e4d8; --soft:#cfcbbf; --muted:#8b8778; --gold:#d7b65c; --gold2:#f0d78a; --blue:#6fb3e0; --green:#7fc48a; --red:#e07a6f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 "Segoe UI", system-ui, sans-serif; display:grid; grid-template-columns: 1fr 360px; grid-template-rows: auto 1fr; height:100vh; }
+  header { grid-column: 1 / -1; display:flex; gap:10px; align-items:center; padding:8px 12px; background:var(--bg2); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header label { color:var(--soft); display:flex; gap:6px; align-items:center; }
+  input[type=number] { width:70px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
+  select, button { background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  button.primary { background:var(--gold); color:#1a1300; border-color:var(--gold2); font-weight:600; }
+  button:disabled { opacity:.5; cursor:default; }
+  #wrap { position:relative; overflow:auto; background:#000; }
+  canvas { display:block; cursor:crosshair; }
+  aside { border-left:1px solid var(--line); background:var(--bg2); overflow:auto; padding:10px; }
+  aside h3 { margin:6px 0; font-size:13px; color:var(--gold); text-transform:uppercase; letter-spacing:.04em; }
+  .muted { color:var(--muted); font-size:12px; }
+  ul#zones { list-style:none; margin:0; padding:0; }
+  ul#zones li { padding:5px 8px; border-radius:6px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+  ul#zones li:hover { background:rgba(255,255,255,.05); }
+  ul#zones li.sel { background:rgba(215,182,92,.18); outline:1px solid var(--gold); }
+  ul#zones li .st { width:10px; height:10px; border-radius:50%; background:var(--line); flex:none; }
+  ul#zones li.ok .st { background:var(--green); }
+  ul#zones li .ids { color:var(--muted); font-size:11px; margin-left:auto; }
+  .row { display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; }
+  #hint { position:absolute; left:10px; bottom:10px; background:rgba(14,16,20,.85); padding:6px 10px; border-radius:8px; color:var(--soft); font-size:12px; pointer-events:none; }
+  a.dl { color:var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <strong>Calibrar o mapa do ato</strong>
+  <label>Ato <select id="act"></select></label>
+  <label>Imagem <input type="file" id="file" accept="image/*"></label>
+  <label title="Recorte (px da imagem original): esquerda, topo, direita, fundo. Tira o HUD do jogo.">Recorte
+    <input type="number" id="cl" value="0"> <input type="number" id="ct" value="0"> <input type="number" id="cr" value="0"> <input type="number" id="cb" value="0"></label>
+  <label title="Largura da imagem exportada (os pinos ficam nesse espaço)">Largura <input type="number" id="outW" value="1200" step="100"></label>
+  <label>Zoom <input type="number" id="zoom" value="50" step="10" min="10" max="200">%</label>
+  <button id="btnJson" class="primary" disabled>Salvar act&lt;N&gt;.json</button>
+  <button id="btnJpg" disabled>Salvar act&lt;N&gt;.jpg</button>
+  <button id="btnClear">Limpar pinos</button>
+</header>
+<div id="wrap"><canvas id="cv"></canvas><div id="hint">Abra o screenshot do mapa-múndi do ato (tecla U no jogo), escolha a zona na lista e clique na posição dela. Arraste para ajustar.</div></div>
+<aside>
+  <h3>Zonas do ato</h3>
+  <div class="muted">Uma por pino; variantes com o mesmo nome viram um pino. Zonas subterrâneas: marque onde fica a entrada.</div>
+  <ul id="zones"></ul>
+  <h3>Depois</h3>
+  <div class="muted">Salve o JSON e o JPG em <code>tools/mappins/pins/</code> e rode <code>node tools/mappins/gerar.js</code>: ele escreve <code>renderer/data/mappins.js</code> e copia a imagem para <code>renderer/worldmap/</code>. O estado fica no localStorage do navegador por ato.</div>
+</aside>
+<script src="../../renderer/data/areas.js"></script>
+<script src="../../renderer/data/classes.js"></script>
+<script src="../../renderer/data/route.js"></script>
+<script src="../../renderer/data/mappins.js"></script>
+<script src="../../renderer/actmap.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const AREAS = window.AREAS, ROUTE = window.ROUTE;
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  let img = null, imgName = '', pins = [], sel = null, drag = null, pos = {};   // pos[pinId] = {x,y} em px da imagem original
+  const act = () => Number($('act').value);
+  const crop = () => ({ l: +$('cl').value || 0, t: +$('ct').value || 0, r: +$('cr').value || 0, b: +$('cb').value || 0 });
+  const zoom = () => (+$('zoom').value || 50) / 100;
+  const key = () => 'calibrar:act' + act();
+
+  ROUTE.acts.forEach((a) => { const o = document.createElement('option'); o.value = a.act; o.textContent = a.act + ' ' + (a.name || ''); $('act').appendChild(o); });
+
+  function loadAct() {
+    const A = ROUTE.acts.find((a) => a.act === act());
+    pins = window.ACTMAP.autoPins(A ? A.steps.map((s) => s.area) : [], AREAS).map((p) => ({ id: p.a[0], n: p.n, a: p.a, wp: p.a.some((id) => AREAS[id].wp), town: p.a.some((id) => AREAS[id].town) }));
+    pos = {}; sel = pins[0] ? pins[0].id : null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key()) || 'null');
+      if (saved) { pos = saved.pos || {}; ['cl', 'ct', 'cr', 'cb', 'outW'].forEach((k) => { if (saved[k] !== undefined) $(k).value = saved[k]; }); if (saved.imgName) imgName = saved.imgName; }
+    } catch (e) { /* sem estado salvo */ }
+    const first = pins.find((p) => !pos[p.id]); if (first) sel = first.id;
+    renderList(); draw();
+  }
+  function save() {
+    localStorage.setItem(key(), JSON.stringify({ pos, cl: $('cl').value, ct: $('ct').value, cr: $('cr').value, cb: $('cb').value, outW: $('outW').value, imgName }));
+  }
+  function renderList() {
+    $('zones').innerHTML = pins.map((p) => `<li data-id="${p.id}" class="${pos[p.id] ? 'ok' : ''}${sel === p.id ? ' sel' : ''}"><span class="st"></span>${p.town ? '🏠 ' : p.wp ? '◆ ' : ''}${p.n}<span class="ids">${p.a.join(', ')}</span></li>`).join('');
+    const placed = pins.filter((p) => pos[p.id]).length;
+    $('btnJson').disabled = !placed; $('btnJpg').disabled = !img;
+    $('btnJson').textContent = `Salvar act${act()}.json (${placed}/${pins.length})`;
+    $('btnJpg').textContent = `Salvar act${act()}.jpg`;
+  }
+  $('zones').addEventListener('click', (e) => { const li = e.target.closest('li'); if (!li) return; sel = li.dataset.id; renderList(); draw(); });
+
+  function draw() {
+    const z = zoom();
+    if (!img) { cv.width = 800; cv.height = 300; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
+    cv.width = Math.round(img.naturalWidth * z); cv.height = Math.round(img.naturalHeight * z);
+    ctx.setTransform(z, 0, 0, z, 0, 0);
+    ctx.drawImage(img, 0, 0);
+    const c = crop(), W = img.naturalWidth, H = img.naturalHeight;
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.fillRect(0, 0, W, c.t); ctx.fillRect(0, H - c.b, W, c.b); ctx.fillRect(0, c.t, c.l, H - c.t - c.b); ctx.fillRect(W - c.r, c.t, c.r, H - c.t - c.b);
+    ctx.lineWidth = 2 / z; ctx.strokeStyle = '#d7b65c'; ctx.strokeRect(c.l, c.t, W - c.l - c.r, H - c.t - c.b);
+    const R = 9 / z;
+    ctx.font = `${Math.max(12, 14 / z)}px Segoe UI, sans-serif`; ctx.textAlign = 'center';
+    pins.forEach((p) => {
+      const q = pos[p.id]; if (!q) return;
+      ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, Math.PI * 2);
+      ctx.fillStyle = p.id === sel ? '#d7b65c' : p.wp ? '#3b8fd6' : '#2a2f39'; ctx.fill();
+      ctx.strokeStyle = p.id === sel ? '#fff3c4' : '#e8e4d8'; ctx.stroke();
+      ctx.lineWidth = 4 / z; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.strokeText(p.n, q.x, q.y + R + 14 / z);
+      ctx.fillStyle = p.id === sel ? '#f0d78a' : '#f1ecdc'; ctx.fillText(p.n, q.x, q.y + R + 14 / z);
+      ctx.lineWidth = 2 / z;
+    });
+  }
+  const toImg = (e) => { const r = cv.getBoundingClientRect(), z = zoom(); return { x: (e.clientX - r.left) / z, y: (e.clientY - r.top) / z }; };
+  cv.addEventListener('mousedown', (e) => {
+    if (!img) return;
+    const m = toImg(e);
+    const hit = pins.find((p) => pos[p.id] && Math.hypot(pos[p.id].x - m.x, pos[p.id].y - m.y) < 12 / zoom());
+    if (hit) { sel = hit.id; drag = hit.id; renderList(); draw(); return; }
+    if (!sel) return;
+    pos[sel] = { x: Math.round(m.x), y: Math.round(m.y) };
+    const next = pins.find((p) => !pos[p.id]); if (next) sel = next.id;
+    save(); renderList(); draw();
+  });
+  cv.addEventListener('mousemove', (e) => { if (!drag) return; const m = toImg(e); pos[drag] = { x: Math.round(m.x), y: Math.round(m.y) }; draw(); });
+  window.addEventListener('mouseup', () => { if (drag) { drag = null; save(); renderList(); } });
+  window.addEventListener('keydown', (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && sel && pos[sel] && document.activeElement.tagName !== 'INPUT') { delete pos[sel]; save(); renderList(); draw(); } });
+
+  $('file').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const im = new Image(); im.onload = () => { img = im; imgName = f.name; save(); renderList(); draw(); }; im.src = URL.createObjectURL(f);
+  });
+  ['cl', 'ct', 'cr', 'cb', 'outW'].forEach((k) => $(k).addEventListener('input', () => { save(); draw(); }));
+  $('zoom').addEventListener('input', draw);
+  $('act').addEventListener('change', loadAct);
+  $('btnClear').addEventListener('click', () => { if (confirm('Apagar os pinos deste ato?')) { pos = {}; save(); renderList(); draw(); } });
+
+  // exporta no espaço da imagem recortada e redimensionada para outW
+  function outSpace() {
+    const c = crop(), W = img ? img.naturalWidth : 0, H = img ? img.naturalHeight : 0;
+    const cw = W - c.l - c.r, ch = H - c.t - c.b, outW = +$('outW').value || 1200, s = outW / cw;
+    return { c, cw, ch, s, outW, outH: Math.round(ch * s) };
+  }
+  function download(name, href) { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  $('btnJson').addEventListener('click', () => {
+    const o = img ? outSpace() : null;
+    const out = {
+      act: act(), w: o ? o.outW : null, h: o ? o.outH : null, src: imgName, crop: crop(), outW: +$('outW').value || 1200,
+      natural: img ? { w: img.naturalWidth, h: img.naturalHeight } : null,
+      pins: pins.filter((p) => pos[p.id]).map((p) => ({ id: p.id, n: p.n, a: p.a,
+        x: o ? Math.round((pos[p.id].x - o.c.l) * o.s) : pos[p.id].x, y: o ? Math.round((pos[p.id].y - o.c.t) * o.s) : pos[p.id].y }))
+    };
+    download(`act${act()}.json`, 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(out, null, 1)));
+  });
+  $('btnJpg').addEventListener('click', () => {
+    const o = outSpace(), c = document.createElement('canvas'); c.width = o.outW; c.height = o.outH;
+    const x = c.getContext('2d'); x.fillStyle = '#0e1014'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, o.c.l, o.c.t, o.cw, o.ch, 0, 0, o.outW, o.outH);
+    download(`act${act()}.jpg`, c.toDataURL('image/jpeg', 0.86));
+  });
+  loadAct();
+})();
+</script>
+</body>
+</html>

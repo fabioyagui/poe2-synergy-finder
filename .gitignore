@@ -5,3 +5,4 @@ tools/mappins/package*.json
 tools/mappins/files/
 renderer/worldmap/
 tools/cache/
+tools/mappins/pins/*.jpg

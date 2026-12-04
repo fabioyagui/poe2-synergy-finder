@@ -104,25 +104,26 @@ button.copy { background: rgba(215,182,92,0.12); border-color: var(--border); co
 
 #actMap { display: block; width: 100%; height: auto; margin-top: 2px; }
 #actMap .am-bg { opacity: 0.82; }
-#actMap .am-edge { stroke: rgba(232,228,216,0.28); stroke-width: 1.6; }
-#actMap .am-edge.go { stroke: var(--gold); stroke-width: 3.5; }
-#actMap .am-edge.jump { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 3 5; opacity: 0.75; }
+#actMap { --k: 1; }
+#actMap .am-edge { stroke: rgba(232,228,216,0.28); stroke-width: calc(1.6px * var(--k)); }
+#actMap .am-edge.go { stroke: var(--gold); stroke-width: calc(3.5px * var(--k)); }
+#actMap .am-edge.jump { stroke: var(--gold); stroke-width: calc(2px * var(--k)); opacity: 0.75; }
 #actMap .am-node { cursor: pointer; }
-#actMap .am-pin { fill: #2a2f39; stroke: rgba(232,228,216,0.55); stroke-width: 1.4; }
+#actMap .am-pin { fill: #2a2f39; stroke: rgba(232,228,216,0.55); stroke-width: calc(1.4px * var(--k)); }
 #actMap .am-pin.wp { fill: #3b8fd6; stroke: #bfe3ff; }
-#actMap .am-node text { fill: var(--soft); font-size: 10.5px; text-anchor: middle; paint-order: stroke; stroke: rgba(10,12,16,0.9); stroke-width: 2.6px; }
+#actMap .am-node text { fill: var(--soft); font-size: calc(10.5px * var(--k)); text-anchor: middle; paint-order: stroke; stroke: rgba(10,12,16,0.9); stroke-width: calc(2.6px * var(--k)); }
 #actMap .am-node.off { opacity: 0.45; }
-#actMap .am-node.seen .am-pin { stroke: var(--green); stroke-width: 2; }
+#actMap .am-node.seen .am-pin { stroke: var(--green); stroke-width: calc(2px * var(--k)); }
 #actMap .am-node.town .am-pin { fill: rgba(111,179,224,0.45); stroke: #bfe3ff; }
-#actMap .am-ring { fill: none; stroke-width: 2.4; }
+#actMap .am-ring { fill: none; stroke-width: calc(2.4px * var(--k)); }
 #actMap .am-node.nxt .am-ring { stroke: var(--blue); stroke-dasharray: 4 3; }
 #actMap .am-node.nxt text { fill: #dff3ff; font-weight: 700; }
 #actMap .am-node.cur .am-ring { stroke: var(--gold); fill: rgba(215,182,92,0.28); }
 #actMap .am-node.cur .am-pin { fill: var(--gold); stroke: #fff3c4; }
 #actMap .am-node.cur text { fill: var(--gold2); font-weight: 700; }
-#actMap.with-img .am-node text { font-size: 15px; stroke-width: 3.6px; fill: #f1ecdc; }
-#actMap.with-img .am-edge { stroke: rgba(255,255,255,0.5); stroke-width: 2.2; }
-#actMap.with-img .am-edge.go { stroke: var(--gold); stroke-width: 5; }
+#actMap.with-img .am-node text { fill: #f1ecdc; }
+#actMap.with-img .am-edge { stroke: rgba(255,255,255,0.5); }
+#actMap.with-img .am-edge.go { stroke: var(--gold); }
 .am-legend { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; font-size: 0.74rem; color: var(--muted); }
 .am-k { padding: 0 6px; border-radius: 4px; border: 1px solid rgba(232,228,216,0.28); color: var(--soft); }
 .am-k.cur { background: var(--gold); color: #1b1b1b; border-color: #fff3c4; font-weight: 700; }

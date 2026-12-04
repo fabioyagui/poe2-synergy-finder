@@ -49,9 +49,12 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
 - **Antes de começar** (⚙ e, no primeiro passo, na aba Itens): checklist das configurações do jogo que valem para o rush (transparência do mapa, tecla de dodge roll, alocação rápida de atributo, restrições de gem desligadas, canais de áudio). Nas cidades a aba Itens mostra os atalhos de clique nos NPCs (Ctrl+clique no Hooded One identifica, Alt+clique abre o respec, Alt+clique direito no gambler) e quem é o gambler, o marcial e a caster do ato (`renderer/data/tips.js`).
 - **Itens (📦)**: tiers de bota (velocidade), vida, resistências, +nível de skills, dano de arma, spirit, frascos e charms por nível de área, gerados
   do RePoE (`tools/items.py`). Sem sockets de link: a skill escala por nível de gema e supports.
-- **Mapa do ato (🧭)**: sem a tabela MapPins do PoE 2 ainda, as zonas da rota são desenhadas num layout automático
-  pelas ligações (`renderer/actmap.js`). Quando houver extração dos pinos do jogo, basta preencher
-  `renderer/data/mappins.js` no mesmo formato do PoE 1.
+- **Mapa do ato (🧭, e no painel)**: com a arte do jogo de fundo e as zonas na posição real quando o ato tem
+  `renderer/worldmap/act<N>.jpg` (fora do git) e pinos em `renderer/data/mappins.js`; sem isso, layout automático das
+  zonas da rota pelas ligações (`renderer/actmap.js`). O mapa-múndi do PoE 2 é um cenário gerado por tiles, sem
+  imagem nem posições no cliente (a `MapPins` do PoE 2 não tem coordenadas): o fundo vem de um screenshot do mapa
+  (tecla U) e os pinos são calibrados uma vez por ato em `tools/mappins/calibrar.html` → `node tools/mappins/gerar.js`
+  (`tools/mappins/README.md`).
 - **Regex da loja por ato (📋, aba Regex)**: escolha uma build por etapas (as pastas `builds-teste/<nome>/` do Finder,
   geradas por `lab stages`; o overlay lê o `etapas.md` direto, sem o Finder aberto) e cada ato ganha um botão
   **Copiar** com a regex de vendedor da etapa que cabe naquele ato (a de maior nível que não passa do último nível de
@@ -121,5 +124,5 @@ mudam por liga (0.5.0: Volcanic Warrens, Shrike Island, Solitary Confinement; Ma
 - `src/config.js` — config em `%APPDATA%\poe2-rush-overlay\config.json`, detecção do `Client.txt`.
 - `renderer/data/route.js` — **a rota**. `renderer/data/rewards.js` — recompensas permanentes por quest.
 - `renderer/data/areas.js`, `classes.js`, `items.js` — gerados (`tools/areas.py`, `tools/classes.py`, `tools/items.py`).
-- `renderer/data/items-notes.js` — notas de itens por zona (à mão). `layouts.js`, `maps.js`, `mappins.js` — vazios por enquanto.
+- `renderer/data/items-notes.js` — notas de itens por zona (à mão). `layouts.js`, `maps.js` — vazios por enquanto; `mappins.js` — pinos do mapa do ato, escrito por `tools/mappins/gerar.js`.
 - `renderer/app.js` — lógica do overlay. `renderer/actmap.js` — mapa do ato (pinos do jogo ou layout automático).

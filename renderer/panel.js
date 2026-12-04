@@ -211,12 +211,14 @@
   // ---------- mapa do ato (renderer/actmap.js) ----------
   const actMapCache = {};
   const actMapImg = {};
-  const ACT_IMG_W = 903, ACT_IMG_H = 571;
+  // Os pinos de data/mappins.js estão no espaço da imagem; tudo (pinos, rótulos, traços) cresce com K = largura / 450,
+  // para o mapa ficar legível no tamanho em que o cartão é exibido.
+  const ACT_IMG_REF_W = 450;
   function actMapImage(act) {
     if (actMapImg[act] !== undefined) return actMapImg[act];
     actMapImg[act] = false;
     const probe = new Image();
-    probe.onload = () => { actMapImg[act] = true; const c = cur(); if (c && c.act === act) renderActMap(c); };
+    probe.onload = () => { actMapImg[act] = { w: probe.naturalWidth, h: probe.naturalHeight }; const c = cur(); if (c && c.act === act) renderActMap(c); };
     probe.src = `worldmap/act${act}.jpg`;
     return false;
   }
@@ -238,7 +240,7 @@
     else for (let i = st.idx + 1; i < st.steps.length; i++) { const p = m.pinOf[st.steps[i].area]; if (p && p !== here) { next = p; break; } }
     const onRoute = new Set(st.steps.filter((x) => x.act === s.act).map((x) => m.pinOf[x.area]));
     const img = actMapImage(s.act);
-    const K = img ? 1.45 : 1;
+    const K = img ? img.w / ACT_IMG_REF_W : 1;
     const LH = 11 * K, CW = 5.6 * K, PAD = 46;
     const xs = m.nodes.map((n) => n.x), ys = m.nodes.map((n) => n.y);
     const x0 = img ? 0 : Math.min(...xs) - PAD, y0 = img ? 0 : Math.min(...ys) - 26;
@@ -256,13 +258,13 @@
       boxes.push(use);
       labels[n.id] = { lines, top: use.y1 };
     });
-    let h = img ? `<image class="am-bg" href="worldmap/act${s.act}.jpg" x="0" y="0" width="${ACT_IMG_W}" height="${ACT_IMG_H}"/>` : '';
+    let h = img ? `<image class="am-bg" href="worldmap/act${s.act}.jpg" x="0" y="0" width="${img.w}" height="${img.h}"/>` : '';
     const adjacent = m.edges.some(([a, b]) => (a === here && b === next) || (b === here && a === next));
     m.edges.forEach(([a, b]) => {
       const go = (a === here && b === next) || (b === here && a === next);
       h += `<line class="am-edge${go ? ' go' : ''}" x1="${X(by[a])}" y1="${Y(by[a])}" x2="${X(by[b])}" y2="${Y(by[b])}"/>`;
     });
-    if (here && next && !adjacent) h += `<line class="am-edge jump" x1="${X(by[here])}" y1="${Y(by[here])}" x2="${X(by[next])}" y2="${Y(by[next])}"/>`;
+    if (here && next && !adjacent) h += `<line class="am-edge jump" stroke-dasharray="${3 * K} ${5 * K}" x1="${X(by[here])}" y1="${Y(by[here])}" x2="${X(by[next])}" y2="${Y(by[next])}"/>`;
     m.nodes.forEach((n) => {
       const cls = ['am-node', n.town ? 'town' : '', n.id === here ? 'cur' : '', n.id === next ? 'nxt' : '',
         n.areas.some((id) => st.visited.has(id)) ? 'seen' : '', onRoute.has(n.id) ? '' : 'off'].filter(Boolean).join(' ');
@@ -275,7 +277,8 @@
     });
     const bottom = Math.max(...boxes.map((b) => b.y2));
     svg.classList.toggle('with-img', !!img);
-    svg.setAttribute('viewBox', img ? `0 0 ${ACT_IMG_W} ${ACT_IMG_H}` : `0 0 ${Math.max(...xs) - x0 + PAD} ${bottom + 6}`);
+    svg.style.setProperty('--k', K);
+    svg.setAttribute('viewBox', img ? `0 0 ${img.w} ${img.h}` : `0 0 ${Math.max(...xs) - x0 + PAD} ${bottom + 6}`);
     svg.innerHTML = h;
     svg.querySelectorAll('[data-area]').forEach((g) => g.addEventListener('click', () => {
       const node = m.nodes.find((n) => n.areas[0] === g.dataset.area);

@@ -759,15 +759,17 @@
   // ---------- rendering ----------
   // ---------- Mapa do ato: zonas na posição do mapa-múndi do jogo (renderer/actmap.js + data/mappins.js) ----------
   const actMapCache = {};
-  // Imagem de fundo do ato (arte do jogo, extraída na máquina: renderer/worldmap/act<N>.jpg, fora do git).
-  // undefined = ainda não testei; true/false = existe ou não. Sem imagem, o painel desenha só pinos e linhas.
+  // Imagem de fundo do ato (screenshot do mapa-múndi calibrado em tools/mappins: renderer/worldmap/act<N>.jpg, fora do git).
+  // undefined = ainda não testei; false = não existe; {w,h} = tamanho natural. Sem imagem, o painel desenha só pinos e linhas.
   const actMapImg = {};
-  const ACT_IMG_W = 903, ACT_IMG_H = 571;
+  // Os pinos de data/mappins.js estão no espaço da imagem; tudo (pinos, rótulos, traços) cresce com K = largura / 340,
+  // para o mapa ficar legível no tamanho em que o cartão é exibido.
+  const ACT_IMG_REF_W = 340;
   function actMapImage(act) {
     if (actMapImg[act] !== undefined) return actMapImg[act];
     actMapImg[act] = false;
     const probe = new Image();
-    probe.onload = () => { actMapImg[act] = true; const c = cur(); if (c && c.act === act) renderActMap(c); };
+    probe.onload = () => { actMapImg[act] = { w: probe.naturalWidth, h: probe.naturalHeight }; const c = cur(); if (c && c.act === act) renderActMap(c); };
     probe.src = `worldmap/act${act}.jpg`;
     return false;
   }
@@ -798,8 +800,8 @@
       if (p && p !== here) { next = p; break; }
     }
     const onRoute = new Set(state.steps.filter((x) => x.act === s.act).map((x) => m.pinOf[x.area]));
-    const img = actMapImage(s.act);   // com a imagem do jogo o quadro é o painel inteiro (903x571) e tudo cresce junto
-    const K = img ? 1.45 : 1;
+    const img = actMapImage(s.act);   // com a imagem do jogo o quadro é a imagem inteira e tudo cresce junto
+    const K = img ? img.w / ACT_IMG_REF_W : 1;
     const LH = 11 * K, CW = 5.6 * K, PAD = 46;
     const xs = m.nodes.map((n) => n.x), ys = m.nodes.map((n) => n.y);
     const x0 = img ? 0 : Math.min(...xs) - PAD, y0 = img ? 0 : Math.min(...ys) - 26;
@@ -818,14 +820,14 @@
       boxes.push(use);
       labels[n.id] = { lines, top: use.y1 };
     });
-    let h = img ? `<image class="am-bg" href="worldmap/act${s.act}.jpg" x="0" y="0" width="${ACT_IMG_W}" height="${ACT_IMG_H}"/>` : '';
+    let h = img ? `<image class="am-bg" href="worldmap/act${s.act}.jpg" x="0" y="0" width="${img.w}" height="${img.h}"/>` : '';
     const adjacent = m.edges.some(([a, b]) => (a === here && b === next) || (b === here && a === next));
     m.edges.forEach(([a, b]) => {
       const go = (a === here && b === next) || (b === here && a === next);
       h += `<line class="am-edge${go ? ' go' : ''}" x1="${X(by[a])}" y1="${Y(by[a])}" x2="${X(by[b])}" y2="${Y(by[b])}"/>`;
     });
     // sem ligação direta (vai de waypoint ou pela cidade): linha tracejada só para mostrar o destino
-    if (here && next && !adjacent) h += `<line class="am-edge jump" x1="${X(by[here])}" y1="${Y(by[here])}" x2="${X(by[next])}" y2="${Y(by[next])}"/>`;
+    if (here && next && !adjacent) h += `<line class="am-edge jump" stroke-dasharray="${3 * K} ${5 * K}" x1="${X(by[here])}" y1="${Y(by[here])}" x2="${X(by[next])}" y2="${Y(by[next])}"/>`;
     m.nodes.forEach((n) => {
       const cls = ['am-node', n.town ? 'town' : '', n.id === here ? 'cur' : '', n.id === next ? 'nxt' : '',
         n.areas.some((id) => state.visited.has(id)) ? 'seen' : '', onRoute.has(n.id) ? '' : 'off'].filter(Boolean).join(' ');
@@ -839,7 +841,8 @@
     });
     const bottom = Math.max(...boxes.map((b) => b.y2));
     svg.classList.toggle('with-img', !!img);
-    svg.setAttribute('viewBox', img ? `0 0 ${ACT_IMG_W} ${ACT_IMG_H}` : `0 0 ${Math.max(...xs) - x0 + PAD} ${bottom + 6}`);
+    svg.style.setProperty('--k', K);
+    svg.setAttribute('viewBox', img ? `0 0 ${img.w} ${img.h}` : `0 0 ${Math.max(...xs) - x0 + PAD} ${bottom + 6}`);
     svg.innerHTML = h;
   }
 
