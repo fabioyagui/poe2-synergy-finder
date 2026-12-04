@@ -3,7 +3,7 @@ const { app, BrowserWindow, WebContentsView, globalShortcut, ipcMain, screen, di
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
-const { loadConfig, saveConfig, detectClientTxt } = require('./src/config');
+const { loadConfig, saveConfig, detectClientTxt, FINDER_ROOT_DEFAULT } = require('./src/config');
 const LogWatcher = require('./src/logwatcher');
 
 // dev: --userdata=<pasta> roda com outra config (screenshot sem mexer no progresso salvo do jogador)
@@ -406,7 +406,6 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
 }));
 // Builds por etapas do Finder lidas direto da pasta (sem o Finder aberto): <raiz>/builds-teste/<nome>/etapas.md,
 // gerado por `lab stages`. De cada "## L<N>" sai a regex de vendedor (entre crases), as gems e o gear da etapa.
-const FINDER_ROOT_DEFAULT = 'C:/PoE2/poe2-synergy-finder';
 function parseEtapas(md) {
   const out = { nome: '', classe: '', etapas: [] };
   let cur = null;

@@ -4,12 +4,13 @@ Overlay transparente, sempre no topo, que guia a **campanha do Path of Exile 2 e
 com os skips, a próxima saída, o nível alvo e as recompensas permanentes de cada quest. Ele lê o `Client.txt`
 do jogo e **avança sozinho** quando você entra na zona do próximo passo.
 
-Porte do [PoE Rush Overlay do PoE 1](../POE%201/README.md) (mesmo motor), feito em 2026-11-29 para a 0.5 e
+Porte do PoE Rush Overlay do PoE 1 (`C:\Overlay POE\POE 1`, mesmo motor), feito em 2026-11-29 para a 0.5 e
 preparado para o 1.0 (11/12/2026: Atos 5 e 6 entram pelos dados, ver "Atualizar para o 1.0").
 
 ## Instalar e rodar
 
-Requer Node.js. Na pasta do projeto:
+Desde 2026-12-04 o overlay vive dentro do pacote do PoE2 Synergy Finder, na pasta `overlay/` (o atualizador do
+Finder leva a pasta junto, sem `node_modules`). Requer Node.js. Na pasta `overlay/`:
 
 ```bash
 npm install

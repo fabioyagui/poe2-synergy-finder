@@ -3,6 +3,13 @@ const fs = require('fs');
 const path = require('path');
 const { app } = require('electron');
 
+// O overlay vive em <Finder>/overlay (pacote do PoE2 Synergy Finder): o Finder é a pasta pai, onde ficam as builds
+// por etapas (builds-teste/<nome>/etapas.md). Fora do pacote, o caminho antigo do desktop.
+const FINDER_ROOT_DEFAULT = (() => {
+  const p = path.resolve(__dirname, '..', '..');
+  return fs.existsSync(path.join(p, 'app.py')) ? p.split(path.sep).join('/') : 'C:/PoE2/poe2-synergy-finder';
+})();
+
 const DEFAULTS = {
   clientTxt: null,
   mode: 'rush',            // rush | pontos | completo
@@ -13,7 +20,7 @@ const DEFAULTS = {
   bounds: null,
   progress: { stepId: null },
   // PoE2 Synergy Finder (etapas da build por loadout): URL local e a build escolhida (caminho do .loadouts.xml)
-  finder: { url: 'http://127.0.0.1:8777', build: null, root: 'C:/PoE2/poe2-synergy-finder' },
+  finder: { url: 'http://127.0.0.1:8777', build: null, root: FINDER_ROOT_DEFAULT },
   // Build por etapas lida da pasta (aba Regex): caminho do etapas.md escolhido
   regexBuild: null,
   // Guia de build (renderer/data/guides.js): slug do guia escolhido
@@ -111,4 +118,4 @@ function detectClientTxt() {
   return best ? best.path : null;
 }
 
-module.exports = { DEFAULTS, loadConfig, saveConfig, detectClientTxt, candidateClientPaths };
+module.exports = { DEFAULTS, FINDER_ROOT_DEFAULT, loadConfig, saveConfig, detectClientTxt, candidateClientPaths };

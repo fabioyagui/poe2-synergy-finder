@@ -65,7 +65,7 @@ resistencia, vida_es, gear_campanha, trilha}`, `medidas` e `aprovada` (do `juiz.
   `builds-teste/starter-spiritwalker-twister/`: `/stages/builds` lista as três builds de etapas; `/stages` devolve
   as 6 etapas (L15 a L75) com `pegar`, `grupo_principal` e regex; `/diagnose` sem snapshot responde 404 com a
   instrução, e com `snapshot=L30.xml` responde em 2,5 s com tudo em dia; sem cabeçalho, 403.
-- Overlay (`npm start` em `C:\Overlay POE\POE 2`, ⚙ → Build do Finder): a lista mostra as builds, a escolha da
+- Overlay (`npm start` em `overlay/` (até 2026-12-04 em `C:\Overlay POE\POE 2`), ⚙ → Build do Finder): a lista mostra as builds, a escolha da
   Twister dá "6 etapas carregadas · Huntress Spirit Walker" e o painel Build mostra "Sua etapa (Lv 7): L15" com as
   gems a pegar e os links. A escolha ficou gravada no `config.json` do overlay (`finder.build`).
 

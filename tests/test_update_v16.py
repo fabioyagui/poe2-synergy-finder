@@ -30,6 +30,18 @@ class UpdaterTests(TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             s=Path(tmp);self.fixture(s,updater.PACKAGE_VERSION)
             with self.assertRaises(ValueError):updater.update(s,s)
+    def test_overlay_ships_without_node_modules_or_local_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp);self.fixture(p,updater.PACKAGE_VERSION)
+            (p/'overlay/renderer/data').mkdir(parents=True);(p/'overlay/renderer/data/mappins.js').write_text('pins')
+            (p/'overlay/node_modules/electron').mkdir(parents=True);(p/'overlay/node_modules/electron/index.js').write_text('dep')
+            (p/'overlay/renderer/worldmap').mkdir();(p/'overlay/renderer/worldmap/act1.jpg').write_bytes(b'img')
+            (p/'overlay/tools/mappins/pins').mkdir(parents=True);(p/'overlay/tools/mappins/pins/act1.json').write_text('{}')
+            (p/'overlay/tools/mappins/pins/wiki-act1.jpg').write_bytes(b'img')
+            got={x.as_posix() for x in updater.files(p)}
+            self.assertIn('overlay/renderer/data/mappins.js',got);self.assertIn('overlay/tools/mappins/pins/act1.json',got)
+            for local in ('overlay/node_modules/electron/index.js','overlay/renderer/worldmap/act1.jpg','overlay/tools/mappins/pins/wiki-act1.jpg'):
+                self.assertNotIn(local,got)
     def test_managed_files_exclude_userdata(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp);self.fixture(p,'0.16.0')

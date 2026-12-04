@@ -2,7 +2,7 @@
 
 Laboratório de builds para Path of Exile 2: Path of Building headless programável, mapa de âncoras (economia de recursos) e um servidor MCP com 15 tools para Claude Code e Codex, mais um terminal dos dois CLIs dentro da própria página. Licença MIT; dados do jogo não são redistribuídos (ver `NOTICE.md`).
 
-Versão atual: 0.19.4.
+Versão atual: 0.19.5.
 
 ## Build visual + Market + Árvore + Cálculos
 
@@ -25,9 +25,9 @@ Nesta versão:
 4. Selecione a instalação que você já usa, a pasta que contém `app.py`.
 5. Abra o `START_POE2_SYNERGY_FINDER.bat` **da instalação atualizada**.
 
-O atualizador aceita instalações da família v0.15 até v0.19.2. Faz backup do código e rollback se uma cópia falhar. Não copia, apaga ou substitui `data/` ou `engine/`; biblioteca, banco, build atual, configuração e PoB permanecem.
+O atualizador aceita instalações da família v0.15 até v0.19.4. Faz backup do código e rollback se uma cópia falhar. Não copia, apaga ou substitui `data/` ou `engine/`; biblioteca, banco, build atual, configuração e PoB permanecem.
 
-**Não precisa baixar PoB, bridge ou RePoE novamente.** Reinicie o motor após atualizar, porque a extensão local de árvore/cálculos é carregada na inicialização. A pasta pode manter o nome antigo; o cabeçalho deve mostrar v0.19.4.
+**Não precisa baixar PoB, bridge ou RePoE novamente.** Reinicie o motor após atualizar, porque a extensão local de árvore/cálculos é carregada na inicialização. A pasta pode manter o nome antigo; o cabeçalho deve mostrar v0.19.5.
 
 Se você **moveu/renomeou a pasta inteira** e o diagnóstico perdeu caminhos absolutos, abra **Build atual → Motor PoB → Detectar / reparar caminhos**. A v0.19.2 relocaliza checkouts e também reconhece a instalação empacotada do PoB2; ela que vieram junto com a pasta e também procura de forma limitada em projetos próximos/Documentos. Se o checkout headless realmente não existir mais, use **Baixar PoB2 headless estável**; novos downloads ficam em `%LOCALAPPDATA%\PoE2 Synergy Finder\engine`, fora da pasta do projeto.
 
@@ -237,6 +237,18 @@ Corrige a v0.18.5 que podia atualizar a interface sem substituir `mcp_server.py`
 - O app não abre silenciosamente em 8778/8779 quando outra instância já ocupa a porta padrão. Feche a janela antiga antes de iniciar uma nova versão.
 - O reparo UTF-8 do MCP está incorporado no servidor desta versão.
 
+
+## v0.19.5 — overlay de campanha no pacote (`overlay/`)
+
+- O [PoE2 Rush Overlay](overlay/README.md) (campanha em modo rush: zona por zona, skips, bússola, painel do 2º monitor,
+  mapa do ato, build por etapas e regex da loja lidos de `builds-teste/`) passa a vir dentro do pacote, em `overlay/`,
+  com o histórico dele. O atualizador leva a pasta junto, sem `node_modules`, sem `renderer/worldmap/` (screenshots do
+  mapa, locais) e sem as imagens de `tools/mappins/pins/`.
+- Para rodar (desktop, Steam Deck ou qualquer máquina com a instalação): instale o Node.js uma vez e abra
+  `overlay\START.bat`; ele roda o `npm install` na primeira vez. O overlay acha o Finder pela pasta pai (as abas Build,
+  Consertar e Regex leem `builds-teste/`; Consertar precisa do Finder aberto).
+- Imagens do mapa calibradas (`overlay/renderer/worldmap/`) não viajam no pacote: copie-as à mão para a outra máquina,
+  ou calibre lá (`overlay/tools/mappins/README.md`).
 
 ## v0.19.4 — motor resiliente a OneDrive / WinError 5
 

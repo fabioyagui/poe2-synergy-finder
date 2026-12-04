@@ -1,4 +1,4 @@
-POE2 SYNERGY FINDER v0.19.2 — EQUIPMENT, MARKET, GEMS, ARVORE E CALCULOS
+POE2 SYNERGY FINDER v0.19.5 — EQUIPMENT, MARKET, GEMS, ARVORE, CALCULOS E OVERLAY DE CAMPANHA
 
 ATUALIZAR SEM BAIXAR O POB NOVAMENTE
 1. Pare o Motor PoB e feche o Finder.
@@ -6,6 +6,9 @@ ATUALIZAR SEM BAIXAR O POB NOVAMENTE
 3. Execute ATUALIZAR_INSTALACAO.bat da pasta NOVA.
 4. Selecione sua instalacao atual, a pasta que contem app.py.
 5. Abra START_POE2_SYNERGY_FINDER.bat da pasta ATUALIZADA.
+
+OVERLAY DE CAMPANHA (v0.19.5): pasta overlay\. Instale o Node.js uma vez e abra
+overlay\START.bat (instala as dependencias na primeira vez). Veja overlay\README.md.
 
 data/ e engine/ nao sao substituidos. O nome da pasta pode ficar antigo;
 o cabecalho deve mostrar v0.19.2.
