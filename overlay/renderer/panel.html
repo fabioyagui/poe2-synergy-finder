@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: http://127.0.0.1:* http://localhost:*;">
   <title>PoE2 Rush: painel</title>
   <link rel="stylesheet" href="panel.css">
 </head>
@@ -15,9 +15,6 @@
       <div id="progress" title="Passos do ato"><div id="progressBar"></div></div>
       <span id="timer" class="timer" title="Tempo de jogo da run (pausas de mais de 10 min entre zonas são descontadas)">00:00:00</span>
       <span id="splits" class="splits"></span>
-      <span class="legend" title="Cada cartão tem a cor do seu assunto">
-        <span><i class="c-zona"></i>zona</span><span><i class="c-agora"></i>agora</span><span><i class="c-buss"></i>bússola</span><span><i class="c-gear"></i>gearing</span><span><i class="c-ref"></i>referência</span>
-      </span>
       <span class="spacer"></span>
       <span id="player" class="player"></span>
       <span id="status" class="status"><i id="statusDot" class="dot off"></i><span id="statusText" class="muted">Client.txt</span></span>
@@ -32,7 +29,7 @@
     <div id="actStrip" class="actstrip"></div>
 
     <main id="cols">
-      <!-- ZONA: onde estou -->
+      <!-- AGORA: onde estou, a fila da zona, a bússola -->
       <section id="colL" class="col">
         <div class="card c-zona" id="hereCard">
           <div class="kicker">Zona <span class="tag">onde estou</span></div>
@@ -41,21 +38,6 @@
           <div id="nextExit" class="blk"></div>
           <div id="exits" class="fold"></div>
         </div>
-        <div class="card c-zona" id="mapCard">
-          <div class="kicker">Zona <span class="tag">mapa do ato</span><span class="spacer"></span><span class="hint">clique numa zona para pular até ela</span></div>
-          <svg id="actMap" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa esquemático do ato"></svg>
-          <div class="am-legend"><span class="am-k cur">você</span><span class="am-k nxt">próxima</span><span class="am-k seen">já passou</span><span class="am-k off">fora da rota</span><span class="am-wp">◆ waypoint</span></div>
-        </div>
-        <div class="card c-ref" id="nextCard">
-          <div class="kicker">Referência <span class="tag" id="nextTag">depois</span></div>
-          <div id="nextList"></div>
-          <div class="fold" id="skipsFold"><span id="skipsTitle">Skips neste ato</span><button class="lnk" id="skipsToggle">mostrar ▸</button></div>
-          <ul id="skipsList" class="skips hidden"></ul>
-        </div>
-      </section>
-
-      <!-- AGORA: a fila da zona -->
-      <section id="colC" class="col">
         <div class="card c-agora" id="nowCard">
           <div class="kicker">Agora <span class="tag" id="nowTag"></span></div>
           <div id="nowBig" class="big">Carregando rota…</div>
@@ -68,26 +50,38 @@
           <div class="kicker">Bússola <span class="tag">regra do layout</span></div>
           <div id="bussBody"></div>
         </div>
-        <div class="card c-ref" id="detailsCard">
-          <div class="fold tight"><span>Detalhes da zona, guia de build, Build (Finder), Consertar (PoB)</span><button class="lnk" id="detailsToggle">abrir ▸</button></div>
-          <div id="details" class="hidden">
-            <div id="tabs" class="tabs"></div>
-            <div class="tabbox" id="tab-zona"><div id="zonaBody"></div></div>
-            <div class="tabbox" id="tab-guia"><div id="guiaBody"></div></div>
-            <div class="tabbox" id="tab-build">
-              <div class="card-head"><h3>Build por etapas (Finder)</h3><span class="spacer"></span><button id="buildRefresh" class="icon small" title="Recarregar as etapas do Finder">↻</button></div>
-              <div id="buildBody"></div>
-            </div>
-            <div class="tabbox" id="tab-fix">
-              <div class="card-head"><h3>Consertar: o que está mais longe do alvo</h3><span class="spacer"></span><button id="fixImport" class="lnk" title="Importar o personagem: o Finder baixa o personagem da conta GGG com a sessão do PoB 2 (conta autorizada no PoB) e grava o Snapshot na pasta Builds do PoB 2; sem sessão, usa o JSON guardado no Finder">⤓ importar</button><button id="fixRefresh" class="icon small" title="Medir de novo (depois de importar o personagem no PoB e salvar o Snapshot)">↻</button></div>
-              <div id="fixBody"></div>
-            </div>
+        <div class="card c-ref" id="nextCard">
+          <div class="fold tight"><span>Depois e skips do ato</span><button class="lnk" id="nextToggle">mostrar ▸</button></div>
+          <div id="nextWrap" class="hidden">
+            <div class="kicker sub-k">Referência <span class="tag" id="nextTag">depois</span></div>
+            <div id="nextList"></div>
+            <div class="fold" id="skipsFold"><span id="skipsTitle">Skips neste ato</span><button class="lnk" id="skipsToggle">mostrar ▸</button></div>
+            <ul id="skipsList" class="skips hidden"></ul>
           </div>
         </div>
       </section>
 
-      <!-- GEARING e REFERÊNCIA -->
+      <!-- PERSONAGEM: a ficha como o jogo mostra -->
+      <section id="colC" class="col">
+        <div class="card c-char" id="charCard">
+          <div class="kicker">Personagem <span class="tag" id="charTag">ficha</span><span class="spacer"></span><span class="hint" id="charWhen"></span>
+            <button id="fichaRefresh" class="icon small" title="Atualizar a ficha agora: o Finder baixa o personagem da conta GGG (sessão do PoB 2), grava o Snapshot e mede no PoB. Sozinho, a ficha atualiza ao subir de nível e ao entrar na cidade (no máximo a cada 2 min).">⤓ atualizar</button></div>
+          <div id="charHead" class="char-head"></div>
+          <div id="charStats" class="stats"></div>
+          <div class="kicker sub-k">Inventário <span class="hint">como no jogo · clique num item para ler os mods · vermelho = slot vazio</span></div>
+          <div id="charDoll"></div>
+          <div id="itemDetail" class="item-detail hidden"></div>
+          <div class="kicker sub-k">Gems <span class="hint">skill, nível, supports encaixados · ○ = encaixe vazio</span></div>
+          <div id="charGems" class="gems"></div>
+        </div>
+      </section>
+
+      <!-- URGENTE, GEARING e REFERÊNCIA -->
       <section id="colR" class="col">
+        <div class="card c-urg" id="urgentCard">
+          <div class="kicker">Urgente <span class="tag" id="urgentTag">o que está mais longe do alvo</span></div>
+          <div id="urgentBody"></div>
+        </div>
         <div class="card c-gear" id="itemsCard">
           <div class="kicker">Gearing <span class="tag" id="itemsTag">o que procurar agora</span></div>
           <div id="itemsBody"></div>
@@ -96,9 +90,30 @@
           <div class="kicker">Gearing <span class="tag">próxima recompensa</span></div>
           <div id="questBody"></div>
         </div>
-        <div class="card c-gear" id="regexCard">
-          <div class="kicker">Gearing <span class="tag" id="regexTag">build</span><span class="spacer"></span><button id="regexRefresh" class="icon small" title="Procurar builds de novo na pasta do Finder">↻</button></div>
-          <div id="regexBody"></div>
+        <div class="card c-ref" id="mapCard">
+          <div class="fold tight"><span>Mapa do ato</span><button class="lnk" id="mapToggle">mostrar ▸</button></div>
+          <div id="mapWrap" class="hidden">
+            <svg id="actMap" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa esquemático do ato"></svg>
+            <div class="am-legend"><span class="am-k cur">você</span><span class="am-k nxt">próxima</span><span class="am-k seen">já passou</span><span class="am-k off">fora da rota</span><span class="am-wp">◆ waypoint</span><span class="hint">clique numa zona para pular até ela</span></div>
+          </div>
+        </div>
+        <div class="card c-ref" id="detailsCard">
+          <div class="fold tight"><span>Zona, guia de build, Build (Finder), Consertar completo e regex da build</span><button class="lnk" id="detailsToggle">abrir ▸</button></div>
+          <div id="details" class="hidden">
+            <div id="tabs" class="tabs"></div>
+            <div class="tabbox" id="tab-zona"><div id="zonaBody"></div></div>
+            <div class="tabbox" id="tab-guia"><div id="guiaBody"></div></div>
+            <div class="tabbox" id="tab-build">
+              <div class="card-head"><h3>Build por etapas (Finder)</h3><span class="spacer"></span><button id="buildRefresh" class="icon small" title="Recarregar as etapas do Finder">↻</button></div>
+              <div id="buildBody"></div>
+              <div class="card-head"><h3>Regex da build</h3><span class="spacer"></span><span class="tag" id="regexTag">build</span><button id="regexRefresh" class="icon small" title="Procurar builds de novo na pasta do Finder">↻</button></div>
+              <div id="regexBody"></div>
+            </div>
+            <div class="tabbox" id="tab-fix">
+              <div class="card-head"><h3>Consertar: o que está mais longe do alvo</h3><span class="spacer"></span><button id="fixImport" class="lnk" title="Importar o personagem: o Finder baixa o personagem da conta GGG com a sessão do PoB 2 (conta autorizada no PoB) e grava o Snapshot na pasta Builds do PoB 2; sem sessão, usa o JSON guardado no Finder">⤓ importar</button><button id="fixRefresh" class="icon small" title="Medir de novo (depois de importar o personagem no PoB e salvar o Snapshot)">↻</button></div>
+              <div id="fixBody"></div>
+            </div>
+          </div>
         </div>
         <div class="card c-ref" id="refCard">
           <div class="kicker">Referência</div>
@@ -110,6 +125,15 @@
         </div>
       </section>
     </main>
+
+    <!-- REGEX da loja: embaixo, perto da tela do jogo -->
+    <footer id="rxbar">
+      <span class="rx-k">Regex</span>
+      <div id="rxModes" class="rx-modes"></div>
+      <div id="rxText" class="rx-text" title="Cole na busca da loja (Ctrl+F no vendedor)">—</div>
+      <span id="rxFoot" class="rx-foot"></span>
+      <button id="rxCopy" class="copy big" title="Copiar a regex">📋 copiar</button>
+    </footer>
     <div id="toast" class="toast hidden"></div>
   </div>
   <script src="data/classes.js"></script>

@@ -142,6 +142,7 @@
       state.playerLevel = ev.level;
       if (ev.character) state.playerName = ev.character;
       if (ev.cls && noteClass(ev.cls)) render();
+      loadFicha(true, 'levelup');
       renderFooter();
       renderGuide(cur());
       renderBuild(cur());
@@ -161,6 +162,7 @@
         setIdx(0);
       }
       handleActSplit(ev);
+      if (TOWNS.has(ev.areaId)) loadFicha(true, 'cidade');
       const t = findTarget(ev);
       if (ev.areaId) state.visited.add(ev.areaId);
       if (t >= 0) {
@@ -953,43 +955,78 @@
   // em `Snapshot <nome>.xml` na pasta Builds do PoB 2. Se a conta não estiver autorizada no PoB, cai para os JSON
   // guardados na biblioteca do Finder (colados na interface dele) e mostra os dois erros se nada servir.
   const lower = (x) => String(x || '').toLowerCase();
-  async function importByGgg() {
-    let name = state.playerName;
-    if (!name) {
-      const list = await window.overlay.finderGet('/api/pob/characters?source=ggg');
-      if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
-      const chars = list.personagens || [];
-      const pick = chars.find((c) => c.atual) || chars.slice().sort((a, b) => (b.nivel || 0) - (a.nivel || 0))[0];
-      if (!pick) throw new Error('a conta GGG não tem personagem');
-      name = pick.nome;
-    }
-    const r = await window.overlay.finderGet('/api/pob/import-character?name=' + encodeURIComponent(name));
-    if (!r || r.ok === false) throw new Error((r && (r.erro || r.error)) || 'o Finder não importou');
-    return { r, via: 'conta GGG' };
+  const enc = encodeURIComponent;
+  // O personagem da conta GGG quando o Client.txt ainda não disse o nome: o marcado como atual, senão o de maior nível.
+  async function gggCurrentName() {
+    if (state.playerName) return state.playerName;
+    const list = await window.overlay.finderGet('/api/pob/characters?source=ggg');
+    if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
+    const chars = list.personagens || [];
+    const pick = chars.find((c) => c.atual) || chars.slice().sort((a, b) => (b.nivel || 0) - (a.nivel || 0))[0];
+    if (!pick) throw new Error('a conta GGG não tem personagem');
+    return pick.nome;
   }
-  async function importByLibrary() {
+  // Sem sessão GGG: o JSON guardado na biblioteca do Finder (o do personagem do log, senão o mais recente).
+  async function libraryPick() {
     const list = await window.overlay.finderGet('/api/pob/characters');
     if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
     const chars = list.personagens || [];
     if (!chars.length) throw new Error('nenhum JSON de personagem guardado no Finder (Minha conta GGG → Snapshot JSON oficial)');
     const mine = state.playerName && chars.find((c) => lower(c.nome) === lower(state.playerName));
-    const pick = mine || chars.slice().sort((a, b) => String(b.importado_em).localeCompare(String(a.importado_em)))[0];
-    const r = await window.overlay.finderGet('/api/pob/import-character?build=' + encodeURIComponent(pick.id));
-    if (!r || r.ok === false) throw new Error((r && (r.erro || r.error)) || 'o Finder não importou');
-    return { r, via: mine ? 'biblioteca do Finder' : 'biblioteca do Finder, personagem mais recente' };
+    return (mine || chars.slice().sort((a, b) => String(b.importado_em).localeCompare(String(a.importado_em)))[0]).id;
+  }
+  // Ficha do personagem (painel): itens e gems como o jogo mostra (JSON da GGG), medidas e alvos do PoB (Consertar).
+  // `refresh` baixa de novo (grava o Snapshot e mede); sem `refresh`, a última ficha gravada no Finder. A API da GGG
+  // tem limite de pedidos: fora do botão, no máximo um pedido a cada FICHA_FLOOR, só em levelup e ao entrar na cidade
+  // (onde o gear muda); um 429 devolve "espere N s" e a ficha espera.
+  const ficha = { data: null, error: null, loading: false, at: 0, waitUntil: 0, why: null };
+  const FICHA_FLOOR = 120000;
+  async function loadFicha(refresh, why) {
+    if (ficha.loading) return;
+    const now = Date.now();
+    if (refresh && why !== 'manual' && now - ficha.at < FICHA_FLOOR) return;
+    if (refresh && now < ficha.waitUntil) { showToast(`API da GGG: espere ${Math.ceil((ficha.waitUntil - now) / 1000)} s antes de atualizar a ficha`); return; }
+    ficha.loading = true; ficha.why = why || null; syncPanel();
+    const f = finderCfg();
+    const plan = f.build ? '&plan=' + enc(f.build) : '';
+    let r = null;
+    const errors = [];
+    if (!refresh) r = await window.overlay.finderGet('/api/pob/ficha?cache=1' + (state.playerName ? '&name=' + enc(state.playerName) : '') + plan);
+    else {
+      try {
+        r = await window.overlay.finderGet('/api/pob/ficha?refresh=1&name=' + enc(await gggCurrentName()) + plan);
+        if (!r || r.ok === false) throw new Error((r && r.erro) || 'o Finder não respondeu');
+      } catch (e) {
+        errors.push(e && e.message ? e.message : String(e));
+        try {
+          r = await window.overlay.finderGet('/api/pob/ficha?refresh=1&build=' + enc(await libraryPick()) + plan);
+          if (!r || r.ok === false) throw new Error((r && r.erro) || 'o Finder não respondeu');
+        } catch (e2) { errors.push(e2 && e2.message ? e2.message : String(e2)); r = null; }
+      }
+    }
+    ficha.loading = false;
+    if (!r || r.ok === false) {
+      ficha.error = errors.length ? errors.join(' · ') : ((r && r.erro) || 'o Finder não respondeu');
+      const m = /espere (\d+) s/.exec(ficha.error);
+      if (m) ficha.waitUntil = Date.now() + (Number(m[1]) + 5) * 1000;
+    } else {
+      ficha.data = r; ficha.error = null;
+      if (!r.cache) {
+        ficha.at = Date.now();
+        // a ficha traz as mesmas linhas do diagnóstico: a aba Consertar fica em dia sem medir de novo
+        fix.data = r; fix.error = null; fix.noPlan = !f.build; renderFix();
+        if (why === 'manual') showToast(`Ficha atualizada: ${r.personagem.nome} Lv ${r.personagem.nivel} (${(r.equipamento || []).length} itens, ${(r.gems || []).length} skills)`);
+      }
+    }
+    syncPanel();
   }
   async function importCharacter() {
-    if (fix.importing) return;
+    if (fix.importing || ficha.loading) return;
     fix.importing = true; renderFix();
-    let got = null;
-    const errors = [];
-    for (const step of [importByGgg, importByLibrary]) {
-      try { got = await step(); break; } catch (e) { errors.push((e && e.message) ? e.message : String(e)); }
-    }
+    await loadFicha(true, 'manual');
     fix.importing = false;
-    if (!got) { fix.data = null; fix.error = 'Importar: ' + errors.join(' · '); renderFix(); return; }
-    showToast(`Snapshot gravado via ${got.via}: ${got.r.nome} Lv ${got.r.nivel} (${got.r.itens} itens, ${got.r.nos} nós)`);
-    await loadFix();
+    if (ficha.error && !ficha.data) { fix.data = null; fix.error = 'Importar: ' + ficha.error; }
+    renderFix();
   }
   function fixRow(r) {
     const pct = Math.round((1 - r.distancia) * 100);
@@ -1346,7 +1383,8 @@
         playerLevel: state.playerLevel, visited: [...state.visited], cls: playerClass(), asc: state.detectedAsc || null,
         cfg: state.cfg, guideOpen: state.guideOpen,
         build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
-        rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan }
+        rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan },
+        ficha: { data: ficha.data, error: ficha.error, loading: ficha.loading, at: ficha.at, why: ficha.why }
       });
     }, 30);
   }
@@ -1532,6 +1570,7 @@
       else if (c.a === 'prev') setIdx(state.idx - 1);
       else if (c.a === 'fix') loadFix();
       else if (c.a === 'import') importCharacter();
+      else if (c.a === 'ficha') loadFicha(true, 'manual');
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();
       else if (c.a === 'builds') loadBuildList();
@@ -1557,6 +1596,7 @@
     loadBuildList();
     loadStages();
     loadRegexBuilds();
+    loadFicha(false);
     if (!state.cfg.clientTxt) $('statusText').textContent = 'Client.txt não encontrado — abra ⚙';
   }
   init();

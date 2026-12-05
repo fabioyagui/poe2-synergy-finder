@@ -10,6 +10,7 @@ import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -363,6 +364,37 @@ class HttpTests(unittest.TestCase):
             self.assertEqual((code, out["etapa"]), (200, "alvos do juiz (sem plano)"))
             d.assert_called_once_with(None, None)
 
+    def test_ficha_and_icon_routes(self):
+        """Ficha do personagem para o painel: sem `refresh` devolve a última gravada (ou 404 sem nenhuma); com `refresh=1`
+        e `name=` baixa da conta GGG e monta pelo `ficha.build` dentro do lock do motor. Ícone: só a CDN da GGG, e o
+        cache em disco responde sem rede."""
+        import hashlib
+        from src.lab import ficha, ggg_pob, service
+        with mock.patch.object(ficha, "load_cached", return_value=None):
+            self.assertEqual(self.get("/api/pob/ficha?cache=1&name=Exile")[0], 404)
+        cached = {"ok": True, "cache": True, "personagem": {"nome": "Exile"}}
+        with mock.patch.object(ficha, "load_cached", return_value=cached) as lc:
+            code, out = self.get("/api/pob/ficha?name=Exile")
+            self.assertEqual((code, out["personagem"]["nome"]), (200, "Exile"))
+            lc.assert_called_once_with("Exile")
+        payload = {"character": {"name": "Exile", "class": "Witch", "level": 12}}
+        built = {"ok": True, "personagem": {"nome": "Exile"}, "urgente": []}
+        with mock.patch.object(service, "_require_engine"), mock.patch.object(ggg_pob, "fetch_character", return_value=payload) as fc,                 mock.patch.object(ficha, "build", return_value=built) as fb:
+            code, out = self.get("/api/pob/ficha?refresh=1&name=Exile")
+            self.assertEqual((code, out), (200, built))
+            fc.assert_called_once_with("Exile")
+            fb.assert_called_once_with(payload, plan_path=None)
+        with mock.patch.object(ggg_pob, "fetch_character", side_effect=ValueError("autorize a conta")):
+            self.assertEqual(self.get("/api/pob/ficha?refresh=1&name=Exile")[0], 502)
+        self.assertEqual(self.get("/api/pob/ficha?name=Exile", app_name=None)[0], 403)
+        # ícone: origem fora da CDN -> 400; PNG já no cache -> 200 image/png sem pedir à rede (a tag <img> não manda cabeçalho)
+        self.assertEqual(self.get("/api/pob/icon?u=https://example.com/x.png", app_name=None)[0], 400)
+        url = "https://web.poecdn.com/gen/image/abc/Ring.png"
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ficha, "ICONS", Path(d)):
+            (Path(d) / (hashlib.sha1(url.encode()).hexdigest() + ".png")).write_bytes(bytes([0x89]) + b"PNG teste")
+            with urllib.request.urlopen(self.url + "/api/pob/icon?u=" + urllib.parse.quote(url, safe="")) as r:
+                self.assertEqual((r.status, r.headers.get("Content-Type"), r.read()[1:4]), (200, "image/png", b"PNG"))
+
     def test_characters_and_import_character_routes(self):
         """Personagens guardados no Finder (JSON da API da GGG) e a conversão em snapshot XML pelo motor: a rota
         passa o payload da biblioteca para `snapshot_import.save_snapshot` dentro do lock do motor."""
@@ -468,6 +500,40 @@ class GggPobTests(unittest.TestCase):
             self.mod.read_tokens(self.path)
         with mock.patch.object(self.mod, "settings_path", return_value=None):
             self.assertFalse(self.mod.status()["ok"])
+
+
+class FichaPureTests(unittest.TestCase):
+    """Itens e gems da ficha a partir do JSON da GGG (tamanho em células, raridade, frascos x charms, supports e encaixes vazios)."""
+    CHAR = {"character": {"name": "Exile", "class": "Huntress3", "level": 31, "league": "Standard", "equipment": [
+        {"inventoryId": "Offhand", "x": 0, "y": 0, "w": 2, "h": 3, "name": "Dragon Arrow", "typeLine": "Broadhead Quiver", "rarity": "Rare", "ilvl": 10,
+         "icon": "https://web.poecdn.com/gen/image/x/Q.png", "corrupted": True, "implicitMods": [{"description": "Adds 1 to 3 [Physical|Physical] Damage to [Attack|Attacks]"}],
+         "explicitMods": [{"description": "+1 to Level of all [Projectile] Skills"}], "enchantMods": ["30% increased Damage"], "requirements": [{"name": "Level", "values": [["6", 0]]}]},
+        {"inventoryId": "Flask", "x": 0, "w": 1, "h": 2, "typeLine": "Lesser Life Flask", "rarity": "Normal"},
+        {"inventoryId": "Flask", "x": 2, "w": 1, "h": 1, "typeLine": "Ruby Charm", "rarity": "Magic", "sockets": [{"group": 0}], "socketedItems": [{"typeLine": "Iron Rune"}]}],
+        "jewels": [{"inventoryId": "PassiveJewels", "x": 12, "w": 1, "h": 1, "typeLine": "Emerald", "rarity": "Rare"}],
+        "skills": [{"typeLine": "Blood Boil", "properties": [{"name": "[Buff], [Physical]", "values": []}, {"name": "Level", "values": [["9", 0]]}], "gemSockets": ["W", "W"], "socketedItems": []},
+                   {"typeLine": "Lightning Arrow", "properties": [{"name": "Level", "values": [["8", 0]]}, {"name": "Cost", "values": [["14 Mana", 0]]}], "gemSockets": ["W", "W", "W"],
+                    "socketedItems": [{"typeLine": "Elemental Focus", "support": True, "icon": "https://web.poecdn.com/gen/image/x/EF.png"}]},
+                   {"typeLine": "Solto", "support": True}]}}
+
+    def test_equipment_and_skills(self):
+        from src.lab import ficha
+        ch = ficha.snapshot_import.character_of(self.CHAR)
+        eq = ficha.equipment_of(ch)
+        self.assertEqual([(e["slot"], e["tipo"], e["w"], e["h"]) for e in eq], [("Offhand", "gear", 2, 3), ("Flask", "flask", 1, 2), ("Flask", "charm", 1, 1), ("PassiveJewels", "jewel", 1, 1)])
+        q = eq[0]
+        self.assertEqual((q["nome"], q["base"], q["raridade"], q["ilvl"], q["corrompido"]), ("Dragon Arrow", "Broadhead Quiver", "Rare", 10, True))
+        self.assertEqual((q["implicitos"], q["explicitos"], q["encantos"], q["requisitos"]),
+                         (["Adds 1 to 3 Physical Damage to Attacks"], ["+1 to Level of all Projectile Skills"], ["30% increased Damage"], ["Level 6"]))
+        self.assertEqual((eq[2]["encaixes"], eq[2]["runas"]), (1, ["Iron Rune"]))
+        sk = ficha.skills_of(ch)
+        self.assertEqual([(g["nome"], g["nivel"], g["encaixes"], g["vazios"], len(g["supports"])) for g in sk], [("Blood Boil", "9", 2, 2, 0), ("Lightning Arrow", "8", 3, 2, 1)])
+        self.assertEqual((sk[1]["custo"], sk[1]["supports"][0]["nome"], sk[0]["tags"]), ("14 Mana", "Elemental Focus", "Buff, Physical"))
+        self.assertEqual(ficha._urgent([{"estado": "ok", "distancia": 0}, {"estado": "longe", "distancia": 0.9}, {"estado": "perto", "distancia": 0.1}, {"estado": "médio", "distancia": 0.3}])[0]["distancia"], 0.9)
+        with self.assertRaises(ValueError):
+            ficha.icon_bytes("https://example.com/x.png")
+        with self.assertRaises(ValueError):
+            ficha.icon_bytes("https://web.poecdn.com/gen/image/x.jpg")
 
 
 class SnapshotImportPureTests(unittest.TestCase):

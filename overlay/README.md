@@ -62,26 +62,45 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   área do ato). O ato atual fica em destaque; "Todas as etapas" lista cada L<N> com o gear planejado. A pasta do Finder
   é configurável em ⚙ (padrão `C:/PoE2/poe2-synergy-finder`).
 - **Painel no 2º monitor** (⚙ ou Ctrl+Alt+P; desde 2026-12-05 é a tela principal, o overlay e a bússola começam
-  desligados): uma janela de tela cheia, aberta no monitor em que o overlay não está, com cartões separados por
-  assunto, cada um com a sua cor na borda e no rótulo (legenda na barra de cima). **Zona** (dourado): a zona real
-  (Client.txt), a próxima saída em letra grande com como chegar e a direção, as outras saídas numa linha, o mapa do
-  ato (clique numa zona para pular até ela). **Agora** (claro): a fila da zona, um item grande de cada vez com a
-  direção e as notas do passo da rota que fala do mesmo marco; a fila são os marcos da bússola (`data/nav.js`) com o
-  marco atual vindo da bússola (F8 feito, F7 voltar, clique num marco pula até ele; a fila vira sozinha quando o
-  Client.txt muda de zona) e, onde a zona não tem marcos (cidades), os passos da rota nessa zona; a última linha é
-  sempre o passo seguinte da rota. **Bússola** (azul): a regra do layout (`NAV_NOTE`, `data/layouts.js`), a nota de
-  layout do passo e os links poe2wiki/poe2db. **Gearing** (verde): o que procurar agora em fichas por categoria
-  (`data/items.js`, ilvl da zona, "NOVO a partir daqui"), a próxima recompensa de quest (a deste passo em destaque,
-  as seguintes do ato em cinza) e a build com a regex da loja (etapa do Finder, build por etapas e guia, cada uma com
-  copiar). **Referência** (cinza), dobrado até se pedir: os 3 passos seguintes, os skips do ato, os detalhes (abas
-  Zona com os passos da rota na zona, Guia de build, Build (Finder) e Consertar), NPCs do ato com os atalhos de
-  clique quando está na cidade, checklist "Antes de começar" e dicas de rush. O painel não lê o Client.txt nem guarda
-  progresso: a janela principal manda um retrato do estado a cada render (`panel:sync`) e o painel devolve comandos
-  (`panel:cmd`: próximo passo, pular, recarregar; `compassSet`/`compassStep` mexem no marco da bússola em main.js).
-  Posição, aba, detalhes abertos e tamanho da fonte (A−/A+) ficam na config (`panel`). Fechar o painel só o desliga;
-  ⚙ ou o atalho reabrem. Dev: `--screenshot` também grava `<png>-panel.png` (`--panelexec` roda JS no painel antes;
+  desligados; v3 no mesmo dia): uma janela de tela cheia, aberta no monitor em que o overlay não está, em três
+  colunas e com a regex da loja embaixo, perto da tela do jogo. A cor diz o assunto; três tamanhos de fonte (o
+  passo, a saída e os números da ficha grandes; texto corrente médio; cinza pequeno só no que se procura).
+  **Esquerda**: **Zona** (dourado): a zona real (Client.txt), a próxima saída em letra grande com a direção, as outras
+  saídas numa linha. **Agora** (claro): a fila da zona, um item grande de cada vez; a fila são os marcos da bússola
+  (`data/nav.js`) com o marco atual vindo da bússola (F8 feito, F7 voltar, clique num marco pula até ele; a fila
+  vira sozinha quando o Client.txt muda de zona) e, onde a zona não tem marcos (cidades), os passos da rota nessa
+  zona; a última linha é sempre o passo seguinte da rota. **Bússola** (azul): a regra do layout (`NAV_NOTE`,
+  `data/layouts.js`) e os links poe2wiki/poe2db. Depois e skips do ato ficam dobrados.
+  **Centro**: **Personagem** (marfim): a ficha do personagem o tempo todo: nome, ascendência, nível (e o nível do
+  Client.txt quando já passou do da ficha), liga; vida, escudo, mana, spirit, armadura, evasão, bloqueio, velocidade;
+  força/destreza/inteligência contra o que as gems e itens exigem (vermelho quando falta); resistências (vermelho
+  negativa, âmbar abaixo de 40); o **inventário no layout do jogo** (arma e mão 2 de 2x4 nas pontas, elmo 2x2,
+  peitoral 2x3, anéis e amuleto 1x1, luvas e botas 2x2, cinto 2x1, frascos 1x2 e charms embaixo) com o **ícone
+  oficial de cada item** da CDN da GGG, a borda na cor da raridade, runas encaixadas e corrupção marcadas, slot
+  vazio em vermelho (mão 2 apagada com arma de duas mãos), troca de arma e joias da árvore em miniaturas; clique num
+  item abre os mods; e as **gems** com ícone, nível, custo, a skill principal marcada, os supports encaixados em
+  ícones e cada encaixe vazio como um círculo vermelho. Itens e gems vêm do JSON da API da GGG (o que o jogo mostra);
+  os números e os alvos, do PoB 2 headless do Finder (`/api/pob/ficha`, `src/lab/ficha.py`; ícones por
+  `/api/pob/icon`, guardados em `data/cache/icons`). A ficha atualiza sozinha ao subir de nível e ao entrar na cidade
+  (onde o gear muda), no máximo a cada 2 min por causa do limite da API da GGG (um 429 faz esperar o tempo pedido);
+  **⤓ atualizar** força. Ao abrir, mostra a última ficha gravada no Finder sem pedir à GGG.
+  **Direita**: **Urgente** (vermelho): as duas linhas do Consertar mais longe do alvo (estado longe ou médio), com o
+  número, a barra e como resolver; o alvo é a etapa do plano (build em ⚙) ou as metas por faixa do juiz.
+  **Gearing** (verde): o que procurar agora em fichas por categoria (`data/items.js`, ilvl da zona, "NOVO a partir
+  daqui") e a próxima recompensa de quest. **Referência** (cinza), dobrada até se pedir: mapa do ato (clique numa
+  zona para pular até ela), detalhes (abas Zona, Guia de build, Build (Finder) com a regex da build, Consertar
+  completo), NPCs do ato com os atalhos de clique quando está na cidade, checklist "Antes de começar" e dicas.
+  **Embaixo**: a **regex da loja** em quatro modos, com copiar: **Genérico** (`life|movement|elemental|fire r|cold
+  r|lightning r`), **Cidade** (tokens curtos no estilo do `VENDOR_TOKENS` do Finder para as categorias de gearing que
+  já rolam no ilvl da zona do ato), **Nível** (as mesmas, pelo nível do personagem: o que ele já pode usar) e
+  **Build** (a etapa do Finder, a build por etapas ou o guia). O modo fica na config (`panel.regexMode`).
+  O painel não lê o Client.txt nem guarda progresso: a janela principal manda um retrato do estado a cada render
+  (`panel:sync`, com a ficha) e o painel devolve comandos (`panel:cmd`: próximo passo, pular, recarregar, `ficha`;
+  `compassSet`/`compassStep` mexem no marco da bússola em main.js). Posição, aba, detalhes abertos, modo da regex e
+  tamanho da fonte (A−/A+) ficam na config (`panel`). Fechar o painel só o desliga; ⚙ ou o atalho reabrem. Dev:
+  `--screenshot` também grava `<png>-panel.png` (`--panelexec` roda JS no painel antes; `--panelwait=<ms>` espera;
   `--compassidx=N` põe a bússola no marco N); um erro de render aparece no cartão Agora em vez de travar em
-  "Carregando rota…".
+  "Carregando rota…". A CSP do painel aceita imagens de `127.0.0.1`/`localhost` (os ícones vêm do Finder).
 - **Bússola (seta + marcos da zona)**: uma segunda janela de tela cheia, transparente, que nunca recebe clique. Ao
   entrar numa zona (Client.txt) ela mostra uma seta grande no centro e, na lateral, o trilho de marcos daquela zona
   (`renderer/data/nav.js`, editado à mão; frases que só descrevem o layout ficam em `NAV_NOTE` e aparecem sob o nome
@@ -108,7 +127,9 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   a conta GGG pela sessão OAuth do PoB 2 instalado (`src/lab/ggg_pob.py` do Finder lê e renova o token do
   `Settings.xml` do PoB; a conta precisa estar autorizada no PoB: Import from website → Authorize), com o nome do
   Client.txt ou o personagem atual da conta, e só então o JSON guardado — ver
-  `docs/2026-12-05-importar-personagem-consertar.md`. Dev: `--panelwait=<ms>` espera o
+  `docs/2026-12-05-importar-personagem-consertar.md`. Desde o painel v3, **⤓ importar** e **⤓ atualizar** são o
+  mesmo pedido (`/api/pob/ficha?refresh=1`): baixa, grava o Snapshot, mede e devolve a ficha com as linhas do
+  Consertar; a aba Consertar fica em dia sem medir de novo. Dev: `--panelwait=<ms>` espera o
   Consertar carregar entre o `--panelexec` e a captura.
 - **Leitura da zona (🗺)** e tabuleiros 3x3: estruturas vazias (`layouts.js`, `maps.js`); preencher zona a zona.
 

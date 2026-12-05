@@ -1,15 +1,18 @@
-/* PoE2 Rush Overlay: painel do 2º monitor (v2, 2026-12-05).
+/* PoE2 Rush Overlay: painel do 2º monitor (v3, 2026-12-05).
  *
- * Uma janela de tela cheia com cartões separados por assunto, cada um com a sua cor (panel.css):
- *   ZONA (dourado)      onde estou, a próxima saída em letra grande, o mapa do ato
- *   AGORA (claro)       a fila da zona: os marcos da bússola (data/nav.js) ou, onde não há marcos, os passos da rota
- *                       nesta zona; um item grande de cada vez, F8 marca feito, a fila vira sozinha ao mudar de zona
- *   BÚSSOLA (azul)      a regra do layout da zona (NAV_NOTE, data/layouts.js) e os links
- *   GEARING (verde)     o que procurar agora (data/items.js), a próxima recompensa, a build e a regex da loja
- *   REFERÊNCIA (cinza)  o que só se lê quando se pede: depois, skips, detalhes (abas antigas), NPCs, checklist, dicas
+ * Uma janela de tela cheia, três colunas e a regex da loja embaixo (perto da tela do jogo):
+ *   esquerda  ZONA (dourado) onde estou e a saída; AGORA (claro) a fila da zona, um item grande de cada vez (F8 marca
+ *             feito); BÚSSOLA (azul) a regra do layout; depois/skips dobrados
+ *   centro    PERSONAGEM (marfim): a ficha do personagem como o jogo mostra: nome, classe, nível, liga; vida, escudo,
+ *             mana, spirit, armadura, evasão, bloqueio, atributos contra o exigido, resistências; o inventário no layout
+ *             do jogo com o ícone oficial de cada item (slot vazio em vermelho); as gems com os supports encaixados.
+ *             Itens e gems vêm do JSON da GGG; os números, do PoB 2 headless (Finder: /api/pob/ficha, src/lab/ficha.py).
+ *   direita   URGENTE (vermelho) as duas linhas do Consertar mais longe do alvo; GEARING (verde) o que procurar e a
+ *             próxima recompensa; REFERÊNCIA (cinza, dobrada) mapa do ato, zona, guia, Build, Consertar completo, NPCs
+ *   embaixo   REGEX da loja em quatro modos: genérico, cidade (ilvl da zona), nível (do personagem), build (Finder)
  * Não lê o Client.txt nem guarda progresso: a janela principal (app.js) manda um retrato do estado a cada render
- * (`panel:state`: passo atual, zona real, nível, visitadas, config, builds do Finder, bússola) e este arquivo só
- * desenha. Cliques que mudam o estado voltam como `panel:cmd` (passo: app.js; marco da bússola: main.js).
+ * (`panel:state`: passo atual, zona real, nível, visitadas, config, builds do Finder, ficha, bússola) e este arquivo só
+ * desenha. Cliques que mudam o estado voltam como `panel:cmd` (passo, ficha: app.js; marco da bússola: main.js).
  * A lógica de rota (passos visíveis, saída, itens) é copiada de app.js de propósito: as duas janelas têm layouts
  * diferentes e a principal continua funcionando sem esta. */
 (() => {
@@ -39,7 +42,7 @@
   const areaName = (id) => (AREAS[id] || {}).n || id || '';
   const clamp = (v, n) => Math.max(0, Math.min(v || 0, n));
 
-  const st = { snap: null, all: [], steps: [], idx: 0, visited: new Set(), tab: 'zona', skipsOpen: false, tipsOpen: false };
+  const st = { snap: null, all: [], steps: [], idx: 0, visited: new Set(), tab: 'zona', skipsOpen: false, tipsOpen: false, nextOpen: false, mapOpen: false, selItem: null };
   const cfg = () => (st.snap && st.snap.cfg) || {};
   const cur = () => st.steps[st.idx];
   const cmd = (c) => window.overlay.panelCmd(c);
@@ -724,6 +727,203 @@
     }));
   }
 
+  // ---------- PERSONAGEM: a ficha (src/lab/ficha.py via app.js: st.snap.ficha) ----------
+  const finderUrl = () => String((cfg().finder || {}).url || 'http://127.0.0.1:8777').replace(/\/+$/, '');
+  const iconUrl = (u) => (u ? `${finderUrl()}/api/pob/icon?u=${encodeURIComponent(u)}` : '');
+  // O inventário do jogo em células (coluna, linha, largura, altura numa grade de 10 colunas): arma e mão 2 nas pontas,
+  // elmo em cima, peitoral no meio com os anéis ao lado, luvas e botas embaixo, cinto sob o peitoral, frascos e charms.
+  const DOLL = { Weapon: [1, 1, 2, 4], Offhand: [9, 1, 2, 4], Helm: [5, 1, 2, 2], Amulet: [7, 2, 1, 1], BodyArmour: [5, 3, 2, 3], Ring: [4, 4, 1, 1], Ring2: [7, 4, 1, 1],
+    Gloves: [2, 5, 2, 2], Boots: [8, 5, 2, 2], Belt: [5, 6, 2, 1], Flask0: [3, 7, 1, 2], Flask1: [4, 7, 1, 2], Charm0: [6, 7, 1, 1], Charm1: [7, 7, 1, 1], Charm2: [8, 7, 1, 1] };
+  const SLOT_PT = { Weapon: 'arma', Offhand: 'mão 2', Helm: 'elmo', Amulet: 'amul.', BodyArmour: 'peitoral', Ring: 'anel', Ring2: 'anel', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Flask0: 'frasco', Flask1: 'frasco', Charm0: 'charm', Charm1: 'charm', Charm2: 'charm' };
+  const TWO_HANDED = /Quarterstaff|Crossbow|Two Hand|Staff|Spear/i;
+  const rar = (it) => 'r-' + String(it.raridade || 'normal').toLowerCase();
+  function dollKey(it) { if (it.tipo === 'flask') return 'Flask' + it.x; if (it.tipo === 'charm') return 'Charm' + (it.x - 2); return it.slot; }
+  function itemTitle(it) {
+    const L = [it.nome || it.base, it.nome ? it.base : null, `${it.raridade}${it.ilvl ? ' · ilvl ' + it.ilvl : ''}${it.corrompido ? ' · corrompido' : ''}`];
+    if ((it.requisitos || []).length) L.push('Requer ' + it.requisitos.join(', '));
+    (it.implicitos || []).forEach((m) => L.push(m));
+    if ((it.explicitos || []).length) L.push('—');
+    (it.explicitos || []).forEach((m) => L.push(m));
+    (it.encantos || []).forEach((m) => L.push('✦ ' + m));
+    if ((it.runas || []).length) L.push('Runas: ' + it.runas.join(', '));
+    return L.filter(Boolean).join('\n');
+  }
+  function renderDoll(f) {
+    const items = f.equipamento || [];
+    const byKey = {};
+    items.forEach((it) => { const k = dollKey(it); if (DOLL[k]) byKey[k] = it; });
+    const weapon = byKey.Weapon;
+    const twoHanded = weapon && TWO_HANDED.test(weapon.base || '');
+    const charms = items.filter((it) => it.tipo === 'charm').length;
+    let h = '';
+    for (const [k, [c, r, w, hh]] of Object.entries(DOLL)) {
+      const it = byKey[k];
+      const style = `grid-column:${c} / span ${w};grid-row:${r} / span ${hh}`;
+      if (it) {
+        const open = it.encaixes ? it.encaixes - (it.runas || []).length : 0;
+        h += `<div class="slot ${rar(it)}${st.selItem === k ? ' sel' : ''}" style="${style}" data-k="${k}" title="${esc(itemTitle(it))}">` +
+          (it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : `<span>${esc(it.base || '')}</span>`) +
+          (it.encaixes ? `<i class="rn${open ? ' open' : ''}">${it.encaixes - open}/${it.encaixes}</i>` : '') + (it.corrompido ? '<i class="corr">✗</i>' : '') + '</div>';
+      } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {
+        h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
+      } else {
+        h += `<div class="slot empty${w === 1 && hh === 1 ? ' one' : ''}" style="${style}" title="Slot vazio (${SLOT_PT[k]}): qualquer item já ajuda (vida e resistência)"><span>${SLOT_PT[k]}</span></div>`;
+      }
+    }
+    const swap = items.filter((it) => it.slot === 'Weapon2' || it.slot === 'Offhand2');
+    const jewels = items.filter((it) => it.tipo === 'jewel');
+    const mini = (it) => `<span class="mini ${rar(it)}" title="${esc(itemTitle(it))}">${it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : ''}${esc(it.nome || it.base)}</span>`;
+    let extra = '';
+    if (swap.length) extra += `<span>troca de arma:</span>${swap.map(mini).join('')}`;
+    if (jewels.length) extra += `<span>joias na árvore (${jewels.length}):</span>${jewels.map(mini).join('')}`;
+    return `<div class="doll">${h}</div>${extra ? `<div class="doll-extra">${extra}</div>` : ''}`;
+  }
+  function renderItemDetail(f) {
+    const box = $('itemDetail');
+    const it = (f.equipamento || []).find((x) => dollKey(x) === st.selItem);
+    box.classList.toggle('hidden', !it);
+    if (!it) return;
+    const li = (arr, cls) => (arr || []).map((m) => `<div class="${cls}">${esc(m)}</div>`).join('');
+    box.innerHTML = `<div class="nm ${rar(it)}">${esc(it.nome || it.base)}</div><div class="bs">${esc(it.nome ? it.base + ' · ' : '')}${esc(it.raridade)}${it.ilvl ? ' · ilvl ' + it.ilvl : ''}${(it.requisitos || []).length ? ' · requer ' + esc(it.requisitos.join(', ')) : ''}${it.corrompido ? ' · <span style="color:#d20000">corrompido</span>' : ''}</div>` +
+      li(it.implicitos, 'imp') + ((it.implicitos || []).length && (it.explicitos || []).length ? '<hr>' : '') + li(it.explicitos, 'exp') + li(it.encantos, 'ench') +
+      ((it.runas || []).length ? `<div class="rune">Runas: ${esc(it.runas.join(', '))}</div>` : '') + (it.encaixes && (it.runas || []).length < it.encaixes ? `<div style="color:var(--red)">${it.encaixes - it.runas.length} encaixe(s) de runa vazio(s)</div>` : '');
+  }
+  function renderStats(f) {
+    const m = f.medidas || {};
+    const num = (k) => Number(m[k]) || 0;
+    const r0 = (k) => Math.round(num(k));
+    const tile = (k, v, cls, extra) => `<div class="tile ${cls || ''}"><div class="k">${k}</div><div class="v">${v}</div>${extra || ''}</div>`;
+    let h = tile('Vida', r0('Life'), 't-life') + tile('Escudo', r0('EnergyShield'), 't-es') + tile('Mana', r0('Mana') || r0('ManaUnreserved'), 't-mana') +
+      tile('Spirit', `${r0('SpiritUnreserved')}<small>de ${r0('Spirit')}</small>`, 't-spirit');
+    const move = m.EffectiveMovementSpeedMod ? Math.round((Number(m.EffectiveMovementSpeedMod) - 1) * 100) : 0;
+    h += `<div class="row2">${tile('Armadura', r0('Armour'), 'sm')}${tile('Evasão', r0('Evasion'), 'sm')}${tile('Bloqueio', r0('BlockChance') + '%', 'sm')}${tile('Movimento', (move >= 0 ? '+' : '') + move + '%', 'sm' + (move <= 0 ? ' warn' : ''))}</div>`;
+    h += '<div class="attrs">' + [['Força', 'Str'], ['Destreza', 'Dex'], ['Inteligência', 'Int']].map(([k, a]) => {
+      const got = r0(a), need = r0('Req' + a);
+      return tile(k, got, 'sm' + (got < need ? ' low' : ''), `<div class="req">${got < need ? 'faltam ' + (need - got) + ' para ' : 'exige '}${need}</div>`);
+    }).join('') + '</div>';
+    h += '<div class="res">' + [['Fogo', 'FireResist', 't-fire'], ['Gelo', 'ColdResist', 't-cold'], ['Raio', 'LightningResist', 't-light'], ['Caos', 'ChaosResist', 't-chaos']].map(([k, a, c]) => {
+      const v = r0(a);
+      return tile(k, v + '%', c + (v < 0 ? ' low' : v < 40 ? ' warn' : ''));
+    }).join('') + '</div>';
+    $('charStats').innerHTML = h;
+  }
+  function renderGems(f) {
+    const gems = f.gems || [];
+    const main = f.skill_principal;
+    $('charGems').innerHTML = gems.length ? gems.map((g) => {
+      const sups = (g.supports || []).map((x) => `<img src="${esc(iconUrl(x.icon))}" alt="" title="${esc(x.nome)}${x.nivel ? ' (nível ' + esc(x.nivel) + ')' : ''}">`).join('') +
+        Array.from({ length: g.vazios || 0 }, () => '<span class="hole" title="Encaixe de support vazio: um Jeweller\'s Orb ou uma gema bruta de suporte">○</span>').join('');
+      return `<div class="gem-row"><img class="g" src="${esc(iconUrl(g.skill_icon || g.icon))}" alt="" title="${esc(g.tags || '')}"><div class="gi"><div class="gn">${esc(g.nome)}${g.nome === main ? '<span class="main">principal</span>' : ''}</div>` +
+        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div></div><div class="sups">${sups}</div></div>`;
+    }).join('') : '<div class="line muted">Sem gems no JSON do personagem.</div>';
+  }
+  function renderChar() {
+    const F = st.snap.ficha || {};
+    const f = F.data;
+    const when = $('charWhen');
+    if (!f) {
+      $('charTag').textContent = F.loading ? 'baixando…' : 'sem ficha';
+      when.textContent = '';
+      $('charHead').innerHTML = F.loading ? '<div class="line">Baixando o personagem da conta GGG e medindo no PoB… (até 20 s na primeira vez: o motor do Finder sobe)</div>'
+        : `<div class="line">${F.error ? '⚠ ' + esc(F.error) : 'Nenhuma ficha ainda.'}</div><div class="line muted small">⤓ atualizar baixa o personagem da conta GGG com a sessão do PoB 2 (conta autorizada no PoB: Import from website → Authorize) pelo Finder aberto, grava o Snapshot e mede. Depois a ficha atualiza sozinha ao subir de nível e ao entrar na cidade.</div>`;
+      $('charStats').innerHTML = ''; $('charDoll').innerHTML = ''; $('charGems').innerHTML = ''; $('itemDetail').classList.add('hidden');
+      return;
+    }
+    const P = f.personagem || {};
+    $('charTag').textContent = F.loading ? 'atualizando…' : (f.cache ? 'última ficha gravada' : 'ficha de agora');
+    const mins = f.cache ? f.minutos : Math.max(0, Math.round((Date.now() - (F.at || Date.now())) / 60000));
+    when.textContent = `${f.quando ? 'baixada ' + String(f.quando).replace('T', ' ').slice(0, 16) : ''}${mins > 0 ? ' · há ' + mins + ' min' : ''}${F.error ? ' · ⚠ ' + F.error : ''}`;
+    when.title = F.error || '';
+    const live = st.snap.playerLevel && P.nivel && st.snap.playerLevel > P.nivel ? ` <span class="lg">(no jogo já é <b>L${st.snap.playerLevel}</b>)</span>` : '';
+    $('charHead').innerHTML = `<span class="nm">${esc(P.nome || '?')}</span><span class="cl">${esc(P.ascendencia || P.classe || '')}${P.ascendencia && P.classe ? ' <span class="lg">(' + esc(P.classe) + ')</span>' : ''}</span><span class="lv">L${esc(P.nivel || '?')}</span>${live}` +
+      `<span class="lg">${esc(P.liga || '')}${f.etapa ? ' · ' + esc(f.etapa) : ''}</span>`;
+    renderStats(f);
+    $('charDoll').innerHTML = renderDoll(f);
+    $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
+    renderItemDetail(f);
+    renderGems(f);
+  }
+  function wireSlots(f) {
+    $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
+  }
+
+  // ---------- URGENTE: as duas linhas do Consertar mais longe do alvo ----------
+  function renderUrgent() {
+    const F = st.snap.ficha || {}, X = st.snap.fix || {};
+    const f = F.data;
+    const rows = f ? (f.urgente || []) : ((X.data && X.data.consertar) || []).filter((r) => r.estado === 'longe' || r.estado === 'médio').slice(0, 2);
+    const src = f || X.data;
+    $('urgentTag').textContent = src ? (src.etapa ? `contra ${src.etapa}` : 'o que está mais longe do alvo') : 'sem medida';
+    if (!src) { $('urgentBody').innerHTML = `<div class="line muted">${F.loading || X.loading ? 'Medindo…' : 'Sem ficha: ⤓ atualizar no Personagem.'}</div>`; return; }
+    if (!rows.length) { $('urgentBody').innerHTML = `<div class="ur-ok">✓ Nada longe do alvo<small>${(src.em_dia || []).length} linha(s) em dia · ${(src.consertar || []).length} perto do alvo (Consertar completo em Referência)</small></div>`; return; }
+    $('urgentBody').innerHTML = rows.map((r) => {
+      const pct = Math.round((1 - r.distancia) * 100);
+      return `<div class="ur-row fx-${r.estado === 'médio' ? 'medio' : 'longe'}"><div class="ur-top"><span class="ur-nm">${esc(r.nome)}</span><span class="ur-val">${esc(r.atual)} <small>de ${esc(r.alvo)}</small></span></div>` +
+        `<div class="fx-bar"><i style="width:${pct}%"></i></div>${(r.detalhe || []).map((d) => `<div class="ur-det">${esc(d)}</div>`).join('')}<div class="ur-how">${esc(r.como)}</div></div>`;
+    }).join('') + `<div class="fold"><span>${(src.consertar || []).length - rows.length} outra(s) linha(s) e ${(src.em_dia || []).length} em dia</span><span class="muted small">alvos: ${src.etapa && src.etapa.includes('juiz') ? 'metas por faixa do juiz (método, não regra do jogo)' : 'a etapa do plano'}</span></div>`;
+  }
+
+  // ---------- REGEX da loja (barra de baixo): genérico, cidade, nível, build ----------
+  // Tokens curtos no estilo do `stages.VENDOR_TOKENS` do Finder, escolhidos pelas categorias de gearing (data/items.js)
+  // que já rolam no nível: a busca da loja aceita regex; `|` separa alternativas.
+  const CAT_TOKEN = { Vida: 'life', Res: 'fire r|cold r|lightning r', 'Todas res': 'elemental', Bota: 'movement', Caos: 'chaos r', Spirit: 'spirit', Arma: 'phys', '+Skills': 'of all', 'Arma +skills': 'of all', Luva: 'attack sp' };
+  const GENERIC_RX = 'life|movement|elemental|fire r|cold r|lightning r';
+  function levelRegex(lv) {
+    const toks = [];
+    (ITEMS.summary || []).forEach((cat) => {
+      const tk = CAT_TOKEN[cat];
+      if (tk && ITEMS.thresholds.some((t) => t.cat === cat && t.lv <= lv + 2)) tk.split('|').forEach((x) => { if (!toks.includes(x)) toks.push(x); });
+    });
+    return toks.join('|');
+  }
+  function buildRegexOf(s) {
+    const b = st.snap.build || {};
+    if (b.stages && b.stages.length) {
+      const { here, now } = stagesForStep(s);
+      const stg = here || now;
+      if (stg && stageRegex(stg, s)) return { rx: stageRegex(stg, s), foot: `${stg.titulo} · ato ${s.act}` };
+    }
+    const rxb = ((st.snap.rx || {}).list || []).find((x) => x.path === cfg().regexBuild);
+    if (rxb) {
+      const r = actLevelRange(s.act);
+      const fit = r ? rxb.etapas.filter((e) => e.level <= r.end) : [];
+      const e = fit.length ? fit[fit.length - 1] : rxb.etapas[0];
+      if (e && e.regex) return { rx: e.regex, foot: `${rxb.nome} · etapa L${e.level}` };
+    }
+    const g = GUIDES[cfg().buildGuide];
+    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    if (v && v.regex) return { rx: v.regex, foot: `guia ${g.name}` };
+    return { rx: '', foot: 'sem build escolhida (⚙ no overlay: build do Finder, build por etapas ou guia)' };
+  }
+  const RX_MODES = [['generico', 'Genérico'], ['cidade', 'Cidade'], ['nivel', 'Nível'], ['build', 'Build']];
+  function renderRegexBar(s) {
+    const away = transitArea(s);
+    const a = AREAS[away || s.area] || {};
+    const zoneLv = a.lv || (actLevelRange(s.act) || {}).start || 1;
+    const lvl = st.snap.playerLevel || zoneLv;
+    const mode = RX_MODES.some(([m]) => m === (cfg().panel || {}).regexMode) ? cfg().panel.regexMode : 'cidade';
+    const opts = {
+      generico: { rx: GENERIC_RX, foot: 'vale em qualquer loja' },
+      cidade: { rx: levelRegex(zoneLv), foot: `ato ${s.act} · ilvl ${zoneLv}${a.town ? ' (cidade)' : ''}` },
+      nivel: { rx: levelRegex(lvl), foot: `o que você já pode usar · L${lvl}` },
+      build: buildRegexOf(s)
+    };
+    $('rxModes').innerHTML = RX_MODES.map(([m, l]) => `<button class="${m === mode ? 'on' : ''}" data-m="${m}">${l}${m === 'cidade' ? ' · Ato ' + s.act : m === 'nivel' ? ' · L' + lvl : ''}</button>`).join('');
+    $('rxModes').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      const p = cfg().panel || {};
+      if (st.snap && st.snap.cfg) st.snap.cfg.panel = { ...p, regexMode: b.dataset.m };
+      window.overlay.setConfig({ panel: { regexMode: b.dataset.m } });
+      renderRegexBar(cur());
+    }));
+    const o = opts[mode];
+    const t = $('rxText');
+    t.textContent = o.rx || o.foot;
+    t.classList.toggle('none', !o.rx);
+    $('rxFoot').textContent = o.rx ? `${o.foot} · ${o.rx.length} caracteres` : '';
+    $('rxCopy').dataset.copy = o.rx || '';
+    $('rxCopy').disabled = !o.rx;
+  }
+
   // ---------- comuns ----------
   let toastTimer = null;
   function showToast(msg) {
@@ -749,9 +949,15 @@
     st.tab = (cfg().panel || {}).tab || st.tab;
     applyVisuals();
     renderTop(s); renderStrip(s);
-    renderHere(s); renderActMap(s); renderNext(s); renderSkips(s);
-    renderNow(s); renderBuss(s); renderDetails(s);
-    renderItems(s); renderQuests(s); renderRegex(s); renderNpc(s); renderSetup(s);
+    renderHere(s); renderNow(s); renderBuss(s);
+    $('nextToggle').textContent = st.nextOpen ? 'esconder ▾' : 'mostrar ▸'; $('nextWrap').classList.toggle('hidden', !st.nextOpen);
+    if (st.nextOpen) { renderNext(s); renderSkips(s); }
+    renderChar(); renderUrgent();
+    renderItems(s); renderQuests(s);
+    $('mapToggle').textContent = st.mapOpen ? 'esconder ▾' : 'mostrar ▸'; $('mapWrap').classList.toggle('hidden', !st.mapOpen);
+    if (st.mapOpen) renderActMap(s);
+    renderDetails(s); renderRegex(s); renderNpc(s); renderSetup(s);
+    renderRegexBar(s);
   }
 
   function wire() {
@@ -775,6 +981,10 @@
       if (v && st.tab === 'fix' && st.snap.fix && !st.snap.fix.data && !st.snap.fix.loading) cmd({ a: 'fix' });
     });
     $('skipsToggle').addEventListener('click', () => { st.skipsOpen = !st.skipsOpen; const s = cur(); if (s) renderSkips(s); });
+    $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
+    $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
+    $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
+    $('rxCopy').addEventListener('click', async () => { const v = $('rxCopy').dataset.copy; if (!v) return; await window.overlay.copyText(v); showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendedor)'); });
     $('setupToggle').addEventListener('click', () => { setupOpen = !setupOpen; renderSetup(cur()); });
     $('tipsToggle').addEventListener('click', () => { st.tipsOpen = !st.tipsOpen; $('tipsList').classList.toggle('hidden', !st.tipsOpen); $('tipsToggle').textContent = st.tipsOpen ? 'esconder ▾' : 'mostrar ▸'; });
     $('tipsList').innerHTML = (R.tips || []).map((t) => `<li>${esc(t)}</li>`).join('');

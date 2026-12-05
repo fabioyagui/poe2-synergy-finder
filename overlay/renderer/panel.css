@@ -1,7 +1,8 @@
-/* Painel do 2º monitor (v2, 2026-12-05): cartões separados por assunto, cada um com a cor do assunto na borda
- * esquerda e no rótulo. ZONA (dourado): onde estou, saída, mapa. AGORA (claro): a fila da zona, um item grande de
- * cada vez. BÚSSOLA (azul): a regra do layout. GEARING (verde): o que procurar, recompensas, build e regex.
- * REFERÊNCIA (cinza): o que só se lê quando se pede (depois, skips, detalhes, NPCs, checklist, dicas). */
+/* Painel do 2º monitor (v3, 2026-12-05): três colunas e a regex embaixo. Esquerda: ZONA (dourado), AGORA (claro),
+ * BÚSSOLA (azul). Centro: PERSONAGEM (marfim): a ficha como o jogo mostra (inventário em células, ícones da GGG, gems).
+ * Direita: URGENTE (vermelho), GEARING (verde), REFERÊNCIA (cinza, dobrada). Três tamanhos de fonte: grande (o passo,
+ * a saída, os números da ficha), médio (texto corrente), pequeno (cinza, só quando se procura). A cor diz o assunto,
+ * nunca enfeita. */
 :root {
   --bg: #0e1014;
   --bg2: #1a1d23;
@@ -23,6 +24,9 @@
   --gear: #7fc48a;
   --ref: #8b8778;
   --buss: #6fb3e0;
+  --char: #e9dcc0;
+  --urg: #e0584f;
+  --cell: 42px;
   font-size: 15px;
 }
 * { box-sizing: border-box; }
@@ -75,6 +79,7 @@ button.link:hover { color: var(--gold2); }
 button.lnk { background: none; border: none; color: var(--blue); padding: 0; font-size: 0.84rem; white-space: nowrap; }
 button.lnk:hover { color: #dff3ff; text-decoration: underline; }
 button.copy { background: rgba(215,182,92,0.12); border-color: var(--border); color: var(--gold2); font-size: 0.82rem; padding: 2px 8px; margin-right: 6px; }
+button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 700; }
 
 /* ---- trilha de zonas do ato ---- */
 .actstrip { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,0.02); }
@@ -86,7 +91,7 @@ button.copy { background: rgba(215,182,92,0.12); border-color: var(--border); co
 .actstrip .zn .mk { margin-left: 3px; opacity: 0.8; }
 
 /* ---- colunas e cartões por assunto ---- */
-#cols { flex: 1; display: grid; grid-template-columns: minmax(360px, 3fr) minmax(520px, 4.6fr) minmax(360px, 3fr); gap: 10px; padding: 10px 14px; min-height: 0; }
+#cols { flex: 1; display: grid; grid-template-columns: minmax(340px, 3fr) minmax(560px, 4.4fr) minmax(360px, 3.2fr); gap: 10px; padding: 10px 14px; min-height: 0; }
 .col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .col::-webkit-scrollbar { width: 7px; }
 .col::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 4px; }
@@ -96,6 +101,8 @@ button.copy { background: rgba(215,182,92,0.12); border-color: var(--border); co
 .card.c-gear { border-left-color: var(--gear); } .card.c-gear .kicker { color: var(--gear); }
 .card.c-ref { border-left-color: var(--ref); } .card.c-ref .kicker { color: var(--ref); }
 .card.c-buss { border-left-color: var(--buss); } .card.c-buss .kicker { color: var(--buss); }
+.card.c-char { border-left-color: var(--char); } .card.c-char .kicker { color: var(--char); }
+.card.c-urg { border-left-color: var(--urg); background: rgba(224, 88, 79, 0.07); } .card.c-urg .kicker { color: var(--urg); }
 .kicker { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
 .kicker .tag { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
 .kicker .hint { font-size: 0.7rem; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--muted); }
@@ -271,3 +278,100 @@ button.copy { background: rgba(215,182,92,0.12); border-color: var(--border); co
 .tips li { margin: 3px 0; }
 
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40, 36, 24, 0.96); border: 1px solid var(--gold); color: var(--gold2); padding: 8px 16px; border-radius: 8px; font-size: 0.95rem; z-index: 50; }
+
+/* ---- PERSONAGEM: a ficha ---- */
+.char-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+.char-head .nm { font-size: 1.45rem; font-weight: 700; color: var(--gold2); }
+.char-head .cl { font-size: 1.05rem; color: var(--soft); }
+.char-head .lv { font-size: 1.05rem; color: var(--fg); font-weight: 700; }
+.char-head .lg { font-size: 0.8rem; color: var(--muted); }
+.char-head .lg b { color: var(--soft); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.stats .row2 { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tile { background: var(--bg3); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px 5px; min-width: 0; }
+.tile .k { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.tile .v { font-size: 1.45rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+.tile .v small { font-size: 0.78rem; color: var(--muted); font-weight: 400; margin-left: 3px; }
+.tile.t-life .v { color: #f08a7e; } .tile.t-es .v { color: #9fd0ff; } .tile.t-mana .v { color: #7fa6ff; } .tile.t-spirit .v { color: #d9b8ff; }
+.tile.sm .v { font-size: 1.1rem; }
+.tile.low { border-color: var(--red); background: rgba(224,88,79,0.12); } .tile.low .v { color: var(--red); }
+.tile.warn { border-color: rgba(215,182,92,0.6); } .tile.warn .v { color: var(--gold2); }
+.attrs { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+.attrs .tile { flex: 1; }
+.tile .req { font-size: 0.74rem; color: var(--muted); }
+.tile.low .req { color: var(--red); font-weight: 700; }
+.res { grid-column: 1 / -1; display: flex; gap: 6px; }
+.res .tile { flex: 1; text-align: center; }
+.res .tile .v { font-size: 1.2rem; }
+.res .t-fire .k { color: #f0a070; } .res .t-cold .k { color: #8fd0f0; } .res .t-light .k { color: #f0e080; } .res .t-chaos .k { color: #d090f0; }
+.res .tile.low .v { color: var(--red); }
+
+/* inventário em células, no layout do jogo (arma 2x4, elmo 2x2, peitoral 2x3, luvas/botas 2x2, anel/amuleto 1x1,
+   cinto 2x1, frascos 1x2 e charms 1x1 embaixo). A imagem é o ícone oficial da CDN da GGG, no tamanho em células do item. */
+.doll { display: grid; grid-template-columns: repeat(10, var(--cell)); grid-auto-rows: var(--cell); gap: 3px; margin: 8px auto 0; justify-content: center; width: max-content; }
+.slot { position: relative; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.22); border-radius: 5px; background: rgba(0,0,0,0.35); cursor: pointer; overflow: hidden; }
+.slot img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; image-rendering: auto; }
+.slot.r-normal { border-color: #c8c8c8; }
+.slot.r-magic { border-color: #8888ff; background: rgba(136,136,255,0.12); }
+.slot.r-rare { border-color: #ffff77; background: rgba(255,255,119,0.10); }
+.slot.r-unique { border-color: #af6025; background: rgba(175,96,37,0.18); }
+.slot.r-gem { border-color: #1ba29b; }
+.slot.empty { border: 2px dashed var(--red); background: rgba(224,88,79,0.14); cursor: default; }
+.slot.empty span { font-size: 0.68rem; color: var(--red); font-weight: 700; text-align: center; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; padding: 0 2px; }
+.slot.empty.one span { font-size: 0.5rem; letter-spacing: 0; }
+.slot.off { border: 1px dashed rgba(255,255,255,0.15); background: transparent; cursor: default; }
+.slot.off span { font-size: 0.62rem; color: var(--muted); text-align: center; }
+.slot.sel { outline: 2px solid var(--gold); outline-offset: 1px; }
+.slot .rn { position: absolute; right: 2px; bottom: 1px; font-size: 0.66rem; font-style: normal; color: #dff3ff; background: rgba(0,0,0,0.7); padding: 0 4px; border-radius: 4px; }
+.slot .rn.open { color: var(--red); }
+.slot .corr { position: absolute; left: 2px; top: 0; font-size: 0.7rem; color: #d20000; font-weight: 700; }
+.doll-extra { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 0.82rem; color: var(--muted); align-items: center; justify-content: center; }
+.doll-extra .mini { display: inline-flex; align-items: center; gap: 4px; }
+.doll-extra .mini img { width: 26px; height: 26px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: rgba(0,0,0,0.35); }
+.doll-extra .mini.r-rare img { border-color: #ffff77; } .doll-extra .mini.r-magic img { border-color: #8888ff; } .doll-extra .mini.r-unique img { border-color: #af6025; }
+.item-detail { margin-top: 8px; padding: 8px 11px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--line); font-size: 0.86rem; line-height: 1.4; color: var(--soft); }
+.item-detail .nm { font-size: 1rem; font-weight: 700; }
+.item-detail .nm.r-rare { color: #ffff77; } .item-detail .nm.r-magic { color: #8888ff; } .item-detail .nm.r-unique { color: #af6025; } .item-detail .nm.r-normal { color: #c8c8c8; }
+.item-detail .bs { color: var(--muted); font-size: 0.8rem; }
+.item-detail .imp { color: #8888ff; }
+.item-detail .ench { color: #b4b4ff; }
+.item-detail .rune { color: #dff3ff; }
+.item-detail hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* gems */
+.gems { margin-top: 6px; }
+.gem-row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-top: 1px solid var(--line); }
+.gem-row:first-child { border-top: 0; }
+.gem-row img.g { width: 38px; height: 38px; object-fit: contain; flex: none; border-radius: 6px; background: rgba(0,0,0,0.35); border: 1px solid rgba(27,162,155,0.6); }
+.gem-row .gi { min-width: 0; flex: 1; }
+.gem-row .gn { font-size: 1.02rem; font-weight: 700; color: var(--fg); }
+.gem-row .gn .main { font-size: 0.68rem; padding: 0 6px; border-radius: 999px; background: var(--gold); color: #1b1300; margin-left: 6px; vertical-align: middle; font-weight: 700; letter-spacing: 0.04em; }
+.gem-row .gm { font-size: 0.78rem; color: var(--muted); }
+.gem-row .sups { display: flex; gap: 4px; align-items: center; flex: none; }
+.gem-row .sups img { width: 30px; height: 30px; object-fit: contain; border-radius: 5px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); }
+.gem-row .sups .hole { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--red); display: inline-flex; align-items: center; justify-content: center; color: var(--red); font-size: 0.7rem; font-weight: 700; }
+.gem-row.sup-only { opacity: 0.8; }
+
+/* ---- URGENTE ---- */
+.ur-row { margin-top: 8px; padding: 8px 11px; border-radius: 8px; background: rgba(0,0,0,0.25); border-left: 4px solid var(--red); }
+.ur-row.fx-medio { border-left-color: var(--gold); }
+.ur-row .ur-top { display: flex; align-items: baseline; gap: 8px; }
+.ur-row .ur-nm { font-size: 1.12rem; font-weight: 700; color: var(--fg); flex: 1; }
+.ur-row .ur-val { font-size: 1.3rem; font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ur-row.fx-medio .ur-val { color: var(--gold2); }
+.ur-row .ur-val small { font-size: 0.82rem; color: var(--muted); font-weight: 400; }
+.ur-row .fx-bar { height: 5px; }
+.ur-row .ur-how { font-size: 0.9rem; color: var(--soft); line-height: 1.35; margin-top: 3px; }
+.ur-row .ur-det { font-size: 0.84rem; color: var(--muted); }
+.ur-ok { margin-top: 8px; font-size: 1rem; color: var(--green); }
+.ur-ok small { display: block; color: var(--muted); font-size: 0.82rem; }
+
+/* ---- barra da REGEX, embaixo ---- */
+#rxbar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--border); background: linear-gradient(0deg, rgba(60, 50, 25, 0.55), rgba(30, 28, 22, 0.55)); min-height: 54px; }
+#rxbar .rx-k { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--gear); }
+.rx-modes { display: flex; gap: 4px; flex: none; }
+.rx-modes button { font-size: 0.86rem; padding: 4px 10px; border-radius: 999px; color: var(--muted); }
+.rx-modes button.on { background: var(--gear); color: #0f1a10; border-color: var(--gear); font-weight: 700; }
+.rx-text { flex: 1; font-family: Consolas, "Cascadia Mono", monospace; font-size: 1.12rem; color: var(--gold2); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; word-break: break-all; -webkit-user-select: text; user-select: text; line-height: 1.3; min-width: 0; }
+.rx-text.none { color: var(--muted); font-family: inherit; font-size: 0.9rem; }
+.rx-foot { font-size: 0.78rem; color: var(--muted); white-space: nowrap; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }

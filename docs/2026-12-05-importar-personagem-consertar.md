@@ -69,3 +69,44 @@ enquanto o Finder renova o token**: o PoB grava o Settings.xml ao fechar com o t
 refresh token renovado pelo Finder deixa de existir no arquivo; a próxima renovação dá `invalid_grant` e pede para
 autorizar de novo (sem perda além disso). A GGG devolve `class` como `Huntress3`/`Witch2` (classe + índice da
 ascendência); o ImportTab do PoB resolve pelo `internalAscendNameMap`.
+
+## Painel v3: a ficha do personagem como o jogo mostra (mais tarde em 2026-12-05)
+
+Pedido do autor: menos informação jogada, separação por tamanho de fonte e cor; a regex fácil de pegar, por cidade,
+por nível, pela build ou genérica, embaixo (perto da tela do jogo); o gearing com "imagens exatas do que está" e
+"todas as informações sobre meu char o tempo todo", com o que é melhoria urgente em destaque e as gems visíveis;
+o overlay na tela do jogo passa a ser dispensável (já começa desligado desde o commit 7c2dd72; o atalho reabre).
+
+- `src/lab/ficha.py`: `build(payload, plan_path?)` grava o Snapshot (`snapshot_import.save_snapshot`), mede
+  (`diagnose.judge_only`, ou `diagnose.diagnose` com o plano) e monta `{personagem, equipamento, gems, medidas,
+  consertar, em_dia, urgente}`; grava em `data/cache/ficha/<nome>.json` (`load_cached` devolve a última sem pedir à
+  GGG). `equipment_of` lê de cada item do JSON da GGG o `inventoryId`, `x`/`w`/`h` (células), nome, base, raridade,
+  ilvl, ícone, corrupção, encaixes e runas (`socketedItems`), mods implícitos/explícitos/encantos com as marcas
+  `[Attack|Attacks]` limpas (`plain`); `Flask` x=0,1 são frascos e x>=2 charms; `PassiveJewels` são as joias da
+  árvore. `skills_of` lê as gems (`SkillSlots`): nível, custo, ícone da gem e da skill (`gemSkill`), supports
+  encaixados e encaixes vazios (`gemSockets` menos supports). `icon_bytes` baixa o PNG de `web.poecdn.com` (só essa
+  origem, só PNG, até 2 MB) para `data/cache/icons/<sha1>.png`. `diagnose.judge_only` e `diagnose.diagnose` passam
+  a devolver `medidas` (os FIELDS do PoB, agora também Mana, BlockChance, LifeRegenRecovery, SpellSuppressionChance)
+  e `skill_principal`.
+- Rotas: `GET /api/pob/ficha[?name=|build=][&refresh=1][&plan=]` (app local; sem `refresh` a última gravada, 404 se
+  não há nenhuma) e `GET /api/pob/icon?u=<url>` (sem cabeçalho de app local, porque a tag `<img>` não manda nenhum;
+  a origem é restrita à CDN). O `finder:get` do overlay dá 90 s à ficha como ao diagnóstico.
+- Overlay (`app.js`): `loadFicha(refresh, why)`: sem `refresh` a ficha gravada (ao abrir); com `refresh` baixa pelo
+  nome do Client.txt (senão o personagem atual da conta GGG) e cai para a biblioteca do Finder; disparada no levelup e
+  ao entrar numa cidade (só eventos ao vivo, não no replay), com piso de 2 min (`FICHA_FLOOR`) por causa do limite
+  da API da GGG; um erro "espere N s" (429) segura o próximo pedido. **⤓ importar** virou `loadFicha(true,
+  'manual')` e a aba Consertar recebe as linhas da ficha. O painel (`panel.js`) desenha a ficha (`renderChar`:
+  cabeçalho, tiles, `renderDoll` com a grade de 10 colunas em células de 42 px no layout do inventário do jogo,
+  `renderGems`), o Urgente (`renderUrgent`: as duas linhas mais longe do alvo) e a barra da regex (`renderRegexBar`:
+  genérico, cidade, nível, build; `levelRegex` escolhe tokens pelas categorias de `data/items.js` que já rolam no
+  nível, no estilo do `VENDOR_TOKENS`). A CSP do painel aceita `img-src http://127.0.0.1:* http://localhost:*`.
+
+Medido com o personagem real (`fabioyagui`, Huntress Ritualist L31, Standard) em 2026-12-05: `ficha.build` em 2,1 s
+com o motor já de pé; a ficha gravada abre no painel sem pedir à GGG; o ícone 2x3 da aljava tem 94x141 px (47 px por
+célula na CDN) e cabe na grade. A API devolveu só a aljava (Offhand, rara, corrompida), dois frascos e três joias:
+sem arco, o ImportTab do PoB não põe a aljava em "Weapon 2" (a aljava exige arco), e o juiz conta 0 de 10 slots
+preenchidos; o painel mostra a aljava mesmo assim, porque o inventário vem do JSON, não do PoB. Se o jogo mostrar mais
+itens que a ficha, o problema está na resposta da API, não no painel [VERIFY com o personagem equipado]. Capturas:
+`overlay/tools/cache/painel-v3-ficha-panel.png` (aljava selecionada, modo Nível da regex). Limite da busca da loja
+no jogo não conferido: a barra mostra o tamanho da regex [VERIFY]. Os slots de charm dependem do cinto: o painel
+desenha os charms presentes e um slot vazio; os outros ficam apagados.

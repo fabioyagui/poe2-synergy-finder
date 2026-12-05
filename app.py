@@ -82,7 +82,16 @@ def make_handler(application):
             try:
                 if p.path=='/api/status':return self.json(cat.status())
                 if p.path=='/api/pob/current':return self.json(pob_bridge.load_current() or {'imported':False})
-                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character'):
+                if p.path=='/api/pob/icon':
+                    # Ícone de item ou gem da CDN da GGG para o painel do overlay (tag <img>, que não manda cabeçalho): só
+                    # web.poecdn.com e só PNG, guardado em data/cache/icons (src/lab/ficha.py: icon_bytes).
+                    from src.lab import ficha
+                    try:data,ctype=ficha.icon_bytes(get('u'))
+                    except ValueError as e:return self.json({'ok':False,'erro':str(e)},400)
+                    self.send_response(200);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)))
+                    self.send_header('Cache-Control','public, max-age=604800');self.send_header('X-Content-Type-Options','nosniff')
+                    self.end_headers();self.wfile.write(data);return
+                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha'):
                     # Overlay de campanha (PoE2 Rush Overlay) e outros clientes locais: só com o cabecalho da app local,
                     # vindo desta maquina (o navegador nao consegue mandar o cabecalho de outra origem).
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
@@ -98,6 +107,22 @@ def make_handler(application):
                     try:
                         if p.path=='/api/pob/stages':return self.json(pob_api.stages_for_file(get('path')))
                         from src.lab import diagnose,service as lab_service
+                        # Ficha do personagem para o painel (src/lab/ficha.py): sem `refresh`, a última gravada em
+                        # data/cache/ficha (não pede à GGG); com `refresh=1`, `name=` (conta GGG pela sessão do PoB 2) ou
+                        # `build=` (biblioteca) baixa, grava o Snapshot, mede no PoB (juiz, ou o plano em `plan=`) e grava a ficha.
+                        if p.path=='/api/pob/ficha':
+                            from src.lab import ficha
+                            if get('refresh')!='1':
+                                cached=ficha.load_cached(get('name') or None) or (ficha.load_cached() if get('name') else None)
+                                if cached:return self.json(cached)
+                                return self.json({'ok':False,'erro':'nenhuma ficha gravada ainda: importe o personagem (⤓)'},404)
+                            if get('name'):
+                                from src.lab import ggg_pob
+                                try:payload=ggg_pob.fetch_character(get('name'))
+                                except ValueError as e:return self.json({'ok':False,'erro':str(e)},502)
+                            else:payload=build_library.get_native_payload(get('build'))
+                            lab_service._require_engine()
+                            with lab_service._lock:return self.json(ficha.build(payload,plan_path=get('plan') or None))
                         lab_service._require_engine()
                         # JSON do personagem (conta GGG por `name=<nome>` com a sessão do PoB 2, ou biblioteca por `build=<id>`)
                         # -> `Snapshot <nome>.xml` na pasta Builds do PoB 2, pelo ImportTab do PoB.

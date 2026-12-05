@@ -21,7 +21,8 @@ from . import judge, pob_api, stages
 FIELDS = ["Life", "EnergyShield", "TotalEHP", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
           "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "CombinedDPS", "ManaUnreserved", "Spirit", "SpiritUnreserved",
           "Armour", "Evasion", "EffectiveMovementSpeedMod",
-          "ManaCost", "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate", "Speed", "Duration", "TotalDPS", "TotalDot"]
+          "ManaCost", "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate", "Speed", "Duration", "TotalDPS", "TotalDot",
+          "Mana", "BlockChance", "LifeRegenRecovery", "SpellSuppressionChance"]
 TWO_HANDED = ("Quarterstaff", "Crossbow", "Bow", "Two Hand", "Staff", "Spear")  # arma que ocupa (ou dispensa) o Weapon 2 [VERIFY: Spear usa Buckler]
 SLOTS = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt"]
 SNAPSHOT_WORD = "snapshot"
@@ -247,6 +248,7 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
         r["estado"] = "longe" if r["distancia"] >= 0.4 else "médio" if r["distancia"] >= 0.15 else "perto" if r["distancia"] > 0 else "ok"
     return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": stage["titulo"],
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
+            "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
             "fonte": "snapshot e etapa do plano medidos no PoB 2 headless com a config da faixa; alvo = a etapa do plano (não é nota). "
                      "O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
 
@@ -338,6 +340,7 @@ def judge_only(snapshot_xml: str, lab=None) -> dict:
         r["estado"] = "longe" if r["distancia"] >= 0.4 else "médio" if r["distancia"] >= 0.15 else "perto" if r["distancia"] > 0 else "ok"
     return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": f"alvos do juiz (faixa L{meta['desde']}+, sem plano)",
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
+            "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
             "fonte": "snapshot medido no PoB 2 headless com a config da faixa; alvo = metas por faixa do juiz (src/lab/judge.py, escolha de método), "
                      "não a etapa de um plano. O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
 

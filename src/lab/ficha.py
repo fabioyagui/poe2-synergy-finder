@@ -1,0 +1,155 @@
+"""Ficha do personagem para o painel do overlay (2026-12-05): o inventário como o jogo mostra, as gems com os supports,
+as medidas do PoB e o que está mais longe do alvo.
+
+Entrada: o JSON do `Get Character` da API da GGG (`ggg_pob.fetch_character` ou um JSON guardado na biblioteca). Saída:
+um dicionário pronto para desenhar, gravado em `data/cache/ficha/<nome>.json` para o painel abrir sem pedir à GGG de
+novo (`load_cached`). Os ícones são URLs de `web.poecdn.com`; o painel os pede por `/api/pob/icon?u=` (`icon_bytes`,
+cache em `data/cache/icons/`), porque a janela do Electron não carrega imagens de outra origem.
+
+O que vem de onde: `equipamento` e `gems` saem do JSON da GGG (o que o jogo mostra, sem conta nenhuma); `medidas` e
+`consertar` saem do PoB 2 headless (`diagnose.judge_only`, ou `diagnose.diagnose` quando há um plano por etapas).
+`urgente` são as duas linhas do Consertar mais longe do alvo (estado longe ou médio): escolha de método, não regra do jogo.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+from src import storage
+
+from . import diagnose, pob_api, snapshot_import
+
+CACHE = storage.DATA / "cache" / "ficha"
+ICONS = storage.DATA / "cache" / "icons"
+ICON_HOSTS = ("https://web.poecdn.com/",)
+ICON_MAX = 2_000_000
+ICON_TIMEOUT = 15
+# Slots do inventário do PoE 2 na ordem em que o painel os desenha; `Flask` x=0,1 são frascos e x>=2 charms.
+GEAR_SLOTS = ("Weapon", "Offhand", "Weapon2", "Offhand2", "Helm", "BodyArmour", "Gloves", "Boots", "Amulet", "Ring", "Ring2", "Belt")
+_TAG = re.compile(r"\[([^\]|]*)\|?([^\]]*)\]")
+
+
+def plain(text) -> str:
+    """Tira as marcas `[Attack|Attacks]` do texto da GGG: fica a forma mostrada (a segunda, se houver)."""
+    return _TAG.sub(lambda m: m.group(2) or m.group(1), str(text or ""))
+
+
+def _prop(props, name: str) -> str | None:
+    for p in props or []:
+        if str(p.get("name") or "") == name and p.get("values"):
+            return str(p["values"][0][0])
+    return None
+
+
+def _mods(item: dict, key: str) -> list[str]:
+    out = []
+    for m in item.get(key) or []:
+        out.append(plain(m.get("description") if isinstance(m, dict) else m))
+    return [x for x in out if x]
+
+
+def equipment_of(char: dict) -> list[dict]:
+    """Itens equipados, um por slot, com tamanho em células e ícone; frascos e charms com a posição `x`."""
+    rows = []
+    for it in list(char.get("equipment") or []) + list(char.get("jewels") or []):
+        slot = str(it.get("inventoryId") or "")
+        kind = "charm" if slot == "Flask" and int(it.get("x") or 0) >= 2 else "flask" if slot == "Flask" else "jewel" if slot == "PassiveJewels" else "gear"
+        runes = [plain(s.get("typeLine")) for s in it.get("socketedItems") or []]
+        rows.append({
+            "slot": slot, "tipo": kind, "x": int(it.get("x") or 0), "y": int(it.get("y") or 0), "w": int(it.get("w") or 1), "h": int(it.get("h") or 1),
+            "nome": plain(it.get("name")) or None, "base": plain(it.get("typeLine") or it.get("baseType")), "raridade": str(it.get("rarity") or "Normal"),
+            "ilvl": it.get("ilvl"), "icon": it.get("icon"), "corrompido": bool(it.get("corrupted")), "identificado": it.get("identified", True) is not False,
+            "encaixes": len(it.get("sockets") or []), "runas": runes,
+            "implicitos": _mods(it, "implicitMods"), "explicitos": _mods(it, "explicitMods"), "encantos": _mods(it, "enchantMods"),
+            "requisitos": [f"{plain(r.get('name'))} {r['values'][0][0]}" for r in it.get("requirements") or [] if r.get("values")],
+        })
+    return rows
+
+
+def skills_of(char: dict) -> list[dict]:
+    """Gems de skill com os supports encaixados (e quantos encaixes ainda estão vazios)."""
+    out = []
+    for s in char.get("skills") or []:
+        if s.get("support"):
+            continue
+        sups = [{"nome": plain(x.get("typeLine")), "icon": x.get("icon"), "nivel": _prop(x.get("properties"), "Level")}
+                for x in s.get("socketedItems") or []]
+        total = len(s.get("gemSockets") or s.get("sockets") or [])
+        out.append({"nome": plain(s.get("typeLine")), "nivel": _prop(s.get("properties"), "Level"), "custo": plain(_prop(s.get("properties"), "Cost")),
+                    "icon": s.get("icon"), "skill_icon": s.get("gemSkill"), "encaixes": total, "vazios": max(0, total - len(sups)), "supports": sups,
+                    "tags": plain(next((p.get("name") for p in s.get("properties") or [] if not p.get("values")), ""))})
+    return out
+
+
+def _urgent(rows: list[dict], n: int = 2) -> list[dict]:
+    return [r for r in sorted(rows, key=lambda r: -r.get("distancia", 0)) if r.get("estado") in ("longe", "médio")][:n]
+
+
+def build(payload, lab=None, plan_path: str | None = None) -> dict:
+    """Grava o snapshot no PoB 2, mede (juiz ou plano) e monta a ficha. Grava a ficha no cache e a devolve."""
+    char = snapshot_import.character_of(payload)
+    saved = snapshot_import.save_snapshot(payload, lab)
+    xml = Path(saved["path"]).read_text(encoding="utf-8")
+    if plan_path:
+        plan = pob_api.known_file(plan_path, "plano")
+        diag = diagnose.diagnose(xml, plan.read_text(encoding="utf-8"), lab)
+    else:
+        diag = diagnose.judge_only(xml, lab)
+    out = {
+        "ok": True, "quando": datetime.now().isoformat(timespec="seconds"), "epoch": int(time.time()),
+        "personagem": {"nome": char.get("name"), "classe": diag.get("classe") or char.get("class"), "ascendencia": diag.get("ascendencia"),
+                       "classe_ggg": char.get("class"), "nivel": char.get("level"), "liga": char.get("league"), "realm": char.get("realm"),
+                       "patch": (char.get("metadata") or {}).get("version")},
+        "equipamento": equipment_of(char), "gems": skills_of(char), "skill_principal": diag.get("skill_principal"),
+        "medidas": diag.get("medidas") or {}, "etapa": diag.get("etapa"), "consertar": diag.get("consertar") or [], "em_dia": diag.get("em_dia") or [],
+        "urgente": _urgent(diag.get("consertar") or []), "snapshot": saved, "fonte": diag.get("fonte"),
+        "fonte_ficha": "itens e gems: JSON da API da GGG (o que o jogo mostra); medidas e alvos: PoB 2 headless (Consertar)",
+    }
+    CACHE.mkdir(parents=True, exist_ok=True)
+    (CACHE / f"{snapshot_import.safe_name(char.get('name'))}.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def load_cached(name: str | None = None) -> dict | None:
+    """A última ficha gravada (do personagem, ou a mais recente de todas)."""
+    if not CACHE.is_dir():
+        return None
+    files = [CACHE / f"{snapshot_import.safe_name(name)}.json"] if name else sorted(CACHE.glob("*.json"), key=lambda p: -p.stat().st_mtime)
+    for f in files:
+        if f.is_file():
+            try:
+                out = json.loads(f.read_text(encoding="utf-8"))
+                out["cache"] = True
+                out["minutos"] = max(0, int((time.time() - int(out.get("epoch") or f.stat().st_mtime)) / 60))
+                return out
+            except (OSError, ValueError):
+                continue
+    return None
+
+
+def icon_bytes(url: str) -> tuple[bytes, str]:
+    """PNG de um ícone da CDN da GGG, do cache ou baixado. Só `web.poecdn.com`; ValueError para outra origem."""
+    url = str(url or "")
+    if not url.startswith(ICON_HOSTS) or not url.lower().split("?")[0].endswith(".png"):
+        raise ValueError("ícone fora da CDN da GGG (web.poecdn.com, .png)")
+    ICONS.mkdir(parents=True, exist_ok=True)
+    f = ICONS / (hashlib.sha1(url.encode()).hexdigest() + ".png")
+    if f.is_file():
+        return f.read_bytes(), "image/png"
+    req = urllib.request.Request(url, headers={"User-Agent": "PoE2 Synergy Finder (ícones do painel)", "Accept": "image/png"})
+    try:
+        with urllib.request.urlopen(req, timeout=ICON_TIMEOUT) as r:
+            ctype = str(r.headers.get("Content-Type") or "").split(";")[0].strip()
+            data = r.read(ICON_MAX + 1)
+    except (urllib.error.URLError, OSError) as e:
+        raise ValueError(f"ícone não baixou: {e}") from e
+    if len(data) > ICON_MAX or not data.startswith(b"\x89PNG") or ctype not in ("image/png", ""):
+        raise ValueError("ícone inválido (não é PNG ou passa de 2 MB)")
+    f.write_bytes(data)
+    return data, "image/png"
