@@ -152,3 +152,21 @@ abaixo do inventário; o preview mostra "N sobem · M descem", a tabela antes �
 Medido com um anel mágico (+21 vida, +13% fogo, implícito +26% gelo) no Snapshot da Sorceress L3: vida 119 → 140, EHP
 160 → 188, res. fogo 8 → 21, gelo 10 → 36; juiz "Vida + escudo" de longe para médio. Uma varinha de fogo não mexe no
 DPS do Spark (raio) e derruba Força 13 → 7 (perde a runa +6 Str): é o que o PoB mede, não uma nota.
+
+## Importar um guia do Mobalytics por link (fim de 2026-12-05)
+
+Pedido do autor: dar um link do Mobalytics e "parsear para os nossos modelos". Dois modelos: o guia do overlay
+(`overlay/tools/guia.py` → `guides.js`) e a build por etapas do lab. `src/lab/guide_import.py`: `plan_from_doc` lê o documento
+bruto (variantes por ato: gems com supports resolvidos pelo catálogo do PoB, `gem_name` tira o sufixo `-2` dos slugs; nós
+`node-<id>`; gear por slot, uniques fora como aviso), `build_stages` abre a build no lab, aloca a árvore ato a ato com
+`path:false` (encaixes de joia só entram quando são caminho para outro nó do guia; o resto que o PoB poda vira aviso) e roda
+`stages` com `gems` por nível do ato, `gear` por `max(nível do ato, nível da base)`, etapas `GUIDE_LEVELS` no fim de cada ato
+e `etapa_na_troca` desligado; reimportar limpa os `L*.xml` anteriores (o juiz lê a pasta inteira). Rota `POST /api/guide/import`
+(apps locais). No overlay: `guide:fetch` carrega a página numa janela escondida (partição `guia`) e lê o
+`__PRELOADED_STATE__` como `tools/guia/baixar.js`; `app:reload` recarrega as janelas para o `guides.js` novo.
+Medido com o guia Plant Oracle (Druid): 4 variantes (Act 1..Act 4+), 7 etapas em 28 s, todas reprovadas pelo juiz
+(atributos abaixo do exigido com bases brancas, mana da skill principal, vida abaixo da meta, 4 supports na campanha,
+encaixes 7960 e 26196 sem joia): é o guia como o PoB o mede.
+
+Também em 2026-12-05: a captura (`--screenshot`) não abre mais a overlay, a bússola nem a janela do guia (`HIDE_INGAME`
+em `main.js`, a menos que se passe `--overlayshot`): o autor joga enquanto a sessão testa, e o painel é a tela principal.

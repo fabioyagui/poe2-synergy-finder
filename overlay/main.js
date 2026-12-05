@@ -28,6 +28,9 @@ const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
 const EXEC = flag('exec');
 const PANEL_EXEC = flag('panelexec');   // dev: JS a rodar no painel antes do screenshot
 const PANEL_WAIT = parseInt(flag('panelwait') || '700', 10);   // dev: ms entre o --panelexec e a captura (o Consertar leva segundos)
+// dev: na captura, as janelas de dentro do jogo (overlay, bússola, guia) ficam fechadas, a menos que se peça --overlayshot
+// (pedido do autor, 2026-12-05: o painel é a tela principal; a overlay não deve aparecer nem nos testes)
+const HIDE_INGAME = !!SCREENSHOT && !flag('overlayshot');
 const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
 const COMPASS_CURSOR = (() => { const m = /^(\d+),(\d+)$/.exec(flag('compasscursor') || ''); return m ? { x: +m[1], y: +m[2] } : null; })();   // dev: cursor fixo no screenshot
 const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
@@ -57,7 +60,7 @@ function createWindow() {
     fullscreenable: false,
     title: 'PoE2 Rush Overlay',
     // escondida por padrão (o painel do 2º monitor é a tela principal); segue rodando: é ela que lê a rota e alimenta o painel
-    show: SCREENSHOT || config.overlayShown !== false,
+    show: SCREENSHOT ? !HIDE_INGAME : config.overlayShown !== false,
     webPreferences: {
       backgroundThrottling: false,
       preload: path.join(__dirname, 'preload.js'),
@@ -88,15 +91,15 @@ function createWindow() {
       setTimeout(async () => {
         try {
           if (EXEC) { await win.webContents.executeJavaScript(EXEC); await new Promise((r) => setTimeout(r, 700)); }
-          const img = await win.webContents.capturePage();
           const out = typeof SCREENSHOT === 'string' ? SCREENSHOT : path.join(app.getPath('temp'), 'poe2-rush-overlay.png');
-          fs.writeFileSync(out, img.toPNG());
-          if (guideView) {   // dev: a janela do guia tambem, pagina e barra em separado
+          if (HIDE_INGAME) console.log('overlay fechada na captura (sem --overlayshot): só o painel');
+          else fs.writeFileSync(out, (await win.webContents.capturePage()).toPNG());
+          if (guideView && !HIDE_INGAME) {   // dev: a janela do guia tambem, pagina e barra em separado
             await new Promise((r) => setTimeout(r, 3500));
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-guide.png', (await guideView.webContents.capturePage()).toPNG());
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-guidebar.png', (await guideWin.webContents.capturePage()).toPNG());
           }
-          if (compassWin) {   // dev: a bússola também
+          if (compassWin && !HIDE_INGAME) {   // dev: a bússola também
             for (let i = 0; i < COMPASS_MARKS; i++) compassStep(1);
             await new Promise((r) => setTimeout(r, 600));
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-compass.png', (await compassWin.webContents.capturePage()).toPNG());
@@ -165,7 +168,7 @@ function compassState() {
 // a janela da bússola só existe na tela do jogo quando a bússola está ligada (Ctrl+Alt+B, ⚙); desligada, nem transparente fica
 function syncCompassWindow() {
   if (!compassWin || compassWin.isDestroyed()) return;
-  if (compassState().on) { if (!compassWin.isVisible()) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  if (compassState().on && !HIDE_INGAME) { if (!compassWin.isVisible()) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
   else if (compassWin.isVisible()) compassWin.hide();
 }
 function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); syncCompassWindow(); sendPanel(); }
@@ -193,7 +196,7 @@ function createCompass() {
   compassWin.setAlwaysOnTop(true, 'screen-saver');
   compassWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   compassWin.loadFile(path.join(__dirname, 'renderer', 'compass.html'));
-  compassWin.once('ready-to-show', () => { if (compassWin && compassState().on) compassWin.showInactive(); });
+  compassWin.once('ready-to-show', () => { if (compassWin && compassState().on && !HIDE_INGAME) compassWin.showInactive(); });
   compassWin.on('closed', () => { compassWin = null; compassReady = false; });
 }
 ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
@@ -485,6 +488,28 @@ ipcMain.handle('guide:external', () => { if (guideInfo && GUIDE_HOST.test(guideI
 ipcMain.handle('guide:relayout', () => guideClean());
 ipcMain.handle('clipboard:write', (_e, text) => { clipboard.writeText(String(text || '')); return true; });
 ipcMain.handle('clipboard:read', () => clipboard.readText());   // o item copiado no jogo (Ctrl+C), para o preview no PoB
+// Guia do Mobalytics: o site recusa qualquer cliente sem navegador (403 do Cloudflare); uma janela escondida carrega a
+// página e lê o documento do guia no estado embutido (mesma leitura de tools/guia/baixar.js). Devolve o JSON bruto.
+ipcMain.handle('guide:fetch', async (_e, url) => {
+  const u = String(url || '').trim().replace(/^(?!https?:)/, 'https://');
+  if (!/^https:\/\/mobalytics\.gg\/poe-2\/builds\/[a-z0-9-]+/i.test(u)) return { ok: false, erro: 'link inválido: esperado https://mobalytics.gg/poe-2/builds/<slug>' };
+  const w = new BrowserWindow({ show: false, width: 1280, height: 900, webPreferences: { partition: 'guia', sandbox: true, contextIsolation: true, nodeIntegration: false } });
+  const JS = `(() => { try { const q = window.__PRELOADED_STATE__.poe2State.apollo.graphqlV2.queries;
+    for (const k of Object.keys(q)) { const d = q[k].state && q[k].state.data; const a = Array.isArray(d) ? d : [d];
+      for (const x of a) { const doc = x && x.game && x.game.documents && x.game.documents.userGeneratedDocumentBySlug; if (doc && doc.data) return JSON.stringify(doc.data); } }
+    return null; } catch (e) { return null; } })()`;
+  try {
+    await w.loadURL(u.split('#')[0]);
+    for (let i = 0; i < 20; i++) {
+      const s = await w.webContents.executeJavaScript(JS).catch(() => null);
+      if (s) { let doc; try { doc = JSON.parse(s); } catch (e) { return { ok: false, erro: 'guia ilegível' }; } return { ok: true, url: u, doc }; }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    return { ok: false, erro: 'não achei o guia na página (' + (await w.webContents.executeJavaScript('document.title').catch(() => '?')) + ')' };
+  } catch (e) { return { ok: false, erro: 'não carregou a página: ' + e.message }; }
+  finally { try { w.destroy(); } catch (e) {} }
+});
+ipcMain.handle('app:reload', () => { for (const x of [win, panelWin]) { if (x && !x.isDestroyed()) x.webContents.reload(); } return true; });   // guides.js novo
 // POST JSON no Finder (preview de item: o PoB mede o build duas vezes, por isso 90 s)
 ipcMain.handle('finder:post', (_e, p, body) => new Promise((resolve) => {
   const base = (config.finder && config.finder.url) || 'http://127.0.0.1:8777';
@@ -492,7 +517,7 @@ ipcMain.handle('finder:post', (_e, p, body) => new Promise((resolve) => {
   try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
   if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
   const data = Buffer.from(JSON.stringify(body || {}), 'utf8');
-  const req = http.request(url, { method: 'POST', headers: { 'X-Local-App': 'poe2-overlay', 'Content-Type': 'application/json', 'Content-Length': data.length }, timeout: 90000 }, (res) => {
+  const req = http.request(url, { method: 'POST', headers: { 'X-Local-App': 'poe2-overlay', 'Content-Type': 'application/json', 'Content-Length': data.length }, timeout: /\/api\/guide\/import/.test(String(p)) ? 600000 : 90000 }, (res) => {
     let out = '';
     res.setEncoding('utf8');
     res.on('data', (c) => { out += c; });

@@ -61,7 +61,7 @@ def make_handler(application):
             host=self.headers.get('Host','')
             return host in {f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'}
         LOCAL_APPS={'poe2-overlay','poe2-explorer'}
-        LOCAL_POST={'/api/pob/item-preview'}
+        LOCAL_POST={'/api/pob/item-preview','/api/guide/import'}
         def local_app(self):
             # Cliente local identificado (overlay do jogo, interface do Finder), conectado desta maquina.
             return self.client_address[0] in ('127.0.0.1','::1') and self.headers.get('X-Local-App') in self.LOCAL_APPS
@@ -254,6 +254,14 @@ def make_handler(application):
                 if path=='/api/tree-sim/compare':return self.json(tree_simulator.compare(body))
                 if path=='/api/pob/import':
                     return self.json(pob_bridge.import_build(str(body.get('source',''))))
+                if path=='/api/guide/import':
+                    # Guia do Mobalytics (documento bruto lido pelo overlay numa janela escondida; o site da 403 a clientes sem navegador)
+                    # -> cache do overlay + guides.js + build por etapas (src/lab/guide_import.py). So apps locais.
+                    if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
+                    from src.lab import guide_import
+                    try:return self.json(guide_import.import_doc(body.get('doc'),str(body.get('url') or ''),str(body.get('name') or '') or None,body.get('stages',True) not in (False,0,'0','false')))
+                    except ValueError as e:return self.json({'ok':False,'erro':str(e)},400)
+                    except RuntimeError as e:return self.json({'ok':False,'erro':str(e)},503)
                 if path=='/api/pob/item-preview':
                     # Item copiado do jogo (Ctrl+C) contra o equipado, no PoB 2 (src/lab/item_preview.py): só apps locais.
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)

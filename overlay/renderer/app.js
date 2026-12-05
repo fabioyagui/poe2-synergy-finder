@@ -1012,6 +1012,26 @@
   // Preview de item (2026-12-05): o texto copiado no jogo (Ctrl+C) vai ao Finder, que equipa o item no Snapshot dentro do PoB 2
   // e devolve o que sobe e o que desce (/api/pob/item-preview). Sem nota: o painel mostra as medidas.
   const itemPreview = { data: null, error: null, loading: false, text: null };
+  // Guia do Mobalytics por link (2026-12-05): o main lê a página numa janela escondida, o Finder grava o guia (guides.js) e
+  // gera a build por etapas; depois o painel segue a build nova e as janelas recarregam para ver o guia.
+  let importingGuide = false;
+  async function importGuide(url) {
+    if (importingGuide) return;
+    importingGuide = true;
+    showToast('Lendo o guia no Mobalytics…');
+    syncPanel();
+    try {
+      const f = await window.overlay.guideFetch(url);
+      if (!f || f.ok === false) { showToast('Guia: ' + ((f && f.erro) || 'não li a página')); return; }
+      showToast('Guia lido. Gerando o guia do overlay e a build por etapas no PoB… (1 a 3 min)');
+      const r = await window.overlay.finderPost('/api/guide/import', { url: f.url, doc: f.doc });
+      if (!r || r.ok === false || r.error) { showToast('Guia: ' + ((r && (r.erro || r.error)) || 'o Finder não respondeu')); return; }
+      const st = r.etapas || {};
+      showToast(`Guia ${r.nome}: ${(r.variantes || []).length} variantes; etapas ${st.aprovada ? 'aprovadas' : 'reprovadas'} (nota ${st.nota == null ? '?' : st.nota})${(r.avisos || []).length ? ' · ' + r.avisos.length + ' aviso(s) em etapas.md' : ''}. Recarregando…`);
+      await window.overlay.setConfig({ buildGuide: r.slug, finder: { build: st.loadouts || null } });
+      setTimeout(() => window.overlay.reloadAll(), 1500);
+    } finally { importingGuide = false; syncPanel(); }
+  }
   async function previewItem(text) {
     if (itemPreview.loading) return;
     text = String(text || '').trim();
@@ -1619,6 +1639,7 @@
       else if (c.a === 'setBuild') applyBuild(c.path);
       else if (c.a === 'genStages') generateStages(c.path || null);
       else if (c.a === 'itemPreview') previewItem(c.text || null);
+      else if (c.a === 'guideImport') importGuide(c.url);
       else if (c.a === 'itemPreviewClear') { itemPreview.data = null; itemPreview.error = null; itemPreview.text = null; syncPanel(); }
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();

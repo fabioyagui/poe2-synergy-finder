@@ -370,6 +370,17 @@ class HttpTests(unittest.TestCase):
             self.assertEqual(self.post("/api/pob/item-preview", {"text": "x"})[0], 400)
         self.assertEqual(self.post("/api/pob/item-preview", {"text": "x"}, app_name=None)[0], 403)
 
+    def test_guide_import_route(self):
+        from src.lab import guide_import
+        fake = {"ok": True, "slug": "x", "nome": "X", "variantes": [], "avisos": []}
+        with mock.patch.object(guide_import, "import_doc", return_value=fake) as imp:
+            code, out = self.post("/api/guide/import", {"url": "https://mobalytics.gg/poe-2/builds/x", "doc": {"data": {}}})
+            self.assertEqual((code, out), (200, fake))
+            imp.assert_called_once_with({"data": {}}, "https://mobalytics.gg/poe-2/builds/x", None, True)
+        with mock.patch.object(guide_import, "import_doc", side_effect=ValueError("link inválido")):
+            self.assertEqual(self.post("/api/guide/import", {"url": "x", "doc": {}})[0], 400)
+        self.assertEqual(self.post("/api/guide/import", {"url": "x"}, app_name=None)[0], 403)
+
     def test_generate_stages_route(self):
         from urllib.parse import quote
         fake = {"ok": True, "pasta": "x", "loadouts": "x/x.loadouts.xml", "nome": "x", "etapas": [], "aprovada": False, "nota": 0.0}
@@ -583,6 +594,30 @@ class FichaPureTests(unittest.TestCase):
             ficha.icon_bytes("https://example.com/x.png")
         with self.assertRaises(ValueError):
             ficha.icon_bytes("https://web.poecdn.com/gen/image/x.jpg")
+
+
+class GuideImportPureTests(unittest.TestCase):
+    def test_slug_names_and_plan(self):
+        from src.lab import guide_import as gi
+        self.assertEqual(gi.slug_of("https://mobalytics.gg/poe-2/builds/plant-oracle-druid-leveling-build-guide#x"), "plant-oracle-druid-leveling-build-guide")
+        with self.assertRaises(ValueError):
+            gi.slug_of("https://maxroll.gg/poe2/x")
+        doc = {"data": {"name": "G", "buildVariants": {"values": [
+            {"id": "v1", "skillGems": {"gems": [{"activeSkill": {"name": "Spark", "gemSlug": "spark", "level": 5}, "subSkills": [{"gemSlug": "unleash-2"}, {"gemSlug": "gema-inexistente-xyz"}]}]},
+             "passiveTree": {"mainTree": {"selectedSlugs": ["node-50084", "node-28446"]}, "ascendancyTree": {"selectedSlugs": None}},
+             "equipment": {"helmet": {"commonItem": {"name": "Horned Crown"}}, "body": {"commonItem": {"name": "Goldrim", "isUnique": True}},
+                           "mainHand": {"set1": {"commonItem": {"name": "Voltaic Staff"}, "blocksOffHand": True}}, "offHand": {"set1": {"commonItem": {"name": "X Focus"}}}}},
+            {"id": "v2", "skillGems": {"gems": []}, "passiveTree": {"mainTree": {"selectedSlugs": ["node-1"]}, "ascendancyTree": {}}, "equipment": {}}]}},
+            "content": [{"id": "c", "data": {"childrenVariants": [{"id": "v1", "title": "Act 1"}, {"id": "v2", "title": "Act 3"}]}}],
+            "tags": {"data": [{"groupSlug": "class", "name": "Druid"}, {"groupSlug": "ascendancy", "name": "Oracle"}]}, "author": {"name": "A"}}
+        with mock.patch.object(gi.data, "gem_info", side_effect=lambda n: {"name": n} if n in ("Spark", "Unleash") else None):
+            plan = gi.plan_from_doc(doc, "g")
+        self.assertEqual((plan["classe"], plan["ascendencia"]), ("Druid", "Oracle"))
+        v1, v2 = plan["variantes"]
+        self.assertEqual((v1["titulo"], v1["nivel"], v1["gems"], v1["nos"]), ("Act 1", 1, [["Spark", "Unleash"]], [50084, 28446]))
+        self.assertEqual([(g["slot"], g["base"]) for g in v1["gear"]], [("Helmet", "Horned Crown"), ("Weapon 1", "Voltaic Staff")])   # unique fora, mão 2 bloqueada
+        self.assertEqual((v2["titulo"], v2["nivel"]), ("Act 3", 33))
+        self.assertTrue(any("gema-inexistente-xyz" in a for a in plan["avisos"]) and any("Goldrim" in a for a in plan["avisos"]))
 
 
 class ItemPreviewPureTests(unittest.TestCase):

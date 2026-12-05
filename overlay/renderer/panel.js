@@ -1056,6 +1056,8 @@
     $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
     $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
     $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
+    $('guideImport').addEventListener('click', () => { const u = $('guideUrl').value.trim(); if (!u) { showToast('Cole o link do guia primeiro'); return; } cmd({ a: 'guideImport', url: u }); showToast('Importando o guia… (1 a 3 min; o painel recarrega no fim)'); });
+    $('guideUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('guideImport').click(); });
     $('itemPaste').addEventListener('click', () => { const t = $('itemPasteText').value.trim(); cmd({ a: 'itemPreview', text: t || null }); $('itemPasteText').value = ''; });
     $('itemPasteText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('itemPaste').click(); } });
     $('panelBuild').addEventListener('click', () => { buildSig = ''; renderBuildSelect(); });   // a lista pode ter mudado desde o último retrato

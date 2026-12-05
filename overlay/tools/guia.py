@@ -49,7 +49,8 @@ def text(n) -> str:
 
 
 def slug_name(slug: str) -> str:
-    w = [x for x in (slug or "").split("-") if x]
+    # "unleash-2": o site numera slugs repetidos; o número no fim não faz parte do nome ("zenith-ii" fica Zenith II)
+    w = [x for x in re.sub(r"-\d+$", "", slug or "").split("-") if x]
     return " ".join(x.upper() if x in ROMAN else x if (x in SMALL and i) else x.capitalize() for i, x in enumerate(w))
 
 

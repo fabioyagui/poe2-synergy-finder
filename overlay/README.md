@@ -182,6 +182,19 @@ mudam por liga (0.5.0: Volcanic Warrens, Shrike Island, Solitary Confinement; Ma
 2. Acrescentar os atos novos em `route.js` (`acts`, `actStart`, `towns`, `endAct`) com os ids que `areas.js` trouxer.
 3. Conferir se `G_Endgame_Town` continua sendo a chegada do fim de jogo.
 
+## Importar um guia do Mobalytics (link)
+
+Na aba **Build** do painel (abrir ▸ → Build), cole o link de um guia (`https://mobalytics.gg/poe-2/builds/<slug>`) e clique em
+**importar guia**. O site recusa clientes sem navegador, então o overlay abre a página numa janela escondida e lê o documento
+do guia; o Finder (`POST /api/guide/import`, `src/lab/guide_import.py`) grava o bruto em `tools/cache/guias/`, regenera
+`renderer/data/guides.js` (aba Guia, regex, escolhas de quest) e gera a build por etapas em `builds-teste/<slug>/` pelo
+`lab stages`: classe e ascendência do guia, árvore de cada ato na ordem dos atos, gems por ato (Ato 1 = L1, Ato 2 = L16, Ato 3 =
+L33, Ato 4+ = L46), gear do guia como bases brancas (degrau 1, cada base entra no nível que ela exige), etapas no fim de cada
+ato (L15, L32, L45, L53, L64) e depois L75 e L90. Ao terminar, o painel passa a seguir a build nova e as janelas recarregam.
+Leva 1 a 3 min. Os números das etapas são do PoB e o juiz costuma reprovar (bases brancas não dão atributo; encaixe de joia sem
+joia; 4 supports na campanha): é o guia medido, não uma build aprovada. O que o guia diz e o PoB não recebe vai em `avisos`
+(gems que o catálogo não tem, nós que o PoB podou, uniques).
+
 ## Arquivos
 
 - `main.js` — janela Electron (transparente, always-on-top), atalhos globais, IPC, janela do guia.
