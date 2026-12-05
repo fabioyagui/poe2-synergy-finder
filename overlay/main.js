@@ -484,6 +484,24 @@ ipcMain.handle('guide:close', () => { guideClose(); return false; });
 ipcMain.handle('guide:external', () => { if (guideInfo && GUIDE_HOST.test(guideInfo.url)) shell.openExternal(guideInfo.url); });
 ipcMain.handle('guide:relayout', () => guideClean());
 ipcMain.handle('clipboard:write', (_e, text) => { clipboard.writeText(String(text || '')); return true; });
+ipcMain.handle('clipboard:read', () => clipboard.readText());   // o item copiado no jogo (Ctrl+C), para o preview no PoB
+// POST JSON no Finder (preview de item: o PoB mede o build duas vezes, por isso 90 s)
+ipcMain.handle('finder:post', (_e, p, body) => new Promise((resolve) => {
+  const base = (config.finder && config.finder.url) || 'http://127.0.0.1:8777';
+  let url;
+  try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
+  if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
+  const data = Buffer.from(JSON.stringify(body || {}), 'utf8');
+  const req = http.request(url, { method: 'POST', headers: { 'X-Local-App': 'poe2-overlay', 'Content-Type': 'application/json', 'Content-Length': data.length }, timeout: 90000 }, (res) => {
+    let out = '';
+    res.setEncoding('utf8');
+    res.on('data', (c) => { out += c; });
+    res.on('end', () => { try { resolve(JSON.parse(out)); } catch (e) { resolve({ ok: false, erro: 'resposta inválida do Finder (HTTP ' + res.statusCode + ')' }); } });
+  });
+  req.on('timeout', () => req.destroy(new Error('timeout')));
+  req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE2_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 90 s' : e.message) }));
+  req.end(data);
+}));
 ipcMain.handle('set-click-through', (_e, on) => { setClickThrough(on); return clickThrough; });
 // Travado, o clique atravessa a janela inteira, inclusive o cadeado: sem isto só o atalho destravava. Com o mouse
 // em cima do cadeado a janela volta a receber cliques; ao sair, o clique atravessa de novo.

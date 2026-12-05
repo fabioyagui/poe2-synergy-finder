@@ -894,6 +894,31 @@
     $('wset').querySelectorAll('button').forEach((el) => el.addEventListener('click', () => { st.weaponSet = Number(el.dataset.ws); $('charDoll').innerHTML = renderDoll(f); fitDoll(); wireSlots(f); }));
   }
 
+  // ---------- PREVIEW DE ITEM: o item copiado do jogo contra o equipado, medido no PoB (app.js previewItem -> snap.itemPreview) ----------
+  function renderItemPreview() {
+    const box = $('itemPreview'); const P = st.snap.itemPreview || {};
+    const btn = $('itemPaste'); btn.disabled = !!P.loading; btn.textContent = P.loading ? '⏳ medindo no PoB…' : '📋 comparar item copiado';
+    if (!P.data && !P.error && !P.loading) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    if (P.loading) { box.innerHTML = '<div class="muted">Equipando o item no Snapshot e medindo no PoB 2 (antes e depois)…</div>'; return; }
+    if (P.error) { box.innerHTML = `<div class="warn">${esc(P.error)}</div><div class="ip-src"><button class="lnk" id="ipClose">fechar</button></div>`; $('ipClose').addEventListener('click', () => cmd({ a: 'itemPreviewClear' })); return; }
+    const d = P.data; const it = d.item || {}; const eq = ((st.snap.ficha || {}).data || {}).equipamento || [];
+    const fmt = (v) => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('pt-BR') : String(Math.round(v * 10) / 10);
+    const slots = (d.slots || []).map((s) => {
+      const cur = eq.find((x) => x.slot === s.slot_ggg);
+      const changed = (s.medidas || []).filter((m) => m.delta), same = (s.medidas || []).filter((m) => !m.delta);
+      const rows = changed.map((m) => `<tr><td class="n">${esc(m.nome)}</td><td class="v">${fmt(m.antes)} → ${fmt(m.depois)}</td><td class="d ${m.delta > 0 ? 'up' : 'down'}">${m.delta > 0 ? '▲ +' : '▼ '}${fmt(m.delta)}</td></tr>`).join('') +
+        (same.length ? `<tr><td class="n same" colspan="3">igual: ${esc(same.map((m) => m.nome).join(', '))}</td></tr>` : '');
+      const ju = (s.juiz || []).filter((j) => j.estado_antes !== j.estado_depois).map((j) => `<div class="ju">juiz · ${esc(j.nome)}: ${esc(j.estado_antes)} → <b>${esc(j.estado_depois)}</b> (alvo ${esc(j.alvo)})</div>`).join('');
+      return `<div class="ip-slot"><div class="ip-k">${cur ? `no lugar de <b>${esc(cur.nome || cur.base)}</b>` : 'num slot <b>vazio</b>'} (${esc(SLOT_PT[s.slot_ggg] || s.slot)})</div>` +
+        `<div class="ip-sum"><span class="up">${s.melhora} sobe${s.melhora === 1 ? '' : 'm'}</span> · <span class="down">${s.piora} desce${s.piora === 1 ? '' : 'm'}</span>${!s.melhora && !s.piora ? ' · <span class="same">nada muda no PoB</span>' : ''}</div>` +
+        `<table>${rows}</table>${(s.avisos || []).map((a) => `<div class="warn">⚠ ${esc(a)}</div>`).join('')}${ju}</div>`;
+    }).join('');
+    box.innerHTML = `<div class="ip-head"><span class="nm r-${esc(String(it.raridade || 'normal').toLowerCase())}">${esc(it.nome || it.base || 'item')}</span><span class="bs">${esc(it.nome ? it.base + ' · ' : '')}${esc(it.raridade || '')}${it.ilvl ? ' · ilvl ' + it.ilvl : ''}</span><span class="spacer"></span><button class="lnk" id="ipClose">fechar</button></div>` +
+      slots + `<div class="ip-src">${esc(d.fonte || '')}${d.etapa ? ' · ' + esc(d.etapa) : ''}</div>`;
+    $('ipClose').addEventListener('click', () => cmd({ a: 'itemPreviewClear' }));
+  }
+
   // ---------- URGENTE: as duas linhas do Consertar mais longe do alvo ----------
   function renderUrgent() {
     const F = st.snap.ficha || {}, X = st.snap.fix || {};
@@ -999,7 +1024,7 @@
     renderHere(s); renderNow(s); renderBuss(s);
     $('nextToggle').textContent = st.nextOpen ? 'esconder ▾' : 'mostrar ▸'; $('nextWrap').classList.toggle('hidden', !st.nextOpen);
     if (st.nextOpen) { renderNext(s); renderSkips(s); }
-    renderChar(); renderUrgent();
+    renderChar(); renderItemPreview(); renderUrgent();
     renderItems(s); renderQuests(s);
     $('mapToggle').textContent = st.mapOpen ? 'esconder ▾' : 'mostrar ▸'; $('mapWrap').classList.toggle('hidden', !st.mapOpen);
     if (st.mapOpen) renderActMap(s);
@@ -1031,6 +1056,8 @@
     $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
     $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
     $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
+    $('itemPaste').addEventListener('click', () => { const t = $('itemPasteText').value.trim(); cmd({ a: 'itemPreview', text: t || null }); $('itemPasteText').value = ''; });
+    $('itemPasteText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('itemPaste').click(); } });
     $('panelBuild').addEventListener('click', () => { buildSig = ''; renderBuildSelect(); });   // a lista pode ter mudado desde o último retrato
     $('panelBuild').addEventListener('change', (e) => {
       const v = e.target.value || '';

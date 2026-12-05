@@ -137,3 +137,18 @@ cada Snapshot), que ao terminar recarrega a lista e passa a seguir a pasta nova 
 no `finder:get`). Medido com o Snapshot `asjkdpthatoiasd` (Sorceress L3): 8 s, seis etapas, todas reprovadas no juiz por
 atributos (o snapshot de um L3 não tem os pontos que as gems de nível alto exigem): a pasta é um ponto de partida para
 editar no PoB, não uma build pronta.
+
+## Comparar um item copiado do jogo (mais tarde em 2026-12-05)
+
+Pedido do autor: copiar um item do inventário (Ctrl+C) e ver se melhora ou piora, como preview. `src/lab/item_preview.py`:
+`parse_header` lê classe, raridade, nome e base do texto do Ctrl+C; `slots_for` escolhe o slot do PoB pela classe (anel: o
+anel vazio, ou os dois quando cheios; frasco, charm e joia recusados); `preview` mede o Snapshot (`judge_only`, ou o
+plano quando há build seguida), equipa o item (`Lab.equip`, agora com `noAutoEquip`: sem isso o PoB também punha o anel
+no primeiro slot vazio e o anel 2 somava com o anel 1), exporta o XML e mede de novo. Devolve por slot as medidas que
+mudam (`diagnose.FIELDS` escolhidas em `SHOW`), as linhas do Consertar que trocam de estado e avisos de requisito de
+atributo. Rota `POST /api/pob/item-preview` (apps locais, lista `LOCAL_POST` no `do_POST`, porque o overlay não manda
+Origin); o overlay ganhou `finder:post` e `clipboard:read`. No painel: botão **comparar item copiado** e campo para colar,
+abaixo do inventário; o preview mostra "N sobem · M descem", a tabela antes → depois e "igual: ..." para o resto.
+Medido com um anel mágico (+21 vida, +13% fogo, implícito +26% gelo) no Snapshot da Sorceress L3: vida 119 → 140, EHP
+160 → 188, res. fogo 8 → 21, gelo 10 → 36; juiz "Vida + escudo" de longe para médio. Uma varinha de fogo não mexe no
+DPS do Spark (raio) e derruba Força 13 → 7 (perde a runa +6 Str): é o que o PoB mede, não uma nota.

@@ -1009,6 +1009,23 @@
   // tem limite de pedidos: fora do botão, no máximo um pedido a cada FICHA_FLOOR, só em levelup e ao entrar na cidade
   // (onde o gear muda); um 429 devolve "espere N s" e a ficha espera.
   const ficha = { data: null, error: null, loading: false, at: 0, waitUntil: 0, why: null };
+  // Preview de item (2026-12-05): o texto copiado no jogo (Ctrl+C) vai ao Finder, que equipa o item no Snapshot dentro do PoB 2
+  // e devolve o que sobe e o que desce (/api/pob/item-preview). Sem nota: o painel mostra as medidas.
+  const itemPreview = { data: null, error: null, loading: false, text: null };
+  async function previewItem(text) {
+    if (itemPreview.loading) return;
+    text = String(text || '').trim();
+    if (!text) { try { text = String(await window.overlay.readClipboard() || '').trim(); } catch (e) { text = ''; } }
+    if (!/^(Item Class|Rarity):/im.test(text)) { itemPreview.error = 'a área de transferência não tem um item: Ctrl+C sobre o item no jogo e clique de novo'; itemPreview.data = null; syncPanel(); return; }
+    itemPreview.loading = true; itemPreview.error = null; itemPreview.text = text; syncPanel();
+    const f = finderCfg();
+    const name = ficha.data && ficha.data.personagem ? ficha.data.personagem.nome : null;
+    const r = await window.overlay.finderPost('/api/pob/item-preview', { text, name: name || undefined, plan: f.build || undefined });
+    itemPreview.loading = false;
+    if (!r || r.ok === false || r.error) { itemPreview.error = (r && (r.erro || r.error)) || 'o Finder não respondeu'; itemPreview.data = null; }
+    else { itemPreview.data = r; itemPreview.error = null; }
+    syncPanel();
+  }
   const FICHA_FLOOR = 120000;
   async function loadFicha(refresh, why) {
     if (ficha.loading) return;
@@ -1414,7 +1431,8 @@
         build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
         rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan },
         builds: build.list,
-        ficha: { data: ficha.data, error: ficha.error, loading: ficha.loading, at: ficha.at, why: ficha.why }
+        ficha: { data: ficha.data, error: ficha.error, loading: ficha.loading, at: ficha.at, why: ficha.why },
+        itemPreview: { data: itemPreview.data, error: itemPreview.error, loading: itemPreview.loading }
       });
     }, 30);
   }
@@ -1600,6 +1618,8 @@
       else if (c.a === 'ficha') loadFicha(true, 'manual');
       else if (c.a === 'setBuild') applyBuild(c.path);
       else if (c.a === 'genStages') generateStages(c.path || null);
+      else if (c.a === 'itemPreview') previewItem(c.text || null);
+      else if (c.a === 'itemPreviewClear') { itemPreview.data = null; itemPreview.error = null; itemPreview.text = null; syncPanel(); }
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();
       else if (c.a === 'builds') loadBuildList();

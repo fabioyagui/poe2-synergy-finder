@@ -152,7 +152,8 @@ class Lab:
         return {int(n) for n in self.req("get_tree")["tree"]["nodes"]}
 
     def equip(self, slot: str, text: str):
-        self.req("add_item_text", {"text": text, "slotName": slot})
+        # noAutoEquip: sem isso o PoB também põe o item no primeiro slot vazio do mesmo tipo (um anel em Ring 2 entrava nos dois).
+        self.req("add_item_text", {"text": text, "slotName": slot, "noAutoEquip": True})
 
     def group(self, gems) -> int:
         """gems: [(nome, nível)] ou [(nome, nível, qualidade)]; o primeiro é a skill ativa."""

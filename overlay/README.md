@@ -87,6 +87,11 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   O inventário é desenhado sobre a tela de inventário do próprio jogo (`renderer/img/inventario.webp`, captura do autor com
   os itens apagados; arte da GGG): cada slot fica na posição medida na captura, em porcentagem, e os botões **I / II**
   trocam o conjunto de armas.
+  **Comparar item copiado** (abaixo do inventário): Ctrl+C sobre um item no jogo e clique (ou cole o texto no campo);
+  o Finder equipa o item no seu Snapshot dentro do PoB 2 e mostra o que sobe e o que desce (DPS da skill principal,
+  vida, EHP, mana, resistências, armadura, evasão, atributos...), as linhas do juiz que mudam de estado e um aviso se o
+  requisito de atributo não fecha. Anel vai no anel vazio; com os dois cheios, testa trocar cada um. Frasco, charm e
+  joia não entram (`POST /api/pob/item-preview`, `src/lab/item_preview.py`; sem nota, cada medida diz se subiu ou desceu).
   O grupo **gerar etapas** do mesmo seletor cria uma build por etapas com um clique: da build atual do Finder (a última
   carregada na página dele) ou de um Snapshot do PoB 2. O Finder abre a build no lab, roda `lab stages` e fecha
   (`GET /api/pob/stages/generate`, uns 10 a 30 s); a pasta sai em `builds-teste/<nome>/` e vira a build seguida.

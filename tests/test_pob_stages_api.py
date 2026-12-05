@@ -340,6 +340,36 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.get("/api/pob/stages/builds", app_name="poe1-overlay")[0], 403)
         self.assertEqual(self.get("/api/pob/stages/builds", app_name="poe2-explorer")[0], 200)
 
+    def post(self, route, body, app_name="poe2-overlay"):
+        headers = {"Content-Type": "application/json"}
+        if app_name:
+            headers["X-Local-App"] = app_name
+        req = urllib.request.Request(self.url + route, data=json.dumps(body).encode(), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status, json.load(r)
+        except urllib.error.HTTPError as e:
+            return e.code, json.load(e)
+
+    def test_item_preview_route(self):
+        from src.lab import ficha, item_preview
+        snap = Path(self.temp.name) / "Snapshot X.xml"
+        snap.write_text("<PathOfBuilding/>", encoding="utf-8")
+        cached = {"personagem": {"nome": "X"}, "snapshot": {"path": str(snap)}}
+        fake = {"ok": True, "item": {"classe": "Rings"}, "slots": []}
+        with mock.patch.object(ficha, "load_cached", return_value=cached), mock.patch.object(item_preview, "preview", return_value=fake) as pv, \
+                mock.patch("src.lab.service._require_engine"):
+            code, out = self.post("/api/pob/item-preview", {"text": "Rarity: Magic\nX", "name": "X"})
+            self.assertEqual(code, 200, out)
+            self.assertEqual(out["personagem"], "X")
+            pv.assert_called_once_with("Rarity: Magic\nX", "<PathOfBuilding/>", slot=None, plan_path=None)
+        with mock.patch.object(ficha, "load_cached", return_value=None):
+            self.assertEqual(self.post("/api/pob/item-preview", {"text": "x"})[0], 404)
+        with mock.patch.object(ficha, "load_cached", return_value=cached), mock.patch.object(item_preview, "preview", side_effect=ValueError("frasco")), \
+                mock.patch("src.lab.service._require_engine"):
+            self.assertEqual(self.post("/api/pob/item-preview", {"text": "x"})[0], 400)
+        self.assertEqual(self.post("/api/pob/item-preview", {"text": "x"}, app_name=None)[0], 403)
+
     def test_generate_stages_route(self):
         from urllib.parse import quote
         fake = {"ok": True, "pasta": "x", "loadouts": "x/x.loadouts.xml", "nome": "x", "etapas": [], "aprovada": False, "nota": 0.0}
@@ -553,6 +583,23 @@ class FichaPureTests(unittest.TestCase):
             ficha.icon_bytes("https://example.com/x.png")
         with self.assertRaises(ValueError):
             ficha.icon_bytes("https://web.poecdn.com/gen/image/x.jpg")
+
+
+class ItemPreviewPureTests(unittest.TestCase):
+    def test_header_and_slots(self):
+        from src.lab import item_preview
+        h = item_preview.parse_header("Item Class: Rings\nRarity: Magic\nRotund Sapphire Ring\nSapphire Ring\n--------\nItem Level: 9\n--------\n+21 to maximum Life\n")
+        self.assertEqual((h["classe"], h["raridade"], h["nome"], h["base"], h["ilvl"]), ("Rings", "Magic", "Rotund Sapphire Ring", "Sapphire Ring", 9))
+        self.assertIsNone(item_preview.parse_header("Item Class: Wands\nRarity: Normal\nAttuned Wand\n--------\nx")["nome"])
+        with self.assertRaises(ValueError):
+            item_preview.parse_header("texto qualquer")
+        self.assertEqual(item_preview.slots_for("Rings", None, {"Ring 1": 3}), ["Ring 2"])
+        self.assertEqual(item_preview.slots_for("Rings", None, {"Ring 1": 3, "Ring 2": 4}), ["Ring 1", "Ring 2"])
+        self.assertEqual(item_preview.slots_for("Quarterstaves"), ["Weapon 1"])
+        self.assertEqual(item_preview.slots_for("Foci", "Weapon 2"), ["Weapon 2"])
+        for bad in ("Life Flasks", "Charms", "Jewels", "Coisa"):
+            with self.assertRaises(ValueError):
+                item_preview.slots_for(bad)
 
 
 class SnapshotImportPureTests(unittest.TestCase):

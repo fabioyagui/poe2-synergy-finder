@@ -61,6 +61,7 @@ def make_handler(application):
             host=self.headers.get('Host','')
             return host in {f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'}
         LOCAL_APPS={'poe2-overlay','poe2-explorer'}
+        LOCAL_POST={'/api/pob/item-preview'}
         def local_app(self):
             # Cliente local identificado (overlay do jogo, interface do Finder), conectado desta maquina.
             return self.client_address[0] in ('127.0.0.1','::1') and self.headers.get('X-Local-App') in self.LOCAL_APPS
@@ -231,7 +232,9 @@ def make_handler(application):
             if not self.valid_host():return self.json({'error':'Host inválido.'},403)
             origin=self.headers.get('Origin')
             allowed={f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'}
-            if origin not in allowed or self.headers.get('X-Local-App')!='poe2-explorer':
+            # Apps locais (overlay) só nas rotas POST da lista: sem Origin (nao e um navegador), com o cabecalho X-Local-App.
+            if urlparse(self.path).path in self.LOCAL_POST and self.local_app():pass
+            elif origin not in allowed or self.headers.get('X-Local-App')!='poe2-explorer':
                 return self.json({'error':'Operação permitida apenas pela interface local.'},403)
             try:
                 size=int(self.headers.get('Content-Length','0'))
@@ -251,6 +254,21 @@ def make_handler(application):
                 if path=='/api/tree-sim/compare':return self.json(tree_simulator.compare(body))
                 if path=='/api/pob/import':
                     return self.json(pob_bridge.import_build(str(body.get('source',''))))
+                if path=='/api/pob/item-preview':
+                    # Item copiado do jogo (Ctrl+C) contra o equipado, no PoB 2 (src/lab/item_preview.py): só apps locais.
+                    if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
+                    from src.lab import ficha,item_preview,service as lab_service
+                    cached=ficha.load_cached(str(body.get('name') or '') or None) or (ficha.load_cached() if not body.get('name') else None)
+                    snap=(cached or {}).get('snapshot') or {}
+                    if not snap.get('path'):return self.json({'ok':False,'erro':'nenhum personagem importado ainda: atualize a ficha (⤓) antes de comparar um item'},404)
+                    try:
+                        xml=Path(snap['path']).read_text(encoding='utf-8')
+                        lab_service._require_engine()
+                        with lab_service._lock:out=item_preview.preview(str(body.get('text') or ''),xml,slot=str(body.get('slot') or '') or None,plan_path=str(body.get('plan') or '') or None)
+                        out['personagem']=(cached.get('personagem') or {}).get('nome');return self.json(out)
+                    except FileNotFoundError as e:return self.json({'ok':False,'erro':str(e)},404)
+                    except ValueError as e:return self.json({'ok':False,'erro':str(e)},400)
+                    except RuntimeError as e:return self.json({'ok':False,'erro':str(e)},503)
                 if path=='/api/pob/stages/generate':
                     # Botão "Gerar etapas desta build" da página: a build atual vira builds-teste/<nome>/ (seletor "seguir" do painel).
                     from src.lab import pob_api
