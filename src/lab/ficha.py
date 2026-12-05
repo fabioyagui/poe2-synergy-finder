@@ -60,12 +60,16 @@ def equipment_of(char: dict) -> list[dict]:
     for it in list(char.get("equipment") or []) + list(char.get("jewels") or []):
         slot = str(it.get("inventoryId") or "")
         kind = "charm" if slot == "Flask" and int(it.get("x") or 0) >= 2 else "flask" if slot == "Flask" else "jewel" if slot == "PassiveJewels" else "gear"
-        runes = [plain(s.get("typeLine")) for s in it.get("socketedItems") or []]
+        # `socketedItems` mistura a runa (com `socket` = índice do encaixe) e a gem da skill que o item concede (`socket` nulo).
+        runes = [{"nome": plain(s.get("typeLine")), "icon": s.get("icon"), "encaixe": s.get("socket"),
+                  "efeito": [plain(m.get("description") if isinstance(m, dict) else m) for m in s.get("explicitMods") or []]}
+                 for s in it.get("socketedItems") or [] if s.get("socket") is not None]
+        granted = [{"nome": plain(g["values"][0][0]), "icon": g.get("icon")} for g in it.get("grantedSkills") or [] if g.get("values")]
         rows.append({
             "slot": slot, "tipo": kind, "x": int(it.get("x") or 0), "y": int(it.get("y") or 0), "w": int(it.get("w") or 1), "h": int(it.get("h") or 1),
             "nome": plain(it.get("name")) or None, "base": plain(it.get("typeLine") or it.get("baseType")), "raridade": str(it.get("rarity") or "Normal"),
             "ilvl": it.get("ilvl"), "icon": it.get("icon"), "corrompido": bool(it.get("corrupted")), "identificado": it.get("identified", True) is not False,
-            "encaixes": len(it.get("sockets") or []), "runas": runes,
+            "encaixes": len(it.get("sockets") or []), "runas": runes, "mods_runa": [plain(m) for m in it.get("runeMods") or []], "concede": granted,
             "implicitos": _mods(it, "implicitMods"), "explicitos": _mods(it, "explicitMods"), "encantos": _mods(it, "enchantMods"),
             "requisitos": [f"{plain(r.get('name'))} {r['values'][0][0]}" for r in it.get("requirements") or [] if r.get("values")],
         })

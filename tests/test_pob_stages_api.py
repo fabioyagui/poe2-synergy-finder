@@ -526,7 +526,8 @@ class FichaPureTests(unittest.TestCase):
          "icon": "https://web.poecdn.com/gen/image/x/Q.png", "corrupted": True, "implicitMods": [{"description": "Adds 1 to 3 [Physical|Physical] Damage to [Attack|Attacks]"}],
          "explicitMods": [{"description": "+1 to Level of all [Projectile] Skills"}], "enchantMods": ["30% increased Damage"], "requirements": [{"name": "Level", "values": [["6", 0]]}]},
         {"inventoryId": "Flask", "x": 0, "w": 1, "h": 2, "typeLine": "Lesser Life Flask", "rarity": "Normal"},
-        {"inventoryId": "Flask", "x": 2, "w": 1, "h": 1, "typeLine": "Ruby Charm", "rarity": "Magic", "sockets": [{"group": 0}], "socketedItems": [{"typeLine": "Iron Rune"}]}],
+        {"inventoryId": "Flask", "x": 2, "w": 1, "h": 1, "typeLine": "Ruby Charm", "rarity": "Magic", "sockets": [{"group": 0, "type": "rune"}, {"group": 0, "type": "rune"}], "socketedItems": [{"typeLine": "Iron Rune", "socket": 1, "explicitMods": [{"description": "+1 to [Strength|Strength]"}]}, {"typeLine": "Mana Drain", "socket": None}],
+         "runeMods": ["+1 to [Strength|Strength]"], "grantedSkills": [{"name": "Grants Skill", "values": [["Level 3 Mana Drain", 25]], "icon": "https://web.poecdn.com/x/MD.png"}]}],
         "jewels": [{"inventoryId": "PassiveJewels", "x": 12, "w": 1, "h": 1, "typeLine": "Emerald", "rarity": "Rare"}],
         "skills": [{"typeLine": "Blood Boil", "properties": [{"name": "[Buff], [Physical]", "values": []}, {"name": "Level", "values": [["9", 0]]}], "gemSockets": ["W", "W"], "socketedItems": []},
                    {"typeLine": "Lightning Arrow", "properties": [{"name": "Level", "values": [["8", 0]]}, {"name": "Cost", "values": [["14 Mana", 0]]}], "gemSockets": ["W", "W", "W"],
@@ -542,7 +543,8 @@ class FichaPureTests(unittest.TestCase):
         self.assertEqual((q["nome"], q["base"], q["raridade"], q["ilvl"], q["corrompido"]), ("Dragon Arrow", "Broadhead Quiver", "Rare", 10, True))
         self.assertEqual((q["implicitos"], q["explicitos"], q["encantos"], q["requisitos"]),
                          (["Adds 1 to 3 Physical Damage to Attacks"], ["+1 to Level of all Projectile Skills"], ["30% increased Damage"], ["Level 6"]))
-        self.assertEqual((eq[2]["encaixes"], eq[2]["runas"]), (1, ["Iron Rune"]))
+        self.assertEqual((eq[2]["encaixes"], [(r["nome"], r["encaixe"], r["efeito"]) for r in eq[2]["runas"]]), (2, [("Iron Rune", 1, ["+1 to Strength"])]))
+        self.assertEqual((eq[2]["mods_runa"], eq[2]["concede"]), (["+1 to Strength"], [{"nome": "Level 3 Mana Drain", "icon": "https://web.poecdn.com/x/MD.png"}]))
         sk = ficha.skills_of(ch)
         self.assertEqual([(g["nome"], g["nivel"], g["encaixes"], g["vazios"], len(g["supports"])) for g in sk], [("Blood Boil", "9", 2, 2, 0), ("Lightning Arrow", "8", 3, 2, 1)])
         self.assertEqual((sk[1]["custo"], sk[1]["supports"][0]["nome"], sk[0]["tags"]), ("14 Mana", "Elemental Focus", "Buff, Physical"))

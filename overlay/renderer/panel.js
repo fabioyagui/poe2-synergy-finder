@@ -751,7 +751,8 @@
     if ((it.explicitos || []).length) L.push('—');
     (it.explicitos || []).forEach((m) => L.push(m));
     (it.encantos || []).forEach((m) => L.push('✦ ' + m));
-    if ((it.runas || []).length) L.push('Runas: ' + it.runas.join(', '));
+    if ((it.runas || []).length) L.push('Runas: ' + it.runas.map((r) => r.nome + (r.efeito && r.efeito.length ? ' (' + r.efeito.join('; ') + ')' : '')).join(', '));
+    if ((it.concede || []).length) L.push('Concede: ' + it.concede.map((g) => g.nome).join(', '));
     return L.filter(Boolean).join('\n');
   }
   function renderDoll(f) {
@@ -768,10 +769,12 @@
       const it = byKey[k];
       const style = `left:${pct(x, 0)};top:${pct(y, 1)};width:${(100 * w / ART_CROP[2]).toFixed(2)}%;height:${(100 * hh / ART_CROP[3]).toFixed(2)}%`;
       if (it) {
-        const open = it.encaixes ? it.encaixes - (it.runas || []).length : 0;
+        // encaixes de runa como no jogo: um círculo por encaixe embaixo do item, com a runa dentro ou vazio (vermelho)
+        const bySock = {}; (it.runas || []).forEach((r) => { bySock[r.encaixe] = r; });
+        const socks = it.encaixes ? `<span class="socks">${Array.from({ length: it.encaixes }, (_, i) => { const r = bySock[i]; return r ? `<i class="sk" title="${esc(r.nome)}${r.efeito && r.efeito.length ? ': ' + esc(r.efeito.join('; ')) : ''}">${r.icon ? `<img src="${esc(iconUrl(r.icon))}" alt="">` : ''}</i>` : '<i class="sk open" title="Encaixe de runa vazio: qualquer runa ajuda (vida, resistência, atributo)"></i>'; }).join('')}</span>` : '';
         h += `<div class="slot ${rar(it)}${st.selItem === dollKey(it) ? ' sel' : ''}" style="${style}" data-k="${dollKey(it)}" title="${esc(itemTitle(it))}">` +
           (it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : `<span>${esc(it.base || '')}</span>`) +
-          (it.encaixes ? `<i class="rn${open ? ' open' : ''}">${it.encaixes - open}/${it.encaixes}</i>` : '') + (it.corrompido ? '<i class="corr">✗</i>' : '') + '</div>';
+          socks + (it.corrompido ? '<i class="corr">✗</i>' : '') + '</div>';
       } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {   // o jogo desenha três charms; os que o cinto não libera ficam apagados
         h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
       } else {
@@ -795,7 +798,9 @@
     const li = (arr, cls) => (arr || []).map((m) => `<div class="${cls}">${esc(m)}</div>`).join('');
     box.innerHTML = `<div class="nm ${rar(it)}">${esc(it.nome || it.base)}</div><div class="bs">${esc(it.nome ? it.base + ' · ' : '')}${esc(it.raridade)}${it.ilvl ? ' · ilvl ' + it.ilvl : ''}${(it.requisitos || []).length ? ' · requer ' + esc(it.requisitos.join(', ')) : ''}${it.corrompido ? ' · <span style="color:#d20000">corrompido</span>' : ''}</div>` +
       li(it.implicitos, 'imp') + ((it.implicitos || []).length && (it.explicitos || []).length ? '<hr>' : '') + li(it.explicitos, 'exp') + li(it.encantos, 'ench') +
-      ((it.runas || []).length ? `<div class="rune">Runas: ${esc(it.runas.join(', '))}</div>` : '') + (it.encaixes && (it.runas || []).length < it.encaixes ? `<div style="color:var(--red)">${it.encaixes - it.runas.length} encaixe(s) de runa vazio(s)</div>` : '');
+      (it.runas || []).map((r) => `<div class="rune">${r.icon ? `<img src="${esc(iconUrl(r.icon))}" alt="">` : ''}${esc(r.nome)}${r.efeito && r.efeito.length ? ': ' + esc(r.efeito.join('; ')) : ''}</div>`).join('') +
+      (it.encaixes && (it.runas || []).length < it.encaixes ? `<div style="color:var(--red)">${it.encaixes - it.runas.length} encaixe(s) de runa vazio(s)</div>` : '') +
+      (it.concede || []).map((g) => `<div class="grant">${g.icon ? `<img src="${esc(iconUrl(g.icon))}" alt="">` : ''}concede ${esc(g.nome)}</div>`).join('');
   }
   function renderStats(f) {
     const m = f.medidas || {};
