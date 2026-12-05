@@ -189,3 +189,17 @@ do personagem (support que falta em vermelho), árvore (ordem dos notáveis), ge
 do Raxx são três partes entre aspas numa linha ("y: (r|m)" "..." "s: (am|ri|...)"): `tools/guia.py` passou a ler a
 sequência de partes entre aspas mais longa com cara de regex (`find_regex`) e repete a do ato anterior onde o ato não
 escreve outra. A seção "O que fazer" só aparece em guia com passos presos à rota (os importados não têm).
+
+## Guia no rodapé e árvore do guia por nome (fim de 2026-12-05)
+
+O cartão Guia de build virou o rodapé das colunas da esquerda e do centro (`#guideCard` com `grid-column: 1 / 3`; a coluna
+da direita ocupa as duas linhas), em três colunas: gems do ato com ✓/✗, nível da sua gem contra o do guia e supports que
+faltam; atributos exigidos contra os seus; árvore (notáveis verdes/vermelhos pela linha "Nós do plano alocados" do
+Consertar), recompensas de escolha e "Como jogar"; gear por prioridade (verde = uma peça equipada é dessa base) e a regex.
+
+Árvore do guia: os ids `node-<id>` do Mobalytics valem para a árvore da versão do guia (0.5.5); o PoB instalado tem a
+0_5, e entre patches a GGG renumera nós: no guia do Raxx os ids do Ato 1 caíam em "Attack Area", "Melee Damage",
+"Relentless Vindicator". `build_stages` agora confere os ids pelos nomes dos notáveis do guia (`tree.ord` + ascendência):
+com menos de 80% batendo, aloca os notáveis conhecidos pelo nome com `path:true` (o caminho é o do PoB, não o do guia) e
+avisa quais não existem no PoB (Guardian of the Wilds, Harbinger of Disaster: nós de 0.5.5). Limite registrado: a árvore
+só fica fiel quando o PoB (ou a camada `src.pob_layer tree`) tiver a árvore da versão do guia.

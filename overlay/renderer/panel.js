@@ -510,27 +510,47 @@
       h += steps.length ? steps.map((x) => { const w = guideWhen(x); return `<div class="gd-step${isNow(x) ? ' on' : ''}">${w ? `<span class="gd-when">${esc(w)}</span>` : ''}${esc(x.t)}</div>`; }).join('') : '<div class="it-line muted">Este guia não tem passos presos à rota neste ato.</div>';
       h += '</div>';
     }
-    if (g.play && g.play[act]) h += `<div class="bd-sec"><b>Como jogar</b><div class="it-line">${esc(g.play[act])}</div></div>`;
     if (v) {
-      h += `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
-      v.gems.forEach((x) => { h += `<div class="gd-skill">${F ? (has(x.n) ? '<span class="gd-have" title="gem no personagem">✓</span>' : '<span class="gd-miss" title="gem ainda não está no personagem">✗</span>') : ''}<b>${esc(x.n)}${x.lv ? ' ' + x.lv : ''}</b>${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}${x.sup.map((n) => `<span class="gem${F && has(x.n) && !hasSup(x.n, n) ? ' miss' : ''}" title="${F && has(x.n) ? (hasSup(x.n, n) ? 'support já encaixado' : 'support que falta') : ''}">${esc(n)}</span>`).join(' ')}</div>`; });
+      const M = (F && F.medidas) || {};
+      const lvlOf = (n) => { const x = ((F && F.gems) || []).find((y) => String(y.nome).toLowerCase() === String(n).toLowerCase()); return x ? Number(x.nivel) || null : null; };
+      // nós do plano que faltam: a linha "Nós do plano alocados" do Consertar (PoB) lista os notáveis que faltam
+      const rowsAll = F ? (F.consertar || []).concat(F.em_dia || []) : [];
+      const treeRow = rowsAll.find((r) => /N\u00f3s do plano/.test(r.nome));
+      const missNodes = new Set();
+      ((treeRow && treeRow.detalhe) || []).forEach((d) => { const m = /^faltam \d+: (.+)$/.exec(d); if (m) m[1].split(', ').forEach((n) => missNodes.add(n.toLowerCase())); });
+      const bases = new Set(((F && F.equipamento) || []).map((x) => String(x.base || '').toLowerCase()));
+      const mark = (ok) => ok ? '<span class="gd-have" title="já no personagem">✓</span>' : '<span class="gd-miss" title="ainda não está no personagem">✗</span>';
+      let c1 = `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
+      v.gems.forEach((x) => {
+        const have = !!(F && has(x.n)); const lv = have ? lvlOf(x.n) : null;
+        c1 += `<div class="gd-skill">${F ? mark(have) : ''}<b>${esc(x.n)}${x.lv ? ' ' + x.lv : ''}</b>${lv && x.lv ? `<span class="gd-when${lv < x.lv ? ' low' : ''}" title="nível da sua gem contra o do guia no fim do ato">você L${lv}</span>` : ''}${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}${x.sup.map((n) => `<span class="gem${have && !hasSup(x.n, n) ? ' miss' : ''}" title="${have ? (hasSup(x.n, n) ? 'support já encaixado' : 'support que falta') : ''}">${esc(n)}</span>`).join(' ')}</div>`;
+      });
       const rq = v.req || {};
-      if (rq.str || rq.dex || rq.int) h += `<div class="it-line muted small">Atributos para os suportes: Str ${rq.str || 0} · Dex ${rq.dex || 0} · Int ${rq.int || 0}</div>`;
-      h += '</div>';
+      if (rq.str || rq.dex || rq.int) {
+        const att = [['str', 'Str'], ['dex', 'Dex'], ['int', 'Int']].filter(([k]) => rq[k]).map(([k, K]) => { const mine = Math.round(Number(M[K]) || 0); const ok = !F || mine >= rq[k]; return `<span class="${ok ? 'gd-ok' : 'gd-bad'}">${K} ${rq[k]}${F ? ` (você ${mine})` : ''}</span>`; });
+        c1 += `<div class="it-line muted small">Atributos para os suportes: ${att.join(' · ')}</div>`;
+      }
+      c1 += '</div>';
+      let c2 = '';
       const t = v.tree || {};
       if ((t.ord || []).length) {
-        h += `<div class="bd-sec"><b>Árvore: ${t.pts} pontos no fim</b><div class="it-line">${t.ord.map(esc).join(' → ')}</div>`;
-        if ((t.asc || []).length) h += `<div class="it-line">Ascendência: ${t.asc.map(esc).join(' → ')}</div>`;
-        h += '</div>';
+        c2 += `<div class="bd-sec"><b>Árvore: ${t.pts} pontos no fim</b><div class="it-line">${t.ord.map((n) => `<span class="gd-node${treeRow ? (missNodes.has(n.toLowerCase()) ? ' miss' : ' ok') : ''}">${esc(n)}</span>`).join(' → ')}</div>`;
+        if ((t.asc || []).length) c2 += `<div class="it-line">Ascendência: ${t.asc.map(esc).join(' → ')}</div>`;
+        if (treeRow) c2 += `<div class="it-line muted small">Nós do plano no personagem: ${esc(treeRow.atual)} de ${esc(treeRow.alvo)} (PoB; verde = notável já alocado, vermelho = falta)</div>`;
+        c2 += '</div>';
       }
+      const pk = (g.picks || []).filter((p) => p.act === act);
+      if (pk.length) c2 += `<div class="bd-sec"><b>Recompensas de escolha</b>${pk.map((p) => `<div class="it-line">★ ${esc(p.zone)}, ${esc(p.q)}: ${esc(p.pick)}</div>`).join('')}</div>`;
+      if (g.play && g.play[act]) c2 += `<div class="bd-sec"><b>Como jogar</b><div class="it-line">${esc(g.play[act])}</div></div>`;
+      let c3 = '';
       if ((v.gear || []).length || v.regex) {
-        h += `<div class="bd-sec"><b>Gear, por prioridade</b><div class="it-line">${(v.gear || []).map(esc).join(' › ')}</div>`;
-        if (v.regex) h += `<div class="it-line"><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar regex da loja</button><span class="regex">${esc(v.regex)}</span></div>`;
-        h += '</div>';
+        c3 += `<div class="bd-sec"><b>Gear, por prioridade</b><div class="it-line">${(v.gear || []).map((n) => `<span class="gd-node${F ? (bases.has(n.toLowerCase()) ? ' ok' : ' miss') : ''}">${esc(n)}</span>`).join(' › ')}</div>`;
+        if (F) c3 += `<div class="it-line muted small">verde = uma peça equipada é dessa base (só a base; afixos não contam)</div>`;
+        if (v.regex) c3 += `<div class="it-line"><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar regex da loja</button><span class="regex">${esc(v.regex)}</span></div>`;
+        c3 += '</div>';
       }
+      h += `<div class="gd-grid"><div>${c1}</div><div>${c2}</div><div>${c3}</div></div>`;
     }
-    const pk = (g.picks || []).filter((p) => p.act === act);
-    if (pk.length) h += `<div class="bd-sec"><b>Recompensas de escolha</b>${pk.map((p) => `<div class="it-line">★ ${esc(p.zone)}, ${esc(p.q)}: ${esc(p.pick)}</div>`).join('')}</div>`;
     bodies.forEach((body) => {
       body.innerHTML = h;
       const open = body.querySelector('[data-open]'); if (open) open.addEventListener('click', () => window.overlay.openExternal(g.url));

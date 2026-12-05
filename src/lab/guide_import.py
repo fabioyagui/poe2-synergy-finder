@@ -118,9 +118,11 @@ def plan_from_doc(doc: dict, slug: str) -> dict:
         item("Weapon 1", mh.get("commonItem"))
         if not mh.get("blocksOffHand"):
             item("Weapon 2", ((eq.get("offHand") or {}).get("set1") or {}).get("commonItem"))
+        cv = next((v for v in conv["variants"] if v.get("title") == title), {})
         variants.append({"id": vid, "titulo": title, "ato": act, "nivel": ACT_LEVEL.get(act, 1), "gems": groups,
                          "nos": ids("mainTree"), "nos_asc": ids("ascendancyTree"), "gear": gear,
-                         "regex": next((v.get("regex") for v in conv["variants"] if v.get("title") == title), None)})
+                         "nomes": list((cv.get("tree") or {}).get("ord") or []), "nomes_asc": list((cv.get("tree") or {}).get("asc") or []),
+                         "regex": cv.get("regex")})
     variants.sort(key=lambda v: v["nivel"])
     return {"slug": slug, "nome": conv["name"], "autor": conv["author"], "classe": conv["cls"], "ascendencia": conv["asc"],
             "atualizado": conv["updated"], "variantes": variants, "avisos": avisos, "guia": conv}
@@ -157,11 +159,40 @@ def build_stages(plan: dict, name: str | None = None, levels=None) -> dict:
             f.unlink()
         service.act_open({"from": "new", "class": plan["classe"], "ascendancy": plan.get("ascendencia") or "", "level": 1, "name": name})
         try:
-            ctx = {n["id"]: n for n in service._session["lab"].tree_context()["nodes"]}
+            tc = service._session["lab"].tree_context()
+            ctx = {n["id"]: n for n in tc["nodes"]}
+            tree_ver = tc.get("tree_version") or "?"
+            by_name: dict[str, list[int]] = {}
+            for n in tc["nodes"]:
+                by_name.setdefault(str(n.get("name") or ""), []).append(n["id"])
             have = set()
             for v in plan["variantes"]:
-                add = [n for n in v["nos"] + v["nos_asc"] if n not in have and n in ctx]
-                for n in v["nos"] + v["nos_asc"]:
+                ids_all = v["nos"] + v["nos_asc"]
+                # Os ids do site valem para a árvore da versão do guia. Entre patches a GGG renumera nós, e um id do guia pode
+                # cair em outro nó do PoB instalado: conferir pelos nomes dos notáveis que o guia lista (tree.ord + asc).
+                want = [x for x in v.get("nomes", []) + v.get("nomes_asc", []) if x]
+                names_of_ids = {str(ctx[n].get("name") or "") for n in ids_all if n in ctx}
+                hit = sum(1 for x in want if x in names_of_ids)
+                if want and hit < 0.8 * len(want):
+                    known = [x for x in want if x in by_name]
+                    missing = [x for x in want if x not in by_name]
+                    avisos.append(f"{v['titulo']}: os ids da árvore do guia não batem com a árvore do PoB instalado ({tree_ver}): só {hit} de "
+                                  f"{len(want)} notáveis do guia caem nos ids; árvore montada pelos {len(known)} notáveis conhecidos pelo nome, com o "
+                                  f"caminho que o PoB escolhe (não o do guia) [VERIFY]" + (f"; sem equivalente no PoB: {', '.join(missing)}" if missing else ""))
+                    add = []
+                    for x in known:
+                        cands = [i for i in by_name[x] if i not in have]
+                        if not cands:
+                            continue
+                        asc_wanted = x in v.get("nomes_asc", [])
+                        pick = next((i for i in cands if bool(ctx[i].get("ascendancy")) == asc_wanted), cands[0])
+                        add.append(pick)
+                    if add:
+                        out = service.act_allocate({"add": add, "path": True})
+                        have |= set(add) | {n["id"] for n in service._session["lab"].tree_context()["nodes"] if n.get("allocated")}
+                    continue
+                add = [n for n in ids_all if n not in have and n in ctx]
+                for n in ids_all:
                     if n not in ctx and n not in have:
                         avisos.append(f"{v['titulo']}: nó {n} não existe na árvore do PoB instalado (guia de outra versão): fora")
                         have.add(n)
