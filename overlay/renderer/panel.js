@@ -863,11 +863,21 @@
     $('charHead').innerHTML = `<span class="nm">${esc(P.nome || '?')}</span><span class="cl">${esc(P.ascendencia || P.classe || '')}${P.ascendencia && P.classe ? ' <span class="lg">(' + esc(P.classe) + ')</span>' : ''}</span><span class="lv">L${esc(P.nivel || '?')}</span>${live}` +
       `<span class="lg">${esc(P.liga || '')}${f.etapa ? ' · ' + esc(f.etapa) : ''}</span>`;
     renderStats(f);
-    $('charDoll').innerHTML = renderDoll(f);
+    $('charDoll').innerHTML = renderDoll(f); fitDoll();
     $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
     renderItemDetail(f);
     renderGems(f);
   }
+  // A célula do inventário cresce com a largura da coluna (10 colunas + 9 vãos), até 100 px: o pedido do autor
+  // (2026-12-05) foi aproveitar o espaço da coluna em vez de ficar com os itens em 42 px.
+  function fitDoll() {
+    const box = $('charDoll'); if (!box) return;
+    const w = box.clientWidth; if (!w) return;
+    const cell = Math.max(36, Math.min(100, Math.floor((w - 9 * 3) / 10)));
+    box.style.setProperty('--cell', cell + 'px');
+  }
+  if (window.ResizeObserver) new ResizeObserver(fitDoll).observe(document.body);
+  window.addEventListener('resize', fitDoll);
   function wireSlots(f) {
     $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
   }
