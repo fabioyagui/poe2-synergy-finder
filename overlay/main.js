@@ -55,7 +55,10 @@ function createWindow() {
     hasShadow: false,
     fullscreenable: false,
     title: 'PoE2 Rush Overlay',
+    // escondida por padrão (o painel do 2º monitor é a tela principal); segue rodando: é ela que lê a rota e alimenta o painel
+    show: SCREENSHOT || config.overlayShown !== false,
     webPreferences: {
+      backgroundThrottling: false,
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
@@ -133,6 +136,7 @@ function toggleVisible() {
   if (!win) return;
   if (win.isVisible()) { win.hide(); if (guideWin) guideWin.hide(); if (compassWin) compassWin.hide(); }
   else { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } if (compassWin) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  config.overlayShown = win.isVisible(); saveConfig(config);
 }
 
 function setClickThrough(on) {

@@ -36,7 +36,10 @@ const DEFAULTS = {
   guide: { bounds: null },
   guideFollow: true,
   timer: { startedAt: null, splits: {} },
-  compass: { on: true, side: 'left' },
+  // Desde 2026-12-05 o painel do 2º monitor é a tela principal: a janela do overlay (por cima do jogo) e a bússola
+  // começam desligadas. Ctrl+Alt+H mostra o overlay; Ctrl+Alt+B liga a bússola.
+  overlayShown: false,
+  compass: { on: false, side: 'left' },
   // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba do meio, tamanho da fonte
   panel: { on: true, bounds: null, tab: 'zona', fontScale: 1.0 },
   hotkeys: {
