@@ -85,3 +85,40 @@ def view(ids, cls: str = "", ascendancy: str = "", tree: dict | None = None) -> 
             if j in have and j != o["id"]:
                 edges.append([o["id"], j])
     return {"ok": True, "nos": out, "ligacoes": edges, "inicio": start, "inicio_asc": asc_start, "faltam": missing}
+
+
+def full(tree: dict | None = None) -> dict:
+    """A árvore inteira, compacta, para o painel desenhar o fundo por onde o plano passa: nós com posição (`x`, `y`), tipo
+    (`t`: s pequeno, a atributo, n notável, k keystone, j encaixe, c início de classe), nome (`n`) e texto (`s`), e as
+    ligações. Nós de ascendência ficam de fora (desenhados à parte); nós trocáveis levam o nome base (o plano traz a opção da
+    classe por `view`)."""
+    t = tree if tree is not None else usage._tree("")
+    nodes = t.get("nodes") or {}
+    letter = {"start": "c", "keystone": "k", "notable": "n", "socket": "j", "attribute": "a", "small": "s"}
+    out, have = [], set()
+    for k, n in nodes.items():
+        if n.get("group") is None or n.get("ascendancyName") or n.get("isAscendancyStart") or n.get("isMultipleChoiceOption"):
+            continue
+        try:
+            x, y = position(t, n)
+        except (IndexError, KeyError, TypeError):
+            continue
+        kind = kind_of(n)
+        row = {"id": int(k), "x": round(x), "y": round(y), "t": letter.get(kind, "s"), "n": n.get("name") or ""}
+        if kind == "attribute":
+            row["n"] = "+5 a um atributo"
+        elif n.get("stats"):
+            row["s"] = list(n["stats"])
+        if kind == "start":
+            row["n"] = " / ".join(n.get("classesStart") or [])
+        out.append(row)
+        have.add(int(k))
+    edges = []
+    for row in out:
+        for c in nodes[str(row["id"])].get("connections") or []:
+            j = int(c.get("id") or 0)
+            if j in have and j != row["id"]:
+                edges.append([row["id"], j])
+    xs = [r["x"] for r in out] or [0]
+    ys = [r["y"] for r in out] or [0]
+    return {"ok": True, "nos": out, "ligacoes": edges, "limites": [min(xs), min(ys), max(xs), max(ys)]}

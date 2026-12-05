@@ -92,12 +92,16 @@ def make_handler(application):
                     self.send_response(200);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)))
                     self.send_header('Cache-Control','public, max-age=604800');self.send_header('X-Content-Type-Options','nosniff')
                     self.end_headers();self.wfile.write(data);return
-                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/stages/generate','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha','/api/pob/tree/view'):
+                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/stages/generate','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha','/api/pob/tree/view','/api/pob/tree/full'):
                     # Overlay de campanha (PoE2 Rush Overlay) e outros clientes locais: só com o cabecalho da app local,
                     # vindo desta maquina (o navegador nao consegue mandar o cabecalho de outra origem).
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
                     from src.lab import pob_api
                     if p.path=='/api/pob/stages/builds':return self.json({'ok':True,'builds':pob_api.list_loadout_builds()})
+                    if p.path=='/api/pob/tree/full':
+                        # A árvore inteira (sem ascendência), compacta, para o painel desenhar o fundo do plano (zoom e arrasto).
+                        from src.lab import tree_view
+                        return self.json(tree_view.full())
                     if p.path=='/api/pob/tree/view':
                         # Árvore de um plano para o painel (guia de build): posição, tipo, texto e ícone de cada nó do tree.json do
                         # PoB instalado (src/lab/tree_view.py), sem o motor. ids=<csv>&classe=<Classe>&ascendencia=<Nome>.
@@ -351,6 +355,9 @@ class ExclusiveHTTPServer(ThreadingHTTPServer):
     """Porta só deste processo. O padrão liga SO_REUSEADDR, e no Windows isso deixa abrir uma porta já em uso
     (o Finder do PoE 1 na 8777): os dois servidores dividiam a porta e o MCP falava com o errado."""
     allow_reuse_address = False
+    # Fila de conexões pendentes: o padrão (5) estoura quando o painel do overlay abre mais de 15 pedidos de uma vez na largada
+    # (ficha, etapas, tags das gems, árvore...) e o Windows recusa o excedente (ECONNREFUSED; medido em 2026-12-05 com 16 pedidos).
+    request_queue_size = 128
 
     def server_bind(self):
         import socket

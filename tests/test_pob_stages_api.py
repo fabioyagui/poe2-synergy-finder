@@ -486,6 +486,9 @@ class HttpTests(unittest.TestCase):
             self.assertEqual([n["nome"] for n in out["nos"]], ["Início (Druid)", "Spell Damage", "Guardian of the Wilds", "Oracle"])
             self.assertEqual(self.get("/api/pob/tree/view?ids=2,x&classe=Druid")[0], 400)
             self.assertEqual(self.get("/api/pob/tree/view?ids=" + ",".join(["1"] * 401))[0], 400)
+            code, out = self.get("/api/pob/tree/full")
+            self.assertEqual((code, out["ok"], len(out["nos"]), len(out["ligacoes"])), (200, True, 4, 3))
+        self.assertEqual(self.get("/api/pob/tree/full", app_name=None)[0], 403)
 
     def test_characters_and_import_character_routes(self):
         """Personagens guardados no Finder (JSON da API da GGG) e a conversão em snapshot XML pelo motor: a rota
@@ -695,6 +698,17 @@ class TreeViewPureTests(unittest.TestCase):
         # sem classe: o nó trocável fica com o nome base e não há início
         r2 = tree_view.view(["3"], tree=TREE_MINI)
         self.assertEqual((r2["inicio"], r2["nos"][0]["nome"]), (None, "Relentless Vindicator"))
+
+    def test_full_tree_skips_ascendancy_and_is_compact(self):
+        from src.lab import tree_view
+        r = tree_view.full(tree=TREE_MINI)
+        by = {n["id"]: n for n in r["nos"]}
+        # ascendência (9, 10) fora; tipos em uma letra; início de classe com as classes; atributo sem texto; nome base do nó trocável
+        self.assertEqual(sorted(by), [1, 2, 3, 4])
+        self.assertEqual((by[1]["t"], by[1]["n"], by[2]["t"], by[3]["t"], by[4]["t"]), ("c", "Templar / Druid", "s", "n", "a"))
+        self.assertEqual((by[3]["n"], by[3]["s"][0], by[4]["n"], "s" in by[4]), ("Relentless Vindicator", "10% increased Damage", "+5 a um atributo", False))
+        self.assertEqual(sorted(map(tuple, r["ligacoes"])), [(1, 2), (2, 3), (2, 4)])
+        self.assertEqual(r["limites"], [0, -82, 1071, 82])   # o atributo (índice 1 = 60°) fica em x = 1000 + 82·sin 60°
 
 
 class ItemPreviewPureTests(unittest.TestCase):

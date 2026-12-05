@@ -4,9 +4,9 @@
  * a saída, os números da ficha), médio (texto corrente), pequeno (cinza, só quando se procura). A cor diz o assunto,
  * nunca enfeita. */
 :root {
-  --bg: #110c1c;    /* fundo roxo escuro (pedido do autor, 2026-12-05: 'algo com purple' no lugar do chumbo) */
-  --bg2: #1c1530;
-  --bg3: #28204a;
+  --bg: #14121c;    /* fundo ameixa escuro, pouco saturado (pedido do autor, 2026-12-05: 'algo com purple' no lugar do chumbo; o roxo vivo ficou ruim) */
+  --bg2: #1e1b2a;
+  --bg3: #2a263a;
   --fg: #e8e4d8;
   --soft: #cfcbbf;
   --muted: #9a978d;
@@ -149,6 +149,13 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gd-modal-box { background: var(--bg2); border: 1px solid var(--gold); border-radius: 10px; padding: 10px 14px; min-height: calc(100% - 2px); }
 .gd-modal-box .kicker .gd-legend { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--soft); margin-left: 12px; }
 .gd-modal-scroll .gd-svg { max-width: none; margin: 10px 0; }
+.gd-canvas-wrap { position: relative; margin: 5px 0; }
+.gd-canvas { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,0.25); cursor: grab; }
+.gd-canvas:active { cursor: grabbing; }
+.gd-tip { position: absolute; z-index: 5; max-width: 230px; pointer-events: none; background: var(--bg2); border: 1px solid var(--gold); border-radius: 7px; padding: 5px 8px; font-size: 0.8rem; color: var(--soft); line-height: 1.3; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+.gd-tip b { color: var(--fg); }
+.gd-canvas-wrap.big [data-fit] { position: absolute; top: 8px; z-index: 4; background: rgba(0,0,0,0.5); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.gd-canvas-wrap.big [data-fit="plan"] { right: 130px; } .gd-canvas-wrap.big [data-fit="all"] { right: 10px; }
 .gd-node.ok, .gd-ok { color: #7fd18a; } .gd-node.miss, .gd-bad { color: var(--red); } .gd-bad { font-weight: 700; } .gd-when.low { border-color: var(--red); color: var(--red); }
 .col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .col::-webkit-scrollbar { width: 7px; }

@@ -570,6 +570,140 @@
     if (smallOrder.length) h += `<div class="it-line small gd-smalls"><span class="muted">Nós pequenos: </span>${smallOrder.map((nm) => { const x = small[nm]; const c = F ? (x.have >= x.n ? ' ok' : x.have ? ' part' : ' miss') : ''; return `<span class="gd-tile sm${c}" title="${esc(x.stats.join('\n'))}">${esc(nm)}${x.n > 1 ? ` ×${x.n}` : ''}${F && x.n > 1 ? ` <span class="muted">(${x.have} de ${x.n})</span>` : ''}</span>`; }).join(' ')}</div>`;
     return h;
   }
+  // ---------- árvore inteira em canvas: o fundo por onde o plano passa (Finder /api/pob/tree/full, uma vez) ----------
+  const fullTree = { data: null, byId: null, state: 'idle', at: 0 };
+  function loadFullTree() {
+    if (fullTree.data) return fullTree.data;
+    if (fullTree.state === 'loading' || (fullTree.state === 'erro' && Date.now() - fullTree.at < 8000)) return null;
+    fullTree.state = 'loading';
+    window.overlay.finderGet('/api/pob/tree/full').then((r) => {
+      if (r && r.ok && r.nos) { r.byId = {}; r.nos.forEach((n) => { r.byId[n.id] = n; }); fullTree.data = r; fullTree.byId = r.byId; fullTree.state = 'ok'; }
+      else { fullTree.state = 'erro'; fullTree.at = Date.now(); }
+      if (st.lastS) renderGuia(st.lastS);
+    }).catch(() => { fullTree.state = 'erro'; fullTree.at = Date.now(); });
+    return null;
+  }
+  const iconImgs = {};
+  function iconImg(url, onload) {
+    let im = iconImgs[url];
+    if (!im) { im = new Image(); im.onload = onload; im.src = iconUrl(url); iconImgs[url] = im; }
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  const TREE_COLORS = { have: '#7fd18a', now: '#d7b65c', later: 'rgba(205,190,255,0.75)', edge: 'rgba(255,255,255,0.08)', node: 'rgba(255,255,255,0.15)', fill: 'rgba(255,255,255,0.04)', start: '#ffffff', text: '#e8e4d8' };
+  // plan: { info (nós do /tree/view por id: nome, stats e ícone da classe), all (ids do plano inteiro), now (ids deste ato), have (alocados) }
+  // opts: { height, view (cx, cy, k guardados), onView, tip (div do tooltip) }
+  function TreeViewer(canvas, full, plan, opts) {
+    this.c = canvas; this.ctx = canvas.getContext('2d'); this.full = full; this.plan = plan; this.opts = opts || {};
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(200, Math.round(rect.width || canvas.width)); canvas.height = this.opts.height || canvas.height;
+    this.view = this.opts.view ? Object.assign({}, this.opts.view) : null;
+    if (!this.view) this.fitPlan();
+    this.bind(); this.draw();
+  }
+  TreeViewer.prototype.fitBox = function (x0, y0, x1, y1, margin) {
+    const W = this.c.width, H = this.c.height; const m = margin || 1.15;
+    const k = Math.max((x1 - x0) * m / W, (y1 - y0) * m / H, 2);
+    this.view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k };
+    if (this.opts.onView) this.opts.onView(this.view);
+  };
+  TreeViewer.prototype.fitPlan = function () {
+    const pts = []; this.plan.all.forEach((id) => { const n = this.full.byId[id]; if (n) pts.push(n); });
+    if (!pts.length) return this.fitAll();
+    const xs = pts.map((n) => n.x), ys = pts.map((n) => n.y);
+    this.fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 1.35);
+  };
+  TreeViewer.prototype.fitAll = function () { const L = this.full.limites; this.fitBox(L[0], L[1], L[2], L[3], 1.05); };
+  TreeViewer.prototype.px = function (n) { return [(n.x - this.view.cx) / this.view.k + this.c.width / 2, (n.y - this.view.cy) / this.view.k + this.c.height / 2]; };
+  TreeViewer.prototype.state = function (id) { return this.plan.have.has(id) ? 'have' : this.plan.now.has(id) ? 'now' : this.plan.all.has(id) ? 'later' : ''; };
+  TreeViewer.prototype.draw = function () {
+    const ctx = this.ctx, W = this.c.width, H = this.c.height, k = this.view.k, by = this.full.byId;
+    const zoom = Math.min(2.6, Math.max(0.55, Math.sqrt(22 / k)));   // tamanho dos nós: cresce com o zoom, sem explodir
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(0, 0, W, H);
+    const px = (n) => this.px(n);
+    const vis = (p) => p[0] > -30 && p[0] < W + 30 && p[1] > -30 && p[1] < H + 30;
+    // ligações: primeiro as apagadas, depois as do plano (por cima)
+    const later = [];
+    ctx.lineWidth = 1; ctx.strokeStyle = TREE_COLORS.edge; ctx.beginPath();
+    this.full.ligacoes.forEach(([a, b]) => {
+      const na = by[a], nb = by[b]; if (!na || !nb) return;
+      const pa = px(na), pb = px(nb); if (!vis(pa) && !vis(pb)) return;
+      const sa = this.state(a), sb = this.state(b);
+      if (sa && sb) { later.push([pa, pb, sa === 'have' && sb === 'have' ? 'have' : (sa !== 'later' && sb !== 'later') ? 'now' : 'later']); return; }
+      ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]);
+    });
+    ctx.stroke();
+    ['later', 'now', 'have'].forEach((cls) => {
+      ctx.strokeStyle = TREE_COLORS[cls]; ctx.lineWidth = cls === 'later' ? 2 * zoom : 3 * zoom; ctx.beginPath();
+      later.forEach(([pa, pb, c]) => { if (c === cls) { ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); } });
+      ctx.stroke();
+    });
+    // nós
+    const R = { c: 9, k: 7, n: 5.5, j: 5, a: 3, s: 3 };
+    const labels = [];
+    this.full.nos.forEach((n) => {
+      const p = px(n); if (!vis(p)) return;
+      const stt = this.state(n.id); const r = (R[n.t] || 3) * zoom * (stt ? 1.35 : 0.8);
+      if (!stt && r < 1.2) return;
+      ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      ctx.fillStyle = stt === 'have' ? 'rgba(127,209,138,0.45)' : stt === 'now' ? 'rgba(215,182,92,0.5)' : stt === 'later' ? 'rgba(205,190,255,0.3)' : TREE_COLORS.fill;
+      ctx.fill();
+      ctx.lineWidth = n.t === 'k' ? 2.2 : 1.2; ctx.strokeStyle = stt ? TREE_COLORS[stt] : n.t === 'c' ? TREE_COLORS.start : TREE_COLORS.node;
+      if (n.t === 'j') ctx.setLineDash([3, 2]);
+      ctx.stroke(); ctx.setLineDash([]);
+      const info = this.plan.info[n.id];
+      if (stt && info && info.icone && r >= 8) {
+        const im = iconImg(info.icone, () => this.draw());
+        if (im) { ctx.save(); ctx.beginPath(); ctx.arc(p[0], p[1], r - 1, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(im, p[0] - r, p[1] - r, 2 * r, 2 * r); ctx.restore(); }
+      }
+      if ((n.t === 'n' || n.t === 'k' || n.t === 'c') && ((stt && k <= 14) || k <= 5)) labels.push([p, r, (info && info.nome) || n.n, stt]);
+    });
+    ctx.font = `${Math.round(11 * Math.min(1.4, zoom))}px Segoe UI, sans-serif`; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    labels.forEach(([p, r, name, stt]) => { ctx.fillStyle = stt ? TREE_COLORS[stt] : TREE_COLORS.text; ctx.strokeText(name, p[0], p[1] + r + 11); ctx.fillText(name, p[0], p[1] + r + 11); });
+  };
+  TreeViewer.prototype.nodeAt = function (x, y) {
+    let best = null, bd = 14 * 14;
+    this.full.nos.forEach((n) => { const p = this.px(n); const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = n; } });
+    return best;
+  };
+  TreeViewer.prototype.bind = function () {
+    const c = this.c; let drag = null;
+    const pos = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+    c.addEventListener('wheel', (e) => {
+      e.preventDefault(); const [x, y] = pos(e); const f = e.deltaY > 0 ? 1.2 : 1 / 1.2;
+      const k2 = Math.min(400, Math.max(1.5, this.view.k * f));
+      // o ponto sob o cursor fica parado
+      this.view.cx += (x - c.width / 2) * (this.view.k - k2); this.view.cy += (y - c.height / 2) * (this.view.k - k2); this.view.k = k2;
+      if (this.opts.onView) this.opts.onView(this.view); this.draw();
+    }, { passive: false });
+    c.addEventListener('mousedown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: this.view.cx, cy: this.view.cy, moved: false }; });
+    window.addEventListener('mouseup', () => { drag = null; });
+    c.addEventListener('mousemove', (e) => {
+      if (drag) {
+        const r = c.getBoundingClientRect(); const sx = c.width / r.width;
+        this.view.cx = drag.cx - (e.clientX - drag.x) * sx * this.view.k; this.view.cy = drag.cy - (e.clientY - drag.y) * sx * this.view.k; drag.moved = true;
+        if (this.opts.onView) this.opts.onView(this.view); this.draw(); return;
+      }
+      const tip = this.opts.tip; if (!tip) return;
+      const [x, y] = pos(e); const n = this.nodeAt(x, y);
+      if (!n) { tip.classList.add('hidden'); return; }
+      const info = this.plan.info[n.id]; const stt = this.state(n.id);
+      tip.innerHTML = `<b>${esc((info && info.nome) || n.n)}</b>${stt ? ` <span class="gd-when">${stt === 'have' ? 'já alocado' : stt === 'now' ? 'falta neste ato' : 'ato seguinte'}</span>` : ''}${((info && info.stats) || n.s || []).map((t) => `<div>${esc(t)}</div>`).join('')}`;
+      const r = c.getBoundingClientRect(); const px = x * r.width / c.width, py = y * r.height / c.height;
+      tip.style.left = `${Math.min(px + 12, r.width - 230)}px`; tip.style.top = `${py + 12}px`; tip.classList.remove('hidden');
+    });
+    c.addEventListener('mouseleave', () => { if (this.opts.tip) this.opts.tip.classList.add('hidden'); });
+    c.addEventListener('dblclick', () => { this.fitPlan(); this.draw(); });
+  };
+  function mountTreeCanvases(root) {
+    const d = st.treeBig; if (!d || !fullTree.data) return;
+    root.querySelectorAll('canvas.gd-canvas').forEach((cv) => {
+      const key = cv.getAttribute('data-view') || 'foot';
+      st.treeViews = st.treeViews || {};
+      const wrap = cv.parentElement; const tip = wrap && wrap.querySelector('.gd-tip');
+      const viewer = new TreeViewer(cv, fullTree.data, d.plan, { height: parseInt(cv.getAttribute('data-h') || '400', 10), view: st.treeViews[key], onView: (v) => { st.treeViews[key] = Object.assign({}, v); }, tip });
+      if (wrap) wrap.querySelectorAll('[data-fit]').forEach((b) => b.addEventListener('click', () => { if (b.getAttribute('data-fit') === 'all') viewer.fitAll(); else viewer.fitPlan(); viewer.draw(); }));
+    });
+  }
   function openTreeBig() {
     const d = st.treeBig; if (!d) return;
     let m = document.getElementById('treeModal');
@@ -578,10 +712,15 @@
       m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden'); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.add('hidden'); });
     }
-    const legend = '<span class="gd-legend"><i class="have"></i> já alocado · <i class="now"></i> falta neste ato · <i class="later"></i> atos seguintes · passe o mouse num nó para ler o que ele dá</span>';
-    m.innerHTML = `<div class="gd-modal-box"><div class="kicker">Árvore do plano <span class="tag">${esc(d.g.name)}</span>${legend}<span class="spacer"></span><button class="lnk" data-close="1">fechar ✕</button></div>` +
-      `<div class="gd-modal-scroll">${treeSvg(d.tv, { ids: d.nowIds, have: d.haveIds, k: 5, labels: true, icons: true, scale: 2, asc: false })}` +
-      `${d.tv.nos.some((n) => n.asc) ? `<div class="it-line"><b>Ascendência</b></div>${treeSvg(d.tv, { ids: d.nowIds, have: d.haveIds, k: 5, labels: true, icons: true, scale: 2, asc: true })}` : ''}</div></div>`;
+    const legend = '<span class="gd-legend"><i class="have"></i> já alocado · <i class="now"></i> falta neste ato · <i class="later"></i> atos seguintes · roda = zoom · arrastar = mover · duplo clique = voltar ao plano</span>';
+    const H = Math.max(400, window.innerHeight - 120);
+    m.innerHTML = `<div class="gd-modal-box"><div class="kicker">Árvore do plano <span class="tag">${esc(d.g.name)}</span>${legend}<span class="spacer"></span><button class="lnk small" data-fit="plan">ajustar ao plano</button><button class="lnk small" data-fit="all">árvore inteira</button><button class="lnk" data-close="1">fechar ✕</button></div>` +
+      `<div class="gd-canvas-wrap big"><canvas class="gd-canvas" data-view="big" data-h="${H}" width="800" height="${H}"></canvas><div class="gd-tip hidden"></div></div>` +
+      `${d.tv.nos.some((n) => n.asc) ? `<div class="it-line"><b>Ascendência</b> <span class="muted small">(fora da árvore principal)</span></div>${treeSvg(d.tv, { ids: d.nowIds, have: d.haveIds, k: 5, labels: true, icons: true, scale: 2, asc: true })}` : ''}</div>`;
+    const box = m.querySelector('.gd-modal-box'); const wrap = m.querySelector('.gd-canvas-wrap');
+    box.querySelectorAll('[data-fit]').forEach((b) => wrap.appendChild(b));   // os botões de ajuste ficam no wrap, onde mountTreeCanvases os liga
+    m.classList.remove('hidden');
+    if (fullTree.data) mountTreeCanvases(m); else { wrap.insertAdjacentHTML('beforeend', '<div class="it-line muted">lendo a árvore inteira do PoB… reabra em instantes</div>'); loadFullTree(); }
     m.classList.remove('hidden');
   }
   function renderGuia(s) {
@@ -647,15 +786,18 @@
       const tv = treeView(g);
       const nowIds = new Set((t.ids || []).concat(t.ascIds || []));
       const haveIds = new Set(((F && F.arvore) || {}).alocados || []);
-      st.treeBig = tv && tv.nos ? { g, tv, nowIds, haveIds } : null;
+      const allIds = new Set((((g.variants[g.variants.length - 1] || {}).tree || {}).ids || []).concat((((g.variants[g.variants.length - 1] || {}).tree || {}).ascIds || [])));
+      const info = {}; if (tv && tv.nos) tv.nos.forEach((n) => { info[n.id] = n; });
+      st.treeBig = tv && tv.nos ? { g, tv, nowIds, haveIds, plan: { info, all: allIds, now: nowIds, have: haveIds } } : null;
+      const full = tv && tv.nos ? loadFullTree() : null;
       if ((t.ord || []).length || nowIds.size) {
         c2 += `<div class="bd-sec gd-treebox"><b>Árvore: ${t.pts} pontos no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}${st.treeBig ? ' <button class="lnk small" data-tree-big="1">ampliar ▸</button>' : ''}</b>`;
         if (!tv) c2 += `<div class="it-line muted small">O guia não traz os ids da árvore (escrito à mão): só os notáveis, na ordem do guia.</div><div class="gd-tiles">${(t.ord || []).map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
         else if (tv === 'loading') c2 += '<div class="it-line muted small">lendo a árvore do PoB…</div>';
         else if (tv.erro) c2 += `<div class="it-line muted small">árvore indisponível: ${esc(tv.erro)}</div>`;
         else {
-          c2 += treeSvg(tv, { ids: nowIds, have: haveIds, width: 440, height: 400, asc: false, labels: false, icons: false, scale: 1 });
-          c2 += `<div class="it-line muted small gd-legend"><i class="have"></i> já alocado${F ? '' : ' (sem ficha)'} · <i class="now"></i> falta neste ato · <i class="later"></i> atos seguintes${tv.faltam && tv.faltam.length ? ` · ${tv.faltam.length} nó(s) do guia não existem na árvore instalada` : ''} · passe o mouse num nó para ler o que ele dá</div>`;
+          c2 += full ? '<div class="gd-canvas-wrap"><canvas class="gd-canvas" data-view="foot" data-h="400" width="440" height="400"></canvas><div class="gd-tip hidden"></div></div>' : `<div class="it-line muted small">${fullTree.state === 'erro' ? 'árvore inteira indisponível (Finder); tentando de novo…' : 'lendo a árvore inteira do PoB…'}</div>`;
+          c2 += `<div class="it-line muted small gd-legend"><i class="have"></i> já alocado${F ? '' : ' (sem ficha)'} · <i class="now"></i> falta neste ato · <i class="later"></i> atos seguintes${tv.faltam && tv.faltam.length ? ` · ${tv.faltam.length} nó(s) do guia não existem na árvore instalada` : ''} · roda = zoom · arrastar = mover · duplo clique = voltar ao plano · mouse no nó = o que ele dá</div>`;
           c2 += treeList(tv, nowIds, haveIds, F);
         }
         if (treeRow) c2 += `<div class="it-line muted small">Nós do plano no personagem: ${esc(treeRow.atual)} de ${esc(treeRow.alvo)} (PoB)</div>`;
@@ -678,6 +820,7 @@
       body.innerHTML = h;
       const open = body.querySelector('[data-open]'); if (open) open.addEventListener('click', () => window.overlay.openExternal(g.url));
       body.querySelectorAll('[data-tree-big]').forEach((x) => x.addEventListener('click', openTreeBig));
+      mountTreeCanvases(body);
       wireCopy(body);
     });
   }

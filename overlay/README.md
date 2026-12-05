@@ -202,10 +202,12 @@ alocados" do Consertar); gear por prioridade com a imagem da base (verde = uma p
 com botão de copiar. As imagens são as do guia no site, servidas pelo Finder (`/api/pob/icon`) e guardadas em cache; um guia
 escrito à mão, sem o bruto do site, mostra só os nomes.
 
-A coluna da árvore desenha o plano inteiro do guia nas posições do jogo (o Finder lê o `tree.json` do PoB:
-`/api/pob/tree/view`): dourado = o que falta neste ato, verde = o que o personagem já alocou, cinza = atos seguintes; passe o
-mouse num nó para ler o que ele dá. Embaixo, na ordem do caminho, cada notável com o texto e os nós pequenos agrupados com a
-contagem. **ampliar** abre a árvore grande, com nomes e ícones, e a ascendência à parte. Cada gem mostra as tags da skill.
+A coluna da árvore desenha a árvore inteira do jogo (o Finder lê o `tree.json` do PoB: `/api/pob/tree/full` e
+`/api/pob/tree/view`) com o plano do guia por cima: dourado = o que falta neste ato, verde = o que o personagem já alocou,
+lavanda = atos seguintes. Roda = zoom, arrastar = mover, duplo clique = voltar ao plano, mouse no nó = o que ele dá. Embaixo,
+na ordem do caminho, cada notável com o texto e os nós pequenos agrupados com a contagem. **ampliar** abre a árvore na tela
+inteira (botões "ajustar ao plano" e "árvore inteira"), com nomes e ícones, e a ascendência à parte. Cada gem mostra as tags
+da skill.
 
 ## Arquivos
 

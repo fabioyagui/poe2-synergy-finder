@@ -244,5 +244,23 @@ precisa ou ajuda (ou as tags das skills). Três partes:
   ascendência num desenho à parte. Um erro do Finder (fechado ou ocupado na largada) é tentado de novo a cada 8 s. Guia
   escrito à mão, sem ids, mostra só os notáveis como antes. As gems ganharam a linha de tags do catálogo
   (`/api/skills?q=`: Spell · Area · Duration…, sem atributo e marcas internas).
-- **Cor de fundo**: o autor não gostava mais do chumbo; o painel passou a fundo roxo escuro (`--bg #110c1c`, `--bg2
-  #1c1530`, `--bg3 #28204a`), com o acento dourado mantido.
+- **Cor de fundo**: o autor não gostava mais do chumbo; o painel passou a fundo roxo. O primeiro roxo (`#110c1c` /
+  `#1c1530` / `#28204a`) ficou vivo demais ("nossa a cor tá ruim"); vale um ameixa pouco saturado (`--bg #14121c`,
+  `--bg2 #1e1b2a`, `--bg3 #2a263a`), com o acento dourado mantido.
+
+## Árvore inteira em canvas (fim de 2026-12-05)
+
+O desenho só do plano "não faz sentido": sem a árvore em volta não se sabe a direção. Agora o fundo é a árvore inteira:
+
+- **`GET /api/pob/tree/full`** (`tree_view.full`): os 4 483 nós da árvore principal (sem ascendência) com posição, tipo em
+  uma letra (`c` início de classe, `k` keystone, `n` notável, `j` encaixe, `a` atributo, `s` pequeno), nome e texto, mais
+  5 393 ligações e os limites; 674 KB, 0,05 s, pedido uma vez por sessão do painel (`loadFullTree`).
+- **`TreeViewer`** (`panel.js`): canvas com zoom na roda (o ponto sob o cursor fica parado), arrasto, duplo clique volta
+  ao plano, tooltip com o nome e o texto do nó (o do plano com a opção da classe, pelo `/tree/view`). Nós fora do plano
+  ficam apagados; os do plano por cima: verde alocado, dourado falta neste ato, lavanda atos seguintes; ícones dentro dos
+  notáveis e nomes quando o zoom permite. O rodapé abre ajustado ao plano (440×400, zoom e posição guardados em
+  `st.treeViews`); a janela **ampliar** usa a tela inteira com os botões "ajustar ao plano" e "árvore inteira"; a
+  ascendência continua num SVG à parte (as posições dela no export ficam longe da roda).
+- **Fila de conexões do Finder**: o painel abre mais de 15 pedidos de uma vez na largada e o `ThreadingHTTPServer` tinha o
+  backlog padrão (5): o Windows recusava o excedente (`ECONNREFUSED`, medido com 16 pedidos em paralelo; era o
+  "Finder fechado" que aparecia na árvore). `ExclusiveHTTPServer.request_queue_size = 128` (40 em paralelo sem erro).
