@@ -660,6 +660,14 @@ def ggg_import_snapshot(payload) -> dict:
     return summary
 
 
+def library_characters() -> list[dict]:
+    """Personagens guardados como JSON da API da GGG (payload nativo): os que podem virar snapshot XML no PoB 2 headless."""
+    rows=[r for r in build_library.list_builds()["results"] if (r.get("payload_kind") or "")!="pob-xml"]
+    return [{"id":r["id"],"nome":r.get("character_name") or r.get("title") or r["id"],"classe":r.get("class_name") or "",
+             "ascendencia":r.get("ascendancy") or "","nivel":r.get("level") or 0,"liga":r.get("league") or "",
+             "importado_em":r.get("imported_at") or ""} for r in rows]
+
+
 def _json_request(url: str, method="GET", payload=None, timeout=4):
     body = None
     headers = {"Accept": "application/json"}

@@ -27,6 +27,7 @@ const FAKE_LOG = flag('log');
 const SHOT_DELAY = parseInt(flag('shotdelay') || '2500', 10);
 const EXEC = flag('exec');
 const PANEL_EXEC = flag('panelexec');   // dev: JS a rodar no painel antes do screenshot
+const PANEL_WAIT = parseInt(flag('panelwait') || '700', 10);   // dev: ms entre o --panelexec e a captura (o Consertar leva segundos)
 const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
 const COMPASS_CURSOR = (() => { const m = /^(\d+),(\d+)$/.exec(flag('compasscursor') || ''); return m ? { x: +m[1], y: +m[2] } : null; })();   // dev: cursor fixo no screenshot
 const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
@@ -101,7 +102,7 @@ function createWindow() {
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-compass.png', (await compassWin.webContents.capturePage()).toPNG());
           }
           if (panelWin) {   // dev: o painel do 2º monitor também
-            if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, 700)); }
+            if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, PANEL_WAIT)); }
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-panel.png', (await panelWin.webContents.capturePage()).toPNG());
           }
           console.log('screenshot saved: ' + out);
@@ -397,8 +398,8 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
   let url;
   try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
   if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
-  // o diagnóstico mede duas builds no PoB headless: leva bem mais que os 8 s das outras consultas
-  const req = http.get(url, { headers: { 'X-Local-App': 'poe2-overlay' }, timeout: /\/api\/pob\/diagnose/.test(String(p)) ? 90000 : 8000 }, (res) => {
+  // o diagnóstico mede duas builds no PoB headless e a importação roda o ImportTab do PoB: bem mais que os 8 s das outras consultas
+  const req = http.get(url, { headers: { 'X-Local-App': 'poe2-overlay' }, timeout: /\/api\/pob\/(diagnose|import-character)/.test(String(p)) ? 90000 : 8000 }, (res) => {
     let body = '';
     res.setEncoding('utf8');
     res.on('data', (c) => { body += c; });
@@ -410,6 +411,32 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
   req.on('timeout', () => req.destroy(new Error('timeout')));
   req.on('error', (e) => resolve({ ok: false, erro: e.code === 'ECONNREFUSED' ? 'Finder fechado: abra START_POE2_SYNERGY_FINDER.bat' : (e.message === 'timeout' ? 'Finder não respondeu em 8 s' : e.message) }));
 }));
+// ---- Pasta Builds do PoB 2: um `Snapshot*.xml` novo ou salvo de novo avisa a janela principal (`snapshot:changed`), que
+// mede o Consertar outra vez. O snapshot nasce no PoB (Import from website → salvar com "Snapshot" no nome) ou pelo
+// botão "importar" (Finder: /api/pob/import-character grava o XML nesta pasta). O main só vigia; quem lê é o Finder.
+function pobBuildsDir() {
+  const home = process.env.USERPROFILE || require('os').homedir();
+  for (const d of [path.join(home, 'OneDrive', 'Documents', 'Path of Building (PoE2)', 'Builds'), path.join(home, 'Documents', 'Path of Building (PoE2)', 'Builds')]) {
+    try { if (fs.statSync(d).isDirectory()) return d; } catch (e) { /* não existe */ }
+  }
+  return null;
+}
+let snapshotWatcher = null;
+let snapshotTimer = null;
+function startSnapshotWatcher() {
+  const dir = pobBuildsDir();
+  if (!dir || snapshotWatcher) return;
+  try {
+    snapshotWatcher = fs.watch(dir, { persistent: false }, (_ev, file) => {
+      if (!file || !/snapshot/i.test(String(file)) || !/\.xml$/i.test(String(file))) return;
+      clearTimeout(snapshotTimer);  // o PoB grava em mais de um evento: espera a escrita assentar
+      snapshotTimer = setTimeout(() => { if (win && !win.isDestroyed()) win.webContents.send('snapshot:changed', { file: String(file), dir }); }, 1500);
+    });
+    snapshotWatcher.on('error', () => { snapshotWatcher = null; });
+  } catch (e) { snapshotWatcher = null; }
+}
+ipcMain.handle('pob:builds-dir', () => pobBuildsDir());
+
 // Builds por etapas do Finder lidas direto da pasta (sem o Finder aberto): <raiz>/builds-teste/<nome>/etapas.md,
 // gerado por `lab stages`. De cada "## L<N>" sai a regex de vendedor (entre crases), as gems e o gear da etapa.
 function parseEtapas(md) {
@@ -478,8 +505,9 @@ if (!gotLock && !SCREENSHOT) {
     if (!config.panel || config.panel.on !== false) createPanel();
     registerHotkeys();
     startWatcher();
+    startSnapshotWatcher();
   });
 }
 
-app.on('will-quit', () => { globalShortcut.unregisterAll(); watcher.stop(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); watcher.stop(); if (snapshotWatcher) snapshotWatcher.close(); });
 app.on('window-all-closed', () => app.quit());

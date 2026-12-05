@@ -15,7 +15,7 @@ from src.catalog import Catalog,compatibility as catalog_compatibility
 from src.updater import Jobs
 from src.discovery import candidates
 from src.interactions import build as build_interactions
-from src import pob_bridge,ggg_api,tree_simulator,workbench,trade,assets,economy
+from src import pob_bridge,ggg_api,tree_simulator,workbench,trade,assets,economy,build_library
 
 class Application:
     def __init__(self):
@@ -82,18 +82,24 @@ def make_handler(application):
             try:
                 if p.path=='/api/status':return self.json(cat.status())
                 if p.path=='/api/pob/current':return self.json(pob_bridge.load_current() or {'imported':False})
-                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/diagnose'):
+                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character'):
                     # Overlay de campanha (PoE2 Rush Overlay) e outros clientes locais: só com o cabecalho da app local,
                     # vindo desta maquina (o navegador nao consegue mandar o cabecalho de outra origem).
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
                     from src.lab import pob_api
                     if p.path=='/api/pob/stages/builds':return self.json({'ok':True,'builds':pob_api.list_loadout_builds()})
+                    # Personagens (JSON da API da GGG) já guardados na biblioteca do Finder: o overlay escolhe um para virar snapshot.
+                    if p.path=='/api/pob/characters':return self.json({'ok':True,'personagens':pob_bridge.library_characters()})
                     try:
                         if p.path=='/api/pob/stages':return self.json(pob_api.stages_for_file(get('path')))
-                        # Personagem real (snapshot importado no PoB 2) contra a etapa do plano: o mais distante primeiro.
                         from src.lab import diagnose,service as lab_service
                         lab_service._require_engine()
-                        with lab_service._lock:return self.json(diagnose.diagnose_files(get('plan'),get('snapshot') or None))
+                        # JSON do personagem (biblioteca, `build=<id>`) -> `Snapshot <nome>.xml` na pasta Builds do PoB 2, pelo ImportTab do PoB.
+                        if p.path=='/api/pob/import-character':
+                            from src.lab import snapshot_import
+                            with lab_service._lock:return self.json(snapshot_import.save_snapshot(build_library.get_native_payload(get('build'))))
+                        # Personagem real (snapshot importado no PoB 2) contra a etapa do plano, ou, sem plano, contra os alvos do juiz.
+                        with lab_service._lock:return self.json(diagnose.diagnose_files(get('plan') or None,get('snapshot') or None))
                     except (FileNotFoundError,ValueError) as e:return self.json({'ok':False,'erro':str(e)},404)
                     except RuntimeError as e:return self.json({'ok':False,'erro':str(e)},503)
                 if p.path=='/api/build/tree-analysis':return self.json(pob_bridge.current_tree_analysis(cat))
@@ -212,6 +218,11 @@ def make_handler(application):
                 if path=='/api/ggg/logout':return self.json(ggg_api.logout())
                 if path=='/api/ggg/import-character':return self.json(pob_bridge.ggg_import_character(str(body.get('name',''))))
                 if path=='/api/ggg/import-snapshot':return self.json(pob_bridge.ggg_import_snapshot(body.get('snapshot')))
+                if path=='/api/pob/import-character':
+                    # JSON do personagem colado na interface -> snapshot XML na pasta Builds do PoB 2 (a aba Consertar do overlay o lê).
+                    from src.lab import snapshot_import,service as lab_service
+                    lab_service._require_engine()
+                    with lab_service._lock:return self.json(snapshot_import.save_snapshot(body.get('snapshot')))
                 if path=='/api/builds/use':return self.json(pob_bridge.library_use(str(body.get('id',''))))
                 if path=='/api/builds/delete':return self.json(pob_bridge.library_delete(str(body.get('id',''))))
                 if path=='/api/assets/resolve':

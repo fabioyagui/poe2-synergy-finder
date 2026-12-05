@@ -587,16 +587,19 @@
   function renderFix() {
     const body = $('fixBody');
     const f = st.snap.fix || {};
-    if (f.loading) { body.innerHTML = '<div class="it-line muted">Medindo o personagem e a etapa no PoB… (alguns segundos)</div>'; return; }
-    if (f.error) { body.innerHTML = `<div class="it-line">⚠ ${esc(f.error)}</div><div class="it-line muted">Como tirar o snapshot: no PoB, build nova → Import/Export Build → Import from website → seu personagem → importe árvore e itens → salve com "Snapshot" no nome. Depois clique em ↻ aqui.</div>`; return; }
+    if (f.importing) { body.innerHTML = '<div class="it-line muted">Importando o personagem no PoB headless e gravando o Snapshot… (alguns segundos)</div>'; return; }
+    if (f.loading) { body.innerHTML = `<div class="it-line muted">Medindo o personagem ${f.noPlan ? 'contra os alvos do juiz' : 'e a etapa'} no PoB… (alguns segundos)</div>`; return; }
+    if (f.error) { body.innerHTML = `<div class="it-line">⚠ ${esc(f.error)}</div>` + '<div class="it-line muted">Dois caminhos para o snapshot: <b>⤓ importar</b> (o Finder aberto com o JSON do seu personagem colado em Minha conta GGG → Snapshot JSON oficial; o Finder grava o Snapshot na pasta Builds do PoB 2), ou no PoB: build nova → Import/Export Build → Import from website → seu personagem → árvore e itens → salvar com "Snapshot" no nome. A medida refaz sozinha quando o Snapshot muda.</div>'; return; }
     const d = f.data;
-    if (!d) { body.innerHTML = '<div class="it-line muted">Clique em ↻ para comparar o seu personagem com o plano.</div>'; return; }
+    if (!d) { body.innerHTML = '<div class="it-line muted">↻ compara o seu personagem (Snapshot do PoB) com o plano escolhido em ⚙ no overlay, ou, sem plano, com os alvos do juiz por faixa de nível. ⤓ importar grava o Snapshot pelo Finder.</div>'; return; }
     const age = d.snapshot ? (d.snapshot.minutos < 60 ? `há ${d.snapshot.minutos} min` : `há ${Math.round(d.snapshot.minutos / 60)} h`) : '';
     let h = `<div class="bd-head">${esc(d.snapshot ? d.snapshot.nome : 'snapshot')} <span class="muted">Lv ${d.nivel} · tirado ${age} · comparado com ${esc(d.etapa)}</span></div>`;
     if (d.snapshot && d.snapshot.minutos > 45) h += '<div class="it-line">⚠ Snapshot antigo: importe o personagem de novo no PoB e salve para atualizar.</div>';
-    h += d.consertar.length ? d.consertar.map(fixRow).join('') : '<div class="it-line">Tudo no alvo da etapa.</div>';
+    h += d.consertar.length ? d.consertar.map(fixRow).join('') : '<div class="it-line">Tudo no alvo.</div>';
     if (d.em_dia.length) h += `<div class="fx-ok"><b>Em dia:</b> ${d.em_dia.map((r) => esc(r.nome)).join(' · ')}</div>`;
-    h += '<div class="it-line muted small">Alvo = a etapa do plano, medida no PoB nas mesmas condições. O mercenário não entra.</div>';
+    h += f.noPlan
+      ? '<div class="it-line muted small">Sem plano em ⚙: alvo = metas por faixa de nível do juiz do Finder (escolha de método, não regra do jogo).</div>'
+      : '<div class="it-line muted small">Alvo = a etapa do plano, medida no PoB nas mesmas condições. O mercenário não entra.</div>';
     body.innerHTML = h;
   }
 
@@ -762,6 +765,7 @@
     $('btnFontUp').addEventListener('click', () => font(0.05));
     $('buildRefresh').addEventListener('click', () => { cmd({ a: 'stages' }); showToast('Recarregando as etapas do Finder…'); });
     $('fixRefresh').addEventListener('click', () => cmd({ a: 'fix' }));
+    $('fixImport').addEventListener('click', () => { cmd({ a: 'import' }); showToast('Importando o personagem pelo Finder…'); });
     $('regexRefresh').addEventListener('click', () => { cmd({ a: 'regex' }); cmd({ a: 'stages' }); showToast('Procurando builds…'); });
     $('detailsToggle').addEventListener('click', () => {
       const p = cfg().panel || {}, v = !p.details;

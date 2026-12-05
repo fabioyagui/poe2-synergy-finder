@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from src import pob_engine
-from src.lab import diagnose, pob_api, stages
+from src.lab import diagnose, judge, pob_api, stages
 
 REPO = Path(__file__).resolve().parent.parent
 TWISTER = REPO / "builds-teste" / "starter-spiritwalker-twister"
@@ -356,6 +356,50 @@ class HttpTests(unittest.TestCase):
         with mock.patch.object(service, "_require_engine", side_effect=RuntimeError("Motor PoB não configurado")):
             self.assertEqual(self.get("/api/pob/diagnose?plan=" + quote(plan))[0], 503)
         self.assertEqual(self.get("/api/pob/diagnose?plan=" + quote(plan), app_name=None)[0], 403)
+        # sem plano: o diagnóstico compara com os alvos do juiz (plan=None)
+        with mock.patch.object(service, "_require_engine"), \
+                mock.patch.object(diagnose, "diagnose_files", return_value={"ok": True, "nivel": 20, "etapa": "alvos do juiz (sem plano)", "consertar": [], "em_dia": []}) as d:
+            code, out = self.get("/api/pob/diagnose")
+            self.assertEqual((code, out["etapa"]), (200, "alvos do juiz (sem plano)"))
+            d.assert_called_once_with(None, None)
+
+    def test_characters_and_import_character_routes(self):
+        """Personagens guardados no Finder (JSON da API da GGG) e a conversão em snapshot XML pelo motor: a rota
+        passa o payload da biblioteca para `snapshot_import.save_snapshot` dentro do lock do motor."""
+        from src import build_library, pob_bridge
+        from src.lab import service, snapshot_import
+        chars = [{"id": "a" * 16, "nome": "Exile", "classe": "Witch", "ascendencia": "", "nivel": 12, "liga": "Standard", "importado_em": ""}]
+        with mock.patch.object(pob_bridge, "library_characters", return_value=chars):
+            code, out = self.get("/api/pob/characters")
+            self.assertEqual((code, out["personagens"]), (200, chars))
+        self.assertEqual(self.get("/api/pob/characters", app_name=None)[0], 403)
+        payload = {"character": {"name": "Exile", "class": "Witch", "level": 12}}
+        with mock.patch.object(service, "_require_engine"), \
+                mock.patch.object(build_library, "get_native_payload", return_value=payload) as g, \
+                mock.patch.object(snapshot_import, "save_snapshot", return_value={"ok": True, "path": "x", "nome": "Exile", "nivel": 12}) as sv:
+            code, out = self.get("/api/pob/import-character?build=" + "a" * 16)
+            self.assertEqual((code, out["nome"]), (200, "Exile"))
+            g.assert_called_once_with("a" * 16)
+            sv.assert_called_once_with(payload)
+        with mock.patch.object(service, "_require_engine"), \
+                mock.patch.object(build_library, "get_native_payload", side_effect=ValueError("Snapshot nativo não encontrado")):
+            self.assertEqual(self.get("/api/pob/import-character?build=" + "b" * 16)[0], 404)
+        with mock.patch.object(service, "_require_engine", side_effect=RuntimeError("Motor PoB não configurado")):
+            self.assertEqual(self.get("/api/pob/import-character?build=" + "a" * 16)[0], 503)
+
+
+class SnapshotImportPureTests(unittest.TestCase):
+    def test_character_of_and_safe_name(self):
+        from src.lab import snapshot_import
+        char = {"name": "Ex/ile:1", "class": "Witch", "level": 3}
+        self.assertIs(snapshot_import.character_of({"character": char}), char)
+        self.assertIs(snapshot_import.character_of(char), char)
+        with self.assertRaises(ValueError):
+            snapshot_import.character_of({"foo": 1})
+        with self.assertRaises(ValueError):
+            snapshot_import.character_of("texto")
+        self.assertEqual(snapshot_import.safe_name(char["name"]), "Ex_ile_1")
+        self.assertEqual(snapshot_import.safe_name(""), "personagem")
 
 
 @unittest.skipIf(POB_SKIP, POB_SKIP)
@@ -394,6 +438,53 @@ class RealEngineTests(unittest.TestCase):
             self.assertGreaterEqual(far["Vida"]["distancia"], 0.15)
             self.assertEqual(out2["consertar"], sorted(out2["consertar"], key=lambda r: -r["distancia"]))
             self.assertTrue(all(r["estado"] in ("longe", "médio", "perto") and r["como"] for r in out2["consertar"]))
+
+    def test_judge_only_and_import_character(self):
+        """Sem plano, o juiz por faixa: a etapa L30 passa em vida+ES, atributos, pontos, supports e mana (resistência
+        não é cobrada antes do L65). Um personagem no formato da API da GGG (árvore da etapa, 2 itens, uma skill sem
+        supports) entra pelo ImportTab do PoB no motor e sai como XML que o juiz mede: longe em supports e slots."""
+        import xml.etree.ElementTree as ET
+        from src.lab import snapshot_import
+        from src.lab.engine import Lab
+        plan_xml = (TWISTER / "starter-spiritwalker-twister.loadouts.xml").read_text(encoding="utf-8")
+        snap_xml = diagnose.select_loadout(plan_xml, "L30")
+        root = ET.fromstring(snap_xml)
+        root.find("Build").set("level", "30")
+        snap_xml = ET.tostring(root, encoding="unicode")
+        with Lab() as lab:
+            out = diagnose.judge_only(snap_xml, lab)
+            self.assertEqual((out["ok"], out["nivel"], out["classe"]), (True, 30, "Huntress"))
+            self.assertIn("sem plano", out["etapa"])
+            ok = {r["nome"] for r in out["em_dia"]}
+            for nome in ("Vida + escudo de energia", "Resistência a fogo", "Destreza para usar gems e itens", "Pontos de passiva gastos",
+                         "Supports na skill principal (Twister)", "Mana por segundo da skill principal"):
+                self.assertIn(nome, ok, out["consertar"])
+            self.assertEqual([r["alvo"] for r in out["em_dia"] if r["nome"].startswith("Resistência")], [0, 0, 0])
+            far = [r["nome"] for r in out["consertar"]]
+            self.assertTrue(far == [] or far == ["Slots de equipamento preenchidos"], far)  # a lança sem buckler
+            # personagem da API da GGG -> XML do PoB pelo motor
+            facts = judge.parse_build(snap_xml)
+            char = {"name": "Teste_Twister", "class": "Spirit Walker", "level": 30, "league": "Standard",
+                    "passives": {"hashes": facts["nodes"]}, "jewels": [],
+                    "equipment": [{"id": "w", "inventoryId": "Weapon", "name": "", "typeLine": "Hunting Spear", "frameType": 0, "ilvl": 30, "x": 0, "y": 0,
+                                   "properties": [], "requirements": [], "implicitMods": [], "explicitMods": []},
+                                  {"id": "b", "inventoryId": "BodyArmour", "name": "Grim Shell", "typeLine": "Leather Vest", "frameType": 2, "ilvl": 30, "x": 0, "y": 0,
+                                   "properties": [], "requirements": [], "implicitMods": [], "explicitMods": ["+45 to maximum Life"]}],
+                    "skills": [{"typeLine": "Twister", "support": False, "properties": [{"name": "Level", "values": [["5", 0]]}]}]}
+            xml, info = snapshot_import.to_xml(char, lab)
+            self.assertEqual((info["class"], info["level"], info["items"], info["nodes"]), ("Spirit Walker", 30, 2, len(facts["nodes"])))
+            got = judge.parse_build(xml)
+            self.assertEqual((got["class"], got["ascendancy"], got["level"], sorted(got["nodes"])), ("Huntress", "Spirit Walker", 30, sorted(facts["nodes"])))
+            self.assertEqual(sorted(got["slots"]), ["Body Armour", "Weapon 1"])
+            self.assertIn("Twister", [g["name"] for grp in got["groups"] for g in grp["gems"]])
+            out2 = diagnose.judge_only(xml, lab)
+            far = {r["nome"]: r for r in out2["consertar"]}
+            self.assertEqual(far["Supports na skill principal (Twister)"]["atual"], 0)
+            self.assertEqual(far["Slots de equipamento preenchidos"]["atual"], 2)
+            with tempfile.TemporaryDirectory() as tmp:
+                saved = snapshot_import.save_snapshot({"character": char}, lab, folder=tmp)
+                self.assertEqual(Path(saved["path"]).name, "Snapshot Teste_Twister.xml")
+                self.assertTrue(Path(saved["path"]).is_file())
 
 
 if __name__ == "__main__":

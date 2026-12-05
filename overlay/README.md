@@ -92,9 +92,22 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   sorteado, então a bússola mostra a regra do guia para o marco em que você diz estar, não a direção real. Setas
   N/NE/... valem porque a câmera é fixa; "oposto à entrada", "cole numa parede" e afins são glifos. Cidades e zonas
   sem marcos (quase todos os Interlúdios) não mostram nada. Nenhum marco foi conferido no jogo.
-- **Build do Finder (🧪) e Consertar (🩺)**: o painel está pronto, mas o PoE2 Synergy Finder ainda não expõe
-  `/api/pob/stages`, `/api/pob/stages/builds` e `/api/pob/diagnose` (o do PoE 1 expõe). Até lá o painel avisa
-  "Finder fechado" e o resto segue normal.
+- **Build do Finder (🧪)**: as etapas da build por etapas escolhida em ⚙ (`/api/pob/stages`, `/api/pob/stages/builds`
+  do Finder). Com o Finder fechado o painel avisa e o resto segue normal.
+- **Consertar (🩺)**: o seu personagem contra um alvo, o mais longe primeiro, medido no PoB 2 headless do Finder
+  (`/api/pob/diagnose`). O personagem é o `Snapshot*.xml` mais recente da pasta Builds do PoB 2. Com uma build
+  escolhida em ⚙ o alvo é a etapa do plano no seu nível; **sem build, o alvo são as metas por faixa de nível do
+  juiz do Finder** (vida + ES, resistência só a partir dos mapas, atributos, pontos de passiva e de ascendência,
+  supports da skill principal, mana por segundo, slots vazios), escolha de método, não regra do jogo. Dois jeitos de
+  ter o Snapshot: **⤓ importar** pede ao Finder o JSON do personagem guardado nele (interface do Finder → Minha
+  conta GGG → Snapshot JSON oficial, colado de `api.pathofexile.com/character/poe2/<nome>`) e o Finder o converte
+  com o código de importação do próprio PoB (`/api/pob/characters`, `/api/pob/import-character`), gravando
+  `Snapshot <nome>.xml` na pasta Builds; ou no PoB: Import from website → salvar com "Snapshot" no nome. O overlay
+  vigia a pasta Builds (`main.js`, `snapshot:changed`): um Snapshot novo ou salvo de novo refaz a medida sozinho.
+  Com mais de um personagem no Finder, vale o do Client.txt (nome do levelup); senão o mais recente. O download
+  direto da conta GGG não está no overlay nem no Finder: a API da GGG exige um cliente OAuth registrado (o PoB tem o
+  dele; o Finder não) — ver `docs/2026-12-05-importar-personagem-consertar.md`. Dev: `--panelwait=<ms>` espera o
+  Consertar carregar entre o `--panelexec` e a captura.
 - **Leitura da zona (🗺)** e tabuleiros 3x3: estruturas vazias (`layouts.js`, `maps.js`); preencher zona a zona.
 
 ## Modos da rota (⚙ → Modo)

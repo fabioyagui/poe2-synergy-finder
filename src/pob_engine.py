@@ -1404,6 +1404,75 @@ end
     return text[:pos] + "\n" + lua + text[pos:]
 
 
+def _patch_buildops_import_character(text: str) -> str:
+    """Personagem da API da GGG (JSON do Get Character) -> build atual, pelo ImportTab do próprio PoB 2
+    (`src/lab/snapshot_import.py`; overlay: Consertar -> importar). O upstream não expõe o ImportTab."""
+    if "SYNERGY_FINDER_IMPORT_CHARACTER_V0127" in text:
+        return text
+    pos = text.rfind("\nreturn M")
+    if pos < 0:
+        raise EngineError("BuildOps upstream mudou: `return M` final não localizado.")
+    lua = r'''
+-- SYNERGY_FINDER_IMPORT_CHARACTER_V0127
+-- Import a character from the GGG character JSON (api.pathofexile.com/character/poe2/<name>, the same body
+-- Path of Building's Import tab receives) into the current build, using PoB's own ImportTab code.
+-- params: { character = <table> }. Returns { name, class, level, league, items, nodes }.
+function M.import_character(params)
+  if not build or not build.importTab then return nil, 'build not initialized' end
+  local char = params and params.character
+  if type(char) ~= 'table' then return nil, 'missing character' end
+  char.passives = char.passives or {}
+  char.passives.hashes = char.passives.hashes or {}
+  char.passives.specialisations = char.passives.specialisations or {}
+  char.passives.skill_overrides = char.passives.skill_overrides or {}
+  char.passives.jewel_data = char.passives.jewel_data or {}
+  char.passives.mastery_effects = char.passives.mastery_effects or {}
+  char.passives.quest_stats = char.passives.quest_stats or {}
+  char.jewels = char.jewels or {}
+  char.equipment = char.equipment or {}
+  char.skills = char.skills or {}
+  local tab = build.importTab
+  -- the Import tab's checkboxes (headless controls keep their state): clear items, skills and jewels like a fresh import
+  for _, key in ipairs({ 'charImportItemsClearItems', 'charImportItemsClearSkills', 'charImportTreeClearJewels' }) do
+    if tab.controls[key] then tab.controls[key].state = true end
+  end
+  if tab.controls.charImportItemsIgnoreWeaponSwap then tab.controls.charImportItemsIgnoreWeaponSwap.state = false end
+  local ok, err = pcall(function()
+    tab:ImportPassiveTreeAndJewels(char)
+    tab:ImportItemsAndSkills(char)
+  end)
+  if not ok then return nil, 'import failed: ' .. tostring(err) end
+  build.buildName = 'Snapshot ' .. tostring(char.name or '')
+  if build.calcsTab and build.calcsTab.BuildOutput then build.calcsTab:BuildOutput() end
+  local items = 0
+  for _ in pairs(build.itemsTab.items or {}) do items = items + 1 end
+  local nodes = 0
+  for _ in pairs(build.spec.allocNodes or {}) do nodes = nodes + 1 end
+  return { name = char.name, class = char.class, level = char.level, league = char.league, items = items, nodes = nodes }
+end
+'''
+    return text[:pos] + "\n" + lua.strip("\n") + "\n" + text[pos:]
+
+
+def _patch_handlers_import_character(text: str) -> str:
+    if "SYNERGY_FINDER_IMPORT_CHARACTER_V0127" in text:
+        return text
+    marker = "\nhandlers.get_items = function(params)"
+    pos = text.find(marker)
+    if pos < 0:
+        raise EngineError("Handlers upstream mudou: marcador get_items não localizado.")
+    lua = r'''
+handlers.import_character = function(params)
+  -- SYNERGY_FINDER_IMPORT_CHARACTER_V0127
+  local info, err = BuildOps.import_character(params)
+  if not info then return { ok = false, error = err } end
+  return { ok = true, character = info }
+end
+
+'''
+    return text[:pos] + "\n" + lua.strip("\n") + "\n" + text[pos:]
+
+
 _OVERLAY_SUFFIX_RE = re.compile(r"^pob-api-v0126-(\d+)-(\d+)$")
 
 
@@ -1574,6 +1643,7 @@ def _prepare_bridge_overlay(source_bridge: Path) -> Path:
     )
     patched = _patch_buildops_calcs_output(patched)
     patched = _patch_buildops_native_support_whatif(patched)
+    patched = _patch_buildops_import_character(patched)
     buildops.write_text(patched, encoding="utf-8")
 
     handlers = target / "API" / "Handlers.lua"
@@ -1581,6 +1651,7 @@ def _prepare_bridge_overlay(source_bridge: Path) -> Path:
         handlers.read_text(encoding="utf-8")
     )
     patched_handlers = _patch_handlers_native_support_whatif(patched_handlers)
+    patched_handlers = _patch_handlers_import_character(patched_handlers)
     handlers.write_text(patched_handlers, encoding="utf-8")
 
     from src.tree_simulator import install_extension

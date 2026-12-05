@@ -20,7 +20,9 @@ from . import judge, pob_api, stages
 
 FIELDS = ["Life", "EnergyShield", "TotalEHP", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
           "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "CombinedDPS", "ManaUnreserved", "Spirit", "SpiritUnreserved",
-          "Armour", "Evasion", "EffectiveMovementSpeedMod"]
+          "Armour", "Evasion", "EffectiveMovementSpeedMod",
+          "ManaCost", "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate", "Speed", "Duration", "TotalDPS", "TotalDot"]
+TWO_HANDED = ("Quarterstaff", "Crossbow", "Bow", "Two Hand", "Staff", "Spear")  # arma que ocupa (ou dispensa) o Weapon 2 [VERIFY: Spear usa Buckler]
 SLOTS = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Belt"]
 SNAPSHOT_WORD = "snapshot"
 RESIST_CAP = 75  # a distância de resistência é sobre o teto, não sobre o alvo: faltar 3 de 6 não é "metade do caminho"
@@ -272,15 +274,83 @@ def find_snapshot(classe: str | None = None) -> Path | None:
     return None
 
 
-def diagnose_files(plan_path: str, snapshot_path: str | None = None) -> dict:
-    plan = pob_api.known_file(plan_path, "plano")
-    classe = pob_api.parse_loadouts(plan.read_text(encoding="utf-8"))["classe"]
+def judge_only(snapshot_xml: str, lab=None) -> dict:
+    """Sem plano (2026-12-05): o personagem contra os alvos por faixa do juiz (`judge.METAS`, pontos, supports,
+    atributos, mana, slots). Serve à campanha, quando ainda não há build por etapas escolhida. Mesmo formato do
+    `diagnose`, com `etapa` = "alvos do juiz"; os alvos são escolha de método do juiz, não regra do jogo."""
+    snap_xml = stages.active_only(snapshot_xml)
+    facts0 = judge.parse_build(snap_xml)
+    level = facts0["level"]
+    main = main_of(facts0["groups"])[0]
+    if lab is None:
+        lab = pob_api.judge_lab()
+    have, facts = _measure(lab, snap_xml, level, main)
+    ctx = lab.tree_context()
+    kind = {n["id"]: n for n in ctx["nodes"]}
+    num = lambda d, k: float(d.get(k) or 0)
+    meta = judge.meta_for(level)
+    rows = []
+    pool = round(num(have, "Life") + num(have, "EnergyShield"))
+    rows.append(_row("defesa", "Vida + escudo de energia", pool, meta["vida_es"],
+                     f"meta da faixa L{meta['desde']}+ do juiz; vida nos afixos do gear (anel, cinto, peito, elmo, luvas, botas) e Força"))
+    cap = meta["resistencia"]
+    for field, label in (("FireResist", "fogo"), ("ColdResist", "gelo"), ("LightningResist", "raio")):
+        atual = round(num(have, field))
+        if cap:
+            rows.append(_row("defesa", f"Resistência a {label}", atual, cap, "sufixo de resistência no gear (anéis Two-Stone, cinto, botas) ou runas",
+                             dist=max(0, cap - atual) / RESIST_CAP))
+        else:
+            rows.append(_row("defesa", f"Resistência a {label}", atual, 0, f"a campanha não cobra resistência (meta 0 até o L{stages.MAPS_LEVEL}); "
+                             f"a penalidade da faixa já está na medida", dist=0))
+    for attr, label in (("Str", "Força"), ("Dex", "Destreza"), ("Int", "Inteligência")):
+        need, got = num(have, "Req" + attr), num(have, attr)
+        rows.append(_row("atributos", f"{label} para usar gems e itens", round(got), round(need),
+                         f"afixo de {label.lower()} no amuleto ou anel; nó \"+5 to any Attribute\" da árvore", dist=0 if got >= need else (need - got) / max(need, 1)))
+    spent = [n for n in facts["nodes"] if n in kind and not kind[n].get("ascendancy") and str(kind[n].get("kind", "")) not in stages.FIXED_KINDS]
+    budget = stages.passive_points(level, stages.load_acts())
+    free = max(0, budget - len(spent))
+    rows.append(_row("árvore", "Pontos de passiva gastos", len(spent), budget, "pontos sem usar: aloque nós de vida ou de dano da skill",
+                     dist=free / max(budget, 1), detalhe=[f"{free} ponto(s) sem usar (orçamento estimado para o nível {level}: nível − 1 + missões)"] if free else []))
+    asc_have = len([n for n in facts["nodes"] if n in kind and kind[n].get("ascendancy")])
+    asc_want = judge.ascendancy_points(level)
+    if asc_want:
+        rows.append(_row("árvore", "Pontos de ascendência", asc_have, asc_want, "trials de ascendência (Sekhemas no Ato 2, Chaos no Ato 3)",
+                         dist=max(0, asc_want - asc_have) / asc_want))
+    track = judge.trilha_of(level, None)
+    max_sup = judge.MAX_SUPPORTS.get(track, 3)
+    sup = next((len([g for g in grp["gems"] if g["enabled"] and _is_support(g)]) for grp in facts["groups"] if main and any(g["name"] == main for g in grp["gems"])), 0)
+    rows.append(_row("gems", f"Supports na skill principal ({main or 'sem skill'})", sup, max_sup,
+                     f"Jeweller's Orb abre o encaixe; a trilha {track} usa até {max_sup} supports por skill (escolha do juiz)", dist=max(0, max_sup - sup) / max_sup))
+    cost = judge.mana_per_second(have)
+    regen = num(have, "ManaRegenRecovery") + num(have, "ManaLeechGainRate")
+    if cost is not None and cost > 0:
+        rows.append(_row("mana", "Mana por segundo da skill principal", round(regen, 1), round(cost, 1),
+                         "regeneração de mana (amuleto, anel, nós) ou custo menor; frascos não contam", dist=max(0, cost - regen) / cost))
+    slots = list(SLOTS)
+    w1 = facts["items"].get(facts["slots"].get("Weapon 1") or -1) or {}
+    if any(t in str(w1.get("base") or w1.get("name") or "") for t in TWO_HANDED if t != "Spear"):
+        slots.remove("Weapon 2")  # arma de duas mãos: o Weapon 2 não existe
+    empty = [s for s in slots if s not in facts["slots"]]
+    rows.append(_row("gear", "Slots de equipamento preenchidos", len(slots) - len(empty), len(slots), "qualquer item no slot vazio já ajuda (vida e resistência)",
+                     dist=len(empty) / len(slots), detalhe=["vazios: " + ", ".join(empty)] if empty else []))
+    rows.sort(key=lambda r: -r["distancia"])
+    for r in rows:
+        r["estado"] = "longe" if r["distancia"] >= 0.4 else "médio" if r["distancia"] >= 0.15 else "perto" if r["distancia"] > 0 else "ok"
+    return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": f"alvos do juiz (faixa L{meta['desde']}+, sem plano)",
+            "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
+            "fonte": "snapshot medido no PoB 2 headless com a config da faixa; alvo = metas por faixa do juiz (src/lab/judge.py, escolha de método), "
+                     "não a etapa de um plano. O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
+
+
+def diagnose_files(plan_path: str | None, snapshot_path: str | None = None) -> dict:
+    plan = pob_api.known_file(plan_path, "plano") if plan_path else None
+    classe = pob_api.parse_loadouts(plan.read_text(encoding="utf-8"))["classe"] if plan else None
     snap = Path(snapshot_path).expanduser() if snapshot_path else find_snapshot(classe)
     if snap is None or not snap.is_file():
         raise FileNotFoundError('não achei o snapshot: no PoB 2, importe o personagem (Import/Export Build → Import from website) '
                                 'e salve a build com "Snapshot" no nome, na pasta Builds do PoB')
     snap = pob_api.known_file(str(snap), "snapshot")
-    out = diagnose(snap.read_text(encoding="utf-8"), plan.read_text(encoding="utf-8"))
+    out = diagnose(snap.read_text(encoding="utf-8"), plan.read_text(encoding="utf-8")) if plan else judge_only(snap.read_text(encoding="utf-8"))
     mtime = int(snap.stat().st_mtime)
     out["snapshot"] = {"nome": snap.name, "path": str(snap), "mtime": mtime, "minutos": max(0, int((time.time() - mtime) / 60))}
     return out

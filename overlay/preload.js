@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('overlay', {
   onClickThrough: (cb) => ipcRenderer.on('click-through', (_e, on) => cb(on)),
   simulate: (ev) => ipcRenderer.invoke('simulate', ev),
   finderGet: (p) => ipcRenderer.invoke('finder:get', p),
+  // pasta Builds do PoB 2: `Snapshot*.xml` novo ou salvo de novo (main.js vigia a pasta) e onde ela fica
+  onSnapshotChanged: (cb) => ipcRenderer.on('snapshot:changed', (_e, info) => cb(info)),
+  pobBuildsDir: () => ipcRenderer.invoke('pob:builds-dir'),
   stagesList: () => ipcRenderer.invoke('stages:list'),
   lockHover: (on) => ipcRenderer.send('lock-hover', !!on),
   copyText: (t) => ipcRenderer.invoke('clipboard:write', t),

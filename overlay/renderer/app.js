@@ -26,6 +26,7 @@
     steps: [],        // visible steps for the current mode
     idx: 0,
     playerLevel: null,
+    playerName: null,     // nome do personagem (levelup do Client.txt): escolhe o personagem certo ao importar
     lastZone: null,
     clickThrough: false,
     guideOpen: false,   // janela do guia (📐) aberta; guideArea = zona que ela mostra
@@ -139,6 +140,7 @@
     }
     if (ev.type === 'levelup') {
       state.playerLevel = ev.level;
+      if (ev.character) state.playerName = ev.character;
       if (ev.cls && noteClass(ev.cls)) render();
       renderFooter();
       renderGuide(cur());
@@ -178,7 +180,7 @@
     if (!events.length) return;
     const beforeIdx = state.idx;
     const zones = events.filter((e) => e.type === 'zone' && e.areaId);
-    for (const ev of events) if (ev.type === 'levelup') { state.playerLevel = ev.level; if (ev.cls) noteClass(ev.cls); }
+    for (const ev of events) if (ev.type === 'levelup') { state.playerLevel = ev.level; if (ev.character) state.playerName = ev.character; if (ev.cls) noteClass(ev.cls); }
     zones.forEach((z) => state.visited.add(z.areaId));
     if (zones.length) { state.lastZone = areaName(zones[zones.length - 1].areaId); state.lastArea = zones[zones.length - 1].areaId; }
 
@@ -933,16 +935,41 @@
   }
 
   // ---------- Consertar: personagem real (snapshot do PoB) contra a etapa do plano, o mais distante primeiro ----------
-  const fix = { data: null, error: null, loading: false };
+  // Sem build escolhida em ⚙, o Finder compara com os alvos por faixa do juiz (vida+ES, resistência a partir dos mapas,
+  // atributos, pontos, supports, mana, slots): serve à campanha antes de haver plano. `noPlan` marca esse modo.
+  const fix = { data: null, error: null, loading: false, importing: false, noPlan: false };
   async function loadFix() {
     const f = finderCfg();
-    if (!f.build) { fix.data = null; fix.error = 'Escolha a build do plano em ⚙ primeiro.'; renderFix(); return; }
+    fix.noPlan = !f.build;
     fix.loading = true; renderFix();
-    const r = await window.overlay.finderGet('/api/pob/diagnose?plan=' + encodeURIComponent(f.build));
+    const r = await window.overlay.finderGet('/api/pob/diagnose' + (f.build ? '?plan=' + encodeURIComponent(f.build) : ''));
     fix.loading = false;
     if (!r || r.ok === false) { fix.data = null; fix.error = (r && r.erro) || 'o Finder não respondeu'; }
     else { fix.data = r; fix.error = null; }
     renderFix();
+  }
+  // Importar o personagem: o Finder guarda o JSON da API da GGG (colado na interface dele) e o motor PoB headless o
+  // transforma em `Snapshot <nome>.xml` na pasta Builds do PoB 2. Escolhe o personagem do Client.txt (levelup) quando
+  // há mais de um; senão o mais recente. Baixar da GGG direto fica a cargo do Finder/PoB (precisa de conta autorizada).
+  async function importCharacter() {
+    if (fix.importing) return;
+    fix.importing = true; renderFix();
+    try {
+      const list = await window.overlay.finderGet('/api/pob/characters');
+      if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
+      const chars = list.personagens || [];
+      if (!chars.length) throw new Error('o Finder não tem nenhum personagem guardado: na interface do Finder, Minha conta GGG → Snapshot JSON oficial, cole o JSON do personagem (api.pathofexile.com/character/poe2/<nome>) e tente de novo');
+      const mine = state.playerName && chars.find((c) => String(c.nome).toLowerCase() === String(state.playerName).toLowerCase());
+      const pick = mine || chars.slice().sort((a, b) => String(b.importado_em).localeCompare(String(a.importado_em)))[0];
+      const r = await window.overlay.finderGet('/api/pob/import-character?build=' + encodeURIComponent(pick.id));
+      if (!r || r.ok === false) throw new Error((r && (r.erro || r.error)) || 'o Finder não importou');
+      showToast(`Snapshot gravado: ${r.nome} Lv ${r.nivel} (${r.itens} itens, ${r.nos} nós)` + (mine ? '' : ' · personagem mais recente do Finder'));
+      fix.importing = false;
+      await loadFix();
+    } catch (e) {
+      fix.importing = false; fix.data = null; fix.error = 'Importar: ' + (e && e.message ? e.message : String(e));
+      renderFix();
+    }
   }
   function fixRow(r) {
     const pct = Math.round((1 - r.distancia) * 100);
@@ -955,21 +982,22 @@
   function renderFix() {
     const body = $('fixBody'); if (!body) return;
     syncPanel();
-    if (fix.loading) { body.innerHTML = '<div class="it-line muted">Medindo o personagem e a etapa no PoB… (alguns segundos)</div>'; return; }
+    if (fix.importing) { body.innerHTML = '<div class="it-line muted">Importando o personagem no PoB headless e gravando o Snapshot… (alguns segundos)</div>'; return; }
+    if (fix.loading) { body.innerHTML = `<div class="it-line muted">Medindo o personagem ${fix.noPlan ? 'contra os alvos do juiz' : 'e a etapa'} no PoB… (alguns segundos)</div>`; return; }
     if (fix.error) {
-      body.innerHTML = `<div class="it-line">⚠ ${esc(fix.error)}</div>` +
-        '<div class="it-line muted">Como tirar o snapshot: no PoB, build nova → Import/Export Build → Import from website → seu personagem → ' +
-        'importe árvore e itens → salve com "Snapshot" no nome. Depois clique em ↻ aqui.</div>';
+      body.innerHTML = `<div class="it-line">⚠ ${esc(fix.error)}</div>` + '<div class="it-line muted">Dois caminhos para o snapshot: <b>⤓ importar</b> (o Finder aberto com o JSON do seu personagem colado em Minha conta GGG → Snapshot JSON oficial; o Finder grava o Snapshot na pasta Builds do PoB 2), ou no PoB: build nova → Import/Export Build → Import from website → seu personagem → árvore e itens → salvar com "Snapshot" no nome. A medida refaz sozinha quando o Snapshot muda.</div>';
       return;
     }
     const d = fix.data;
-    if (!d) { body.innerHTML = '<div class="it-line muted">Clique em ↻ para comparar o seu personagem com o plano.</div>'; return; }
+    if (!d) { body.innerHTML = '<div class="it-line muted">↻ compara o seu personagem (Snapshot do PoB) com o plano escolhido em ⚙, ou, sem plano, com os alvos do juiz por faixa de nível. ⤓ importar grava o Snapshot pelo Finder.</div>'; return; }
     const age = d.snapshot ? (d.snapshot.minutos < 60 ? `há ${d.snapshot.minutos} min` : `há ${Math.round(d.snapshot.minutos / 60)} h`) : '';
     let h = `<div class="bd-head">${esc(d.snapshot ? d.snapshot.nome : 'snapshot')} <span class="muted">Lv ${d.nivel} · tirado ${age} · comparado com ${esc(d.etapa)}</span></div>`;
     if (d.snapshot && d.snapshot.minutos > 45) h += '<div class="it-line">⚠ Snapshot antigo: importe o personagem de novo no PoB e salve para atualizar.</div>';
-    h += d.consertar.length ? d.consertar.map(fixRow).join('') : '<div class="it-line">Tudo no alvo da etapa.</div>';
+    h += d.consertar.length ? d.consertar.map(fixRow).join('') : '<div class="it-line">Tudo no alvo.</div>';
     if (d.em_dia.length) h += `<div class="fx-ok"><b>Em dia:</b> ${d.em_dia.map((r) => esc(r.nome)).join(' · ')}</div>`;
-    h += '<div class="it-line muted small">Alvo = a etapa do plano, medida no PoB nas mesmas condições. O mercenário não entra.</div>';
+    h += fix.noPlan
+      ? '<div class="it-line muted small">Sem plano em ⚙: alvo = metas por faixa de nível do juiz do Finder (escolha de método, não regra do jogo). Escolha uma build por etapas para comparar com a etapa.</div>'
+      : '<div class="it-line muted small">Alvo = a etapa do plano, medida no PoB nas mesmas condições. O mercenário não entra.</div>';
     body.innerHTML = h;
     syncPanel();
   }
@@ -1298,7 +1326,7 @@
         playerLevel: state.playerLevel, visited: [...state.visited], cls: playerClass(), asc: state.detectedAsc || null,
         cfg: state.cfg, guideOpen: state.guideOpen,
         build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
-        rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading }
+        rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan }
       });
     }, 30);
   }
@@ -1413,6 +1441,9 @@
     $('buildToggle').addEventListener('click', () => { state.cfg.showBuild = state.cfg.showBuild === false; window.overlay.setConfig({ showBuild: state.cfg.showBuild }); renderBuild(cur()); });
     $('actMapToggle').addEventListener('click', () => { state.cfg.showActMap = state.cfg.showActMap === false; window.overlay.setConfig({ showActMap: state.cfg.showActMap }); renderActMap(cur()); });
     $('fixRefresh').addEventListener('click', () => loadFix());
+    $('fixImport').addEventListener('click', () => importCharacter());
+    // Snapshot novo na pasta Builds do PoB 2 (salvo no PoB ou gravado pelo Finder): mede de novo sem pedir
+    window.overlay.onSnapshotChanged((info) => { showToast(`Snapshot atualizado (${info && info.file ? info.file : 'PoB'}): medindo de novo…`); if (!fix.importing) loadFix(); });
     $('buildRefresh').addEventListener('click', () => { loadStages(); showToast('Recarregando as etapas do Finder…'); });
     $('buildListRefresh').addEventListener('click', () => loadBuildList());
     $('compassOn').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ compass: { on: e.target.checked } }); });
@@ -1480,6 +1511,7 @@
       else if (c.a === 'next') setIdx(state.idx + 1);
       else if (c.a === 'prev') setIdx(state.idx - 1);
       else if (c.a === 'fix') loadFix();
+      else if (c.a === 'import') importCharacter();
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();
       else if (c.a === 'builds') loadBuildList();
