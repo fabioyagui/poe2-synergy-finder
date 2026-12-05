@@ -97,13 +97,77 @@ def skills_of(char: dict) -> list[dict]:
 
 
 DPS_FIELDS = ["CombinedDPS", "TotalDPS", "TotalDot", "AverageDamage", "Speed", "ManaCost"]
+TYPES = ("Physical", "Lightning", "Cold", "Fire", "Chaos")
+TYPE_PT = {"Physical": "físico", "Lightning": "raio", "Cold": "gelo", "Fire": "fogo", "Chaos": "caos"}
+# Saída da aba Calcs (scope="calcs"): o que a tela de Skills do jogo mostra e os extras de cada skill.
+EXTRA_FIELDS = ["CritChance", "CritMultiplier", "Time", "Duration", "AreaOfEffectRadiusMetres", "Cooldown", "StoredUses",
+                "ProjectileCount", "Repeats", "DpsMultiplier", "SealMax", "SealCooldown", "GemLevel", "HitChance"] + \
+               [t + s for t in TYPES for s in ("Min", "Max", "HitAverage", "CritAverage", "EffMult")]
+
+
+def game_numbers(s: dict) -> dict | None:
+    """Os números da tela de Skills do jogo a partir da saída do PoB: dano total (mín–máx) e hit médio **sem inimigo**
+    (cada tipo de dano dividido pelo seu `EffMult`: resistência, armadura e o exposure que a própria skill aplica), hit
+    médio com crítico, DPS = hit × lances por segundo, sem selos nem repetições (`DpsMultiplier`). Conferido em
+    2026-12-05 no Entangle (jogo 35–50, 47,18 por hit, 52,37 DPS) e no Frost Bomb (jogo 79). None sem hit (DoT)."""
+    num = lambda k: float(s.get(k) or 0)
+    c = num("CritChance") / 100
+    lo = hi = avg = 0.0
+    for t in TYPES:
+        eff = num(t + "EffMult") or 1.0
+        lo += num(t + "Min") / eff
+        hi += num(t + "Max") / eff
+        avg += (num(t + "HitAverage") * (1 - c) + num(t + "CritAverage") * c) / eff
+    if hi <= 0:
+        return None
+    return {"min": round(lo), "max": round(hi), "hit": round(avg, 1), "dps": round(avg * num("Speed"), 1)}
+
+
+def extras_of(s: dict, weapon_set: int) -> list[list[str]]:
+    """Os extras da tela de Skills do jogo (cast, crítico, cooldown, duração, área, selos, projéteis, custo) e o que só o
+    PoB diz (nível efetivo da gem, o inimigo da faixa, o conjunto de armas), como pares [nome, valor]."""
+    num = lambda k: float(s.get(k) or 0)
+    rows = []
+    if num("Time"):  # tempo de cast, ou o cooldown quando ele manda (Frost Bomb: 6 s)
+        rows.append(["Tempo por uso", f"{num('Time'):.2f} s"])
+    if num("Speed"):
+        rows.append(["Usos por segundo", f"{num('Speed'):.2f}"])
+    if num("CritChance"):
+        rows.append(["Crítico", f"{num('CritChance'):g}% × {num('CritMultiplier'):g}"])
+    if num("Cooldown"):
+        rows.append(["Cooldown", f"{num('Cooldown'):.1f} s" + (f" · {int(num('StoredUses'))} usos" if num("StoredUses") > 1 else "")])
+    if num("Duration"):
+        rows.append(["Duração", f"{num('Duration'):.1f} s"])
+    if num("AreaOfEffectRadiusMetres"):
+        rows.append(["Área", f"raio {num('AreaOfEffectRadiusMetres'):g} m"])
+    if num("ProjectileCount") > 1:
+        rows.append(["Projéteis", f"{int(num('ProjectileCount'))}"])
+    if num("SealMax"):
+        rows.append(["Selos", f"máx {int(num('SealMax'))}, um a cada {num('SealCooldown'):g} s"])
+    if num("Repeats") > 1:
+        rows.append(["Repetições", f"{int(num('Repeats'))}"])
+    if num("DpsMultiplier") and abs(num("DpsMultiplier") - 1) > 0.005:
+        rows.append(["Multiplicador de DPS", f"×{num('DpsMultiplier'):.2f} (selos, repetições; o jogo não conta)"])
+    if num("HitChance") and num("HitChance") < 100:
+        rows.append(["Chance de acertar", f"{num('HitChance'):g}%"])
+    if num("ManaCost"):
+        rows.append(["Custo", f"{num('ManaCost'):g} Mana"])
+    if num("GemLevel"):
+        rows.append(["Nível efetivo da gem", f"{int(num('GemLevel'))} (com os +níveis de itens)"])
+    top = max([num(t + "Max") for t in TYPES] + [0.0])
+    enemy = [f"{TYPE_PT[t]} ×{num(t + 'EffMult'):.2f}" for t in TYPES if num(t + "Max") >= 0.05 * top and abs(num(t + "EffMult") - 1) > 0.005]
+    if enemy:
+        rows.append(["Inimigo da faixa", ", ".join(enemy) + " (armadura, resistência, exposure da própria skill)"])
+    rows.append(["Conjunto de armas", "II" if weapon_set == 2 else "I"])
+    return rows
 
 
 def gem_dps(lab, xml: str) -> dict[str, dict]:
     """DPS de cada skill ativa do snapshot, pelo nome da gem, com a config da faixa (inimigo padrão, sem cargas); `0`
     pode ser skill que o PoB não modela. No PoE 2 cada skill usa o conjunto de armas a que está presa e o jogo troca
     sozinho; a API da GGG não diz qual é e o PoB calcula com um conjunto por vez. Com arma no segundo conjunto, cada
-    skill é medida nos dois e fica a maior medida, com `set` = 1 ou 2 (o jogo mostra o número do conjunto da skill)."""
+    skill é medida nos dois e fica a maior medida, com `set` = 1 ou 2 (o jogo mostra o número do conjunto da skill).
+    `jogo` traz os números como a tela de Skills do jogo (`game_numbers`) e `extras` os detalhes (`extras_of`)."""
     out = {}
     xml = stages.active_only(xml)
     facts = judge.parse_build(xml)
@@ -117,12 +181,13 @@ def gem_dps(lab, xml: str) -> dict[str, dict]:
             for j, name in enumerate(actives, 1):
                 try:
                     lab.select(i, j)
-                    s = lab.stats(DPS_FIELDS)
+                    s = lab.stats(DPS_FIELDS + EXTRA_FIELDS, scope="calcs")
                 except Exception:
                     continue
                 num = lambda k: float(s.get(k) or 0)
                 row = {"dps": round(num("CombinedDPS") or num("TotalDPS")), "hit": round(num("AverageDamage")), "dot": round(num("TotalDot")),
-                       "por_segundo": round(num("Speed"), 2), "custo": round(num("ManaCost")), "set": ws}
+                       "por_segundo": round(num("Speed"), 2), "custo": round(num("ManaCost")), "set": ws,
+                       "jogo": game_numbers(s), "extras": extras_of(s, ws)}
                 prev = out.get(name)
                 if prev is None or (row["dps"], row["hit"]) > (prev["dps"], prev["hit"]):
                     out[name] = row

@@ -1121,18 +1121,32 @@
     }).join('') + '</div>';
     $('charStats').innerHTML = h;
   }
+  // gems abertas (extras à vista); a lista é reconstruída a cada ficha
+  st.gemOpen = st.gemOpen || new Set();
   function renderGems(f) {
+    st.lastF = f;
     const gems = f.gems || [];
     const main = f.skill_principal;
     $('charGems').innerHTML = gems.length ? gems.map((g) => {
       const sups = (g.supports || []).map((x) => `<img src="${esc(iconUrl(x.icon))}" alt="" title="${esc(x.nome)}${x.nivel ? ' (nível ' + esc(x.nivel) + ')' : ''}">`).join('') +
         Array.from({ length: g.vazios || 0 }, () => '<span class="hole" title="Encaixe de support vazio: um Jeweller\'s Orb ou uma gema bruta de suporte">○</span>').join('');
       const p = g.pob;
-      const dps = p ? `<div class="gd" title="PoB 2 headless: config da faixa, inimigo padrão, sem cargas. 0 pode ser skill que o PoB não modela.${p.dot ? ' Inclui ' + fmtN(p.dot) + ' de dano contínuo.' : ''}"><b>${fmtN(p.dps)}</b> dps<small>${fmtN(p.hit)} por hit · ${p.por_segundo}/s${p.set === 2 ? ' · <i class="ws" title="Medido com o segundo conjunto de armas (set II): é o que dá mais a esta skill; no jogo cada skill usa o conjunto a que está presa">set II</i>' : ''}</small></div>`
+      const ws = p && p.set === 2 ? ' · <i class="ws" title="Medido com o segundo conjunto de armas (set II): é o que dá mais a esta skill; no jogo cada skill usa o conjunto a que está presa">set II</i>' : '';
+      const j = p && p.jogo;
+      // com hit: os números como a tela de Skills do jogo (sem inimigo, sem selos/repetições) e, embaixo, o PoB contra o inimigo da faixa
+      const dps = j ? `<div class="gd" title="Como a tela de Skills do jogo: dano sem inimigo, hit médio com crítico, DPS = hit × lances por segundo. Embaixo, o PoB contra o inimigo da faixa (armadura, resistência, exposure) com selos e repetições. Clique para os extras."><b>${fmtN(j.dps)}</b> dps<small>${fmtN(j.hit)} por hit · ${j.min}–${j.max} · ${p.por_segundo}/s${ws}</small><small class="pb">PoB vs inimigo da faixa: ${fmtN(p.dps)} dps · ${fmtN(p.hit)}/hit</small></div>`
+        : p ? `<div class="gd" title="PoB 2 headless: config da faixa, inimigo padrão, sem cargas. 0 pode ser skill que o PoB não modela.${p.dot ? ' Inclui ' + fmtN(p.dot) + ' de dano contínuo.' : ''} Clique para os extras."><b>${fmtN(p.dps)}</b> dps<small>${fmtN(p.hit)} por hit · ${p.por_segundo}/s${ws}</small></div>`
         : '<div class="gd muted" title="Sem medida do PoB para esta gem">—</div>';
-      return `<div class="gem-row"><img class="g" src="${esc(iconUrl(g.skill_icon || g.icon))}" alt="" title="${esc(g.tags || '')}"><div class="gi"><div class="gn">${esc(g.nome)}${g.nome === main ? '<span class="main">principal</span>' : ''}</div>` +
-        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div><div class="sups">${sups}</div></div>${dps}</div>`;
+      const open = p && (p.extras || []).length && st.gemOpen.has(g.nome);
+      const extras = open ? `<div class="gem-x">${p.extras.map((e) => `<span class="k">${esc(e[0])}</span><span class="v">${esc(e[1])}</span>`).join('')}</div>` : '';
+      return `<div class="gem-row${p && (p.extras || []).length ? ' has-x' : ''}${open ? ' open' : ''}" data-gem="${esc(g.nome)}"><img class="g" src="${esc(iconUrl(g.skill_icon || g.icon))}" alt="" title="${esc(g.tags || '')}"><div class="gi"><div class="gn">${esc(g.nome)}${g.nome === main ? '<span class="main">principal</span>' : ''}</div>` +
+        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div><div class="sups">${sups}</div></div>${dps}</div>${extras}`;
     }).join('') : '<div class="line muted">Sem gems no JSON do personagem.</div>';
+    $('charGems').querySelectorAll('.gem-row.has-x').forEach((row) => row.addEventListener('click', () => {
+      const name = row.getAttribute('data-gem');
+      if (st.gemOpen.has(name)) st.gemOpen.delete(name); else st.gemOpen.add(name);
+      if (st.lastF) renderGems(st.lastF);
+    }));
   }
   // seletor da build a seguir (a mesma lista do ⚙: /api/pob/stages/builds); só reconstrói quando a lista ou a escolha mudam
   let buildSig = '';

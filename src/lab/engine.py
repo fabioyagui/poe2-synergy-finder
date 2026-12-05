@@ -187,10 +187,12 @@ class Lab:
         self.select(group, active)
 
     # ---------- leitura ----------
-    def stats(self, fields=None, minion: bool = False) -> dict:
-        """Saída do jogador; com minion=True, também "minion": escalares do minion da skill selecionada, ou None."""
+    def stats(self, fields=None, minion: bool = False, scope: str = "main") -> dict:
+        """Saída do jogador; com minion=True, também "minion": escalares do minion da skill selecionada, ou None.
+        `scope="calcs"` lê a saída inteira da aba Calcs da skill selecionada (dano por tipo: `ColdMin`, `PhysicalEffMult`,
+        `SealMax`...), que a barra lateral (`main`) não tem."""
         wanted = list(fields or FIELDS)
-        out = self.req("get_stats", {"fields": wanted + ["Minion"] if minion else wanted})["stats"]
+        out = self.req("get_stats", {"fields": wanted + ["Minion"] if minion else wanted, "scope": scope})["stats"]
         out.pop("_meta", None)
         if minion:
             raw = out.pop("Minion", None)

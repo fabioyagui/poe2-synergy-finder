@@ -83,7 +83,11 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   carrega o snapshot com a config da faixa e seleciona cada skill ativa; DPS combinado, dano por hit e usos por
   segundo; inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela ou personagem sem arma). Com arma no
   segundo conjunto, cada skill é medida nos dois conjuntos e fica a maior, marcada **set II** (no jogo cada skill usa
-  o conjunto a que está presa e a troca é automática; a API da GGG não diz qual, e o PoB calcula com um só). O seletor
+  o conjunto a que está presa e a troca é automática; a API da GGG não diz qual, e o PoB calcula com um só). O número
+  grande é **como a tela de Skills do jogo** (`ficha.game_numbers`: dano sem inimigo, hit médio com crítico, DPS = hit ×
+  lances por segundo, mín–máx do dano total); embaixo, menor, o PoB contra o inimigo da faixa (armadura, resistência,
+  exposure da própria skill, selos e repetições). **Clique na gem** abre os extras (`ficha.extras_of`: cast, crítico,
+  cooldown, duração, área, selos, projéteis, custo, nível efetivo da gem, o inimigo da faixa e o conjunto de armas). O seletor
   **seguir** no cabeçalho escolhe a build por etapas a acompanhar (a mesma lista do ⚙; os Snapshot ficam de fora):
   Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível, e a medida refaz na hora.
   O inventário é desenhado sobre a tela de inventário do próprio jogo (`renderer/img/inventario.webp`, captura do autor com

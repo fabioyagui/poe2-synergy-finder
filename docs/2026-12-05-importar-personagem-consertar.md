@@ -303,3 +303,26 @@ Para conferir de onde vem um multiplicador, o workbench Lua agora lista os modif
 (`MOD_FIELDS.Damage` em `synergy_workbench.lua`: INC/MORE de Damage, SpellDamage, AttackDamage, ElementalDamage e
 cada elemento, por fonte: item, nó, config). Foi com isso que o 209% apareceu nó a nó (o `leave-one-out` por nó não
 serve: tirar um nó do meio poda os que dependem dele).
+
+## Números como a tela de Skills do jogo e extras por gem (noite de 2026-12-05)
+
+O autor abriu a tela do Entangle no jogo: DPS 52,37, hit médio 47,18, dano total 35–50, cast 0,9 s, 1,11 lances/s,
+selo a cada 1,8 s, máximo 2, "used with weapon set II". O PoB dava 59 de DPS e 43 por hit. A diferença fecha toda:
+
+- A tela do jogo não considera inimigo. O PoB divide o hit pelo `EffMult` do tipo de dano (Entangle, físico: armadura do
+  monstro da faixa, ×0,908; Frost Bomb, gelo: exposure de −20% que a própria skill aplica, ×1,2). `PhysicalMin/Max`
+  31,8–45,4 / 0,908 = 35–50, exatamente o jogo.
+- O hit médio do jogo tem crítico (47,18 = 42,5 × 1,11: 10% × 2,1). O do PoB também; o PoB soma ~5% ao dano crítico
+  (`PhysicalCritAverage` 85,1 / 0,908 = 93,8 contra 42,5 × 2,1 = 89,3) que a tela não soma: 1% de diferença.
+- O DPS do jogo é hit × lances por segundo (52,37 = 47,18 × 1,11), sem selos nem repetições. O PoB multiplica por
+  `DpsMultiplier` 1,23 (Unleash: selos).
+
+Esses campos por tipo (`<Tipo>Min/Max/HitAverage/CritAverage/EffMult`, `SealMax`, `DpsMultiplier`, `Cooldown`...) não
+estão na saída da barra lateral que o `get_stats` lia (`mainOutput`); estão na saída da aba Calcs, que o motor já
+exportava com `scope: "calcs"` (`calcsOutput`). `Lab.stats(..., scope="calcs")` passa o escopo.
+
+Cada medida de gem na ficha leva agora `jogo` (`ficha.game_numbers`: mín, máx, hit, dps como o jogo; None para DoT) e
+`extras` (`ficha.extras_of`: pares nome/valor com cast, lances por segundo, crítico, cooldown e usos, duração, área,
+projéteis, selos, repetições, multiplicador de DPS, chance de acertar, custo, nível efetivo da gem, o inimigo da faixa
+por tipo e o conjunto de armas). No painel o número grande é o do jogo (com mín–máx), embaixo em cinza o PoB contra o
+inimigo da faixa, e o clique na gem abre os extras (`st.gemOpen` guarda as abertas entre fichas).

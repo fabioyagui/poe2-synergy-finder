@@ -721,6 +721,27 @@ class WeaponSetPureTests(unittest.TestCase):
         self.assertFalse(diagnose.has_swap({"slots": {"Weapon 1": 10, "Weapon 1 Swap": 0}}))
 
 
+class GemNumbersPureTests(unittest.TestCase):
+    def test_game_numbers_and_extras_from_pob_output(self):
+        """Entangle no PoB (inimigo da faixa com armadura, EffMult 0,908; selos ×1,23) vira os números da tela do jogo:
+        35–50 de dano, 47,6 por hit, 52,9 DPS (o jogo mostrava 35–50, 47,18 e 52,37: o PoB soma ~5% ao dano crítico que a
+        tela do jogo não soma; diferença de 1%)."""
+        from src.lab import ficha
+        s = {"PhysicalMin": 31.784, "PhysicalMax": 45.406, "PhysicalHitAverage": 38.595, "PhysicalCritAverage": 85.148, "PhysicalEffMult": 0.90812,
+             "CritChance": 10, "CritMultiplier": 2.1, "Speed": 1.1111, "Time": 0.9, "Duration": 9.207, "AreaOfEffectRadiusMetres": 8.1,
+             "SealMax": 2, "SealCooldown": 1.8, "DpsMultiplier": 1.23, "ManaCost": 27, "GemLevel": 4, "HitChance": 100, "Repeats": 1}
+        j = ficha.game_numbers(s)
+        self.assertEqual((j["min"], j["max"], j["hit"], j["dps"]), (35, 50, 47.6, 52.9))
+        x = dict(ficha.extras_of(s, 2))
+        self.assertEqual(x["Selos"], "máx 2, um a cada 1.8 s")
+        self.assertEqual(x["Conjunto de armas"], "II")
+        self.assertTrue(x["Multiplicador de DPS"].startswith("×1.23"))
+        self.assertTrue(x["Inimigo da faixa"].startswith("físico ×0.91"))
+        self.assertNotIn("Cooldown", x)
+        # DoT sem hit: sem números do jogo
+        self.assertIsNone(ficha.game_numbers({"TotalDot": 16.5, "Speed": 1}))
+
+
 class ItemPreviewPureTests(unittest.TestCase):
     def test_header_and_slots(self):
         from src.lab import item_preview
