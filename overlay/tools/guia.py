@@ -61,6 +61,21 @@ def act_of(title: str):
     return 5 if re.search(r"interlud", title or "", re.I) else None
 
 
+# Regex da loja no texto do widget de equipamento. Um guia escreve "REGEX:" e a regex entre aspas na linha de baixo; outro
+# escreve três partes entre aspas numa linha ("y: (r|m)" "\d+% i.+mov|..." "s: (am|ri)"), que o jogo aceita juntas.
+# Vale a sequência de partes entre aspas mais longa que tem cara de regex (|, \d, .+ ou .*).
+_RX_RUN = re.compile(r'(?:"[^"\n]{2,}"[ \t]*){1,4}')
+
+
+def find_regex(t: str) -> str | None:
+    best = None
+    for m in _RX_RUN.finditer(t or ""):
+        cand = m.group(0).strip()
+        if re.search(r'\||\\d|\.\+|\.\*', cand) and (best is None or len(cand) > len(best)):
+            best = cand
+    return best
+
+
 def variant(v: dict, b: dict, widgets: dict) -> dict:
     sg = b.get("skillGems") or {}
     gems = []
@@ -87,9 +102,7 @@ def variant(v: dict, b: dict, widgets: dict) -> dict:
     regex = None
     for cid in v.get("childrenIds") or []:
         d = (widgets.get(cid) or {}).get("data") or {}
-        m = re.search(r'REGEX[^\n]*\n\s*"([^"\n]+)"', text(d.get("descriptionPoeEquipment")))
-        if m:
-            regex = '"' + m.group(1) + '"'
+        regex = find_regex(text(d.get("descriptionPoeEquipment"))) or regex
     plist = mt.get("priorityList") or []
     return {
         "title": v.get("title") or "", "act": act_of(v.get("title")), "gems": gems,
@@ -109,6 +122,9 @@ def convert(slug: str, doc: dict) -> dict:
         for v in (c.get("data") or {}).get("childrenVariants") or []:
             if v.get("id") in by_id:
                 vs.append(variant(v, by_id[v["id"]], widgets))
+    for i in range(1, len(vs)):   # ato sem regex propria: vale a do ato anterior (o guia escreve uma vez e segue)
+        if not vs[i].get("regex") and vs[i - 1].get("regex"):
+            vs[i]["regex"] = vs[i - 1]["regex"]
     if not vs:  # guia sem variantes: uma só
         vs = [variant({"title": "", "childrenIds": list(widgets)}, b, widgets) for b in list(by_id.values())[:1]]
     tags = {t.get("groupSlug"): t.get("name") for t in ((doc.get("tags") or {}).get("data") or [])}

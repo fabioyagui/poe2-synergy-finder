@@ -179,3 +179,13 @@ e não baixava a certa. Agora: seletor **personagem** na ficha do painel (lista 
 marcado com ●, ordenado por liga e nível; `fichaChar` na config; auto = o do Client.txt, e só se ele ainda existe na conta,
 senão o marcado como atual), e quando a ficha gravada é de outro personagem o overlay mostra essa enquanto baixa a do
 nome pedido. Os seletores de personagem e de build ficaram numa linha própria sob o título do cartão.
+
+## Guia de build visível no painel (fim de 2026-12-05)
+
+O autor importou o guia do Raxx e não via o que seguir: o guia só aparecia na aba Guia (dobrada) e o seletor de guia ficava
+na janela escondida da overlay. Agora: seletor **guia** na linha da ficha (ao lado de personagem e seguir) e um cartão
+**Guia de build** na coluna da direita, sob o Urgente, sempre aberto (botão esconder): gems do ato com ✓/✗ contra as gems
+do personagem (support que falta em vermelho), árvore (ordem dos notáveis), gear por prioridade e a regex da loja. A regex
+do Raxx são três partes entre aspas numa linha ("y: (r|m)" "..." "s: (am|ri|...)"): `tools/guia.py` passou a ler a
+sequência de partes entre aspas mais longa com cara de regex (`find_regex`) e repete a do ato anterior onde o ato não
+escreve outra. A seção "O que fazer" só aparece em guia com passos presos à rota (os importados não têm).

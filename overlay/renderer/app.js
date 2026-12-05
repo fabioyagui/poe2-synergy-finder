@@ -997,6 +997,10 @@
   }
   // o personagem da ficha: o escolhido no painel, senão o do levelup do Client.txt
   function fichaName() { return state.cfg.fichaChar || state.playerName || null; }
+  async function setGuide(key) {   // guia de build escolhido no painel (o seletor do overlay fica escondido)
+    state.cfg = await window.overlay.setConfig({ buildGuide: key || null });
+    fillGuideSelect(); renderGuide(cur()); renderRegex(cur()); syncPanel();
+  }
   async function setFichaChar(name) {
     state.cfg.fichaChar = name || null;
     await window.overlay.setConfig({ fichaChar: state.cfg.fichaChar });
@@ -1662,6 +1666,7 @@
       else if (c.a === 'import') importCharacter();
       else if (c.a === 'ficha') loadFicha(true, 'manual');
       else if (c.a === 'setChar') setFichaChar(c.name || null);
+      else if (c.a === 'setGuide') setGuide(c.key || null);
       else if (c.a === 'chars') loadCharList(true).catch(() => {});
       else if (c.a === 'setBuild') applyBuild(c.path);
       else if (c.a === 'genStages') generateStages(c.path || null);

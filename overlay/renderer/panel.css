@@ -102,6 +102,8 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .card.c-ref { border-left-color: var(--ref); } .card.c-ref .kicker { color: var(--ref); }
 .card.c-buss { border-left-color: var(--buss); } .card.c-buss .kicker { color: var(--buss); }
 .card.c-char { border-left-color: var(--char); } .card.c-char .kicker { color: var(--char); }
+.card.c-guia { border-left-color: var(--gold); } .card.c-guia .kicker { color: var(--gold2); }
+.gd-have { color: #7fd18a; font-weight: 700; margin-right: 4px; } .gd-miss { color: var(--red); font-weight: 700; margin-right: 4px; } .gem.miss { border-color: rgba(224,88,79,0.6); color: var(--red); }
 .card.c-urg { border-left-color: var(--urg); background: rgba(224, 88, 79, 0.07); } .card.c-urg .kicker { color: var(--urg); }
 .kicker { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
 .kicker .tag { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); letter-spacing: 0.04em; text-transform: none; font-weight: 600; }

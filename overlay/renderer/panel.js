@@ -486,23 +486,34 @@
     return p.join(' · ');
   }
   function renderGuia(s) {
-    const body = $('guiaBody');
+    const bodies = [$('guiaBody'), $('guideBody')];
     const g = GUIDES[cfg().buildGuide];
-    if (!g) { body.innerHTML = `<div class="it-line muted">Escolha o guia de build em ⚙ no overlay (${Object.keys(GUIDES).length} disponível(is)).</div>`; return; }
+    $('guideFold').textContent = st.guideOpen === false ? 'mostrar ▸' : 'esconder ▾';
+    $('guideBody').classList.toggle('hidden', st.guideOpen === false);
+    if (!g) { bodies.forEach((b) => { b.innerHTML = `<div class="it-line muted">Escolha o guia no seletor <b>guia</b> da ficha (${Object.keys(GUIDES).length} disponível(is)), ou cole um link do Mobalytics na aba Build (Finder).</div>`; }); $('guideTag').textContent = 'nenhum'; return; }
+    // o que o personagem já tem (ficha): a gem e cada support do guia ganham ✓ ou ✗
+    const F = (st.snap.ficha || {}).data;
+    const mine = {};
+    ((F && F.gems) || []).forEach((x) => { mine[String(x.nome).toLowerCase()] = new Set((x.supports || []).map((y) => String(y.nome).toLowerCase())); });
+    const has = (n) => Object.prototype.hasOwnProperty.call(mine, String(n).toLowerCase());
+    const hasSup = (n, sname) => has(n) && mine[String(n).toLowerCase()].has(String(sname).toLowerCase());
     const act = Math.min(s.act, 5);
     const steps = (g.steps && g.steps[act]) || [];
     const lv = st.snap.playerLevel || 0;
     const isNow = (x) => x.area === s.area || (!x.area && x.lvl && lv >= x.lvl && lv < x.lvl + 3);
     const v = g.variants.find((x) => x.act === act) || g.variants[0];
+    $('guideTag').textContent = v ? `${v.title || 'ato ' + act}` + (F ? ' · ✓ = já no personagem' : '') : 'por ato';
     let h = `<div class="bd-head">${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span> <button class="link small" data-open="1">abrir o guia</button></div>`;
     if (g.warn) h += `<div class="it-line muted small">${esc(g.warn)}</div>`;
-    h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;
-    h += steps.length ? steps.map((x) => { const w = guideWhen(x); return `<div class="gd-step${isNow(x) ? ' on' : ''}">${w ? `<span class="gd-when">${esc(w)}</span>` : ''}${esc(x.t)}</div>`; }).join('') : '<div class="it-line muted">Este guia não tem passos presos à rota neste ato.</div>';
-    h += '</div>';
+    if (steps.length) {
+      h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;
+      h += steps.length ? steps.map((x) => { const w = guideWhen(x); return `<div class="gd-step${isNow(x) ? ' on' : ''}">${w ? `<span class="gd-when">${esc(w)}</span>` : ''}${esc(x.t)}</div>`; }).join('') : '<div class="it-line muted">Este guia não tem passos presos à rota neste ato.</div>';
+      h += '</div>';
+    }
     if (g.play && g.play[act]) h += `<div class="bd-sec"><b>Como jogar</b><div class="it-line">${esc(g.play[act])}</div></div>`;
     if (v) {
       h += `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
-      v.gems.forEach((x) => { h += `<div class="gd-skill"><b>${esc(x.n)}${x.lv ? ' ' + x.lv : ''}</b>${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}${x.sup.map((n) => `<span class="gem">${esc(n)}</span>`).join(' ')}</div>`; });
+      v.gems.forEach((x) => { h += `<div class="gd-skill">${F ? (has(x.n) ? '<span class="gd-have" title="gem no personagem">✓</span>' : '<span class="gd-miss" title="gem ainda não está no personagem">✗</span>') : ''}<b>${esc(x.n)}${x.lv ? ' ' + x.lv : ''}</b>${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}${x.sup.map((n) => `<span class="gem${F && has(x.n) && !hasSup(x.n, n) ? ' miss' : ''}" title="${F && has(x.n) ? (hasSup(x.n, n) ? 'support já encaixado' : 'support que falta') : ''}">${esc(n)}</span>`).join(' ')}</div>`; });
       const rq = v.req || {};
       if (rq.str || rq.dex || rq.int) h += `<div class="it-line muted small">Atributos para os suportes: Str ${rq.str || 0} · Dex ${rq.dex || 0} · Int ${rq.int || 0}</div>`;
       h += '</div>';
@@ -520,9 +531,11 @@
     }
     const pk = (g.picks || []).filter((p) => p.act === act);
     if (pk.length) h += `<div class="bd-sec"><b>Recompensas de escolha</b>${pk.map((p) => `<div class="it-line">★ ${esc(p.zone)}, ${esc(p.q)}: ${esc(p.pick)}</div>`).join('')}</div>`;
-    body.innerHTML = h;
-    const open = body.querySelector('[data-open]'); if (open) open.addEventListener('click', () => window.overlay.openExternal(g.url));
-    wireCopy(body);
+    bodies.forEach((body) => {
+      body.innerHTML = h;
+      const open = body.querySelector('[data-open]'); if (open) open.addEventListener('click', () => window.overlay.openExternal(g.url));
+      wireCopy(body);
+    });
   }
 
   // aba Build (Finder): etapas da build por loadout, como na principal
@@ -867,10 +880,23 @@
     if (!list.length && st.snap.charsError) sel.innerHTML += `<option value="" disabled>(conta GGG: ${esc(st.snap.charsError)})</option>`;
     sel.value = want;
   }
+  // seletor do guia de build (guides.js: importados do Mobalytics e escritos à mão)
+  let guideSig = '';
+  function renderGuideSelect() {
+    const sel = $('panelGuide');
+    const want = cfg().buildGuide || '';
+    const sig = Object.keys(GUIDES).join('|') + '#' + want;
+    if (sig === guideSig) return;
+    guideSig = sig;
+    sel.innerHTML = '<option value="">— nenhum —</option>' + Object.keys(GUIDES).map((k) => `<option value="${esc(k)}" title="${esc(GUIDES[k].url || '')}">${esc(GUIDES[k].name)}${GUIDES[k].cls ? ' · ' + esc([GUIDES[k].cls, GUIDES[k].asc].filter(Boolean).join(' ')) : ''}</option>`).join('');
+    if (want && !GUIDES[want]) sel.innerHTML += `<option value="${esc(want)}">${esc(want)} (não achei no guides.js)</option>`;
+    sel.value = want;
+  }
   const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
   function renderChar() {
     renderBuildSelect();
     renderCharSelect();
+    renderGuideSelect();
     const F = st.snap.ficha || {};
     const f = F.data;
     const when = $('charWhen');
@@ -1041,7 +1067,7 @@
     renderHere(s); renderNow(s); renderBuss(s);
     $('nextToggle').textContent = st.nextOpen ? 'esconder ▾' : 'mostrar ▸'; $('nextWrap').classList.toggle('hidden', !st.nextOpen);
     if (st.nextOpen) { renderNext(s); renderSkips(s); }
-    renderChar(); renderItemPreview(); renderUrgent();
+    renderChar(); renderItemPreview(); renderUrgent(); renderGuia(s);
     renderItems(s); renderQuests(s);
     $('mapToggle').textContent = st.mapOpen ? 'esconder ▾' : 'mostrar ▸'; $('mapWrap').classList.toggle('hidden', !st.mapOpen);
     if (st.mapOpen) renderActMap(s);
@@ -1073,6 +1099,8 @@
     $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
     $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
     $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
+    $('guideFold').addEventListener('click', () => { st.guideOpen = st.guideOpen === false; render(); });
+    $('panelGuide').addEventListener('change', (e) => { cmd({ a: 'setGuide', key: e.target.value || null }); showToast(e.target.value ? 'Guia: ' + (GUIDES[e.target.value] || {}).name : 'Sem guia'); });
     $('panelChar').addEventListener('click', () => cmd({ a: 'chars' }));   // a lista de personagens pode ter mudado (personagem novo)
     $('panelChar').addEventListener('change', (e) => { cmd({ a: 'setChar', name: e.target.value || null }); showToast(e.target.value ? `Ficha: baixando ${e.target.value}…` : 'Ficha: o personagem do Client.txt'); });
     $('guideImport').addEventListener('click', () => { const u = $('guideUrl').value.trim(); if (!u) { showToast('Cole o link do guia primeiro'); return; } cmd({ a: 'guideImport', url: u }); showToast('Importando o guia… (1 a 3 min; o painel recarrega no fim)'); });

@@ -70,6 +70,7 @@
           <div class="char-pick">
             <label class="follow" title="Qual personagem da conta GGG a ficha baixa e mede. Auto = o do último levelup no Client.txt (um personagem novo só aparece ali depois de subir de nível).">personagem <select id="panelChar"><option value="">auto (Client.txt)</option></select></label>
             <label class="follow" title="A build por etapas a seguir (pasta builds-teste do Finder, gerada por lab stages): Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível">seguir <select id="panelBuild"><option value="">— só os alvos do juiz —</option></select></label>
+            <label class="follow" title="O guia de build (Mobalytics importado ou escrito à mão): gems, árvore, gear, regex e escolhas de quest por ato, no cartão Guia de build">guia <select id="panelGuide"><option value="">— nenhum —</option></select></label>
           </div>
           <div id="charHead" class="char-head"></div>
           <div id="charStats" class="stats"></div>
@@ -94,6 +95,10 @@
         <div class="card c-urg" id="urgentCard">
           <div class="kicker">Urgente <span class="tag" id="urgentTag">o que está mais longe do alvo</span></div>
           <div id="urgentBody"></div>
+        </div>
+        <div class="card c-guia" id="guideCard">
+          <div class="kicker">Guia de build <span class="tag" id="guideTag">por ato</span><span class="spacer"></span><button class="lnk" id="guideFold">esconder ▾</button></div>
+          <div id="guideBody"></div>
         </div>
         <div class="card c-gear" id="itemsCard">
           <div class="kicker">Gearing <span class="tag" id="itemsTag">o que procurar agora</span></div>
