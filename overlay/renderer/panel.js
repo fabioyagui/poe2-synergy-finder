@@ -42,7 +42,7 @@
   const areaName = (id) => (AREAS[id] || {}).n || id || '';
   const clamp = (v, n) => Math.max(0, Math.min(v || 0, n));
 
-  const st = { snap: null, all: [], steps: [], idx: 0, visited: new Set(), tab: 'zona', skipsOpen: false, tipsOpen: false, nextOpen: false, mapOpen: false, selItem: null };
+  const st = { snap: null, all: [], steps: [], idx: 0, visited: new Set(), tab: 'zona', skipsOpen: false, tipsOpen: false, nextOpen: false, mapOpen: false, selItem: null, weaponSet: 1 };
   const cfg = () => (st.snap && st.snap.cfg) || {};
   const cur = () => st.steps[st.idx];
   const cmd = (c) => window.overlay.panelCmd(c);
@@ -753,7 +753,8 @@
   function renderDoll(f) {
     const items = f.equipamento || [];
     const byKey = {};
-    items.forEach((it) => { const k = dollKey(it); if (DOLL[k]) byKey[k] = it; });
+    const set2 = st.weaponSet === 2;   // conjunto II (X no jogo): a arma e a mão 2 ocupam os mesmos lugares da grade
+    items.forEach((it) => { let k = dollKey(it); if (set2 && (k === 'Weapon' || k === 'Offhand')) return; if (set2 && (k === 'Weapon2' || k === 'Offhand2')) k = k.slice(0, -1); if (DOLL[k]) byKey[k] = it; });
     const weapon = byKey.Weapon;
     const twoHanded = weapon && TWO_HANDED.test(weapon.base || '');
     const charms = items.filter((it) => it.tipo === 'charm').length;
@@ -763,20 +764,21 @@
       const style = `grid-column:${c} / span ${w};grid-row:${r} / span ${hh}`;
       if (it) {
         const open = it.encaixes ? it.encaixes - (it.runas || []).length : 0;
-        h += `<div class="slot ${rar(it)}${st.selItem === k ? ' sel' : ''}" style="${style}" data-k="${k}" title="${esc(itemTitle(it))}">` +
+        h += `<div class="slot ${rar(it)}${st.selItem === dollKey(it) ? ' sel' : ''}" style="${style}" data-k="${dollKey(it)}" title="${esc(itemTitle(it))}">` +
           (it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : `<span>${esc(it.base || '')}</span>`) +
           (it.encaixes ? `<i class="rn${open ? ' open' : ''}">${it.encaixes - open}/${it.encaixes}</i>` : '') + (it.corrompido ? '<i class="corr">✗</i>' : '') + '</div>';
       } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {   // o jogo desenha três charms; os que o cinto não libera ficam apagados
         h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
       } else {
-        h += `<div class="slot empty${w === 1 && hh === 1 ? ' one' : ''}" style="${style}" title="Slot vazio (${SLOT_PT[k]}): qualquer item já ajuda (vida e resistência)"><span>${SLOT_PT[k]}</span></div>`;
+        const lbl = set2 && (k === 'Weapon' || k === 'Offhand') ? SLOT_PT[k] + ' II' : SLOT_PT[k];
+        h += `<div class="slot empty${w === 1 && hh === 1 ? ' one' : ''}" style="${style}" title="Slot vazio (${lbl}): qualquer item já ajuda (vida e resistência)"><span>${lbl}</span></div>`;
       }
     }
     const swap = items.filter((it) => it.slot === 'Weapon2' || it.slot === 'Offhand2');
     const jewels = items.filter((it) => it.tipo === 'jewel');
     const mini = (it) => `<span class="mini ${rar(it)}" title="${esc(itemTitle(it))}">${it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : ''}${esc(it.nome || it.base)}</span>`;
     let extra = '';
-    if (swap.length) extra += `<span>troca de arma:</span>${swap.map(mini).join('')}`;
+    $('wset').innerHTML = [1, 2].map((n) => `<button data-ws="${n}" class="${st.weaponSet === n ? 'on' : ''}${n === 2 && !swap.length ? ' none' : ''}" title="${n === 2 && !swap.length ? 'conjunto II vazio' : 'ver o conjunto ' + (n === 1 ? 'I' : 'II')}">${n === 1 ? 'I' : 'II'}</button>`).join('');
     if (jewels.length) extra += `<span>joias na árvore (${jewels.length}):</span>${jewels.map(mini).join('')}`;
     return `<div class="doll">${h}</div>${extra ? `<div class="doll-extra">${extra}</div>` : ''}`;
   }
@@ -850,7 +852,7 @@
       when.textContent = '';
       $('charHead').innerHTML = F.loading ? '<div class="line">Baixando o personagem da conta GGG e medindo no PoB… (até 20 s na primeira vez: o motor do Finder sobe)</div>'
         : `<div class="line">${F.error ? '⚠ ' + esc(F.error) : 'Nenhuma ficha ainda.'}</div><div class="line muted small">⤓ atualizar baixa o personagem da conta GGG com a sessão do PoB 2 (conta autorizada no PoB: Import from website → Authorize) pelo Finder aberto, grava o Snapshot e mede. Depois a ficha atualiza sozinha ao subir de nível e ao entrar na cidade.</div>`;
-      $('charStats').innerHTML = ''; $('charDoll').innerHTML = ''; $('charGems').innerHTML = ''; $('itemDetail').classList.add('hidden');
+      $('charStats').innerHTML = ''; $('charDoll').innerHTML = ''; $('wset').innerHTML = ''; $('charGems').innerHTML = ''; $('itemDetail').classList.add('hidden');
       return;
     }
     const P = { ...(f.personagem || {}) };
@@ -863,8 +865,7 @@
     $('charHead').innerHTML = `<span class="nm">${esc(P.nome || '?')}</span><span class="cl">${esc(P.ascendencia || P.classe || '')}${P.ascendencia && P.classe ? ' <span class="lg">(' + esc(P.classe) + ')</span>' : ''}</span><span class="lv">L${esc(P.nivel || '?')}</span>${live}` +
       `<span class="lg">${esc(P.liga || '')}${f.etapa ? ' · ' + esc(f.etapa) : ''}</span>`;
     renderStats(f);
-    $('charDoll').innerHTML = renderDoll(f); fitDoll();
-    $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
+    $('charDoll').innerHTML = renderDoll(f); fitDoll(); wireSlots(f);
     renderItemDetail(f);
     renderGems(f);
   }
@@ -873,13 +874,14 @@
   function fitDoll() {
     const box = $('charDoll'); if (!box) return;
     const w = box.clientWidth; if (!w) return;
-    const cell = Math.max(36, Math.min(100, Math.floor((w - 9 * 3) / 10)));
+    const cell = Math.max(36, Math.min(80, Math.floor((w - 9 * 3) / 10)));
     box.style.setProperty('--cell', cell + 'px');
   }
   if (window.ResizeObserver) new ResizeObserver(fitDoll).observe(document.body);
   window.addEventListener('resize', fitDoll);
   function wireSlots(f) {
     $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
+    $('wset').querySelectorAll('button').forEach((el) => el.addEventListener('click', () => { st.weaponSet = Number(el.dataset.ws); $('charDoll').innerHTML = renderDoll(f); fitDoll(); wireSlots(f); }));
   }
 
   // ---------- URGENTE: as duas linhas do Consertar mais longe do alvo ----------

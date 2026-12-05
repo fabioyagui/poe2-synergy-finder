@@ -70,11 +70,17 @@
             <button id="fichaRefresh" class="icon small" title="Atualizar a ficha agora: o Finder baixa o personagem da conta GGG (sessão do PoB 2), grava o Snapshot e mede no PoB. Sozinho, a ficha atualiza ao subir de nível e ao entrar na cidade (no máximo a cada 2 min).">⤓ atualizar</button></div>
           <div id="charHead" class="char-head"></div>
           <div id="charStats" class="stats"></div>
-          <div class="kicker sub-k">Inventário <span class="hint">como no jogo · clique num item para ler os mods · vermelho = slot vazio</span></div>
-          <div id="charDoll"></div>
-          <div id="itemDetail" class="item-detail hidden"></div>
-          <div class="kicker sub-k">Gems <span class="hint">skill, nível, DPS do PoB (config da faixa), supports encaixados · ○ = encaixe vazio</span></div>
-          <div id="charGems" class="gems"></div>
+          <div class="char-two">
+            <div class="char-inv">
+              <div class="kicker sub-k">Inventário <span class="hint">clique = mods · vermelho = vazio</span><span class="spacer"></span><span id="wset" class="wset" title="Conjunto de armas (X no jogo): I ou II"></span></div>
+              <div id="charDoll"></div>
+              <div id="itemDetail" class="item-detail hidden"></div>
+            </div>
+            <div class="char-gems">
+              <div class="kicker sub-k">Gems <span class="hint">nível, DPS do PoB (config da faixa), supports · ○ = encaixe vazio</span></div>
+              <div id="charGems" class="gems"></div>
+            </div>
+          </div>
         </div>
       </section>
 

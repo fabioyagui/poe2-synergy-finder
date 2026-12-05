@@ -334,6 +334,12 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .doll-extra .mini { display: inline-flex; align-items: center; gap: 4px; }
 .doll-extra .mini img { width: 26px; height: 26px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: rgba(0,0,0,0.35); }
 .doll-extra .mini.r-rare img { border-color: #ffff77; } .doll-extra .mini.r-magic img { border-color: #8888ff; } .doll-extra .mini.r-unique img { border-color: #af6025; }
+.char-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 6px 16px; align-items: start; margin-top: 4px; }
+.char-two .kicker.sub-k { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.wset { display: inline-flex; gap: 2px; }
+.wset button { padding: 0 9px; font-size: 0.78rem; line-height: 1.5; border-radius: 4px; border: 1px solid var(--line); background: rgba(0,0,0,0.3); color: var(--muted); font-weight: 700; }
+.wset button.on { background: var(--char); color: #1b1300; border-color: var(--char); }
+.wset button.none { opacity: 0.55; }
 .item-detail { margin-top: 8px; padding: 8px 11px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--line); font-size: 0.86rem; line-height: 1.4; color: var(--soft); }
 .item-detail .nm { font-size: 1rem; font-weight: 700; }
 .item-detail .nm.r-rare { color: #ffff77; } .item-detail .nm.r-magic { color: #8888ff; } .item-detail .nm.r-unique { color: #af6025; } .item-detail .nm.r-normal { color: #c8c8c8; }
