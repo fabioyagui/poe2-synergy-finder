@@ -406,7 +406,7 @@ ipcMain.handle('finder:get', (_e, p) => new Promise((resolve) => {
   try { url = new URL(p, base); } catch (e) { resolve({ ok: false, erro: 'URL do Finder inválida' }); return; }
   if (url.protocol !== 'http:' || !/^(127\.0\.0\.1|localhost)$/.test(url.hostname)) { resolve({ ok: false, erro: 'o Finder tem de ser local (127.0.0.1)' }); return; }
   // o diagnóstico mede duas builds no PoB headless e a importação roda o ImportTab do PoB: bem mais que os 8 s das outras consultas
-  const req = http.get(url, { headers: { 'X-Local-App': 'poe2-overlay' }, timeout: /\/api\/pob\/(diagnose|import-character|ficha)/.test(String(p)) ? 90000 : 8000 }, (res) => {
+  const req = http.get(url, { headers: { 'X-Local-App': 'poe2-overlay' }, timeout: /\/api\/pob\/stages\/generate/.test(String(p)) ? 600000 : /\/api\/pob\/(diagnose|import-character|ficha)/.test(String(p)) ? 90000 : 8000 }, (res) => {
     let body = '';
     res.setEncoding('utf8');
     res.on('data', (c) => { body += c; });

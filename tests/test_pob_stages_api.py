@@ -340,6 +340,23 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.get("/api/pob/stages/builds", app_name="poe1-overlay")[0], 403)
         self.assertEqual(self.get("/api/pob/stages/builds", app_name="poe2-explorer")[0], 200)
 
+    def test_generate_stages_route(self):
+        from urllib.parse import quote
+        fake = {"ok": True, "pasta": "x", "loadouts": "x/x.loadouts.xml", "nome": "x", "etapas": [], "aprovada": False, "nota": 0.0}
+        with mock.patch.object(pob_api, "generate_stages", return_value=fake) as gen:
+            code, out = self.get("/api/pob/stages/generate?source=xml&path=" + quote("C:/b/a.xml") + "&name=teste")
+            self.assertEqual((code, out), (200, fake))
+            gen.assert_called_once_with("xml", "C:/b/a.xml", "teste")
+            code, out = self.get("/api/pob/stages/generate")
+            self.assertEqual(code, 200, out)
+            gen.assert_called_with("current", None, None)
+        # motor fora: a rota devolve o erro, nao cai
+        with mock.patch.object(pob_api, "generate_stages", side_effect=RuntimeError("PoB 2 nao configurado")):
+            code, out = self.get("/api/pob/stages/generate")
+            self.assertNotEqual(code, 200)
+            self.assertIn("PoB 2", out["erro"])
+        self.assertEqual(self.get("/api/pob/stages/generate", app_name=None)[0], 403)
+
     def test_diagnose_route_passthrough_and_errors(self):
         from urllib.parse import quote
         from src.lab import service

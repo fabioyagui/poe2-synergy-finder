@@ -660,6 +660,20 @@
     renderRegex(cur());
     loadFix();
   }
+  // Gerar a build por etapas da build atual do Finder (a última carregada na página dele) ou de um Snapshot/XML
+  // conhecido, e passar a segui-la: o Finder roda lab open + stages + close (uns 30 s; cada etapa é uma medida no PoB).
+  let generating = false;
+  async function generateStages(path) {
+    if (generating) return;
+    generating = true;
+    showToast(path ? 'Gerando as etapas a partir do XML… (uns 30 s)' : 'Gerando as etapas da build atual do Finder… (uns 30 s)');
+    const r = await window.overlay.finderGet('/api/pob/stages/generate?source=' + (path ? 'xml&path=' + encodeURIComponent(path) : 'current'));
+    generating = false;
+    if (!r || r.ok === false) { showToast('Gerar etapas: ' + ((r && (r.erro || r.error)) || 'o Finder não respondeu')); syncPanel(); return; }
+    await loadBuildList();
+    showToast(`Etapas de ${r.nome}: ${(r.etapas || []).length} etapas, nota ${r.nota == null ? '?' : r.nota}, ${r.aprovada ? 'aprovada' : 'reprovada'} pelo juiz. Seguindo agora.`);
+    applyBuild(r.loadouts);
+  }
   async function loadStages() {
     const f = finderCfg();
     if (!f.build) { build.stages = null; build.info = null; build.error = null; renderBuild(cur()); return; }
@@ -1585,6 +1599,7 @@
       else if (c.a === 'import') importCharacter();
       else if (c.a === 'ficha') loadFicha(true, 'manual');
       else if (c.a === 'setBuild') applyBuild(c.path);
+      else if (c.a === 'genStages') generateStages(c.path || null);
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();
       else if (c.a === 'builds') loadBuildList();

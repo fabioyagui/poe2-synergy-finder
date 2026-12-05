@@ -91,7 +91,7 @@ def make_handler(application):
                     self.send_response(200);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)))
                     self.send_header('Cache-Control','public, max-age=604800');self.send_header('X-Content-Type-Options','nosniff')
                     self.end_headers();self.wfile.write(data);return
-                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha'):
+                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/stages/generate','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha'):
                     # Overlay de campanha (PoE2 Rush Overlay) e outros clientes locais: só com o cabecalho da app local,
                     # vindo desta maquina (o navegador nao consegue mandar o cabecalho de outra origem).
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
@@ -106,6 +106,8 @@ def make_handler(application):
                         return self.json({'ok':True,'fonte':'biblioteca do Finder','personagens':pob_bridge.library_characters()})
                     try:
                         if p.path=='/api/pob/stages':return self.json(pob_api.stages_for_file(get('path')))
+                        # Gerar a build por etapas da build atual do Finder (ou de um XML conhecido) com um clique: lab open + stages + close.
+                        if p.path=='/api/pob/stages/generate':return self.json(pob_api.generate_stages(get('source') or 'current',get('path') or None,get('name') or None))
                         from src.lab import diagnose,service as lab_service
                         # Ficha do personagem para o painel (src/lab/ficha.py): sem `refresh`, a última gravada em
                         # data/cache/ficha (não pede à GGG); com `refresh=1`, `name=` (conta GGG pela sessão do PoB 2) ou
@@ -249,6 +251,11 @@ def make_handler(application):
                 if path=='/api/tree-sim/compare':return self.json(tree_simulator.compare(body))
                 if path=='/api/pob/import':
                     return self.json(pob_bridge.import_build(str(body.get('source',''))))
+                if path=='/api/pob/stages/generate':
+                    # Botão "Gerar etapas desta build" da página: a build atual vira builds-teste/<nome>/ (seletor "seguir" do painel).
+                    from src.lab import pob_api
+                    try:return self.json(pob_api.generate_stages(str(body.get('source') or 'current'),body.get('path') or None,str(body.get('name') or '') or None))
+                    except RuntimeError as e:return self.json({'ok':False,'erro':str(e)},503)
                 if path=='/api/ggg/config':return self.json(ggg_api.save_config(body))
                 if path=='/api/ggg/oauth/start':return self.json(ggg_api.start_oauth(self.server.server_port))
                 if path=='/api/ggg/logout':return self.json(ggg_api.logout())

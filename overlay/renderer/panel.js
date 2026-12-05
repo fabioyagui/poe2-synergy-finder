@@ -826,12 +826,16 @@
   let buildSig = '';
   function renderBuildSelect() {
     const sel = $('panelBuild');
-    const list = (st.snap.builds || []).filter((b) => !/^Snapshot /.test(b.nome || ''));   // os Snapshot*.xml são o personagem, não um plano
+    const all = st.snap.builds || [];
+    const list = all.filter((b) => !/^Snapshot /.test(b.nome || ''));   // os Snapshot*.xml são o personagem, não um plano
+    const snaps = all.filter((b) => /^Snapshot /.test(b.nome || ''));
     const want = (cfg().finder || {}).build || '';
     const sig = list.map((b) => b.path).join('|') + '#' + want;
     if (sig === buildSig) return;
     buildSig = sig;
-    sel.innerHTML = '<option value="">— só os alvos do juiz —</option>' + list.map((b) => `<option value="${esc(b.path)}" title="${esc(b.path)}">${esc(b.nome)}${b.classe ? ' · ' + esc(b.classe) : ''}</option>`).join('');
+    sel.innerHTML = '<option value="">— só os alvos do juiz —</option>' + list.map((b) => `<option value="${esc(b.path)}" title="${esc(b.path)}">${esc(b.nome)}${b.classe ? ' · ' + esc(b.classe) : ''}</option>`).join('') +
+      '<optgroup label="gerar etapas (lab stages, uns 30 s)"><option value="__gen__">⚙ da build atual do Finder (a última carregada na página dele)</option>' +
+      snaps.map((b) => `<option value="__gen__:${esc(b.path)}">⚙ de ${esc(b.nome)}</option>`).join('') + '</optgroup>';
     if (want && !list.some((b) => b.path === want)) sel.innerHTML += `<option value="${esc(want)}">${esc(want.split(/[\\/]/).pop().replace(/\.loadouts\.xml$/, ''))} (não achei o arquivo)</option>`;
     sel.value = want;
   }
@@ -1005,7 +1009,18 @@
     $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
     $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
     $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
-    $('panelBuild').addEventListener('change', (e) => { const path = e.target.value || null; if (st.snap && st.snap.cfg) st.snap.cfg.finder = { ...(cfg().finder || {}), build: path }; cmd({ a: 'setBuild', path }); showToast(path ? 'Seguindo a build: medindo contra a etapa do seu nível…' : 'Sem build: alvos do juiz'); });
+    $('panelBuild').addEventListener('click', () => { buildSig = ''; renderBuildSelect(); });   // a lista pode ter mudado desde o último retrato
+    $('panelBuild').addEventListener('change', (e) => {
+      const v = e.target.value || '';
+      if (v.startsWith('__gen__')) {   // gerar etapas: o Finder abre a build no lab, roda stages e fecha; depois a build nova fica escolhida
+        cmd({ a: 'genStages', path: v.slice(8) || null });
+        e.target.value = (cfg().finder || {}).build || '';
+        return;
+      }
+      const path = v || null;
+      if (st.snap && st.snap.cfg) st.snap.cfg.finder = { ...(cfg().finder || {}), build: path };
+      cmd({ a: 'setBuild', path }); showToast(path ? 'Seguindo a build: medindo contra a etapa do seu nível…' : 'Sem build: alvos do juiz');
+    });
     $('rxCopy').addEventListener('click', async () => { const v = $('rxCopy').dataset.copy; if (!v) return; await window.overlay.copyText(v); showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendedor)'); });
     $('setupToggle').addEventListener('click', () => { setupOpen = !setupOpen; renderSetup(cur()); });
     $('tipsToggle').addEventListener('click', () => { st.tipsOpen = !st.tipsOpen; $('tipsList').classList.toggle('hidden', !st.tipsOpen); $('tipsToggle').textContent = st.tipsOpen ? 'esconder ▾' : 'mostrar ▸'; });

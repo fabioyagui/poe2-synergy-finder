@@ -68,6 +68,15 @@ function activateCurrentBuild(d){
   if($('pobDialog').open)$('pobDialog').close();
   buildTab='overview';setAppMode('build');renderCurrentBuild();
 }
+async function generateStages(){
+  const name=$('stagesName').value.trim();
+  $('generateStages').disabled=true;$('generateStages').textContent='Gerando etapas… (uns 30 s)';
+  try{const d=await api('/api/pob/stages/generate',{source:'current',name});
+    const reprov=(d.etapas||[]).filter(e=>!e.aprovada).map(e=>`${e.arquivo}: ${(e.reprovas||[]).join('; ')}`);
+    notify(`Etapas em ${d.pasta} (${(d.etapas||[]).length} etapas, nota ${d.nota??'?'}, ${d.aprovada?'aprovada':'reprovada'} pelo juiz). No overlay, escolha "${d.nome}" em seguir.`+(reprov.length?` Reprovas: ${reprov.join(' | ')}`:''));}
+  catch(e){notify(e.message,true);}
+  finally{$('generateStages').disabled=false;$('generateStages').textContent='Gerar etapas desta build';}
+}
 async function importPob(){
   const source=$('pobSource').value.trim();if(!source){notify('Informe o link pobb.in ou código PoB.',true);return;}
   $('importPob').disabled=true;$('importPob').textContent='Carregando…';
@@ -1101,6 +1110,7 @@ $('tagFilter').querySelector('button').addEventListener('click',()=>{state.tag='
 $('openBuildLibrary').addEventListener('click',openBuildLibrary);
 document.querySelectorAll('[data-library-tab]').forEach(b=>b.addEventListener('click',()=>setLibraryTab(b.dataset.libraryTab)));
 $('openCurrentBuild').addEventListener('click',openCurrentBuild);
+$('generateStages').addEventListener('click',generateStages);
 $('openPob').addEventListener('click',openPob);$('importPob').addEventListener('click',importPob);
 $('backToFinder').addEventListener('click',()=>setAppMode('finder'));$('changePob').addEventListener('click',openPob);
 $('libraryBack').addEventListener('click',()=>setAppMode('finder'));$('libraryAdd').addEventListener('click',openPob);

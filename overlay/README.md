@@ -84,6 +84,10 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela ou personagem sem arma). O seletor
   **seguir** no cabeçalho escolhe a build por etapas a acompanhar (a mesma lista do ⚙; os Snapshot ficam de fora):
   Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível, e a medida refaz na hora.
+  O grupo **gerar etapas** do mesmo seletor cria uma build por etapas com um clique: da build atual do Finder (a última
+  carregada na página dele) ou de um Snapshot do PoB 2. O Finder abre a build no lab, roda `lab stages` e fecha
+  (`GET /api/pob/stages/generate`, uns 10 a 30 s); a pasta sai em `builds-teste/<nome>/` e vira a build seguida.
+  O mesmo botão existe na página do Finder (**Gerar etapas desta build**, ao lado do Carregar build).
   Itens e gems vêm do JSON da API da GGG (o que o jogo mostra);
   os números e os alvos, do PoB 2 headless do Finder (`/api/pob/ficha`, `src/lab/ficha.py`; ícones por
   `/api/pob/icon`, guardados em `data/cache/icons`). A ficha atualiza sozinha ao subir de nível e ao entrar na cidade

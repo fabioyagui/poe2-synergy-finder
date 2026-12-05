@@ -124,3 +124,16 @@ Consertar, `lab.select(grupo, skill)` e `lab.stats` de CombinedDPS, AverageDamag
 skill ativa; 0,1 s para quatro gems). Medido: Lightning Bolt 29 dps, Spark 15, Flame Wall 13, Frost Bomb 2 (por
 hit 14: skill de cooldown, compara por uso, não por DPS) no L3; o `fabioyagui` dá 0 em tudo porque o snapshot não
 tem arma. A GGG manda a ascendência como o texto "None" quando não há ascensão: a ficha a troca por nulo.
+
+## Gerar etapas com um clique (mais tarde em 2026-12-05)
+
+O seletor **seguir** só listava as pastas de `lab stages`; os Snapshot do PoB ficavam de fora porque um XML comum não tem
+etapas. O autor pediu que o próprio Finder as crie. `pob_api.generate_stages(source, path, name)` abre a build no lab
+(`from:"current"`, a última carregada na página do Finder, ou `from:"xml"` de um arquivo conhecido), roda `act_stages` com
+os padrões (níveis 15/30/45/60/75/90, sem gems nem gear extra) e fecha; recusa se já há uma sessão de lab aberta. Rota
+`GET /api/pob/stages/generate?source=current|xml&path=&name=` (apps locais) e `POST` da mesma rota para a página. Na página
+do Finder é o botão **Gerar etapas desta build**; no painel, o grupo **gerar etapas** do seletor seguir (da build atual ou de
+cada Snapshot), que ao terminar recarrega a lista e passa a seguir a pasta nova (`generateStages` em app.js, timeout de 10 min
+no `finder:get`). Medido com o Snapshot `asjkdpthatoiasd` (Sorceress L3): 8 s, seis etapas, todas reprovadas no juiz por
+atributos (o snapshot de um L3 não tem os pontos que as gems de nível alto exigem): a pasta é um ponto de partida para
+editar no PoB, não uma build pronta.

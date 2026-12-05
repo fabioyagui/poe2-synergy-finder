@@ -123,6 +123,7 @@
     <p class="muted">Importe um link pobb.in, XML, arquivo local ou código de exportação. O baseline mostra os PlayerStats que já vieram calculados no export. Para recalcular variantes, conectaremos o motor PoB headless.</p>
     <label for="pobSource">Build PoB</label>
     <div class="path-row"><input id="pobSource" placeholder="https://pobb.in/4vhsSH26lOUZ"><button id="importPob" class="primary">Carregar build</button></div>
+    <div class="path-row"><input id="stagesName" placeholder="nome da pasta (opcional)"><button id="generateStages" class="secondary" title="Transforma a build atual numa build por etapas (lab stages): árvore cortada por nível, gems liberadas no nível certo, gear da campanha por ato, regex da loja e juiz; a pasta sai em builds-teste e aparece no seletor 'seguir' do painel do overlay">Gerar etapas desta build</button></div>
     <div id="pobSummary" class="pob-summary"><p class="muted">Nenhuma build carregada nesta sessão.</p></div>
     <div class="divider"></div>
     <p class="muted">Depois de importar, abra <strong>Build atual → Motor PoB</strong> para configurar o recálculo headless.</p>

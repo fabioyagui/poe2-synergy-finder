@@ -471,3 +471,36 @@ def judge_lab():
     else:
         _LAB.restart_if_dead()
     return _LAB
+
+
+def generate_stages(source: str = "current", path: str | None = None, name: str | None = None, levels=None, trilha: str | None = None) -> dict:
+    """Build por etapas com um clique (pedido do autor, 2026-12-05): abre no lab a build atual do Finder (a última
+    importada na página) ou um XML das pastas conhecidas (`path`: Snapshot do PoB, export), roda `lab stages` com os
+    padrões (níveis DEFAULT_LEVELS, gems e árvore do XML, gear da campanha) e fecha. A pasta sai em builds-teste e
+    aparece em `list_loadout_builds` (o seletor "seguir" do painel). Recusa se há uma sessão do lab aberta por fora."""
+    from . import service
+    service._require_engine()
+    with service._lock:
+        if service._session is not None:
+            raise RuntimeError("há uma sessão do lab aberta (MCP/Python); feche-a com lab close antes de gerar etapas")
+        if path:
+            f = known_file(path, "build")
+            opened = service.act_open({"from": "xml", "path": str(f), "name": name or f.stem.replace(".loadouts", "")})
+        else:
+            opened = service.act_open({"from": "current", "name": name or "build atual"})
+        try:
+            p = {"name": name or opened.get("name")}
+            if levels:
+                p["levels"] = levels
+            if trilha:
+                p["trilha"] = trilha
+            out = service.act_stages(p)
+        finally:
+            service.act_close({})
+    juiz = out.get("juiz") or {}
+    return {"ok": True, "pasta": out.get("pasta"), "loadouts": out.get("loadouts"), "etapas_md": out.get("etapas_md"),
+            "nome": Path(str(out.get("loadouts") or "")).name.replace(".loadouts.xml", ""), "classe": opened.get("class"), "ascendencia": opened.get("ascendancy"),
+            "etapas": [{"arquivo": e.get("arquivo"), "level": e.get("level"), "aprovada": e.get("aprovada"), "nota": e.get("nota"), "reprovas": e.get("reprovas") or []}
+                       for e in juiz.get("etapas") or []],
+            "aprovada": juiz.get("aprovada"), "nota": juiz.get("nota"), "trilha": juiz.get("trilha"),
+            "fonte": "lab stages com os padrões: níveis fixos, gems e árvore do XML cortadas por nível, gear da campanha por ato; cada etapa medida e julgada no PoB 2 headless"}
