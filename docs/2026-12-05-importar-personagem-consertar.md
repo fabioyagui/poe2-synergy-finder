@@ -107,6 +107,10 @@ célula na CDN) e cabe na grade. A API devolveu só a aljava (Offhand, rara, cor
 sem arco, o ImportTab do PoB não põe a aljava em "Weapon 2" (a aljava exige arco), e o juiz conta 0 de 10 slots
 preenchidos; o painel mostra a aljava mesmo assim, porque o inventário vem do JSON, não do PoB. Se o jogo mostrar mais
 itens que a ficha, o problema está na resposta da API, não no painel [VERIFY com o personagem equipado]. Capturas:
-`overlay/tools/cache/painel-v3-ficha-panel.png` (aljava selecionada, modo Nível da regex). Limite da busca da loja
+`overlay/tools/cache/painel-v3-ficha-panel.png`. O autor mandou a tela de inventário do jogo logo depois: elmo, botas e
+os dois frascos equipados, arco e aljava na bolsa; a grade do painel foi ajustada a ela (frascos nos cantos de baixo,
+três charms no centro sob o cinto). A diferença entre a tela e a ficha é atraso da API: a GGG só atualiza o
+personagem na API quando ele troca de área ou sai do jogo, não a cada mudança de gear [VERIFY]; por isso o painel
+pede a ficha ao entrar na cidade, e não ao sair dela. Limite da busca da loja
 no jogo não conferido: a barra mostra o tamanho da regex [VERIFY]. Os slots de charm dependem do cinto: o painel
 desenha os charms presentes e um slot vazio; os outros ficam apagados.

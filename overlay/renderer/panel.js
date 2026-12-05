@@ -732,8 +732,10 @@
   const iconUrl = (u) => (u ? `${finderUrl()}/api/pob/icon?u=${encodeURIComponent(u)}` : '');
   // O inventário do jogo em células (coluna, linha, largura, altura numa grade de 10 colunas): arma e mão 2 nas pontas,
   // elmo em cima, peitoral no meio com os anéis ao lado, luvas e botas embaixo, cinto sob o peitoral, frascos e charms.
+  // Conferido com a tela de inventário do jogo (screenshot do autor, 2026-12-05): frascos nos cantos de baixo (vida sob as
+  // luvas, mana sob as botas) e a barra de três charms no centro, sob o cinto; o amuleto à direita do elmo, na metade de baixo.
   const DOLL = { Weapon: [1, 1, 2, 4], Offhand: [9, 1, 2, 4], Helm: [5, 1, 2, 2], Amulet: [7, 2, 1, 1], BodyArmour: [5, 3, 2, 3], Ring: [4, 4, 1, 1], Ring2: [7, 4, 1, 1],
-    Gloves: [2, 5, 2, 2], Boots: [8, 5, 2, 2], Belt: [5, 6, 2, 1], Flask0: [3, 7, 1, 2], Flask1: [4, 7, 1, 2], Charm0: [6, 7, 1, 1], Charm1: [7, 7, 1, 1], Charm2: [8, 7, 1, 1] };
+    Gloves: [2, 5, 2, 2], Boots: [8, 5, 2, 2], Belt: [5, 6, 2, 1], Flask0: [2, 7, 1, 2], Flask1: [9, 7, 1, 2], Charm0: [4, 7, 1, 1], Charm1: [5, 7, 1, 1], Charm2: [6, 7, 1, 1] };
   const SLOT_PT = { Weapon: 'arma', Offhand: 'mão 2', Helm: 'elmo', Amulet: 'amul.', BodyArmour: 'peitoral', Ring: 'anel', Ring2: 'anel', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Flask0: 'frasco', Flask1: 'frasco', Charm0: 'charm', Charm1: 'charm', Charm2: 'charm' };
   const TWO_HANDED = /Quarterstaff|Crossbow|Two Hand|Staff|Spear/i;
   const rar = (it) => 'r-' + String(it.raridade || 'normal').toLowerCase();
@@ -764,7 +766,7 @@
         h += `<div class="slot ${rar(it)}${st.selItem === k ? ' sel' : ''}" style="${style}" data-k="${k}" title="${esc(itemTitle(it))}">` +
           (it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : `<span>${esc(it.base || '')}</span>`) +
           (it.encaixes ? `<i class="rn${open ? ' open' : ''}">${it.encaixes - open}/${it.encaixes}</i>` : '') + (it.corrompido ? '<i class="corr">✗</i>' : '') + '</div>';
-      } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {
+      } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {   // o jogo desenha três charms; os que o cinto não libera ficam apagados
         h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
       } else {
         h += `<div class="slot empty${w === 1 && hh === 1 ? ' one' : ''}" style="${style}" title="Slot vazio (${SLOT_PT[k]}): qualquer item já ajuda (vida e resistência)"><span>${SLOT_PT[k]}</span></div>`;
