@@ -987,11 +987,19 @@
   const enc = encodeURIComponent;
   // Personagens da conta GGG (sessão do PoB 2) para o seletor da ficha; `fichaChar` na config é a escolha do autor
   // (2026-12-05: um personagem novo não tem levelup no Client.txt ainda, e a ficha ficava no anterior).
-  const chars = { list: [], error: null, at: 0 };
+  // A lista da conta tem limite apertado na API da GGG (2 por 10 s e 5 por 5 min, penalidade de 5 min; lido nos cabeçalhos em
+  // 2026-12-05): pede uma vez por abertura e guarda por 30 min; um 429 marca a espera e a lista não é pedida de novo antes.
+  const chars = { list: [], error: null, at: 0, waitUntil: 0 };
   async function loadCharList(force) {
-    if (!force && Date.now() - chars.at < 600000 && chars.list.length) return chars.list;
+    if (!force && Date.now() - chars.at < 1800000 && chars.list.length) return chars.list;
+    if (Date.now() < chars.waitUntil) throw new Error(`API da GGG: lista de personagens bloqueada por mais ${Math.ceil((chars.waitUntil - Date.now()) / 1000)} s`);
     const list = await window.overlay.finderGet('/api/pob/characters?source=ggg');
-    if (!list || list.ok === false) { chars.error = (list && list.erro) || 'o Finder não respondeu'; syncPanel(); throw new Error(chars.error); }
+    if (!list || list.ok === false) {
+      chars.error = (list && list.erro) || 'o Finder não respondeu';
+      const m = /espere (\d+) s/.exec(chars.error);
+      if (m) chars.waitUntil = Date.now() + (Number(m[1]) + 5) * 1000;
+      syncPanel(); throw new Error(chars.error);
+    }
     chars.list = list.personagens || []; chars.error = null; chars.at = Date.now(); syncPanel();
     return chars.list;
   }
@@ -1010,7 +1018,9 @@
   // O personagem da conta GGG quando nem o painel nem o Client.txt disseram o nome: o marcado como atual, senão o de maior nível.
   async function gggCurrentName() {
     if (state.cfg.fichaChar) return state.cfg.fichaChar;
-    const chars = await loadCharList(false);
+    let chars;
+    try { chars = await loadCharList(false); }
+    catch (e) { if (state.playerName) return state.playerName; throw e; }   // lista bloqueada: o personagem do Client.txt serve (o endpoint do personagem é outro limite)
     // o nome do Client.txt só vale se o personagem ainda existe na conta (um apagado ficava preso na ficha)
     if (state.playerName && chars.some((c) => lower(c.nome) === lower(state.playerName))) return state.playerName;
     const pick = chars.find((c) => c.atual) || chars.slice().sort((a, b) => (b.nivel || 0) - (a.nivel || 0))[0];
@@ -1667,7 +1677,7 @@
       else if (c.a === 'ficha') loadFicha(true, 'manual');
       else if (c.a === 'setChar') setFichaChar(c.name || null);
       else if (c.a === 'setGuide') setGuide(c.key || null);
-      else if (c.a === 'chars') loadCharList(true).catch(() => {});
+      else if (c.a === 'chars') loadCharList(false).catch(() => {});   // clique no seletor: a lista guardada; só pede de novo depois de 30 min
       else if (c.a === 'setBuild') applyBuild(c.path);
       else if (c.a === 'genStages') generateStages(c.path || null);
       else if (c.a === 'itemPreview') previewItem(c.text || null);
