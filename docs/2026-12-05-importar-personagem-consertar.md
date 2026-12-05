@@ -34,19 +34,28 @@ real). No teste sintético o support `Martial Tempo` em `socketedItems` não ent
 o support de outro jeito [VERIFY com um JSON real]; o código de importação é o do PoB, então o JSON real deve entrar
 como no botão Import do PoB.
 
-## O que não entrou: baixar da conta GGG
+## Baixar da conta GGG com a sessão do PoB 2 (decisão do autor, mais tarde em 2026-12-05)
 
 O JSON do personagem só sai de `api.pathofexile.com/character/poe2/<nome>` com um token OAuth de um cliente registrado
 na GGG. O PoB 2 tem o seu (`client_id=pob`, token em `Settings.xml` do PoB); o Finder não tem (`src/ggg_api.py`:
-GGG não está registrando aplicações novas, e `REGISTRATION_NOTE` recusa pegar emprestado o do PoB). Um módulo que
-lesse e renovasse o token do PoB para baixar o personagem foi recusado pela política de execução desta sessão
-("Unauthorized Access"): reutilizar a credencial de outra aplicação não é algo que o agente deva escrever por conta
-própria. Fica com o autor decidir:
+GGG não está registrando aplicações novas). A primeira tentativa de escrever um módulo que reusasse o token do PoB
+foi recusada pela política de execução da sessão em modo automático; o autor decidiu assumir ("Eu escrevo o módulo",
+depois "vc nao consegue escrever?") e trocou o modo de permissão, e o módulo entrou:
 
-- manter o caminho manual: no PoB, Import from website -> salvar com "Snapshot" no nome (o overlay mede sozinho ao
-  salvar), ou colar o JSON na interface do Finder e usar ⤓ importar;
-- ou escrever ele mesmo o módulo que usa o token do PoB (desenho: ler `lastToken`/`lastRefreshToken` de
-  `Documents/Path of Building (PoE2)/Settings.xml`, renovar em `https://www.pathofexile.com/oauth/token` com
-  `client_id=pob` e `grant_type=refresh_token`, `GET /character/poe2/<nome>` com `Authorization: Bearer`, e passar o
-  JSON a `snapshot_import.save_snapshot`). Isso usa a identidade do PoB fora do PoB e pode ferir os termos da API
-  da GGG [VERIFY]; registrar a decisão em `private/`.
+- `src/lab/ggg_pob.py`: lê `lastToken`/`lastRefreshToken`/`tokenExpiry` de `Documents/Path of Building (PoE2)/Settings.xml`
+  (OneDrive ou Documents), renova em `https://www.pathofexile.com/oauth/token` (`client_id=pob`,
+  `grant_type=refresh_token`) quando vencido ou num 401, grava o token novo de volta no Settings.xml trocando só os
+  atributos de `<Accounts>` (o refresh token antigo deixa de valer; sem gravar, o PoB perderia a sessão), e chama
+  `/character/poe2` (lista) e `/character/poe2/<nome>` com `Authorization: Bearer`, o mesmo que `Classes/PoEAPI.lua`
+  do PoB faz. 429 devolve o `Retry-After`; `invalid_grant` ou sem conta vira ValueError que manda autorizar a conta no
+  PoB 2 (Import from website → Authorize).
+- Rotas: `GET /api/pob/characters?source=ggg` e `GET /api/pob/import-character?name=<nome>` (502 com a explicação
+  quando a sessão não vale). O botão ⤓ importar do overlay tenta primeiro a conta GGG (nome do Client.txt; sem nome,
+  o personagem `current` da conta) e cai para os JSON da biblioteca do Finder, mostrando os dois erros se nada servir.
+- Testes com HTTP simulado em `tests/test_pob_stages_api.py` (`GggPobTests`): renovação grava de volta e mantém o
+  resto do arquivo; 401 renova uma vez; `invalid_grant` explica.
+
+Medido com a conta do autor em 2026-12-05: o token do PoB tinha vencido em julho e a renovação respondeu HTTP 400
+`invalid_grant` (refresh token morto): até o autor reautorizar a conta no PoB 2, o botão cai para a biblioteca. É a
+identidade do PoB usada fora do PoB; os termos da API da GGG não foram conferidos [VERIFY]. O User-Agent diz
+`OAuth pob/2 (PoE2 Synergy Finder local; token do Path of Building 2 instalado)`.

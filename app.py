@@ -88,16 +88,27 @@ def make_handler(application):
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
                     from src.lab import pob_api
                     if p.path=='/api/pob/stages/builds':return self.json({'ok':True,'builds':pob_api.list_loadout_builds()})
-                    # Personagens (JSON da API da GGG) já guardados na biblioteca do Finder: o overlay escolhe um para virar snapshot.
-                    if p.path=='/api/pob/characters':return self.json({'ok':True,'personagens':pob_bridge.library_characters()})
+                    # Personagens: da conta GGG pela sessão do PoB 2 (`source=ggg`, src/lab/ggg_pob.py) ou os JSON guardados na biblioteca.
+                    if p.path=='/api/pob/characters':
+                        if get('source')=='ggg':
+                            from src.lab import ggg_pob
+                            try:return self.json({'ok':True,'fonte':'conta GGG (sessão do PoB 2)','personagens':ggg_pob.list_characters()})
+                            except ValueError as e:return self.json({'ok':False,'erro':str(e)},502)
+                        return self.json({'ok':True,'fonte':'biblioteca do Finder','personagens':pob_bridge.library_characters()})
                     try:
                         if p.path=='/api/pob/stages':return self.json(pob_api.stages_for_file(get('path')))
                         from src.lab import diagnose,service as lab_service
                         lab_service._require_engine()
-                        # JSON do personagem (biblioteca, `build=<id>`) -> `Snapshot <nome>.xml` na pasta Builds do PoB 2, pelo ImportTab do PoB.
+                        # JSON do personagem (conta GGG por `name=<nome>` com a sessão do PoB 2, ou biblioteca por `build=<id>`)
+                        # -> `Snapshot <nome>.xml` na pasta Builds do PoB 2, pelo ImportTab do PoB.
                         if p.path=='/api/pob/import-character':
                             from src.lab import snapshot_import
-                            with lab_service._lock:return self.json(snapshot_import.save_snapshot(build_library.get_native_payload(get('build'))))
+                            if get('name'):
+                                from src.lab import ggg_pob
+                                try:payload=ggg_pob.fetch_character(get('name'))
+                                except ValueError as e:return self.json({'ok':False,'erro':str(e)},502)
+                            else:payload=build_library.get_native_payload(get('build'))
+                            with lab_service._lock:return self.json(snapshot_import.save_snapshot(payload))
                         # Personagem real (snapshot importado no PoB 2) contra a etapa do plano, ou, sem plano, contra os alvos do juiz.
                         with lab_service._lock:return self.json(diagnose.diagnose_files(get('plan') or None,get('snapshot') or None))
                     except (FileNotFoundError,ValueError) as e:return self.json({'ok':False,'erro':str(e)},404)

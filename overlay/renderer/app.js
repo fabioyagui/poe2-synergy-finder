@@ -948,28 +948,48 @@
     else { fix.data = r; fix.error = null; }
     renderFix();
   }
-  // Importar o personagem: o Finder guarda o JSON da API da GGG (colado na interface dele) e o motor PoB headless o
-  // transforma em `Snapshot <nome>.xml` na pasta Builds do PoB 2. Escolhe o personagem do Client.txt (levelup) quando
-  // há mais de um; senão o mais recente. Baixar da GGG direto fica a cargo do Finder/PoB (precisa de conta autorizada).
+  // Importar o personagem: o Finder baixa o JSON da conta GGG com a sessão OAuth do PoB 2 instalado (`name=`: o
+  // personagem do Client.txt; sem nome, o personagem marcado como atual na conta) e o motor PoB headless o transforma
+  // em `Snapshot <nome>.xml` na pasta Builds do PoB 2. Se a conta não estiver autorizada no PoB, cai para os JSON
+  // guardados na biblioteca do Finder (colados na interface dele) e mostra os dois erros se nada servir.
+  const lower = (x) => String(x || '').toLowerCase();
+  async function importByGgg() {
+    let name = state.playerName;
+    if (!name) {
+      const list = await window.overlay.finderGet('/api/pob/characters?source=ggg');
+      if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
+      const chars = list.personagens || [];
+      const pick = chars.find((c) => c.atual) || chars.slice().sort((a, b) => (b.nivel || 0) - (a.nivel || 0))[0];
+      if (!pick) throw new Error('a conta GGG não tem personagem');
+      name = pick.nome;
+    }
+    const r = await window.overlay.finderGet('/api/pob/import-character?name=' + encodeURIComponent(name));
+    if (!r || r.ok === false) throw new Error((r && (r.erro || r.error)) || 'o Finder não importou');
+    return { r, via: 'conta GGG' };
+  }
+  async function importByLibrary() {
+    const list = await window.overlay.finderGet('/api/pob/characters');
+    if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
+    const chars = list.personagens || [];
+    if (!chars.length) throw new Error('nenhum JSON de personagem guardado no Finder (Minha conta GGG → Snapshot JSON oficial)');
+    const mine = state.playerName && chars.find((c) => lower(c.nome) === lower(state.playerName));
+    const pick = mine || chars.slice().sort((a, b) => String(b.importado_em).localeCompare(String(a.importado_em)))[0];
+    const r = await window.overlay.finderGet('/api/pob/import-character?build=' + encodeURIComponent(pick.id));
+    if (!r || r.ok === false) throw new Error((r && (r.erro || r.error)) || 'o Finder não importou');
+    return { r, via: mine ? 'biblioteca do Finder' : 'biblioteca do Finder, personagem mais recente' };
+  }
   async function importCharacter() {
     if (fix.importing) return;
     fix.importing = true; renderFix();
-    try {
-      const list = await window.overlay.finderGet('/api/pob/characters');
-      if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
-      const chars = list.personagens || [];
-      if (!chars.length) throw new Error('o Finder não tem nenhum personagem guardado: na interface do Finder, Minha conta GGG → Snapshot JSON oficial, cole o JSON do personagem (api.pathofexile.com/character/poe2/<nome>) e tente de novo');
-      const mine = state.playerName && chars.find((c) => String(c.nome).toLowerCase() === String(state.playerName).toLowerCase());
-      const pick = mine || chars.slice().sort((a, b) => String(b.importado_em).localeCompare(String(a.importado_em)))[0];
-      const r = await window.overlay.finderGet('/api/pob/import-character?build=' + encodeURIComponent(pick.id));
-      if (!r || r.ok === false) throw new Error((r && (r.erro || r.error)) || 'o Finder não importou');
-      showToast(`Snapshot gravado: ${r.nome} Lv ${r.nivel} (${r.itens} itens, ${r.nos} nós)` + (mine ? '' : ' · personagem mais recente do Finder'));
-      fix.importing = false;
-      await loadFix();
-    } catch (e) {
-      fix.importing = false; fix.data = null; fix.error = 'Importar: ' + (e && e.message ? e.message : String(e));
-      renderFix();
+    let got = null;
+    const errors = [];
+    for (const step of [importByGgg, importByLibrary]) {
+      try { got = await step(); break; } catch (e) { errors.push((e && e.message) ? e.message : String(e)); }
     }
+    fix.importing = false;
+    if (!got) { fix.data = null; fix.error = 'Importar: ' + errors.join(' · '); renderFix(); return; }
+    showToast(`Snapshot gravado via ${got.via}: ${got.r.nome} Lv ${got.r.nivel} (${got.r.itens} itens, ${got.r.nos} nós)`);
+    await loadFix();
   }
   function fixRow(r) {
     const pct = Math.round((1 - r.distancia) * 100);
@@ -985,7 +1005,7 @@
     if (fix.importing) { body.innerHTML = '<div class="it-line muted">Importando o personagem no PoB headless e gravando o Snapshot… (alguns segundos)</div>'; return; }
     if (fix.loading) { body.innerHTML = `<div class="it-line muted">Medindo o personagem ${fix.noPlan ? 'contra os alvos do juiz' : 'e a etapa'} no PoB… (alguns segundos)</div>`; return; }
     if (fix.error) {
-      body.innerHTML = `<div class="it-line">⚠ ${esc(fix.error)}</div>` + '<div class="it-line muted">Dois caminhos para o snapshot: <b>⤓ importar</b> (o Finder aberto com o JSON do seu personagem colado em Minha conta GGG → Snapshot JSON oficial; o Finder grava o Snapshot na pasta Builds do PoB 2), ou no PoB: build nova → Import/Export Build → Import from website → seu personagem → árvore e itens → salvar com "Snapshot" no nome. A medida refaz sozinha quando o Snapshot muda.</div>';
+      body.innerHTML = `<div class="it-line">⚠ ${esc(fix.error)}</div>` + '<div class="it-line muted">Caminhos para o snapshot: <b>⤓ importar</b> com o Finder aberto (ele baixa o personagem da conta GGG com a sessão do PoB 2; a conta precisa estar autorizada no PoB: Import from website → Authorize; sem sessão, usa o JSON colado em Minha conta GGG → Snapshot JSON oficial do Finder), ou no PoB: build nova → Import/Export Build → Import from website → seu personagem → árvore e itens → salvar com "Snapshot" no nome. A medida refaz sozinha quando o Snapshot muda.</div>';
       return;
     }
     const d = fix.data;

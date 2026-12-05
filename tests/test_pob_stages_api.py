@@ -386,6 +386,88 @@ class HttpTests(unittest.TestCase):
             self.assertEqual(self.get("/api/pob/import-character?build=" + "b" * 16)[0], 404)
         with mock.patch.object(service, "_require_engine", side_effect=RuntimeError("Motor PoB não configurado")):
             self.assertEqual(self.get("/api/pob/import-character?build=" + "a" * 16)[0], 503)
+        # conta GGG pela sessão do PoB 2: name= baixa o personagem; sem sessão válida, 502 com a explicação
+        from src.lab import ggg_pob
+        with mock.patch.object(service, "_require_engine"),                 mock.patch.object(ggg_pob, "fetch_character", return_value=payload) as fc,                 mock.patch.object(snapshot_import, "save_snapshot", return_value={"ok": True, "path": "x", "nome": "Exile", "nivel": 12}) as sv:
+            code, out = self.get("/api/pob/import-character?name=Exile")
+            self.assertEqual((code, out["nome"]), (200, "Exile"))
+            fc.assert_called_once_with("Exile")
+            sv.assert_called_once_with(payload)
+        with mock.patch.object(service, "_require_engine"), mock.patch.object(ggg_pob, "fetch_character", side_effect=ValueError("autorize a conta")):
+            code, out = self.get("/api/pob/import-character?name=Exile")
+            self.assertEqual((code, out["ok"]), (502, False))
+        ggg_chars = [{"nome": "A", "classe": "Monk", "nivel": 3, "liga": "Standard", "atual": True}]
+        with mock.patch.object(ggg_pob, "list_characters", return_value=ggg_chars):
+            code, out = self.get("/api/pob/characters?source=ggg")
+            self.assertEqual((code, out["personagens"]), (200, ggg_chars))
+        with mock.patch.object(ggg_pob, "list_characters", side_effect=ValueError("sem conta")):
+            self.assertEqual(self.get("/api/pob/characters?source=ggg")[0], 502)
+
+
+class GggPobTests(unittest.TestCase):
+    """Sessão OAuth do PoB 2 (Settings.xml): token vencido renova e grava de volta; 401 renova uma vez; invalid_grant
+    vira ValueError que manda reautorizar no PoB. Tudo com o HTTP simulado."""
+
+    SETTINGS = ('<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>\n<Misc x="1"/>\n'
+                '<Accounts lastToken="old" lastRefreshToken="ref1" tokenExpiry="1000"/>\n</PathOfBuilding2>\n')
+
+    def setUp(self):
+        from src.lab import ggg_pob
+        self.mod = ggg_pob
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "Settings.xml"
+        self.path.write_text(self.SETTINGS, encoding="utf-8")
+        self.calls = []
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def fake_http(self, script):
+        def http(url, data=None, headers=None):
+            self.calls.append((url, data, headers or {}))
+            return script.pop(0)
+        return http
+
+    def test_refresh_writes_back_and_fetches(self):
+        script = [(200, {"access_token": "new", "refresh_token": "ref2", "expires_in": 3600}, {}),
+                  (200, {"character": {"name": "Exile", "class": "Witch", "level": 9}}, {})]
+        with mock.patch.object(self.mod, "settings_path", return_value=self.path), mock.patch.object(self.mod, "_http", self.fake_http(script)):
+            body = self.mod.fetch_character("Exile")
+        self.assertEqual(body["character"]["name"], "Exile")
+        self.assertEqual(self.calls[0][0], self.mod.TOKEN_URL)
+        self.assertIn(b"grant_type=refresh_token", self.calls[0][1])
+        self.assertIn(b"refresh_token=ref1", self.calls[0][1])
+        self.assertEqual(self.calls[1][0], self.mod.API_BASE + "/character/poe2/Exile")
+        self.assertEqual(self.calls[1][2]["Authorization"], "Bearer new")
+        text = self.path.read_text(encoding="utf-8")
+        self.assertIn('lastToken="new" lastRefreshToken="ref2"', text)
+        self.assertIn('<Misc x="1"/>', text)  # o resto do arquivo fica como estava
+        self.assertGreater(self.mod.read_tokens(self.path)["expiry"], 1000)
+
+    def test_401_refreshes_once_and_invalid_grant_explains(self):
+        self.path.write_text(self.SETTINGS.replace('tokenExpiry="1000"', 'tokenExpiry="9999999999"'), encoding="utf-8")
+        script = [(401, {}, {}), (200, {"access_token": "new", "refresh_token": "ref2", "expires_in": 3600}, {}),
+                  (200, {"characters": [{"name": "A", "class": "Monk", "level": 3, "league": "Standard", "current": True}]}, {})]
+        with mock.patch.object(self.mod, "settings_path", return_value=self.path), mock.patch.object(self.mod, "_http", self.fake_http(script)):
+            chars = self.mod.list_characters()
+        self.assertEqual(chars, [{"nome": "A", "classe": "Monk", "nivel": 3, "liga": "Standard", "atual": True}])
+        self.assertEqual([c[0] for c in self.calls], [self.mod.API_BASE + "/character/poe2", self.mod.TOKEN_URL, self.mod.API_BASE + "/character/poe2"])
+        self.calls.clear()
+        with mock.patch.object(self.mod, "settings_path", return_value=self.path),                 mock.patch.object(self.mod, "_http", self.fake_http([(401, {}, {}), (400, {"error": "invalid_grant"}, {})])):
+            with self.assertRaises(ValueError) as ctx:
+                self.mod.list_characters()
+        self.assertIn("autorize a conta", str(ctx.exception))
+        self.assertIn("invalid_grant", str(ctx.exception))
+
+    def test_missing_settings_or_account(self):
+        with mock.patch.object(self.mod, "settings_path", return_value=None):
+            with self.assertRaises(ValueError):
+                self.mod.read_tokens()
+        self.path.write_text('<PathOfBuilding2><Accounts/></PathOfBuilding2>', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.mod.read_tokens(self.path)
+        with mock.patch.object(self.mod, "settings_path", return_value=None):
+            self.assertFalse(self.mod.status()["ok"])
 
 
 class SnapshotImportPureTests(unittest.TestCase):

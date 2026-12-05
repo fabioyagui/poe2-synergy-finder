@@ -104,9 +104,11 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   com o código de importação do próprio PoB (`/api/pob/characters`, `/api/pob/import-character`), gravando
   `Snapshot <nome>.xml` na pasta Builds; ou no PoB: Import from website → salvar com "Snapshot" no nome. O overlay
   vigia a pasta Builds (`main.js`, `snapshot:changed`): um Snapshot novo ou salvo de novo refaz a medida sozinho.
-  Com mais de um personagem no Finder, vale o do Client.txt (nome do levelup); senão o mais recente. O download
-  direto da conta GGG não está no overlay nem no Finder: a API da GGG exige um cliente OAuth registrado (o PoB tem o
-  dele; o Finder não) — ver `docs/2026-12-05-importar-personagem-consertar.md`. Dev: `--panelwait=<ms>` espera o
+  Com mais de um personagem no Finder, vale o do Client.txt (nome do levelup); senão o mais recente. **⤓ importar** tenta antes
+  a conta GGG pela sessão OAuth do PoB 2 instalado (`src/lab/ggg_pob.py` do Finder lê e renova o token do
+  `Settings.xml` do PoB; a conta precisa estar autorizada no PoB: Import from website → Authorize), com o nome do
+  Client.txt ou o personagem atual da conta, e só então o JSON guardado — ver
+  `docs/2026-12-05-importar-personagem-consertar.md`. Dev: `--panelwait=<ms>` espera o
   Consertar carregar entre o `--panelexec` e a captura.
 - **Leitura da zona (🗺)** e tabuleiros 3x3: estruturas vazias (`layouts.js`, `maps.js`); preencher zona a zona.
 
