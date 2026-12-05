@@ -313,7 +313,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 
 /* inventário em células, no layout do jogo (arma 2x4, elmo 2x2, peitoral 2x3, luvas/botas 2x2, anel/amuleto 1x1,
    cinto 2x1, frascos 1x2 e charms 1x1 embaixo). A imagem é o ícone oficial da CDN da GGG, no tamanho em células do item. */
-.doll { display: grid; grid-template-columns: repeat(10, var(--cell)); grid-auto-rows: var(--cell); gap: 3px; margin: 8px auto 0; justify-content: center; width: max-content; }
+.doll { display: grid; grid-template-columns: repeat(8, var(--cell)); grid-auto-rows: var(--cell); gap: 3px; margin: 8px auto 0; justify-content: center; width: max-content; }
 .slot { position: relative; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.22); border-radius: 5px; background: rgba(0,0,0,0.35); cursor: pointer; overflow: hidden; }
 .slot img { max-width: 94%; max-height: 94%; object-fit: contain; display: block; image-rendering: auto; }
 .slot.r-normal { border-color: #c8c8c8; }
@@ -358,7 +358,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gem-row .gn { font-size: 1.02rem; font-weight: 700; color: var(--fg); }
 .gem-row .gn .main { font-size: 0.68rem; padding: 0 6px; border-radius: 999px; background: var(--gold); color: #1b1300; margin-left: 6px; vertical-align: middle; font-weight: 700; letter-spacing: 0.04em; }
 .gem-row .gm { font-size: 0.78rem; color: var(--muted); }
-.gem-row .sups { display: flex; gap: 4px; align-items: center; flex: none; }
+.gem-row .sups { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 3px; }   /* sob o nome: 5 supports (6 links) cabem em qualquer largura */
 .gem-row .sups img { width: 30px; height: 30px; object-fit: contain; border-radius: 5px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); }
 .gem-row .sups .hole { width: 30px; height: 30px; border-radius: 50%; border: 2px dashed var(--red); display: inline-flex; align-items: center; justify-content: center; color: var(--red); font-size: 0.7rem; font-weight: 700; }
 .gem-row.sup-only { opacity: 0.8; }

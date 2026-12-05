@@ -734,8 +734,9 @@
   // elmo em cima, peitoral no meio com os anéis ao lado, luvas e botas embaixo, cinto sob o peitoral, frascos e charms.
   // Conferido com a tela de inventário do jogo (screenshot do autor, 2026-12-05): frascos nos cantos de baixo (vida sob as
   // luvas, mana sob as botas) e a barra de três charms no centro, sob o cinto; o amuleto à direita do elmo, na metade de baixo.
-  const DOLL = { Weapon: [1, 1, 2, 4], Offhand: [9, 1, 2, 4], Helm: [5, 1, 2, 2], Amulet: [7, 2, 1, 1], BodyArmour: [5, 3, 2, 3], Ring: [4, 4, 1, 1], Ring2: [7, 4, 1, 1],
-    Gloves: [2, 5, 2, 2], Boots: [8, 5, 2, 2], Belt: [5, 6, 2, 1], Flask0: [2, 7, 1, 2], Flask1: [9, 7, 1, 2], Charm0: [4, 7, 1, 1], Charm1: [5, 7, 1, 1], Charm2: [6, 7, 1, 1] };
+  // 8 colunas: a arma alinhada com a luva e a mao 2 com a bota (pedido do autor, 2026-12-05); frascos sob a luva e a bota.
+  const DOLL = { Weapon: [1, 1, 2, 4], Offhand: [7, 1, 2, 4], Helm: [4, 1, 2, 2], Amulet: [6, 2, 1, 1], BodyArmour: [4, 3, 2, 3], Ring: [3, 4, 1, 1], Ring2: [6, 4, 1, 1],
+    Gloves: [1, 5, 2, 2], Boots: [7, 5, 2, 2], Belt: [4, 6, 2, 1], Flask0: [1, 7, 1, 2], Flask1: [8, 7, 1, 2], Charm0: [3, 7, 1, 1], Charm1: [4, 7, 1, 1], Charm2: [5, 7, 1, 1] };
   const SLOT_PT = { Weapon: 'arma', Offhand: 'mão 2', Helm: 'elmo', Amulet: 'amul.', BodyArmour: 'peitoral', Ring: 'anel', Ring2: 'anel', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Flask0: 'frasco', Flask1: 'frasco', Charm0: 'charm', Charm1: 'charm', Charm2: 'charm' };
   const TWO_HANDED = /Quarterstaff|Crossbow|Two Hand|Staff|Spear/i;
   const rar = (it) => 'r-' + String(it.raridade || 'normal').toLowerCase();
@@ -821,7 +822,7 @@
       const dps = p ? `<div class="gd" title="PoB 2 headless: config da faixa, inimigo padrão, sem cargas. 0 pode ser skill que o PoB não modela.${p.dot ? ' Inclui ' + fmtN(p.dot) + ' de dano contínuo.' : ''}"><b>${fmtN(p.dps)}</b> dps<small>${fmtN(p.hit)} por hit · ${p.por_segundo}/s</small></div>`
         : '<div class="gd muted" title="Sem medida do PoB para esta gem">—</div>';
       return `<div class="gem-row"><img class="g" src="${esc(iconUrl(g.skill_icon || g.icon))}" alt="" title="${esc(g.tags || '')}"><div class="gi"><div class="gn">${esc(g.nome)}${g.nome === main ? '<span class="main">principal</span>' : ''}</div>` +
-        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div></div>${dps}<div class="sups">${sups}</div></div>`;
+        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div><div class="sups">${sups}</div></div>${dps}</div>`;
     }).join('') : '<div class="line muted">Sem gems no JSON do personagem.</div>';
   }
   // seletor da build a seguir (a mesma lista do ⚙: /api/pob/stages/builds); só reconstrói quando a lista ou a escolha mudam
@@ -874,7 +875,7 @@
   function fitDoll() {
     const box = $('charDoll'); if (!box) return;
     const w = box.clientWidth; if (!w) return;
-    const cell = Math.max(36, Math.min(80, Math.floor((w - 9 * 3) / 10)));
+    const cell = Math.max(36, Math.min(80, Math.floor((w - 7 * 3) / 8)));
     box.style.setProperty('--cell', cell + 'px');
   }
   if (window.ResizeObserver) new ResizeObserver(fitDoll).observe(document.body);
