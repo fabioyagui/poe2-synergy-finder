@@ -4,9 +4,9 @@
  * a saída, os números da ficha), médio (texto corrente), pequeno (cinza, só quando se procura). A cor diz o assunto,
  * nunca enfeita. */
 :root {
-  --bg: #0e1014;
-  --bg2: #1a1d23;
-  --bg3: #23272f;
+  --bg: #110c1c;    /* fundo roxo escuro (pedido do autor, 2026-12-05: 'algo com purple' no lugar do chumbo) */
+  --bg2: #1c1530;
+  --bg3: #28204a;
   --fg: #e8e4d8;
   --soft: #cfcbbf;
   --muted: #9a978d;
@@ -19,7 +19,7 @@
   --border: rgba(215, 182, 92, 0.35);
   --line: rgba(255, 255, 255, 0.09);
   /* cores dos assuntos */
-  --zona: #d7b65c;
+  --zona: var(--gold);
   --agora: #f1ecdc;
   --gear: #7fc48a;
   --ref: #8b8778;
@@ -127,6 +127,28 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gd-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 6px 4px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); font-size: 0.76rem; color: var(--soft); text-align: center; line-height: 1.15; }
 .gd-item .ii { width: 54px; height: 54px; object-fit: contain; display: block; }
 .gd-item.ok { border-color: rgba(127,209,138,0.6); color: #7fd18a; background: rgba(127,209,138,0.06); } .gd-item.miss { border-color: rgba(224,88,79,0.45); color: var(--red); }
+/* árvore do plano: desenho (SVG) com os nós nas posições do jogo, legenda, lista do que cada nó dá e a janela ampliada */
+.gd-tags { font-size: 0.74rem; color: var(--muted); margin-top: 1px; letter-spacing: 0.02em; }
+.gd-svg { display: block; max-width: 100%; height: auto; margin: 5px auto; background: rgba(0,0,0,0.28); border-radius: 8px; border: 1px solid var(--line); }
+.gd-svg line.e { stroke: rgba(255,255,255,0.16); stroke-width: 2; } .gd-svg line.e.now { stroke: rgba(215,182,92,0.8); } .gd-svg line.e.have { stroke: rgba(127,209,138,0.8); }
+.gd-svg .n circle { fill: var(--bg3); stroke: rgba(255,255,255,0.32); stroke-width: 1.5; }
+.gd-svg .n.later circle { opacity: 0.55; } .gd-svg .n.later image { opacity: 0.45; }
+.gd-svg .n.now circle { fill: rgba(215,182,92,0.4); stroke: var(--gold); } .gd-svg .n.have circle { fill: rgba(127,209,138,0.4); stroke: #7fd18a; }
+.gd-svg .n.start circle, .gd-svg .n.asc_start circle { fill: rgba(255,255,255,0.2); stroke: #fff; }
+.gd-svg .n.keystone circle { stroke-width: 3; } .gd-svg .n.socket circle { stroke-dasharray: 3 2; }
+.gd-svg text { fill: var(--fg); font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,0.85); stroke-width: 3px; }
+.gd-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 3px; border: 1.5px solid rgba(255,255,255,0.32); background: var(--bg3); }
+.gd-legend i.have { background: rgba(127,209,138,0.5); border-color: #7fd18a; } .gd-legend i.now { background: rgba(215,182,92,0.5); border-color: var(--gold); } .gd-legend i.later { opacity: 0.55; }
+.gd-nodes { margin: 6px 0 2px; }
+.gd-nodeline { display: flex; gap: 7px; align-items: flex-start; padding: 5px 0; border-top: 1px solid var(--line); font-size: 0.86rem; color: var(--soft); line-height: 1.3; }
+.gd-nodeline:first-child { border-top: 0; } .gd-nodeline b { color: var(--fg); } .gd-nodeline.ok b { color: #7fd18a; }
+.gd-nodeline img { width: 30px; height: 30px; border-radius: 50%; object-fit: contain; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.15); flex: none; }
+.gd-nodeline .gd-when { margin-left: 4px; }
+.gd-smalls { line-height: 1.9; } .gd-tile.sm { padding: 0 6px; font-size: 0.78rem; } .gd-tile.part { border-color: rgba(215,182,92,0.6); color: var(--gold2); }
+.gd-modal { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.9); padding: 16px; overflow: auto; }
+.gd-modal-box { background: var(--bg2); border: 1px solid var(--gold); border-radius: 10px; padding: 10px 14px; min-height: calc(100% - 2px); }
+.gd-modal-box .kicker .gd-legend { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--soft); margin-left: 12px; }
+.gd-modal-scroll .gd-svg { max-width: none; margin: 10px 0; }
 .gd-node.ok, .gd-ok { color: #7fd18a; } .gd-node.miss, .gd-bad { color: var(--red); } .gd-bad { font-weight: 700; } .gd-when.low { border-color: var(--red); color: var(--red); }
 .col { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .col::-webkit-scrollbar { width: 7px; }

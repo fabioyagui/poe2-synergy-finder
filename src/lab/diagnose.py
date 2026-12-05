@@ -258,6 +258,7 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
     return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": stage["titulo"] + (f" (fecha no L{stage.get('nivel')}; vale desde o começo)" if stage.get("abaixo") else ""),
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
             "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
+            "arvore": {"alocados": sorted(set(facts["nodes"])), "plano": sorted(set(stage["nodes"]))},
             "fonte": "snapshot e etapa do plano medidos no PoB 2 headless com a config da faixa; alvo = a etapa do plano (não é nota). "
                      "O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
 
@@ -350,6 +351,7 @@ def judge_only(snapshot_xml: str, lab=None) -> dict:
     return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": f"alvos do juiz (faixa L{meta['desde']}+, sem plano)",
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
             "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
+            "arvore": {"alocados": sorted(set(facts["nodes"])), "plano": []},
             "fonte": "snapshot medido no PoB 2 headless com a config da faixa; alvo = metas por faixa do juiz (src/lab/judge.py, escolha de método), "
                      "não a etapa de um plano. O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
 

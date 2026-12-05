@@ -485,7 +485,107 @@
     if (x.se) p.push(x.se);
     return p.join(' · ');
   }
+  // ---------- árvore do guia: posições e textos do tree.json do PoB, pelo Finder (/api/pob/tree/view) ----------
+  const treeCache = {};   // chave -> resposta | 'loading' | {erro}
+  function treeView(g) {
+    const last = g.variants[g.variants.length - 1]; const t = (last && last.tree) || {};
+    const ids = (t.ids || []).concat(t.ascIds || []);
+    if (!ids.length) return null;
+    const key = `${cfg().buildGuide}|${g.cls}|${g.asc}|${ids.length}`;
+    const cur = treeCache[key];
+    if (cur === undefined || (cur && cur.erro && Date.now() - cur.at > 8000)) {   // erro (Finder ocupado ou fechado): tenta de novo a cada 8 s
+      treeCache[key] = 'loading';
+      const again = () => { if (st.lastS) renderGuia(st.lastS); };
+      window.overlay.finderGet(`/api/pob/tree/view?ids=${ids.join(',')}&classe=${encodeURIComponent(g.cls || '')}&ascendencia=${encodeURIComponent(g.asc || '')}`)
+        .then((r) => { treeCache[key] = r && r.ok ? r : { erro: (r && r.erro) || 'sem resposta do Finder', at: Date.now() }; again(); })
+        .catch((e) => { treeCache[key] = { erro: String((e && e.message) || e), at: Date.now() }; again(); });
+    }
+    return treeCache[key];
+  }
+  // tags da skill (Spell, AoE, Duration...) do catálogo do Finder, uma vez por gem
+  const gemTags = {};
+  const GEM_TAG_SKIP = new Set(['strength', 'dexterity', 'intelligence', 'grants_active_skill', 'repeatable']);   // atributo e marcas internas do catálogo: não dizem como a skill joga
+  function tagsOf(name) {
+    if (gemTags[name] === undefined) {
+      gemTags[name] = 'loading';
+      window.overlay.finderGet('/api/skills?q=' + encodeURIComponent(name))
+        .then((r) => { const hit = ((r && r.results) || []).find((x) => String(x.name).toLowerCase() === String(name).toLowerCase()); gemTags[name] = hit ? (hit.tags || []).filter((t) => !GEM_TAG_SKIP.has(t)).map((t) => t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ')) : null; if (st.lastS) renderGuia(st.lastS); })
+        .catch(() => { gemTags[name] = null; });
+    }
+    return Array.isArray(gemTags[name]) ? gemTags[name] : null;
+  }
+  // Desenho da árvore: nós nas posições do jogo (unidades do tree.json / k por pixel), ligações, cor por estado.
+  // opts: ids (nós deste ato), have (alocados no personagem), asc (só a ascendência ou só a árvore), k (unidades por pixel;
+  // sem k, cabe em width x height), labels (nome dos notáveis), icons (ícone dentro do círculo), scale (tamanho dos nós)
+  const NODE_R = { start: 11, asc_start: 11, keystone: 12, notable: 9, socket: 7, attribute: 5, small: 5 };
+  function treeSvg(tv, opts) {
+    const nodes = (tv.nos || []).filter((n) => (opts.asc ? !!n.asc : !n.asc));
+    if (!nodes.length) return '';
+    const pad = 22 * (opts.scale || 1);
+    const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y);
+    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+    const k = opts.k || Math.max((maxx - minx) / Math.max(1, opts.width - 2 * pad), (maxy - miny) / Math.max(1, (opts.height || opts.width) - 2 * pad), 1);
+    const W = Math.round((maxx - minx) / k + 2 * pad), H = Math.round((maxy - miny) / k + 2 * pad);
+    const px = (n) => [pad + (n.x - minx) / k, pad + (n.y - miny) / k];
+    const by = {}; nodes.forEach((n) => { by[n.id] = n; });
+    const state = (id) => (opts.have.has(id) ? 'have' : opts.ids.has(id) ? 'now' : 'later');
+    let h = `<svg class="gd-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    (tv.ligacoes || []).forEach(([a, b]) => {
+      if (!by[a] || !by[b]) return;
+      const [x1, y1] = px(by[a]), [x2, y2] = px(by[b]);
+      const c = opts.have.has(a) && opts.have.has(b) ? 'have' : (opts.have.has(a) || opts.ids.has(a)) && (opts.have.has(b) || opts.ids.has(b)) ? 'now' : 'later';
+      h += `<line class="e ${c}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    });
+    nodes.forEach((n) => {
+      const [x, y] = px(n); const r = (NODE_R[n.tipo] || 5) * (opts.scale || 1);
+      const big = n.tipo === 'notable' || n.tipo === 'keystone' || n.tipo === 'asc_start' || n.tipo === 'start';
+      h += `<g class="n ${n.tipo} ${state(n.id)}"><title>${esc(n.nome)}${n.stats.length ? '\n' + esc(n.stats.join('\n')) : ''}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`;
+      if (opts.icons && n.icone && r >= 8) h += `<clipPath id="cp${n.id}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r - 1.5}"/></clipPath><image href="${esc(iconUrl(n.icone))}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${2 * r}" height="${2 * r}" clip-path="url(#cp${n.id})" preserveAspectRatio="xMidYMid slice"/>`;
+      if (opts.labels && big) h += `<text x="${x.toFixed(1)}" y="${(y + r + 12).toFixed(1)}">${esc(n.nome)}</text>`;
+      h += '</g>';
+    });
+    return h + '</svg>';
+  }
+  // O que a árvore deste ato dá, na ordem do caminho a partir do início: notáveis, keystones e encaixes com o texto; nós
+  // pequenos agrupados por nome com a contagem (e quantos já estão no personagem)
+  function treeList(tv, nowIds, haveIds, F) {
+    const by = {}; (tv.nos || []).forEach((n) => { by[n.id] = n; });
+    const adj = {}; (tv.ligacoes || []).forEach(([a, b]) => { (adj[a] = adj[a] || []).push(b); (adj[b] = adj[b] || []).push(a); });
+    const order = [], seen = new Set();
+    const q = [tv.inicio, tv.inicio_asc].filter((x) => x && by[x]); q.forEach((x) => seen.add(x));
+    while (q.length) { const x = q.shift(); order.push(x); (adj[x] || []).forEach((y) => { if (!seen.has(y) && nowIds.has(y)) { seen.add(y); q.push(y); } }); }
+    nowIds.forEach((id) => { if (!seen.has(id) && by[id]) order.push(id); });
+    const mk = (ok) => (F ? (ok ? '<span class="gd-have" title="já alocado">✓</span>' : '<span class="gd-miss" title="falta alocar">✗</span>') : '');
+    let big = ''; const small = {}, smallOrder = [];
+    order.forEach((id) => {
+      const n = by[id]; if (!n || n.tipo === 'start' || n.tipo === 'asc_start') return;
+      if (n.tipo === 'notable' || n.tipo === 'keystone' || n.tipo === 'socket') {
+        big += `<div class="gd-nodeline${haveIds.has(id) ? ' ok' : ''}">${mk(haveIds.has(id))}${n.icone ? `<img src="${esc(iconUrl(n.icone))}" alt="">` : ''}<div><b>${esc(n.nome)}</b>${n.tipo === 'keystone' ? ' <span class="gd-when">keystone</span>' : ''}${n.asc ? ` <span class="gd-when">${esc(n.asc)}</span>` : ''}${n.stats.length ? `<div class="muted small">${n.stats.map(esc).join('<br>')}</div>` : ''}</div></div>`;
+      } else {
+        if (!small[n.nome]) { small[n.nome] = { n: 0, have: 0, stats: n.stats }; smallOrder.push(n.nome); }
+        small[n.nome].n++; if (haveIds.has(id)) small[n.nome].have++;
+      }
+    });
+    let h = big ? `<div class="gd-nodes">${big}</div>` : '';
+    if (smallOrder.length) h += `<div class="it-line small gd-smalls"><span class="muted">Nós pequenos: </span>${smallOrder.map((nm) => { const x = small[nm]; const c = F ? (x.have >= x.n ? ' ok' : x.have ? ' part' : ' miss') : ''; return `<span class="gd-tile sm${c}" title="${esc(x.stats.join('\n'))}">${esc(nm)}${x.n > 1 ? ` ×${x.n}` : ''}${F && x.n > 1 ? ` <span class="muted">(${x.have} de ${x.n})</span>` : ''}</span>`; }).join(' ')}</div>`;
+    return h;
+  }
+  function openTreeBig() {
+    const d = st.treeBig; if (!d) return;
+    let m = document.getElementById('treeModal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'treeModal'; m.className = 'gd-modal hidden'; document.body.appendChild(m);
+      m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hidden'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.classList.add('hidden'); });
+    }
+    const legend = '<span class="gd-legend"><i class="have"></i> já alocado · <i class="now"></i> falta neste ato · <i class="later"></i> atos seguintes · passe o mouse num nó para ler o que ele dá</span>';
+    m.innerHTML = `<div class="gd-modal-box"><div class="kicker">Árvore do plano <span class="tag">${esc(d.g.name)}</span>${legend}<span class="spacer"></span><button class="lnk" data-close="1">fechar ✕</button></div>` +
+      `<div class="gd-modal-scroll">${treeSvg(d.tv, { ids: d.nowIds, have: d.haveIds, k: 5, labels: true, icons: true, scale: 2, asc: false })}` +
+      `${d.tv.nos.some((n) => n.asc) ? `<div class="it-line"><b>Ascendência</b></div>${treeSvg(d.tv, { ids: d.nowIds, have: d.haveIds, k: 5, labels: true, icons: true, scale: 2, asc: true })}` : ''}</div></div>`;
+    m.classList.remove('hidden');
+  }
   function renderGuia(s) {
+    st.lastS = s;
     const bodies = [$('guiaBody'), $('guideBody')];
     const g = GUIDES[cfg().buildGuide];
     $('guideFold').textContent = st.guideOpen === false ? 'mostrar ▸' : 'esconder ▾';
@@ -530,7 +630,8 @@
       v.gems.forEach((x) => {
         const have = F ? has(x.n) : null; const lv = have ? lvlOf(x.n) : null;
         const sups = x.sup.map((n) => { const miss = have && !hasSup(x.n, n); return `<span class="gd-sup${miss ? ' miss' : ''}" title="${have ? (miss ? 'support que falta' : 'support já encaixado') : ''}">${im(n, 'si')}${esc(n)}</span>`; }).join('');
-        c1 += `<div class="gd-gem${cls(have)}">${im(x.n, 'gi') || `<span class="gi txt">${esc(x.n.slice(0, 2))}</span>`}<div class="gd-gt"><div class="gd-gn">${F ? mark(!!have) : ''}${esc(x.n)}${x.lv ? ` <span class="muted">nível ${x.lv}</span>` : ''}${lv && x.lv ? `<span class="gd-when${lv < x.lv ? ' low' : ''}" title="nível da sua gem contra o do guia no fim do ato">você L${lv}</span>` : ''}${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}</div>${sups ? `<div class="gd-sups">${sups}</div>` : ''}</div></div>`;
+        const tags = tagsOf(x.n);
+        c1 += `<div class="gd-gem${cls(have)}">${im(x.n, 'gi') || `<span class="gi txt">${esc(x.n.slice(0, 2))}</span>`}<div class="gd-gt"><div class="gd-gn">${F ? mark(!!have) : ''}${esc(x.n)}${x.lv ? ` <span class="muted">nível ${x.lv}</span>` : ''}${lv && x.lv ? `<span class="gd-when${lv < x.lv ? ' low' : ''}" title="nível da sua gem contra o do guia no fim do ato">você L${lv}</span>` : ''}${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}</div>${tags && tags.length ? `<div class="gd-tags">${tags.map(esc).join(' · ')}</div>` : ''}${sups ? `<div class="gd-sups">${sups}</div>` : ''}</div></div>`;
       });
       const rq = v.req || {};
       if (rq.str || rq.dex || rq.int) {
@@ -538,14 +639,26 @@
         c1 += `<div class="it-line muted small">Atributos para os suportes: ${att.join(' · ')}</div>`;
       }
       c1 += '</div>';
-      // árvore: notáveis na ordem do guia, com o ícone do nó (verde = já alocado no PoB, vermelho = falta)
+      // árvore: o desenho do plano inteiro (posições do tree.json do PoB, pelo Finder) com o ato atual em dourado e o que o
+      // personagem já alocou em verde; embaixo, o que cada nó deste ato dá (notáveis com o texto; pequenos agrupados)
       let c2 = '';
       const t = v.tree || {};
       const tile = (n, i, ok) => `<span class="gd-tile${cls(ok)}" title="${esc(n)}: ${i + 1}º na ordem do guia"><span class="ord">${i + 1}</span>${im(n, 'ni')}${esc(n)}</span>`;
-      if ((t.ord || []).length) {
-        c2 += `<div class="bd-sec"><b>Árvore: ${t.pts} pontos no fim</b><div class="gd-tiles">${t.ord.map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
-        if ((t.asc || []).length) c2 += `<div class="it-line muted small">Ascendência${t.ascPts ? ` (${t.ascPts} pontos)` : ''}</div><div class="gd-tiles">${t.asc.map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
-        if (treeRow) c2 += `<div class="it-line muted small">Nós do plano no personagem: ${esc(treeRow.atual)} de ${esc(treeRow.alvo)} (PoB; verde = notável já alocado, vermelho = falta)</div>`;
+      const tv = treeView(g);
+      const nowIds = new Set((t.ids || []).concat(t.ascIds || []));
+      const haveIds = new Set(((F && F.arvore) || {}).alocados || []);
+      st.treeBig = tv && tv.nos ? { g, tv, nowIds, haveIds } : null;
+      if ((t.ord || []).length || nowIds.size) {
+        c2 += `<div class="bd-sec gd-treebox"><b>Árvore: ${t.pts} pontos no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}${st.treeBig ? ' <button class="lnk small" data-tree-big="1">ampliar ▸</button>' : ''}</b>`;
+        if (!tv) c2 += `<div class="it-line muted small">O guia não traz os ids da árvore (escrito à mão): só os notáveis, na ordem do guia.</div><div class="gd-tiles">${(t.ord || []).map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
+        else if (tv === 'loading') c2 += '<div class="it-line muted small">lendo a árvore do PoB…</div>';
+        else if (tv.erro) c2 += `<div class="it-line muted small">árvore indisponível: ${esc(tv.erro)}</div>`;
+        else {
+          c2 += treeSvg(tv, { ids: nowIds, have: haveIds, width: 440, height: 400, asc: false, labels: false, icons: false, scale: 1 });
+          c2 += `<div class="it-line muted small gd-legend"><i class="have"></i> já alocado${F ? '' : ' (sem ficha)'} · <i class="now"></i> falta neste ato · <i class="later"></i> atos seguintes${tv.faltam && tv.faltam.length ? ` · ${tv.faltam.length} nó(s) do guia não existem na árvore instalada` : ''} · passe o mouse num nó para ler o que ele dá</div>`;
+          c2 += treeList(tv, nowIds, haveIds, F);
+        }
+        if (treeRow) c2 += `<div class="it-line muted small">Nós do plano no personagem: ${esc(treeRow.atual)} de ${esc(treeRow.alvo)} (PoB)</div>`;
         c2 += '</div>';
       }
       const pk = (g.picks || []).filter((p) => p.act === act);
@@ -564,6 +677,7 @@
     bodies.forEach((body) => {
       body.innerHTML = h;
       const open = body.querySelector('[data-open]'); if (open) open.addEventListener('click', () => window.overlay.openExternal(g.url));
+      body.querySelectorAll('[data-tree-big]').forEach((x) => x.addEventListener('click', openTreeBig));
       wireCopy(body);
     });
   }

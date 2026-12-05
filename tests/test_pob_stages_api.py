@@ -476,6 +476,17 @@ class HttpTests(unittest.TestCase):
             self.assertEqual(self.get("/api/pob/icon?u=https://cdn.mobalytics.gg/assets/lol/x.webp", app_name=None)[0], 400)
             self.assertEqual(self.get("/api/pob/icon?u=https://cdn.mobalytics.gg/assets/poe-2/x.svg", app_name=None)[0], 400)
 
+    def test_tree_view_route(self):
+        """GET /api/pob/tree/view: só app local; ids do guia + classe -> nós com posição e texto do tree.json instalado."""
+        from src.lab import usage
+        self.assertEqual(self.get("/api/pob/tree/view?ids=2,3&classe=Druid", app_name=None)[0], 403)
+        with mock.patch.object(usage, "_tree", return_value=TREE_MINI):
+            code, out = self.get("/api/pob/tree/view?ids=2,3&classe=Druid&ascendencia=Oracle")
+            self.assertEqual((code, out["ok"], out["inicio"], out["inicio_asc"]), (200, True, 1, 9))
+            self.assertEqual([n["nome"] for n in out["nos"]], ["Início (Druid)", "Spell Damage", "Guardian of the Wilds", "Oracle"])
+            self.assertEqual(self.get("/api/pob/tree/view?ids=2,x&classe=Druid")[0], 400)
+            self.assertEqual(self.get("/api/pob/tree/view?ids=" + ",".join(["1"] * 401))[0], 400)
+
     def test_characters_and_import_character_routes(self):
         """Personagens guardados no Finder (JSON da API da GGG) e a conversão em snapshot XML pelo motor: a rota
         passa o payload da biblioteca para `snapshot_import.save_snapshot` dentro do lock do motor."""
@@ -641,6 +652,49 @@ class GuideImportPureTests(unittest.TestCase):
         self.assertEqual([(g["slot"], g["base"]) for g in v1["gear"]], [("Helmet", "Horned Crown"), ("Weapon 1", "Voltaic Staff")])   # unique fora, mão 2 bloqueada
         self.assertEqual((v2["titulo"], v2["nivel"]), ("Act 3", 33))
         self.assertTrue(any("gema-inexistente-xyz" in a for a in plan["avisos"]) and any("Goldrim" in a for a in plan["avisos"]))
+
+
+
+# Árvore sintética para tree_view: o `group` dos nós é 1-based e `groups` é uma lista 0-based (como sai do tojson do PoB)
+TREE_MINI = {
+    "constants": {"orbitRadii": [0, 82, 162], "orbitAnglesByOrbit": [[0], [0, 1.0471975511966, 2.0943951023932, 3.1415926535898, 4.1887902047864, 5.2359877559830,
+                                                                       0, 0, 0, 0, 0, 0], [0] * 24]},
+    "groups": [{"x": 0, "y": 0, "nodes": [1]}, {"x": 1000, "y": 0, "nodes": [2, 3, 4]}, {"x": 5000, "y": 5000, "nodes": [9, 10]}],
+    "nodes": {
+        "1": {"skill": 1, "name": "TEMPLAR", "classesStart": ["Templar", "Druid"], "group": 1, "orbit": 0, "orbitIndex": 0, "connections": [{"id": 2}, {"id": 9}]},
+        "2": {"skill": 2, "name": "Spell Damage", "stats": ["10% increased Spell Damage"], "group": 2, "orbit": 1, "orbitIndex": 0, "connections": [{"id": 3}, {"id": 4}],
+              "icon": "Art/2DArt/SkillIcons/passives/damagespells.dds"},
+        "3": {"skill": 3, "name": "Relentless Vindicator", "isNotable": True, "isSwitchable": True, "stats": ["10% increased Damage", "10% increased Critical Hit Chance"],
+              "options": {"Druid": {"id": 7197, "name": "Guardian of the Wilds", "stats": ["10% increased Damage", "+5 to Strength and Intelligence"], "icon": "Art/x/stormborn.dds"}},
+              "group": 2, "orbit": 1, "orbitIndex": 3, "connections": []},
+        "4": {"skill": 4, "name": "Attribute", "isAttribute": True, "stats": [], "group": 2, "orbit": 1, "orbitIndex": 1, "connections": [{"id": 99}]},
+        "9": {"skill": 9, "name": "Oracle", "isAscendancyStart": True, "ascendancyName": "Oracle", "group": 3, "orbit": 0, "orbitIndex": 0, "connections": [{"id": 10}]},
+        "10": {"skill": 10, "name": "The Lesser Harm", "isNotable": True, "ascendancyName": "Oracle", "stats": ["Enemies are Unlucky"], "group": 3, "orbit": 1, "orbitIndex": 0, "connections": []},
+    },
+}
+
+class TreeViewPureTests(unittest.TestCase):
+    def test_view_positions_options_and_edges(self):
+        from src.lab import tree_view
+        r = tree_view.view([2, 3, 4, 10, 777], cls="Druid", ascendancy="Oracle", tree=TREE_MINI)
+        by = {n["id"]: n for n in r["nos"]}
+        # início da classe e da ascendência entram sozinhos; id que não existe volta em `faltam`
+        self.assertEqual((r["inicio"], r["inicio_asc"], r["faltam"]), (1, 9, [777]))
+        self.assertEqual(sorted(by), [1, 2, 3, 4, 9, 10])
+        # posição: centro do grupo (lista 0-based, group 1-based) + raio da órbita; índice 0 = para cima (y menor), 3 = para baixo
+        self.assertEqual((by[1]["x"], by[1]["y"]), (0, 0))
+        self.assertEqual((by[2]["x"], by[2]["y"]), (1000, -82))
+        self.assertEqual((by[3]["x"], by[3]["y"]), (1000, 82))
+        # nó trocável mostra a opção da classe (nome, texto, ícone do site no caminho do .dds); atributo vira "+5 a um atributo"
+        self.assertEqual((by[3]["nome"], by[3]["tipo"], by[3]["stats"][1]), ("Guardian of the Wilds", "notable", "+5 to Strength and Intelligence"))
+        self.assertEqual(by[3]["icone"], tree_view.ICON_PREFIX + "Art/x/stormborn.webp")
+        self.assertEqual((by[4]["nome"], by[4]["tipo"]), ("+5 a um atributo", "attribute"))
+        self.assertEqual((by[1]["tipo"], by[9]["tipo"], by[10]["asc"]), ("start", "asc_start", "Oracle"))
+        # ligações só entre nós pedidos (o 99 fica de fora)
+        self.assertEqual(sorted(map(tuple, r["ligacoes"])), [(1, 2), (1, 9), (2, 3), (2, 4), (9, 10)])
+        # sem classe: o nó trocável fica com o nome base e não há início
+        r2 = tree_view.view(["3"], tree=TREE_MINI)
+        self.assertEqual((r2["inicio"], r2["nos"][0]["nome"]), (None, "Relentless Vindicator"))
 
 
 class ItemPreviewPureTests(unittest.TestCase):

@@ -219,3 +219,30 @@ iniciais (o CDN manda webp como `application/octet-stream`) e guarda em `data/ca
 `icons` e mostra os nomes como antes. Render: gems em linhas com o ícone da skill (borda verde/vermelha = está ou não no
 personagem) e os suportes como fichas com ícone; notáveis como fichas numeradas na ordem do guia com o ícone do nó; gear
 como cartões com a imagem da base; o retrato da ascendência no cabeçalho.
+
+## Árvore completa do plano no guia (fim de 2026-12-05)
+
+Pedido do autor: quatro fichas de notáveis "não fazem sentido nem ajudam"; a árvore tem de ser completa e dizer o que
+precisa ou ajuda (ou as tags das skills). Três partes:
+
+- **`GET /api/pob/tree/view?ids=<csv>&classe=&ascendencia=`** (`src/lab/tree_view.py`, app local, até 400 ids): para os
+  ids de nó do guia devolve nome, tipo (start, asc_start, keystone, notable, socket, attribute, small), texto, posição e
+  ícone, mais as ligações entre eles e o nó inicial da classe e da ascendência. Tudo do `tree.json` do PoB instalado
+  (camada por cima; `usage._tree`), sem o motor. Posição como o PoB desenha: centro do grupo + raio da órbita no ângulo
+  do índice; os grupos saem do `tojson` como lista 0-based e o `group` do nó é 1-based (conferido pelos vizinhos). Nó
+  trocável por classe (`options[<classe>]`) mostra a opção da classe. O ícone do site segue o caminho do `.dds`
+  (`Art/2DArt/SkillIcons/passives/x.dds` → `.../x.webp` no CDN do Mobalytics), então todo nó tem imagem no painel.
+  `tools/guia.py` guarda em `guides.js` os ids de cada ato (`tree.ids`, `tree.ascIds`, dos `selectedSlugs` do site).
+- **Ficha com os nós alocados**: `diagnose` (plano ou só juiz) devolve `arvore.alocados` (ids do snapshot, ascendência
+  incluída) e `arvore.plano`; `ficha.build` passa adiante. O painel pinta a árvore do guia com isso.
+- **Painel** (`panel.js`: `treeView`, `treeSvg`, `treeList`, `openTreeBig`): na coluna da árvore do rodapé, o desenho
+  do plano inteiro (ids do último ato) em SVG, cabendo em 440×400, com o ato atual em dourado, o que o personagem já
+  alocou em verde e os atos seguintes em cinza; legenda; `<title>` em cada nó com o texto. Embaixo, o que a árvore
+  deste ato dá, na ordem do caminho a partir do início (busca em largura pelas ligações): notáveis, keystones e encaixes
+  com o texto e ✓/✗, e os nós pequenos agrupados por nome com a contagem ("Spell Damage ×3 (0 de 3)"). O botão
+  **ampliar** abre uma janela (`.gd-modal`) com a árvore a 5 unidades por pixel, nomes e ícones dentro dos nós, e a
+  ascendência num desenho à parte. Um erro do Finder (fechado ou ocupado na largada) é tentado de novo a cada 8 s. Guia
+  escrito à mão, sem ids, mostra só os notáveis como antes. As gems ganharam a linha de tags do catálogo
+  (`/api/skills?q=`: Spell · Area · Duration…, sem atributo e marcas internas).
+- **Cor de fundo**: o autor não gostava mais do chumbo; o painel passou a fundo roxo escuro (`--bg #110c1c`, `--bg2
+  #1c1530`, `--bg3 #28204a`), com o acento dourado mantido.

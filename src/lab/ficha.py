@@ -151,6 +151,7 @@ def build(payload, lab=None, plan_path: str | None = None) -> dict:
                        "patch": (char.get("metadata") or {}).get("version")},
         "equipamento": equipment_of(char), "gems": gems, "skill_principal": diag.get("skill_principal"),
         "medidas": diag.get("medidas") or {}, "etapa": diag.get("etapa"), "consertar": diag.get("consertar") or [], "em_dia": diag.get("em_dia") or [],
+        "arvore": diag.get("arvore") or {"alocados": [], "plano": []},
         "urgente": _urgent(diag.get("consertar") or []), "snapshot": saved, "fonte": diag.get("fonte"),
             "fonte_ficha": "itens e gems: JSON da API da GGG (o que o jogo mostra); medidas, DPS por gem e alvos: PoB 2 headless "
                        "(config da faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela)",

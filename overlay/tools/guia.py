@@ -61,6 +61,16 @@ def slug_name(slug: str) -> str:
     return " ".join(x.upper() if x in ROMAN else x if (x in SMALL and i) else x.capitalize() for i, x in enumerate(w))
 
 
+def node_ids(slugs) -> list:
+    """"node-6898" -> 6898 (ids da árvore da versão do guia; o Finder confere contra o tree.json do PoB instalado)."""
+    out = []
+    for s in slugs or []:
+        m = re.fullmatch(r"node-(\d+)", str(s))
+        if m:
+            out.append(int(m.group(1)))
+    return out
+
+
 def act_of(title: str):
     m = re.match(r"\s*act\s*(\d)", title or "", re.I)
     if m:
@@ -129,6 +139,7 @@ def variant(v: dict, b: dict, widgets: dict, icons: dict) -> dict:
         "title": v.get("title") or "", "act": act_of(v.get("title")), "gems": gems,
         "req": {k: x for k, x in (sg.get("gemRequirements") or {}).items() if x},
         "tree": {"pts": len(mt.get("selectedSlugs") or []), "ord": [p["name"] for p in plist],
+                 "ids": node_ids(mt.get("selectedSlugs")), "ascIds": node_ids(asc.get("selectedSlugs")),
                  "key": [p["name"] for p in plist if p.get("type") == "KEY_STONE"],
                  "asc": [p["name"] for p in asc.get("priorityList") or []], "ascPts": len(asc.get("selectedSlugs") or [])},
         "gear": gear, "regex": regex,

@@ -92,12 +92,20 @@ def make_handler(application):
                     self.send_response(200);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(data)))
                     self.send_header('Cache-Control','public, max-age=604800');self.send_header('X-Content-Type-Options','nosniff')
                     self.end_headers();self.wfile.write(data);return
-                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/stages/generate','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha'):
+                if p.path in ('/api/pob/stages/builds','/api/pob/stages','/api/pob/stages/generate','/api/pob/diagnose','/api/pob/characters','/api/pob/import-character','/api/pob/ficha','/api/pob/tree/view'):
                     # Overlay de campanha (PoE2 Rush Overlay) e outros clientes locais: só com o cabecalho da app local,
                     # vindo desta maquina (o navegador nao consegue mandar o cabecalho de outra origem).
                     if not self.local_app():return self.json({'ok':False,'erro':'Operação permitida apenas para apps locais (X-Local-App).'},403)
                     from src.lab import pob_api
                     if p.path=='/api/pob/stages/builds':return self.json({'ok':True,'builds':pob_api.list_loadout_builds()})
+                    if p.path=='/api/pob/tree/view':
+                        # Árvore de um plano para o painel (guia de build): posição, tipo, texto e ícone de cada nó do tree.json do
+                        # PoB instalado (src/lab/tree_view.py), sem o motor. ids=<csv>&classe=<Classe>&ascendencia=<Nome>.
+                        from src.lab import tree_view
+                        ids=[x for x in get('ids').split(',') if x.strip()]
+                        if len(ids)>400:return self.json({'ok':False,'erro':'no máximo 400 nós por pedido'},400)
+                        try:return self.json(tree_view.view(ids,get('classe'),get('ascendencia')))
+                        except (ValueError,KeyError,IndexError) as e:return self.json({'ok':False,'erro':f'id de nó inválido: {e}'},400)
                     # Personagens: da conta GGG pela sessão do PoB 2 (`source=ggg`, src/lab/ggg_pob.py) ou os JSON guardados na biblioteca.
                     if p.path=='/api/pob/characters':
                         if get('source')=='ggg':
