@@ -60,8 +60,13 @@ local function node_record(spec, n)
   for _, line in ipairs(n.sd or {}) do if type(line) == 'string' then lines[#lines+1] = line end end
   local reason = block_reason(spec, n)
   local distance = finite(n.pathDist) and n.pathDist < 100000 and n.pathDist or nil
+  -- n.dn e o nome que o PoB mostra: nos trocaveis por classe (isSwitchable: Relentless Vindicator -> Guardian of the
+  -- Wilds para o Druid) e nos "+5 a qualquer atributo" com escolha gravada recebem dn, sd e mods da opcao
+  -- (PassiveSpec:ReplaceNode) e mantem n.name do no base. name_base guarda o nome base quando os dois diferem.
+  local shown = n.dn or n.name
   return {
-    id = n.id, name = n.name or ('No '..tostring(n.id)), kind = n.type or 'Unknown', stats = lines,
+    id = n.id, name = shown or ('No '..tostring(n.id)), kind = n.type or 'Unknown', stats = lines,
+    name_base = (shown and n.name and shown ~= n.name) and n.name or nil,
     allocated = spec.allocNodes[n.id] ~= nil, allocation_mode = n.allocMode or 0,
     ascendancy = n.ascendancyName, path_distance = distance,
     dependent_count = #(n.depends or {}), editable = reason == nil, blocked_reason = reason,

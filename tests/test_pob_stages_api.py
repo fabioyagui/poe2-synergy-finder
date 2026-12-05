@@ -173,6 +173,21 @@ class PureTests(unittest.TestCase):
         self.assertTrue(stages.vendor_regex(items).startswith("hunting spear|phys|life|two-stone"))
 
     @unittest.skipUnless(catalog_ok(), "catálogo de gems do PoB 2 indisponível")
+    def test_alloc_order_is_connected_prefix(self):
+        """A ordem de alocação gravada para `stages` segue a ordem pedida enquanto ela é um caminho ligado ao início; um nó
+        pedido antes do seu caminho espera até ficar alcançável; o que não liga ao início vai ao fim."""
+        from src.lab import service
+        def node(i, kind, links, allocated=True):
+            return {"id": i, "kind": kind, "links": links, "allocated": allocated}
+        # start 1 - 2 - 3 - 4 ; 2 - 5 ; 9 isolado (ascendência sem início alocado)
+        nodes = [node(1, "ClassStart", [2]), node(2, "Normal", [1, 3, 5]), node(3, "Normal", [2, 4]), node(4, "Notable", [3]),
+                 node(5, "Normal", [2]), node(9, "Notable", [8]), node(8, "Normal", [9], allocated=False)]
+        new = {2, 3, 4, 5, 9}
+        self.assertEqual(service.alloc_order(nodes, new, [2, 3, 4, 5]), [2, 3, 4, 5, 9])
+        self.assertEqual(service.alloc_order(nodes, new, [4, 5, 3, 2]), [2, 5, 3, 4, 9])  # 4 pedido primeiro espera 2 e 3
+        self.assertEqual(service.alloc_order(nodes, new, []), [2, 3, 4, 5, 9])  # sem preferência: menor id alcançável
+        self.assertEqual(service.alloc_order(nodes, {4}, []), [4])
+
     def test_stages_for_pob_reads_folder_and_next_milestone(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / "teste"
@@ -735,6 +750,30 @@ class RealEngineTests(unittest.TestCase):
                 saved = snapshot_import.save_snapshot({"character": char}, lab, folder=tmp)
                 self.assertEqual(Path(saved["path"]).name, "Snapshot Teste_Twister.xml")
                 self.assertTrue(Path(saved["path"]).is_file())
+
+    def test_druid_switchable_names_and_guide_order(self):
+        """A árvore 0_5 instalada é o export GGG 0.5.5: para o Druid, o nó 6898 é Guardian of the Wilds (opção de classe do
+        nó trocável Relentless Vindicator) e o 64299 Harbinger of Disaster, com os stats da opção. Alocar os nós do Ato 1 do
+        guia do Raxx na ordem do guia (sem caminho do PoB) grava essa ordem, que é um caminho ligado ao início."""
+        from src.lab import service
+        guide = [50084, 28446, 12430, 17584, 6898, 17517, 17655, 64299, 12462, 50558, 32194, 29652, 6008, 58096, 34096, 61444, 49357, 38856, 50423]
+        service._require_engine()
+        service.act_open({"from": "new", "class": "Druid", "ascendancy": "Oracle", "level": 1, "name": "teste-druid"})
+        try:
+            ctx = {n["id"]: n for n in service._session["lab"].tree_context()["nodes"]}
+            self.assertEqual((ctx[6898]["name"], ctx[6898].get("name_base")), ("Guardian of the Wilds", "Relentless Vindicator"))
+            self.assertEqual((ctx[64299]["name"], ctx[64299].get("name_base")), ("Harbinger of Disaster", "Bolstering Presence"))
+            self.assertIn("Gain 5% of Damage as Extra Damage of a random Element", ctx[6898]["stats"])
+            self.assertIsNone(ctx[58096].get("name_base"))
+            out = service.act_allocate({"add": guide, "path": False})
+            self.assertFalse(out.get("dropped"))
+            self.assertEqual(service._session["ordem"], guide)
+            # fora de ordem: o notável pedido primeiro espera o seu caminho
+            service.act_allocate({"nodes": []})
+            service.act_allocate({"add": [6898, 17584, 12430, 28446, 50084], "path": False})
+            self.assertEqual(service._session["ordem"], [50084, 28446, 12430, 17584, 6898])
+        finally:
+            service.act_close({})
 
 
 if __name__ == "__main__":

@@ -170,6 +170,9 @@ def build_stages(plan: dict, name: str | None = None, levels=None) -> dict:
                 ids_all = v["nos"] + v["nos_asc"]
                 # Os ids do site valem para a árvore da versão do guia. Entre patches a GGG renumera nós, e um id do guia pode
                 # cair em outro nó do PoB instalado: conferir pelos nomes dos notáveis que o guia lista (tree.ord + asc).
+                # Nós trocáveis por classe (isSwitchable) vêm do motor já com o nome da opção da classe aberta (Druid: 6898 =
+                # Guardian of the Wilds, não Relentless Vindicator); a 0_5 instalada é o export GGG 0.5.5, o mesmo do guia
+                # (docs/2026-12-05-arvore-0_5_5-nos-trocaveis-guia.md).
                 want = [x for x in v.get("nomes", []) + v.get("nomes_asc", []) if x]
                 names_of_ids = {str(ctx[n].get("name") or "") for n in ids_all if n in ctx}
                 hit = sum(1 for x in want if x in names_of_ids)

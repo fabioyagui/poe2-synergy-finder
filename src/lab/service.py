@@ -317,6 +317,28 @@ def act_config_options(p: dict) -> dict:
             "note": "Lista curada; o PoB tem mais opções e condições que esta sessão ainda não enumera."}
 
 
+def alloc_order(nodes: list[dict], new: set[int], prefer: list[int]) -> list[int]:
+    """Ordem dos nós recém-alocados para `stages`: percurso a partir do início da classe (e da ascendência) pelos nós
+    alocados, pegando a cada passo o nó alcançável de menor posição em `prefer` (a ordem pedida em `add`) e depois o
+    menor id. Assim qualquer prefixo da ordem é ligado ao início, e uma ordem pedida que já era um caminho é mantida.
+    Nós que o percurso não alcança (sem início alocado) vão ao fim, na mesma preferência."""
+    by_id = {n["id"]: n for n in nodes}
+    alloc = {n["id"] for n in nodes if n.get("allocated")}
+    rank = {nid: i for i, nid in enumerate(prefer)}
+    key = lambda i: (rank.get(i, len(rank)), i)
+    visited = {i for i in alloc if by_id[i].get("kind") in ("ClassStart", "AscendClassStart")}
+    frontier = {j for i in visited for j in by_id[i].get("links") or [] if j in alloc and j not in visited}
+    out = []
+    while frontier:
+        pick = min(frontier, key=key)
+        frontier.discard(pick)
+        visited.add(pick)
+        if pick in new:
+            out.append(pick)
+        frontier |= {j for j in by_id[pick].get("links") or [] if j in alloc and j not in visited}
+    return out + sorted(new - set(out), key=key)
+
+
 def act_allocate(p: dict) -> dict:
     """add/remove (ou nodes, o conjunto completo). Por padrão, add aloca também o caminho até o nó.
 
@@ -354,8 +376,10 @@ def act_allocate(p: dict) -> dict:
     s["selected_key"] = None
     _log("allocate", p)
     after = {n["id"] for n in lab.tree_context()["nodes"] if n["allocated"]}
-    # Ordem de alocação para `stages`: o que já estava, na ordem conhecida, e depois o que entrou agora.
-    s["ordem"] = [n for n in s.get("ordem") or [] if n in after] + sorted(after - current - set(s.get("ordem") or []))
+    # Ordem de alocação para `stages`: o que já estava, na ordem conhecida, e depois o que entrou agora, num percurso
+    # ligado ao início da classe (ordem pedida em `add` como preferência): o corte por orçamento nunca fica desconectado.
+    ctx_after = lab.tree_context()["nodes"]
+    s["ordem"] = [n for n in s.get("ordem") or [] if n in after] + alloc_order(ctx_after, after - current - set(s.get("ordem") or []), adds)
     names = [known[x]["name"] for x in sorted(after - current)]
     out = {"allocated": len(after), "added": names[:40], "removed": len(current - after), "path_points": paths}
     dropped = sorted(wanted - after)
