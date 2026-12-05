@@ -711,6 +711,16 @@ class TreeViewPureTests(unittest.TestCase):
         self.assertEqual(r["limites"], [0, -82, 1071, 82])   # o atributo (índice 1 = 60°) fica em x = 1000 + 82·sin 60°
 
 
+class WeaponSetPureTests(unittest.TestCase):
+    def test_second_weapon_set_flag_and_has_swap(self):
+        from src.lab import diagnose, stages
+        xml = '<Items useSecondWeaponSet="nil" activeItemSet="1"><ItemSet id="1" useSecondWeaponSet="nil"/></Items>'
+        self.assertEqual(stages.second_weapon_set(xml).count('useSecondWeaponSet="true"'), 2)
+        self.assertEqual(stages.second_weapon_set(xml, on=False).count('useSecondWeaponSet="false"'), 2)
+        self.assertTrue(diagnose.has_swap({"slots": {"Weapon 1": 10, "Weapon 1 Swap": 6}}))
+        self.assertFalse(diagnose.has_swap({"slots": {"Weapon 1": 10, "Weapon 1 Swap": 0}}))
+
+
 class ItemPreviewPureTests(unittest.TestCase):
     def test_header_and_slots(self):
         from src.lab import item_preview
@@ -758,7 +768,7 @@ class RealEngineTests(unittest.TestCase):
         snap_xml = ET.tostring(root, encoding="unicode")
         with Lab() as lab:
             out = diagnose.diagnose(snap_xml, plan_xml, lab)
-            self.assertEqual((out["ok"], out["nivel"], out["etapa"], out["classe"]), (True, 30, "L30", "Huntress"))
+            self.assertEqual((out["ok"], out["nivel"], out["etapa"], out["classe"], out["set_armas"]), (True, 30, "L30", "Huntress", 1))
             self.assertEqual([r["nome"] for r in out["consertar"]], [], out["consertar"])
             names = {r["nome"] for r in out["em_dia"]}
             self.assertIn("Vida", names)

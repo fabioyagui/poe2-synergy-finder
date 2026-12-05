@@ -355,6 +355,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gem-row .gd { font-size: 0.82rem; color: var(--soft); white-space: nowrap; flex: none; text-align: right; min-width: 9ch; }
 .gem-row .gd b { color: var(--fg); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .gem-row .gd small { color: var(--muted); display: block; font-size: 0.72rem; }
+.gem-row .gd small .ws { font-style: normal; color: var(--gold2); font-weight: 700; }
 .char-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
 .char-head .nm { font-size: 1.45rem; font-weight: 700; color: var(--gold2); }
 .char-head .cl { font-size: 1.05rem; color: var(--soft); }

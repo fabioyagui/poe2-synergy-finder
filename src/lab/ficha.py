@@ -100,24 +100,32 @@ DPS_FIELDS = ["CombinedDPS", "TotalDPS", "TotalDot", "AverageDamage", "Speed", "
 
 
 def gem_dps(lab, xml: str) -> dict[str, dict]:
-    """DPS de cada skill ativa do snapshot, pelo nome da gem: o build já está carregado no lab (a medida do Consertar
-    é a última coisa que o motor fez), então só se seleciona cada grupo/skill e se lê o PoB. Mesma config da faixa
-    (inimigo padrão, sem cargas); `0` pode ser skill que o PoB não modela."""
+    """DPS de cada skill ativa do snapshot, pelo nome da gem, com a config da faixa (inimigo padrão, sem cargas); `0`
+    pode ser skill que o PoB não modela. No PoE 2 cada skill usa o conjunto de armas a que está presa e o jogo troca
+    sozinho; a API da GGG não diz qual é e o PoB calcula com um conjunto por vez. Com arma no segundo conjunto, cada
+    skill é medida nos dois e fica a maior medida, com `set` = 1 ou 2 (o jogo mostra o número do conjunto da skill)."""
     out = {}
-    facts = judge.parse_build(stages.active_only(xml))
-    for i, g in enumerate(facts["groups"], 1):
-        if not g["enabled"]:
-            continue
-        actives = [x["name"] for x in g["gems"] if x["enabled"] and not diagnose._is_support(x)]
-        for j, name in enumerate(actives, 1):
-            try:
-                lab.select(i, j)
-                s = lab.stats(DPS_FIELDS)
-            except Exception:
+    xml = stages.active_only(xml)
+    facts = judge.parse_build(xml)
+    level = facts["level"]
+    for ws in ((1, 2) if diagnose.has_swap(facts) else (1,)):
+        diagnose.load_build(lab, xml, level, facts, weapon_set=ws)
+        for i, g in enumerate(facts["groups"], 1):
+            if not g["enabled"]:
                 continue
-            num = lambda k: float(s.get(k) or 0)
-            out[name] = {"dps": round(num("CombinedDPS") or num("TotalDPS")), "hit": round(num("AverageDamage")), "dot": round(num("TotalDot")),
-                         "por_segundo": round(num("Speed"), 2), "custo": round(num("ManaCost"))}
+            actives = [x["name"] for x in g["gems"] if x["enabled"] and not diagnose._is_support(x)]
+            for j, name in enumerate(actives, 1):
+                try:
+                    lab.select(i, j)
+                    s = lab.stats(DPS_FIELDS)
+                except Exception:
+                    continue
+                num = lambda k: float(s.get(k) or 0)
+                row = {"dps": round(num("CombinedDPS") or num("TotalDPS")), "hit": round(num("AverageDamage")), "dot": round(num("TotalDot")),
+                       "por_segundo": round(num("Speed"), 2), "custo": round(num("ManaCost")), "set": ws}
+                prev = out.get(name)
+                if prev is None or (row["dps"], row["hit"]) > (prev["dps"], prev["hit"]):
+                    out[name] = row
     return out
 
 
@@ -151,10 +159,11 @@ def build(payload, lab=None, plan_path: str | None = None) -> dict:
                        "patch": (char.get("metadata") or {}).get("version")},
         "equipamento": equipment_of(char), "gems": gems, "skill_principal": diag.get("skill_principal"),
         "medidas": diag.get("medidas") or {}, "etapa": diag.get("etapa"), "consertar": diag.get("consertar") or [], "em_dia": diag.get("em_dia") or [],
-        "arvore": diag.get("arvore") or {"alocados": [], "plano": []},
+        "arvore": diag.get("arvore") or {"alocados": [], "plano": []}, "set_armas": diag.get("set_armas") or 1,
         "urgente": _urgent(diag.get("consertar") or []), "snapshot": saved, "fonte": diag.get("fonte"),
             "fonte_ficha": "itens e gems: JSON da API da GGG (o que o jogo mostra); medidas, DPS por gem e alvos: PoB 2 headless "
-                       "(config da faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela)",
+                       "(config da faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela; com arma no segundo "
+                       "conjunto, cada skill é medida nos dois conjuntos e fica a maior, marcada set II)",
     }
     CACHE.mkdir(parents=True, exist_ok=True)
     (CACHE / f"{snapshot_import.safe_name(char.get('name'))}.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")

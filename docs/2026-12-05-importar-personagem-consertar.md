@@ -264,3 +264,42 @@ O desenho só do plano "não faz sentido": sem a árvore em volta não se sabe a
 - **Fila de conexões do Finder**: o painel abre mais de 15 pedidos de uma vez na largada e o `ThreadingHTTPServer` tinha o
   backlog padrão (5): o Windows recusava o excedente (`ECONNREFUSED`, medido com 16 pedidos em paralelo; era o
   "Finder fechado" que aparecia na árvore). `ExclusiveHTTPServer.request_queue_size = 128` (40 em paralelo sem erro).
+
+## DPS por gem com o segundo conjunto de armas (noite de 2026-12-05)
+
+O autor comparou o painel com a tela de Skills do jogo (Druid L10, Solo Self-Found): Volcano 26 no jogo e 22 na ficha,
+Frost Bomb 55 contra 32, Entangle 36 de DPS contra 26, e o Frost Bomb aparecia no nível 2 na ficha e 3 (em azul) no
+jogo. Duas causas, as duas no Finder:
+
+- **Conjunto de armas.** O staff do personagem (67% de dano de spell, +1 nível das spells de gelo, Freezing Shards
+  concedido) estava no segundo conjunto (`Weapon2` na API da GGG -> `Weapon 1 Swap` no PoB) e um Talismã no primeiro.
+  O PoB 2 calcula com um conjunto por vez (`useSecondWeaponSet` do ItemSet) e o Finder media só o primeiro; no jogo
+  cada skill usa o conjunto a que está presa, a troca é automática e a tela de Skills mostra o número desse conjunto.
+  A API da GGG não diz a que conjunto cada skill está presa (conferido no JSON: nenhum campo de weapon set nas
+  skills nem nos itens). Regra do Finder: com arma no segundo conjunto, mede nos dois e fica com o maior.
+  `stages.second_weapon_set(xml)` liga a flag no XML; `diagnose.has_swap(facts)` e `diagnose.load_build(lab, xml,
+  level, facts, main_gem, weapon_set)` carregam a build com a config da faixa no conjunto pedido; `_measure` mede a
+  skill principal nos dois e devolve `set_armas` (1 ou 2; na ficha, no `diagnose` e no `judge_only`; a linha "Dano da
+  skill principal" ganha o detalhe quando é o 2); `ficha.gem_dps` mede cada gem nos dois e grava `set` em cada
+  medida. O painel marca **set II** em dourado ao lado de "por hit · /s" e a legenda de Gems explica.
+- **Config perdida.** `gem_dps` lia o PoB "como o Consertar deixou", mas entre a medida do Consertar e a das gems o
+  `tree_context()` recarregava a build sem a config da faixa: as gems saíam contra o inimigo padrão do PoB 2, que é
+  **Guardian/Pinnacle Boss** (`enemyIsBoss` com `defaultIndex = 3`, 50% de resistência elemental), metade do dano de
+  um monstro comum. Agora `gem_dps` carrega o snapshot por conta própria (`load_build`) com `stage_config(level)`
+  (`enemyIsBoss: None`, nível do inimigo = nível da faixa, penalidade da faixa), a mesma config do Consertar.
+
+Medido no mesmo snapshot (L10, Frost Bomb nível 2 + 1 do staff): conjunto I 29 por hit, conjunto II 48, conjunto II com
+a config da faixa 96; o jogo mostrava 55. O que ainda separa o PoB do número do jogo, por desenho:
+
+- O PoB aplica o estado do inimigo que a própria skill produz: Frost Bomb inflige Exposure de −20% e o PoB multiplica
+  por 1,2 (`ColdEffMult`: "Enemy resistance: −20%"); a tela do jogo não considera inimigo nenhum.
+- O PoB faz a média com crítico (13% × 2,1); a tela do jogo ou não faz ou faz de outro jeito [VERIFY in game].
+- O snapshot atrasa: entre a captura e a comparação o personagem já tinha subido de nível, pegado um amuleto com
+  +1 nível de spells e mais nós de dano (o breakdown do PoB fecha a conta: 17,5 de base × (1 + 209% de inc) × 1,2 ×
+  crítico = 100). A tela de Skills do jogo é a referência para o teste no jogo; a ficha é a mesma régua para todas
+  as skills e para o plano.
+
+Para conferir de onde vem um multiplicador, o workbench Lua agora lista os modificadores de dano da skill selecionada
+(`MOD_FIELDS.Damage` em `synergy_workbench.lua`: INC/MORE de Damage, SpellDamage, AttackDamage, ElementalDamage e
+cada elemento, por fonte: item, nó, config). Foi com isso que o 209% apareceu nó a nó (o `leave-one-out` por nó não
+serve: tirar um nó do meio poda os que dependem dele).

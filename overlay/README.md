@@ -80,8 +80,10 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   vazio em vermelho (mão 2 apagada com arma de duas mãos), troca de arma e joias da árvore em miniaturas; clique num
   item abre os mods; e as **gems** com ícone, nível, custo, a skill principal marcada, os supports encaixados em
   ícones e cada encaixe vazio como um círculo vermelho, e o **DPS de cada gem** medido no PoB (`ficha.gem_dps`:
-  seleciona cada skill ativa do snapshot já carregado; DPS combinado, dano por hit e usos por segundo; config da
-  faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela ou personagem sem arma). O seletor
+  carrega o snapshot com a config da faixa e seleciona cada skill ativa; DPS combinado, dano por hit e usos por
+  segundo; inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela ou personagem sem arma). Com arma no
+  segundo conjunto, cada skill é medida nos dois conjuntos e fica a maior, marcada **set II** (no jogo cada skill usa
+  o conjunto a que está presa e a troca é automática; a API da GGG não diz qual, e o PoB calcula com um só). O seletor
   **seguir** no cabeçalho escolhe a build por etapas a acompanhar (a mesma lista do ⚙; os Snapshot ficam de fora):
   Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível, e a medida refaz na hora.
   O inventário é desenhado sobre a tela de inventário do próprio jogo (`renderer/img/inventario.webp`, captura do autor com

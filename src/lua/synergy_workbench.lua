@@ -136,6 +136,8 @@ local MOD_FIELDS={
   Armour={names={'Armour'}},Evasion={names={'Evasion'}},
   FireResist={names={'FireResist'}},ColdResist={names={'ColdResist'}},LightningResist={names={'LightningResist'}},ChaosResist={names={'ChaosResist'}},
   Str={names={'Str'}},Dex={names={'Dex'}},Int={names={'Int'}},
+  -- dano da skill selecionada (INC/MORE por fonte): para conferir de onde vem um multiplicador que o jogo não mostra
+  Damage={names={'Damage','SpellDamage','AttackDamage','ElementalDamage','PhysicalDamage','FireDamage','ColdDamage','LightningDamage','ChaosDamage'},skill=true},
 }
 local function modifier_rows(actor,key)
   local definition=MOD_FIELDS[key];if not definition then return {},false end

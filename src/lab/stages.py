@@ -556,6 +556,12 @@ def parse_respecs(raw, known_ids) -> list[dict]:
     return sorted(out, key=lambda r: r["level"])
 
 
+def second_weapon_set(xml: str, on: bool = True) -> str:
+    """O mesmo XML com o segundo conjunto de armas empunhado (`useSecondWeaponSet` do ItemSet e do Items). O PoB 2 só
+    calcula com um conjunto por vez; no jogo cada skill usa o conjunto a que está presa e a troca é automática."""
+    return re.sub(r'useSecondWeaponSet="[^"]*"', f'useSecondWeaponSet="{"true" if on else "false"}"', xml)
+
+
 def active_only(xml: str) -> str:
     """Só o loadout ativo de um XML do PoB: o Spec, o SkillSet, o ItemSet e o ConfigSet ativos, e só os itens que
     eles usam. Um export com vários loadouts (guia, personagem) senão leva todos para as etapas e para o merge."""

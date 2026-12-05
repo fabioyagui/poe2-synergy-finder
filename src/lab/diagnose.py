@@ -115,15 +115,17 @@ def gem_where(name: str) -> str:
     return f"{name}: {pob_api.gem_where(name, tier, support)}" + (f", libera no L{libera}" if libera else "")
 
 
-def _measure(lab, xml: str, level: int, main_gem: str | None) -> tuple[dict, dict]:
-    root = ET.fromstring(xml)
-    root.find("Build").set("level", str(level))
-    xml = ET.tostring(root, encoding="unicode")
-    facts = judge.parse_build(xml)
-    # O motor reaproveita a build: um XML sem <Item> ou sem o Slot de um encaixe herdaria o gear da build anterior
-    # (a etapa do plano medida antes). Build nova antes de carregar zera itens, gems, árvore e config.
+def has_swap(facts: dict) -> bool:
+    """Há arma no segundo conjunto (Weapon 1 Swap / Weapon 2 Swap)."""
+    return any(facts.get("slots", {}).get(s) for s in judge.SWAP_SLOTS)
+
+
+def load_build(lab, xml: str, level: int, facts: dict, main_gem: str | None = None, weapon_set: int = 1) -> None:
+    """Build nova no motor com o XML, a config da faixa, o conjunto de armas pedido e a skill principal selecionada.
+    O motor reaproveita a build: um XML sem <Item> ou sem o Slot de um encaixe herdaria o gear da build anterior
+    (a etapa do plano medida antes). Build nova antes de carregar zera itens, gems, árvore e config."""
     lab.new_build(facts["class"] or "Huntress", level)
-    lab.load_xml(xml, "diagnostico")
+    lab.load_xml(stages.second_weapon_set(xml) if weapon_set == 2 else xml, "diagnostico")
     lab.config(stages.stage_config(level))
     if main_gem:
         for i, g in enumerate(facts["groups"], 1):
@@ -134,7 +136,31 @@ def _measure(lab, xml: str, level: int, main_gem: str | None) -> tuple[dict, dic
                 except Exception:
                     pass
                 break
-    return lab.stats(FIELDS), facts
+
+
+def _measure(lab, xml: str, level: int, main_gem: str | None) -> tuple[dict, dict]:
+    """Medidas do PoB (`FIELDS`) com `set_armas` = conjunto de armas empunhado. No PoE 2 cada skill usa o conjunto a que
+    está presa e o jogo troca sozinho; a API da GGG não diz qual é e o PoB calcula com um só. Com arma no segundo
+    conjunto, a skill principal é medida nos dois e fica o que dá mais dano (2026-12-05: o staff de um Druid no set II
+    dava +1 nível e 67% de dano de spell que o PoB ignorava, e a ficha mostrava metade do que o jogo mostra)."""
+    root = ET.fromstring(xml)
+    root.find("Build").set("level", str(level))
+    xml = ET.tostring(root, encoding="unicode")
+    facts = judge.parse_build(xml)
+    load_build(lab, xml, level, facts, main_gem)
+    have = dict(lab.stats(FIELDS), set_armas=1)
+    if main_gem and has_swap(facts):
+        load_build(lab, xml, level, facts, main_gem, weapon_set=2)
+        alt = dict(lab.stats(FIELDS), set_armas=2)
+        if float(alt.get("CombinedDPS") or 0) > float(have.get("CombinedDPS") or 0):
+            have = alt
+        else:
+            load_build(lab, xml, level, facts, main_gem)
+    return have, facts
+
+
+def _set_note(have: dict) -> list[str]:
+    return ["medido com o segundo conjunto de armas (set II): é o que dá mais dano à skill"] if have.get("set_armas") == 2 else []
 
 
 def _row(area, nome, atual, alvo, como, dist=None, detalhe=None) -> dict:
@@ -177,7 +203,8 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
     rows.append(_row("defesa", "Vida", round(num(have, "Life")), round(num(want, "Life")),
                      "vida nos afixos do gear (anel, cinto, peito, elmo, luvas, botas) e Força (+2 de vida por ponto); os nós \"+5 atributo\" do plano em Str"))
     rows.append(_row("dano", f"Dano da skill principal ({main or 'sem skill'})", round(num(have, "CombinedDPS")), round(num(want, "CombinedDPS")),
-                     "nível das gems e os supports da etapa; os nós de dano do plano" if main in gems_now else f"a skill principal da etapa ({main}) não está no personagem"))
+                     "nível das gems e os supports da etapa; os nós de dano do plano" if main in gems_now else f"a skill principal da etapa ({main}) não está no personagem",
+                     detalhe=_set_note(have)))
     rows.append(_row("spirit", "Spirit para os buffs do plano", round(num(have, "Spirit")), round(num(want, "Spirit")),
                      "Spirit vem do peito, do amuleto e de cetros (implícito) e de nós; sem ele os buffs permanentes da etapa não ligam"))
     rows.append(_row("mobilidade", "Velocidade de movimento", round(num(have, "EffectiveMovementSpeedMod") * 100), round(num(want, "EffectiveMovementSpeedMod") * 100),
@@ -259,6 +286,7 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
             "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
             "arvore": {"alocados": sorted(set(facts["nodes"])), "plano": sorted(set(stage["nodes"]))},
+            "set_armas": have.get("set_armas") or 1,
             "fonte": "snapshot e etapa do plano medidos no PoB 2 headless com a config da faixa; alvo = a etapa do plano (não é nota). "
                      "O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
 
@@ -352,6 +380,7 @@ def judge_only(snapshot_xml: str, lab=None) -> dict:
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
             "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
             "arvore": {"alocados": sorted(set(facts["nodes"])), "plano": []},
+            "set_armas": have.get("set_armas") or 1,
             "fonte": "snapshot medido no PoB 2 headless com a config da faixa; alvo = metas por faixa do juiz (src/lab/judge.py, escolha de método), "
                      "não a etapa de um plano. O que o PoB não modela (limpeza, flasks, charms em uso) fica de fora."}
 
