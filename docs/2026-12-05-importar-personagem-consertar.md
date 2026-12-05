@@ -55,7 +55,17 @@ depois "vc nao consegue escrever?") e trocou o modo de permissão, e o módulo e
 - Testes com HTTP simulado em `tests/test_pob_stages_api.py` (`GggPobTests`): renovação grava de volta e mantém o
   resto do arquivo; 401 renova uma vez; `invalid_grant` explica.
 
-Medido com a conta do autor em 2026-12-05: o token do PoB tinha vencido em julho e a renovação respondeu HTTP 400
-`invalid_grant` (refresh token morto): até o autor reautorizar a conta no PoB 2, o botão cai para a biblioteca. É a
-identidade do PoB usada fora do PoB; os termos da API da GGG não foram conferidos [VERIFY]. O User-Agent diz
-`OAuth pob/2 (PoE2 Synergy Finder local; token do Path of Building 2 instalado)`.
+Medido com a conta do autor em 2026-12-05. O token do PoB tinha vencido em julho e a renovação respondeu HTTP 400
+`invalid_grant` (refresh token morto); as duas primeiras reautorizações não chegaram ao Settings.xml desta máquina
+(o autor estava no Deck pelo Remote Control: o PoB 2 que abria era o de lá). Com o PoB 2 do desktop reautorizado:
+lista com 24 personagens em 0,4 s; `fabioyagui` (Huntress Ritualist L31, Standard) baixado e convertido em 1,5 s,
+48 nós, 3 joias, supports dentro de `socketedItems` entrando no grupo da skill (o [VERIFY] do formato real está
+fechado: Lightning Arrow + Elemental Focus, Innervate, Projectile Acceleration III, Elemental Armament II). No
+painel, ⤓ importar → Snapshot → Consertar em cerca de 20 s na primeira vez (o motor do Finder sobe nesse pedido),
+com o nome do personagem vindo do levelup do Client.txt; o vigia da pasta Builds disparou uma segunda medida.
+Ressalvas: é a identidade do PoB usada fora do PoB e os termos da API da GGG não foram conferidos [VERIFY]; o
+User-Agent diz `OAuth pob/2 (PoE2 Synergy Finder local; token do Path of Building 2 instalado)`; **PoB 2 aberto
+enquanto o Finder renova o token**: o PoB grava o Settings.xml ao fechar com o token que tinha na memória, e o
+refresh token renovado pelo Finder deixa de existir no arquivo; a próxima renovação dá `invalid_grant` e pede para
+autorizar de novo (sem perda além disso). A GGG devolve `class` como `Huntress3`/`Witch2` (classe + índice da
+ascendência); o ImportTab do PoB resolve pelo `internalAscendNameMap`.
