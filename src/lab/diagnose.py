@@ -61,8 +61,8 @@ def stage_for(plan: dict, level: int, gems_now: set, main_now: str | None = None
         if best is None or key > best[0]:
             best = (key, lo, lvl)
     if best is None:
-        # personagem abaixo da primeira etapa (um L2 seguindo uma build que começa no L15): comparado com a primeira,
-        # a caminho dela; `abaixo` marca isso para o painel (2026-12-05)
+        # personagem abaixo do nível de fechamento da primeira etapa (um L2 seguindo um guia cuja etapa 1 fecha no L15):
+        # a etapa vale desde o L1, é o retrato do fim da faixa; `abaixo` diz que o alvo da árvore é o orçamento do nível (2026-12-05)
         lows = sorted(((pob_api.title_level(lo["titulo"], plan["level"]), lo["indice"], lo) for lo in plan["loadouts"]), key=lambda t: t[:2])
         if not lows:
             return None
@@ -205,9 +205,13 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
     missing = [n for n in plan_nodes if n not in my_nodes]
     extra = [n for n in my_nodes if n not in plan_nodes]
     big = lambda ids: sorted(kind[n]["name"] for n in ids if str(kind[n].get("kind", "")).lower() in ("notable", "keystone"))
-    rows.append(_row("árvore", "Nós do plano alocados", len(plan_nodes) - len(missing), len(plan_nodes),
-                     "siga a árvore da etapa no PoB (menu Loadouts); nós fora do plano saem com respec (ouro)",
-                     dist=len(missing) / max(len(plan_nodes), 1),
+    # a etapa é o retrato do fim da faixa: antes do nível de fechamento, o alvo é o que cabe no orçamento do nível
+    tree_goal = min(len(plan_nodes), budget) if stage.get("abaixo") or stage.get("nivel", level) > level else len(plan_nodes)
+    tree_have = min(len(plan_nodes) - len(missing), tree_goal)
+    rows.append(_row("árvore", "Nós do plano alocados", tree_have, tree_goal,
+                     "siga a árvore da etapa no PoB (menu Loadouts); nós fora do plano saem com respec (ouro)"
+                     + (f"; a etapa fecha no L{stage.get('nivel')} com {len(plan_nodes)} nós, o alvo aqui é o orçamento do nível" if tree_goal < len(plan_nodes) else ""),
+                     dist=(tree_goal - tree_have) / max(tree_goal, 1),
                      detalhe=([f"faltam {len(missing)}" + (": " + ", ".join(big(missing)[:6]) if big(missing) else " (nós pequenos do caminho)")] if missing else []) +
                              ([f"{len(extra)} fora do plano: " + ", ".join(big(extra)[:6])] if extra else [])))
     # gems da etapa
@@ -251,7 +255,7 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
     rows.sort(key=lambda r: -r["distancia"])
     for r in rows:
         r["estado"] = "longe" if r["distancia"] >= 0.4 else "médio" if r["distancia"] >= 0.15 else "perto" if r["distancia"] > 0 else "ok"
-    return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": stage["titulo"] + (" (a caminho: primeira etapa do plano)" if stage.get("abaixo") else ""),
+    return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": stage["titulo"] + (f" (fecha no L{stage.get('nivel')}; vale desde o começo)" if stage.get("abaixo") else ""),
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
             "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
             "fonte": "snapshot e etapa do plano medidos no PoB 2 headless com a config da faixa; alvo = a etapa do plano (não é nota). "
