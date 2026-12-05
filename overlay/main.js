@@ -162,7 +162,13 @@ function compassState() {
   const c = config.compass || {};
   return { on: c.on !== false, side: c.side || 'left', area: compass.area, idx: compass.idx[compass.area] || 0, hotkeys: config.hotkeys || {}, guide: config.buildGuide || null };
 }
-function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); sendPanel(); }
+// a janela da bússola só existe na tela do jogo quando a bússola está ligada (Ctrl+Alt+B, ⚙); desligada, nem transparente fica
+function syncCompassWindow() {
+  if (!compassWin || compassWin.isDestroyed()) return;
+  if (compassState().on) { if (!compassWin.isVisible()) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  else if (compassWin.isVisible()) compassWin.hide();
+}
+function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); syncCompassWindow(); sendPanel(); }
 function compassOnLog(ev) {
   const zone = (z) => { if (z.areaId === LogWatcher.START_AREA) compass.idx = {}; compass.area = z.areaId; };
   if (ev.type === 'replay') { compass.idx = {}; (ev.events || []).forEach((e) => { if (e.type === 'zone') zone(e); }); sendCompass(); }
@@ -187,7 +193,7 @@ function createCompass() {
   compassWin.setAlwaysOnTop(true, 'screen-saver');
   compassWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   compassWin.loadFile(path.join(__dirname, 'renderer', 'compass.html'));
-  compassWin.once('ready-to-show', () => { if (compassWin) compassWin.showInactive(); });
+  compassWin.once('ready-to-show', () => { if (compassWin && compassState().on) compassWin.showInactive(); });
   compassWin.on('closed', () => { compassWin = null; compassReady = false; });
 }
 ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
