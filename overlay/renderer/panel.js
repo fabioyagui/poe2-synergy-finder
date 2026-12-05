@@ -1,11 +1,17 @@
-/* PoE2 Rush Overlay: painel do 2º monitor.
+/* PoE2 Rush Overlay: painel do 2º monitor (v2, 2026-12-05).
  *
- * Uma janela de tela cheia com tudo o que o overlay sabe, em três colunas: onde estou · o que fazer · o que preciso.
+ * Uma janela de tela cheia com cartões separados por assunto, cada um com a sua cor (panel.css):
+ *   ZONA (dourado)      onde estou, a próxima saída em letra grande, o mapa do ato
+ *   AGORA (claro)       a fila da zona: os marcos da bússola (data/nav.js) ou, onde não há marcos, os passos da rota
+ *                       nesta zona; um item grande de cada vez, F8 marca feito, a fila vira sozinha ao mudar de zona
+ *   BÚSSOLA (azul)      a regra do layout da zona (NAV_NOTE, data/layouts.js) e os links
+ *   GEARING (verde)     o que procurar agora (data/items.js), a próxima recompensa, a build e a regex da loja
+ *   REFERÊNCIA (cinza)  o que só se lê quando se pede: depois, skips, detalhes (abas antigas), NPCs, checklist, dicas
  * Não lê o Client.txt nem guarda progresso: a janela principal (app.js) manda um retrato do estado a cada render
  * (`panel:state`: passo atual, zona real, nível, visitadas, config, builds do Finder, bússola) e este arquivo só
- * desenha. Cliques que mudam o estado (próximo passo, pular para uma zona, recarregar) voltam como `panel:cmd`.
- * Os dados são os mesmos arquivos de renderer/data. A lógica de rota (passos visíveis, saída, itens) é copiada de
- * app.js de propósito: as duas janelas têm layouts diferentes e a principal continua funcionando sem esta. */
+ * desenha. Cliques que mudam o estado voltam como `panel:cmd` (passo: app.js; marco da bússola: main.js).
+ * A lógica de rota (passos visíveis, saída, itens) é copiada de app.js de propósito: as duas janelas têm layouts
+ * diferentes e a principal continua funcionando sem esta. */
 (() => {
   'use strict';
   const R = window.ROUTE;
@@ -26,12 +32,14 @@
   const DIR_WORD = { 0: 'CIMA', 45: 'CIMA-DIR', 90: 'DIREITA', 135: 'BAIXO-DIR', 180: 'BAIXO', 225: 'BAIXO-ESQ', 270: 'ESQUERDA', 315: 'CIMA-ESQ' };
   const DIR_ARROW = { 0: '↑', 45: '↗', 90: '→', 135: '↘', 180: '↓', 225: '↙', 270: '←', 315: '↖' };
   const GLYPH = { N: '↑', NE: '↗', E: '→', SE: '↘', S: '↓', SW: '↙', W: '←', NW: '↖', OPP: '⤒', FWD: '⇡', WALL: '⇥', LR: '↔', LOOP: '⟲', FIND: '⌕', HERE: '◎', WP: '⌖', BOSS: '☠' };
-  const WORD = { N: 'norte', NE: 'nordeste', E: 'leste', SE: 'sudeste', S: 'sul', SW: 'sudoeste', W: 'oeste', NW: 'noroeste', OPP: 'oposto à entrada', FWD: 'em frente', WALL: 'pela parede', LR: 'esq. ou dir.', LOOP: 'pela borda', FIND: 'procure', HERE: 'interaja', WP: 'waypoint', BOSS: 'chefe' };
+  const WORD = { N: 'fica ao norte (cima)', NE: 'nordeste (cima-direita)', E: 'leste (direita)', SE: 'sudeste (baixo-direita)', S: 'sul (baixo)', SW: 'sudoeste (baixo-esquerda)', W: 'oeste (esquerda)', NW: 'noroeste (cima-esquerda)', OPP: 'lado oposto à entrada', FWD: 'siga em frente', WALL: 'cole na parede', LR: 'esquerda ou direita', LOOP: 'pela borda', FIND: 'procure', HERE: 'interaja aqui', WP: 'waypoint', BOSS: 'chefe' };
+  const CARDINAL = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
   const TABS = [['zona', 'Zona'], ['guia', 'Guia de build'], ['build', 'Build (Finder)'], ['fix', 'Consertar']];
   const shortName = (n) => String(n || '').replace(/^The /, '');
   const areaName = (id) => (AREAS[id] || {}).n || id || '';
+  const clamp = (v, n) => Math.max(0, Math.min(v || 0, n));
 
-  const st = { snap: null, all: [], steps: [], idx: 0, visited: new Set(), tab: 'zona' };
+  const st = { snap: null, all: [], steps: [], idx: 0, visited: new Set(), tab: 'zona', skipsOpen: false, tipsOpen: false };
   const cfg = () => (st.snap && st.snap.cfg) || {};
   const cur = () => st.steps[st.idx];
   const cmd = (c) => window.overlay.panelCmd(c);
@@ -75,18 +83,19 @@
     }).join(' ');
   }
   const stepTitle = (x) => (cfg().mode || 'rush') !== 'rush' ? x.title.replace(/^SKIP( no rush)?:\s*/i, 'FAÇA: ') : x.title;
-  const idTag = (x) => x && x.id ? ` <span class="step-id" title="Código deste passo na rota">${esc(x.id)}</span>` : '';
+  const noDot = (t) => String(t || '').replace(/\.$/, '');
   const spTag = (x) => x.sp ? ' <span class="sp">+PONTO</span>' : '';
+  const badge = (x) => `<span class="badge k-${x.kind}">${KIND_ICON[x.kind] || '➜'}</span>`;
   function transitArea(s) { const a = st.snap.lastArea; return a && a !== s.area && AREAS[a] ? a : null; }
   function travel(from, to, hint) {
     const A = AREAS[to] || {}, conns = ((AREAS[from] || {}).c || []);
-    if (conns.includes(to)) return { how: 'a pé, saída desta zona', near: true };
-    if (TOWNS.has(to)) return { how: 'volte para a cidade (portal ou logout)' };
-    if (A.wp) return { how: 'pelo waypoint (logout ou portal para a cidade, depois WP)' };
+    if (conns.includes(to)) return { how: 'a pé', near: true };
+    if (TOWNS.has(to)) return { how: 'portal ou logout para a cidade' };
+    if (A.wp) return { how: 'waypoint (logout ou portal, depois WP)' };
     const hops = (A.c || []).filter((id) => AREAS[id] && AREAS[id].wp && !TOWNS.has(id));
     const text = String(hint || '').toLowerCase();
     const hop = hops.find((id) => text.includes(shortName(AREAS[id].n).toLowerCase())) || hops.find((id) => st.visited.has(id)) || hops[0];
-    if (hop) return { how: `WP <b>${esc(AREAS[hop].n)}</b> (logout ou portal, depois WP) → a pé até ${esc(A.n || to)}`, html: true };
+    if (hop) return { how: `WP <b>${esc(shortName(AREAS[hop].n))}</b>, depois a pé`, html: true };
     return { how: 'por waypoint, logout ou cidade' };
   }
   function zoneRun(s) {
@@ -156,7 +165,15 @@
     $('actStrip').querySelectorAll('[data-idx]').forEach((el) => el.addEventListener('click', () => cmd({ a: 'setIdx', i: parseInt(el.dataset.idx, 10) })));
   }
 
-  // ---------- coluna da esquerda: onde estou ----------
+  // ---------- ZONA: onde estou, próxima saída, outras saídas ----------
+  // A direção da saída: o passo da rota com `dir`, senão o último marco da bússola com ponto cardeal.
+  function exitDir(area, run) {
+    const withDir = run.now.filter((x) => x.dir !== undefined).pop();
+    if (withDir) return withDir.dir;
+    const marks = NAV[area] || [];
+    for (let i = marks.length - 1; i >= 0; i--) if (CARDINAL[marks[i].d] !== undefined && /sa[ií]/i.test(marks[i].t)) return CARDINAL[marks[i].d];
+    return undefined;
+  }
   function renderHere(s) {
     const run = zoneRun(s);
     const away = transitArea(s);
@@ -167,45 +184,39 @@
     $('hereZone').textContent = here.n || s.zone;
     const meta = [];
     if (here.act) meta.push(here.act === 6 ? 'Interlúdio' : here.act === 10 ? 'Fim de jogo' : 'Ato ' + here.act);
-    if (here.lv) meta.push(`zona nível ${here.lv}`);
+    if (here.lv) meta.push(`nível ${here.lv}`);
     if (s.lvl && !away) meta.push(`alvo do rush: nível ${s.lvl}`);
-    if (st.snap.playerLevel) meta.push(`você: Lv ${st.snap.playerLevel}`);
     if (here.n && !TOWNS.has(from)) meta.push(here.wp ? 'tem waypoint' : 'sem waypoint');
     if (away) meta.push(`<span class="back">a caminho de ${esc(area.n || s.zone)} (passo ${esc(s.id)})</span>`);
     $('hereMeta').innerHTML = meta.join(' · ');
 
     const nx = $('nextExit');
-    if (!exit) nx.innerHTML = '<span class="blk-label">Próxima saída</span><div class="nx-name">Fim da rota</div>';
+    if (!exit) nx.innerHTML = '<div class="kicker sub-k">Próxima saída</div><div class="exit">Fim da rota</div>';
     else {
       const exitName = areaName(exit.area) || exit.zone;
       const prev = st.steps[st.idx - 1];
       const hint = (away ? (prev ? [prev] : []) : run.now).map((x) => x.title + ' ' + (x.notes || []).join(' ')).join(' ');
       const tr = travel(from, exit.area, hint);
       const how = tr.html ? tr.how : esc(tr.how);
-      const withDir = run.now.filter((x) => x.dir !== undefined).pop();
-      const find = [];
-      if (tr.near && withDir) find.push(`<b>${DIR_ARROW[withDir.dir] || ''} ${DIR_WORD[withDir.dir] || ''}</b>`);
-      nx.innerHTML = '<span class="blk-label">Próxima saída</span>' +
-        `<div class="nx-name">➜ ${esc(exitName)}${exit.act !== s.act ? ` <span class="nx-act">${esc(exit.actName)}</span>` : ''}${spTag(exit)}</div>` +
-        `<div class="nx-how">${how}${find.length ? ' · ' + find.join(' · ') : ''}</div>`;
+      const d = tr.near && !away ? exitDir(from, run) : undefined;
+      nx.innerHTML = '<div class="kicker sub-k">Próxima saída</div>' +
+        `<div class="exit">➜ ${esc(shortName(exitName))}${exit.act !== s.act ? ` <span class="nx-act">${esc(exit.actName)}</span>` : ''}${spTag(exit)}` +
+        `<small>${how}${d !== undefined ? ` · <b>${DIR_ARROW[d]} ${DIR_WORD[d]}</b>` : ''}</small></div>`;
     }
 
-    // saídas da zona em que o jogador está: a próxima, as que a rota usa depois, as já passadas e as que o modo pula
-    const conns = (here.c || []).filter((id) => AREAS[id]);
+    // outras saídas da zona em que o jogador está, numa linha: cidade, as que a rota usa depois, já passadas, skips
+    const conns = (here.c || []).filter((id) => AREAS[id] && !(exit && id === exit.area));
     const before = new Set(st.steps.slice(0, st.idx).filter((x) => x.act === s.act).map((x) => x.area));
     const ahead = new Set(st.steps.slice(run.i).filter((x) => x.act === s.act).map((x) => x.area));
     const rows = conns.map((id) => {
       const A = AREAS[id];
-      const lv = A.lv ? ` <i>Lv ${A.lv}${A.wp ? ' · WP' : ''}</i>` : '';
-      if (exit && id === exit.area) return `<div class="ex go">➜ ${esc(A.n)}${lv} <i>próxima</i></div>`;
-      if (TOWNS.has(id)) return `<div class="ex later">⌂ ${esc(A.n)} <i>cidade</i></div>`;
-      if (ahead.has(id)) return `<div class="ex later">↩ ${esc(A.n)}${lv} <i>a rota vai lá depois</i></div>`;
-      if (before.has(id) || st.visited.has(id) || (A.act && A.act < s.act)) return `<div class="ex passed"><s>${esc(A.n)}</s> <i>${A.act && A.act < s.act ? 'ato anterior' : 'já passou'}</i></div>`;
+      if (TOWNS.has(id)) return `⌂ ${esc(shortName(A.n))} (cidade)`;
+      if (ahead.has(id)) return `↩ ${esc(shortName(A.n))} (a rota vai lá depois)`;
+      if (before.has(id) || st.visited.has(id) || (A.act && A.act < s.act)) return `<s>${esc(shortName(A.n))}</s> (${A.act && A.act < s.act ? 'ato anterior' : 'já passou'})`;
       const hid = st.all.find((x) => x.act === s.act && x.area === id && !x.modes && !st.steps.includes(x));
-      const why = hid ? (hid.sp ? '+1 ponto, mas ' : '') + (hid.skipWhy || 'fora do modo atual').replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()) : 'fora da rota';
-      return `<div class="ex skip"><s>${esc(A.n)}</s>${lv} <i>${esc(why)}</i></div>`;
+      return `<s>${esc(shortName(A.n))}</s> (${hid && hid.sp ? '+1 ponto, ' : ''}skip)`;
     });
-    $('exits').innerHTML = rows.length ? `<span class="blk-label">Saídas de ${esc(shortName(here.n || ''))}</span>${rows.join('')}` : '';
+    $('exits').innerHTML = rows.length ? `<span>Outras saídas: ${rows.join(' · ')}</span>` : '';
   }
 
   // ---------- mapa do ato (renderer/actmap.js) ----------
@@ -287,95 +298,180 @@
     }));
   }
 
+  // ---------- REFERÊNCIA: depois (3 passos) e skips do ato ----------
   function renderNext(s) {
     const box = $('nextList');
-    let lastAct = s.act, start = st.idx + 1, h = '';
+    const actSteps = st.steps.filter((x) => x.act === s.act);
+    const left = actSteps.length - actSteps.indexOf(s) - 1;
+    $('nextTag').textContent = `depois · ${Math.max(0, left)} de ${actSteps.length} no ato`;
+    let start = st.idx + 1, h = '';
     while (start < st.steps.length && start < st.idx + 3 && st.steps[start].area === s.area && st.steps[start].kind !== 'town') start++;
-    for (let i = start; i < Math.min(st.steps.length, start + 7); i++) {
+    for (let i = start; i < Math.min(st.steps.length, start + 3); i++) {
       const n = st.steps[i];
-      if (n.act !== lastAct) { h += `<div class="actsep">— ${esc(n.actName)} —</div>`; lastAct = n.act; }
-      h += `<div class="item" data-i="${i}" title="${esc((n.notes || []).join('\n'))}"><span class="badge k-${n.kind}">${KIND_ICON[n.kind] || '➜'}</span><span class="t">${esc(stepTitle(n))}${spTag(n)}</span><span class="z">${esc(n.zone)}</span></div>`;
+      h += `<div class="ref-row click" data-i="${i}" title="${esc((n.notes || []).join('\n'))}"><span>${badge(n)}${esc(shortName(n.zone))}: ${esc(noDot(stepTitle(n)))}${spTag(n)}</span>${n.act !== s.act ? `<span class="z">${esc(n.actName)}</span>` : ''}</div>`;
     }
-    box.innerHTML = h || '<div class="it-line muted">Fim da rota.</div>';
+    box.innerHTML = h || '<div class="line muted">Fim da rota.</div>';
     box.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('click', () => cmd({ a: 'setIdx', i: parseInt(el.dataset.i, 10) })));
   }
   function renderSkips(s) {
     const act = R.acts[s.actIdx];
     const skipped = act.steps.filter((x) => !x.modes && !st.steps.find((v) => v.id === x.id));
-    $('skipsTitle').textContent = `Skips neste ato (${skipped.length})`;
-    $('skipsCard').classList.toggle('hidden', !skipped.length);
-    $('skipsList').innerHTML = skipped.map((x) => `<li title="${esc((x.notes || []).join('\n'))}">${esc(x.zone)}: ${esc(x.title.replace(/^SKIP( no rush)?:\s*/i, ''))}${x.sp ? ' <span class="sp">+1</span>' : ''}${x.skipWhy ? ` <span class="why">— ${esc(x.skipWhy)}</span>` : ''}</li>`).join('');
+    $('skipsFold').classList.toggle('hidden', !skipped.length);
+    $('skipsTitle').textContent = `Skips neste ato: ${skipped.length}`;
+    $('skipsToggle').textContent = st.skipsOpen ? 'esconder ▾' : 'mostrar ▸';
+    $('skipsList').classList.toggle('hidden', !st.skipsOpen || !skipped.length);
+    $('skipsList').innerHTML = skipped.map((x) => `<li title="${esc((x.notes || []).join('\n'))}">${esc(shortName(x.zone))}: ${esc(noDot(x.title.replace(/^SKIP( no rush)?:\s*/i, '')))}${x.sp ? ' <span class="sp">+1</span>' : ''}${x.skipWhy ? ` <span class="why">— ${esc(x.skipWhy)}</span>` : ''}</li>`).join('');
   }
 
-  // ---------- coluna do meio: o passo ----------
-  function renderStep(s) {
+  // ---------- AGORA: a fila da zona ----------
+  // Fila = marcos da bússola da zona em que o jogador está (data/nav.js), com o marco atual vindo da bússola
+  // (main.js: F8 avança, F7 volta, a zona do Client.txt troca a fila). Zona sem marcos (cidades, zonas sem nav):
+  // os passos da rota nesta zona, com o passo atual em grande. A última linha é sempre o passo seguinte da rota.
+  const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const STOP = new Set(['para', 'pegue', 'mate', 'fica', 'lado', 'zona', 'entre', 'abra', 'pelo', 'pela', 'como', 'onde', 'mapa', 'alto', 'vida', 'cheia', 'antes', 'depois', 'nada', 'caminho', 'mais', 'longe', 'possivel', 'perto', 'junto', 'volte', 'siga', 'fazer', 'esta', 'isso', 'aqui', 'direito', 'esquerda', 'direita', 'norte', 'oeste', 'leste', 'centro', 'entrada', 'saida', 'saia', 'checkpoint', 'quando', 'nivel', 'depois', 'portal', 'oposto', 'fundo', 'ate', 'tudo', 'toda', 'todo']);
+  const tokens = (t) => new Set(norm(t).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length >= 4 && !STOP.has(w)));
+  // Que passo da rota fala do mesmo marco: nome do chefe no texto do marco, ou duas palavras em comum com o título.
+  function matchStep(mark, area) {
+    const mt = norm(mark.t), mtok = tokens(mark.t);
+    let best = null, score = 0;
+    st.all.filter((x) => x.area === area).forEach((x) => {
+      let sc = 0;
+      if (x.boss) { const b = norm(x.boss).split(/[,:]/)[0].split(' ').filter((w) => w.length >= 4 && w !== 'the'); if (b.some((w) => mt.includes(w))) sc += 3; }
+      tokens(x.title).forEach((w) => { if (mtok.has(w)) sc++; });
+      if (sc > score) { score = sc; best = x; }
+    });
+    return score >= 2 ? best : null;
+  }
+  function splitMark(t) {
+    const i = t.indexOf(':');
+    return i > 0 ? [t.slice(0, i).trim(), t.slice(i + 1).trim()] : [t, ''];
+  }
+  function queueFor(s) {
     const away = transitArea(s);
-    $('todoLabel').textContent = away ? `O que fazer ao chegar em ${areaName(s.area) || s.zone}` : 'O que fazer aqui';
-    const dirEl = $('curDir');
-    if (s.dir !== undefined) {
-      dirEl.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="rgba(215,182,92,0.10)" stroke="rgba(215,182,92,0.55)" stroke-width="1.2"/><g transform="rotate(${s.dir} 20 20)"><path d="M20 6.5 L30 19.5 L23.6 19.5 L23.6 33 L16.4 33 L16.4 19.5 L10 19.5 Z" fill="#f1d58a"/></g></svg><span class="dirword">${DIR_WORD[s.dir] || ''}</span>`;
-    } else dirEl.innerHTML = '';
-    $('curTitle').innerHTML = `<span class="badge k-${s.kind}">${KIND_ICON[s.kind] || '➜'}</span> ${esc(stepTitle(s))}${spTag(s)}${idTag(s)}`;
-    const ids = (s.quests || []).filter((q) => REWARDS[q]);
-    $('curReward').innerHTML = ids.map((qid) => {
-      const q = REWARDS[qid];
-      const r = s.reward ? [s.reward] : (q.r || []);
-      return `<div class="reward"><span class="rw-tag">Recompensa</span> ${esc(q.n)}: <b>${r.map(esc).join('</b> · <b>')}</b>${q.npc ? ` <span class="muted">(${esc(q.npc)})</span>` : ''}</div>`;
-    }).join('');
-    $('curNotes').innerHTML = (s.notes || []).map((n) => `<li>${esc(modeText(n, s.act))}</li>`).join('');
-    let inline = '';
-    for (let i = st.idx + 1; i < Math.min(st.steps.length, st.idx + 3); i++) {
-      const n = st.steps[i];
-      if (n.area !== s.area || n.kind === 'town') break;
-      inline += `<div class="inline-step"><div><span class="badge k-${n.kind}">${KIND_ICON[n.kind] || '➜'}</span><span class="t">${esc(stepTitle(n))}${spTag(n)}${idTag(n)}</span></div>` +
-        (n.notes && n.notes.length ? `<ul class="notes">${n.notes.map((x) => `<li>${esc(modeText(x, n.act))}</li>`).join('')}</ul>` : '') + '</div>';
-    }
-    $('curInline').innerHTML = inline;
+    const real = away || s.area;
     const run = zoneRun(s);
-    const later = [];
-    for (let j = run.i; j < st.steps.length && st.steps[j].act === s.act; j++) if (st.steps[j].area === s.area) later.push(st.steps[j]);
-    $('zoneTodo').innerHTML = later.length ? `<b>Quando voltar aqui</b> (não agora):<ul>${later.map((x) => `<li><span class="badge k-${x.kind}">${KIND_ICON[x.kind] || '➜'}</span> ${esc(stepTitle(x))}${spTag(x)}${idTag(x)}</li>`).join('')}</ul>` : '';
+    const marks = NAV[real] || [];
+    const c = st.snap.compass || {};
+    if (marks.length) return { kind: 'marks', area: real, marks, idx: c.area === real ? clamp(c.idx, marks.length) : 0, after: away ? s : run.exit, away };
+    return { kind: 'steps', area: real, steps: away ? [s] : run.now, after: away ? null : run.exit, away };
+  }
+  const keyOf = (k, fb) => esc(((st.snap.compass || {}).hotkeys || {})[k] || fb);
+  function renderNow(s) {
+    const q = queueFor(s);
+    const zone = shortName(areaName(q.area) || s.zone);
+    const rows = [];
+    let big = '', sub = [], tag = '', keys = '';
+    if (q.kind === 'marks') {
+      const n = q.marks.length, i = q.idx;
+      q.marks.forEach((m, k) => {
+        const cls = k < i ? 'done' : k === i ? 'cur' : '';
+        rows.push(`<div class="q ${cls}" data-mark="${k}"><span class="n">${k < i ? '✓' : k + 1}</span><span class="d" title="${esc(WORD[m.d] || '')}">${GLYPH[m.d] || '•'}</span><span>${esc(noDot(m.t))}${m.o === 1 ? '<span class="tag">opcional</span>' : m.o === 2 ? '<span class="tag bonus">bônus rápido</span>' : ''}</span></div>`);
+      });
+      if (i < n) {
+        const m = q.marks[i], [head, rest] = splitMark(m.t);
+        const step = matchStep(m, q.area);
+        tag = `${i + 1} de ${n} em ${zone}`;
+        big = `${esc(head)}${step ? ` <span class="id">${esc(step.id)}</span>` : ''}`;
+        const dw = m.d && WORD[m.d] ? WORD[m.d] : '';
+        if (dw) sub.push(`<b>${GLYPH[m.d] || ''} ${esc(dw)}</b>`);
+        if (rest && !(dw && (norm(dw).includes(norm(rest)) || norm(rest).includes(norm(dw).replace(/\s*\(.*\)$/, ''))))) sub.push(esc(rest));
+        if (step) (step.notes || []).slice(0, 2).forEach((x) => sub.push(esc(noDot(modeText(x, step.act)))));
+        if (m.o === 1) sub.push('<span class="tag">opcional: pule se estiver atrasado</span>');
+        if (m.o === 2) sub.push('<span class="tag">bônus rápido</span>');
+      } else {
+        tag = `${zone} concluída`;
+        big = q.after ? `✓ ${esc(zone)} feita · ${esc(shortName(q.after.zone))}` : `✓ ${esc(zone)} feita`;
+        if (q.after) sub.push(`${badge(q.after)}${esc(noDot(stepTitle(q.after)))}`);
+        else sub.push('Fim da rota.');
+      }
+      keys = `<kbd>${keyOf('compassNext', 'F8')}</kbd> feito, próximo &nbsp; <kbd>${keyOf('compassPrev', 'F7')}</kbd> voltar &nbsp; <kbd>${esc(((cfg().hotkeys || {}).next || 'Ctrl+Alt+Right').replace('Right', '→'))}</kbd> pular o passo da rota &nbsp;·&nbsp; a fila vira sozinha quando você muda de zona`;
+    } else {
+      const list = q.steps.length ? q.steps : [s];
+      const curStep = list.includes(s) ? s : list[0];
+      list.forEach((x, k) => {
+        const i = st.steps.indexOf(x);
+        rows.push(`<div class="q ${x === curStep ? 'cur' : (i >= 0 && i < st.idx ? 'done' : '')}" data-i="${i}"><span class="n">${k + 1}</span>${badge(x)}<span>${esc(noDot(stepTitle(x)))}${spTag(x)}</span></div>`);
+      });
+      tag = q.away ? `ao chegar em ${esc(shortName(curStep.zone))} · passo ${esc(curStep.id)}` : (list.length > 1 ? `${list.indexOf(curStep) + 1} de ${list.length} em ${zone}` : `passo ${esc(curStep.id)} · ${zone}`);
+      big = `${badge(curStep)}${esc(noDot(stepTitle(curStep)))}${spTag(curStep)} <span class="id">${esc(curStep.id)}</span>`;
+      if (curStep.dir !== undefined) sub.push(`<b>${DIR_ARROW[curStep.dir]} ${DIR_WORD[curStep.dir]}</b>`);
+      (curStep.notes || []).slice(0, 3).forEach((x) => sub.push(esc(noDot(modeText(x, curStep.act)))));
+      keys = `<kbd>${esc(((cfg().hotkeys || {}).next || 'Ctrl+Alt+Right').replace('Right', '→'))}</kbd> próximo passo &nbsp; <kbd>${esc(((cfg().hotkeys || {}).prev || 'Ctrl+Alt+Left').replace('Left', '←'))}</kbd> voltar`;
+    }
+    if (q.after && !(q.kind === 'marks' && q.idx >= q.marks.length)) {
+      const i = st.steps.indexOf(q.after);
+      rows.push(`<div class="q after" data-i="${i}"><span class="n">➜</span><span>depois, ${esc(shortName(q.after.zone))}: ${esc(noDot(stepTitle(q.after)))}</span></div>`);
+    }
+    $('nowTag').textContent = tag;
+    $('nowBig').innerHTML = big;
+    $('nowSub').innerHTML = sub.join(' · ');
+    const box = $('queue');
+    box.innerHTML = rows.join('');
+    box.querySelectorAll('[data-mark]').forEach((el) => el.addEventListener('click', () => cmd({ a: 'compassSet', i: parseInt(el.dataset.mark, 10) })));
+    box.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('click', () => { const i = parseInt(el.dataset.i, 10); if (i >= 0) cmd({ a: 'setIdx', i }); }));
+    $('nowKeys').innerHTML = keys;
     const g = GUIDES[cfg().buildGuide];
     const mine = g && g.steps ? [].concat(...Object.values(g.steps)).filter((x) => x.area === s.area) : [];
     $('guideHere').innerHTML = mine.length ? `<div class="bd-sec here"><b>Build aqui</b>${mine.map((x) => `<div class="gd-step on">${esc(x.t)}</div>`).join('')}</div>` : '';
   }
 
-  // aba Zona: marcos da bússola, nota da zona, leitura de layout e links
-  const TIPO_LABEL = { estatico: 'layout fixo', semi: 'layout semi-fixo', variantes: 'layouts variam' };
-  function renderZona(s) {
+  // ---------- BÚSSOLA: a regra do layout ----------
+  function zoneOf(s) {
     let away = transitArea(s);
     // a caminho: se a zona em que está não tem marcos nem leitura (cidade), mostra já o destino
-    if (away && !(NAV[away] || []).length && !LAYOUTS[away]) away = null;
-    const area = away || s.area;
+    if (away && !(NAV[away] || []).length && !LAYOUTS[away] && !NOTE[away]) away = null;
+    return away || s.area;
+  }
+  function layoutNote(area) {
+    for (const x of st.all) if (x.area === area) for (const n of (x.notes || [])) if (/layout/i.test(n)) return noDot(n);
+    return '';
+  }
+  function renderBuss(s) {
+    const area = zoneOf(s);
     const ai = AREAS[area] || {};
-    const marks = NAV[area] || [];
-    const c = st.snap.compass || {};
-    const idx = c.area === area ? Math.max(0, Math.min(c.idx || 0, marks.length)) : 0;
     const L = LAYOUTS[area];
-    let h = `<div class="map-info"><b style="color:var(--gold2)">${esc(ai.n || s.zone)}</b>${!away && transitArea(s) ? '<span class="it-tag">ao chegar</span>' : ''}${ai.lv ? `<span class="it-tag">Lv ${ai.lv}</span>` : ''}${ai.n ? `<span class="it-tag">${ai.wp ? 'WP ✓' : 'sem WP'}</span>` : ''}` +
-      (L && TIPO_LABEL[L.tipo] ? `<span class="it-tag">${esc(L.tipo === 'variantes' && L.variantes ? L.variantes + ' layouts' : TIPO_LABEL[L.tipo])}</span>` : '') + (ai.bench ? `<span class="it-tag">🔨 ${esc(ai.bench)}</span>` : '') + '</div>';
-    if (NOTE[area]) h += `<div class="note">${esc(NOTE[area])}</div>`;
-    if (L && L.regra) h += `<div class="note"><b>Leitura rápida:</b> ${esc(L.regra)}</div>`;
-    if (L && L.skip) h += `<div class="it-line">⚡ ${esc(modeText(L.skip, s.act))}</div>`;
-    if (L && L.nota) h += `<div class="it-line">💡 ${esc(L.nota)}</div>`;
-    if (marks.length) {
-      h += `<div class="bd-sec"><b>Marcos da bússola${idx >= marks.length ? ' · ✓ concluídos' : ''}</b><ol class="marks">` +
-        marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d" title="${esc(WORD[m.d] || '')}">${GLYPH[m.d] || '•'}</span><span>${esc(m.t)}<span class="w">${esc(WORD[m.d] || '')}</span>${m.o === 1 ? '<span class="tag">opcional</span>' : m.o === 2 ? '<span class="tag bonus">bônus rápido</span>' : ''}</span></li>`).join('') +
-        `</ol><div class="it-line small muted">${esc(((c.hotkeys || {}).compassNext || 'F8'))} achei o marco · ${esc(((c.hotkeys || {}).compassPrev || 'F7'))} voltar</div></div>`;
-    } else if (s.dir !== undefined) h += `<div class="it-line">Siga para <b>${DIR_ARROW[s.dir]} ${DIR_WORD[s.dir]}</b> no mapa (Tab).</div>`;
-    if (L && (L.como || []).length) h += `<div class="bd-sec"><b>Como ler a zona</b><ol class="how">${L.como.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
-    if (L && (L.poi || []).length) h += `<div class="bd-sec"><b>Pontos de interesse</b><div class="poi">${L.poi.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>`;
-    if (ai.n) {
-      h += `<div class="links">${L && L.guia ? `<button class="small${st.snap.guideOpen ? ' on' : ''}" data-link="guide">📐 Layouts no overlay</button>` : ''}` +
-        `<button class="small" data-link="wiki">📷 poe2wiki</button><button class="small" data-link="db">🗃 poe2db</button></div>`;
+    let h = '';
+    if (NOTE[area]) h += `<div class="rule">${esc(NOTE[area])}</div>`;
+    if (L && L.regra) h += `<div class="rule">${esc(L.regra)}</div>`;
+    if (!h) {
+      const d = (zoneRun(s).now.filter((x) => x.dir !== undefined).pop() || {}).dir;
+      h += d !== undefined ? `<div class="rule">Siga para <b>${DIR_ARROW[d]} ${DIR_WORD[d]}</b> no mapa (Tab).</div>` : `<div class="rule muted">Sem regra de layout anotada para ${esc(shortName(ai.n || s.zone))}${TOWNS.has(area) ? ': cidade' : ''}.</div>`;
     }
-    const body = $('zonaBody');
+    if (L && L.skip) h += `<div class="line">⚡ ${esc(modeText(L.skip, s.act))}</div>`;
+    const left = (L && L.nota) || layoutNote(area);
+    h += `<div class="fold"><span>${esc(left)}</span>${ai.n ? `<span class="links">${L && L.guia ? `<button class="lnk${st.snap.guideOpen ? ' on' : ''}" data-link="guide">📐 guia</button>` : ''}<button class="lnk" data-link="wiki">poe2wiki</button><button class="lnk" data-link="db">poe2db</button></span>` : ''}</div>`;
+    const body = $('bussBody');
     body.innerHTML = h;
     body.querySelectorAll('[data-link]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.link === 'guide') cmd({ a: 'guide' });
       else if (b.dataset.link === 'wiki') window.overlay.openExternal('https://www.poe2wiki.net/wiki/' + encodeURIComponent(ai.n.replace(/ /g, '_')));
       else window.overlay.openExternal('https://poe2db.tw/us/' + encodeURIComponent(ai.n.replace(/ /g, '_')));
     }));
+  }
+
+  // ---------- detalhes (fechados por padrão): abas Zona, Guia de build, Build (Finder), Consertar ----------
+  const detailsOpen = () => !!(cfg().panel || {}).details;
+  function renderDetails(s) {
+    const open = detailsOpen();
+    $('detailsToggle').textContent = open ? 'fechar ▾' : 'abrir ▸';
+    $('details').classList.toggle('hidden', !open);
+    if (!open) return;
+    renderTabs(); renderZona(s); renderGuia(s); renderBuild(s); renderFix();
+  }
+  const TIPO_LABEL = { estatico: 'layout fixo', semi: 'layout semi-fixo', variantes: 'layouts variam' };
+  function renderZona(s) {
+    const area = zoneOf(s);
+    const ai = AREAS[area] || {};
+    const L = LAYOUTS[area];
+    let h = `<div class="map-info"><b style="color:var(--gold2)">${esc(ai.n || s.zone)}</b>${area === s.area && transitArea(s) ? '<span class="it-tag">ao chegar</span>' : ''}${ai.lv ? `<span class="it-tag">Lv ${ai.lv}</span>` : ''}${ai.n ? `<span class="it-tag">${ai.wp ? 'WP ✓' : 'sem WP'}</span>` : ''}` +
+      (L && TIPO_LABEL[L.tipo] ? `<span class="it-tag">${esc(L.tipo === 'variantes' && L.variantes ? L.variantes + ' layouts' : TIPO_LABEL[L.tipo])}</span>` : '') + (ai.bench ? `<span class="it-tag">🔨 ${esc(ai.bench)}</span>` : '') + '</div>';
+    const steps = st.all.filter((x) => x.area === area && x.act === s.act);
+    if (steps.length) h += `<div class="bd-sec"><b>Passos da rota nesta zona</b>${steps.map((x) => `<div class="it-line${st.steps.includes(x) ? '' : ' muted'}">${badge(x)}${esc(stepTitle(x))}${spTag(x)}${st.steps.includes(x) ? '' : ' <span class="small">(fora do modo)</span>'}${(x.notes || []).length ? `<div class="it-line small muted">${x.notes.map((n) => esc(modeText(n, x.act))).join(' · ')}</div>` : ''}</div>`).join('')}</div>`;
+    if (L && (L.como || []).length) h += `<div class="bd-sec"><b>Como ler a zona</b><ol class="how">${L.como.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>`;
+    if (L && (L.poi || []).length) h += `<div class="bd-sec"><b>Pontos de interesse</b><div class="poi">${L.poi.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div>`;
+    if (L && L.nota) h += `<div class="it-line">💡 ${esc(L.nota)}</div>`;
+    (ITEMS.zoneNotes[area] || []).forEach((n) => { h += `<div class="it-line">💡 ${esc(n)}</div>`; });
+    $('zonaBody').innerHTML = h;
   }
 
   // aba Guia de build (data/guides.js)
@@ -506,7 +602,7 @@
 
   function renderTabs() {
     const tab = TABS.some(([id]) => id === st.tab) ? st.tab : 'zona';
-    $('colC').dataset.tab = tab;
+    $('details').dataset.tab = tab;
     $('tabs').innerHTML = TABS.map(([id, label]) => `<button class="${id === tab ? 'on' : ''}" data-tab="${id}">${label}</button>`).join('');
     $('tabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       st.tab = b.dataset.tab;
@@ -516,7 +612,7 @@
     }));
   }
 
-  // ---------- coluna da direita: o que preciso ----------
+  // ---------- GEARING: o que procurar agora ----------
   function firstReachIndex(lv) {
     for (let i = 0; i < st.steps.length; i++) { const a = AREAS[st.steps[i].area]; if (a && !a.town && a.lv >= lv) return i; }
     return -1;
@@ -527,90 +623,95 @@
     let h = '';
     if (a && !a.town) {
       const lv = a.lv;
-      h += `<div class="it-line"><b>${esc(a.n)}</b> · zona nível ${lv} · drops ilvl ${lv}</div>`;
-      const best = ITEMS.summary.map((cat) => {
+      $('itemsTag').textContent = `o que procurar agora · ilvl ${lv}`;
+      const chips = ITEMS.summary.map((cat) => {
         const cands = ITEMS.thresholds.filter((t) => t.cat === cat && t.lv <= lv + 2);
-        return cands.length ? `<span class="it-tag"><b>${esc(cat)}</b> ${esc(cands[cands.length - 1].t)}</span>` : '';
+        return cands.length ? `<span class="chip"><b>${esc(cat)}</b>${esc(cands[cands.length - 1].t)}</span>` : '';
       }).join('');
-      if (best) h += `<div class="it-tags">${best}</div>`;
-      if (ITEMS.craft) h += `<div class="it-line muted small">🔨 ${esc(ITEMS.craft)}</div>`;
+      if (chips) h += `<div class="chips">${chips}</div>`;
       const news = away ? [] : ITEMS.thresholds.filter((t) => firstReachIndex(t.lv) === st.steps.indexOf(s));
-      if (news.length) h += `<div class="it-line"><span class="it-new">NOVO a partir daqui</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
-      if (a.bench) h += `<div class="it-line">🔨 Banco de craft: <b>${esc(a.bench)}</b></div>`;
-      (ITEMS.zoneNotes[away || s.area] || []).forEach((n) => { h += `<div class="it-line">💡 ${esc(n)}</div>`; });
-    } else if (a) h += `<div class="it-line muted">Cidade: nada cai aqui. Veja as recompensas das quests e a regex da loja.</div>`;
-    $('itemsBody').innerHTML = h || '<div class="it-line muted">Nada de especial aqui.</div>';
+      if (news.length) h += `<div class="line"><span class="it-new">NOVO a partir daqui</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
+      if (a.bench) h += `<div class="line">🔨 Banco de craft: <b>${esc(a.bench)}</b></div>`;
+      (ITEMS.zoneNotes[away || s.area] || []).forEach((n) => { h += `<div class="line">💡 ${esc(n)}</div>`; });
+      if (ITEMS.craft) h += `<div class="fold"><span>${esc(ITEMS.craft)}</span></div>`;
+    } else if (a) {
+      $('itemsTag').textContent = 'cidade';
+      h += '<div class="line muted">Nada cai aqui: venda os raros, não identifique os mágicos. Veja a próxima recompensa e a regex da loja; os atalhos de clique nos NPCs estão em Referência.</div>';
+    }
+    $('itemsBody').innerHTML = h || '<div class="line muted">Nada de especial aqui.</div>';
   }
+  // A próxima recompensa: as entregas deste passo em destaque (o item do passo em negrito), as seguintes do ato em cinza.
   function renderQuests(s) {
     const quests = (s.quests || []).filter((q) => REWARDS[q]);
-    // também as próximas entregas do ato, para saber o que vem
     const soon = [];
     for (let i = st.idx + 1; i < st.steps.length && soon.length < 3; i++) { const x = st.steps[i]; if (x.act !== s.act) break; (x.quests || []).forEach((q) => { if (REWARDS[q] && !quests.includes(q) && !soon.some((y) => y.q === q)) soon.push({ q, step: x }); }); }
-    let h = quests.map((qid) => { const q = REWARDS[qid]; return `<div class="it-quest"><b>${esc(q.n)}</b>${q.npc ? ` <span class="muted">· ${esc(q.npc)}</span>` : ''}${(q.r || []).map((r) => `<div class="it-line">★ ${esc(r)}</div>`).join('')}${q.nota ? `<div class="it-line muted">${esc(q.nota)}</div>` : ''}</div>`; }).join('');
-    if (soon.length) h += `<div class="it-line muted small" style="margin-top:8px">A seguir neste ato:</div>` + soon.map(({ q, step }) => { const x = REWARDS[q]; return `<div class="it-line">★ <b>${esc(x.n)}</b> <span class="muted">(${esc(step.zone)})</span>: ${(x.r || []).map(esc).join(' · ')}</div>`; }).join('');
-    $('questCard').classList.toggle('hidden', !h);
-    $('questBody').innerHTML = h;
+    const items = (q, key) => (q.r || []).map((r) => key && r === key ? `<b>${esc(r)}</b>` : esc(r)).join(' · ');
+    let h = quests.map((qid) => { const q = REWARDS[qid]; return `<div class="reward"><b>${esc(q.n)}</b> <span class="z">(${esc(shortName(s.zone))}${q.npc ? ', ' + esc(q.npc) : ''})</span>: ${s.reward ? `<b>${esc(s.reward)}</b>` : items(q)}${q.nota ? `<div class="line muted small">${esc(q.nota)}</div>` : ''}</div>`; }).join('');
+    h += soon.map(({ q, step }, k) => { const x = REWARDS[q]; return `<div class="reward${k === 0 && !quests.length ? '' : ' later'}"><b>${esc(x.n)}</b> <span class="z">(${esc(shortName(step.zone))})</span>: ${items(x, step.reward)}</div>`; }).join('');
+    $('questBody').innerHTML = h || '<div class="line muted">Nenhuma entrega de quest no resto deste ato.</div>';
   }
   function actLevelRange(act) {
     const lv = st.all.filter((x) => x.act === act).map((x) => (AREAS[x.area] || {}).lv).filter((v) => v);
     return lv.length ? { start: Math.min(...lv), end: Math.max(...lv) } : null;
   }
+  // Build e regex da loja, condensadas: gems da etapa numa linha, a regex numa caixa, copiar no rodapé.
+  function rxBlock(title, gems, rx, foot) {
+    return `<div class="rx-block"><div class="line"><b>${esc(title)}</b>${gems ? ` ${gems}` : ''}</div>${rx ? `<div class="rx">${esc(rx)}</div>` : ''}<div class="fold"><span>${foot}</span>${rx ? `<button class="lnk" data-copy="${esc(rx)}">📋 copiar</button>` : ''}</div></div>`;
+  }
   function renderRegex(s) {
     const body = $('regexBody');
-    let h = '';
-    // 1) a etapa da build do Finder (loadouts): regex da loja deste ato e de afixos
+    let h = '', tag = 'build';
     const b = st.snap.build || {};
     if (b.stages && b.stages.length) {
       const { here, now } = stagesForStep(s);
       const stg = here || now;
       if (stg) {
-        const rx = stageRegex(stg, s);
-        if (rx) h += `<div class="rx-act cur"><div class="rx-head"><b>${esc(stg.titulo)}</b><span class="rx-lv">loja do ato ${s.act}</span><span class="spacer"></span><button class="copy" data-copy="${esc(rx)}">📋 Copiar</button></div><span class="regex">${esc(rx)}</span><div class="rx-gems">ligações desta etapa e da próxima, botas com movimento, arma, escudo, joalheria e as gems a comprar</div></div>`;
-        if (stg.regex_afixos) h += `<div class="rx-act"><div class="rx-head"><b>Afixos do plano</b><span class="rx-lv">caçar upgrade</span><span class="spacer"></span><button class="copy" data-copy="${esc(stg.regex_afixos)}">📋 Copiar</button></div><span class="regex">${esc(stg.regex_afixos)}</span></div>`;
+        tag = `build · ${esc(stg.titulo)}`;
+        const g = mainGroup(stg);
+        const gems = g ? g.gems.filter((x) => x.liberada !== false).map((x) => esc(x.name)).join(' + ') : '';
+        const pk = (stg.pegar || []).filter((x) => x.aqui).map((x) => `${esc(x.name)} (${x.tipo === 'missao' ? 'recompensa de ' + esc(x.npc) : x.tipo === 'compra' ? 'compra de ' + esc(x.npc) : 'drop'})`);
+        h += rxBlock('Gems', gems || '—', stageRegex(stg, s), `Regex da loja · Ato ${s.act}${pk.length ? ' · pegar: ' + pk.join(', ') : ''}`);
+        if (stg.regex_afixos) h += rxBlock('Afixos do plano', '', stg.regex_afixos, 'caçar upgrade na loja');
       }
     }
-    // 2) build por etapas lida da pasta (etapas.md): a etapa que cabe no ato
     const rxb = ((st.snap.rx || {}).list || []).find((x) => x.path === cfg().regexBuild);
     if (rxb) {
       const r = actLevelRange(s.act);
       const fit = r ? rxb.etapas.filter((e) => e.level <= r.end) : [];
       const e = fit.length ? fit[fit.length - 1] : rxb.etapas[0];
       if (e) {
+        if (tag === 'build') tag = `build · etapa L${e.level}`;
         const gems = (e.gems || []).map((g) => esc(g.replace(/~~/g, ''))).join(' · ');
-        h += `<div class="rx-act"><div class="rx-head"><b>${esc(rxb.nome)}</b><span class="rx-lv">etapa L${e.level}${e.respec ? ' respec' : ''}${r ? ` · zonas ${r.start}-${r.end}` : ''}</span><span class="spacer"></span>${e.regex ? `<button class="copy" data-copy="${esc(e.regex)}">📋 Copiar</button>` : '<span class="rx-lv">sem gear planejada</span>'}</div>${e.regex ? `<span class="regex">${esc(e.regex)}</span>` : ''}${gems ? `<div class="rx-gems">${gems}</div>` : ''}</div>`;
+        h += rxBlock(rxb.nome, gems, e.regex || '', `etapa L${e.level}${e.respec ? ' respec' : ''}${r ? ` · zonas ${r.start}-${r.end}` : ''}${e.regex ? '' : ' · sem gear planejada'}`);
       }
     }
-    // 3) o guia de build (Mobalytics) desta variante
     const g = GUIDES[cfg().buildGuide];
     const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
-    if (v && v.regex) h += `<div class="rx-act"><div class="rx-head"><b>${esc(g.name)}</b><span class="rx-lv">guia, ${esc(v.title || 'variante')}</span><span class="spacer"></span><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar</button></div><span class="regex">${esc(v.regex)}</span></div>`;
-    if (!h) h = '<div class="it-line muted">Nenhuma build escolhida. Em ⚙ no overlay: build do Finder, build por etapas (Regex) ou guia de build.</div>';
-    body.innerHTML = h;
+    if (v && v.regex) h += rxBlock(g.name, '', v.regex, `guia, ${esc(v.title || 'variante')}`);
+    $('regexTag').innerHTML = tag;
+    body.innerHTML = h || '<div class="line muted">Nenhuma build escolhida. Em ⚙ no overlay: build do Finder, build por etapas (Regex) ou guia de build.</div>';
     wireCopy(body);
   }
+
+  // ---------- REFERÊNCIA: NPCs, checklist, dicas ----------
   function renderNpc(s) {
     const away = transitArea(s);
     const town = [AREAS[away || s.area], AREAS[s.area]].find((x) => x && x.town);
     const act = town ? town.act : s.act;
     const n = (TIPS.npcs || {})[act] || {};
-    const who = [n.gamble && `gamble: <b>${esc(n.gamble)}</b>`, n.martial && `marcial: <b>${esc(n.martial)}</b>`, n.caster && `caster: <b>${esc(n.caster)}</b>`, n.extra && esc(n.extra)].filter(Boolean).join(' · ');
-    $('npcTitle').textContent = town ? `Atalhos nos NPCs · ${town.n}` : `NPCs do ${act === 6 ? 'Interlúdio' : 'Ato ' + act}`;
-    let h = who ? `<div class="it-line">${who}</div>` : '';
-    if (town && TIPS.keys) h += `<div class="it-keys">${TIPS.keys.map((x) => `<div class="it-line"><span class="k">${esc(x.k)}</span>${esc(x.t)}</div>`).join('')}</div>`;
-    else if (TIPS.keys) h += '<div class="it-line muted small">Os atalhos de clique aparecem quando você estiver na cidade.</div>';
-    $('npcCard').classList.toggle('hidden', !h);
+    const who = [n.gamble && `gamble <b>${esc(n.gamble)}</b>`, n.martial && `marcial <b>${esc(n.martial)}</b>`, n.caster && `caster <b>${esc(n.caster)}</b>`, n.extra && esc(n.extra)].filter(Boolean).join(' · ');
+    let h = who ? `<div class="ref-row"><span>NPCs do ${act === 6 ? 'Interlúdio' : 'Ato ' + act}: ${who}</span></div>` : '';
+    if (town && TIPS.keys) h += `<div class="it-keys">${TIPS.keys.map((x) => `<div class="line small"><span class="k">${esc(x.k)}</span>${esc(x.t)}</div>`).join('')}</div>`;
     $('npcBody').innerHTML = h;
   }
-  let setupOpen = null;   // null = automático (aberto enquanto falta algo e a rota está no começo)
+  let setupOpen = false;
   function renderSetup(s) {
     const list = TIPS.setup || [];
-    if (!list.length) { $('setupCard').classList.add('hidden'); return; }
     const done = cfg().setupDone || {};
     const left = list.filter((_, i) => !done[i]).length;
-    $('setupTitle').textContent = left ? `Antes de começar · ${left} de ${list.length} por fazer` : 'Antes de começar · tudo feito';
-    const open = setupOpen !== null ? setupOpen : (left > 0 && st.idx < 3);
-    $('setupToggle').textContent = open ? 'esconder' : 'mostrar';
-    $('setupBody').classList.toggle('hidden', !open);
+    $('setupTitle').textContent = 'Antes de começar';
+    $('setupToggle').textContent = setupOpen ? 'esconder ▾' : (left ? `${left} de ${list.length} por fazer ▸` : 'tudo feito ▸');
+    $('setupBody').classList.toggle('hidden', !setupOpen || !list.length);
     $('setupBody').innerHTML = list.map((x, i) => `<label class="${done[i] ? 'done' : ''}"><input type="checkbox" data-i="${i}"${done[i] ? ' checked' : ''}><span>${esc(x.t)}${x.why ? `<small>${esc(x.why)}</small>` : ''}</span></label>`).join('');
     $('setupBody').querySelectorAll('input').forEach((cb) => cb.addEventListener('change', () => {
       const d = { ...(cfg().setupDone || {}) }; if (cb.checked) d[cb.dataset.i] = true; else delete d[cb.dataset.i];
@@ -627,7 +728,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 4000);
   }
   function wireCopy(root) {
-    root.querySelectorAll('button[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
       await window.overlay.copyText(b.dataset.copy);
       showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendor)');
     }));
@@ -646,7 +747,7 @@
     applyVisuals();
     renderTop(s); renderStrip(s);
     renderHere(s); renderActMap(s); renderNext(s); renderSkips(s);
-    renderStep(s); renderTabs(); renderZona(s); renderGuia(s); renderBuild(s); renderFix();
+    renderNow(s); renderBuss(s); renderDetails(s);
     renderItems(s); renderQuests(s); renderRegex(s); renderNpc(s); renderSetup(s);
   }
 
@@ -662,8 +763,16 @@
     $('buildRefresh').addEventListener('click', () => { cmd({ a: 'stages' }); showToast('Recarregando as etapas do Finder…'); });
     $('fixRefresh').addEventListener('click', () => cmd({ a: 'fix' }));
     $('regexRefresh').addEventListener('click', () => { cmd({ a: 'regex' }); cmd({ a: 'stages' }); showToast('Procurando builds…'); });
-    $('setupToggle').addEventListener('click', () => { setupOpen = $('setupBody').classList.contains('hidden'); renderSetup(cur()); });
-    $('tipsToggle').addEventListener('click', () => { const ul = $('tipsList'); ul.classList.toggle('hidden'); $('tipsToggle').textContent = ul.classList.contains('hidden') ? 'mostrar' : 'esconder'; });
+    $('detailsToggle').addEventListener('click', () => {
+      const p = cfg().panel || {}, v = !p.details;
+      if (st.snap && st.snap.cfg) st.snap.cfg.panel = { ...p, details: v };
+      window.overlay.setConfig({ panel: { details: v } });
+      const s = cur(); if (s) renderDetails(s);
+      if (v && st.tab === 'fix' && st.snap.fix && !st.snap.fix.data && !st.snap.fix.loading) cmd({ a: 'fix' });
+    });
+    $('skipsToggle').addEventListener('click', () => { st.skipsOpen = !st.skipsOpen; const s = cur(); if (s) renderSkips(s); });
+    $('setupToggle').addEventListener('click', () => { setupOpen = !setupOpen; renderSetup(cur()); });
+    $('tipsToggle').addEventListener('click', () => { st.tipsOpen = !st.tipsOpen; $('tipsList').classList.toggle('hidden', !st.tipsOpen); $('tipsToggle').textContent = st.tipsOpen ? 'esconder ▾' : 'mostrar ▸'; });
     $('tipsList').innerHTML = (R.tips || []).map((t) => `<li>${esc(t)}</li>`).join('');
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' && e.altKey) cmd({ a: 'next' });
@@ -676,8 +785,9 @@
     });
     window.overlay.onPanelState((snap) => {
       st.snap = snap;
+      window.__snap = snap;   // dev: --panelexec pode ler o último retrato
       st.visited = new Set(snap.visited || []);
-      render();
+      try { render(); } catch (e) { console.error(e); $('nowBig').textContent = `Erro no painel: ${e.message} (${String(e.stack || '').split(/\n/)[1] || ''})`; }
       tick();
     });
     setInterval(tick, 1000);

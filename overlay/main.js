@@ -249,7 +249,12 @@ function togglePanel(force) {
 }
 ipcMain.on('panel:ready', () => { panelReady = true; sendPanel(); if (lastStatus && panelWin) panelWin.webContents.send('log:event', lastStatus); });
 ipcMain.on('panel:sync', (_e, snap) => { panelSnap = snap; sendPanel(); });
-ipcMain.on('panel:cmd', (_e, cmd) => { if (win && !win.isDestroyed()) win.webContents.send('panel:cmd', cmd); });
+ipcMain.on('panel:cmd', (_e, cmd) => {
+  // a fila da zona (painel v2) mexe no marco da bússola, que vive aqui; o resto vai para a principal
+  if (cmd && cmd.a === 'compassSet') { if (compass.area) { compass.idx[compass.area] = Math.max(0, Math.min(cmd.i | 0, NAV_LEN[compass.area] || 0)); sendCompass(); } return; }
+  if (cmd && cmd.a === 'compassStep') { compassStep(cmd.d === -1 ? -1 : 1); return; }
+  if (win && !win.isDestroyed()) win.webContents.send('panel:cmd', cmd);
+});
 ipcMain.handle('panel:toggle', (_e, force) => togglePanel(force));
 ipcMain.handle('panel:maximize', () => { if (!panelWin) return false; if (panelWin.isMaximized()) panelWin.unmaximize(); else panelWin.maximize(); return panelWin.isMaximized(); });
 ipcMain.handle('panel:minimize', () => { if (panelWin) panelWin.minimize(); });
@@ -359,13 +364,10 @@ ipcMain.handle('config:get', () => config);
 ipcMain.handle('config:set', (e, patch) => {
   const prevClient = config.clientTxt;
   const prevHk = JSON.stringify(config.hotkeys);
-  const prevCompass = config.compass || {};
+  // os objetos aninhados são mesclados com o que já havia (um patch { panel: { details } } não pode apagar bounds/tab/fontScale)
+  const prev = { hotkeys: config.hotkeys || {}, finder: config.finder || {}, guide: config.guide || {}, compass: config.compass || {}, panel: config.panel || {} };
   config = { ...config, ...patch };
-  if (patch.hotkeys) config.hotkeys = { ...config.hotkeys, ...patch.hotkeys };
-  if (patch.finder) config.finder = { ...(config.finder || {}), ...patch.finder };
-  if (patch.guide) config.guide = { ...(config.guide || {}), ...patch.guide };
-  if (patch.compass) config.compass = { ...prevCompass, ...patch.compass };
-  if (patch.panel) config.panel = { ...(config.panel || {}), ...patch.panel };
+  for (const k of Object.keys(prev)) if (patch[k]) config[k] = { ...prev[k], ...patch[k] };
   saveConfig(config);
   // mudança feita noutra janela (painel): a principal recarrega a config e re-renderiza
   if (win && !win.isDestroyed() && e.sender !== win.webContents) win.webContents.send('config:changed', config);

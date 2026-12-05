@@ -15,6 +15,9 @@
       <div id="progress" title="Passos do ato"><div id="progressBar"></div></div>
       <span id="timer" class="timer" title="Tempo de jogo da run (pausas de mais de 10 min entre zonas são descontadas)">00:00:00</span>
       <span id="splits" class="splits"></span>
+      <span class="legend" title="Cada cartão tem a cor do seu assunto">
+        <span><i class="c-zona"></i>zona</span><span><i class="c-agora"></i>agora</span><span><i class="c-buss"></i>bússola</span><span><i class="c-gear"></i>gearing</span><span><i class="c-ref"></i>referência</span>
+      </span>
       <span class="spacer"></span>
       <span id="player" class="player"></span>
       <span id="status" class="status"><i id="statusDot" class="dot off"></i><span id="statusText" class="muted">Client.txt</span></span>
@@ -29,79 +32,80 @@
     <div id="actStrip" class="actstrip"></div>
 
     <main id="cols">
-      <!-- Onde estou -->
+      <!-- ZONA: onde estou -->
       <section id="colL" class="col">
-        <div class="card here" id="hereCard">
-          <span class="kicker">Você está aqui</span>
+        <div class="card c-zona" id="hereCard">
+          <div class="kicker">Zona <span class="tag">onde estou</span></div>
           <div id="hereZone" class="zone-name">Zona</div>
           <div id="hereMeta" class="meta"></div>
-          <div id="nextExit" class="blk next-exit"></div>
-          <div id="exits" class="blk exits"></div>
+          <div id="nextExit" class="blk"></div>
+          <div id="exits" class="fold"></div>
         </div>
-        <div class="card" id="mapCard">
-          <div class="card-head"><h3>Mapa do ato</h3><span class="spacer"></span><span class="muted small">clique numa zona para pular até ela</span></div>
+        <div class="card c-zona" id="mapCard">
+          <div class="kicker">Zona <span class="tag">mapa do ato</span><span class="spacer"></span><span class="hint">clique numa zona para pular até ela</span></div>
           <svg id="actMap" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa esquemático do ato"></svg>
           <div class="am-legend"><span class="am-k cur">você</span><span class="am-k nxt">próxima</span><span class="am-k seen">já passou</span><span class="am-k off">fora da rota</span><span class="am-wp">◆ waypoint</span></div>
         </div>
-        <div class="card" id="nextCard">
-          <div class="card-head"><h3>Depois</h3></div>
-          <div id="nextList" class="next"></div>
-        </div>
-        <div class="card" id="skipsCard">
-          <div class="card-head"><h3 id="skipsTitle">Skips neste ato</h3></div>
-          <ul id="skipsList" class="skips"></ul>
+        <div class="card c-ref" id="nextCard">
+          <div class="kicker">Referência <span class="tag" id="nextTag">depois</span></div>
+          <div id="nextList"></div>
+          <div class="fold" id="skipsFold"><span id="skipsTitle">Skips neste ato</span><button class="lnk" id="skipsToggle">mostrar ▸</button></div>
+          <ul id="skipsList" class="skips hidden"></ul>
         </div>
       </section>
 
-      <!-- O que fazer -->
+      <!-- AGORA: a fila da zona -->
       <section id="colC" class="col">
-        <div class="card current" id="stepCard">
-          <div id="todoLabel" class="kicker">O que fazer aqui</div>
-          <div id="curDir" class="dir"></div>
-          <div id="curTitle" class="title">Carregando rota…</div>
-          <div id="curReward"></div>
-          <ul id="curNotes" class="notes"></ul>
-          <div id="curInline"></div>
-          <div id="zoneTodo" class="todo"></div>
+        <div class="card c-agora" id="nowCard">
+          <div class="kicker">Agora <span class="tag" id="nowTag"></span></div>
+          <div id="nowBig" class="big">Carregando rota…</div>
+          <div id="nowSub" class="sub"></div>
+          <div id="queue" class="queue"></div>
+          <div id="nowKeys" class="keys"></div>
           <div id="guideHere"></div>
         </div>
-        <div id="tabs" class="tabs"></div>
-        <div class="card tabbox" id="tab-zona"><div id="zonaBody"></div></div>
-        <div class="card tabbox" id="tab-guia"><div id="guiaBody"></div></div>
-        <div class="card tabbox" id="tab-build">
-          <div class="card-head"><h3>Build por etapas (Finder)</h3><span class="spacer"></span><button id="buildRefresh" class="icon small" title="Recarregar as etapas do Finder">↻</button></div>
-          <div id="buildBody"></div>
+        <div class="card c-buss" id="bussCard">
+          <div class="kicker">Bússola <span class="tag">regra do layout</span></div>
+          <div id="bussBody"></div>
         </div>
-        <div class="card tabbox" id="tab-fix">
-          <div class="card-head"><h3>Consertar: o que está mais longe do plano</h3><span class="spacer"></span><button id="fixRefresh" class="icon small" title="Medir de novo (depois de importar o personagem no PoB e salvar o Snapshot)">↻</button></div>
-          <div id="fixBody"></div>
+        <div class="card c-ref" id="detailsCard">
+          <div class="fold tight"><span>Detalhes da zona, guia de build, Build (Finder), Consertar (PoB)</span><button class="lnk" id="detailsToggle">abrir ▸</button></div>
+          <div id="details" class="hidden">
+            <div id="tabs" class="tabs"></div>
+            <div class="tabbox" id="tab-zona"><div id="zonaBody"></div></div>
+            <div class="tabbox" id="tab-guia"><div id="guiaBody"></div></div>
+            <div class="tabbox" id="tab-build">
+              <div class="card-head"><h3>Build por etapas (Finder)</h3><span class="spacer"></span><button id="buildRefresh" class="icon small" title="Recarregar as etapas do Finder">↻</button></div>
+              <div id="buildBody"></div>
+            </div>
+            <div class="tabbox" id="tab-fix">
+              <div class="card-head"><h3>Consertar: o que está mais longe do plano</h3><span class="spacer"></span><button id="fixRefresh" class="icon small" title="Medir de novo (depois de importar o personagem no PoB e salvar o Snapshot)">↻</button></div>
+              <div id="fixBody"></div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- O que preciso -->
+      <!-- GEARING e REFERÊNCIA -->
       <section id="colR" class="col">
-        <div class="card" id="itemsCard">
-          <div class="card-head"><h3>Itens nesta zona</h3></div>
+        <div class="card c-gear" id="itemsCard">
+          <div class="kicker">Gearing <span class="tag" id="itemsTag">o que procurar agora</span></div>
           <div id="itemsBody"></div>
         </div>
-        <div class="card" id="questCard">
-          <div class="card-head"><h3>Recompensas das quests</h3></div>
+        <div class="card c-gear" id="questCard">
+          <div class="kicker">Gearing <span class="tag">próxima recompensa</span></div>
           <div id="questBody"></div>
         </div>
-        <div class="card" id="regexCard">
-          <div class="card-head"><h3>Regex da loja</h3><span class="spacer"></span><button id="regexRefresh" class="icon small" title="Procurar builds de novo na pasta do Finder">↻</button></div>
+        <div class="card c-gear" id="regexCard">
+          <div class="kicker">Gearing <span class="tag" id="regexTag">build</span><span class="spacer"></span><button id="regexRefresh" class="icon small" title="Procurar builds de novo na pasta do Finder">↻</button></div>
           <div id="regexBody"></div>
         </div>
-        <div class="card" id="npcCard">
-          <div class="card-head"><h3 id="npcTitle">Atalhos nos NPCs</h3></div>
+        <div class="card c-ref" id="refCard">
+          <div class="kicker">Referência</div>
           <div id="npcBody"></div>
-        </div>
-        <div class="card" id="setupCard">
-          <div class="card-head"><h3 id="setupTitle">Antes de começar</h3><span class="spacer"></span><button id="setupToggle" class="link small">mostrar</button></div>
+          <div class="ref-row"><span id="setupTitle">Antes de começar</span><button class="lnk" id="setupToggle">mostrar ▸</button></div>
           <div id="setupBody" class="setup hidden"></div>
-        </div>
-        <div class="card" id="tipsCard">
-          <div class="card-head"><h3>Dicas de rush</h3><span class="spacer"></span><button id="tipsToggle" class="link small">mostrar</button></div>
+          <div class="ref-row"><span>Dicas de rush</span><button class="lnk" id="tipsToggle">mostrar ▸</button></div>
           <ul id="tipsList" class="tips hidden"></ul>
         </div>
       </section>

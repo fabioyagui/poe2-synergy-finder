@@ -40,8 +40,9 @@ const DEFAULTS = {
   // começam desligadas. Ctrl+Alt+H mostra o overlay; Ctrl+Alt+B liga a bússola.
   overlayShown: false,
   compass: { on: false, side: 'left' },
-  // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba do meio, tamanho da fonte
-  panel: { on: true, bounds: null, tab: 'zona', fontScale: 1.0 },
+  // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba dos detalhes, tamanho da fonte,
+  // bloco de detalhes (abas Zona / Guia / Build / Consertar) aberto ou dobrado
+  panel: { on: true, bounds: null, tab: 'zona', fontScale: 1.0, details: false },
   hotkeys: {
     next: 'Ctrl+Alt+Right',
     prev: 'Ctrl+Alt+Left',
