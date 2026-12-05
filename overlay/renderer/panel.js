@@ -851,9 +851,26 @@
     if (want && !list.some((b) => b.path === want)) sel.innerHTML += `<option value="${esc(want)}">${esc(want.split(/[\\/]/).pop().replace(/\.loadouts\.xml$/, ''))} (não achei o arquivo)</option>`;
     sel.value = want;
   }
+  // seletor do personagem da ficha (conta GGG pela sessão do PoB 2); vazio = o do levelup do Client.txt
+  let charSig = '';
+  function renderCharSelect() {
+    const sel = $('panelChar');
+    // o marcado como atual na conta primeiro, depois por liga e nível; a classe vem com o índice da ascendência (Witch3)
+    const list = (st.snap.chars || []).slice().sort((a, b) => (b.atual ? 1 : 0) - (a.atual ? 1 : 0) || String(a.liga || '').localeCompare(String(b.liga || '')) || (b.nivel || 0) - (a.nivel || 0));
+    const want = st.snap.fichaChar || '';
+    const auto = st.snap.playerName ? `auto (Client.txt: ${st.snap.playerName})` : 'auto (Client.txt)';
+    const sig = list.map((c) => c.nome + c.nivel).join('|') + '#' + want + '#' + auto + '#' + (st.snap.charsError || '');
+    if (sig === charSig) return;
+    charSig = sig;
+    sel.innerHTML = `<option value="">${esc(auto)}</option>` + list.map((c) => `<option value="${esc(c.nome)}" title="${esc(c.liga || '')}">${c.atual ? '● ' : ''}${esc(c.nome)} · ${esc(String(c.classe || '').replace(/\d+$/, ''))} L${esc(c.nivel || '?')} · ${esc(String(c.liga || '').replace(/ \(PL\d+\)$/, ''))}</option>`).join('');
+    if (want && !list.some((c) => c.nome === want)) sel.innerHTML += `<option value="${esc(want)}">${esc(want)}</option>`;
+    if (!list.length && st.snap.charsError) sel.innerHTML += `<option value="" disabled>(conta GGG: ${esc(st.snap.charsError)})</option>`;
+    sel.value = want;
+  }
   const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
   function renderChar() {
     renderBuildSelect();
+    renderCharSelect();
     const F = st.snap.ficha || {};
     const f = F.data;
     const when = $('charWhen');
@@ -1056,6 +1073,8 @@
     $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
     $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
     $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
+    $('panelChar').addEventListener('click', () => cmd({ a: 'chars' }));   // a lista de personagens pode ter mudado (personagem novo)
+    $('panelChar').addEventListener('change', (e) => { cmd({ a: 'setChar', name: e.target.value || null }); showToast(e.target.value ? `Ficha: baixando ${e.target.value}…` : 'Ficha: o personagem do Client.txt'); });
     $('guideImport').addEventListener('click', () => { const u = $('guideUrl').value.trim(); if (!u) { showToast('Cole o link do guia primeiro'); return; } cmd({ a: 'guideImport', url: u }); showToast('Importando o guia… (1 a 3 min; o painel recarrega no fim)'); });
     $('guideUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('guideImport').click(); });
     $('itemPaste').addEventListener('click', () => { const t = $('itemPasteText').value.trim(); cmd({ a: 'itemPreview', text: t || null }); $('itemPasteText').value = ''; });

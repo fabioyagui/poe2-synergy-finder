@@ -170,3 +170,12 @@ encaixes 7960 e 26196 sem joia): é o guia como o PoB o mede.
 
 Também em 2026-12-05: a captura (`--screenshot`) não abre mais a overlay, a bússola nem a janela do guia (`HIDE_INGAME`
 em `main.js`, a menos que se passe `--overlayshot`): o autor joga enquanto a sessão testa, e o painel é a tela principal.
+
+## Escolher o personagem da ficha (fim de 2026-12-05)
+
+O autor criou um personagem novo e a ficha continuou no anterior. Causa: a ficha pedia `name=` do último levelup do
+Client.txt, e o Finder, sem ficha gravada desse nome, devolvia a mais recente (do personagem antigo); o painel mostrava essa
+e não baixava a certa. Agora: seletor **personagem** na ficha do painel (lista da conta GGG pela sessão do PoB 2, o atual
+marcado com ●, ordenado por liga e nível; `fichaChar` na config; auto = o do Client.txt, e só se ele ainda existe na conta,
+senão o marcado como atual), e quando a ficha gravada é de outro personagem o overlay mostra essa enquanto baixa a do
+nome pedido. Os seletores de personagem e de build ficaram numa linha própria sob o título do cartão.

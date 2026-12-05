@@ -65,9 +65,12 @@
       <section id="colC" class="col">
         <div class="card c-char" id="charCard">
           <div class="kicker">Personagem <span class="tag" id="charTag">ficha</span>
-            <label class="follow" title="A build por etapas a seguir (pasta builds-teste do Finder, gerada por lab stages): Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível">seguir <select id="panelBuild"><option value="">— só os alvos do juiz —</option></select></label>
             <span class="spacer"></span><span class="hint" id="charWhen"></span>
             <button id="fichaRefresh" class="icon small" title="Atualizar a ficha agora: o Finder baixa o personagem da conta GGG (sessão do PoB 2), grava o Snapshot e mede no PoB. Sozinho, a ficha atualiza ao subir de nível e ao entrar na cidade (no máximo a cada 2 min).">⤓ atualizar</button></div>
+          <div class="char-pick">
+            <label class="follow" title="Qual personagem da conta GGG a ficha baixa e mede. Auto = o do último levelup no Client.txt (um personagem novo só aparece ali depois de subir de nível).">personagem <select id="panelChar"><option value="">auto (Client.txt)</option></select></label>
+            <label class="follow" title="A build por etapas a seguir (pasta builds-teste do Finder, gerada por lab stages): Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível">seguir <select id="panelBuild"><option value="">— só os alvos do juiz —</option></select></label>
+          </div>
           <div id="charHead" class="char-head"></div>
           <div id="charStats" class="stats"></div>
           <div class="char-two">

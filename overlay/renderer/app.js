@@ -985,12 +985,30 @@
   // guardados na biblioteca do Finder (colados na interface dele) e mostra os dois erros se nada servir.
   const lower = (x) => String(x || '').toLowerCase();
   const enc = encodeURIComponent;
-  // O personagem da conta GGG quando o Client.txt ainda não disse o nome: o marcado como atual, senão o de maior nível.
-  async function gggCurrentName() {
-    if (state.playerName) return state.playerName;
+  // Personagens da conta GGG (sessão do PoB 2) para o seletor da ficha; `fichaChar` na config é a escolha do autor
+  // (2026-12-05: um personagem novo não tem levelup no Client.txt ainda, e a ficha ficava no anterior).
+  const chars = { list: [], error: null, at: 0 };
+  async function loadCharList(force) {
+    if (!force && Date.now() - chars.at < 600000 && chars.list.length) return chars.list;
     const list = await window.overlay.finderGet('/api/pob/characters?source=ggg');
-    if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
-    const chars = list.personagens || [];
+    if (!list || list.ok === false) { chars.error = (list && list.erro) || 'o Finder não respondeu'; syncPanel(); throw new Error(chars.error); }
+    chars.list = list.personagens || []; chars.error = null; chars.at = Date.now(); syncPanel();
+    return chars.list;
+  }
+  // o personagem da ficha: o escolhido no painel, senão o do levelup do Client.txt
+  function fichaName() { return state.cfg.fichaChar || state.playerName || null; }
+  async function setFichaChar(name) {
+    state.cfg.fichaChar = name || null;
+    await window.overlay.setConfig({ fichaChar: state.cfg.fichaChar });
+    ficha.at = 0; ficha.data = null; ficha.error = null;
+    loadFicha(true, 'manual');
+  }
+  // O personagem da conta GGG quando nem o painel nem o Client.txt disseram o nome: o marcado como atual, senão o de maior nível.
+  async function gggCurrentName() {
+    if (state.cfg.fichaChar) return state.cfg.fichaChar;
+    const chars = await loadCharList(false);
+    // o nome do Client.txt só vale se o personagem ainda existe na conta (um apagado ficava preso na ficha)
+    if (state.playerName && chars.some((c) => lower(c.nome) === lower(state.playerName))) return state.playerName;
     const pick = chars.find((c) => c.atual) || chars.slice().sort((a, b) => (b.nivel || 0) - (a.nivel || 0))[0];
     if (!pick) throw new Error('a conta GGG não tem personagem');
     return pick.nome;
@@ -1001,7 +1019,7 @@
     if (!list || list.ok === false) throw new Error((list && list.erro) || 'o Finder não respondeu');
     const chars = list.personagens || [];
     if (!chars.length) throw new Error('nenhum JSON de personagem guardado no Finder (Minha conta GGG → Snapshot JSON oficial)');
-    const mine = state.playerName && chars.find((c) => lower(c.nome) === lower(state.playerName));
+    const mine = fichaName() && chars.find((c) => lower(c.nome) === lower(fichaName()));
     return (mine || chars.slice().sort((a, b) => String(b.importado_em).localeCompare(String(a.importado_em)))[0]).id;
   }
   // Ficha do personagem (painel): itens e gems como o jogo mostra (JSON da GGG), medidas e alvos do PoB (Consertar).
@@ -1057,7 +1075,13 @@
     const plan = f.build ? '&plan=' + enc(f.build) : '';
     let r = null;
     const errors = [];
-    if (!refresh) r = await window.overlay.finderGet('/api/pob/ficha?cache=1' + (state.playerName ? '&name=' + enc(state.playerName) : '') + plan);
+    if (!refresh) r = await window.overlay.finderGet('/api/pob/ficha?cache=1' + (fichaName() ? '&name=' + enc(fichaName()) : '') + plan);
+    if (!refresh && r && r.ok !== false && r.personagem && fichaName() && lower(r.personagem.nome) !== lower(fichaName())) {
+      // a ficha gravada é de outro personagem (o Finder devolve a mais recente quando a do nome ainda não existe):
+      // mostra essa enquanto baixa a certa (era o que prendia a ficha no personagem anterior, 2026-12-05)
+      ficha.data = r; ficha.error = null; ficha.loading = false; syncPanel();
+      return loadFicha(true, why || 'troca');
+    }
     else {
       try {
         r = await window.overlay.finderGet('/api/pob/ficha?refresh=1&name=' + enc(await gggCurrentName()) + plan);
@@ -1451,6 +1475,7 @@
         build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
         rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan },
         builds: build.list,
+        chars: chars.list, charsError: chars.error, fichaChar: state.cfg.fichaChar || null, playerName: state.playerName,
         ficha: { data: ficha.data, error: ficha.error, loading: ficha.loading, at: ficha.at, why: ficha.why },
         itemPreview: { data: itemPreview.data, error: itemPreview.error, loading: itemPreview.loading }
       });
@@ -1636,6 +1661,8 @@
       else if (c.a === 'fix') loadFix();
       else if (c.a === 'import') importCharacter();
       else if (c.a === 'ficha') loadFicha(true, 'manual');
+      else if (c.a === 'setChar') setFichaChar(c.name || null);
+      else if (c.a === 'chars') loadCharList(true).catch(() => {});
       else if (c.a === 'setBuild') applyBuild(c.path);
       else if (c.a === 'genStages') generateStages(c.path || null);
       else if (c.a === 'itemPreview') previewItem(c.text || null);
@@ -1664,6 +1691,7 @@
     tick();
     state.timerHandle = setInterval(tick, 1000);
     loadBuildList();
+    loadCharList(false).catch(() => {});
     loadStages();
     loadRegexBuilds();
     loadFicha(false);
