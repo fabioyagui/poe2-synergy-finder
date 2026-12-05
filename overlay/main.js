@@ -207,8 +207,8 @@ setInterval(() => {
 // ---- Painel do 2º monitor: janela normal (com barra de tarefas), de tela cheia no monitor em que o overlay NÃO está ----
 // A janela principal (renderer/app.js) continua dona do estado (passo, zona, nível, builds): a cada render ela manda um
 // retrato por `panel:sync`, o main junta o estado da bússola e repassa ao painel; o painel devolve comandos
-// (`panel:cmd`: próximo passo, pular para um passo, recarregar) para a principal. Fechar o painel só o esconde da
-// config (panel.on = false); o atalho togglePanel (Ctrl+Alt+P) e a opção em ⚙ reabrem.
+// (`panel:cmd`: próximo passo, pular para um passo, recarregar) para a principal. O ✕ do painel encerra o programa
+// (`app:quit`); Ctrl+Alt+P e a opção em ⚙ escondem e reabrem o painel sem encerrar.
 let panelWin = null;
 let panelReady = false;
 let panelSnap = null;
@@ -259,6 +259,7 @@ ipcMain.on('panel:cmd', (_e, cmd) => {
 ipcMain.handle('panel:toggle', (_e, force) => togglePanel(force));
 ipcMain.handle('panel:maximize', () => { if (!panelWin) return false; if (panelWin.isMaximized()) panelWin.unmaximize(); else panelWin.maximize(); return panelWin.isMaximized(); });
 ipcMain.handle('panel:minimize', () => { if (panelWin) panelWin.minimize(); });
+ipcMain.handle('app:quit', () => app.quit());
 
 function startWatcher() {
   const p = FAKE_LOG || config.clientTxt || detectClientTxt();
@@ -498,11 +499,13 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock && !SCREENSHOT) {
   app.quit();
 } else {
-  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  // clicar no lançador com o overlay já rodando traz o painel à frente (nunca a janela do jogo, que fica escondida)
+  app.on('second-instance', () => { if (panelWin && !panelWin.isDestroyed()) { panelWin.show(); panelWin.focus(); } else createPanel(); });
   app.whenReady().then(() => {
     createWindow();
     createCompass();
-    if (!config.panel || config.panel.on !== false) createPanel();
+    // o painel é a tela principal (2026-12-05): abre sempre, mesmo que uma config antiga guarde panel.on = false
+    createPanel();
     registerHotkeys();
     startWatcher();
     startSnapshotWatcher();

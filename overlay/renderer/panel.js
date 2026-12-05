@@ -965,7 +965,7 @@
   function wire() {
     $('btnPrev').addEventListener('click', () => cmd({ a: 'prev' }));
     $('btnNext').addEventListener('click', () => cmd({ a: 'next' }));
-    $('btnClose').addEventListener('click', () => window.overlay.panelToggle(false));
+    $('btnClose').addEventListener('click', () => window.overlay.appQuit());
     $('btnMax').addEventListener('click', () => window.overlay.panelMaximize());
     $('btnMin').addEventListener('click', () => window.overlay.panelMinimize());
     const font = (d) => { const p = cfg().panel || {}; const v = Math.max(0.7, Math.min(1.6, Math.round(((p.fontScale || 1) + d) * 20) / 20)); if (st.snap) st.snap.cfg.panel = { ...p, fontScale: v }; applyVisuals(); window.overlay.setConfig({ panel: { fontScale: v } }); };

@@ -39,5 +39,6 @@ contextBridge.exposeInMainWorld('overlay', {
   onConfigChanged: (cb) => ipcRenderer.on('config:changed', (_e, c) => cb(c)),
   panelToggle: (force) => ipcRenderer.invoke('panel:toggle', force),
   panelMaximize: () => ipcRenderer.invoke('panel:maximize'),
-  panelMinimize: () => ipcRenderer.invoke('panel:minimize')
+  panelMinimize: () => ipcRenderer.invoke('panel:minimize'),
+  appQuit: () => ipcRenderer.invoke('app:quit')
 });

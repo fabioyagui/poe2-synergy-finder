@@ -97,7 +97,9 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   O painel não lê o Client.txt nem guarda progresso: a janela principal manda um retrato do estado a cada render
   (`panel:sync`, com a ficha) e o painel devolve comandos (`panel:cmd`: próximo passo, pular, recarregar, `ficha`;
   `compassSet`/`compassStep` mexem no marco da bússola em main.js). Posição, aba, detalhes abertos, modo da regex e
-  tamanho da fonte (A−/A+) ficam na config (`panel`). Fechar o painel só o desliga; ⚙ ou o atalho reabrem. Dev:
+  tamanho da fonte (A−/A+) ficam na config (`panel`). O painel abre sempre na partida, mesmo com `panel.on = false` guardado de antes, e um
+  segundo clique no lançador com o overlay já rodando traz o painel à frente (antes mostrava a janela do jogo); o ✕
+  encerra o programa, – minimiza, Ctrl+Alt+P esconde e reabre. A janela sobre o jogo só aparece por Ctrl+Alt+H. Dev:
   `--screenshot` também grava `<png>-panel.png` (`--panelexec` roda JS no painel antes; `--panelwait=<ms>` espera;
   `--compassidx=N` põe a bússola no marco N); um erro de render aparece no cartão Agora em vez de travar em
   "Carregando rota…". A CSP do painel aceita imagens de `127.0.0.1`/`localhost` (os ícones vêm do Finder).
