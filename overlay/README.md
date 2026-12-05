@@ -84,6 +84,9 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela ou personagem sem arma). O seletor
   **seguir** no cabeçalho escolhe a build por etapas a acompanhar (a mesma lista do ⚙; os Snapshot ficam de fora):
   Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível, e a medida refaz na hora.
+  O inventário é desenhado sobre a tela de inventário do próprio jogo (`renderer/img/inventario.webp`, captura do autor com
+  os itens apagados; arte da GGG): cada slot fica na posição medida na captura, em porcentagem, e os botões **I / II**
+  trocam o conjunto de armas.
   O grupo **gerar etapas** do mesmo seletor cria uma build por etapas com um clique: da build atual do Finder (a última
   carregada na página dele) ou de um Snapshot do PoB 2. O Finder abre a build no lab, roda `lab stages` e fecha
   (`GET /api/pob/stages/generate`, uns 10 a 30 s); a pasta sai em `builds-teste/<nome>/` e vira a build seguida.

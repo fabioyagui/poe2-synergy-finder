@@ -734,9 +734,12 @@
   // elmo em cima, peitoral no meio com os anéis ao lado, luvas e botas embaixo, cinto sob o peitoral, frascos e charms.
   // Conferido com a tela de inventário do jogo (screenshot do autor, 2026-12-05): frascos nos cantos de baixo (vida sob as
   // luvas, mana sob as botas) e a barra de três charms no centro, sob o cinto; o amuleto à direita do elmo, na metade de baixo.
-  // 8 colunas: a arma alinhada com a luva e a mao 2 com a bota (pedido do autor, 2026-12-05); frascos sob a luva e a bota.
-  const DOLL = { Weapon: [1, 1, 2, 4], Offhand: [7, 1, 2, 4], Helm: [4, 1, 2, 2], Amulet: [6, 2, 1, 1], BodyArmour: [4, 3, 2, 3], Ring: [3, 4, 1, 1], Ring2: [6, 4, 1, 1],
-    Gloves: [1, 5, 2, 2], Boots: [7, 5, 2, 2], Belt: [4, 6, 2, 1], Flask0: [1, 7, 1, 2], Flask1: [8, 7, 1, 2], Charm0: [3, 7, 1, 1], Charm1: [4, 7, 1, 1], Charm2: [5, 7, 1, 1] };
+  // Caixas dos slots medidas na tela de inventário do jogo (captura do autor, 2026-12-05, 829x733; img/inventario.webp é o
+  // recorte x 28-800, y 118-725): [x, y, largura, altura] em px da captura original; viram % para escalar com a coluna.
+  const ART_CROP = [28, 118, 772, 607];
+  const DOLL = { Weapon: [96, 153, 130, 262], Offhand: [614, 153, 130, 262], Helm: [355, 134, 130, 137], Amulet: [517, 259, 68, 72], BodyArmour: [355, 283, 130, 199],
+    Ring: [257, 345, 68, 70], Ring2: [517, 345, 68, 70], Gloves: [192, 425, 134, 137], Boots: [517, 425, 134, 137], Belt: [355, 494, 130, 68],
+    Flask0: [225, 579, 68, 134], Flask1: [548, 579, 68, 134], Charm0: [318, 611, 67, 69], Charm1: [385, 611, 67, 69], Charm2: [452, 611, 67, 69] };
   const SLOT_PT = { Weapon: 'arma', Offhand: 'mão 2', Helm: 'elmo', Amulet: 'amul.', BodyArmour: 'peitoral', Ring: 'anel', Ring2: 'anel', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Flask0: 'frasco', Flask1: 'frasco', Charm0: 'charm', Charm1: 'charm', Charm2: 'charm' };
   const TWO_HANDED = /Quarterstaff|Crossbow|Two Hand|Staff|Spear/i;
   const rar = (it) => 'r-' + String(it.raridade || 'normal').toLowerCase();
@@ -760,9 +763,10 @@
     const twoHanded = weapon && TWO_HANDED.test(weapon.base || '');
     const charms = items.filter((it) => it.tipo === 'charm').length;
     let h = '';
-    for (const [k, [c, r, w, hh]] of Object.entries(DOLL)) {
+    const pct = (v, i) => (100 * (v - (i % 2 ? ART_CROP[1] : ART_CROP[0])) / ART_CROP[2 + (i % 2)]).toFixed(2) + '%';
+    for (const [k, [x, y, w, hh]] of Object.entries(DOLL)) {
       const it = byKey[k];
-      const style = `grid-column:${c} / span ${w};grid-row:${r} / span ${hh}`;
+      const style = `left:${pct(x, 0)};top:${pct(y, 1)};width:${(100 * w / ART_CROP[2]).toFixed(2)}%;height:${(100 * hh / ART_CROP[3]).toFixed(2)}%`;
       if (it) {
         const open = it.encaixes ? it.encaixes - (it.runas || []).length : 0;
         h += `<div class="slot ${rar(it)}${st.selItem === dollKey(it) ? ' sel' : ''}" style="${style}" data-k="${dollKey(it)}" title="${esc(itemTitle(it))}">` +
@@ -772,7 +776,7 @@
         h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
       } else {
         const lbl = set2 && (k === 'Weapon' || k === 'Offhand') ? SLOT_PT[k] + ' II' : SLOT_PT[k];
-        h += `<div class="slot empty${w === 1 && hh === 1 ? ' one' : ''}" style="${style}" title="Slot vazio (${lbl}): qualquer item já ajuda (vida e resistência)"><span>${lbl}</span></div>`;
+        h += `<div class="slot empty${w < 100 && hh < 100 ? ' one' : ''}" style="${style}" title="Slot vazio (${lbl}): qualquer item já ajuda (vida e resistência)"><span>${lbl}</span></div>`;
       }
     }
     const swap = items.filter((it) => it.slot === 'Weapon2' || it.slot === 'Offhand2');
@@ -781,7 +785,7 @@
     let extra = '';
     $('wset').innerHTML = [1, 2].map((n) => `<button data-ws="${n}" class="${st.weaponSet === n ? 'on' : ''}${n === 2 && !swap.length ? ' none' : ''}" title="${n === 2 && !swap.length ? 'conjunto II vazio' : 'ver o conjunto ' + (n === 1 ? 'I' : 'II')}">${n === 1 ? 'I' : 'II'}</button>`).join('');
     if (jewels.length) extra += `<span>joias na árvore (${jewels.length}):</span>${jewels.map(mini).join('')}`;
-    return `<div class="doll">${h}</div>${extra ? `<div class="doll-extra">${extra}</div>` : ''}`;
+    return `<div class="doll"><img class="bg" src="img/inventario.webp" alt="" draggable="false">${h}</div>${extra ? `<div class="doll-extra">${extra}</div>` : ''}`;
   }
   function renderItemDetail(f) {
     const box = $('itemDetail');
@@ -875,7 +879,7 @@
   function fitDoll() {
     const box = $('charDoll'); if (!box) return;
     const w = box.clientWidth; if (!w) return;
-    const cell = Math.max(36, Math.min(80, Math.floor((w - 7 * 3) / 8)));
+    const cell = Math.max(30, Math.min(80, Math.floor(Math.min(w, 640) * 65 / 772)));   // uma célula do jogo = 65 px numa imagem de 772
     box.style.setProperty('--cell', cell + 'px');
   }
   if (window.ResizeObserver) new ResizeObserver(fitDoll).observe(document.body);
