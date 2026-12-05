@@ -23,7 +23,7 @@ from pathlib import Path
 
 from src import storage
 
-from . import diagnose, pob_api, snapshot_import
+from . import diagnose, judge, pob_api, snapshot_import, stages
 
 CACHE = storage.DATA / "cache" / "ficha"
 ICONS = storage.DATA / "cache" / "icons"
@@ -87,6 +87,31 @@ def skills_of(char: dict) -> list[dict]:
     return out
 
 
+DPS_FIELDS = ["CombinedDPS", "TotalDPS", "TotalDot", "AverageDamage", "Speed", "ManaCost"]
+
+
+def gem_dps(lab, xml: str) -> dict[str, dict]:
+    """DPS de cada skill ativa do snapshot, pelo nome da gem: o build já está carregado no lab (a medida do Consertar
+    é a última coisa que o motor fez), então só se seleciona cada grupo/skill e se lê o PoB. Mesma config da faixa
+    (inimigo padrão, sem cargas); `0` pode ser skill que o PoB não modela."""
+    out = {}
+    facts = judge.parse_build(stages.active_only(xml))
+    for i, g in enumerate(facts["groups"], 1):
+        if not g["enabled"]:
+            continue
+        actives = [x["name"] for x in g["gems"] if x["enabled"] and not diagnose._is_support(x)]
+        for j, name in enumerate(actives, 1):
+            try:
+                lab.select(i, j)
+                s = lab.stats(DPS_FIELDS)
+            except Exception:
+                continue
+            num = lambda k: float(s.get(k) or 0)
+            out[name] = {"dps": round(num("CombinedDPS") or num("TotalDPS")), "hit": round(num("AverageDamage")), "dot": round(num("TotalDot")),
+                         "por_segundo": round(num("Speed"), 2), "custo": round(num("ManaCost"))}
+    return out
+
+
 def _urgent(rows: list[dict], n: int = 2) -> list[dict]:
     return [r for r in sorted(rows, key=lambda r: -r.get("distancia", 0)) if r.get("estado") in ("longe", "médio")][:n]
 
@@ -94,6 +119,7 @@ def _urgent(rows: list[dict], n: int = 2) -> list[dict]:
 def build(payload, lab=None, plan_path: str | None = None) -> dict:
     """Grava o snapshot no PoB 2, mede (juiz ou plano) e monta a ficha. Grava a ficha no cache e a devolve."""
     char = snapshot_import.character_of(payload)
+    lab = lab or pob_api.judge_lab()
     saved = snapshot_import.save_snapshot(payload, lab)
     xml = Path(saved["path"]).read_text(encoding="utf-8")
     if plan_path:
@@ -101,15 +127,24 @@ def build(payload, lab=None, plan_path: str | None = None) -> dict:
         diag = diagnose.diagnose(xml, plan.read_text(encoding="utf-8"), lab)
     else:
         diag = diagnose.judge_only(xml, lab)
+    gems = skills_of(char)
+    try:
+        dps = gem_dps(lab, xml)
+    except Exception:
+        dps = {}
+    for g in gems:
+        g["pob"] = dps.get(g["nome"])
     out = {
         "ok": True, "quando": datetime.now().isoformat(timespec="seconds"), "epoch": int(time.time()),
-        "personagem": {"nome": char.get("name"), "classe": diag.get("classe") or char.get("class"), "ascendencia": diag.get("ascendencia"),
+        "personagem": {"nome": char.get("name"), "classe": diag.get("classe") or char.get("class"),
+                       "ascendencia": None if str(diag.get("ascendencia") or "None") == "None" else diag.get("ascendencia"),
                        "classe_ggg": char.get("class"), "nivel": char.get("level"), "liga": char.get("league"), "realm": char.get("realm"),
                        "patch": (char.get("metadata") or {}).get("version")},
-        "equipamento": equipment_of(char), "gems": skills_of(char), "skill_principal": diag.get("skill_principal"),
+        "equipamento": equipment_of(char), "gems": gems, "skill_principal": diag.get("skill_principal"),
         "medidas": diag.get("medidas") or {}, "etapa": diag.get("etapa"), "consertar": diag.get("consertar") or [], "em_dia": diag.get("em_dia") or [],
         "urgente": _urgent(diag.get("consertar") or []), "snapshot": saved, "fonte": diag.get("fonte"),
-        "fonte_ficha": "itens e gems: JSON da API da GGG (o que o jogo mostra); medidas e alvos: PoB 2 headless (Consertar)",
+            "fonte_ficha": "itens e gems: JSON da API da GGG (o que o jogo mostra); medidas, DPS por gem e alvos: PoB 2 headless "
+                       "(config da faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela)",
     }
     CACHE.mkdir(parents=True, exist_ok=True)
     (CACHE / f"{snapshot_import.safe_name(char.get('name'))}.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")

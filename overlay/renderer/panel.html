@@ -64,14 +64,16 @@
       <!-- PERSONAGEM: a ficha como o jogo mostra -->
       <section id="colC" class="col">
         <div class="card c-char" id="charCard">
-          <div class="kicker">Personagem <span class="tag" id="charTag">ficha</span><span class="spacer"></span><span class="hint" id="charWhen"></span>
+          <div class="kicker">Personagem <span class="tag" id="charTag">ficha</span>
+            <label class="follow" title="A build por etapas a seguir (pasta builds-teste do Finder, gerada por lab stages): Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível">seguir <select id="panelBuild"><option value="">— só os alvos do juiz —</option></select></label>
+            <span class="spacer"></span><span class="hint" id="charWhen"></span>
             <button id="fichaRefresh" class="icon small" title="Atualizar a ficha agora: o Finder baixa o personagem da conta GGG (sessão do PoB 2), grava o Snapshot e mede no PoB. Sozinho, a ficha atualiza ao subir de nível e ao entrar na cidade (no máximo a cada 2 min).">⤓ atualizar</button></div>
           <div id="charHead" class="char-head"></div>
           <div id="charStats" class="stats"></div>
           <div class="kicker sub-k">Inventário <span class="hint">como no jogo · clique num item para ler os mods · vermelho = slot vazio</span></div>
           <div id="charDoll"></div>
           <div id="itemDetail" class="item-detail hidden"></div>
-          <div class="kicker sub-k">Gems <span class="hint">skill, nível, supports encaixados · ○ = encaixe vazio</span></div>
+          <div class="kicker sub-k">Gems <span class="hint">skill, nível, DPS do PoB (config da faixa), supports encaixados · ○ = encaixe vazio</span></div>
           <div id="charGems" class="gems"></div>
         </div>
       </section>

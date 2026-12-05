@@ -280,6 +280,11 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(40, 36, 24, 0.96); border: 1px solid var(--gold); color: var(--gold2); padding: 8px 16px; border-radius: 8px; font-size: 0.95rem; z-index: 50; }
 
 /* ---- PERSONAGEM: a ficha ---- */
+.follow { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.follow select { background: var(--bg3); color: var(--gold2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 0.82rem; max-width: 26ch; }
+.gem-row .gd { font-size: 0.82rem; color: var(--soft); white-space: nowrap; flex: none; text-align: right; min-width: 9ch; }
+.gem-row .gd b { color: var(--fg); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.gem-row .gd small { color: var(--muted); display: block; font-size: 0.72rem; }
 .char-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
 .char-head .nm { font-size: 1.45rem; font-weight: 700; color: var(--gold2); }
 .char-head .cl { font-size: 1.05rem; color: var(--soft); }

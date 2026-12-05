@@ -114,3 +114,13 @@ personagem na API quando ele troca de área ou sai do jogo, não a cada mudança
 pede a ficha ao entrar na cidade, e não ao sair dela. Limite da busca da loja
 no jogo não conferido: a barra mostra o tamanho da regex [VERIFY]. Os slots de charm dependem do cinto: o painel
 desenha os charms presentes e um slot vazio; os outros ficam apagados.
+
+Mais tarde no mesmo dia: a tela de inventário que o autor mandou era de outro personagem (`asjkdpthatoiasd`,
+Sorceress L3, SSF: elmo, botas, cajado e dois frascos, igual à API), não do `fabioyagui`; a API não estava atrasada.
+Entraram o seletor **seguir** (build por etapas) no cabeçalho do Personagem do painel (`panel:cmd setBuild` →
+`applyBuild` em app.js: salva em `finder.build`, recarrega as etapas e mede de novo; o Urgente da ficha passa a
+ser o da medida nova) e o **DPS por gem** (`ficha.gem_dps`: com o snapshot já carregado no lab pela medida do
+Consertar, `lab.select(grupo, skill)` e `lab.stats` de CombinedDPS, AverageDamage, TotalDot, Speed e ManaCost por
+skill ativa; 0,1 s para quatro gems). Medido: Lightning Bolt 29 dps, Spark 15, Flame Wall 13, Frost Bomb 2 (por
+hit 14: skill de cooldown, compara por uso, não por DPS) no L3; o `fabioyagui` dá 0 em tudo porque o snapshot não
+tem arma. A GGG manda a ascendência como o texto "None" quando não há ascensão: a ficha a troca por nulo.

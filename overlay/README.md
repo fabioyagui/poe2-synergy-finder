@@ -79,7 +79,12 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   oficial de cada item** da CDN da GGG, a borda na cor da raridade, runas encaixadas e corrupção marcadas, slot
   vazio em vermelho (mão 2 apagada com arma de duas mãos), troca de arma e joias da árvore em miniaturas; clique num
   item abre os mods; e as **gems** com ícone, nível, custo, a skill principal marcada, os supports encaixados em
-  ícones e cada encaixe vazio como um círculo vermelho. Itens e gems vêm do JSON da API da GGG (o que o jogo mostra);
+  ícones e cada encaixe vazio como um círculo vermelho, e o **DPS de cada gem** medido no PoB (`ficha.gem_dps`:
+  seleciona cada skill ativa do snapshot já carregado; DPS combinado, dano por hit e usos por segundo; config da
+  faixa, inimigo padrão, sem cargas; 0 pode ser skill que o PoB não modela ou personagem sem arma). O seletor
+  **seguir** no cabeçalho escolhe a build por etapas a acompanhar (a mesma lista do ⚙; os Snapshot ficam de fora):
+  Urgente, Consertar, Build e a regex passam a comparar com a etapa do seu nível, e a medida refaz na hora.
+  Itens e gems vêm do JSON da API da GGG (o que o jogo mostra);
   os números e os alvos, do PoB 2 headless do Finder (`/api/pob/ficha`, `src/lab/ficha.py`; ícones por
   `/api/pob/icon`, guardados em `data/cache/icons`). A ficha atualiza sozinha ao subir de nível e ao entrar na cidade
   (onde o gear muda), no máximo a cada 2 min por causa do limite da API da GGG (um 429 faz esperar o tempo pedido);

@@ -815,11 +815,29 @@
     $('charGems').innerHTML = gems.length ? gems.map((g) => {
       const sups = (g.supports || []).map((x) => `<img src="${esc(iconUrl(x.icon))}" alt="" title="${esc(x.nome)}${x.nivel ? ' (nível ' + esc(x.nivel) + ')' : ''}">`).join('') +
         Array.from({ length: g.vazios || 0 }, () => '<span class="hole" title="Encaixe de support vazio: um Jeweller\'s Orb ou uma gema bruta de suporte">○</span>').join('');
+      const p = g.pob;
+      const dps = p ? `<div class="gd" title="PoB 2 headless: config da faixa, inimigo padrão, sem cargas. 0 pode ser skill que o PoB não modela.${p.dot ? ' Inclui ' + fmtN(p.dot) + ' de dano contínuo.' : ''}"><b>${fmtN(p.dps)}</b> dps<small>${fmtN(p.hit)} por hit · ${p.por_segundo}/s</small></div>`
+        : '<div class="gd muted" title="Sem medida do PoB para esta gem">—</div>';
       return `<div class="gem-row"><img class="g" src="${esc(iconUrl(g.skill_icon || g.icon))}" alt="" title="${esc(g.tags || '')}"><div class="gi"><div class="gn">${esc(g.nome)}${g.nome === main ? '<span class="main">principal</span>' : ''}</div>` +
-        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div></div><div class="sups">${sups}</div></div>`;
+        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div></div>${dps}<div class="sups">${sups}</div></div>`;
     }).join('') : '<div class="line muted">Sem gems no JSON do personagem.</div>';
   }
+  // seletor da build a seguir (a mesma lista do ⚙: /api/pob/stages/builds); só reconstrói quando a lista ou a escolha mudam
+  let buildSig = '';
+  function renderBuildSelect() {
+    const sel = $('panelBuild');
+    const list = (st.snap.builds || []).filter((b) => !/^Snapshot /.test(b.nome || ''));   // os Snapshot*.xml são o personagem, não um plano
+    const want = (cfg().finder || {}).build || '';
+    const sig = list.map((b) => b.path).join('|') + '#' + want;
+    if (sig === buildSig) return;
+    buildSig = sig;
+    sel.innerHTML = '<option value="">— só os alvos do juiz —</option>' + list.map((b) => `<option value="${esc(b.path)}" title="${esc(b.path)}">${esc(b.nome)}${b.classe ? ' · ' + esc(b.classe) : ''}</option>`).join('');
+    if (want && !list.some((b) => b.path === want)) sel.innerHTML += `<option value="${esc(want)}">${esc(want.split(/[\\/]/).pop().replace(/\.loadouts\.xml$/, ''))} (não achei o arquivo)</option>`;
+    sel.value = want;
+  }
+  const fmtN = (n) => Number(n || 0).toLocaleString('pt-BR');
   function renderChar() {
+    renderBuildSelect();
     const F = st.snap.ficha || {};
     const f = F.data;
     const when = $('charWhen');
@@ -831,7 +849,8 @@
       $('charStats').innerHTML = ''; $('charDoll').innerHTML = ''; $('charGems').innerHTML = ''; $('itemDetail').classList.add('hidden');
       return;
     }
-    const P = f.personagem || {};
+    const P = { ...(f.personagem || {}) };
+    if (P.ascendencia === 'None') P.ascendencia = null;   // sem ascensão ainda: o PoB manda o texto "None"
     $('charTag').textContent = F.loading ? 'atualizando…' : (f.cache ? 'última ficha gravada' : 'ficha de agora');
     const mins = f.cache ? f.minutos : Math.max(0, Math.round((Date.now() - (F.at || Date.now())) / 60000));
     when.textContent = `${f.quando ? 'baixada ' + String(f.quando).replace('T', ' ').slice(0, 16) : ''}${mins > 0 ? ' · há ' + mins + ' min' : ''}${F.error ? ' · ⚠ ' + F.error : ''}`;
@@ -986,6 +1005,7 @@
     $('nextToggle').addEventListener('click', () => { st.nextOpen = !st.nextOpen; render(); });
     $('mapToggle').addEventListener('click', () => { st.mapOpen = !st.mapOpen; render(); });
     $('fichaRefresh').addEventListener('click', () => { cmd({ a: 'ficha' }); showToast('Baixando o personagem da conta GGG e medindo no PoB…'); });
+    $('panelBuild').addEventListener('change', (e) => { const path = e.target.value || null; if (st.snap && st.snap.cfg) st.snap.cfg.finder = { ...(cfg().finder || {}), build: path }; cmd({ a: 'setBuild', path }); showToast(path ? 'Seguindo a build: medindo contra a etapa do seu nível…' : 'Sem build: alvos do juiz'); });
     $('rxCopy').addEventListener('click', async () => { const v = $('rxCopy').dataset.copy; if (!v) return; await window.overlay.copyText(v); showToast('Regex copiada: cole na busca da loja (Ctrl+F no vendedor)'); });
     $('setupToggle').addEventListener('click', () => { setupOpen = !setupOpen; renderSetup(cur()); });
     $('tipsToggle').addEventListener('click', () => { st.tipsOpen = !st.tipsOpen; $('tipsList').classList.toggle('hidden', !st.tipsOpen); $('tipsToggle').textContent = st.tipsOpen ? 'esconder ▾' : 'mostrar ▸'; });

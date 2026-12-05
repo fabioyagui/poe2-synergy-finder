@@ -652,6 +652,14 @@
     if (r && r.ok === false) build.error = r.erro;
     fillBuildSelect();
   }
+  // Escolher a build a seguir (⚙ ou o seletor do painel): salva, recarrega as etapas e mede de novo contra a etapa.
+  async function applyBuild(path) {
+    state.cfg = await window.overlay.setConfig({ finder: { build: path || null } });
+    fillBuildSelect();
+    loadStages();
+    renderRegex(cur());
+    loadFix();
+  }
   async function loadStages() {
     const f = finderCfg();
     if (!f.build) { build.stages = null; build.info = null; build.error = null; renderBuild(cur()); return; }
@@ -947,7 +955,14 @@
     const r = await window.overlay.finderGet('/api/pob/diagnose' + (f.build ? '?plan=' + encodeURIComponent(f.build) : ''));
     fix.loading = false;
     if (!r || r.ok === false) { fix.data = null; fix.error = (r && r.erro) || 'o Finder não respondeu'; }
-    else { fix.data = r; fix.error = null; }
+    else {
+      fix.data = r; fix.error = null;
+      // a ficha do painel mostra o Urgente desta medida (a etapa do plano, ou os alvos do juiz), não a de quando foi baixada
+      if (ficha.data) {
+        const urg = (r.consertar || []).filter((x) => x.estado === 'longe' || x.estado === 'médio').sort((a, b) => b.distancia - a.distancia).slice(0, 2);
+        ficha.data = { ...ficha.data, consertar: r.consertar, em_dia: r.em_dia, etapa: r.etapa, urgente: urg };
+      }
+    }
     renderFix();
   }
   // Importar o personagem: o Finder baixa o JSON da conta GGG com a sessão OAuth do PoB 2 instalado (`name=`: o
@@ -1384,6 +1399,7 @@
         cfg: state.cfg, guideOpen: state.guideOpen,
         build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
         rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan },
+        builds: build.list,
         ficha: { data: ficha.data, error: ficha.error, loading: ficha.loading, at: ficha.at, why: ficha.why }
       });
     }, 30);
@@ -1510,10 +1526,7 @@
     $('regexBuild').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ regexBuild: e.target.value || null }); renderRegex(cur()); });
     $('finderRoot').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ finder: { root: e.target.value.trim() || 'C:\\PoE2\\poe2-synergy-finder' } }); loadRegexBuilds(); });
     $('guideSelect').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ buildGuide: e.target.value || null }); renderGuide(cur()); });
-    $('buildSelect').addEventListener('change', async (e) => {
-      state.cfg = await window.overlay.setConfig({ finder: { build: e.target.value || null } });
-      loadStages();
-    });
+    $('buildSelect').addEventListener('change', (e) => applyBuild(e.target.value));
     $('finderUrl').addEventListener('change', async (e) => {
       state.cfg = await window.overlay.setConfig({ finder: { url: e.target.value.trim() || 'http://127.0.0.1:8777' } });
       await loadBuildList(); loadStages();
@@ -1571,6 +1584,7 @@
       else if (c.a === 'fix') loadFix();
       else if (c.a === 'import') importCharacter();
       else if (c.a === 'ficha') loadFicha(true, 'manual');
+      else if (c.a === 'setBuild') applyBuild(c.path);
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();
       else if (c.a === 'builds') loadBuildList();
