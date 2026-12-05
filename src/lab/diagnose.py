@@ -61,7 +61,12 @@ def stage_for(plan: dict, level: int, gems_now: set, main_now: str | None = None
         if best is None or key > best[0]:
             best = (key, lo, lvl)
     if best is None:
-        return None
+        # personagem abaixo da primeira etapa (um L2 seguindo uma build que começa no L15): comparado com a primeira,
+        # a caminho dela; `abaixo` marca isso para o painel (2026-12-05)
+        lows = sorted(((pob_api.title_level(lo["titulo"], plan["level"]), lo["indice"], lo) for lo in plan["loadouts"]), key=lambda t: t[:2])
+        if not lows:
+            return None
+        return {**lows[0][2], "nivel": lows[0][0], "abaixo": True}
     return {**best[1], "nivel": best[2]}
 
 
@@ -246,7 +251,7 @@ def diagnose(snapshot_xml: str, plan_xml: str, lab=None) -> dict:
     rows.sort(key=lambda r: -r["distancia"])
     for r in rows:
         r["estado"] = "longe" if r["distancia"] >= 0.4 else "médio" if r["distancia"] >= 0.15 else "perto" if r["distancia"] > 0 else "ok"
-    return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": stage["titulo"],
+    return {"ok": True, "nivel": level, "classe": facts["class"], "ascendencia": facts["ascendancy"], "etapa": stage["titulo"] + (" (a caminho: primeira etapa do plano)" if stage.get("abaixo") else ""),
             "consertar": [r for r in rows if r["estado"] != "ok"], "em_dia": [r for r in rows if r["estado"] == "ok"],
             "medidas": {k: have.get(k) for k in FIELDS}, "skill_principal": main,
             "fonte": "snapshot e etapa do plano medidos no PoB 2 headless com a config da faixa; alvo = a etapa do plano (não é nota). "

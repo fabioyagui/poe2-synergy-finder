@@ -268,7 +268,8 @@ class DiagnosePureTests(unittest.TestCase):
         plan = pob_api.parse_loadouts(LOADOUTS)
         self.assertEqual(diagnose.stage_for(plan, 20, {"Twister"}, "Twister")["titulo"], "L15")
         self.assertEqual(diagnose.stage_for(plan, 31, {"Twister"}, "Twister")["titulo"], "L30")
-        self.assertIsNone(diagnose.stage_for(plan, 9, set(), None))
+        low = diagnose.stage_for(plan, 9, set(), None)   # abaixo da primeira etapa: comparado com ela, a caminho
+        self.assertEqual((low["titulo"], low.get("abaixo")), ("L15", True))
         # quem ainda usa a skill antiga é comparado com a etapa de antes da troca
         swapped = LOADOUTS.replace('nameSpec="Twister" level="8"', 'nameSpec="Lightning Spear" level="8"')
         plan2 = pob_api.parse_loadouts(swapped)
