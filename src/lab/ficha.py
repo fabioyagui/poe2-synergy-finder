@@ -28,6 +28,11 @@ from . import diagnose, judge, pob_api, snapshot_import, stages
 CACHE = storage.DATA / "cache" / "ficha"
 ICONS = storage.DATA / "cache" / "icons"
 ICON_HOSTS = ("https://web.poecdn.com/",)
+# Ícones dos guias importados (overlay/tools/guia.py guarda as URLs em guides.js): gemas, suportes, bases e nós em webp,
+# retrato da classe/ascendência em jpg. Só a pasta de imagens do PoE 2 do CDN do Mobalytics.
+ICON_HOSTS_GUIDE = ("https://cdn.mobalytics.gg/assets/poe-2/",)
+ICON_TYPES = {".png": ("image/png", (b"\x89PNG",)), ".webp": ("image/webp", (b"RIFF",)),
+              ".jpg": ("image/jpeg", (b"\xff\xd8",)), ".jpeg": ("image/jpeg", (b"\xff\xd8",))}
 ICON_MAX = 2_000_000
 ICON_TIMEOUT = 15
 # Slots do inventário do PoE 2 na ordem em que o painel os desenha; `Flask` x=0,1 são frascos e x>=2 charms.
@@ -173,22 +178,30 @@ def load_cached(name: str | None = None) -> dict | None:
 
 
 def icon_bytes(url: str) -> tuple[bytes, str]:
-    """PNG de um ícone da CDN da GGG, do cache ou baixado. Só `web.poecdn.com`; ValueError para outra origem."""
+    """Ícone do cache ou baixado: PNG da CDN da GGG (`web.poecdn.com`) ou webp/jpg da pasta do PoE 2 do CDN do Mobalytics
+    (ícones dos guias importados). ValueError para outra origem ou outro formato."""
     url = str(url or "")
-    if not url.startswith(ICON_HOSTS) or not url.lower().split("?")[0].endswith(".png"):
-        raise ValueError("ícone fora da CDN da GGG (web.poecdn.com, .png)")
+    path = url.lower().split("?")[0]
+    ext = "." + path.rsplit(".", 1)[-1] if "." in path.rsplit("/", 1)[-1] else ""
+    ok_ggg = url.startswith(ICON_HOSTS) and ext == ".png"
+    ok_guide = url.startswith(ICON_HOSTS_GUIDE) and ext in ICON_TYPES
+    if not (ok_ggg or ok_guide):
+        raise ValueError("ícone fora das CDNs aceitas (web.poecdn.com .png; cdn.mobalytics.gg/assets/poe-2 .webp/.jpg/.png)")
+    ctype_ok, magics = ICON_TYPES[ext]
     ICONS.mkdir(parents=True, exist_ok=True)
-    f = ICONS / (hashlib.sha1(url.encode()).hexdigest() + ".png")
+    f = ICONS / (hashlib.sha1(url.encode()).hexdigest() + ext)
     if f.is_file():
-        return f.read_bytes(), "image/png"
-    req = urllib.request.Request(url, headers={"User-Agent": "PoE2 Synergy Finder (ícones do painel)", "Accept": "image/png"})
+        return f.read_bytes(), ctype_ok
+    # User-Agent só ASCII: o CDN do Mobalytics responde 403 a um cabeçalho com acento (testado em 2026-12-05)
+    req = urllib.request.Request(url, headers={"User-Agent": "PoE2 Synergy Finder (icones do painel)", "Accept": "image/*"})
     try:
         with urllib.request.urlopen(req, timeout=ICON_TIMEOUT) as r:
             ctype = str(r.headers.get("Content-Type") or "").split(";")[0].strip()
             data = r.read(ICON_MAX + 1)
     except (urllib.error.URLError, OSError) as e:
         raise ValueError(f"ícone não baixou: {e}") from e
-    if len(data) > ICON_MAX or not data.startswith(b"\x89PNG") or ctype not in ("image/png", ""):
-        raise ValueError("ícone inválido (não é PNG ou passa de 2 MB)")
+    # o CDN do Mobalytics manda webp como application/octet-stream: os bytes iniciais decidem o formato
+    if len(data) > ICON_MAX or not data.startswith(magics) or ctype not in (ctype_ok, "", "application/octet-stream"):
+        raise ValueError(f"ícone inválido (não é {ctype_ok} ou passa de 2 MB)")
     f.write_bytes(data)
-    return data, "image/png"
+    return data, ctype_ok

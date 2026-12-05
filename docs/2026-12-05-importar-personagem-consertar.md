@@ -203,3 +203,19 @@ Consertar), recompensas de escolha e "Como jogar"; gear por prioridade (verde = 
 com menos de 80% batendo, aloca os notáveis conhecidos pelo nome com `path:true` (o caminho é o do PoB, não o do guia) e
 avisa quais não existem no PoB (Guardian of the Wilds, Harbinger of Disaster: nós de 0.5.5). Limite registrado: a árvore
 só fica fiel quando o PoB (ou a camada `src.pob_layer tree`) tiver a árvore da versão do guia.
+
+## Guia com imagens até o pé da tela (fim de 2026-12-05)
+
+Pedido do autor: usar todo o espaço embaixo das colunas e incluir fotos. A linha 2 da grade do painel passou a `1fr`
+(`#cols`), o cartão `#guideCard` estica até o fim e cada coluna do guia tem a última caixa com `flex: 1`, então as três
+colunas chegam juntas ao pé do cartão. As imagens vêm do documento do Mobalytics: `tools/guia.py` guarda em
+`guides.js` um mapa `icons` (nome → URL) com o ícone de cada skill (`activeSkill.iconURL`), suporte (`subSkills[].iconURL`),
+base de gear (`priorityList[].iconURL`) e nó da árvore e da ascendência (`priorityList[].iconURL`), mais `img.cls` e
+`img.asc` (retratos da classe e da ascendência, das tags). Só URLs de `https://cdn.mobalytics.gg/assets/poe-2/` entram. O
+painel pede cada imagem ao Finder por `/api/pob/icon?u=` (a janela do Electron só carrega imagens da própria origem):
+`ficha.icon_bytes` aceita agora, além do PNG da GGG, webp/jpg/png dessa pasta do CDN, decide o formato pelos bytes
+iniciais (o CDN manda webp como `application/octet-stream`) e guarda em `data/cache/icons/<sha1>.<ext>`. O CDN responde
+403 a um User-Agent com acento: o cabeçalho ficou só ASCII. Guia sem bruto no cache (o do Scorps, escrito à mão) não tem
+`icons` e mostra os nomes como antes. Render: gems em linhas com o ícone da skill (borda verde/vermelha = está ou não no
+personagem) e os suportes como fichas com ícone; notáveis como fichas numeradas na ordem do guia com o ícone do nó; gear
+como cartões com a imagem da base; o retrato da ascendência no cabeçalho.

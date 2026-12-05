@@ -27,6 +27,13 @@ AREAS_JS = os.path.join(ROOT, "renderer", "data", "areas.js")
 ROMAN = {"i", "ii", "iii", "iv", "v"}
 SMALL = {"of", "the", "to", "on", "and", "in"}
 SKIP_SLOTS = {"flask1", "flask2", "charm1", "charm2", "charm3"}
+# Só imagens da pasta do PoE 2 do CDN do site entram em guides.js; o painel as pede ao Finder (/api/pob/icon), que guarda em cache.
+IMG_PREFIX = "https://cdn.mobalytics.gg/assets/poe-2/"
+
+
+def img(u) -> str | None:
+    u = str(u or "").split("?")[0]
+    return u if u.startswith(IMG_PREFIX) and u.lower().rsplit(".", 1)[-1] in ("webp", "png", "jpg", "jpeg") else None
 
 
 def text(n) -> str:
@@ -76,14 +83,25 @@ def find_regex(t: str) -> str | None:
     return best
 
 
-def variant(v: dict, b: dict, widgets: dict) -> dict:
+def variant(v: dict, b: dict, widgets: dict, icons: dict) -> dict:
+    """Uma variante (ato) do guia. `icons` recebe nome -> URL de imagem de cada gema, suporte, base e nó que tiver uma."""
+    def keep(name, url):
+        u = img(url)
+        if name and u and name not in icons:
+            icons[name] = u
     sg = b.get("skillGems") or {}
     gems = []
     for g in sg.get("gems") or []:
         a = g.get("activeSkill") or {}
         if not a.get("name"):
             continue
-        row = {"n": a["name"], "sup": [x.get("name") or slug_name(x.get("gemSlug")) for x in (g.get("subSkills") or [])]}
+        keep(a["name"], a.get("iconURL") or a.get("gemIconURL"))
+        subs = []
+        for x in g.get("subSkills") or []:
+            sn = x.get("name") or slug_name(x.get("gemSlug"))
+            keep(sn, x.get("iconURL"))
+            subs.append(sn)
+        row = {"n": a["name"], "sup": subs}
         if a.get("level"):
             row["lv"] = a["level"]
         if g.get("weaponSet"):
@@ -99,11 +117,14 @@ def variant(v: dict, b: dict, widgets: dict) -> dict:
             continue
         seen.add(p["name"])
         gear.append(p["name"])
+        keep(p["name"], p.get("iconURL"))
     regex = None
     for cid in v.get("childrenIds") or []:
         d = (widgets.get(cid) or {}).get("data") or {}
         regex = find_regex(text(d.get("descriptionPoeEquipment"))) or regex
     plist = mt.get("priorityList") or []
+    for p in plist + (asc.get("priorityList") or []):
+        keep(p.get("name"), p.get("iconURL"))
     return {
         "title": v.get("title") or "", "act": act_of(v.get("title")), "gems": gems,
         "req": {k: x for k, x in (sg.get("gemRequirements") or {}).items() if x},
@@ -117,17 +138,18 @@ def variant(v: dict, b: dict, widgets: dict) -> dict:
 def convert(slug: str, doc: dict) -> dict:
     widgets = {c["id"]: c for c in doc.get("content") or []}
     by_id = {b["id"]: b for b in ((doc.get("data") or {}).get("buildVariants") or {}).get("values") or []}
-    vs = []
+    vs, icons = [], {}
     for c in doc.get("content") or []:
         for v in (c.get("data") or {}).get("childrenVariants") or []:
             if v.get("id") in by_id:
-                vs.append(variant(v, by_id[v["id"]], widgets))
+                vs.append(variant(v, by_id[v["id"]], widgets, icons))
     for i in range(1, len(vs)):   # ato sem regex propria: vale a do ato anterior (o guia escreve uma vez e segue)
         if not vs[i].get("regex") and vs[i - 1].get("regex"):
             vs[i]["regex"] = vs[i - 1]["regex"]
     if not vs:  # guia sem variantes: uma só
-        vs = [variant({"title": "", "childrenIds": list(widgets)}, b, widgets) for b in list(by_id.values())[:1]]
+        vs = [variant({"title": "", "childrenIds": list(widgets)}, b, widgets, icons) for b in list(by_id.values())[:1]]
     tags = {t.get("groupSlug"): t.get("name") for t in ((doc.get("tags") or {}).get("data") or [])}
+    tag_img = {t.get("groupSlug"): img(t.get("imageUrl")) for t in ((doc.get("tags") or {}).get("data") or [])}
     picks = []
     for q in ((doc.get("data") or {}).get("questRewards") or {}).get("quests") or []:
         qu, rw = q.get("quest") or {}, q.get("reward") or {}
@@ -135,7 +157,8 @@ def convert(slug: str, doc: dict) -> dict:
             picks.append({"act": act_of(qu.get("act")), "zone": qu.get("area"), "q": qu.get("name") or rw.get("name"), "pick": rw["bakedDescription"]})
     return {"name": (doc.get("data") or {}).get("name") or slug, "author": (doc.get("author") or {}).get("name") or "",
             "url": "https://mobalytics.gg/poe-2/builds/" + slug, "updated": (doc.get("updatedAt") or "")[:10],
-            "cls": tags.get("class") or "", "asc": tags.get("ascendancy") or "", "variants": vs, "picks": picks}
+            "cls": tags.get("class") or "", "asc": tags.get("ascendancy") or "", "variants": vs, "picks": picks,
+            "img": {k: v for k, v in (("cls", tag_img.get("class")), ("asc", tag_img.get("ascendancy"))) if v}, "icons": icons}
 
 
 def load_old() -> dict:

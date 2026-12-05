@@ -468,6 +468,13 @@ class HttpTests(unittest.TestCase):
             (Path(d) / (hashlib.sha1(url.encode()).hexdigest() + ".png")).write_bytes(bytes([0x89]) + b"PNG teste")
             with urllib.request.urlopen(self.url + "/api/pob/icon?u=" + urllib.parse.quote(url, safe="")) as r:
                 self.assertEqual((r.status, r.headers.get("Content-Type"), r.read()[1:4]), (200, "image/png", b"PNG"))
+            # ícone de guia (CDN do Mobalytics, webp) já no cache -> image/webp; fora da pasta do PoE 2 ou outro formato -> 400
+            url2 = "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/DruidEntangle.webp"
+            (Path(d) / (hashlib.sha1(url2.encode()).hexdigest() + ".webp")).write_bytes(b"RIFF\x00\x00\x00\x00WEBPteste")
+            with urllib.request.urlopen(self.url + "/api/pob/icon?u=" + urllib.parse.quote(url2, safe="")) as r:
+                self.assertEqual((r.status, r.headers.get("Content-Type"), r.read()[8:12]), (200, "image/webp", b"WEBP"))
+            self.assertEqual(self.get("/api/pob/icon?u=https://cdn.mobalytics.gg/assets/lol/x.webp", app_name=None)[0], 400)
+            self.assertEqual(self.get("/api/pob/icon?u=https://cdn.mobalytics.gg/assets/poe-2/x.svg", app_name=None)[0], 400)
 
     def test_characters_and_import_character_routes(self):
         """Personagens guardados no Finder (JSON da API da GGG) e a conversão em snapshot XML pelo motor: a rota

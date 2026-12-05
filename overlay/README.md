@@ -195,6 +195,13 @@ Leva 1 a 3 min. Os números das etapas são do PoB e o juiz costuma reprovar (ba
 joia; 4 supports na campanha): é o guia medido, não uma build aprovada. O que o guia diz e o PoB não recebe vai em `avisos`
 (gems que o catálogo não tem, nós que o PoB podou, uniques).
 
+O cartão **Guia de build** é o rodapé das colunas da esquerda e do centro e ocupa a altura que sobra: gems do ato com o ícone
+da skill e os suportes com ícone (verde/vermelho = já está ou falta no personagem), nível da sua gem contra o do guia e os
+atributos exigidos; árvore com os notáveis na ordem do guia e o ícone de cada nó (verde = já alocado, pela linha "Nós do plano
+alocados" do Consertar); gear por prioridade com a imagem da base (verde = uma peça equipada é dessa base) e a regex da loja
+com botão de copiar. As imagens são as do guia no site, servidas pelo Finder (`/api/pob/icon`) e guardadas em cache; um guia
+escrito à mão, sem o bruto do site, mostra só os nomes.
+
 ## Arquivos
 
 - `main.js` — janela Electron (transparente, always-on-top), atalhos globais, IPC, janela do guia.

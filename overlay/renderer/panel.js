@@ -503,7 +503,11 @@
     const isNow = (x) => x.area === s.area || (!x.area && x.lvl && lv >= x.lvl && lv < x.lvl + 3);
     const v = g.variants.find((x) => x.act === act) || g.variants[0];
     $('guideTag').textContent = v ? `${v.title || 'ato ' + act}` + (F ? ' · ✓ = já no personagem' : '') : 'por ato';
-    let h = `<div class="bd-head">${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span> <button class="link small" data-open="1">abrir o guia</button></div>`;
+    // imagens do guia (guides.js `icons`: nome -> URL do CDN do site, servidas pelo Finder com cache em /api/pob/icon)
+    const ic = g.icons || {};
+    const im = (name, cls) => (ic[name] ? `<img class="${cls}" src="${esc(iconUrl(ic[name]))}" alt="" loading="lazy">` : '');
+    const port = g.img && (g.img.asc || g.img.cls);
+    let h = `<div class="bd-head gd-head">${port ? `<img class="gd-port" src="${esc(iconUrl(port))}" alt="">` : ''}<div>${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span> <button class="link small" data-open="1">abrir o guia</button></div></div>`;
     if (g.warn) h += `<div class="it-line muted small">${esc(g.warn)}</div>`;
     if (steps.length) {
       h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;
@@ -515,15 +519,18 @@
       const lvlOf = (n) => { const x = ((F && F.gems) || []).find((y) => String(y.nome).toLowerCase() === String(n).toLowerCase()); return x ? Number(x.nivel) || null : null; };
       // nós do plano que faltam: a linha "Nós do plano alocados" do Consertar (PoB) lista os notáveis que faltam
       const rowsAll = F ? (F.consertar || []).concat(F.em_dia || []) : [];
-      const treeRow = rowsAll.find((r) => /N\u00f3s do plano/.test(r.nome));
+      const treeRow = rowsAll.find((r) => /Nós do plano/.test(r.nome));
       const missNodes = new Set();
       ((treeRow && treeRow.detalhe) || []).forEach((d) => { const m = /^faltam \d+: (.+)$/.exec(d); if (m) m[1].split(', ').forEach((n) => missNodes.add(n.toLowerCase())); });
       const bases = new Set(((F && F.equipamento) || []).map((x) => String(x.base || '').toLowerCase()));
       const mark = (ok) => ok ? '<span class="gd-have" title="já no personagem">✓</span>' : '<span class="gd-miss" title="ainda não está no personagem">✗</span>';
+      const cls = (ok) => (ok === null ? '' : ok ? ' ok' : ' miss');
+      // gemas: ícone da skill, nível do guia x o seu, suportes com ícone (vermelho = falta no personagem)
       let c1 = `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
       v.gems.forEach((x) => {
-        const have = !!(F && has(x.n)); const lv = have ? lvlOf(x.n) : null;
-        c1 += `<div class="gd-skill">${F ? mark(have) : ''}<b>${esc(x.n)}${x.lv ? ' ' + x.lv : ''}</b>${lv && x.lv ? `<span class="gd-when${lv < x.lv ? ' low' : ''}" title="nível da sua gem contra o do guia no fim do ato">você L${lv}</span>` : ''}${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}${x.sup.map((n) => `<span class="gem${have && !hasSup(x.n, n) ? ' miss' : ''}" title="${have ? (hasSup(x.n, n) ? 'support já encaixado' : 'support que falta') : ''}">${esc(n)}</span>`).join(' ')}</div>`;
+        const have = F ? has(x.n) : null; const lv = have ? lvlOf(x.n) : null;
+        const sups = x.sup.map((n) => { const miss = have && !hasSup(x.n, n); return `<span class="gd-sup${miss ? ' miss' : ''}" title="${have ? (miss ? 'support que falta' : 'support já encaixado') : ''}">${im(n, 'si')}${esc(n)}</span>`; }).join('');
+        c1 += `<div class="gd-gem${cls(have)}">${im(x.n, 'gi') || `<span class="gi txt">${esc(x.n.slice(0, 2))}</span>`}<div class="gd-gt"><div class="gd-gn">${F ? mark(!!have) : ''}${esc(x.n)}${x.lv ? ` <span class="muted">nível ${x.lv}</span>` : ''}${lv && x.lv ? `<span class="gd-when${lv < x.lv ? ' low' : ''}" title="nível da sua gem contra o do guia no fim do ato">você L${lv}</span>` : ''}${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}</div>${sups ? `<div class="gd-sups">${sups}</div>` : ''}</div></div>`;
       });
       const rq = v.req || {};
       if (rq.str || rq.dex || rq.int) {
@@ -531,20 +538,23 @@
         c1 += `<div class="it-line muted small">Atributos para os suportes: ${att.join(' · ')}</div>`;
       }
       c1 += '</div>';
+      // árvore: notáveis na ordem do guia, com o ícone do nó (verde = já alocado no PoB, vermelho = falta)
       let c2 = '';
       const t = v.tree || {};
+      const tile = (n, i, ok) => `<span class="gd-tile${cls(ok)}" title="${esc(n)}: ${i + 1}º na ordem do guia"><span class="ord">${i + 1}</span>${im(n, 'ni')}${esc(n)}</span>`;
       if ((t.ord || []).length) {
-        c2 += `<div class="bd-sec"><b>Árvore: ${t.pts} pontos no fim</b><div class="it-line">${t.ord.map((n) => `<span class="gd-node${treeRow ? (missNodes.has(n.toLowerCase()) ? ' miss' : ' ok') : ''}">${esc(n)}</span>`).join(' → ')}</div>`;
-        if ((t.asc || []).length) c2 += `<div class="it-line">Ascendência: ${t.asc.map(esc).join(' → ')}</div>`;
+        c2 += `<div class="bd-sec"><b>Árvore: ${t.pts} pontos no fim</b><div class="gd-tiles">${t.ord.map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
+        if ((t.asc || []).length) c2 += `<div class="it-line muted small">Ascendência${t.ascPts ? ` (${t.ascPts} pontos)` : ''}</div><div class="gd-tiles">${t.asc.map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
         if (treeRow) c2 += `<div class="it-line muted small">Nós do plano no personagem: ${esc(treeRow.atual)} de ${esc(treeRow.alvo)} (PoB; verde = notável já alocado, vermelho = falta)</div>`;
         c2 += '</div>';
       }
       const pk = (g.picks || []).filter((p) => p.act === act);
       if (pk.length) c2 += `<div class="bd-sec"><b>Recompensas de escolha</b>${pk.map((p) => `<div class="it-line">★ ${esc(p.zone)}, ${esc(p.q)}: ${esc(p.pick)}</div>`).join('')}</div>`;
       if (g.play && g.play[act]) c2 += `<div class="bd-sec"><b>Como jogar</b><div class="it-line">${esc(g.play[act])}</div></div>`;
+      // gear: a base de cada peça com a imagem do item (verde = uma peça equipada é dessa base)
       let c3 = '';
       if ((v.gear || []).length || v.regex) {
-        c3 += `<div class="bd-sec"><b>Gear, por prioridade</b><div class="it-line">${(v.gear || []).map((n) => `<span class="gd-node${F ? (bases.has(n.toLowerCase()) ? ' ok' : ' miss') : ''}">${esc(n)}</span>`).join(' › ')}</div>`;
+        c3 += `<div class="bd-sec"><b>Gear, por prioridade</b><div class="gd-gear">${(v.gear || []).map((n, i) => `<span class="gd-item${cls(F ? bases.has(n.toLowerCase()) : null)}" title="${esc(n)}: ${i + 1}º na prioridade do guia">${im(n, 'ii') || '<span class="ii"></span>'}<span>${esc(n)}</span></span>`).join('')}</div>`;
         if (F) c3 += `<div class="it-line muted small">verde = uma peça equipada é dessa base (só a base; afixos não contam)</div>`;
         if (v.regex) c3 += `<div class="it-line"><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar regex da loja</button><span class="regex">${esc(v.regex)}</span></div>`;
         c3 += '</div>';
