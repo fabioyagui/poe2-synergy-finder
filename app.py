@@ -231,6 +231,7 @@ def make_handler(application):
                         '/tree-sim.css':('tree-sim.css','text/css; charset=utf-8'),
                         '/workbench.js':('workbench.js','application/javascript; charset=utf-8'),
                         '/workbench.css':('workbench.css','text/css; charset=utf-8'),
+                        '/farm.js':('farm.js','application/javascript; charset=utf-8'),'/farm.css':('farm.css','text/css; charset=utf-8'),
                         '/brainstorm.js':('brainstorm.js','application/javascript; charset=utf-8'),'/brainstorm.css':('brainstorm.css','text/css; charset=utf-8')}
                 if p.path in routes:
                     name,ctype=routes[p.path];b=(WEB/name).read_bytes()
@@ -260,6 +261,9 @@ def make_handler(application):
                 if path.startswith('/api/lab/'):
                     from src.lab import service as lab_service
                     return self.json(lab_service.handle(path[len('/api/lab/'):],body))
+                if path.startswith('/api/farm/'):
+                    from src.farm import service as farm_service
+                    return self.json(farm_service.handle(path[len('/api/farm/'):],body))
                 if path=='/api/import':return self.json(application.jobs.start(body.get('kind'),body.get('folder','')),202)
                 if path=='/api/workbench/visual':return self.json(workbench.visual_context())
                 if path=='/api/workbench/calcs':return self.json(workbench.calcs(body))

@@ -613,6 +613,18 @@ def tool_lab(args: dict) -> dict:
     return post("/api/lab/" + action, params if isinstance(params, dict) else {})
 
 
+FARM_ACTIONS = {"ligas", "historico", "janelas", "recorrentes", "valorizacao", "altas", "compras", "retrato",
+                "sinais", "ranking_saidas", "sessao", "sessoes"}
+
+
+def tool_farm(args: dict) -> dict:
+    action = str(args.get("action") or "").strip()
+    if action not in FARM_ACTIONS:
+        raise FinderError(f"action inválida: {action!r}. Use uma de: {', '.join(sorted(FARM_ACTIONS))}.")
+    params = args.get("params")
+    return post("/api/farm/" + action, params if isinstance(params, dict) else {})
+
+
 def tool_judge_build(args: dict) -> dict:
     path = str(args.get("path") or "").strip()
     if not path:
@@ -911,6 +923,34 @@ TOOLS = {
             "additionalProperties": False,
         },
         "call": tool_lab,
+    },
+    "farm": {
+        "description": (
+            "Farm de PoE 2 pelos preços do exchange do poe.ninja (histórico diário em divine e volume por liga, e retratos ao "
+            "vivo). Mede PREÇO DE SAÍDA, não lucro por hora; lucro só de sessão medida. Ações (params): "
+            "ligas {} (ligas de desafio com economia; o poe.ninja só guarda as da versão atual) · historico {liga, refazer?} "
+            "(baixa o histórico: um pedido por item, alguns minutos na primeira vez; cache em data/cache/farm/history) · "
+            "janelas {liga, limite?:15} (pico dos dias 0-6 em divine × patamar dos dias 30-60 e o dia em que caiu à metade = "
+            "aproximação de quando a fonte saturou) · recorrentes {ligas?:[...], min?:2} (abriu janela em várias ligas: vigiar "
+            "no dia 1; sem ligas = todas) · valorizacao {liga} (comprar nos dias 1-2, vender nos dias 7/14/30; x_div > 1 = "
+            "rendeu mais que guardar divine) · altas {liga} (alta brusca de insumo: data quando a estratégia se espalhou) · "
+            "compras {ligas?, min?:2} · ranking_saidas {ligas?} (janela, valorização e alta por item; ordem explícita, sem "
+            "nota) · retrato {liga?} (guarda um retrato do exchange; sem liga = a de desafio atual) · sinais {inicio:"
+            "'AAAA-MM-DD', liga?, base?:[ligas passadas]} (saída cara, preço firme e volume subindo entre o 1º e o último "
+            "retrato; precisa de 2+ retratos) · sessao {liga, estrategia, build, duracao_min, custo, receita, moeda?:'div'|"
+            "'ex'|'chaos', precos:'fonte, data', rodadas?, notas?, data?} (escreve uma linha em private/farm/sessoes.md e "
+            "devolve o lucro/h) · sessoes {estrategia?} (lista, mediana e ranking de lucro/h por estratégia e moeda). Sem "
+            "árvore do atlas: o PoE 2 não tem export dela."),
+        "schema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "description": "ligas, historico, janelas, recorrentes, valorizacao, altas, compras, ranking_saidas, retrato, sinais, sessao, sessoes"},
+                "params": {"type": "object", "description": "Parâmetros da ação (ver descrição)."},
+            },
+            "required": ["action"],
+            "additionalProperties": False,
+        },
+        "call": tool_farm,
     },
     "judge_build": {
         "description": (

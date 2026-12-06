@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PoE2 · Synergy Finder</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><link rel="stylesheet" href="/tree-sim.css"><script src="/tree-sim.js" defer></script><script src="/workbench.js" defer></script>
-<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script>
+<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/farm.css"><script src="/farm.js" defer></script><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script>
 <link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/terminal.css"><script src="/vendor/xterm.js" defer></script><script src="/vendor/addon-fit.js" defer></script><script src="/terminal.js" defer></script>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark" aria-hidden="true">◇</div><div><strong>POE2 <span>SYNERGY FINDER</span></strong><small>DADOS + POB · <span id="appVersion">0.19.5</span></small></div></div>
-  <div class="top-actions"><span class="connection" id="dataLabel">Lendo base local…</span><button id="openBuildLibrary" class="secondary">Builds</button><button id="openCurrentBuild" class="secondary build-button" hidden>Build atual</button><button id="openBrainstorm" class="secondary" title="Fluxo da build antes do lab e do juiz: núcleo, keywords, vetores, defesa">Brainstorm</button><button id="openPob" class="secondary">Importar PoB</button><button id="openCodex" class="secondary">Codex MCP</button><button id="openTerminal" class="secondary">Terminal</button><button id="openData" class="secondary">Base de dados</button></div>
+  <div class="top-actions"><span class="connection" id="dataLabel">Lendo base local…</span><button id="openBuildLibrary" class="secondary">Builds</button><button id="openCurrentBuild" class="secondary build-button" hidden>Build atual</button><button id="openBrainstorm" class="secondary" title="Fluxo da build antes do lab e do juiz: núcleo, keywords, vetores, defesa">Brainstorm</button><button id="openFarm" class="secondary">Farm</button><button id="openPob" class="secondary">Importar PoB</button><button id="openCodex" class="secondary">Codex MCP</button><button id="openTerminal" class="secondary">Terminal</button><button id="openData" class="secondary">Base de dados</button></div>
 </header>
 <div id="toast" role="status" hidden></div>
 <section id="jobPanel" class="job-panel" hidden aria-live="polite">
@@ -46,6 +46,82 @@
   </div>
   <div id="libraryGggPanel" hidden></div>
   <div id="libraryLadderPanel" hidden></div>
+</section>
+<section id="farmWorkspace" class="farm-workspace" hidden>
+  <div class="build-page-head">
+    <div><span class="eyebrow">FARM</span><h1>Farm</h1><p class="muted">Preços de saída do exchange do poe.ninja e sessões medidas. Preço de saída não é lucro por hora: o lucro só vem de uma sessão medida. Sem árvore do atlas: o PoE 2 não tem export dela.</p></div>
+    <div class="build-page-actions"><button id="farmBack" class="secondary">← Voltar ao Finder</button></div>
+  </div>
+  <div class="library-tabs" role="tablist">
+    <button data-farm-tab="precos" class="active">Preços</button>
+    <button data-farm-tab="sessoes">Sessões</button>
+    <button data-farm-tab="ranking">Ranking</button>
+  </div>
+
+  <div data-farm-panel="precos">
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Liga ao vivo</h2><span class="muted">retratos do exchange; sinal = saída cara, preço firme e volume subindo</span></div>
+      <div class="farm-controls">
+        <label>Liga<input id="farmLiveLeague" placeholder="atual (desafio)"></label>
+        <label>Início da liga<input id="farmLiveStart" type="date" value="2026-12-11"></label>
+        <button id="farmSnapBtn" class="secondary">Tirar retrato</button>
+        <button id="farmSignalsBtn" class="primary">Ver sinais</button>
+      </div>
+      <div id="farmLiveResult"></div>
+    </div>
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Ligas passadas</h2><span class="muted">histórico diário do exchange (preço em divine e volume); a primeira vez de cada liga baixa o histórico</span></div>
+      <div class="farm-controls">
+        <label class="farm-grow">Ligas (a primeira vale para leituras de uma liga)<input id="farmPastLeagues"></label>
+        <label>Leitura<select id="farmHistAction">
+          <option value="recorrentes">Janelas recorrentes</option>
+          <option value="compras">Comprar cedo (várias ligas)</option>
+          <option value="janelas">Janelas de uma liga</option>
+          <option value="valorizacao">Valorização de uma liga</option>
+          <option value="altas">Altas de insumo de uma liga</option>
+        </select></label>
+        <button id="farmHistRun" class="primary">Ler</button>
+      </div>
+      <div id="farmHistResult"></div>
+    </div>
+  </div>
+
+  <div data-farm-panel="sessoes" hidden>
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Registrar sessão</h2><span class="muted">lucro/h = (receita − custo) ÷ horas; item sem comprador fica fora da receita</span></div>
+      <form id="farmSessionForm" class="farm-form">
+        <label>Data<input name="data" type="date" required></label>
+        <label>Liga<input name="liga" required placeholder="Conquerors of Wraeclast"></label>
+        <label>Estratégia<input name="estrategia" required placeholder="Breach com tablets"></label>
+        <label>Build<input name="build" required placeholder="Spirit Walker Twister"></label>
+        <label>Duração (min)<input name="duracao_min" type="number" min="1" step="1" required data-clear></label>
+        <label>Rodadas<input name="rodadas" type="number" min="0" step="1" data-clear></label>
+        <label>Moeda<select name="moeda"><option value="div">divine</option><option value="ex">exalted</option><option value="chaos">chaos</option></select></label>
+        <label>Custo<input name="custo" type="number" min="0" step="any" required data-clear></label>
+        <label>Receita<input name="receita" type="number" min="0" step="any" required data-clear></label>
+        <label class="farm-wide">Preços (fonte, data)<input name="precos" required placeholder="poe.ninja 2026-12-14"></label>
+        <label class="farm-wide">Notas<input name="notas" placeholder="opcional (atlas, tablets, waystones)" data-clear></label>
+        <div class="farm-wide farm-form-actions"><button id="farmSessionSave" class="primary" type="submit">Registrar</button></div>
+      </form>
+      <div id="farmSessionResult"></div>
+    </div>
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Sessões</h2><span class="muted">uma sessão é amostra: repetir antes de comparar estratégias</span></div>
+      <div id="farmSessionsResult"></div>
+    </div>
+  </div>
+  <div data-farm-panel="ranking" hidden>
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Saídas mais valiosas</h2><span class="muted">ligas passadas da aba Preços; sinais: janela, valorização em divine, alta</span></div>
+      <div class="farm-controls"><button id="farmRankOutBtn" class="primary">Ranquear saídas</button></div>
+      <div id="farmRankOut"></div>
+    </div>
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Lucro das sessões</h2><span class="muted">mediana de lucro/h medido, por estratégia e moeda</span></div>
+      <div class="farm-controls"><button id="farmRankSessBtn" class="secondary">Atualizar</button></div>
+      <div id="farmRankSess"></div>
+    </div>
+  </div>
 </section>
 
 <section id="brainstormWorkspace" class="bs-workspace" hidden>

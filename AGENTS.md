@@ -71,6 +71,13 @@ The Finder's current build is read-only for the agent. To build something new, o
 ## Build usage snapshots (poe.ninja)
 - `python -m src.ninja_snapshots capture` saves, per league (trade and SSF softcore), the poe.ninja time machine milestones `hour-12, day-1, day-3, day-6, week-1, week-2, week-4, week-8` to `data/ninja/<league>/<milestone>.json`: total characters, characters per ascendancy, top main skills overall and per ascendancy, keystones per ascendancy. A milestone already saved is not fetched again. poe.ninja deletes old leagues (0.4 is gone), so this is the source for starter retrotests (day 3 = what people tried; week 4 = what kept working). `python -m src.ninja_snapshots show <league> day-3` prints the shares. Skill shares are "characters of the ascendancy using the skill", not main-skill share. Decoder notes (protobuf search, NDIC dictionaries) are in the module docstring.
 
+## Farm prices and sessions (MCP `farm` tool, page Farm)
+- Ported from the PoE 1 Finder on 2026-12-06 without the atlas part (PoE 2 has no GGG atlas export). Code in `src/farm/` (`detector.py`, `service.py`, `remote.py`), page `web/farm.js`, routes `POST /api/farm/<action>`; doc `docs/2026-12-06-farm-poe2.md`.
+- History: PoE 2 has no poe.ninja data dumps. `farm historico {liga}` reads the exchange `details` endpoint per item (the `divine` pair holds one point per league day: price in divine and volume) and caches `data/cache/farm/history/<league>.json` (partial cache every 50 items, resumed if it stops; ~20 min per league the first time). poe.ninja keeps only the current version's leagues (Runes of Aldur and Forbidden Rites on 2026-12-06).
+- Readings: `janelas` (expensive on days 0-6, then fell: day it halved), `valorizacao` (buy days 1-2, sell day 7/14/30; `x_div` > 1 beats holding divine), `altas` (price jump from day 3: when a strategy spread), `recorrentes`/`compras`/`ranking_saidas` across leagues (default: every league on poe.ninja). Live: `retrato` saves an exchange overview snapshot, `sinais` needs 2+ snapshots; `START_FARM_RETRATOS.bat` takes one every 3 h for 7 days.
+- Sessions: `sessao` writes a row to `private/farm/sessoes.md` (currency div, ex or chaos) and `sessoes` ranks strategies by median profit per hour. Output price is not profit per hour; only a measured session is.
+- Phone mode: `START_FARM_CELULAR.bat` (`python -m src.farm.remote`, port 8789, password in `data/farm_celular.json`) serves only the Farm page over the home network.
+
 ## Recommendation style
 State which facts came from PoB calculations versus RePoE mechanical evidence. Prefer a few tested candidates with explicit tradeoffs over broad unvalidated advice.
 
