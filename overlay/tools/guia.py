@@ -7,6 +7,7 @@ Três fontes por guia:
                                   (python -m src.lab.guide_export builds-teste/<pasta>); sem ícones: recebe os dos
                                   outros guias pelo nome (fill_icons)
   tools/guia/<slug>.passos.json   passos da build escritos à mão, em português, presos à zona da rota (opcional)
+                                  (também `atos.<n>.supports`: ordem de corte dos Uncut Support Gems, [support, skill, onde])
 
 Do bruto saem só os dados: gemas e suportes por variante, ordem dos notáveis, prioridade de gear, regex da loja e as
 recompensas de escolha. O texto do autor não é copiado: o que fazer e onde fica no arquivo de passos, resumido.
@@ -214,7 +215,7 @@ def main() -> int:
         guides[slug] = json.load(io.open(p, encoding="utf8"))
     fill_icons(guides)
     for slug, g in guides.items():
-        for k in ("steps", "play", "warn"):
+        for k in ("steps", "play", "warn", "supOrd"):
             g.pop(k, None)
         sp = os.path.join(STEPS, slug + ".passos.json")
         if not os.path.exists(sp):
@@ -224,6 +225,8 @@ def main() -> int:
         for act, blk in (st.get("atos") or {}).items():
             if blk.get("jogar"):
                 g["play"][act] = blk["jogar"]
+            if blk.get("supports"):   # ordem de corte dos Uncut Support Gems: [support, skill, onde cai]
+                g.setdefault("supOrd", {})[act] = [{"n": x[0], "skill": x[1], "onde": x[2] if len(x) > 2 else ""} for x in blk["supports"]]
             rows = []
             for x in blk.get("passos") or []:
                 if x.get("area") and x["area"] not in areas:

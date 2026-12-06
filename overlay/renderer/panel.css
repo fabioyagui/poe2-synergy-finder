@@ -118,6 +118,12 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gd-sup { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 2px; border-radius: 6px; background: rgba(111,179,224,0.16); color: #dff3ff; font-size: 0.8rem; border: 1px solid rgba(111,179,224,0.25); }
 .gd-sup .si { width: 24px; height: 24px; object-fit: contain; border-radius: 4px; background: rgba(0,0,0,0.35); }
 .gd-sup.miss { border-color: rgba(224,88,79,0.7); color: var(--red); background: rgba(224,88,79,0.08); }
+.gd-sup .ord, .gd-ord-row .ord { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold, #d8b45a); color: #1a1408; font-weight: 700; font-size: 0.72rem; padding: 0 4px; }
+.gd-ord { margin-top: 6px; }
+.gd-ord-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.gd-ord-row .si { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; background: rgba(0,0,0,0.35); }
+.gd-ord-row.ok b { color: var(--green, #7ed07e); }
+.gd-ord-row.miss b { color: inherit; }
 .gd-tiles { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0; }
 .gd-tile { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 4px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid var(--line); font-size: 0.84rem; color: var(--soft); }
 .gd-tile .ord { font-size: 0.7rem; color: var(--muted); min-width: 1.1em; text-align: right; font-variant-numeric: tabular-nums; }

@@ -766,9 +766,12 @@
       const cls = (ok) => (ok === null ? '' : ok ? ' ok' : ' miss');
       // gemas: ícone da skill, nível do guia x o seu, suportes com ícone (vermelho = falta no personagem)
       let c1 = `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
+      // ordem de corte dos Uncut Support Gems deste ato (passos.json): número no chip e lista embaixo
+      const supOrd = ((g.supOrd || {})[String(act)] || []);
+      const ordOf = (skill, n) => { const i = supOrd.findIndex((o) => o.n.toLowerCase() === n.toLowerCase() && (!o.skill || o.skill.toLowerCase() === skill.toLowerCase())); return i < 0 ? supOrd.findIndex((o) => o.n.toLowerCase() === n.toLowerCase()) : i; };
       v.gems.forEach((x) => {
         const have = F ? has(x.n) : null; const lv = have ? lvlOf(x.n) : null;
-        const sups = x.sup.map((n) => { const miss = have && !hasSup(x.n, n); return `<span class="gd-sup${miss ? ' miss' : ''}" title="${have ? (miss ? 'support que falta' : 'support já encaixado') : ''}">${im(n, 'si')}${esc(n)}</span>`; }).join('');
+        const sups = x.sup.map((n) => { const miss = have && !hasSup(x.n, n); const oi = ordOf(x.n, n); return `<span class="gd-sup${miss ? ' miss' : ''}" title="${have ? (miss ? 'support que falta' : 'support já encaixado') : ''}${oi >= 0 ? ` (${oi + 1}º a cortar${supOrd[oi].onde ? ': ' + esc(supOrd[oi].onde) : ''})` : ''}">${oi >= 0 ? `<span class="ord">${oi + 1}</span>` : ''}${im(n, 'si')}${esc(n)}</span>`; }).join('');
         const tags = tagsOf(x.n);
         c1 += `<div class="gd-gem${cls(have)}">${im(x.n, 'gi') || `<span class="gi txt">${esc(x.n.slice(0, 2))}</span>`}<div class="gd-gt"><div class="gd-gn">${F ? mark(!!have) : ''}${esc(x.n)}${x.lv ? ` <span class="muted">nível ${x.lv}</span>` : ''}${lv && x.lv ? `<span class="gd-when${lv < x.lv ? ' low' : ''}" title="nível da sua gem contra o do guia no fim do ato">você L${lv}</span>` : ''}${x.set ? `<span class="gd-when">conjunto ${x.set}</span>` : ''}</div>${tags && tags.length ? `<div class="gd-tags">${tags.map(esc).join(' · ')}</div>` : ''}${sups ? `<div class="gd-sups">${sups}</div>` : ''}</div></div>`;
       });
@@ -776,6 +779,9 @@
       if (rq.str || rq.dex || rq.int) {
         const att = [['str', 'Str'], ['dex', 'Dex'], ['int', 'Int']].filter(([k]) => rq[k]).map(([k, K]) => { const mine = Math.round(Number(M[K]) || 0); const ok = !F || mine >= rq[k]; return `<span class="${ok ? 'gd-ok' : 'gd-bad'}">${K} ${rq[k]}${F ? ` (você ${mine})` : ''}</span>`; });
         c1 += `<div class="it-line muted small">Atributos para os suportes: ${att.join(' · ')}</div>`;
+      }
+      if (supOrd.length) {
+        c1 += `<div class="gd-ord"><div class="it-line muted small">Ordem para cortar os Uncut Support Gems${act === 1 ? ' (a gem tem 2 encaixes até o Ato 3)' : ''}:</div>${supOrd.map((o, i) => { const okS = F ? hasSup(o.skill || '', o.n) : null; return `<div class="gd-ord-row${cls(okS)}"><span class="ord">${i + 1}</span>${im(o.n, 'si')}<b>${esc(o.n)}</b>${o.skill ? ` <span class="muted">→ ${esc(o.skill)}</span>` : ''}${o.onde ? ` <span class="muted small">· ${esc(o.onde)}</span>` : ''}</div>`; }).join('')}</div>`;
       }
       c1 += '</div>';
       // árvore: o desenho do plano inteiro (posições do tree.json do PoB, pelo Finder) com o ato atual em dourado e o que o

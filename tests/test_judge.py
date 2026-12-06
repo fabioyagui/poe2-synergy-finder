@@ -41,7 +41,13 @@ GEMS = {
                          "families": frozenset({"Spell Echo"})},
     "Spell Echo": {"support": True, "levels": {1: 0}, "tags": frozenset({"support"}), "families": frozenset({"Spell Echo"})},
     **{s: {"support": True, "levels": {1: 0}, "tags": frozenset({"support"})}
-       for s in ("Feeding Frenzy I", "Rapid Attacks II", "Hulking Minions", "Muster", "Heavy Swing", "Minion Mastery")},
+       for s in ("Feeding Frenzy I", "Hulking Minions", "Muster", "Minion Mastery")},
+    # tier = crafting_level do RePoE (nível da gema bruta que corta o support)
+    **{s: {"support": True, "levels": {1: 0}, "tier": t, "tags": frozenset({"support"})}
+       for s, t in (("Rapid Attacks II", 4), ("Heavy Swing", 4), ("Impale", 4), ("Fire Attunement", 1), ("Impact Shockwave", 1),
+                    ("Magnified Area I", 1), ("Concentrated Area", 1), ("Efficiency I", 1), ("Fist of War I", 1), ("Brutality I", 1), ("Rage I", 1))},
+    **{s: {"support": False, "levels": USUAL, "tier": t, "tags": frozenset({"attack"})}
+       for s, t in (("Boneshatter", 1), ("Shield Wall", 7), ("Sunder", 9))},
 }
 gem_of = lambda n: GEMS.get(n, {})
 
@@ -156,6 +162,28 @@ class StageRules(unittest.TestCase):
         twice = build_xml(level=70, gems=[(None, [("Wolf Pack", 16), ("Uul-Netol's Embrace", 1)]),
                                           (None, [("Explosive Spear", 16), ("Uul-Netol's Embrace", 1)])])
         self.assertTrue(any("lineage é um só por personagem" in f["motivo"] for f in verdict(twice, trilha="desbalanceada")["reprovas"]))
+
+    def test_campaign_sockets_and_support_gem_budget(self):
+        # Ato 1: 2 encaixes por gem; o 3º reprova antes do Lesser Jeweller's Orb (L33); 4º reprova em toda a campanha
+        pen = lambda n: f'<Input name="resistancePenalty" number="{n}"/>'
+        three = build_xml(level=15, config=pen(0), gems=[(None, [("Boneshatter", 5), ("Fire Attunement", 1), ("Impact Shockwave", 1), ("Magnified Area I", 1)])])
+        rules = [f["motivo"] for f in verdict(three, trilha="starter")["reprovas"]]
+        self.assertTrue(any("3 supports no L15; na campanha a gem tem 2 soquetes" in m for m in rules), rules)
+        # L33: um grupo com 3 passa (um Lesser Jeweller's garantido); dois grupos com 3 avisam
+        ok = build_xml(level=33, config=pen(-20), gems=[(None, [("Shield Wall", 9), ("Fire Attunement", 1), ("Concentrated Area", 1), ("Efficiency I", 1)])])
+        v = verdict(ok, trilha="starter")
+        self.assertFalse([f for f in v["reprovas"] if f["regra"] == "supports"], v["reprovas"])
+        two = build_xml(level=33, config=pen(-20), gems=[(None, [("Shield Wall", 9), ("Fire Attunement", 1), ("Concentrated Area", 1), ("Efficiency I", 1)]),
+                                        (None, [("Sunder", 9), ("Fist of War I", 1), ("Brutality I", 1), ("Rage I", 1)])])
+        v = verdict(two, trilha="starter")
+        self.assertTrue(any("2 skills com 3 supports no L33" in a for a in v["avisos"]), v["avisos"])
+        # tier do support acima da gema bruta garantida: Heavy Swing (tier 4) no L22 reprova; no L46 passa (duas gemas nível 4)
+        hs = build_xml(level=22, config=pen(-10), gems=[(None, [("Shield Wall", 7), ("Heavy Swing", 1), ("Fire Attunement", 1)])])
+        rules = [f["motivo"] for f in verdict(hs, trilha="starter")["reprovas"]]
+        self.assertTrue(any("sem gema bruta garantida até o L22" in m and "Heavy Swing (tier 4)" in m for m in rules), rules)
+        hs46 = build_xml(level=46, config=pen(-30), gems=[(None, [("Shield Wall", 12), ("Heavy Swing", 1), ("Fire Attunement", 1)])])
+        self.assertFalse([f for f in verdict(hs46, trilha="starter")["reprovas"] if "gema bruta" in f["motivo"]])
+        self.assertEqual(judge.support_gems_missing([("Heavy Swing", 4), ("Rapid Attacks II", 4), ("Impale", 4)], 46), ["Impale (tier 4)"])
 
     def test_support_family_conflict(self):
         same = build_xml(level=70, gems=[(None, [("Explosive Spear", 16), ("Zarokh's Refrain", 1), ("Spell Echo", 1)])])

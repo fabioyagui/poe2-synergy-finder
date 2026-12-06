@@ -35,6 +35,8 @@ interlúdio L64; na build do Smith: L15, L31, L45, L60, L65). O jogo lê a pasta
 
 `Smith Shield Wall (Finder)`, 5 arquivos, na pasta BuildPlanner do autor: Act 1 com 18 nós, Act 2 com 41 (Smith's
 Masterwork e Flowing Metal), Act 3 com 61, Act 4 com 82 (Coal Stoker), Interlude com 95; gems e gear de cada etapa.
+Regerados no mesmo dia depois da revisão dos supports (2 encaixes por gem na campanha, gemas brutas garantidas por
+ato; `docs/2026-12-06-ordem-supports-ato1-smith-shield-wall.md`): o Act 2 agora é a etapa L31 e o Act 3 a L45.
 Apareceram no menu do jogo (autor, 2026-12-06). Pendente de conferir no jogo: se os nós, as gems e o gear de cada
 arquivo batem com a etapa, e o que o jogo faz com `level_interval` e `slot_x` (seguem o padrão dos arquivos do
 Mobalytics) [VERIFY no jogo].

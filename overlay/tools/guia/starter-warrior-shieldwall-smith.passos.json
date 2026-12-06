@@ -1,21 +1,104 @@
 {
   "_": "Como jogar por ato, da build por etapas do Finder (builds-teste/starter-warrior-shieldwall-smith, ancora.md e etapas.md). Sem passos presos à rota: a rota é a do overlay.",
-  "aviso": "Build montada no lab do Finder (PoB 0.5.5, árvore 0_5), aprovada no juiz nas 8 etapas em 2026-12-06. O ×2 do muro quebrado o PoB não modela; nada conferido no jogo. Na 1.0 a árvore muda: refazer.",
+  "aviso": "Build montada no lab do Finder (PoB 0.5.5, árvore 0_5), aprovada no juiz em 2026-12-06. Supports só das gemas brutas garantidas por ato (fonte: guia do Lolcohol no Mobalytics, 0.5); gem com 2 encaixes até o Lesser Jeweller's Orb do Ato 3. O ×2 do muro quebrado o PoB não modela; nada conferido no jogo. Na 1.0 a árvore muda: refazer.",
   "atos": {
     "1": {
-      "jogar": "Rolling Slam + Boneshatter limpam; Perfect Strike (do nível 14) em raro e chefe; Infernal Cry antes de bater; Herald of Ash do nível 10. Gear: maça com físico plano, escudo com armadura plana (vira o dano do Shield Wall no ato 2), Body Armour branca sempre (Smith's Masterwork)."
+      "jogar": "Rolling Slam + Boneshatter limpam; Perfect Strike (do nível 14) em raro e chefe; Infernal Cry antes de bater; Herald of Ash do nível 10. Cada gem tem 2 encaixes: corte os supports na ordem abaixo. Gear: maça com físico plano, escudo com armadura plana (vira o dano do Shield Wall no ato 2), Body Armour branca sempre (Smith's Masterwork).",
+      "supports": [
+        [
+          "Fire Attunement",
+          "Boneshatter",
+          "Mud Burrow, missão do Devourer"
+        ],
+        [
+          "Concentrated Area",
+          "Rolling Slam",
+          "cabana da Areagne, Grelwood"
+        ],
+        [
+          "Impact Shockwave",
+          "Boneshatter",
+          "Rotten Druid, Grim Tangle"
+        ],
+        [
+          "Rapid Attacks I",
+          "Rolling Slam",
+          "baú da Tomb of the Consort"
+        ],
+        [
+          "Magnified Area I",
+          "Herald of Ash",
+          "Dryadic Ritual, Hunting Grounds"
+        ],
+        [
+          "Window of Opportunity I",
+          "Perfect Strike",
+          "Executioner, Ogham Village"
+        ],
+        [
+          "Tireless",
+          "Infernal Cry",
+          "forca da Manor Ramparts"
+        ]
+      ]
     },
     "2": {
-      "jogar": "Nível 22: Shield Wall entra como skill principal (Heavy Swing, Efficiency I, Fire Attunement) e a 1ª ascensão pega Smith's Masterwork e Flowing Metal. Shield Charge para andar e quebrar muros, Shockwave Totem, Leap Slam. Só resistência a fogo no gear: Coal Stoker dá gelo e raio depois."
+      "jogar": "Nível 22: Shield Wall entra como skill principal com Fire Attunement e Concentrated Area (os dois vêm do Ato 1; o muro é dano de área) e a 1ª ascensão pega Smith's Masterwork e Flowing Metal. Shield Charge (Rapid Attacks I) para andar e quebrar muros, Shockwave Totem, Leap Slam. Nível 31: Fortifying Cry e Sunder entram. Só resistência a fogo no gear: Coal Stoker dá gelo e raio depois.",
+      "supports": [
+        [
+          "Brutality I",
+          "Shield Charge",
+          "sarcófago das Buried Shrines; no nível 31 vai para o Sunder"
+        ],
+        [
+          "Fist of War I",
+          "Sunder",
+          "missão City of the Seven Waters; guarde até o nível 31"
+        ],
+        [
+          "Prolonged Duration I",
+          "Fortifying Cry",
+          "missão A Crown of Stone, Titan Grotto; guarde até o nível 31"
+        ],
+        [
+          "Efficiency I",
+          "Shield Wall",
+          "Fossilised Memorial, Mastodon Badlands; 3º encaixe no Ato 3"
+        ]
+      ]
     },
     "3": {
-      "jogar": "Nível 31: Fortifying Cry quebra os muros (o dano dobra) e dá o buff; Sunder depois da armadura quebrada. Shield Wall com Brutality. 2ª ascensão (nível 38): Tantalum Alloy e Kitavan Engraving."
+      "jogar": "Nível 33: o Lesser Jeweller's Orb do Azak Campfire (Sandswept Marsh) abre o 3º encaixe do Shield Wall: Efficiency I (mana). Fortifying Cry quebra os muros (o dano dobra) e dá o buff; Sunder depois da armadura quebrada. A gema nível 2 do Utzaal vira Brutality II no Sunder. 2ª ascensão (nível 38): Tantalum Alloy e Kitavan Engraving.",
+      "supports": [
+        [
+          "Efficiency I",
+          "Shield Wall",
+          "3º encaixe: Lesser Jeweller's Orb do Azak Campfire, Sandswept Marsh"
+        ],
+        [
+          "Brutality II",
+          "Sunder",
+          "gema nível 2 do Viper Napuatzi, Utzaal"
+        ]
+      ]
     },
     "4": {
-      "jogar": "Shield Wall com Efficiency II e Brutality II; Sunder com Rapid Attacks II. Continua com fogo no gear e mana em anel Lazuli e amuleto (o leech precisa de teto)."
+      "jogar": "As duas gemas nível 4 do Ato 4 (Isle of Kin e Crab Cave): Heavy Swing no Shield Wall (no lugar do Efficiency I, +15%) e Rapid Attacks II no Sunder (+18%). Efficiency I vai para o Infernal Cry e Brutality II para o Shield Charge. Continua com fogo no gear e mana em anel Lazuli e amuleto (o leech precisa de teto).",
+      "supports": [
+        [
+          "Heavy Swing",
+          "Shield Wall",
+          "gema nível 4 do Beast Pen, Isle of Kin"
+        ],
+        [
+          "Rapid Attacks II",
+          "Sunder",
+          "gema nível 4 do Crab Cave, Whakapanu Island"
+        ]
+      ]
     },
     "5": {
-      "jogar": "3ª ascensão no nível 60: Coal Stoker fecha 75/75/75 só com fogo. Nível 65: Impale no Shield Wall e Scavenged Plating; a partir daqui a maça pede níveis de skill melee."
+      "jogar": "3ª ascensão no nível 60: Coal Stoker fecha 75/75/75 só com fogo. Nível 65 (mapas): 4 supports por skill com o que cair e o vendedor de gemas; Impale no Shield Wall e Scavenged Plating; a partir daqui a maça pede níveis de skill melee."
     }
   }
 }

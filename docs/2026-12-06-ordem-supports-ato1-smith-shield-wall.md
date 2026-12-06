@@ -16,6 +16,35 @@ ou põe um suporte de cada vez; "0 no PoB" quer dizer não modelado, não sem ef
 
 Onda do Boneshatter = parte 2 da skill no PoB (179 de dano médio contra 86 do golpe; 215 com o inimigo em Heavy Stun).
 
+## Encaixes e gemas brutas (correção do autor, 2026-12-06)
+
+O autor apontou que mais de 2 supports numa skill no Ato 1 é improvável: no PoE 2 a gem nasce com 2 encaixes e o 3º
+pede Lesser Jeweller's Orb, garantido só no Ato 3 (Azak Campfire, Sandswept Marsh). Além disso, na 0.5 cada support tem
+um nível de corte (`crafting_level` do RePoE, 1 a 5) e a gema bruta de nível N só corta supports até N [VERIFY no jogo]:
+Heavy Swing, Rapid Attacks II, Efficiency II e Impale são nível 4; Close Combat I e Magnified Area II nível 3; Raging Cry,
+Urgent Totems I e Brutality II nível 2; Heft nível 5. Gemas brutas garantidas (guia do Lolcohol): Ato 1 sete de nível 1,
+Ato 2 cinco de nível 1, Ato 3 uma de nível 2 (Utzaal), Ato 4 duas de nível 4 (Isle of Kin, Crab Cave). O plano antigo
+tinha Heavy Swing no L22 e Close Combat I no L31: nada disso sai das gemas garantidas. O juiz passou a cobrar os dois
+(`judge.JEWELLERS`, `judge.SUPPORT_GEMS`, `support_gems_missing`): 3º encaixe só com Lesser Jeweller's garantido (acima
+disso, aviso) e cada support distinto casado com uma gema bruta de nível suficiente (sem gema, reprova).
+
+Medido no PoB (etapas L31 e L60) para escolher os supports do Ato 2 ao 4, um grupo novo por combinação:
+
+| Etapa | Skill | Supports | DPS |
+|---|---|---|---|
+| L31 | Shield Wall | Fire Attunement + Concentrated Area | 591 (o plano antigo com 3: 505) |
+| L31 | Shield Wall | + Efficiency I / Rage I / Execute I / Precision I / Life Leech I (3º) | 591 (Efficiency: mana 32 → 23) |
+| L31 | Shield Wall | Concentrated Area + Brutality II + Efficiency I | 560 (Brutality anula o fogo) |
+| L31 | Sunder | Fist of War I + Brutality I | 208 (sem nada 162; Rage I 0 no PoB) |
+| L60 | Shield Wall | Fire Attunement + Concentrated Area + Heavy Swing | 1716 (Efficiency I no lugar: 1496; Impale 0 no PoB) |
+| L60 | Sunder | Fist of War I + Rapid Attacks II | 938 (Rage I + Fist of War I: 793) |
+
+Blocos novos de `montar.py` (gem com 2 encaixes; 3º só no Shield Wall do L33): L1 como abaixo; L22 Shield Wall com
+Fire Attunement + Concentrated Area (os dois vêm do Ato 1); L31 Sunder com Fist of War I + Brutality I e Fortifying Cry com
+Prolonged Duration I; L33 Efficiency I no 3º encaixe e Brutality II (gema nível 2) no Sunder; L46 Heavy Swing no Shield
+Wall e Rapid Attacks II no Sunder (as duas gemas nível 4). Juiz aprovou as 10 etapas; DPS por etapa subiu em todas
+(L22 297 → 341, L31 505 → 572, L45 771 → 828, L60 1329 → 1676). Mapas (L65+) seguem a regra antiga (4 por skill).
+
 ## Ordem sugerida (pela ordem em que os Uncut Support Gems aparecem no Ato 1 Normal)
 
 Fontes dos gems: guia "Campaign Permanent Buffs and Secrets" do Lolcohol (Mobalytics, atualizado 2026-10-29, patch 0.5)
@@ -24,10 +53,12 @@ the Consort, Dryadic Ritual (Hunting Grounds), Executioner (Ogham Village), forc
 supports no plano. Support troca de skill sem custo, então a ordem de corte importa mais que o lugar.
 
 1. Fire Attunement → Boneshatter (+27% em tudo que bate; a onda inclusa).
+   (A gem tem 2 encaixes: Boneshatter fica com Fire Attunement + Impact Shockwave; Rolling Slam com Concentrated Area +
+   Rapid Attacks I.)
 2. Concentrated Area → Rolling Slam (+32%). Alternativa: na onda do Boneshatter (+31%), mas com metade do raio.
 3. Impact Shockwave → Boneshatter (segunda área no Heavy Stun; limpeza, não medido).
 4. Rapid Attacks I → Rolling Slam (+5%).
-5. Magnified Area I → Boneshatter (raio +15%).
+5. Magnified Area I → Herald of Ash (o Boneshatter já tem os 2 encaixes; raio +15%).
 6. Window of Opportunity I → Perfect Strike (libera no L14; ×1,35 só no tempo certo).
 7. Tireless → Infernal Cry.
 

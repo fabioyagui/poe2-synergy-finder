@@ -91,6 +91,30 @@ TRILHAS = ("campanha", "starter", "desbalanceada")
 # de método (o jogo permite 5 em qualquer nível): campanha 3, starter 4, desbalanceada 5.
 MAX_SUPPORTS = {"campanha": 3, "starter": 4, "desbalanceada": 5}
 GAME_MAX_SUPPORTS = 5
+# Na campanha a gem tem 2 soquetes; o 3º pede Lesser Jeweller's Orb. Garantidos por nível (fonte: guia "Campaign
+# Permanent Buffs and Secrets", Lolcohol, Mobalytics 2026-10-29, patch 0.5 [VERIFY na 1.0]): 1 no Ato 3 (Sandswept
+# Marsh, Azak Campfire). Acima disso é drop: aviso, não reprova. 4º soquete (Greater) só de MAPS_LEVEL em diante.
+CAMPAIGN_SOCKETS = 2
+JEWELLERS = ((33, 1),)
+# Uncut Support Gems garantidos até o nível (acumulado, mesma fonte): Ato 1 sete de nível 1; Ato 2 mais cinco de nível 1;
+# Ato 3 um de nível 2 (Utzaal); Ato 4 dois de nível 4. Um support de tier t (crafting_level do RePoE) sai de uma gema
+# bruta de nível >= t [VERIFY]. Cada support distinto da etapa precisa da sua gema: sem gema, reprova (escolha de método).
+SUPPORT_GEMS = ((1, {1: 7}), (16, {1: 12}), (33, {1: 12, 2: 1}), (46, {1: 12, 2: 1, 4: 2}))
+
+
+def support_gems_missing(names_tiers: list[tuple[str, int]], level: int) -> list[str]:
+    """Supports (nome, tier) sem gema bruta garantida até o nível: casa cada support, do maior tier para o menor, com a
+    menor gema que o corta. Devolve os que ficaram sem gema."""
+    _lvl, table = max((r for r in SUPPORT_GEMS if r[0] <= level), key=lambda r: r[0])
+    gems = sorted(lvl for lvl, n in table.items() for _ in range(n))
+    missing = []
+    for name, tier in sorted(names_tiers, key=lambda x: -x[1]):
+        fit = [g for g in gems if g >= tier]
+        if fit:
+            gems.remove(fit[0])
+        else:
+            missing.append(f"{name} (tier {tier})")
+    return missing
 UNIQUES_ALLOWED = {"campanha": False, "starter": False, "desbalanceada": True}
 DEFAULT_TRILHA = "starter"
 # Config honesta: condição ligada na config precisa de um produtor na build (texto de gems, nós, itens).
@@ -429,6 +453,8 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
 
     # Gems: nível exigido, supports por skill, lineage, support repetido.
     seen_supports = {}
+    third = []   # grupos com o 3º soquete na campanha
+    orbs = max((n for lvl, n in JEWELLERS if lvl <= level), default=0) if level < MAPS_LEVEL else 0
     for gi, group in enumerate(b["groups"], 1):
         if not group["enabled"]:
             continue
@@ -438,6 +464,12 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
             cap = min(MAX_SUPPORTS[track], GAME_MAX_SUPPORTS)
             if len(supports) > GAME_MAX_SUPPORTS:
                 fails.append(_fail("supports", f"grupo {gi}: {len(supports)} supports; o jogo permite {GAME_MAX_SUPPORTS} por skill"))
+            elif level < MAPS_LEVEL and len(supports) > CAMPAIGN_SOCKETS + (1 if orbs else 0):
+                fails.append(_fail("supports", f"grupo {gi}: {len(supports)} supports no L{level}; na campanha a gem tem "
+                                               f"{CAMPAIGN_SOCKETS} soquetes" + (" e só o Lesser Jeweller's Orb (3º) é garantido" if orbs else
+                                               f"; o 3º pede Lesser Jeweller's Orb, garantido do L{JEWELLERS[0][0]}")))
+            elif level < MAPS_LEVEL and len(supports) > CAMPAIGN_SOCKETS:
+                third.append(gi)
             elif len(supports) > cap:
                 fails.append(_fail("supports", f"grupo {gi}: {len(supports)} supports no L{level}; na trilha {track} o degrau "
                                                f"fecha em {cap} (soquetes extras pedem Jeweller's Orbs; escolha de método)"))
@@ -481,6 +513,14 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
                 need = table.get(g["level"])
                 fails.append(_fail("gem", f"grupo {gi}: {g['name']} nível {g['level']} exige personagem nível "
                                           f"{need if need is not None else '> máximo natural'}; no L{level} o máximo é {allowed}"))
+    if level < MAPS_LEVEL:
+        if len(third) > orbs:
+            avisos.append(f"{len(third)} skills com 3 supports no L{level} (grupos {', '.join(map(str, third))}); Lesser Jeweller's Orb "
+                          f"garantido até aqui: {orbs} [VERIFY]; o resto depende de drop")
+        missing = support_gems_missing([(n, gem_of(n).get("tier") or 1) for n in sorted(seen_supports)], level)
+        if missing:
+            fails.append(_fail("supports", f"sem gema bruta garantida até o L{level} para {len(missing)} support(s): {', '.join(missing)} "
+                                           f"(Uncut Support Gems por ato e tier do support; escolha de método, fonte [VERIFY])"))
     for name, where in seen_supports.items():
         if len(where) > 1:
             msg = f"{name} em {len(where)} grupos ({', '.join(map(str, where))})"
