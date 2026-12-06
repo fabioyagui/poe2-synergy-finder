@@ -911,6 +911,13 @@ TOOLS = {
             "registro?|nome?, estado?, motivo?, criar_keyword?} | {op:'estado', id, estado: ideia|pendente|funciona|não funciona|caro demais, "
             "motivo?} | remover | keyword | remover_keyword | nucleo | arvore | defesa {estrutura, porque} | outros | nota]} · "
             "testar {nome, id, nivel?:30, nivel_support?:1} mede um vetor de support no PoB (com e sem) e grava o resultado · "
+            "medir {nome, nivel?:60, familia?} medidor do resultado final: a skill sozinha, o fluxo inteiro (supports no grupo, uniques "
+            "equipados, nós/joias/augments como linhas de mod; descartados fora) e o fluxo sem cada vetor; métrica pelo modo de uso "
+            "(CombinedAvg sem velocidade de uso, CombinedDPS com), efeitos que o número não conta e histórico em medicoes · "
+            "montar {nome, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:4, min_ganho?:3, tempo?:300} monta sozinho em "
+            "segundo plano: candidatos das keywords (+ uniques da arma e lineage só na desbalanceada, + supports recomendados), mede "
+            "cada um por cima do fluxo, põe o melhor, repete; recurso novo que uma peça produz vira keyword; escreve os escolhidos "
+            "como vetores 'funciona' com a explicação e a história em montagem · montagem {nome} progresso e resultado · "
             "promover {nome, trilha?} escreve Vetores testados e Defesa na ancora.md (o que o juiz cobra) · galeria (todas as gems de skill e Spirit: ícone, tier, categoria, atributo, tags) · ficha {nome} (efeitos, linhas no nível 1 e 20, custo, reserva, tipos, supports recomendados, keywords do núcleo). Tags e relações são pistas, não prova. "
             "Números são do PoB nas condições configuradas, não desempenho no jogo."),
         "schema": {

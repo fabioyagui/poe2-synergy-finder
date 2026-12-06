@@ -60,6 +60,7 @@ GROUP_OF = {"SUPPORT": "SUPPORT", "NOTABLE": "ARVORE", "KEYSTONE": "ARVORE", "AS
             "SKILL": "SKILL", "META": "SKILL"}
 ITEM_KINDS = {"UNIQUE", "JEWEL_UNIQUE", "TIME_LOST", "TIMELESS", "RUNE", "SOUL_CORE", "IDOL", "AUGMENT", "MOD", "JEWEL_MOD"}
 TEXT_MAX = 220
+NL = chr(10)
 
 
 def plain(text: str) -> str:
@@ -436,36 +437,87 @@ def _vector(state: dict, vid) -> dict:
     return v
 
 
+MAX_ACTIVES = 3  # skills concedidas por uma gema (Trail of Caltrops: a aura e os Caltrops que dão o hit)
+
+
+def _variants(lab, group: int, config: dict, fields, actives=None, max_parts: int = 4) -> list:
+    """Stats de cada skill ativa da gema e de cada parte dela: [((ativa, parte), stats)]."""
+    from src.lab import bench
+    out, last = [], None
+    clean = lab.export_xml()  # skill_parts deixa o conjunto de stats preso na 1ª skill; cada ativa parte do XML limpo
+    for act in actives or range(1, MAX_ACTIVES + 1):
+        try:
+            lab.load_xml(clean, "lab")
+            lab.select(group, active=act)
+            rows = bench.skill_parts(lab, lab.export_xml(), config, fields, max_parts=max_parts)
+        except Exception:
+            break
+        sig = [round(r.get("AverageDamage") or 0, 2) for r in rows]
+        if not rows or (actives is None and sig == last):
+            break  # passou da última skill ativa: o PoB repete a anterior
+        last = sig
+        out += [((act, i), r) for i, r in enumerate(rows)]
+    return out
+
+
+def _best(variants):
+    return max(variants, key=lambda v: (v[1].get("CombinedDPS") or 0, v[1].get("AverageDamage") or 0))[0] if variants else None
+
+
+def _active_name(skill: str, act: int) -> str:
+    try:
+        found = _catalog().exact_name(skill, {"SKILL", "META"})
+        comps = (found[0].get("components") or []) if found else []
+        return (comps[act - 1].get("name") or skill) if len(comps) >= act else skill
+    except Exception:
+        return skill
+
+
+def _pick_run(lab, group, config, fields, pick):
+    """Na primeira chamada escolhe a melhor (skill ativa, parte); nas outras mede a mesma."""
+    if pick["k"]:  # skill e parte já escolhidas: mede só até a parte certa
+        variants = _variants(lab, group, config, fields, [pick["k"][0]], max_parts=pick["k"][1] + 1)
+    else:
+        variants = _variants(lab, group, config, fields)
+    if pick["k"] is None:
+        pick["k"] = _best(variants)
+        return dict(variants).get(pick["k"], {})
+    rows = [r for _k, r in variants]
+    return rows[min(pick["k"][1], len(rows) - 1)] if rows else {}
+
+
 def measure_support(lab, family: str, cls: str, weapon: str | None, skill: str, support: str, level: int,
                     support_level: int = 1) -> dict:
     """Melhor parte da skill sem e com o support, build mínima; devolve os números e as condições."""
     from src.lab import bench
-    fields = ["CombinedDPS", "TotalDPS", "AverageDamage", "TotalDot", "PoisonDPS", "BleedDPS", "IgniteDPS", "Speed"]
+    fields = ["CombinedDPS", "CombinedAvg", "TotalDPS", "AverageDamage", "TotalDot", "PoisonDPS", "BleedDPS", "IgniteDPS",
+              "Speed"]
     config = bench.enemy_config(level)
+
+    pick = {"k": None}
 
     def best(gems):
         lab.new_build(cls, level, weapon=weapon)
-        group = lab.group(gems)
-        lab.select(group)
-        rows = bench.skill_parts(lab, lab.export_xml(), config, fields)
-        return max(rows, key=lambda s: (s.get("CombinedDPS") or 0, s.get("AverageDamage") or 0)) if rows else {}
+        return _pick_run(lab, lab.group(gems), config, fields, pick)
 
     from src.lab.engine import gem_level
     glevel = gem_level(level)
+    with_sup = best([(skill, glevel, 0), (support, support_level, 0)])  # skill e parte saem da versão com o support
     base = best([(skill, glevel, 0)])
-    with_sup = best([(skill, glevel, 0), (support, support_level, 0)])
 
     def gain(key):
         a, b = base.get(key) or 0, with_sup.get(key) or 0
         return round((b / a - 1) * 100, 1) if a else None
 
-    metric = "CombinedDPS" if (base.get("CombinedDPS") or 0) > 0 else "AverageDamage"
+    metric = "CombinedAvg" if not (with_sup.get("Speed") or 0) else "CombinedDPS"  # sem velocidade: média por uso
+    if not (base.get(metric) or with_sup.get(metric)):
+        metric = "AverageDamage"
     return {"skill": skill, "support": support, "metrica": metric, "sem": round(base.get(metric) or 0, 1),
             "com": round(with_sup.get(metric) or 0, 1), "ganho_pct": gain(metric),
             "ailments": {k: [round(base.get(k) or 0, 1), round(with_sup.get(k) or 0, 1)] for k in ("PoisonDPS", "BleedDPS", "IgniteDPS")
                          if (base.get(k) or with_sup.get(k))},
             "condicoes": f"PoB, {cls} L{level}, arma branca {weapon or 'nenhuma'}, gem L{glevel} q0, support L{support_level}, "
-                         "sem árvore, gear nem outros supports, inimigo normal do nível, melhor parte da skill",
+                         f"sem árvore, gear nem outros supports, inimigo normal do nível; medido em {_active_name(skill, (pick['k'] or (1, 0))[0])}",
             "aviso": "0 ou ganho nulo pode ser mecânica que o PoB não modela: conferir o texto antes de marcar 'não funciona'."}
 
 
@@ -1017,3 +1069,206 @@ def skill_sheet(name: str, eco=None) -> dict:
 def gem_icons() -> dict[str, str]:
     """Ícone por metadata id, para os cartões do explorador."""
     return {mid: _icon(r) for mid, r in _gem_rows().items() if isinstance(r, dict) and r.get("icon_dds_file")}
+
+
+# ---------- medidor: o resultado final do fluxo no PoB, com o que cada vetor soma ----------
+MEASURE_FIELDS = ["CombinedDPS", "CombinedAvg", "TotalDPS", "AverageDamage", "TotalDot", "PoisonDPS", "BleedDPS",
+                  "IgniteDPS", "PoisonDamage", "BleedDamage", "IgniteDamage", "TotalEHP", "Life"]
+OUT_OF_METER = {"não funciona", "caro demais"}  # descartados não entram no fluxo medido
+MOD_KINDS = {"NOTABLE", "KEYSTONE", "PASSIVE", "ASCENDANCY_NODE"} | ITEM_KINDS
+MAX_SUPPORTS = 5  # encaixes de uma gem no fim de jogo; a campanha tem menos (o juiz cobra)
+HISTORY_MAX = 60
+
+
+SIDE_STATS = {"ProjectileCount": "projéteis", "CritChance": "chance de crítico %", "HitChance": "chance de acerto %",
+              "AreaOfEffectRadiusMetres": "raio (m)", "Duration": "duração (s)", "Speed": "usos por segundo",
+              "PoisonChance": "chance de poison %", "PoisonDPS": "poison DPS", "BleedChance": "chance de bleed %",
+              "BleedDPS": "bleed DPS", "IgniteDPS": "ignite DPS", "TotalEHP": "EHP"}
+MEASURE_FIELDS = sorted(set(MEASURE_FIELDS) | set(SIDE_STATS))
+WEAPON_FILES = {"axe", "bow", "claw", "crossbow", "dagger", "flail", "mace", "quarterstaff", "spear", "staff", "sword",
+                "wand", "sceptre", "talisman", "fishing"}
+OFFHAND_FILES = {"shield", "quiver", "focus", "buckler"}
+GEAR_SLOT = {"body": "Body Armour", "helmet": "Helmet", "gloves": "Gloves", "boots": "Boots", "amulet": "Amulet",
+             "ring": "Ring 1", "belt": "Belt"}
+
+
+def _unique_item(name: str) -> dict | None:
+    """Unique do PoB como item equipável: slot pela base e o texto que o PoB lê (mods locais valem na arma)."""
+    from src.lab import data
+    try:
+        u = next((x for x in data.load_uniques() if x["name"] == name), None)
+        base = data.all_bases().get(u["base"]) if u else None
+    except Exception:
+        return None
+    if not u or not base:
+        return None
+    file = base.get("file", "").rsplit(".", 1)[0]
+    slot = "Weapon 1" if file in WEAPON_FILES else "Weapon 2" if file in OFFHAND_FILES else GEAR_SLOT.get(file)
+    if not slot:
+        return None  # joia e afins: sem slot simples, vão como linhas de mod
+    imp = [x for x in (base.get("implicit") or "").split(NL) if x]
+    rest = list(u["lines"])
+    for line in imp:  # a lista de uniques do PoB já traz o implícito como primeira linha
+        if rest and rest[0] == line:
+            rest.pop(0)
+    text = NL.join(["Rarity: UNIQUE", u["name"], u["base"], "Item Level: 80", f"Implicits: {len(imp)}", *imp, *rest])
+    return {"slot": slot, "texto": text, "base": u["base"], "arquivo": file}
+
+
+def meter_plan(state: dict, idx=None) -> dict:
+    """O que entra na medição: supports vão para o grupo da skill; uniques com slot são equipados (o PoB lê os mods
+    locais); nós, joias e augments entram como linhas de mod (Custom Modifiers); o resto fica fora com o motivo."""
+    idx = idx or index()
+    sups, items, mods, fora, gone = [], [], [], [], []
+    for v in state["vetores"]:
+        if v["estado"] in OUT_OF_METER:
+            gone.append({"id": v["id"], "nome": v["nome"], "estado": v["estado"]})
+            continue
+        item = idx.items.get(v.get("registro") or "") if v.get("registro") else None
+        if v.get("tipo") == "SUPPORT":
+            sups.append({"id": v["id"], "nome": v["nome"]})
+            continue
+        equip = _unique_item(v["nome"]) if item and item["tipo"] in ("UNIQUE",) else None
+        if equip:
+            items.append({"id": v["id"], "nome": v["nome"], **equip})
+        elif item and item["tipo"] in MOD_KINDS and item["textos"]:
+            mods.append({"id": v["id"], "nome": v["nome"], "linhas": list(item["textos"])})
+        else:
+            why = ("sem registro do catálogo (vetor escrito à mão)" if not item else
+                   "skill não se mede como vetor: entra no núcleo" if v.get("tipo") in ("SKILL", "META") else
+                   f"tipo {v.get('tipo')} sem linhas de mod")
+            fora.append({"id": v["id"], "nome": v["nome"], "motivo": why})
+    return {"supports": sups, "itens": items, "mods": mods, "fora": fora, "descartados": gone,
+            "assinatura": sorted(x["id"] for x in sups + items + mods)}
+
+
+def _side(before: dict, after: dict, skip: str) -> dict:
+    """Números do PoB que mudaram além da métrica: mostram o que o número principal não conta (ex.: projéteis)."""
+    out = {}
+    for k, label in SIDE_STATS.items():
+        if k == skip:
+            continue
+        a, b = before.get(k) or 0, after.get(k) or 0
+        if round(a, 2) != round(b, 2):
+            out[label] = [round(a, 2), round(b, 2)]
+    return out
+
+
+def flow_runner(lab, skill: str, cls: str, level: int, weapon: str | None, hyp_mods: str, pick: dict):
+    """run(peças) -> stats do PoB. Peça com `slot` é item equipado (um unique de arma toma o lugar da arma branca), com
+    `lidas` são linhas de mod (Custom Modifiers), as outras são supports no grupo da skill. A primeira chamada escolhe a
+    skill ativa e a parte; as outras medem a mesma."""
+    from src.lab import bench
+    from src.lab.engine import gem_level
+    glevel = gem_level(level)
+
+    def run(pieces) -> dict:
+        lab.new_build(cls, level, weapon=weapon)
+        for it in pieces:
+            if it.get("slot"):
+                lab.equip(it["slot"], it["texto"])
+        group = lab.group([(skill, glevel, 0)] + [(x["nome"], 1, 0) for x in pieces if not x.get("slot") and "lidas" not in x])
+        lines = NL.join(x for x in [hyp_mods, *[l for m in pieces if "lidas" in m for l in m["lidas"]]] if x)
+        return _pick_run(lab, group, {**bench.enemy_config(level), "customMods": lines}, MEASURE_FIELDS, pick)
+    return run
+
+
+def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, level: int, hyp_mods: str = "") -> dict:
+    """Base (a skill sozinha), fluxo (a skill com todos os vetores medíveis) e, para cada vetor, o fluxo sem ele:
+    a diferença é o que o vetor soma no conjunto."""
+    from src.lab import bench, hypothesis
+    from src.lab.engine import gem_level
+    skill = (state["nucleo"].get("skills") or [""])[0]
+    if not skill:
+        raise ValueError("o núcleo não tem skill")
+    plan = meter_plan(state)
+    glevel = gem_level(level)
+    all_lines = [l for m in plan["mods"] for l in m["linhas"]]
+    unread = set(hypothesis.check_mods(lab, all_lines)) if all_lines else set()
+    for m in plan["mods"]:
+        m["lidas"] = [l for l in m["linhas"] if l not in unread]
+        m["nao_lidas"] = [l for l in m["linhas"] if l in unread]
+    pick = {"k": None}
+    pieces = plan["supports"] + plan["itens"] + plan["mods"]
+    run = flow_runner(lab, skill, cls, level, weapon, hyp_mods, pick)  # a primeira chamada (o fluxo inteiro) fixa skill e parte
+
+    full = run(pieces)
+    base = run([])
+    # sem velocidade de uso (gatilho, hazard) o PoB mostra média por uso: CombinedAvg = hit + o dano inteiro de um ailment
+    # (o CombinedDPS dessas skills é só o hit); com velocidade, DPS combinado (hit + ailments por segundo)
+    per_use = not (full.get("Speed") or 0)
+    metric = "CombinedAvg" if per_use else "CombinedDPS"
+    if not (full.get(metric) or base.get(metric)):
+        metric = "AverageDamage"
+    val = lambda row: round(row.get(metric) or 0, 1)
+    pct = lambda a, b: round((a / b - 1) * 100, 1) if b else None
+    how = {**{x["id"]: "support" for x in plan["supports"]}, **{x["id"]: f"equipado ({x['slot']})" for x in plan["itens"]},
+           **{x["id"]: "linhas de mod" for x in plan["mods"]}}
+    contrib = []
+    for x in pieces:
+        without = run([y for y in pieces if y is not x])
+        contrib.append({"id": x["id"], "nome": x["nome"], "como": how[x["id"]], "sem_ele": val(without),
+                        "soma_pct": pct(val(full), val(without)), "efeitos": _side(without, full, metric),
+                        **({"nao_lidas": x["nao_lidas"]} if x.get("nao_lidas") else {})})
+    warn = []
+    if len(plan["supports"]) > MAX_SUPPORTS:
+        warn.append(f"{len(plan['supports'])} supports no grupo: a gem aceita no máximo {MAX_SUPPORTS} (fim de jogo); "
+                    "o número está acima do possível")
+    if unread:
+        warn.append(f"{len(unread)} linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número")
+    for it in plan["itens"]:
+        if it["slot"] == "Weapon 1" and it["arquivo"] != family.casefold() and val(full) == 0:
+            warn.append(f"{it['nome']} é {it['base']}: com ela a skill ({family}) pode não ser usável")
+    act, prt = pick["k"] or (1, 0)
+    return {"data": date.today().isoformat(), "nivel": level, "metrica": metric,
+            "medido_em": f"{_active_name(skill, act)} (skill {act} da gema, parte {prt + 1})",
+            "metrica_nome": {"CombinedAvg": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
+                             "CombinedDPS": "DPS combinado: hit + ailments por segundo"}.get(metric, "dano médio de um hit"),
+            "por_uso": per_use, "base": val(base), "fluxo": val(full), "ganho_pct": pct(val(full), val(base)),
+            "ehp": [round(base.get("TotalEHP") or 0), round(full.get("TotalEHP") or 0)],
+            "efeitos": _side(base, full, metric),
+            "por_vetor": sorted(contrib, key=lambda c: -(c["soma_pct"] or 0)), "fora": plan["fora"],
+            "descartados": plan["descartados"], "assinatura": plan["assinatura"], "avisos": warn,
+            "condicoes": f"PoB, {cls} L{level}, arma branca {weapon or 'nenhuma'} (um unique de arma toma o lugar dela), "
+                         f"gem L{glevel} q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas "
+                         "(sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte "
+                         "em todas as medições"
+                         + ("; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, "
+                            "fica pendente de teste no jogo" if per_use else "")}
+
+
+def record_measure(nome: str, result: dict) -> dict:
+    """Guarda a medição no histórico e escreve em cada vetor o que ele somou."""
+    state = load(nome)
+    hist = state.setdefault("medicoes", [])
+    prev = hist[-1] if hist else None
+    if prev:
+        before, now = set(prev.get("assinatura") or []), set(result["assinatura"])
+        names = {v["id"]: v["nome"] for v in state["vetores"]}
+        result["mudou"] = ([f"+{names.get(i, i)}" for i in sorted(now - before)] + [f"−{names.get(i, i)}" for i in sorted(before - now)]
+                           + ([f"nível {prev.get('nivel')} → {result['nivel']}"] if prev.get("nivel") != result["nivel"] else []))
+        if prev.get("metrica") == result["metrica"] and prev.get("fluxo"):
+            result["desde_anterior_pct"] = round((result["fluxo"] / prev["fluxo"] - 1) * 100, 1) if prev["fluxo"] else None
+    hist.append(result)
+    del hist[:-HISTORY_MAX]
+    by_id = {c["id"]: c for c in result["por_vetor"]}
+    for v in state["vetores"]:
+        c = by_id.get(v["id"])
+        if c is not None:
+            v["soma"] = {"pct": c["soma_pct"], "metrica": result["metrica"], "nivel": result["nivel"], "data": result["data"]}
+        else:
+            v.pop("soma", None)  # fora desta medição: o número antigo não vale mais
+    save(state)
+    return {"medicao": result, "historico": len(hist)}
+
+
+def meter_status(state: dict) -> dict:
+    """Se o fluxo mudou desde a última medição (o quadro mostra 'desatualizado')."""
+    hist = state.get("medicoes") or []
+    if not hist:
+        return {"medido": False}
+    try:
+        sig = meter_plan(state)["assinatura"]
+    except Exception:
+        sig = None
+    return {"medido": True, "atualizado": sig == hist[-1].get("assinatura")}

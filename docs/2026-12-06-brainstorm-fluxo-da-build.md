@@ -68,6 +68,97 @@ O índice (`Index`) junta duas fontes, a mesma estrutura semântica do catálogo
   contagem.
 - Gems e nós marcados como DNT, não selecionáveis ou não lançados ficam fora.
 
+## Medidor: o resultado final sem saber o DPS-alvo
+
+Sem um número final, não dá para saber se o fluxo melhora ou piora. O medidor (`medir`, painel no topo do quadro) mede
+no PoB:
+
+1. **A skill sozinha** (base).
+2. **O fluxo inteiro:** todos os vetores que não estão em `não funciona` nem `caro demais`.
+   - supports entram no grupo da skill;
+   - uniques são equipados no slot da base, para os mods locais de arma valerem (ex.: o "Always Poison on Hit with this
+     weapon" da Splinter of Lorrata não vale como linha solta);
+   - nós, joias e augments entram como linhas de mod (Custom Modifiers), sem caminho na árvore. Linha que o PoB não lê
+     fica fora e aparece no vetor.
+3. **O fluxo sem cada vetor** (deixa um de fora por vez). A diferença é o que o vetor soma no conjunto, com as
+   interações entre os vetores, o que o teste de um support sozinho não mostra.
+
+Métrica pelo modo de uso:
+
+- **Skill sem velocidade de uso** (hazard, gatilho): `CombinedAvg`, a média por uso do PoB (um hit mais o dano inteiro
+  dos ailments que ele aplica). O `CombinedDPS` dessas skills é só o hit.
+- **Skill com velocidade de uso:** `CombinedDPS` (hit mais ailments por segundo).
+
+Cada vetor mostra também os números que a métrica não conta (projéteis, chance de poison, duração, EHP): Multishot
+tira 29% do hit e dá 3 projéteis, e quantos acertam o mesmo alvo o PoB não conta.
+
+Outros comportamentos:
+
+- Todas as skills ativas da gema são testadas (o hit de Trail of Caltrops está na skill 2). A primeira medição
+  escolhe a skill e a parte, e as outras repetem a escolha.
+- O histórico fica em `medicoes`: o que mudou e a variação desde a anterior, só entre medições com a mesma métrica.
+  Cada vetor guarda o seu `soma`, que aparece no cartão.
+- Quando o conjunto medido muda, o quadro marca "desatualizado".
+
+Exemplo de 2026-12-06 (`caltrops-poison-gemling`, Huntress L60, arma branca, gem L14, supports L1, sem árvore nem gear):
+
+| Medida | Valor |
+|---|---|
+| Skill sozinha | 81,8 por uso |
+| Fluxo inteiro | 107,1 por uso (+31%) |
+| Splinter | +257% (sem ela não há poison) |
+| Lasting Toxins | +31% |
+| Rearm II | +23% |
+| Deadly Poison II | +9% |
+| Arakaali's Lust | 0 (conferir o texto antes de concluir) |
+| Multishot II | −29% por hit, com 3 projéteis |
+
+Uma medição leva cerca de 10 s.
+
+## Montar sozinho: o brainstorm feito pelo PoB
+
+O autor escolhe só a skill. `montar` (botão "Montar sozinho", `src/lab/brainstorm_auto.py`) faz o resto num job em
+segundo plano. `montagem` devolve o progresso e, no fim, o resultado. O job abre o seu próprio processo do PoB e não
+trava o Finder.
+
+1. **Candidatos.** Vêm de três fontes:
+   - as opções do explorador para cada keyword do fluxo: até 8 supports, 5 itens e 5 notáveis/keystones por keyword
+     (keyword com mais de 20 opções num grupo é genérica nele e só dá ligações fortes);
+   - os supports que o jogo recomenda para a skill;
+   - na trilha `desbalanceada`, também os uniques da arma da skill e os supports lineage.
+
+   A trilha `starter` (padrão) usa só supports e nós: degraus 1 e 2, sem unique.
+2. **Rodada.** Cada candidato é medido no PoB por cima do fluxo atual, e o que mais soma entra no fluxo. A rodada
+   seguinte mede de novo, porque uma peça muda o valor das outras.
+3. **Cadeia.** Peça que produz um recurso novo abre esse recurso como keyword, e as opções dele entram na busca. O
+   recurso vem do mapa ou da semântica (no máximo 3 pelo texto) ou do que o PoB passou a calcular: chance de poison ou
+   de bleed, ou ignite.
+4. **Sem efeito.** Candidato sem nenhum efeito sai das próximas rodadas e volta se uma keyword nova ligar nele.
+5. **Encaixes.** Até 5 supports, um por família de gem; um item por slot; `nos` notáveis como linhas de mod, sem
+   caminho na árvore.
+6. **Parada.** Quando nada soma `min_ganho` (3%), quando os encaixes enchem ou quando acaba o tempo.
+
+No fim, os escolhidos viram vetores `funciona`, com a explicação no motivo. A montagem guarda o relatório em
+`montagem`: a história em português, as rodadas com as 5 melhores e as opções sem efeito. Depois o medidor mede o fluxo.
+
+Caltrops do zero em 2026-12-06 (L60, arma branca, supports L1):
+
+- **Starter, 72 s, 138 medições:** 81,8 → 660,5 por uso.
+  - Thornskin II +110%: a gema tem a tag thorns.
+  - Brutality II +41%.
+  - Delayed Danger +30%.
+  - Physical Mastery +19%.
+  - Delayed Reaction +18%.
+  - Impair +14%: o ganho vem do "25% increased Damage with One Handed Weapons", não do maim.
+  - Maiming Strike, Precision I e Ricochet completam.
+- **Desbalanceada, 208 s:** 81,8 → 5.320 por uso. Os uniques ganham por stat bruto (The Ordained, Beetlebite,
+  Loreweave, Grip of Kulemak).
+  - A Splinter of Lorrata não ganha: o número por uso conta um veneno por hit, e a força dela é acumular venenos de
+    muitos hits ao longo do tempo. Isso fica pendente de teste no jogo ou de uma métrica por tempo.
+
+É uma busca gulosa sobre o que o PoB modela, não um otimizador global. Mecânica que o PoB não modela, como as duas
+auras de Caltrops do vídeo, não aparece.
+
 ## Arquivos e operações
 
 - Em `builds-teste/<nome>/`:
@@ -82,6 +173,8 @@ O índice (`Index`) junta duas fontes, a mesma estrutura semântica do catálogo
   - `editar`, com estas sub-operações: `vetor`, `estado`, `remover`, `keyword`, `remover_keyword`, `nucleo`,
     `arvore`, `defesa`, `outros`, `nota`
   - `testar`
+  - `medir`
+  - `montar` e `montagem`
   - `promover`
 - `testar` mede um vetor de support no PoB:
   - mede a melhor parte da skill sem e com o support;

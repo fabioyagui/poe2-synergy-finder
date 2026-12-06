@@ -644,11 +644,52 @@ def act_amplifier_scan(p: dict) -> dict:
     return out
 
 
+_AUTO_JOBS: dict[str, dict] = {}  # montar sozinho: um job em segundo plano por brainstorm
+
+
+def _auto_public(job: dict) -> dict:
+    out = {k: v for k, v in job.items() if k not in ("thread",)}
+    out["segundos"] = round(time.time() - job["inicio"])
+    return out
+
+
+def _auto_worker(nome: str, family: str, level: int, opts: dict):
+    from src import economy
+    from src.lab import brainstorm as bs, brainstorm_auto as auto, hypothesis
+    job = _AUTO_JOBS[nome]
+    try:
+        eco = economy.current_map()
+        state = bs.load(nome)
+        job["progresso"] = {"fase": "abrindo um motor PoB só para a montagem"}
+        # sem o _lock: este Lab tem o seu próprio processo do PoB, e o _lock travaria o Finder inteiro (até o progresso)
+        with Lab() as lab:
+            job["progresso"] = {"fase": "juntando candidatos"}
+            result = auto.run(lab, state, family, data.FAMILY[family][0], data.weapon_for(family, level), level,
+                              hypothesis.custom_mods(), progress=lambda info: job.__setitem__("progresso", info),
+                              eco=eco, **opts)
+            out = auto.apply(eco, nome, result)
+            job["progresso"] = {"fase": "medindo o fluxo final"}
+            measured = bs.measure_flow(lab, bs.load(nome), family, data.FAMILY[family][0],
+                                       data.weapon_for(family, level), level, hypothesis.custom_mods())
+        if hypothesis.active():
+            measured["hipotese"] = out["montagem"]["hipotese"] = hypothesis.label()
+        state = bs.load(nome)
+        state["medidor"] = {"nivel": level, "familia": family}
+        bs.save(state)
+        bs.record_measure(nome, measured)
+        job.update(estado="pronto", resultado={"vetores_novos": out["vetores_novos"], "parou": out["montagem"]["parou"],
+                                               "inicio": out["montagem"]["inicio"], "fim": out["montagem"]["fim"]})
+    except Exception as e:  # o erro vai para a página; o job não derruba o servidor
+        job.update(estado="erro", erro=str(e))
+
+
 def act_brainstorm(p: dict) -> dict:
     """brainstorm {op, ...}: o fluxo antes do lab e do juiz (src/lab/brainstorm.py). Nunca reprova.
     op: listar {} · criar {nome?, skill, interacao?, keywords?, pecas?, por_que?, sugerir?:false, refazer?} ·
     ver {nome, completo?} · opcoes {keyword?|q?, grupo?, skill?, offset?, limite?} · entidade {id, skill?} | {nome da skill} ·
-    editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · promover {nome, trilha?}.
+    editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · medir {nome, nivel?:60} ·
+    montar {nome, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:4, min_ganho?:3, tempo?:300} (job em segundo plano) ·
+    montagem {nome} (progresso e resultado do job) · promover {nome, trilha?}.
     completo:true devolve o estado inteiro (a página do Finder usa)."""
     from src import economy
     from src.lab import brainstorm as bs
@@ -657,7 +698,9 @@ def act_brainstorm(p: dict) -> dict:
 
     def with_state(out: dict, nome: str) -> dict:
         if full:
-            out["estado"] = bs.load(nome)
+            st = bs.load(nome)
+            st["_medidor"] = bs.meter_status(st)  # só na resposta: o quadro mostra se a medição está desatualizada
+            out["estado"] = st
         return out
 
     if op == "listar":
@@ -700,11 +743,56 @@ def act_brainstorm(p: dict) -> dict:
         return with_state(bs.record_test(nome, vid, result), nome)
     if op == "promover":
         return bs.promote(str(p.get("nome") or ""), p.get("trilha") or None)
+    if op == "montar":
+        nome = str(p.get("nome") or "")
+        state = bs.load(nome)
+        job = _AUTO_JOBS.get(nome)
+        if job and job["estado"] == "rodando":
+            return with_state({"montagem_job": _auto_public(job)}, nome)
+        skill = (state["nucleo"].get("skills") or [""])[0]
+        family, _skill = _family_of(skill, p.get("familia") or (state.get("medidor") or {}).get("familia"))
+        level = _level(p.get("nivel") or (state.get("medidor") or {}).get("nivel"), 60)
+        _require_engine()
+        opts = {"trilha": str(p.get("trilha") or "starter"), "encaixes": int(p.get("encaixes") or 5),
+                "nos": int(p.get("nos") if p.get("nos") not in (None, "") else 4),
+                "min_ganho": float(p.get("min_ganho") or 3), "tempo": max(30.0, min(1800.0, float(p.get("tempo") or 300)))}
+        from src.lab import brainstorm_auto as auto
+        if opts["trilha"] not in auto.TRILHAS:
+            raise ValueError(f"trilha: {' ou '.join(auto.TRILHAS)}")
+        job = {"nome": nome, "estado": "rodando", "inicio": time.time(), "nivel": level, "familia": family, **opts,
+               "progresso": {"fase": "começando"}}
+        _AUTO_JOBS[nome] = job
+        job["thread"] = threading.Thread(target=_auto_worker, args=(nome, family, level, opts), daemon=True)
+        job["thread"].start()
+        return with_state({"montagem_job": _auto_public(job)}, nome)
+    if op == "montagem":
+        nome = str(p.get("nome") or "")
+        job = _AUTO_JOBS.get(nome)
+        out = {"montagem_job": _auto_public(job) if job else None}
+        return with_state(out, nome) if not job or job["estado"] != "rodando" else out
+    if op == "medir":
+        nome = str(p.get("nome") or "")
+        state = bs.load(nome)
+        skill = (state["nucleo"].get("skills") or [""])[0]
+        family, skill = _family_of(skill, p.get("familia") or (state.get("medidor") or {}).get("familia"))
+        level = _level(p.get("nivel") or (state.get("medidor") or {}).get("nivel"), 60)
+        _require_engine()
+        from src.lab import hypothesis
+        with _lock:
+            with Lab() as lab:
+                result = bs.measure_flow(lab, state, family, data.FAMILY[family][0], data.weapon_for(family, level), level,
+                                         hypothesis.custom_mods())
+        if hypothesis.active():
+            result["hipotese"] = hypothesis.label()
+        state = bs.load(nome)
+        state["medidor"] = {"nivel": level, "familia": family}
+        bs.save(state)
+        return with_state(bs.record_measure(nome, result), nome)
     if op == "galeria":
         return bs.skill_gallery()
     if op == "ficha":
         return bs.skill_sheet(str(p.get("nome") or ""))
-    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, promover, galeria ou ficha")
+    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria ou ficha")
 
 
 ACTIONS = {

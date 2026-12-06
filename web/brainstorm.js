@@ -3,7 +3,7 @@
 // núcleo -> keywords -> vetores de escala -> validadas -> árvore, defesa e outros. Embaixo, o explorador em cadeia:
 // cada escolha abre todas as opções da base do Finder (catálogo RePoE + dados do PoB), com todas as tags, os tipos de gem
 // e as relações semânticas; qualquer uma delas é um clique para o próximo passo, sem sair para o poe2db.
-// Brainstorm.render(root, estado, {editable, onOp, onTest, onPromote, onReload, onOptions, onEntity}); sem editable é o
+// Brainstorm.render(root, estado, {editable, onOp, onTest, onMeasure, onAuto, onAutoStatus, onPromote, onReload, onOptions, onEntity}); sem editable é o
 // que vai no brainstorm.html de cada pasta (só o quadro). A página do Finder (#brainstormWorkspace) usa POST /api/lab/brainstorm.
 (() => {
   const STATES = ['ideia', 'pendente', 'funciona', 'não funciona', 'caro demais'];
@@ -43,6 +43,12 @@
       if (skill) { ui.chain = [{t: 'entity', label: skill, nome: skill}]; load(ui); }
     }
     draw(ui);
+    if (opts.editable && opts.onAutoStatus && !ui.autoChecked) {  // job que ficou rodando (página recarregada)
+      ui.autoChecked = true;
+      opts.onAutoStatus().then(out => {
+        if (out?.montagem_job?.estado === 'rodando') { ui.auto = out.montagem_job; draw(ui); pollAuto(ui); }
+      }).catch(() => {});
+    }
   }
 
   function draw(ui) {
@@ -67,6 +73,8 @@
         </div>` : ''}
       </div>
       ${ui.msg ? `<p class="bs-status ${ui.err ? 'err' : ''}" role="status">${h(ui.msg)}</p>` : ''}
+      ${autoBox(ui)}
+      ${meter(ui)}
       <div class="bs-legend">${STATES.map(st => `<span class="bs-chip" data-st="${st}" style="--st:${ST_VAR[st]}"><span>estado</span>${h(st)} · ${counts[st]}</span>`).join('')}</div>
       ${board(ui)}
       ${panel(ui)}
@@ -75,9 +83,160 @@
         <b>ideia</b>; o estado vem de um teste (PoB ou jogo), e o motivo fica escrito, inclusive do que não serviu.</div>`;
   }
 
+  // ---------- medidor: o resultado final do fluxo no PoB ----------
+  // Par divergente validado com o validate_palette.js da skill dataviz (modo escuro, superfície #121821, CVD ok):
+  // azul = o vetor soma, âmbar = o vetor tira. O número com sinal fica sempre ao lado (a cor nunca vai sozinha).
+  const LEVELS = [14, 30, 45, 60, 75, 90];
+  const num = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', {maximumFractionDigits: 1});
+  const sgn = v => v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v))}%`;
+  const fx = e => Object.entries(e || {}).map(([k, [a, b]]) => `${k} ${num(a)} → ${num(b)}`).join(' · ');
+  const MEASURE_TIP = 'Mede no PoB a skill sozinha, o fluxo inteiro (supports no grupo, uniques equipados, nós e joias como linhas de mod) e o fluxo sem cada vetor, um de cada vez. Vetores em "não funciona" e "caro demais" ficam fora.';
+
+  // ---------- montar sozinho: o PoB testa as opções e explica cada escolha (src/lab/brainstorm_auto.py) ----------
+  const AUTO_TRILHAS = [['starter', 'starter: supports e nós da árvore'], ['desbalanceada', 'desbalanceada: + uniques e lineage']];
+  const AUTO_TEMPOS = [[120, '2 min'], [300, '5 min'], [600, '10 min']];
+  const AUTO_TIP = 'Junta as opções das keywords do fluxo (e, na desbalanceada, os uniques da arma), mede cada uma no PoB por cima do fluxo atual, põe a que mais soma e repete com o fluxo novo. Quando uma peça produz algo novo (ex.: poison), isso vira keyword e as opções dele entram na busca.';
+
+  function autoProgress(job) {
+    if (!job) return '';
+    if (job.estado === 'erro') return `<p class="bs-status err">${h(job.erro)}</p>`;
+    if (job.estado !== 'rodando') return '';
+    const p = job.progresso || {}, frac = p.de ? Math.min(1, p.testando / p.de) : 0;
+    return `<div class="bs-autoprog" role="status">
+      <div>${p.rodada ? `Rodada ${p.rodada} · testando ${p.testando} de ${p.de}: <b>${h(p.peca)}</b> · fluxo agora ${num(p.fluxo)}` : h(p.fase || 'começando')} · ${h(job.segundos)} s de no máximo ${h(job.tempo)} s</div>
+      <progress max="1" value="${frac.toFixed(3)}"></progress>
+      ${(p.escolhidas || []).length ? `<small>no fluxo até aqui: ${p.escolhidas.map(h).join(' → ')}</small>` : ''}</div>`;
+  }
+
+  function autoBox(ui) {
+    const s = ui.state, ed = !!ui.opts.editable && !!ui.opts.onAuto, m = s.montagem;
+    if (!ed && !m) return '';
+    const running = ui.auto?.estado === 'rodando';
+    const sel = (act, rows, cur) => `<select data-act="${act}" ${running ? 'disabled' : ''}>${rows.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    const ctl = ed ? `<div class="bs-mctl"><label>trilha ${sel('atrilha', AUTO_TRILHAS, ui.atrilha || 'starter')}</label>
+        <label>tempo ${sel('atempo', AUTO_TEMPOS, ui.atempo || 300)}</label>
+        <button class="bs-primary" data-act="auto" ${running || ui.busy ? 'disabled' : ''} title="${h(AUTO_TIP)}">${running ? 'Montando…' : 'Montar sozinho'}</button></div>` : '';
+    const story = m ? `<h4 class="bs-mh4">Como o fluxo foi montado · ${h(m.data)} · trilha ${h(m.trilha || 'starter')} · L${h(m.nivel)}</h4>
+      <ol class="bs-story">${(m.historia || []).map(x => `<li>${h(x)}</li>`).join('')}</ol>
+      <details class="bs-mtable"><summary>Ver as rodadas: as 5 melhores de cada uma</summary><table>
+        <thead><tr><th>rodada</th><th>entrou</th><th>as 5 melhores (quanto somavam ao fluxo da rodada)</th><th>testadas</th></tr></thead>
+        <tbody>${(m.rodadas || []).map(r => `<tr><td>${h(r.rodada)}</td><td>${h(r.escolhido || '— parou')}</td>
+          <td>${(r.top || []).map(t => `${h(t.nome)} ${sgn(t.ganho)}`).join(' · ')}</td><td>${h(r.testados)}</td></tr>`).join('')}</tbody></table></details>
+      ${(m.sem_efeito || []).length ? `<details class="bs-mtable"><summary>Sem nenhum efeito no PoB (${m.sem_efeito.length}): pode ser mecânica que ele não modela</summary>
+        <p class="bs-mnote">${m.sem_efeito.map(h).join(' · ')}</p></details>` : ''}
+      <p class="bs-mnote">${h(m.condicoes)}. Busca gulosa sobre o que o PoB modela: um bom ponto de partida, não a melhor build possível.</p>` : '';
+    return `<section class="bs-auto"><div class="bs-mhead"><div><span class="bs-eyebrow">MONTAR SOZINHO</span>
+        <p class="bs-muted">Você só escolhe a skill. O PoB testa as opções uma a uma, põe no fluxo a que mais soma e repete com o fluxo novo. Cada escolha vira um vetor com a explicação.</p></div>${ctl}</div>
+      <div data-slot="autoprog">${autoProgress(ui.auto)}</div>${story}</section>`;
+  }
+
+  async function startAuto(ui) {
+    try {
+      const out = await ui.opts.onAuto({trilha: ui.atrilha || 'starter', tempo: Number(ui.atempo || 300), nivel: ui.mlevel || ui.state.medidor?.nivel || 60});
+      if (out.estado) ui.state = out.estado;
+      ui.auto = out.montagem_job; ui.msg = ''; ui.err = false;
+      draw(ui); pollAuto(ui);
+    } catch (e) { ui.msg = e.message; ui.err = true; draw(ui); }
+  }
+
+  function pollAuto(ui) {
+    clearTimeout(ui.autoTimer);
+    if (ui.auto?.estado !== 'rodando') return;
+    ui.autoTimer = setTimeout(async () => {
+      if (ui.root._bs !== ui) return;  // outro brainstorm foi aberto
+      try {
+        const out = await ui.opts.onAutoStatus();
+        ui.auto = out.montagem_job;
+        if (ui.auto?.estado === 'rodando') {  // só o progresso: redesenhar tudo apagaria o que está sendo digitado
+          const slot = ui.root.querySelector('[data-slot="autoprog"]');
+          if (slot) slot.innerHTML = autoProgress(ui.auto);
+          pollAuto(ui); return;
+        }
+        if (out.estado) ui.state = out.estado;
+        const r = ui.auto?.resultado;
+        ui.err = ui.auto?.estado === 'erro';
+        ui.msg = r ? `Montado: ${r.vetores_novos} vetor(es) novo(s) no quadro; o fluxo foi de ${num(r.inicio)} para ${num(r.fim)}. A história está logo abaixo.` : (ui.auto?.erro || '');
+        draw(ui);
+      } catch (e) { ui.msg = e.message; ui.err = true; draw(ui); }
+    }, 1500);
+  }
+
+  function meter(ui) {
+    const s = ui.state, hist = s.medicoes || [], m = hist[hist.length - 1], st = s._medidor || {};
+    const ed = !!ui.opts.editable && !!ui.opts.onMeasure;
+    if (!m && !ed) return '';
+    const lvl = ui.mlevel || s.medidor?.nivel || m?.nivel || 60;
+    const badge = !m ? '<span class="bs-mbadge">ainda não medido</span>'
+      : st.medido && !st.atualizado ? '<span class="bs-mbadge warn" title="Algum vetor entrou, saiu ou mudou de estado desde a última medição">desatualizado: o fluxo mudou</span>' : '';
+    const controls = ed ? `<div class="bs-mctl"><label>nível <select data-act="mlevel" ${ui.busy ? 'disabled' : ''}>${[...new Set([...LEVELS, lvl])].sort((a, b) => a - b)
+        .map(l => `<option value="${l}" ${l === lvl ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <button class="bs-primary" data-act="measure" ${ui.busy ? 'disabled' : ''} title="${h(MEASURE_TIP)}">Medir agora</button></div>` : '';
+    const head = `<div class="bs-mhead"><div><span class="bs-eyebrow">MEDIDOR · RESULTADO FINAL NO POB</span>
+        <p class="bs-muted">${m ? `${h(m.metrica_nome)} · medido em ${h(m.medido_em)} · L${h(m.nivel)} · ${h(m.data)}${m.hipotese ? ` · hipótese: ${h(m.hipotese)}` : ''}`
+          : 'Um número para saber se o fluxo melhora ou piora: a skill sozinha, o fluxo inteiro e quanto cada vetor soma no conjunto.'}</p></div>
+        <div class="bs-mside">${badge}${controls}</div></div>`;
+    if (!m) return `<section class="bs-meter">${head}</section>`;
+    const prevN = hist.length > 1;
+    const tile = (label, value, sub) => `<div class="bs-tile"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
+    const ehp = m.ehp || [0, 0];
+    const tiles = `<div class="bs-tiles">
+      ${tile('Skill sozinha', num(m.base), 'sem nenhum vetor')}
+      ${tile('Fluxo inteiro', num(m.fluxo), `${sgn(m.ganho_pct)} sobre a skill sozinha`)}
+      ${tile('Desde a anterior', prevN ? sgn(m.desde_anterior_pct) : '—', prevN ? (h((m.mudou || []).join(', ')) || 'o fluxo não mudou') : 'primeira medição')}
+      ${tile('EHP', num(ehp[1]), ehp[0] !== ehp[1] ? `${num(ehp[0])} sem os vetores` : 'os vetores não mexem na defesa')}</div>`;
+    const all = fx(m.efeitos);
+    const rows = m.por_vetor || [];
+    const vals = rows.map(r => r.soma_pct || 0), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = (hi - lo) || 1;
+    const zero = -lo / span * 100;
+    const bars = rows.map(r => {
+      const p = r.soma_pct || 0, w = Math.abs(p) / span * 100, left = p >= 0 ? zero : zero - w;
+      const extra = fx(r.efeitos);
+      return `<div class="bs-mrow" title="${h(`${r.nome}: o fluxo sem ele dá ${num(r.sem_ele)}; com ele, ${num(m.fluxo)}`)}">
+        <div class="bs-mname"><strong>${h(r.nome)}</strong><small>${h(r.como)}</small></div>
+        <div class="bs-mtrack"><i class="bs-mzero" style="left:${zero.toFixed(2)}%"></i>${p ? `<b class="${p > 0 ? 'pos' : 'neg'}" style="left:${left.toFixed(2)}%;width:${Math.max(w, 0.8).toFixed(2)}%"></b>` : ''}</div>
+        <div class="bs-mval">${r.soma_pct == null ? '—' : sgn(p)}</div>
+        ${extra || r.nao_lidas ? `<div class="bs-mfx">${extra ? 'além do número: ' + h(extra) : ''}${r.nao_lidas ? `<span class="warn">${extra ? ' · ' : ''}${r.nao_lidas.length} linha(s) que o PoB não lê: ${h(r.nao_lidas.join(' | '))}</span>` : ''}</div>` : ''}</div>`;
+    }).join('');
+    const outs = [...(m.fora || []).map(f => `<li><b>${h(f.nome)}</b>: ${h(f.motivo)}</li>`),
+      ...(m.descartados || []).map(f => `<li><b>${h(f.nome)}</b>: descartado (${h(f.estado)}), não entra no fluxo</li>`)];
+    const out = outs.length ? `<h4 class="bs-mh4">Fora do medidor</h4><ul class="bs-mout">${outs.join('')}</ul>` : '';
+    const table = `<details class="bs-mtable"><summary>Ver em tabela (${hist.length} medição${hist.length > 1 ? 'ões' : ''})</summary><table>
+      <thead><tr><th>data</th><th>nível</th><th>métrica</th><th>skill sozinha</th><th>fluxo</th><th>desde a anterior</th><th>mudou</th></tr></thead>
+      <tbody>${hist.slice().reverse().map(x => `<tr><td>${h(x.data)}</td><td>${h(x.nivel)}</td><td>${h(x.metrica)}</td><td>${num(x.base)}</td><td>${num(x.fluxo)}</td>
+        <td>${x.desde_anterior_pct == null ? '—' : sgn(x.desde_anterior_pct)}</td><td>${h((x.mudou || []).join(', '))}</td></tr>`).join('')}</tbody></table></details>`;
+    return `<section class="bs-meter">${head}${tiles}
+      ${all ? `<p class="bs-mfxall">Além do número, o fluxo muda: ${h(all)}</p>` : ''}
+      <h4 class="bs-mh4">Quanto cada vetor soma (o fluxo inteiro contra o fluxo sem ele)</h4>
+      <div class="bs-mbars">${bars || '<p class="bs-empty">Nenhum vetor medível no fluxo.</p>'}</div>${out}
+      <h4 class="bs-mh4">Histórico do fluxo</h4>${history(m, hist)}${table}
+      ${(m.avisos || []).length ? `<ul class="bs-mwarn">${m.avisos.map(a => `<li>${h(a)}</li>`).join('')}</ul>` : ''}
+      <p class="bs-mnote">${h(m.condicoes)}. Número do PoB, não do jogo: o que ele não modela fica fora, e 0 pode ser mecânica não modelada.</p></section>`;
+  }
+
+  function history(m, hist) {
+    const pts = hist.filter(x => x.metrica === m.metrica);
+    const skipped = hist.length - pts.length;
+    if (pts.length < 2) return `<p class="bs-mnote">A linha aparece a partir da 2ª medição com a mesma métrica.${skipped ? ` ${skipped} medição(ões) com outra métrica ficam só na tabela.` : ''}</p>`;
+    const W = 640, H = 130, L = 48, R = 56, T = 12, B = 22;
+    const ys = pts.map(p => p.fluxo || 0), y0 = Math.min(0, ...ys), y1 = Math.max(...ys) || 1;
+    const x = i => L + i * (W - L - R) / (pts.length - 1);
+    const y = v => T + (1 - (v - y0) / ((y1 - y0) || 1)) * (H - T - B);
+    const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.fluxo || 0).toFixed(1)}`).join('');
+    const last = pts[pts.length - 1];
+    const tip = p => `${p.data} · L${p.nivel} · fluxo ${num(p.fluxo)}${p.desde_anterior_pct != null ? ` (${sgn(p.desde_anterior_pct)})` : ''}${(p.mudou || []).length ? ' · ' + p.mudou.join(', ') : ''}`;
+    return `<svg class="bs-mhist" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo em cada medição; a tabela abaixo tem os mesmos números">
+      ${[y0, (y0 + y1) / 2, y1].map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"></line><text x="${L - 6}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end">${num(t)}</text>`).join('')}
+      <path class="line" d="${path}"></path>
+      ${pts.map((p, i) => `<g class="pt"><circle class="hit" cx="${x(i).toFixed(1)}" cy="${y(p.fluxo || 0).toFixed(1)}" r="12"></circle><circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(p.fluxo || 0).toFixed(1)}" r="4"></circle><title>${h(tip(p))}</title></g>`).join('')}
+      <text class="last" x="${(x(pts.length - 1) + 8).toFixed(1)}" y="${(y(last.fluxo || 0) + 4).toFixed(1)}">${num(last.fluxo)}</text>
+      <text x="${L}" y="${H - 6}">1ª</text><text x="${(W - R).toFixed(1)}" y="${H - 6}" text-anchor="end">${pts.length}ª medição</text>
+    </svg>`;
+  }
+
   function vchip(ui, v) {
-    const title = h([v.texto, v.motivo && `Motivo: ${v.motivo}`, v.medida].filter(Boolean).join('\n'));
-    return `<button class="bs-chip${ui.sel === v.id ? ' sel' : ''}" data-act="sel" data-id="${h(v.id)}" data-st="${h(v.estado)}" title="${title}"><span>${h(TIPO[v.tipo] || v.tipo || '')}</span>${h(v.nome)}</button>`;
+    const soma = v.soma && v.soma.pct != null ? v.soma : null;
+    const title = h([v.texto, v.motivo && `Motivo: ${v.motivo}`, v.medida, soma && `No fluxo medido (L${soma.nivel}, ${soma.data}): ${sgn(soma.pct)}`].filter(Boolean).join('\n'));
+    return `<button class="bs-chip${ui.sel === v.id ? ' sel' : ''}" data-act="sel" data-id="${h(v.id)}" data-st="${h(v.estado)}" title="${title}"><span>${h(TIPO[v.tipo] || v.tipo || '')}</span>${h(v.nome)}${soma ? `<em>${sgn(soma.pct)}</em>` : ''}</button>`;
   }
 
   function board(ui) {
@@ -154,6 +313,7 @@
       <h3>${h(v.nome)} <span class="bs-muted" style="font-size:12px;font-weight:400">${h(TIPO[v.tipo] || v.tipo)}${v.ascendencia ? ' · ' + h(v.ascendencia) : ''}${v.degrau ? ' · degrau ' + h(v.degrau) : ''}${v.compat ? ' · ' + h((COMPAT[v.compat] || [, v.compat])[1]) : ''}</span></h3>
       ${v.texto ? `<div class="bs-text">${h(v.texto)}</div>` : ''}
       ${v.medida ? `<div class="bs-measure">${h(v.medida)}</div>` : ''}
+      ${v.soma && v.soma.pct != null ? `<div class="bs-measure">No fluxo medido (L${h(v.soma.nivel)}, ${h(v.soma.data)}): ${sgn(v.soma.pct)} no resultado final, contra o fluxo sem ele.</div>` : ''}
       ${ed ? `<div class="bs-states" role="group" aria-label="Estado">${STATES.map(st =>
         `<button data-act="state" data-st="${st}" class="${v.estado === st ? 'on' : ''}" style="--st:${ST_VAR[st]}">${h(st)}</button>`).join('')}</div>
         <label class="bs-muted" style="font-size:11px;display:block">Motivo (o que o teste mostrou, ou por que saiu)<textarea id="bsMotivo">${h(v.motivo)}</textarea></label>
@@ -282,9 +442,9 @@
   }
 
   // ---------- ações ----------
-  async function run(ui, fn, okMsg) {
+  async function run(ui, fn, okMsg, wait = 'Salvando…') {
     if (!fn) return;
-    ui.busy = true; ui.msg = 'Salvando…'; ui.err = false; draw(ui);
+    ui.busy = true; ui.msg = wait; ui.err = false; draw(ui);
     try {
       const out = await fn();
       if (out?.estado) ui.state = out.estado;
@@ -334,6 +494,11 @@
         const r = out?.resultado || {};
         return `${v.nome}: ${r.metrica} ${r.sem} → ${r.com}${r.ganho_pct != null ? ` (${r.ganho_pct > 0 ? '+' : ''}${r.ganho_pct}%)` : ''}. ${r.condicoes || ''} O estado continua com você.`;
       });
+      if (act === 'auto') { startAuto(ui); return; }
+      if (act === 'measure') run(ui, ui.opts.onMeasure && (() => ui.opts.onMeasure(ui.mlevel || ui.state.medidor?.nivel || 60)), out => {
+        const m = out?.medicao || {};
+        return `Medido: fluxo ${num(m.fluxo)} (${sgn(m.ganho_pct)} sobre a skill sozinha)${m.desde_anterior_pct != null ? `, ${sgn(m.desde_anterior_pct)} desde a anterior` : ''}.`;
+      }, 'Medindo no PoB: o fluxo inteiro e o fluxo sem cada vetor (cerca de 10 s)…');
       if (act === 'promote') run(ui, ui.opts.onPromote, out => `ancora.md: ${out.vetores} vetores (${(out.arquivos || []).join(', ')})` + (out.avisos?.length ? '. ' + out.avisos.join('; ') : ''));
       if (act === 'reload') run(ui, ui.opts.onReload, () => '');
     });
@@ -342,6 +507,9 @@
     });
     ui.root.addEventListener('change', ev => {
       if (ev.target.matches('select[data-act="target"]')) { ui.target = ev.target.value; draw(ui); }
+      if (ev.target.matches('select[data-act="mlevel"]')) ui.mlevel = Number(ev.target.value) || 60;
+      if (ev.target.matches('select[data-act="atrilha"]')) ui.atrilha = ev.target.value;
+      if (ev.target.matches('select[data-act="atempo"]')) ui.atempo = Number(ev.target.value) || 300;
     });
     ui.root.addEventListener('submit', ev => {
       const f = ev.target.closest('form[data-submit]');
@@ -498,13 +666,16 @@
       return j;
     }
     const status = (text, err = false) => { el('bsStatus').textContent = text; el('bsStatus').classList.toggle('err', err); };
-    const opts = () => ({editable: true,
+    const opts = () => { const nome = current; return {editable: true,
+      onAuto: p => api('montar', {nome, ...p, completo: true}),
+      onAutoStatus: () => api('montagem', {nome, completo: true}),
       onOp: ops => api('editar', {nome: current, ops, completo: true}),
       onTest: id => api('testar', {nome: current, id, completo: true}),
+      onMeasure: nivel => api('medir', {nome: current, nivel, completo: true}),
       onPromote: () => api('promover', {nome: current}),
       onReload: () => api('ver', {nome: current, completo: true}),
       onOptions: p => api('opcoes', p),
-      onEntity: p => api('entidade', p)});
+      onEntity: p => api('entidade', p)}; };
 
     async function refreshList(select) {
       const d = await api('listar');

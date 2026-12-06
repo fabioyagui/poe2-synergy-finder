@@ -197,3 +197,60 @@
 .bs-picked div{display:flex;flex-direction:column;flex:1}
 .bs-picked small{color:var(--muted);font-size:11px}
 @media(max-width:860px){.bs-gbody{grid-template-columns:1fr}.bs-sheet{position:static;max-height:none}}
+
+/* medidor: resultado final no PoB. Azul #5aa2ee soma, âmbar #c98a2e tira (par validado no validate_palette.js, modo escuro) */
+.bs-meter{border:1px solid var(--line);border-top:2px solid #5aa2ee;border-radius:14px;background:#111a25;padding:14px 16px;margin-bottom:16px}
+.bs-mhead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.bs-mhead p{margin:4px 0 0;font-size:12px;max-width:760px}
+.bs-mside{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bs-mctl{display:flex;gap:8px;align-items:center}
+.bs-mctl label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.bs-mctl select{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.bs-mbadge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.bs-mbadge.warn{border-color:#c98a2e;color:var(--text)}
+.bs-mbadge.warn::before{content:"⚠ ";color:#c98a2e}
+.bs-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.bs-tile{border:1px solid #223042;border-radius:10px;padding:10px 12px;background:#0d141d;min-width:0}
+.bs-tile span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.bs-tile strong{display:block;font-size:24px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.bs-tile small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.bs-mfxall{font-size:12px;color:var(--muted);margin:0 0 4px}
+.bs-mh4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px;font-weight:600}
+.bs-mrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr 70px;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid #1b2634}
+.bs-mname strong{display:block;font-size:13px}
+.bs-mname small{font-size:11px;color:var(--muted)}
+.bs-mtrack{position:relative;height:14px}
+.bs-mtrack b{position:absolute;top:0;height:14px}
+.bs-mtrack b.pos{background:#5aa2ee;border-radius:0 4px 4px 0}
+.bs-mtrack b.neg{background:#c98a2e;border-radius:4px 0 0 4px}
+.bs-mzero{position:absolute;top:-4px;bottom:-4px;width:1px;background:#4b5d73}
+.bs-mval{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.bs-mfx{grid-column:2 / span 2;font-size:11px;color:var(--muted)}
+.bs-mfx .warn{color:var(--text)}
+.bs-mout{font-size:12px;color:var(--muted);margin:4px 0 0;padding-left:18px}
+.bs-mhist{width:100%;height:auto;max-height:160px;display:block}
+.bs-mhist .grid{stroke:#1f2b3a;stroke-width:1}
+.bs-mhist text{fill:var(--muted);font-size:10px}
+.bs-mhist .line{fill:none;stroke:#5aa2ee;stroke-width:2}
+.bs-mhist .dot{fill:#5aa2ee;stroke:#111a25;stroke-width:2}
+.bs-mhist .hit{fill:transparent;cursor:default}
+.bs-mhist .pt:hover .dot{r:6}
+.bs-mhist text.last{fill:var(--text);font-size:11px}
+.bs-mtable{margin-top:8px;font-size:12px}
+.bs-mtable summary{cursor:pointer;color:var(--muted)}
+.bs-mtable table{width:100%;border-collapse:collapse;margin-top:6px}
+.bs-mtable th,.bs-mtable td{text-align:left;padding:4px 8px;border-bottom:1px solid #1b2634;font-variant-numeric:tabular-nums}
+.bs-mtable th{color:var(--muted);font-weight:500}
+.bs-mnote{font-size:11px;color:var(--muted);margin:10px 0 0}
+.bs-mwarn{font-size:12px;margin:8px 0 0;padding-left:18px}
+.bs-chip em{font-style:normal;font-size:10px;color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.bs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bs-mrow{grid-template-columns:1fr 60px}.bs-mtrack{grid-column:1 / span 2;grid-row:2}.bs-mfx{grid-column:1 / span 2}}
+
+/* montar sozinho */
+.bs-auto{border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:14px;background:#111a25;padding:14px 16px;margin-bottom:16px}
+.bs-autoprog{margin:12px 0 0;font-size:12px;display:grid;gap:6px}
+.bs-autoprog progress{width:100%;height:6px;accent-color:var(--gold)}
+.bs-autoprog small{color:var(--muted)}
+.bs-story{margin:4px 0 8px;padding-left:22px;font-size:13px;line-height:1.5}
+.bs-story li{margin:4px 0}
+.bs-story li::marker{color:var(--muted)}

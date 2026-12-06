@@ -209,5 +209,157 @@ class BrainstormTest(unittest.TestCase):
             bs.skill_sheet("Não Existe", eco=self.eco)
 
 
+    # ---------- medidor ----------
+    def _meter_state(self):
+        real = bs.index
+        p = mock.patch.object(bs, "index", lambda eco=None: real(eco or self.eco))  # o mapa falso, não o importado
+        p.start()
+        self.addCleanup(p.stop)
+        bs.create(self.eco, "medidor", "Trail of Caltrops")
+        bs.edit(self.eco, "medidor", [
+            {"op": "vetor", "keyword": "projectile", "registro": "support:multishot", "criar_keyword": True},
+            {"op": "vetor", "keyword": "poison", "registro": "unique:lorrata", "criar_keyword": True},
+            {"op": "vetor", "keyword": "projectile", "registro": "passive:a"},
+            {"op": "vetor", "keyword": "poison", "nome": "Ideia solta do autor"},
+            {"op": "vetor", "keyword": "projectile", "nome": "Ricochet I", "estado": "nao funciona", "motivo": "CannotChain"},
+        ])
+        return bs.load("medidor")
+
+    def test_meter_plan_sorts_vectors_by_how_pob_reads_them(self):
+        st = self._meter_state()
+        ids = {v["nome"]: v["id"] for v in st["vetores"]}
+        equip = {"slot": "Weapon 1", "texto": "Rarity: UNIQUE", "base": "Hardwood Spear", "arquivo": "spear"}
+        with mock.patch.object(bs, "_unique_item", side_effect=lambda n: equip if n == "Splinter of Lorrata" else None):
+            plan = bs.meter_plan(st)
+        self.assertEqual([x["nome"] for x in plan["supports"]], ["Multishot II"])
+        self.assertEqual([(x["nome"], x["slot"]) for x in plan["itens"]], [("Splinter of Lorrata", "Weapon 1")])
+        self.assertEqual([(x["nome"], x["linhas"]) for x in plan["mods"]], [("Projectile Damage", ["10% increased Projectile Damage"])])
+        self.assertEqual([x["nome"] for x in plan["fora"]], ["Ideia solta do autor"])
+        self.assertIn("escrito à mão", plan["fora"][0]["motivo"])
+        self.assertEqual(plan["descartados"], [{"id": ids["Ricochet I"], "nome": "Ricochet I", "estado": "não funciona"}])
+        self.assertEqual(plan["assinatura"], sorted([ids["Multishot II"], ids["Splinter of Lorrata"], ids["Projectile Damage"]]))
+
+    def test_side_effects_skip_the_metric_and_ignore_rounding_noise(self):
+        before = {"ProjectileCount": 1, "PoisonDPS": 0, "CombinedAvg": 50, "Duration": 8.001}
+        after = {"ProjectileCount": 3, "PoisonDPS": 31.416, "CombinedAvg": 80, "Duration": 8.004}
+        self.assertEqual(bs._side(before, after, "CombinedAvg"), {"projéteis": [1, 3], "poison DPS": [0, 31.42]})
+
+    def test_unique_item_keeps_the_implicit_once_and_picks_the_slot_by_base(self):
+        uniques = [{"name": "Splinter of Lorrata", "base": "Hardwood Spear",
+                    "lines": ["Grants Skill: Spear Throw", "Always Poison on Hit with this weapon"]},
+                   {"name": "Anel", "base": "Iron Ring", "lines": ["+10 to Strength"]}]
+        bases = {"Hardwood Spear": {"file": "spear.lua", "implicit": "Grants Skill: Spear Throw"},
+                 "Iron Ring": {"file": "ring.lua", "implicit": ""}}
+        with mock.patch("src.lab.data.load_uniques", return_value=uniques), mock.patch("src.lab.data.all_bases", return_value=bases):
+            spear, ring = bs._unique_item("Splinter of Lorrata"), bs._unique_item("Anel")
+            self.assertIsNone(bs._unique_item("Não existe"))
+        self.assertEqual(spear["slot"], "Weapon 1")
+        self.assertEqual(spear["texto"].count("Grants Skill: Spear Throw"), 1)
+        self.assertIn("Implicits: 1", spear["texto"])
+        self.assertEqual((ring["slot"], "Implicits: 0" in ring["texto"]), ("Ring 1", True))
+
+    def test_record_measure_keeps_history_what_changed_and_each_vector_share(self):
+        st = self._meter_state()
+        ids = {v["nome"]: v["id"] for v in st["vetores"]}
+        ms, lo = ids["Multishot II"], ids["Splinter of Lorrata"]
+        first = {"data": "2026-12-06", "nivel": 60, "metrica": "CombinedAvg", "fluxo": 100.0, "assinatura": [lo, ms],
+                 "por_vetor": [{"id": lo, "soma_pct": 250.0}, {"id": ms, "soma_pct": -20.0}]}
+        out = bs.record_measure("medidor", first)
+        self.assertEqual(out["historico"], 1)
+        self.assertNotIn("mudou", out["medicao"])
+        second = {"data": "2026-12-06", "nivel": 45, "metrica": "CombinedAvg", "fluxo": 120.0, "assinatura": [lo],
+                  "por_vetor": [{"id": lo, "soma_pct": 300.0}]}
+        out = bs.record_measure("medidor", second)["medicao"]
+        self.assertEqual(out["mudou"], ["−Multishot II", "nível 60 → 45"])
+        self.assertEqual(out["desde_anterior_pct"], 20.0)
+        vs = {v["nome"]: v for v in bs.load("medidor")["vetores"]}
+        self.assertEqual(vs["Splinter of Lorrata"]["soma"]["pct"], 300.0)
+        self.assertNotIn("soma", vs["Multishot II"])  # fora da última medição: o número antigo sai
+        third = {"data": "2026-12-06", "nivel": 45, "metrica": "CombinedDPS", "fluxo": 5.0, "assinatura": [lo], "por_vetor": []}
+        self.assertNotIn("desde_anterior_pct", bs.record_measure("medidor", third)["medicao"])  # métricas diferentes não se comparam
+
+    def test_meter_status_flags_a_flow_changed_after_the_measure(self):
+        st = self._meter_state()
+        self.assertEqual(bs.meter_status(st), {"medido": False})
+        with mock.patch.object(bs, "_unique_item", return_value=None):
+            sig = bs.meter_plan(st)["assinatura"]
+            bs.record_measure("medidor", {"data": "2026-12-06", "nivel": 60, "metrica": "CombinedAvg", "fluxo": 1.0,
+                                          "assinatura": sig, "por_vetor": []})
+            self.assertTrue(bs.meter_status(bs.load("medidor"))["atualizado"])
+            vid = next(v["id"] for v in st["vetores"] if v["nome"] == "Multishot II")
+            bs.edit(self.eco, "medidor", [{"op": "estado", "id": vid, "estado": "caro demais", "motivo": "teste"}])
+            self.assertFalse(bs.meter_status(bs.load("medidor"))["atualizado"])
+
+    # ---------- montar sozinho ----------
+    def _fake_flow(self):
+        """PoB falso: Multishot dá +50% sempre; Lasting Toxins (nó de poison) só soma depois que a Splinter aplica veneno."""
+        def flow_runner(lab, skill, cls, level, weapon, hyp, pick):
+            def run(pieces):
+                names = {x["nome"] for x in pieces}
+                v = 100.0 * (1.5 if "Multishot II" in names else 1)
+                poison = "Splinter of Lorrata" in names
+                v *= 1.2 if poison else 1
+                v *= 1.4 if poison and "Lasting Toxins" in names else 1
+                return {"CombinedAvg": v, "Speed": 0, "PoisonChance": 100 if poison else 0}
+            return run
+        return flow_runner
+
+    def _auto_setup(self):
+        from src.lab import brainstorm_auto as auto
+        self.catalog.ordered.append({"id": "notable:lasting", "name": "Lasting Toxins", "kind": "NOTABLE", "tags": ["poison"],
+                                     "texts": [{"text": "20% increased Poison Duration"}],
+                                     "links": [{"relation": "AMPLIFIES", "concept": "POISON", "label": "Poison"}]})
+        bs._index_cache.pop("key", None)
+        real = bs.index
+        patches = [mock.patch.object(bs, "index", lambda eco=None: real(eco or self.eco)),
+                   mock.patch.object(bs, "flow_runner", self._fake_flow()),
+                   mock.patch.object(bs, "_unique_item", lambda n: {"slot": "Weapon 1", "texto": "x", "base": "Hardwood Spear",
+                                                                     "arquivo": "spear"} if n == "Splinter of Lorrata" else None),
+                   mock.patch.object(bs, "skill_sheet", lambda *a, **k: {"supports_recomendados": []}),
+                   mock.patch("src.lab.data.load_uniques", return_value=[{"name": "Splinter of Lorrata", "base": "Hardwood Spear", "lines": []}]),
+                   mock.patch("src.lab.data.all_bases", return_value={"Hardwood Spear": {"file": "spear.lua"}}),
+                   mock.patch("src.lab.data._gems_by_name", return_value={})]
+        for pt in patches:
+            pt.start()
+            self.addCleanup(pt.stop)
+        bs.create(self.eco, "auto", "Trail of Caltrops")
+        return auto
+
+    def test_auto_starter_uses_supports_and_nodes_but_no_uniques(self):
+        auto = self._auto_setup()
+        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60)
+        rep = res["relatorio"]
+        self.assertEqual([r["escolhido"] for r in rep["rodadas"] if r["escolhido"]], ["Multishot II"])
+        self.assertNotIn("Splinter of Lorrata", str(rep["rodadas"]))  # unique é degrau 4: fora da starter
+        self.assertEqual((rep["inicio"], rep["fim"], rep["metrica"]), (100.0, 150.0, "CombinedAvg"))
+        self.assertIn("acabaram os encaixes ou os candidatos", rep["parou"])  # o único candidato já entrou
+
+    def test_auto_unbalanced_follows_the_chain_and_explains_it(self):
+        auto = self._auto_setup()
+        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60, trilha="desbalanceada")
+        rep = res["relatorio"]
+        picks = [r for r in rep["rodadas"] if r["escolhido"]]
+        self.assertEqual([r["escolhido"] for r in picks], ["Multishot II", "Splinter of Lorrata", "Lasting Toxins"])
+        splinter, lasting = picks[1], picks[2]
+        self.assertEqual(splinter["abriu"], ["poison"])  # o mapa diz que ela produz poison, e o PoB confirmou a chance
+        self.assertEqual(lasting["via"], "Splinter of Lorrata")
+        self.assertIn("Ele produz poison", " ".join(rep["historia"]))
+        # vetores para o quadro: o nó de poison vai para a keyword nova, aberta pela Splinter
+        out = auto.apply(self.eco, "auto", res)
+        self.assertEqual(out["vetores_novos"], 3)
+        vs = {v["nome"]: v for v in bs.load("auto")["vetores"]}
+        self.assertEqual({v["estado"] for v in vs.values()}, {"funciona"})
+        self.assertEqual(vs["Splinter of Lorrata"]["keyword"], "poison")
+        self.assertIn("rodada 2", vs["Splinter of Lorrata"]["motivo"])
+        self.assertEqual(bs.load("auto")["montagem"]["fim"], rep["fim"])
+        self.assertEqual(auto.apply(self.eco, "auto", res)["vetores_novos"], 0)  # repetir não duplica
+
+    def test_auto_respects_discarded_vectors(self):
+        auto = self._auto_setup()
+        bs.edit(self.eco, "auto", [{"op": "vetor", "keyword": "projectile", "registro": "support:multishot", "criar_keyword": True,
+                                    "estado": "nao funciona", "motivo": "o autor descartou"}])
+        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60)
+        self.assertNotIn("Multishot II", str(res["relatorio"]["rodadas"]))
+
 if __name__ == "__main__":
     unittest.main()
