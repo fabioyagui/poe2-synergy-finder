@@ -527,7 +527,7 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
             if gem_of(name).get("lineage"):
                 fails.append(_fail("supports", msg + ": support lineage é um só por personagem"))
             else:
-                avisos.append(msg + ": [VERIFY in game] se o mesmo support pode estar em duas skills")
+                avisos.append(msg + ": permitido desde a 0.3.0 (cada cópia gasta uma gema bruta)")
 
     # Atributos exigidos (gems e itens), medidos no PoB.
     for attr in ("Str", "Dex", "Int"):

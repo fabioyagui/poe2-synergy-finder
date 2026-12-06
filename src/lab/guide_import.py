@@ -90,8 +90,12 @@ def plan_from_doc(doc: dict, slug: str) -> dict:
         groups = []
         for row in sg.get("gems") or []:
             a = row.get("activeSkill") or {}
-            if not a.get("name") or row.get("weaponSet"):
+            if not a.get("name") or row.get("grantedByWeaponSet"):
                 continue
+            if row.get("weaponSet"):
+                # Skill presa a um set de armas (LexD: Mace Strike em dupla empunhadura no set 2). Entra no grupo; o lab
+                # mede com o set 1 equipado, então o número dessa skill na etapa vale só como piso.
+                avisos.append(f"{title}: {a['name']} no set {str(row['weaponSet'])[-1]} de armas; o lab mede com o set 1")
             names = []
             for x in [a.get("name") or a.get("gemSlug")] + [s.get("gemSlug") for s in row.get("subSkills") or []]:
                 n = gem_name(x)

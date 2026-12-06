@@ -640,7 +640,9 @@ class GuideImportPureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gi.slug_of("https://maxroll.gg/poe2/x")
         doc = {"data": {"name": "G", "buildVariants": {"values": [
-            {"id": "v1", "skillGems": {"gems": [{"activeSkill": {"name": "Spark", "gemSlug": "spark", "level": 5}, "subSkills": [{"gemSlug": "unleash-2"}, {"gemSlug": "gema-inexistente-xyz"}]}]},
+            {"id": "v1", "skillGems": {"gems": [{"activeSkill": {"name": "Spark", "gemSlug": "spark", "level": 5}, "subSkills": [{"gemSlug": "unleash-2"}, {"gemSlug": "gema-inexistente-xyz"}]},
+                                            {"activeSkill": {"name": "Spark", "gemSlug": "spark"}, "subSkills": [], "weaponSet": "set2"},
+                                            {"activeSkill": {"name": "Spark", "gemSlug": "spark"}, "subSkills": [], "grantedByWeaponSet": "set1"}]},
              "passiveTree": {"mainTree": {"selectedSlugs": ["node-50084", "node-28446"]}, "ascendancyTree": {"selectedSlugs": None}},
              "equipment": {"helmet": {"commonItem": {"name": "Horned Crown"}}, "body": {"commonItem": {"name": "Goldrim", "isUnique": True}},
                            "mainHand": {"set1": {"commonItem": {"name": "Voltaic Staff"}, "blocksOffHand": True}}, "offHand": {"set1": {"commonItem": {"name": "X Focus"}}}}},
@@ -651,10 +653,11 @@ class GuideImportPureTests(unittest.TestCase):
             plan = gi.plan_from_doc(doc, "g")
         self.assertEqual((plan["classe"], plan["ascendencia"]), ("Druid", "Oracle"))
         v1, v2 = plan["variantes"]
-        self.assertEqual((v1["titulo"], v1["nivel"], v1["gems"], v1["nos"]), ("Act 1", 1, [["Spark", "Unleash"]], [50084, 28446]))
+        self.assertEqual((v1["titulo"], v1["nivel"], v1["gems"], v1["nos"]), ("Act 1", 1, [["Spark", "Unleash"], ["Spark"]], [50084, 28446]))   # set 2 entra (com aviso); concedida por set fica fora
         self.assertEqual([(g["slot"], g["base"]) for g in v1["gear"]], [("Helmet", "Horned Crown"), ("Weapon 1", "Voltaic Staff")])   # unique fora, mão 2 bloqueada
         self.assertEqual((v2["titulo"], v2["nivel"]), ("Act 3", 33))
         self.assertTrue(any("gema-inexistente-xyz" in a for a in plan["avisos"]) and any("Goldrim" in a for a in plan["avisos"]))
+        self.assertTrue(any("Spark no set 2" in a for a in plan["avisos"]))
 
 
 
