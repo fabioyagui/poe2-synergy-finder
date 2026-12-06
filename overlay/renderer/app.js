@@ -140,9 +140,10 @@
     }
     if (ev.type === 'levelup') {
       state.playerLevel = ev.level;
+      const outro = ev.character && state.playerName && lower(ev.character) !== lower(state.playerName);   // trocou de personagem
       if (ev.character) state.playerName = ev.character;
       if (ev.cls && noteClass(ev.cls)) render();
-      loadFicha(true, 'levelup');
+      loadFicha(true, outro ? 'troca' : 'levelup');
       renderFooter();
       renderGuide(cur());
       renderBuild(cur());
@@ -1021,8 +1022,15 @@
     let chars;
     try { chars = await loadCharList(false); }
     catch (e) { if (state.playerName) return state.playerName; throw e; }   // lista bloqueada: o personagem do Client.txt serve (o endpoint do personagem é outro limite)
-    // o nome do Client.txt só vale se o personagem ainda existe na conta (um apagado ficava preso na ficha)
-    if (state.playerName && chars.some((c) => lower(c.nome) === lower(state.playerName))) return state.playerName;
+    // o nome do Client.txt só vale se o personagem ainda existe na conta (um apagado ficava preso na ficha); a lista
+    // guardada pode ser de antes de um personagem novo (2026-12-06: o levelup do Warrior novo caía no Druid, o de maior
+    // nível): sem o nome nela, pede a lista de novo uma vez; se a API bloquear, o nome do Client.txt vale
+    const temNome = (lista) => state.playerName && lista.some((c) => lower(c.nome) === lower(state.playerName));
+    if (temNome(chars)) return state.playerName;
+    if (state.playerName && Date.now() - chars.at > 10000) {
+      try { chars = await loadCharList(true); } catch (e) { return state.playerName; }
+      if (temNome(chars)) return state.playerName;
+    }
     const pick = chars.find((c) => c.atual) || chars.slice().sort((a, b) => (b.nivel || 0) - (a.nivel || 0))[0];
     if (!pick) throw new Error('a conta GGG não tem personagem');
     return pick.nome;
@@ -1082,7 +1090,9 @@
   async function loadFicha(refresh, why) {
     if (ficha.loading) return;
     const now = Date.now();
-    if (refresh && why !== 'manual' && now - ficha.at < FICHA_FLOOR) return;
+    // o piso entre pedidos não segura a troca de personagem (a ficha na tela é de outro nome)
+    const fichaDeOutro = ficha.data && ficha.data.personagem && fichaName() && lower(ficha.data.personagem.nome) !== lower(fichaName());
+    if (refresh && why !== 'manual' && !fichaDeOutro && now - ficha.at < FICHA_FLOOR) return;
     if (refresh && now < ficha.waitUntil) { showToast(`API da GGG: espere ${Math.ceil((ficha.waitUntil - now) / 1000)} s antes de atualizar a ficha`); return; }
     ficha.loading = true; ficha.why = why || null; syncPanel();
     const f = finderCfg();
