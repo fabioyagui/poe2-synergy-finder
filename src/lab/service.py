@@ -488,7 +488,8 @@ def act_stages(p: dict) -> dict:
     """Build por etapas de nível (método do autor): um XML por nível de fechamento, mais etapas de respec.
 
     params: levels? [15, 30, ...] · gems? (grupos; padrão: os da sessão, sem os concedidos por item/nó) ·
-    respecs? [{level, remove, add, skills, gear, motivo}] · gear? {nível: [{slot, text, degrau}]} · config? · name? · trilha?
+    respecs? [{level, remove, add, skills, gear, motivo}] · gear? {nível: [{slot, text, degrau}]} · config? · name? · trilha? ·
+    conjunto2? [níveis] (etapas medidas com o 2º conjunto de armas empunhado: Weapon 1 Swap / Weapon 2 Swap)
     Grava builds-teste/<nome>/L<nível>.xml, .codigo-pob.txt, etapas.md, o arquivo de loadouts e o juiz.json.
     """
     s = _current()

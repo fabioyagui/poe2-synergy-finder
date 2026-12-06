@@ -349,6 +349,24 @@ class RealStagesTests(unittest.TestCase):
         status = service.handle("status", {})
         self.assertEqual((status["level"], [g["gems"] for g in status["groups"]]), (45, [["Explosive Spear", "Rapid Attacks I"], ["Glacial Lance"]]))
 
+class SecondWeaponSetTests(unittest.TestCase):
+    def test_toggle_and_fallback(self):
+        xml = '<PathOfBuilding><Items activeItemSet="1" useSecondWeaponSet="false"><ItemSet useSecondWeaponSet="false"/></Items></PathOfBuilding>'
+        self.assertEqual(stages.second_weapon_set(xml).count('useSecondWeaponSet="true"'), 2)
+        self.assertEqual(stages.second_weapon_set(stages.second_weapon_set(xml), False), xml)
+        old = '<PathOfBuilding><Items activeItemSet="1"><ItemSet/></Items></PathOfBuilding>'
+        self.assertIn('<Items useSecondWeaponSet="true" activeItemSet="1">', stages.second_weapon_set(old))
+
+    def test_parse_levels(self):
+        self.assertEqual(stages.parse_levels(None), set())
+        self.assertEqual(stages.parse_levels([15, "22", 30]), {15, 22, 30})
+        self.assertEqual(stages.parse_levels(15), {15})
+        with self.assertRaises(ValueError):
+            stages.parse_levels(["x"])
+        with self.assertRaises(ValueError):
+            stages.parse_levels({"15": True})
+
+
 
 if __name__ == "__main__":
     unittest.main()

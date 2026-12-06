@@ -70,3 +70,46 @@ e o juiz não viu. Os dois supports rendem +27% e +32% em Boneshatter e Rolling 
 `montar.py` com Boneshatter + Fire Attunement + Impact Shockwave + Magnified Area I e Rolling Slam + Concentrated Area +
 Rapid Attacks I, Mace Strike fora; etapas regeradas (L15 TotalDPS 80,2 → 101,7 no Boneshatter, juiz aprovado nas 8 etapas),
 guia do painel e `.build` do jogo regerados.
+
+## Refeito de novo: Mace Strike em dupla empunhadura no Ato 1 (2026-12-06, à noite)
+
+O autor pediu para olhar o guia "Shield Wall + Avatar of Fire Smith of Kitava" do LexD (Mobalytics, versão 208). A ideia
+dele para o Ato 1: duas maças de uma mão no 2º conjunto de armas para o Mace Strike (e o Boneshatter), o escudo travado
+nos dois conjuntos, Raise Shield (Brink I + Steadfast I) e Resonating Shield (Rage I + Rapid Attacks I) como primers de
+stun. Medido na etapa L15 do Finder (mesma árvore e gear, duas Slim Mace mágicas 6–11 phys no set 2, gems nível 5,
+rage desligada): Mace Strike + Fire Attunement + Rapid Attacks I 195 DPS (109 por hit, 1,8 APS, 0 de mana) contra 102 do
+Boneshatter + FA + Impact Shockwave com escudo; Rage I não mede nada no PoB sem rage ligada (FA ou Brutality I rendem o
+mesmo, 195). Boneshatter no set 2 bate mais DPS (140) mas menos por hit (75 x 109): o set 2 serve ao Mace Strike, não ao
+Boneshatter. O bash do Raise Shield mede 276 DPS com escudo branco, mas é canal e primer; o PoB não modela stun [VERIFY].
+Autor: "Sim, refazer Ato 1".
+
+Mudanças:
+
+- `lab stages` ganhou `conjunto2: [níveis]`: a etapa é medida com o 2º conjunto empunhado (`useSecondWeaponSet`; gear em
+  `Weapon 1 Swap` / `Weapon 2 Swap`). O PoB 2 calcula um conjunto por vez, então nessas etapas as skills do escudo (Shield
+  Wall, Raise Shield) não calculam; o `etapas.md` marca "Conjunto de armas: 2º".
+- `montar.py`: bloco L1 = Mace Strike [FA, Rapid Attacks I] (principal), Boneshatter [Impact Shockwave], Raise Shield
+  [Brink I, Steadfast I], Resonating Shield [Rage I, Rapid Attacks I] (libera no L14), Infernal Cry, Herald of Ash: sete
+  cortes, as sete gemas do Ato 1. L22: entra Shield Wall [FA, Concentrated Area] e Infernal Cry [Tireless], Leap Slam; o
+  Mace Strike segue principal (346 x 341 do Shield Wall). L30: Shield Wall vira a principal (534 contra 452 do Mace Strike
+  com Plated Mace); FA do Mace Strike vai para o Boneshatter (+27%) e Rapid Attacks I para o Shield Charge; as duas
+  Warpick ficam no set 2 sem uso (o lab não tira item de slot). L31: Fortifying Cry [Prolonged Duration I], Sunder [Fist
+  of War I] (as duas últimas gemas do Ato 2). L33: 3º encaixe do Shield Wall recebe a Rapid Attacks I já cortada;
+  Brutality II no Sunder (gema nível 2). L46: Heavy Swing e Rapid Attacks II (gemas nível 4) como antes; Infernal Cry fica
+  só com Tireless (não há gema para Efficiency I).
+- `gear_plan.py`: L15 maça A mágica (físico plano) travada nos dois conjuntos + maça B mágica no set 2 + amuleto de vida =
+  as 3 peças com afixo do Ato 1; escudo branco. L22 idem com Warpick; anel Lazuli volta a branco (Mace Strike custa 0).
+  L30 volta à maça com leech de mana e anel com regeneração (o Shield Wall custa mana por muro).
+
+Juiz aprovou as 10 etapas. DPS da skill principal por etapa, antes → depois: L15 102 → 195, L22 341 → 346, L30 517 →
+534, L31 572 → 591, L33 563 → 660, L45 828 → 961, L46 1114 → 1139, L60 1676 → 1716, L65/L75 iguais. Custo fora do PoB:
+EHP das etapas L15 e L22 cai (667 → 544 e 2329 → 1619) porque o personagem está sem escudo no set 2; duas maças para
+manter em vez de uma; troca de conjunto a cada chefe. Pendente de teste no jogo: a troca automática de conjunto ao usar
+cada skill, o Shield Bash como primer de stun, e se a maça travada nos dois conjuntos conta como peça única.
+
+Orçamento do guia do LexD pelo juiz (`support_gems_missing`): no Ato 1 ele usa 10 supports para 7 gemas garantidas, no
+Ato 2 pede Stun I e Raging Cry (tier 2) antes da gema nível 2 do Ato 3, no Ato 3 Rapid Attacks II e Close Combat I (tiers
+4 e 3), no Ato 4 27 supports com 12 sem gema garantida. O guia é um teto com drops; o plano do Finder é o piso garantido.
+Mesma support em várias skills: permitido desde a 0.3.0, cada cópia gasta uma gema (aviso do juiz ajustado).
+
+Guia do painel (`guides.js`), `passos.json` (ordem de corte dos Atos 1–4) e os `.build` do Build Planner regerados.

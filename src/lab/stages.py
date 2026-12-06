@@ -51,6 +51,9 @@ APROXIMACOES = [
     "Gear: sem `gear` no pedido, é o da sessão em todas as etapas. Com `gear` {nível: [{slot, text, degrau?}]}, cada "
     "etapa usa os itens definidos até o seu nível (o mais recente por slot); o PoB não impede equipar item de nível "
     "acima do personagem.",
+    "`conjunto2`: níveis das etapas medidas com o 2º conjunto de armas empunhado (Weapon 1 Swap / Weapon 2 Swap; "
+    "useSecondWeaponSet no XML). O PoB 2 calcula um conjunto por vez: a skill principal dessas etapas é a do set 2 e as "
+    "skills presas ao set 1 (escudo) não calculam nelas.",
     "Skills concedidas por item ou nó (ex.: Hysseg's Claw, Wild Protector) ficam como o PoB as gera; os números de "
     "minion são de um minion, não do grupo.",
     "Nós \"+5 to any Attribute\": o PoB só os conta com a escolha gravada no XML (AttributeOverride); cada etapa escolhe "
@@ -408,6 +411,8 @@ def render_md(name: str, class_name: str, ascendancy: str, stages: list[dict], n
         if s.get("nos_removidos"):
             lines += ["Nós que saem: " + ", ".join(s["nos_removidos"]) + ".", ""]
         lines += ["Nós novos: " + (", ".join(s["nos_novos"]) if s["nos_novos"] else "nenhum") + ".", ""]
+        if s.get("conjunto") == 2:
+            lines += ["Conjunto de armas: 2º (Weapon 1 Swap / Weapon 2 Swap) empunhado na medição.", ""]
         if s.get("atributos"):
             a = s["atributos"]
             lines += [f"Nós de atributo (+{a['valor']}): " + ", ".join(f"{a[k]} em {k}" for k in ATTRIBUTES if a[k])
@@ -501,6 +506,26 @@ def parse_gear(raw) -> dict[int, list[dict]]:
     return out
 
 
+def parse_levels(raw) -> set[int]:
+    """`conjunto2` do pedido: um nível ou uma lista de níveis -> set[int]; vazio = nenhuma etapa."""
+    if raw in (None, "", [], {}):
+        return set()
+    if isinstance(raw, (int, str)):
+        raw = [raw]
+    if not isinstance(raw, (list, tuple)):
+        raise ValueError("conjunto2 deve ser uma lista de níveis, ex.: [15, 22]")
+    out = set()
+    for x in raw:
+        try:
+            level = int(x)
+        except (TypeError, ValueError):
+            raise ValueError(f"conjunto2: nível inválido {x!r}") from None
+        if not 1 <= level <= 100:
+            raise ValueError(f"conjunto2: nível inválido {level}")
+        out.add(level)
+    return out
+
+
 def parse_config(raw) -> dict[int, dict]:
     """config do pedido -> {nível: {input: valor}}. Um dicionário simples vale desde o nível 1; com chaves
     numéricas ({"1": {...}, "24": {...}}) cada bloco vale do seu nível em diante (config honesta por etapa)."""
@@ -556,8 +581,12 @@ def parse_respecs(raw, known_ids) -> list[dict]:
 
 def second_weapon_set(xml: str, on: bool = True) -> str:
     """O mesmo XML com o segundo conjunto de armas empunhado (`useSecondWeaponSet` do ItemSet e do Items). O PoB 2 só
-    calcula com um conjunto por vez; no jogo cada skill usa o conjunto a que está presa e a troca é automática."""
-    return re.sub(r'useSecondWeaponSet="[^"]*"', f'useSecondWeaponSet="{"true" if on else "false"}"', xml)
+    calcula com um conjunto por vez; no jogo cada skill usa o conjunto a que está presa e a troca é automática.
+    Sem o atributo no XML (export antigo), ele entra no <Items>."""
+    value = "true" if on else "false"
+    if 'useSecondWeaponSet="' in xml:
+        return re.sub(r'useSecondWeaponSet="[^"]*"', f'useSecondWeaponSet="{value}"', xml)
+    return re.sub(r"<Items\b", f'<Items useSecondWeaponSet="{value}"', xml, count=1)
 
 
 def active_only(xml: str) -> str:
@@ -746,6 +775,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
     gear_plan = parse_gear(params.get("gear"))
     config_plan = parse_config(params.get("config"))  # condições com produtor na build, por nível
     sobra = parse_attributes(params.get("atributos"))  # atributo dos nós "+5" que sobram depois dos requisitos
+    set2_levels = parse_levels(params.get("conjunto2"))  # etapas medidas com o 2º conjunto de armas
     name = safe_name(params.get("name") or session["name"]) or "lab"
     folder = Path(out_dir) / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -815,6 +845,11 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
                     avisos.append(f"gear {row['slot']} não equipada: {str(exc)[:100]}")
             stage_items = [{**g, "degrau": degraus.get(g["slot"], {}).get("degrau", ""), "nota": degraus.get(g["slot"], {}).get("nota", "")}
                            for g in xml_items(lab.export_xml())]
+        conjunto = 2 if level in set2_levels else 1
+        if conjunto == 2:
+            lab.load_xml(second_weapon_set(lab.export_xml()), session["name"])
+            avisos.append("medida com o 2º conjunto de armas empunhado (Weapon 1 Swap / Weapon 2 Swap): as skills presas ao "
+                          "conjunto 1 não calculam nesta etapa")
         # Nós "+5 to any Attribute": o PoB só os conta com a escolha gravada no XML; sem ela valem zero. A escolha é feita
         # com as gems e o gear da etapa já postos: primeiro o que falta para os requisitos, a sobra em `sobra`.
         atributos = None
@@ -840,7 +875,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
         (folder / filename.replace(".xml", ".codigo-pob.txt")).write_text(pob_code(xml), encoding="utf-8")
         current = set(nodes) | set(asc_nodes)
         return {"arquivo": filename, "level": level, "respec": motivo, "config": config, "atributos": atributos,
-                "regex_vendedor": regex,
+                "regex_vendedor": regex, "conjunto": conjunto,
                 "pontos": {"disponiveis": budget, "usados": len(nodes), "cortados": max(0, len(planned) - len(nodes)),
                            "ascendencia": len(asc_nodes)},
                 "gems": plan, "nos_novos": names(sorted(current - previous_nodes)),
