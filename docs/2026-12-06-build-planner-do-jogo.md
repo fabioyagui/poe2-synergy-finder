@@ -27,12 +27,14 @@ python -m src.lab.game_build builds-teste/starter-warrior-shieldwall-smith --nam
 
 `src/lab/game_build.py` escreve `Act 1..4 - <name>.build` e `Interlude - <name>.build` na pasta do jogo (`--dest` para
 outra), com a etapa mais próxima do fim de cada ato (a mesma regra de `guide_export`: A1 L15, A2 L32, A3 L45, A4 L53,
-interlúdio L64; na build do Smith: L15, L31, L45, L60, L65). O jogo lê a pasta ao abrir o menu [VERIFY: se precisa
-reabrir o Passive Skills ou reiniciar]. Testes em `tests/test_game_build.py` (árvore, RePoE e gems de mentira).
+interlúdio L64; na build do Smith: L15, L31, L45, L60, L65). O jogo lê a pasta ao abrir o menu, sem reiniciar
+(conferido pelo autor em 2026-12-06: os cinco arquivos apareceram no Build Planner). Testes em
+`tests/test_game_build.py` (árvore, RePoE e gems de mentira).
 
 ## Gerado hoje
 
 `Smith Shield Wall (Finder)`, 5 arquivos, na pasta BuildPlanner do autor: Act 1 com 18 nós, Act 2 com 41 (Smith's
 Masterwork e Flowing Metal), Act 3 com 61, Act 4 com 82 (Coal Stoker), Interlude com 95; gems e gear de cada etapa.
-Não conferido no jogo ainda: o que o jogo faz com `level_interval` e `slot_x` segue o padrão dos arquivos do Mobalytics
-[VERIFY no jogo].
+Apareceram no menu do jogo (autor, 2026-12-06). Pendente de conferir no jogo: se os nós, as gems e o gear de cada
+arquivo batem com a etapa, e o que o jogo faz com `level_interval` e `slot_x` (seguem o padrão dos arquivos do
+Mobalytics) [VERIFY no jogo].
