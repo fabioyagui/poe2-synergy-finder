@@ -1286,17 +1286,19 @@
   }
 
   // ---------- REGEX da loja (barra de baixo): genérico, cidade, nível, build ----------
-  // Tokens curtos no estilo do `stages.VENDOR_TOKENS` do Finder, escolhidos pelas categorias de gearing (data/items.js)
-  // que já rolam no nível: a busca da loja aceita regex; `|` separa alternativas.
-  const CAT_TOKEN = { Vida: 'life', Res: 'fire r|cold r|lightning r', 'Todas res': 'elemental', Bota: 'movement', Caos: 'chaos r', Spirit: 'spirit', Arma: 'phys', '+Skills': 'of all', 'Arma +skills': 'of all', Luva: 'attack sp' };
-  const GENERIC_RX = 'life|movement|elemental|fire r|cold r|lightning r';
+  // Tokens no estilo do poe2.re e do `stages.VENDOR_TOKENS` do Finder, presos ao texto do afixo ("life" acendia todo
+  // frasco, "phys" toda arma pela linha base "Physical Damage"), escolhidos pelas categorias de gearing (data/items.js)
+  // que já rolam no nível: a busca da loja aceita regex entre aspas; `|` separa alternativas, `\d` é um dígito.
+  const CAT_TOKEN = { Vida: '\\d.+m life', Res: 're res|ld res|ng res', 'Todas res': 'l ele', Bota: 'ent sp', Caos: 'os res', Spirit: 'spirit', Arma: 'to \\d+ ph', '+Skills': 'vel of all', 'Arma +skills': 'vel of all', Luva: 'ck spe' };
+  const quoteRx = (toks) => (toks.length ? `"${toks.join('|')}"` : '');
+  const GENERIC_RX = quoteRx(['\\d.+m life', 'ent sp', 'l ele', 're res', 'ld res', 'ng res']);
   function levelRegex(lv) {
     const toks = [];
     (ITEMS.summary || []).forEach((cat) => {
       const tk = CAT_TOKEN[cat];
       if (tk && ITEMS.thresholds.some((t) => t.cat === cat && t.lv <= lv + 2)) tk.split('|').forEach((x) => { if (!toks.includes(x)) toks.push(x); });
     });
-    return toks.join('|');
+    return quoteRx(toks);
   }
   function buildRegexOf(s) {
     const b = st.snap.build || {};

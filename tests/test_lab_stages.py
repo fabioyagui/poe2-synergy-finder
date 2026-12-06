@@ -143,11 +143,12 @@ class PureTests(unittest.TestCase):
             {"slot": "Ring 2", "base": "Lazuli Ring", "nome": "Lazuli Ring",
              "texto": "Rarity: NORMAL\nLazuli Ring\nLazuli Ring\nItem Level: 15\nImplicits: 1\n+30 to maximum Mana"},
         ]
-        # implícito (crit, mana do anel) fora; afixo repetido uma vez só; arma pelo nome, tower shield pela família, resto pela 1ª palavra
-        self.assertEqual(stages.vendor_regex(items), "warpick|tower|phys|to arm|life|fire r|wrapped|lazuli")
-        self.assertEqual(stages.vendor_regex(items, limit=20), "warpick|tower|phys")  # corta sem partir token
+        # implícito (crit, mana do anel) fora; afixo repetido uma vez só; bases pelo nome inteiro; tokens presos ao afixo
+        # (o "Adds X to Y Physical" e não a linha base da arma; a vida com número antes e não o Medium Life Flask); aspas em volta
+        self.assertEqual(stages.vendor_regex(items), r'"warpick|effigial tower shield|to \d+ ph|to armour|\d.+m life|re res|wrapped greathelm|lazuli ring"')  # escudo é Weapon 2
+        self.assertEqual(stages.vendor_regex(items, limit=20), '"warpick"')  # corta sem partir token; as aspas contam
         self.assertEqual(stages.vendor_base_token("Hunting Spear (Weapon 1)", "Weapon 1"), "hunting spear")  # item mágico: nome = base + slot
-        self.assertEqual(stages.vendor_base_token("Braced Tower Shield (Weapon 2)", "Weapon 2"), "tower")
+        self.assertEqual(stages.vendor_base_token("Braced Tower Shield (Weapon 2)", "Weapon 2"), "braced tower shield")
         self.assertEqual(stages.explicit_mods(items[0]["texto"]), ["Adds 5 to 9 Physical Damage"])
         self.assertEqual(stages.vendor_regex([]), "")
         self.assertLessEqual(len(stages.vendor_regex(items * 40)), stages.VENDOR_REGEX_MAX)

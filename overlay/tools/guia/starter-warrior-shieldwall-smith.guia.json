@@ -93,7 +93,7 @@
     "Lazuli Ring",
     "Wide Belt"
    ],
-   "regex": "tower|slim mace|to arm|phys|life|soldier|lazuli|amber|iron|riveted|wide"
+   "regex": "\"braced tower shield|slim mace|to armour|to \\d+ ph|\\d.+m life|wide belt|amber amulet|soldier greathelm|iron cuirass|riveted mitts|iron greaves|iron ring|lazuli ring\""
   },
   {
    "title": "Ato 2 · etapa L31",
@@ -225,7 +225,7 @@
     "Lazuli Ring",
     "Plate Belt"
    ],
-   "regex": "tower|plated mace|life|regen|to arm|phys|spired|lazuli|amber|steel|bolstered|trimmed|ruby|plate"
+   "regex": "\"rampart tower shield|plated mace|to armour|as mana|\\d.+m life|regen|plate belt|amber amulet|spired greathelm|steel plate|bolstered mitts|trimmed greaves|ruby ring|lazuli ring\""
   },
   {
    "title": "Ato 3 · etapa L45",
@@ -382,7 +382,7 @@
     "Lazuli Ring",
     "Sinew Belt"
    ],
-   "regex": "tower|morning star|um mana|regen|to arm|phys|life|commander|lazuli|amber|juggernaut|detailed|plated|ruby|sinew"
+   "regex": "\"crucible tower shield|morning star|\\d.+m life|to armour|as mana|\\d.+m mana|regen|sinew belt|amber amulet|commander greathelm|juggernaut plate|detailed mitts|plated greaves|ruby ring|lazuli ring\""
   },
   {
    "title": "Ato 4 · etapa L46",
@@ -541,7 +541,7 @@
     "Lazuli Ring",
     "Sinew Belt"
    ],
-   "regex": "tower|morning star|um mana|regen|to arm|phys|life|commander|lazuli|amber|juggernaut|detailed|plated|ruby|sinew"
+   "regex": "\"crucible tower shield|morning star|\\d.+m life|to armour|as mana|\\d.+m mana|regen|sinew belt|amber amulet|commander greathelm|juggernaut plate|detailed mitts|plated greaves|ruby ring|lazuli ring\""
   },
   {
    "title": "Interlúdio · etapa L65",
@@ -758,7 +758,7 @@
     "Lazuli Ring",
     "Sinew Belt"
    ],
-   "regex": "tower|torment club|life|um mana|fire r|to arm|ed arm|streng|phys|melee|regen|guardian|lazuli|bloodstone|glorious|grand|bulwark|ruby|sinew"
+   "regex": "\"blacksteel tower shield|torment club|\\d.+m life|re res|o str|to armour|d armour|to \\d+ ph|vel of all|as mana|\\d.+m mana|regen|sinew belt|bloodstone amulet|guardian greathelm|glorious plate|grand mitts|bulwark greaves|ruby ring|lazuli ring\""
   }
  ],
  "picks": [],

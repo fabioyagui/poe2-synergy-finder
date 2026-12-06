@@ -248,35 +248,40 @@ def xml_items(xml: str) -> list[dict]:
 # Regex para a busca de itens nos vendedores (o PoE 2 aceita regex no campo de busca; limite de 250 caracteres
 # [VERIFY in game]). Cada par é (padrão sobre a linha do mod, token curto que aparece no texto do item na loja); a
 # ordem é a prioridade quando a regex estoura o limite.
-VENDOR_REGEX_MAX = 250
+VENDOR_REGEX_MAX = 250   # limite da busca de itens do PoE 2 (poe2.re, patch 0.5.5.10, conferido em 2026-12-06)
+# Tokens no estilo do poe2.re: curtos mas presos ao texto do afixo, para não acender o que não é o afixo. "phys" acendia
+# toda arma (a linha base "Physical Damage: 6-11"), "life" todo frasco (Medium Life Flask), "iron" todo Iron. Regras:
+# `\d.+m life` exige um número antes (afixo "+29 to maximum Life", não o frasco); `to \d+ ph` é o "Adds X to Y Physical"
+# (não a linha base); "re res" é "Fire Resistance". A busca aceita regex, `|`, `\d`, grupos e `!` para excluir; a string
+# vai entre aspas (guia de regex do Lolcohol, Mobalytics 2026-06-11; poe2.re gera assim). [VERIFY in game]
 VENDOR_TOKENS = (
-    (r"level of all .*skills", "melee"),
-    (r"physical damage", "phys"),
+    (r"level of all .*skills", "vel of all"),
+    (r"adds \d+ to \d+ physical", r"to \d+ ph"),
+    (r"increased physical damage", "d phys"),
     (r"as mana", "as mana"),
     (r"as life", "as life"),
-    (r"\+\d+ to armour", "to arm"),
-    (r"increased armour", "ed arm"),
-    (r"maximum life", "life"),
-    (r"maximum mana", "um mana"),
+    (r"\+\d+ to armour", "to armour"),
+    (r"increased armour", "d armour"),
+    (r"maximum life", r"\d.+m life"),
+    (r"maximum mana", r"\d.+m mana"),
     (r"mana regeneration", "regen"),
-    (r"fire resistance", "fire r"),
-    (r"cold resistance", "cold r"),
-    (r"lightning resistance", "lightning r"),
-    (r"chaos resistance", "chaos r"),
-    (r"all elemental resistances", "elemental"),
-    (r"to strength", "streng"),
-    (r"to dexterity", "dext"),
-    (r"to intelligence", "intell"),
-    (r"to all attributes", "attrib"),
-    (r"attack speed", "attack sp"),
-    (r"movement speed", "movement"),
+    (r"fire resistance", "re res"),
+    (r"cold resistance", "ld res"),
+    (r"lightning resistance", "ng res"),
+    (r"chaos resistance", "os res"),
+    (r"all elemental resistances", "l ele"),
+    (r"to strength", "o str"),
+    (r"to dexterity", "o dex"),
+    (r"to intelligence", "o int"),
+    (r"to all attributes", "all att"),
+    (r"attack speed", "ck spe"),
+    (r"movement speed", "ent sp"),
     (r"accuracy rating", "accur"),
-    (r"evasion rating", "evasion"),
-    (r"energy shield", "energy"),
+    (r"to evasion rating", "to evas"),
+    (r"increased evasion", "d evas"),
+    (r"maximum energy shield", "m energy"),
     (r"spirit", "spirit"),
 )
-# Família da base cujo token é mais curto que o nome (o nome da família já identifica a base na loja).
-VENDOR_FAMILIES = (("tower shield", "tower"), ("crest shield", "crest"))
 _ITEM_HEADER = ("item level", "implicits", "rarity", "sockets", "rune:", "quality:", "levelreq", "armour:", "evasion:", "energy shield:")
 
 
@@ -303,14 +308,9 @@ def explicit_mods(texto: str) -> list[str]:
 
 
 def vendor_base_token(base: str, slot: str = "") -> str:
-    low = re.sub(r"\s*\([^)]*\)\s*$", "", str(base or "").strip().lower())  # "Hunting Spear (Weapon 1)": nome do plano, não da loja
-    for family, token in VENDOR_FAMILIES:
-        if low.endswith(family):
-            return token
-    if slot.startswith("Weapon"):
-        return low  # na loja a arma aparece pelo nome da base
-    words = low.split()
-    return words[0] if len(words) > 1 else low
+    """Nome da base como aparece na loja ("Hunting Spear (Weapon 1)" é o nome do plano, não da loja). Nome inteiro: a
+    primeira palavra ("iron", "tower") acendia toda base parecida."""
+    return re.sub(r"\s*\([^)]*\)\s*$", "", str(base or "").strip().lower())
 
 
 def vendor_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
@@ -328,22 +328,28 @@ def vendor_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
                 if re.search(pattern, low):
                     affixes.append(token)
                     break
+    return _join_tokens(weapons + affixes + others, limit)
+
+
+def _join_tokens(tokens, limit: int) -> str:
+    """Junta tokens com `|` entre aspas (a busca do jogo pede aspas em volta da regex), sem repetição, cortando no
+    limite sem partir token; vazio sem tokens."""
     regex, seen = "", set()
-    for token in weapons + affixes + others:
+    for token in tokens:
         if not token or token in seen:
             continue
         candidate = token if not regex else f"{regex}|{token}"
-        if len(candidate) > limit:
+        if len(candidate) + 2 > limit:
             break
         seen.add(token)
         regex = candidate
-    return regex
+    return f'"{regex}"' if regex else ""
 
 
 def vendor_affix_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
     """Regex mais larga para caçar upgrade: só os tokens dos afixos (VENDOR_TOKENS) que o gear da etapa pede, sem as
     bases. Acha qualquer item da loja com vida, resistência ou atributo que o plano quer."""
-    affixes, seen, regex = [], set(), ""
+    affixes = []
     for it in items:
         for line in explicit_mods(it.get("texto") or ""):
             low = line.lower()
@@ -351,15 +357,7 @@ def vendor_affix_regex(items: list[dict], limit: int = VENDOR_REGEX_MAX) -> str:
                 if re.search(pattern, low):
                     affixes.append(token)
                     break
-    for token in affixes:
-        if not token or token in seen:
-            continue
-        candidate = token if not regex else f"{regex}|{token}"
-        if len(candidate) > limit:
-            break
-        seen.add(token)
-        regex = candidate
-    return regex
+    return _join_tokens(affixes, limit)
 
 
 def with_notes(xml: str, text: str) -> str:

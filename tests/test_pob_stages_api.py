@@ -169,8 +169,8 @@ class PureTests(unittest.TestCase):
 
     def test_vendor_affix_regex(self):
         items = pob_api.parse_loadouts(LOADOUTS)["loadouts"][1]["gear"]
-        self.assertEqual(stages.vendor_affix_regex(items), "phys|life")
-        self.assertTrue(stages.vendor_regex(items).startswith("hunting spear|phys|life|two-stone"))
+        self.assertEqual(stages.vendor_affix_regex(items), r'"to \d+ ph|\d.+m life"')
+        self.assertTrue(stages.vendor_regex(items).startswith(r'"hunting spear|to \d+ ph|\d.+m life|two-stone ring'), stages.vendor_regex(items))
 
     @unittest.skipUnless(catalog_ok(), "catálogo de gems do PoB 2 indisponível")
     def test_alloc_order_is_connected_prefix(self):
@@ -224,9 +224,9 @@ class PureTests(unittest.TestCase):
         self.assertEqual(gems15["Twister"]["marco"], "")
         self.assertEqual(e15["grupo_principal"], 1)
         # regex: bases e afixos do gear, sem loja por ato nem soquetes
-        self.assertEqual(e15["regex_vendedor"], "hunting spear|phys|two-stone")
+        self.assertEqual(e15["regex_vendedor"], r'"hunting spear|to \d+ ph|two-stone ring"')
         self.assertIsNone(e15["regex_por_ato"])
-        self.assertEqual(e30["regex_afixos"], "phys|life")
+        self.assertEqual(e30["regex_afixos"], r'"to \d+ ph|\d.+m life"')
         # o que pegar: na primeira etapa tudo que está liberado (como drop de gema bruta); na segunda só o novo
         self.assertEqual(sorted(p["name"] for p in e15["pegar"]), ["Heft", "Twister", "Whirling Slash"])
         self.assertTrue(all(p["tipo"] == "drop" and p["npc"] == "" and p["onde"] for p in e15["pegar"]))
