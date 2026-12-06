@@ -138,9 +138,21 @@ class TablesAndRecords(unittest.TestCase):
             path.write_text("# Skill\nWolf Pack\n# Por que\nx\n# Alternativas\n- Explosive Spear: menos\n# Evidência\nlab\n", encoding="utf-8")
             self.assertIn("1 alternativa", judge.check_anchor(Path(tmp))["motivo"])
             path.write_text(path.read_text(encoding="utf-8").replace("menos", "menos\n- Glacial Lance: x"), encoding="utf-8")
+            self.assertIn("Vetores testados lista 0", judge.check_anchor(Path(tmp))["motivo"])
+            # vetores testados (josiahyeet, 2026-12-06): um por candidata, cada um com estado
+            path.write_text(path.read_text(encoding="utf-8") + "# Vetores testados\n- Multishot (projétil): funciona\n- Fork (projétil): talvez\n", encoding="utf-8")
+            self.assertIn("sem estado", judge.check_anchor(Path(tmp))["motivo"])
+            path.write_text(path.read_text(encoding="utf-8").replace("talvez", "NÃO funciona, caltrops não forka"), encoding="utf-8")
+            self.assertIn("Defesa vazia", judge.check_anchor(Path(tmp))["motivo"])
+            path.write_text(path.read_text(encoding="utf-8") + "# Defesa\nES e evasão.\n", encoding="utf-8")
+            self.assertIn("sem justificativa", judge.check_anchor(Path(tmp))["motivo"])
+            path.write_text(path.read_text(encoding="utf-8").replace("ES e evasão.", "ES e evasão, porque os nós de poison ficam no lado Shadow."), encoding="utf-8")
             self.assertIn("Trilha", judge.check_anchor(Path(tmp))["motivo"])
             path.write_text(path.read_text(encoding="utf-8").replace("Wolf Pack\n", "Wolf Pack\nTrilha: desbalanceada\n"), encoding="utf-8")
-            self.assertEqual(judge.check_anchor(Path(tmp))["trilha"], "desbalanceada")
+            res = judge.check_anchor(Path(tmp))
+            self.assertEqual(res["trilha"], "desbalanceada")
+            self.assertEqual(res["vetores"], {"funciona": 1, "nao funciona": 1})
+            self.assertTrue(res["ok"])
         self.assertIsNone(judge.check_anchor(None)["ok"])
 
     def test_declared_points(self):

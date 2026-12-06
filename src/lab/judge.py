@@ -10,7 +10,9 @@ Porte do juiz do projeto PoE 1 (2026-10-24) com as regras do PoE 2:
 - Camada 2, sustentação: Spirit reservado contra o disponível, mana/s da skill principal contra a
   regeneração, maldições contra o limite, resistências e vida + ES mínimas por faixa (`METAS`).
 - Registro da âncora: toda pasta de build precisa de `ancora.md` (por que esta skill, contra quais
-  alternativas, com que evidência, e a linha `Trilha:`).
+  alternativas, com que evidência, a linha `Trilha:`, e desde 2026-12-06 os vetores de escala testados com
+  o estado de cada um e a defesa justificada pela região da árvore; método do josiahyeet, ver
+  `private/docs/2026-12-06-metodo-josiahyeet-vetores-testados.md`).
 
 A parte pura (`judge_stage`, `check_item`, `check_anchor`) recebe os fatos já medidos; `measure` e
 `judge_build` usam o motor. A nota não é /100: é √(DPS × EHP) medida no PoB, comparável só entre versões
@@ -136,7 +138,14 @@ CONFIG_PRODUCERS = {
     "conditionEnemyLightningExposure": (r"Exposure", None),
 }
 ANCHOR_FILE = "ancora.md"
-ANCHOR_SECTIONS = ("Skill", "Por que", "Alternativas", "Evidência")
+ANCHOR_SECTIONS = ("Skill", "Por que", "Alternativas", "Evidência")  # mais "Vetores testados" e "Defesa", conferidas à parte
+# Vetores testados: cada candidata (support, nó, unique, mecânica) ligada a uma keyword da skill, com o estado do teste.
+# Um vetor descartado fica no registro com o motivo; é o que separa "não testei" de "testei e não serve".
+ANCHOR_STATES = ("funciona", "nao funciona", "caro demais", "pendente")
+ANCHOR_MIN_VECTORS = 2
+# Defesa: a estrutura defensiva se escolhe por último e pela região da árvore onde os nós ofensivos caíram
+# (josiahyeet, 2026-12-06); a seção precisa dizer qual e por quê.
+_JUSTIFICATION = re.compile(r"\b(porque|pois|por causa|j[áa] que)\b", re.I)
 _TRILHA_LINE = re.compile(r"^\s*\**Trilha\**\s*:\s*\**\s*(campanha|starter|desbalanceada)", re.I | re.M)
 
 
@@ -357,8 +366,56 @@ def check_item(item: dict, base: dict, pool: list[dict]) -> list[dict]:
 
 
 # ---------- registro da âncora ----------
+def _plain(text: str) -> str:
+    """Minúsculas sem acento, para casar estados escritos de qualquer jeito."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if unicodedata.category(c) != "Mn")
+
+
+def _section(text: str, title: str) -> str | None:
+    m = re.search(r"^#+\s*" + re.escape(title) + r".*?$(.*?)(?=^#+\s|\Z)", text, re.M | re.S | re.I)
+    return m.group(1) if m else None
+
+
+def _bullets(body: str | None) -> list[str]:
+    return re.findall(r"^\s*[-*]\s+(\S.*)$", body or "", re.M)
+
+
+def check_vectors(text: str) -> dict:
+    """Seção `Vetores testados`: ao menos ANCHOR_MIN_VECTORS itens, cada um com um estado de ANCHOR_STATES."""
+    items = _bullets(_section(text, "Vetores testados"))
+    states = {}
+    sem_estado = []
+    for item in items:
+        plain = _plain(item)
+        state = next((st for st in sorted(ANCHOR_STATES, key=len, reverse=True) if st in plain), None)  # "nao funciona" antes de "funciona"
+        if state is None:
+            sem_estado.append(item[:60])
+        else:
+            states[state] = states.get(state, 0) + 1
+    if len(items) < ANCHOR_MIN_VECTORS:
+        return {"ok": False, "motivo": f"Vetores testados lista {len(items)} vetor(es); o mínimo é {ANCHOR_MIN_VECTORS}, "
+                                       "um por candidata testada (support, nó, unique, mecânica) com o estado"}
+    if sem_estado:
+        return {"ok": False, "motivo": "Vetores testados sem estado (funciona | não funciona | caro demais | pendente): "
+                                       + "; ".join(sem_estado)}
+    return {"ok": True, "estados": states}
+
+
+def check_defense(text: str) -> dict:
+    """Seção `Defesa`: qual estrutura defensiva e por quê (região da árvore, classe, gear)."""
+    body = (_section(text, "Defesa") or "").strip()
+    if not body:
+        return {"ok": False, "motivo": "Defesa vazia: diga a estrutura (vida, ES, evasão, armadura, bloqueio...) e por quê"}
+    if not _JUSTIFICATION.search(body):
+        return {"ok": False, "motivo": "Defesa sem justificativa: escreva 'X, porque os nós ofensivos ficaram em Y' "
+                                       "(a defesa se escolhe pela região da árvore, por último)"}
+    return {"ok": True, "texto": re.sub(r"\s+", " ", body)[:160]}
+
+
 def check_anchor(folder: Path | None) -> dict:
-    """`ancora.md` da pasta: seções obrigatórias, ao menos duas alternativas descartadas e a linha Trilha."""
+    """`ancora.md` da pasta: seções obrigatórias, ao menos duas alternativas descartadas, vetores testados com estado,
+    defesa justificada e a linha Trilha."""
     if folder is None:
         return {"ok": None, "motivo": "XML avulso: registro da âncora só é exigido de uma pasta de build"}
     path = Path(folder) / ANCHOR_FILE
@@ -373,12 +430,23 @@ def check_anchor(folder: Path | None) -> dict:
         return {"ok": False, "motivo": f"{ANCHOR_FILE} sem as seções: {', '.join(missing)}"}
     if n_alt < 2:
         return {"ok": False, "motivo": f"{ANCHOR_FILE} lista {n_alt} alternativa(s); o mínimo é 2"}
+    # o brainstorm da pasta já guarda vetores e defesa: o juiz aponta o caminho em vez de pedir para reescrever
+    hint = (" (a pasta tem brainstorm.json: lab brainstorm {op:'promover', nome:'%s'} escreve a seção)" % Path(folder).name
+            if (Path(folder) / "brainstorm.json").exists() else "")
+    vectors = check_vectors(text)
+    if not vectors["ok"]:
+        return {"ok": False, "motivo": f"{ANCHOR_FILE}: {vectors['motivo']}{hint}"}
+    defense = check_defense(text)
+    if not defense["ok"]:
+        return {"ok": False, "motivo": f"{ANCHOR_FILE}: {defense['motivo']}{hint}"}
     m = _TRILHA_LINE.search(text)
     if not m:
         return {"ok": False, "motivo": f"{ANCHOR_FILE} sem a linha 'Trilha: campanha | starter | desbalanceada' "
                                        "(a trilha decide quais limites de gear valem)"}
-    return {"ok": True, "motivo": f"{ANCHOR_FILE} com {n_alt} alternativas, trilha {m.group(1).casefold()}",
-            "trilha": m.group(1).casefold()}
+    estados = ", ".join(f"{n} {st}" for st, n in sorted(vectors["estados"].items()))
+    return {"ok": True, "motivo": f"{ANCHOR_FILE} com {n_alt} alternativas, vetores testados ({estados}), defesa justificada, "
+                                  f"trilha {m.group(1).casefold()}",
+            "trilha": m.group(1).casefold(), "vetores": vectors["estados"], "defesa": defense["texto"]}
 
 
 # ---------- etapas.md ----------

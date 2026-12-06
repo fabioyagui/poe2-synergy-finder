@@ -1,0 +1,213 @@
+"""Brainstorm (src/lab/brainstorm): estados, edição do fluxo, promoção para a ancora.md e o explorador por conceito.
+
+Tudo com catálogo e mapa falsos numa pasta temporária: não depende do banco importado nem do PoB.
+"""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from src.lab import brainstorm as bs
+from src.lab import judge
+
+
+class FakeEco:
+    """O mínimo do EconomyMap que o brainstorm lê: records, edges e status()."""
+
+    def __init__(self):
+        self.records = [
+            {"id": "skill:caltrops", "name": "Trail of Caltrops", "kind": "SKILL", "tags": ["Attack", "Projectile", "Hazard", "Duration"],
+             "lines": ["Throws caltrops"]},
+            {"id": "support:multishot", "name": "Multishot II", "kind": "SUPPORT", "tags": ["support", "projectile"], "lines": []},
+            {"id": "unique:lorrata", "name": "Splinter of Lorrata", "kind": "UNIQUE", "tags": ["weapon"],
+             "lines": ["Always Poison on Hit with this weapon"], "degrau": 4},
+        ]
+        self.edges = [
+            {"i": 0, "resource": "maim", "verb": "PRODUCES", "text": "Maims enemies"},
+            {"i": 0, "resource": "hit", "verb": "PRODUCES", "text": "genérico"},
+            {"i": 2, "resource": "poison", "verb": "PRODUCES", "text": "Always Poison on Hit with this weapon"},
+        ]
+
+    def status(self):
+        return {"resources_by_category": {"ailment": ["poison", "maim"], "outros": ["projectile"]}}
+
+
+class FakeCatalog:
+    def __init__(self):
+        self.ordered = [
+            {"id": "skill:caltrops", "name": "Trail of Caltrops", "kind": "SKILL", "tags": ["dexterity", "attack", "projectile", "hazard"],
+             "source_id": "Metadata/Items/Gems/SkillGemTrailOfCaltrops", "color": "g", "availability": "released",
+             "texts": [{"text": "Deals 10 damage"}, {"text": "Deals 20 damage"}],
+             "components": [{"id": "c1", "name": "Trail of Caltrops", "types": ["Attack", "Projectile", "CannotChain"], "texts": [
+                 {"path": "skills.c1.active_skill.description", "text": "Scatters [Hazard|caltrops]."},
+                 {"path": "skills.c1.stat_sets[0].per_level.1.stat_text.x", "text": "6 to 9 base Physical Damage"},
+                 {"path": "skills.c1.stat_sets[0].per_level.20.stat_text.x", "text": "159 to 238 base Physical Damage"},
+                 {"path": "skills.c1.stat_sets[0].per_level.40.stat_text.x", "text": "900 to 1000 base Physical Damage"},
+                 {"path": "skills.c1.stat_sets[0].static.stat_text.y", "text": "Maim on Hit"}]}], "links": []},
+            {"id": "skill:granted", "name": "Bone Blast", "kind": "SKILL", "tags": ["spell"], "source_id": "x", "color": "b",
+             "texts": [], "components": [], "links": []},
+            {"id": "support:multishot", "name": "Multishot II", "kind": "SUPPORT", "tags": ["support", "projectile"],
+             "texts": [{"text": "Supported Skills fire 2 additional Projectiles"}, {"text": "Supported Skills deal 20% less Damage"}],
+             "components": [], "links": [
+                 {"relation": "AMPLIFIES", "concept": "PROJECTILE", "label": "Projectile"},
+                 {"relation": "ALLOWS_TYPE_OPERAND", "concept": "PROJECTILE", "label": "Projectile"},
+                 {"relation": "EXCLUDES_TYPE_OPERAND", "concept": "PROJECTILESNUMBERMODIFIERSNOTAPPLIED",
+                  "label": "ProjectilesNumberModifiersNotApplied"}]},
+            {"id": "passive:a", "name": "Projectile Damage", "kind": "PASSIVE", "tags": [], "texts": [{"text": "10% increased Projectile Damage"}],
+             "links": [{"relation": "MENTIONS", "concept": "PROJECTILE", "label": "Projectile"}]},
+            {"id": "passive:b", "name": "Projectile Damage", "kind": "PASSIVE", "tags": [], "texts": [{"text": "10% increased Projectile Damage"}],
+             "links": [{"relation": "MENTIONS", "concept": "PROJECTILE", "label": "Projectile"}]},
+            {"id": "support:dnt", "name": "[DNT] Teste", "kind": "SUPPORT", "tags": ["projectile"], "texts": [], "links": []},
+        ]
+
+    def exact_name(self, name, kinds):
+        return [e for e in self.ordered if e["name"] == name and e["kind"] in kinds]
+
+
+class BrainstormTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        p = mock.patch.object(bs, "EXPORT_DIR", Path(self.tmp.name))
+        p.start()
+        self.addCleanup(p.stop)
+        self.eco = FakeEco()
+        bs.set_catalog_provider(lambda: self.catalog)
+        self.addCleanup(bs.set_catalog_provider, None)
+        self.catalog = FakeCatalog()
+        bs._index_cache.clear()
+        self.addCleanup(bs._index_cache.clear)
+        # dados de gema e de skill do RePoE falsos: nada de rede nem de snapshot local
+        bs._index_cache["gems"] = {
+            "Metadata/Items/Gems/SkillGemTrailOfCaltrops": {
+                "icon_dds_file": "Art/2DArt/SkillIcons/4k/Caltrops.dds", "crafting_level": 8, "crafting_types": ["Spear"],
+                "recommended_supports": ["Metadata/Items/Gem/SupportGemMultishot"], "gem_type": "active"},
+            "Metadata/Items/Gems/SupportGemMultishot": {"icon_dds_file": "Art/2DArt/SkillIcons/Support/4k/Multi.dds",
+                                                          "base_item": {"display_name": "Multishot II"}}}
+        bs._index_cache["skills"] = {"c1": {"cast_time": 0, "static": {"reservations": {"spirit": 30}},
+                                            "per_level": {"1": {"costs": {"Mana": 5}}}}}
+
+    def test_states_accept_accents_and_reject_others(self):
+        self.assertEqual(bs.state_of("nao funciona"), "não funciona")
+        self.assertEqual(bs.state_of("FUNCIONA"), "funciona")
+        with self.assertRaises(ValueError):
+            bs.state_of("ótimo")
+
+    def test_line_rank_puts_more_before_increased_and_penalties_last(self):
+        self.assertEqual(bs.line_rank("fire 2 additional Projectiles"), 0)
+        self.assertEqual(bs.line_rank("20% more Damage"), 0)
+        self.assertEqual(bs.line_rank("10% increased Damage"), 1)
+        self.assertEqual(bs.line_rank("Maims enemies"), 2)
+        self.assertEqual(bs.line_rank("20% less Damage"), 3)
+
+    def test_create_reads_tags_and_text_resources_without_generic_ones(self):
+        st = bs.create(self.eco, "Caltrops Teste", "Trail of Caltrops", keywords=["poison"])
+        names = [k["nome"] for k in st["keywords"]]
+        self.assertEqual(names, ["Attack", "Projectile", "Hazard", "maim", "poison"])  # Duration e hit são genéricas
+        self.assertEqual(st["vetores"], [])  # sem sugerir: as opções ficam no explorador
+        folder = Path(self.tmp.name) / "caltrops-teste"
+        self.assertTrue((folder / "brainstorm.json").exists())
+        self.assertIn('id="bsData"', (folder / "brainstorm.html").read_text(encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            bs.create(self.eco, "Caltrops Teste", "Trail of Caltrops")  # já existe sem refazer
+
+    def test_edit_flow_validates_keywords_and_promotes_to_anchor(self):
+        bs.create(self.eco, "fluxo", "Trail of Caltrops")
+        bs.edit(self.eco, "fluxo", [
+            {"op": "vetor", "keyword": "Bleeding", "nome": "Crimson Assault", "criar_keyword": True, "origem": "via Lorrata"},
+            {"op": "vetor", "keyword": "projectile", "nome": "Multishot II", "estado": "funciona", "motivo": "mais caltrops por rolagem"},
+            {"op": "vetor", "keyword": "projectile", "nome": "Ricochet I", "estado": "nao funciona", "motivo": "CannotChain"},
+        ])
+        st = bs.load("fluxo")
+        self.assertIn("bleeding", [k["nome"] for k in st["keywords"]])  # keyword nova em minúsculas
+        self.assertEqual(bs.validated(st), [{"keyword": "Projectile", "funciona": ["Multishot II"]}])
+        with self.assertRaises(ValueError):
+            bs.edit(self.eco, "fluxo", [{"op": "vetor", "keyword": "projectile", "nome": "Multishot II"}])  # repetido
+        with self.assertRaises(ValueError):
+            bs.edit(self.eco, "fluxo", [{"op": "vetor", "keyword": "inexistente", "nome": "X"}])
+        bs.edit(self.eco, "fluxo", [{"op": "defesa", "estrutura": "Evasão e ES", "porque": "os nós de projétil ficam no lado Ranger"},
+                                    {"op": "remover_keyword", "nome": "BLEEDING"}])
+        st = bs.load("fluxo")
+        self.assertNotIn("bleeding", [k["nome"] for k in st["keywords"]])
+        self.assertFalse(any(v["nome"] == "Crimson Assault" for v in st["vetores"]))
+
+        folder = Path(self.tmp.name) / "fluxo"
+        (folder / "ancora.md").write_text("# Âncora\n\nTrilha: starter\n\n## Skill\nTrail of Caltrops\n\n## Por que\nx\n\n"
+                                          "## Alternativas\n- A\n- B\n\n## Evidência\ny\n\n## Vetores testados\nvelho\n",
+                                          encoding="utf-8")
+        out = bs.promote("fluxo")
+        self.assertEqual((out["vetores"], out["avisos"]), (2, []))
+        text = (folder / "ancora.md").read_text(encoding="utf-8")
+        self.assertNotIn("velho", text)
+        self.assertIn("- Multishot II (Projectile): funciona. mais caltrops por rolagem", text)
+        self.assertIn("## Defesa\nEvasão e ES, porque os nós de projétil ficam no lado Ranger.", text)
+        self.assertTrue(judge.check_vectors(text)["ok"])
+        self.assertTrue(judge.check_defense(text)["ok"])
+
+    def test_promote_without_anchor_writes_skeleton_and_warns(self):
+        bs.create(self.eco, "vazio", "Trail of Caltrops", interacao="duas auras")
+        out = bs.promote("vazio", trilha="desbalanceada")
+        self.assertEqual(out["arquivos"], ["ancora.md"])
+        self.assertEqual(len(out["avisos"]), 2)  # menos de 2 vetores testados e sem defesa
+        folder = Path(self.tmp.name) / "vazio"
+        text = (folder / "ancora.md").read_text(encoding="utf-8")
+        (folder / "ancora.md").write_text(text.replace("## Alternativas\n", "## Alternativas\n- A\n- B\n"), encoding="utf-8")
+        self.assertIn("op:'promover', nome:'vazio'", judge.check_anchor(folder)["motivo"])  # o juiz aponta o brainstorm
+        self.assertIn("Trilha: desbalanceada", text)
+        self.assertIn("## Vetores testados", text)
+
+    def test_explorer_joins_catalog_semantics_map_and_type_rules(self):
+        idx = bs.index(self.eco)
+        ms = idx.items["support:multishot"]
+        self.assertEqual([r["rel"] for r in ms["regras"]], ["ACEITA", "EXCLUI"])
+        self.assertNotIn("support:dnt", idx.items)
+        self.assertEqual(idx.items["passive:a"]["copias"], 2)  # nós iguais viram um item com contagem
+        self.assertIn("Deals 20 damage", idx.items["skill:caltrops"]["textos"])  # texto por nível: fica o último
+        self.assertNotIn("Deals 10 damage", idx.items["skill:caltrops"]["textos"])
+        self.assertTrue(idx.items["skill:caltrops"]["icone"].startswith("https://image.ggpk.exposed/poe2/Art/"))
+        self.assertIn("CannotChain", idx.items["skill:caltrops"]["tipos"])
+
+        out = bs.options("projectile", eco=self.eco)
+        names = [o["nome"] for o in out["opcoes"]]
+        self.assertEqual(names[0], "Multishot II")  # relação semântica antes de menção
+        self.assertEqual(out["opcoes"][0]["texto"], "Supported Skills fire 2 additional Projectiles")
+        self.assertEqual(out["por_grupo"]["SUPPORT"], 1)
+        self.assertEqual(bs.options(q="always poison", eco=self.eco)["opcoes"][0]["nome"], "Splinter of Lorrata")
+        self.assertEqual(bs.options("projectile", grupo="ARVORE", eco=self.eco)["total"], 1)
+        with self.assertRaises(ValueError):
+            bs.options(eco=self.eco)
+
+    def test_vector_from_registry_takes_name_type_and_text(self):
+        bs.create(self.eco, "reg", "Trail of Caltrops")
+        bs.edit(self.eco, "reg", [{"op": "vetor", "keyword": "poison", "registro": "unique:lorrata", "criar_keyword": True}])
+        v = bs.load("reg")["vetores"][0]
+        self.assertEqual((v["nome"], v["tipo"], v["degrau"], v["fonte"]), ("Splinter of Lorrata", "UNIQUE", 4, "dados do PoB"))
+        self.assertEqual(v["texto"], "Always Poison on Hit with this weapon")
+        self.assertEqual(json.loads((Path(self.tmp.name) / "reg" / "brainstorm.json").read_text(encoding="utf-8"))["vetores"][0]["estado"],
+                         "ideia")
+
+    def test_gallery_orders_by_tier_and_marks_granted_skills(self):
+        gal = bs.skill_gallery()
+        self.assertEqual([g["nome"] for g in gal["skills"]], ["Trail of Caltrops", "Bone Blast"])  # concedida por último
+        cal = gal["skills"][0]
+        self.assertEqual((cal["tier"], cal["categorias"], cal["atributo"], cal["concedida"]), (8, ["Spear"], "DEX", False))
+        self.assertNotIn("dexterity", cal["tags"])  # atributo já é filtro próprio
+        self.assertEqual(cal["descricao"], "Scatters caltrops.")
+        self.assertTrue(gal["skills"][1]["concedida"])
+        self.assertIn("Spear", gal["categorias"])
+
+    def test_sheet_shows_levels_1_and_20_costs_and_recommended_supports(self):
+        sheet = bs.skill_sheet("Trail of Caltrops", eco=self.eco)
+        eff = sheet["efeitos"][0]
+        self.assertEqual(eff["linhas"][0], {"texto": "159 to 238 base Physical Damage", "nivel": 20, "nivel1": "6 to 9 base Physical Damage"})
+        self.assertEqual(eff["linhas"][1], {"texto": "Maim on Hit"})
+        self.assertEqual(eff["dados"], {"custo": "5 Mana", "reserva": "30 spirit"})  # custo igual no 1 e no 20: uma vez só
+        self.assertEqual([r["nome"] for r in sheet["supports_recomendados"]], ["Multishot II"])
+        self.assertIn("maim", [k["nome"] for k in sheet["keywords"]])
+        with self.assertRaises(ValueError):
+            bs.skill_sheet("Não Existe", eco=self.eco)
+
+
+if __name__ == "__main__":
+    unittest.main()

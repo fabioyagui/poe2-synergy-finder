@@ -88,10 +88,11 @@ async function importPob(){
 
 
 function setAppMode(mode){
-  const buildMode=mode==='build',libraryMode=mode==='library';
+  const buildMode=mode==='build',libraryMode=mode==='library',brainstormMode=mode==='brainstorm';
   $('buildWorkspace').hidden=!buildMode;
   $('buildLibraryWorkspace').hidden=!libraryMode;
-  if(buildMode||libraryMode){
+  $('brainstormWorkspace').hidden=!brainstormMode;
+  if(buildMode||libraryMode||brainstormMode){
     $('welcome').hidden=true;$('workspace').hidden=true;
   }else{
     $('welcome').hidden=!!status?.entities;$('workspace').hidden=!status?.entities;
@@ -971,7 +972,7 @@ function rawNotice(e){return e.availability==='released'?'':`<div class="availab
 async function refreshStatus(){
   status=await api('/api/status');await refreshCurrentPob();$('appVersion').textContent='v'+status.app_version;
   $('dataLabel').textContent=status.entities?`${fmt(status.entities)} entidades · v${status.app_version}`:'Nenhuma base importada';
-  const nonFinder=!$('buildWorkspace').hidden||!$('buildLibraryWorkspace').hidden;
+  const nonFinder=!$('buildWorkspace').hidden||!$('buildLibraryWorkspace').hidden||!$('brainstormWorkspace').hidden;
   $('welcome').hidden=nonFinder||status.entities>0;$('workspace').hidden=nonFinder||!status.entities;
   $('sourceSummary').textContent=`${fmt(status.counts.SKILL)} skills · ${fmt(status.counts.META)} meta · ${fmt(status.counts.SUPPORT)} supports · ${fmt(status.tree_import?.diagnostics?.nodes)} nós da árvore`;
   renderAscendancies();

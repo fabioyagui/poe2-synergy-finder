@@ -644,11 +644,75 @@ def act_amplifier_scan(p: dict) -> dict:
     return out
 
 
+def act_brainstorm(p: dict) -> dict:
+    """brainstorm {op, ...}: o fluxo antes do lab e do juiz (src/lab/brainstorm.py). Nunca reprova.
+    op: listar {} · criar {nome?, skill, interacao?, keywords?, pecas?, por_que?, sugerir?:false, refazer?} ·
+    ver {nome, completo?} · opcoes {keyword?|q?, grupo?, skill?, offset?, limite?} · entidade {id, skill?} | {nome da skill} ·
+    editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · promover {nome, trilha?}.
+    completo:true devolve o estado inteiro (a página do Finder usa)."""
+    from src import economy
+    from src.lab import brainstorm as bs
+    op = str(p.get("op") or "").strip()
+    full = bool(p.get("completo"))
+
+    def with_state(out: dict, nome: str) -> dict:
+        if full:
+            out["estado"] = bs.load(nome)
+        return out
+
+    if op == "listar":
+        return {"builds": bs.list_all()}
+    if op == "criar":
+        skill = str(p.get("skill") or "").strip()
+        if not skill:
+            raise ValueError("informe skill")
+        state = bs.create(economy.current_map(), str(p.get("nome") or skill), skill, str(p.get("interacao") or ""),
+                          p.get("keywords") or [], p.get("pecas") or [], str(p.get("por_que") or ""),
+                          bool(p.get("refazer")), sugerir=bool(p.get("sugerir")))
+        return with_state(bs.summary(state), state["nome"])
+    if op == "ver":
+        state = bs.load(str(p.get("nome") or ""))
+        return with_state(bs.summary(state, full=True), state["nome"])
+    if op == "opcoes":
+        return bs.options(p.get("keyword") or None, p.get("q") or None, p.get("grupo") or None, p.get("skill") or None,
+                          int(p.get("offset") or 0), int(p.get("limite") or 40))
+    if op == "entidade":
+        if not p.get("id") and p.get("nome"):
+            return bs.skill_keywords(str(p["nome"]))
+        return bs.entity(str(p.get("id") or ""), p.get("skill") or None)
+    if op == "editar":
+        nome = str(p.get("nome") or "")
+        return with_state(bs.edit(economy.current_map(), nome, p.get("ops")), nome)
+    if op == "testar":
+        nome, vid = str(p.get("nome") or ""), str(p.get("id") or "")
+        state = bs.load(nome)
+        v = next((x for x in state["vetores"] if x["id"] == vid), None)
+        if not v or v.get("tipo") != "SUPPORT":
+            raise ValueError("testar mede só vetores do tipo support")
+        skill = (state["nucleo"].get("skills") or [""])[0]
+        family, skill = _family_of(skill, p.get("familia") or None)
+        level = _level(p.get("nivel"), 30)
+        _require_engine()
+        with _lock:
+            with Lab() as lab:
+                result = bs.measure_support(lab, family, data.FAMILY[family][0], data.weapon_for(family, level), skill,
+                                            v["nome"], level, int(p.get("nivel_support") or 1))
+        return with_state(bs.record_test(nome, vid, result), nome)
+    if op == "promover":
+        return bs.promote(str(p.get("nome") or ""), p.get("trilha") or None)
+    if op == "galeria":
+        return bs.skill_gallery()
+    if op == "ficha":
+        return bs.skill_sheet(str(p.get("nome") or ""))
+    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, promover, galeria ou ficha")
+
+
 ACTIONS = {
     "open": act_open, "status": act_status, "close": act_close, "add_skill": act_add_skill, "equip": act_equip,
     "config": act_config, "config_options": act_config_options, "allocate": act_allocate, "select": act_select,
     "stats": act_stats, "tree_search": act_tree_search, "gear_search": act_gear_search, "export": act_export,
     "stages": act_stages, "judge": act_judge, "hypothesis": act_hypothesis, "patch_diff": act_patch_diff, "usage": act_usage, "amplifier_scan": act_amplifier_scan,
+    "brainstorm": act_brainstorm,
 }
 
 

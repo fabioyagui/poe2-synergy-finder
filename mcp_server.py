@@ -601,7 +601,8 @@ def tool_verify_anchor(args: dict) -> dict:
 
 
 LAB_ACTIONS = {"open", "status", "close", "add_skill", "equip", "config", "config_options", "allocate", "select",
-               "stats", "tree_search", "gear_search", "export", "stages", "judge", "hypothesis", "patch_diff"}
+               "stats", "tree_search", "gear_search", "export", "stages", "judge", "hypothesis", "patch_diff",
+               "usage", "amplifier_scan", "brainstorm"}
 
 
 def tool_lab(args: dict) -> dict:
@@ -888,12 +889,22 @@ TOOLS = {
             "mede ~0); amostra com viés de topo; relatório em builds-teste/uso/ · "
             "amplifier_scan {ascendencias?, nivel?:80, pontos?:8, qualidade?:20, gear?:false, inimigo?:'ambos'|'normal'|'chefe'} detector de amplificador universal: ganho dos melhores "
             "pontos de cada ascendência numa bateria de 18 skills variadas (sem árvore nem supports; gear:true usa um kit degrau 2 com runas; soma o dano das skills concedidas e mede EHP); ranking por mediana x fração "
-            "de skills com ganho >= 15%; a primeira rodada de todas as ascendências leva minutos; relatório em builds-teste/amplificador/. "
+            "de skills com ganho >= 15%; a primeira rodada de todas as ascendências leva minutos; relatório em builds-teste/amplificador/ · "
+            "brainstorm {op, ...} etapa antes do lab e do juiz, que nunca reprova: o fluxo da build (núcleo -> keywords -> vetores de escala "
+            "-> validadas -> árvore, defesa, outros) em builds-teste/<nome>/brainstorm.json + brainstorm.html. ops: listar · "
+            "criar {skill, nome?, interacao?, keywords?, pecas?, por_que?, sugerir?:false, refazer?} (keywords = tags da skill + recursos do texto) · "
+            "ver {nome, completo?} · opcoes {keyword?, q?, grupo?:SUPPORT|SKILL|ARVORE|ASCENDENCIA|ITEM, skill?, offset?, limite?} "
+            "(explorador: tudo do catálogo e do mapa ligado ao conceito, com tags, tipos, regra de tipos, relações e compatibilidade por tipos "
+            "com a skill; q sozinho busca na base inteira) · entidade {id, skill?} ou {nome} · editar {nome, ops:[{op:'vetor', keyword, "
+            "registro?|nome?, estado?, motivo?, criar_keyword?} | {op:'estado', id, estado: ideia|pendente|funciona|não funciona|caro demais, "
+            "motivo?} | remover | keyword | remover_keyword | nucleo | arvore | defesa {estrutura, porque} | outros | nota]} · "
+            "testar {nome, id, nivel?:30, nivel_support?:1} mede um vetor de support no PoB (com e sem) e grava o resultado · "
+            "promover {nome, trilha?} escreve Vetores testados e Defesa na ancora.md (o que o juiz cobra) · galeria (todas as gems de skill e Spirit: ícone, tier, categoria, atributo, tags) · ficha {nome} (efeitos, linhas no nível 1 e 20, custo, reserva, tipos, supports recomendados, keywords do núcleo). Tags e relações são pistas, não prova. "
             "Números são do PoB nas condições configuradas, não desempenho no jogo."),
         "schema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "description": "open, status, close, add_skill, equip, config, config_options, allocate, select, stats, tree_search, gear_search, export, stages, judge, hypothesis, patch_diff, usage, amplifier_scan"},
+                "action": {"type": "string", "description": "open, status, close, add_skill, equip, config, config_options, allocate, select, stats, tree_search, gear_search, export, stages, judge, hypothesis, patch_diff, usage, amplifier_scan, brainstorm"},
                 "params": {"type": "object", "description": "Parâmetros da ação (ver descrição)."},
             },
             "required": ["action"],
@@ -910,7 +921,7 @@ TOOLS = {
             "desbalanceada 5), support lineage, uniques e bases de liga ou ocultas no PoB só na desbalanceada. Sustentação: Spirit reservado, "
             "mana/s da skill principal contra regeneração, maldições contra o limite, resistências e vida+ES mínimas por faixa, config honesta "
             "(condição ligada precisa de produtor), penalidade de resistência da faixa. Avisa skill concedida pelo segundo conjunto de armas. "
-            "Exige ancora.md na pasta (com a linha Trilha:). Nota = √(DPS×EHP) do PoB, DPS do jogador ou de um minion (não é /100; só vale "
+            "Exige ancora.md na pasta (seções Skill, Por que, Alternativas, Evidência, Vetores testados com estado funciona | não funciona | caro demais | pendente, Defesa justificada pela região da árvore, e a linha Trilha:). Nota = √(DPS×EHP) do PoB, DPS do jogador ou de um minion (não é /100; só vale "
             "aprovada). Leva alguns segundos por etapa."),
         "schema": {
             "type": "object",

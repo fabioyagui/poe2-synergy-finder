@@ -1,0 +1,1019 @@
+"""Brainstorm de build: o fluxo antes do laboratório e do juiz.
+
+Etapa livre, que nunca reprova. Segue o fluxo do vídeo *A Complete & Methodical Process to Build Making in PoE 2*
+(josiahyeet, 2026-12-06): núcleo (uma interação) -> keywords da skill -> vetores de escala por keyword -> validadas ->
+árvore -> defesa por último -> outros (auras, mobilidade, qualidade de vida).
+
+- `criar` lê a skill no mapa de economia (`src/economy.py`): as tags viram keywords, os recursos do léxico que o texto da
+  skill toca também (Trail of Caltrops: thorns, maim, hit). Para cada keyword sugere vetores: supports com a tag e
+  compatíveis por tipo com algum efeito da skill, e quem REPLICA, DESTRAVA, AMPLIFICA, LÊ ou PRODUZ o recurso (nós,
+  ascendência, uniques, joias, augments, skills). Sugestão é pista do texto, não prova: todo vetor nasce `ideia`.
+- `editar` muda estados, acrescenta ou tira keywords e vetores, preenche núcleo, árvore, defesa e outros.
+- `testar` mede um vetor support no PoB (build mínima da família da skill, arma branca, inimigo normal do nível) e
+  grava a medida no vetor; o estado continua com o autor.
+- `promover` escreve as seções `## Vetores testados` e `## Defesa` da `ancora.md` (o que o juiz cobra), sem os `ideia`.
+
+Arquivos em `builds-teste/<nome>/`: `brainstorm.json` (a fonte) e `brainstorm.html` (o fluxo, abre fora do Finder; o
+mesmo desenho de `web/brainstorm.js`).
+"""
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from datetime import date
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parents[2]
+EXPORT_DIR = PROJECT / "builds-teste"
+WEB = PROJECT / "web"
+FILE = "brainstorm.json"
+HTML = "brainstorm.html"
+VERSION = 1
+
+# Estados de um vetor. `ideia` só existe aqui (ainda não testado); os outros são os do juiz (`judge.ANCHOR_STATES`).
+STATES = ("ideia", "pendente", "funciona", "não funciona", "caro demais")
+TESTED = ("pendente", "funciona", "não funciona", "caro demais")
+
+# Tags que descrevem a gem, não o que a escala.
+GENERIC_TAGS = {"dexterity", "strength", "intelligence", "grants_active_skill", "buff", "persistent", "trigger",
+                "support", "meta", "duration", "gem", "lineage", "uncut", "unique"}
+# Tag -> recurso do léxico quando o nome difere.
+TAG_RESOURCE = {"critical": "critical hit", "chaining": "chain", "detonator": "detonate", "channelling": "channelling",
+                "projectile": "projectile", "minion": "minion", "companion": "companion"}
+# Recursos vizinhos que entram junto (o vídeo põe Multishot e Fork/Chain/Ricochet no balde "projétil").
+RELATED = {"projectile": ("additional projectiles", "pierce", "fork", "chain"), "area": ("aftershock",),
+           "minion": ("companion",), "companion": ("minion",), "hit": ("critical hit",)}
+# Tags sem recurso no léxico: frase buscada no texto, só em linhas que escalam.
+TAG_PHRASE = {"physical": "physical damage", "fire": "fire damage", "cold": "cold damage",
+              "lightning": "lightning damage", "chaos": "chaos damage", "attack": "attack damage",
+              "spell": "spell damage", "melee": "melee damage", "strike": "strike", "slam": "slam",
+              "bow": "bow", "crossbow": "crossbow", "spear": "spear", "quarterstaff": "quarterstaff",
+              "mace": "mace", "shield": "shield", "nova": "nova", "travel": "movement skill", "elemental": "elemental damage"}
+SCALES = re.compile(r"\b(more|increased|additional|as extra|gain|penetrat|chance|level|per\b|for each|count as)", re.I)
+# Recursos que quase toda skill toca ("on Hit", duração): viram ruído como keyword automática; o autor pode pôr.
+GENERIC_RESOURCES = {"hit", "duration", "kill", "passive"}
+VERB_ORDER = {"REPLICATES": 0, "UNLOCKS": 1, "AMPLIFIES": 2, "READS": 3, "CONVERTS": 4, "PRODUCES": 5}
+# Quantos vetores sugerir por keyword, por grupo de tipo.
+QUOTAS = {"SUPPORT": 4, "ARVORE": 2, "ASCENDENCIA": 2, "ITEM": 2, "SKILL": 1}
+GROUP_OF = {"SUPPORT": "SUPPORT", "NOTABLE": "ARVORE", "KEYSTONE": "ARVORE", "ASCENDANCY_NODE": "ASCENDENCIA",
+            "SKILL": "SKILL", "META": "SKILL"}
+ITEM_KINDS = {"UNIQUE", "JEWEL_UNIQUE", "TIME_LOST", "TIMELESS", "RUNE", "SOUL_CORE", "IDOL", "AUGMENT", "MOD", "JEWEL_MOD"}
+TEXT_MAX = 220
+
+
+def plain(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", str(text or "").casefold()) if unicodedata.category(c) != "Mn")
+
+
+def state_of(raw) -> str:
+    p = plain(raw).strip()
+    for st in sorted(STATES, key=len, reverse=True):
+        if plain(st) == p:
+            return st
+    raise ValueError(f"estado inválido: {raw!r}. Use um de: {', '.join(STATES)}")
+
+
+def slug(text: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", plain(text)).strip("-")
+    if not s:
+        raise ValueError("nome vazio")
+    return s[:60]
+
+
+def folder_of(nome: str) -> Path:
+    return EXPORT_DIR / slug(nome)
+
+
+def _short(text: str) -> str:
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    return text if len(text) <= TEXT_MAX else text[:TEXT_MAX - 1] + "…"
+
+
+def _group(kind: str) -> str | None:
+    return "ITEM" if kind in ITEM_KINDS else GROUP_OF.get(kind)
+
+
+# ---------- leitura da skill e sugestões ----------
+def line_rank(text: str) -> int:
+    """0 multiplica (more, as extra, additional, penetra), 1 increased, 2 o resto, 3 penalidade (reduced, less)."""
+    low = str(text or "").casefold()
+    if re.search(r"\b(reduced|less|lose|cannot)\b", low):
+        return 3
+    if re.search(r"\bmore\b|as extra|additional|penetrat|twice", low):
+        return 0
+    return 1 if "increased" in low else 2
+
+
+def _record(eco, name: str) -> tuple[int, dict]:
+    target = plain(name)
+    for i, r in enumerate(eco.records):
+        if r["kind"] in ("SKILL", "META") and plain(r["name"]) == target:
+            return i, r
+    near = [r["name"] for r in eco.records if r["kind"] in ("SKILL", "META") and target in plain(r["name"])][:6]
+    raise ValueError(f'skill "{name}" não encontrada no catálogo' + (f"; parecidas: {', '.join(near)}" if near else ""))
+
+
+def _resources(eco) -> set[str]:
+    return {r for v in eco.status()["resources_by_category"].values() for r in v}
+
+
+def _resource_for(keyword: str, resources: set[str]) -> str | None:
+    k = keyword.replace("_", " ").casefold()
+    if k in TAG_RESOURCE:
+        return TAG_RESOURCE[k]
+    return k if k in resources else None
+
+
+def keywords_of(eco, skill_index: int, extras=()) -> list[dict]:
+    """Tags da skill (sem as genéricas), recursos do léxico que o texto dela toca e as keywords do autor."""
+    resources = _resources(eco)
+    record = eco.records[skill_index]
+    out, seen = [], set()
+
+    def add(name: str, origem: str):
+        key = plain(name.replace("_", " "))
+        if not key or key in seen:
+            return
+        seen.add(key)
+        out.append({"nome": name.replace("_", " "), "origem": origem, "recurso": _resource_for(name, resources)})
+
+    for tag in record.get("tags") or []:
+        if tag.casefold() not in GENERIC_TAGS:
+            add(tag, "tag")
+    for e in eco.edges:
+        if e["i"] == skill_index and e["verb"] != "AMBIGUOUS" and e["resource"] not in GENERIC_TAGS | GENERIC_RESOURCES:
+            add(e["resource"], f"texto ({e['verb']})")
+    for extra in extras or ():
+        if str(extra).strip():
+            add(str(extra).strip(), "autor")
+    return out
+
+
+def _entities(ids) -> dict:
+    """Entidades do catálogo por id (para a compatibilidade de support por tipos)."""
+    from src import storage
+    ids = list(ids)
+    if not ids:
+        return {}
+    out = {}
+    with storage.connect() as c:
+        for start in range(0, len(ids), 500):
+            chunk = ids[start:start + 500]
+            q = "SELECT id, payload FROM entities WHERE id IN (%s)" % ",".join("?" * len(chunk))
+            for row in c.execute(q, chunk):
+                out[row["id"]] = json.loads(row["payload"])
+    return out
+
+
+def support_compat(skill_entity: dict | None, support_entity: dict | None) -> str:
+    """type_match se algum efeito da skill aceita o support; incompatible se nenhum; unknown sem dados."""
+    if not skill_entity or not support_entity:
+        return "unknown"
+    from src.catalog import compatibility
+    statuses = {compatibility(skill_entity, support_entity, c["id"])["status"] for c in skill_entity.get("components") or []}
+    if not statuses:
+        return compatibility(skill_entity, support_entity)["status"]
+    if "type_match" in statuses:
+        return "type_match"
+    return "incompatible" if statuses == {"incompatible"} else "unknown"
+
+
+def suggest(eco, skill_index: int, keyword: dict, taken: set, quotas=None, compat_of=None) -> list[dict]:
+    """Vetores candidatos de uma keyword, por grupo de tipo; `taken` evita repetir um registro em duas keywords."""
+    quotas = dict(QUOTAS, **(quotas or {}))
+    skill_name = eco.records[skill_index]["name"]
+    cands: list[tuple[tuple, int, str, str]] = []  # (ordem, índice do registro, verbo, linha)
+    tag = plain(keyword["nome"]).replace(" ", "_")
+
+    # 1. supports com a tag (o "procurar a tag no poe2db" do vídeo)
+    for i, r in enumerate(eco.records):
+        tags = {plain(t) for t in r.get("tags") or []}
+        if r["kind"] == "SUPPORT" and tag in tags:
+            lines = sorted(r["lines"], key=lambda l: (0 if SCALES.search(l) else 1, line_rank(l), len(l)))
+            line = lines[0] if lines else ""
+            # lineage é degrau 4 (só na desbalanceada): entra depois dos comuns
+            cands.append(((0, "lineage" in tags, line_rank(line) if SCALES.search(line) else 4, len(line)), i, "TAG", line))
+    # 2. quem mexe no recurso (e nos vizinhos)
+    res = keyword.get("recurso")
+    names = [res, *RELATED.get(res or "", ())] if res else []
+    for depth, rname in enumerate(names):
+        for e in eco.edges:
+            if e["resource"] != rname or e["verb"] not in VERB_ORDER:
+                continue
+            text = e.get("text") or ""
+            cands.append(((1 + depth, line_rank(text), VERB_ORDER[e["verb"]], len(text)), e["i"], e["verb"], text))
+    # 3. tags sem recurso: frase no texto, só linha que escala
+    phrase = TAG_PHRASE.get(plain(keyword["nome"]))
+    if not res and phrase:
+        for i, r in enumerate(eco.records):
+            for line in r["lines"]:
+                low = line.casefold()
+                if phrase in low and SCALES.search(line):
+                    cands.append(((2, line_rank(line), len(line)), i, "TEXTO", line))
+                    break
+
+    cands.sort(key=lambda c: c[0])
+    used = {g: 0 for g in quotas}
+    out = []
+    for _order, i, verb, line in cands:
+        r = eco.records[i]
+        g = _group(r["kind"])
+        if g is None or r["name"] == skill_name or r["id"] in taken or used.get(g, 0) >= quotas.get(g, 0):
+            continue
+        compat = None
+        if r["kind"] == "SUPPORT" and compat_of:
+            compat = compat_of(r["id"])
+            if compat == "incompatible":
+                continue
+        taken.add(r["id"])
+        used[g] += 1
+        degrau = r.get("degrau") or (4 if "lineage" in (r.get("tags") or []) else None)
+        out.append({"keyword": keyword["nome"], "nome": r["name"], "tipo": r["kind"], "registro": r["id"],
+                    "ascendencia": r.get("ascendancy") or None, "texto": _short(line), "via": verb,
+                    "degrau": degrau, "compat": compat, "fonte": "mapa", "estado": "ideia",
+                    "motivo": "", "medida": ""})
+    return out
+
+
+# ---------- estado em disco ----------
+def _empty(nome: str) -> dict:
+    today = date.today().isoformat()
+    return {"versao": VERSION, "nome": slug(nome), "criado": today, "atualizado": today,
+            "nucleo": {"interacao": "", "skills": [], "pecas": [], "por_que": ""},
+            "keywords": [], "vetores": [], "arvore": {"regioes": [], "notas": ""},
+            "defesa": {"estrutura": "", "porque": ""}, "outros": [], "notas": [], "testes": []}
+
+
+def load(nome: str) -> dict:
+    path = folder_of(nome) / FILE
+    if not path.exists():
+        raise ValueError(f"sem brainstorm em {path.parent.name}: crie com op 'criar'")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _next_id(state: dict) -> str:
+    n = max([int(v["id"][1:]) for v in state["vetores"] if re.fullmatch(r"v\d+", v.get("id", ""))] or [0])
+    return f"v{n + 1}"
+
+
+def save(state: dict) -> dict:
+    state["atualizado"] = date.today().isoformat()
+    folder = folder_of(state["nome"])
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / FILE).write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (folder / HTML).write_text(render_html(state), encoding="utf-8")
+    return state
+
+
+def validated(state: dict) -> list[dict]:
+    """Keywords validadas: as que têm ao menos um vetor que funciona (passo 3 do vídeo)."""
+    out = []
+    for k in state["keywords"]:
+        vs = [v for v in state["vetores"] if v["keyword"] == k["nome"]]
+        ok = [v["nome"] for v in vs if v["estado"] == "funciona"]
+        if ok:
+            out.append({"keyword": k["nome"], "funciona": ok})
+    return out
+
+
+def summary(state: dict, full: bool = False) -> dict:
+    counts = {st: 0 for st in STATES}
+    for v in state["vetores"]:
+        counts[v["estado"]] = counts.get(v["estado"], 0) + 1
+    folder = folder_of(state["nome"])
+    out = {"nome": state["nome"], "pasta": str(folder), "html": str(folder / HTML), "nucleo": state["nucleo"],
+           "keywords": [k["nome"] for k in state["keywords"]], "estados": counts, "validadas": validated(state),
+           "defesa": state["defesa"], "arvore": state["arvore"], "outros": state["outros"],
+           "aviso": "Vetores do mapa são pistas do texto do jogo, não prova de sinergia; o estado é do autor ou de um teste."}
+    if full:
+        out["vetores"] = state["vetores"]
+        out["notas"] = state["notas"]
+        out["testes"] = state.get("testes", [])
+    else:
+        out["vetores"] = [{k: v[k] for k in ("id", "keyword", "nome", "tipo", "estado") if k in v}
+                          | ({"motivo": v["motivo"]} if v.get("motivo") else {}) for v in state["vetores"]]
+    return out
+
+
+# ---------- operações ----------
+def create(eco, nome: str, skill: str, interacao: str = "", keywords=(), pecas=(), por_que: str = "",
+           refazer: bool = False, quotas=None, sugerir: bool = False) -> dict:
+    """Núcleo e keywords da skill. Com `sugerir`, pré-preenche vetores `ideia` do mapa; sem, as opções ficam no
+    explorador (`options`) para o autor escolher uma a uma."""
+    path = folder_of(nome) / FILE
+    if path.exists() and not refazer:
+        raise ValueError(f"{path.parent.name} já tem brainstorm: use 'editar', ou 'criar' com refazer:true (apaga os estados)")
+    si, record = _record(eco, skill)
+    state = _empty(nome)
+    state["nucleo"] = {"interacao": interacao, "skills": [record["name"]], "pecas": [p for p in pecas if str(p).strip()],
+                       "por_que": por_que}
+    state["keywords"] = keywords_of(eco, si, keywords)
+    if not sugerir:
+        return save(state)
+    ents = _entities([record["id"]] + [r["id"] for r in eco.records if r["kind"] == "SUPPORT"])
+    compat_of = lambda sid: support_compat(ents.get(record["id"]), ents.get(sid))
+    taken: set = set()
+    for k in state["keywords"]:
+        for v in suggest(eco, si, k, taken, quotas, compat_of):
+            v["id"] = _next_id(state)
+            state["vetores"].append(v)
+    return save(state)
+
+
+def edit(eco, nome: str, ops: list) -> dict:
+    state = load(nome)
+    if not isinstance(ops, list) or not ops:
+        raise ValueError("ops: lista de operações ({op:'estado'|'vetor'|'remover'|'keyword'|'nucleo'|'arvore'|'defesa'|'outros'|'nota', ...})")
+    log = []
+    for op in ops:
+        kind = str(op.get("op") or "").strip()
+        if kind == "estado":
+            v = _vector(state, op.get("id"))
+            v["estado"] = state_of(op.get("estado"))
+            for key in ("motivo", "medida"):
+                if key in op:
+                    v[key] = str(op[key] or "")
+            log.append(f"{v['id']} {v['nome']}: {v['estado']}")
+        elif kind == "vetor":
+            kw = str(op.get("keyword") or "").strip()
+            if kw and not any(plain(k["nome"]) == plain(kw) for k in state["keywords"]) and op.get("criar_keyword"):
+                # escolha feita no explorador: a keyword entra junto, com a origem na cadeia ("via Multishot II")
+                kw = kw.lower()  # keywords em minúsculas, como as tags da skill
+                state["keywords"].append({"nome": kw, "origem": str(op.get("origem") or "explorador"),
+                                          "recurso": _resource_for(kw, _resources(eco))})
+                log.append(f"keyword {kw}")
+            match = next((k["nome"] for k in state["keywords"] if plain(k["nome"]) == plain(kw)), None)
+            if not match:
+                raise ValueError(f"keyword {kw!r} não existe; acrescente com op 'keyword' ou mande criar_keyword:true")
+            kw = match
+            item = index(eco).items.get(str(op.get("registro") or "")) if op.get("registro") else None
+            if op.get("registro") and not item:
+                raise ValueError(f"registro {op.get('registro')!r} não está no catálogo nem no mapa")
+            name = item["nome"] if item else str(op.get("nome") or "").strip()
+            if not name:
+                raise ValueError("vetor sem nome")
+            if any(v["keyword"] == kw and (v.get("registro") and item and v["registro"] == item["id"] or v["nome"] == name)
+                   for v in state["vetores"]):
+                raise ValueError(f"{name} já está em {kw}")
+            line = op.get("texto") or (index(eco).line_for(item, _concept(kw), None) if item else "")
+            v = {"id": _next_id(state), "keyword": kw, "nome": name, "tipo": item["tipo"] if item else str(op.get("tipo") or "AUTOR"),
+                 "registro": item["id"] if item else None, "ascendencia": item.get("ascendencia") if item else None,
+                 "texto": _short(line), "via": "EXPLORADOR" if item else "AUTOR",
+                 "degrau": item.get("degrau") if item else op.get("degrau"), "compat": op.get("compat"),
+                 "tags": item["tags"] if item else [], "fonte": item["fonte"] if item else "autor",
+                 "estado": state_of(op.get("estado") or "ideia"), "motivo": str(op.get("motivo") or ""),
+                 "medida": str(op.get("medida") or "")}
+            state["vetores"].append(v)
+            log.append(f"{v['id']} {v['nome']} em {kw}")
+        elif kind == "remover":
+            v = _vector(state, op.get("id"))
+            state["vetores"].remove(v)
+            log.append(f"{v['id']} removido")
+        elif kind == "keyword":
+            name = str(op.get("nome") or "").strip()
+            if not name:
+                raise ValueError("keyword sem nome")
+            if any(plain(k["nome"]) == plain(name) for k in state["keywords"]):
+                raise ValueError(f"keyword {name!r} já existe")
+            name = name.lower()
+            k = {"nome": name, "origem": str(op.get("origem") or "autor"),
+                 "recurso": op.get("recurso") or _resource_for(name, _resources(eco))}
+            state["keywords"].append(k)
+            added = 0
+            if op.get("sugerir", False) and state["nucleo"]["skills"]:
+                si, record = _record(eco, state["nucleo"]["skills"][0])
+                taken = {v["registro"] for v in state["vetores"] if v.get("registro")}
+                ents = _entities([record["id"]] + [r["id"] for r in eco.records if r["kind"] == "SUPPORT"])
+                for v in suggest(eco, si, k, taken, None, lambda sid: support_compat(ents.get(record["id"]), ents.get(sid))):
+                    v["id"] = _next_id(state)
+                    state["vetores"].append(v)
+                    added += 1
+            log.append(f"keyword {name} (+{added} sugestões)")
+        elif kind == "remover_keyword":
+            name = next((k["nome"] for k in state["keywords"] if plain(k["nome"]) == plain(op.get("nome") or "")), "")
+            if not name:
+                raise ValueError(f"keyword {op.get('nome')!r} não existe")
+            state["keywords"] = [k for k in state["keywords"] if k["nome"] != name]
+            state["vetores"] = [v for v in state["vetores"] if v["keyword"] != name]
+            log.append(f"keyword {name} removida com os vetores")
+        elif kind == "nucleo":
+            for key in ("interacao", "por_que"):
+                if key in op:
+                    state["nucleo"][key] = str(op[key] or "")
+            for key in ("skills", "pecas"):
+                if key in op:
+                    state["nucleo"][key] = [str(x).strip() for x in op[key] or [] if str(x).strip()]
+            log.append("núcleo")
+        elif kind == "arvore":
+            if "regioes" in op:
+                state["arvore"]["regioes"] = [str(x).strip() for x in op["regioes"] or [] if str(x).strip()]
+            if "notas" in op:
+                state["arvore"]["notas"] = str(op["notas"] or "")
+            log.append("árvore")
+        elif kind == "defesa":
+            for key in ("estrutura", "porque"):
+                if key in op:
+                    state["defesa"][key] = str(op[key] or "")
+            log.append("defesa")
+        elif kind == "outros":
+            state["outros"] = [str(x).strip() for x in op.get("itens") or [] if str(x).strip()]
+            log.append("outros")
+        elif kind == "nota":
+            if str(op.get("texto") or "").strip():
+                state["notas"].append({"data": date.today().isoformat(), "texto": str(op["texto"]).strip()})
+            log.append("nota")
+        else:
+            raise ValueError(f"op desconhecida: {kind!r}")
+    save(state)
+    return {**summary(state), "feito": log}
+
+
+def _vector(state: dict, vid) -> dict:
+    v = next((v for v in state["vetores"] if v.get("id") == str(vid or "").strip()), None)
+    if not v:
+        raise ValueError(f"vetor {vid!r} não existe")
+    return v
+
+
+def measure_support(lab, family: str, cls: str, weapon: str | None, skill: str, support: str, level: int,
+                    support_level: int = 1) -> dict:
+    """Melhor parte da skill sem e com o support, build mínima; devolve os números e as condições."""
+    from src.lab import bench
+    fields = ["CombinedDPS", "TotalDPS", "AverageDamage", "TotalDot", "PoisonDPS", "BleedDPS", "IgniteDPS", "Speed"]
+    config = bench.enemy_config(level)
+
+    def best(gems):
+        lab.new_build(cls, level, weapon=weapon)
+        group = lab.group(gems)
+        lab.select(group)
+        rows = bench.skill_parts(lab, lab.export_xml(), config, fields)
+        return max(rows, key=lambda s: (s.get("CombinedDPS") or 0, s.get("AverageDamage") or 0)) if rows else {}
+
+    from src.lab.engine import gem_level
+    glevel = gem_level(level)
+    base = best([(skill, glevel, 0)])
+    with_sup = best([(skill, glevel, 0), (support, support_level, 0)])
+
+    def gain(key):
+        a, b = base.get(key) or 0, with_sup.get(key) or 0
+        return round((b / a - 1) * 100, 1) if a else None
+
+    metric = "CombinedDPS" if (base.get("CombinedDPS") or 0) > 0 else "AverageDamage"
+    return {"skill": skill, "support": support, "metrica": metric, "sem": round(base.get(metric) or 0, 1),
+            "com": round(with_sup.get(metric) or 0, 1), "ganho_pct": gain(metric),
+            "ailments": {k: [round(base.get(k) or 0, 1), round(with_sup.get(k) or 0, 1)] for k in ("PoisonDPS", "BleedDPS", "IgniteDPS")
+                         if (base.get(k) or with_sup.get(k))},
+            "condicoes": f"PoB, {cls} L{level}, arma branca {weapon or 'nenhuma'}, gem L{glevel} q0, support L{support_level}, "
+                         "sem árvore, gear nem outros supports, inimigo normal do nível, melhor parte da skill",
+            "aviso": "0 ou ganho nulo pode ser mecânica que o PoB não modela: conferir o texto antes de marcar 'não funciona'."}
+
+
+def record_test(nome: str, vid: str, result: dict) -> dict:
+    state = load(nome)
+    v = _vector(state, vid)
+    g = result.get("ganho_pct")
+    v["medida"] = (f"PoB: {result['metrica']} {result['sem']} -> {result['com']}"
+                   + (f" ({g:+.1f}%)" if g is not None else "") + f"; {result['condicoes']}")
+    state.setdefault("testes", []).append({"data": date.today().isoformat(), "vetor": vid, **result})
+    save(state)
+    return {"vetor": v, "resultado": result}
+
+
+def promote(nome: str, trilha: str | None = None) -> dict:
+    """Escreve `## Vetores testados` e `## Defesa` na ancora.md da pasta (e no ancora-modelo.md, se existir)."""
+    state = load(nome)
+    folder = folder_of(state["nome"])
+    vectors = [v for v in state["vetores"] if v["estado"] in TESTED]
+    lines = ["Estados: funciona | não funciona | caro demais | pendente. Gerado do brainstorm.json "
+             f"({date.today().isoformat()}); vetores ainda em 'ideia' ficam fora."]
+    for v in vectors:
+        tail = "; ".join(x for x in (v.get("motivo"), v.get("medida")) if x)
+        lines.append(f"- {v['nome']} ({v['keyword']}): {v['estado']}" + (f". {tail}" if tail else ""))
+    sections = {"Vetores testados": "\n".join(lines)}
+    d = state["defesa"]
+    if d.get("estrutura"):
+        porque = d.get("porque", "").strip()
+        sections["Defesa"] = d["estrutura"].strip().rstrip(".") + (f", porque {porque}" if porque and not re.match(r"(?i)porque|pois", porque) else (f", {porque}" if porque else "")) + "."
+    targets = [folder / "ancora.md"] + ([folder / "ancora-modelo.md"] if (folder / "ancora-modelo.md").exists() else [])
+    written = []
+    for path in targets:
+        text = path.read_text(encoding="utf-8") if path.exists() else _anchor_skeleton(state, trilha)
+        for title, body in sections.items():
+            text = _replace_section(text, title, body)
+        path.write_text(text.rstrip("\n") + "\n", encoding="utf-8")
+        written.append(path.name)
+    warn = []
+    if len(vectors) < 2:
+        warn.append(f"só {len(vectors)} vetor(es) fora de 'ideia': o juiz pede ao menos 2")
+    if "Defesa" not in sections:
+        warn.append("defesa vazia no brainstorm: a ancora.md ficou sem a seção Defesa")
+    return {"pasta": str(folder), "arquivos": written, "vetores": len(vectors), "avisos": warn}
+
+
+def _anchor_skeleton(state: dict, trilha: str | None) -> str:
+    n = state["nucleo"]
+    skills = ", ".join(n["skills"]) or "?"
+    head = f"# Âncora: {skills} ({date.today().isoformat()})\n\n"
+    if trilha:
+        head += f"Trilha: {trilha}\n\n"
+    return (head + f"## Skill\n{skills}" + (f"; peças: {', '.join(n['pecas'])}" if n["pecas"] else "") + "\n\n"
+            f"## Por que\n{n.get('interacao') or ''}\n{n.get('por_que') or ''}\n\n"
+            "## Alternativas\n\n## Evidência\nbrainstorm.json desta pasta (fluxo em brainstorm.html).\n")
+
+
+def _replace_section(text: str, title: str, body: str) -> str:
+    rx = re.compile(r"^##\s*" + re.escape(title) + r"[^\n]*\n.*?(?=^#{1,2}\s|\Z)", re.M | re.S | re.I)
+    block = f"## {title}\n{body}\n\n"
+    return rx.sub(lambda _m: block, text, count=1) if rx.search(text) else text.rstrip("\n") + "\n\n" + block
+
+
+def list_all() -> list[dict]:
+    out = []
+    for path in sorted(EXPORT_DIR.glob(f"*/{FILE}")):
+        try:
+            s = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        out.append({"nome": s.get("nome") or path.parent.name, "skills": s.get("nucleo", {}).get("skills", []),
+                    "interacao": s.get("nucleo", {}).get("interacao", ""), "atualizado": s.get("atualizado"),
+                    "vetores": len(s.get("vetores") or []), "validadas": len(validated(s)) if s.get("keywords") else 0,
+                    "tem_etapas": any(path.parent.glob("L*.xml"))})
+    return out
+
+
+# ---------- HTML do fluxo ----------
+def render_html(state: dict) -> str:
+    """Página única, sem rede: o mesmo desenho de web/brainstorm.js, só leitura."""
+    css = (WEB / "style.css").read_text(encoding="utf-8").split("\n", 1)[0]  # tokens (:root)
+    bs_css = (WEB / "brainstorm.css").read_text(encoding="utf-8")
+    js = (WEB / "brainstorm.js").read_text(encoding="utf-8")
+    data = json.dumps(state, ensure_ascii=False).replace("</", "<\\/")
+    title = ", ".join(state["nucleo"].get("skills") or []) or state["nome"]
+    esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return ("<!doctype html>\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            f"<title>Brainstorm · {esc(title)}</title><style>{css}\n{bs_css}\nbody{{padding:24px 30px}}</style></head>"
+            "<body><div id=\"bsRoot\"></div>"
+            f"<script id=\"bsData\" type=\"application/json\">{data}</script>"
+            f"<script>{js}\nBrainstorm.render(document.getElementById('bsRoot'), JSON.parse(document.getElementById('bsData').textContent), {{editable:false}});</script>"
+            "</body></html>\n")
+
+
+# ---------- explorador em cadeia: opções por conceito, com todas as tags e a semântica ----------
+# A base é a do Finder desde o começo: cada entidade do catálogo (src/catalog.py) tem tags, tipos de gem e ligações
+# semânticas por conceito (PRODUCES, AMPLIFIES, CONSUMES, REQUIRES, MENTIONS, ...). Uniques, joias e augments vêm do
+# mapa de economia (dados do PoB) com os recursos que o texto deles toca. O índice junta os dois por conceito
+# (`src.importer.concept`: "additional projectiles" -> ADDITIONALPROJECTILES), e qualquer tag, tipo ou relação de uma
+# opção é um clique para o próximo passo.
+_catalog_provider = None
+_index_cache: dict = {}
+GROUPS = {"SUPPORT": "Supports", "SKILL": "Skills", "ARVORE": "Árvore", "ASCENDENCIA": "Ascendência", "ITEM": "Itens e joias"}
+CATALOG_GROUP = {"SUPPORT": "SUPPORT", "SKILL": "SKILL", "META": "SKILL", "NOTABLE": "ARVORE", "KEYSTONE": "ARVORE",
+                 "PASSIVE": "ARVORE", "ASCENDANCY_NODE": "ASCENDENCIA"}
+KIND_ORDER = {"SUPPORT": 0, "KEYSTONE": 1, "NOTABLE": 2, "ASCENDANCY_NODE": 3, "UNIQUE": 4, "JEWEL_UNIQUE": 5, "TIME_LOST": 6,
+              "TIMELESS": 7, "RUNE": 8, "SOUL_CORE": 9, "IDOL": 10, "AUGMENT": 11, "MOD": 12, "JEWEL_MOD": 13,
+              "SKILL": 14, "META": 15, "PASSIVE": 16}
+REL_RANK = {"REPLICATES": 0, "UNLOCKS": 0, "AMPLIFIES": 0, "PRODUCES": 1, "GENERATES": 1, "CREATES": 1, "ENABLES": 1,
+            "CONVERTS": 1, "READS": 2, "CONSUMES": 2, "REQUIRES": 2, "MODIFIES": 2, "REDUCES": 3, "LIMITS": 3,
+            "PREVENTS": 3, "PREVENTS_CONSUMPTION": 3}
+SHOWN_RELATIONS = {"PRODUCES", "ENABLES", "GENERATES", "CREATES", "CONSUMES", "REQUIRES", "AMPLIFIES", "REDUCES",
+                   "MODIFIES", "PREVENTS", "PREVENTS_CONSUMPTION"}
+
+
+def set_catalog_provider(fn):
+    """O app registra a instância viva do catálogo (a mesma que a busca do Finder usa)."""
+    global _catalog_provider
+    _catalog_provider = fn
+
+
+def _catalog():
+    if _catalog_provider:
+        return _catalog_provider()
+    from src.catalog import Catalog
+    key = "catalog"
+    if key not in _index_cache:
+        _index_cache[key] = Catalog()
+    return _index_cache[key]
+
+
+def _concept(x) -> str:
+    from src.importer import concept
+    return concept(str(x).replace("_", " ")) or ""
+
+
+def _label(x) -> str:
+    return re.sub(r"\s+", " ", str(x).replace("_", " ")).strip()
+
+
+class Index:
+    """Opções por conceito sobre o catálogo e o mapa de economia."""
+
+    def __init__(self, catalog, eco):
+        self.catalog, self.eco = catalog, eco
+        self.items: dict[str, dict] = {}
+        self.by_concept: dict[str, set] = {}
+        self.labels: dict[str, str] = {}
+        eco_edges: dict[int, list] = {}
+        for e in eco.edges:
+            eco_edges.setdefault(e["i"], []).append(e)
+        eco_by_id = {r["id"]: i for i, r in enumerate(eco.records)}
+        seen_passive: dict[tuple, str] = {}
+        icons = gem_icons()
+        for e in catalog.ordered:
+            group = CATALOG_GROUP.get(e["kind"])
+            if not group or not e.get("selectable", True) or e.get("availability") not in (None, "", "released", "not_verified"):
+                continue
+            if "DNT" in e.get("name", ""):
+                continue
+            texts = [plain_markup(t.get("text") or "") for t in e.get("texts") or []]
+            for c in e.get("components") or []:
+                texts += [plain_markup(t.get("text") or "") for t in c.get("texts") or []]
+            # texto por nível da gem só muda o número: fica a última versão (nível mais alto), como no mapa de economia
+            by_shape: dict[str, str] = {}
+            for t in (t.strip() for t in texts):
+                if t:
+                    by_shape[re.sub(r"\d+(?:\.\d+)?", "#", t)] = t
+            texts = list(by_shape.values())
+            if e["kind"] == "PASSIVE":
+                # milhares de nós pequenos iguais: um item por (nome, texto), com a contagem
+                key = (e["name"], tuple(texts[:2]))
+                if key in seen_passive:
+                    self.items[seen_passive[key]]["copias"] += 1
+                    continue
+                seen_passive[key] = e["id"]
+            rels, mentions, rules = [], [], []
+            for l in e.get("links") or []:
+                if not l.get("concept"):
+                    continue
+                if l["relation"] in ("ALLOWS_TYPE_OPERAND", "EXCLUDES_TYPE_OPERAND"):
+                    # regra de tipos do support: em quais skills ele entra (a mesma da compatibilidade)
+                    rules.append({"rel": "ACEITA" if l["relation"].startswith("ALLOWS") else "EXCLUI",
+                                  "conceito": l["concept"], "label": _label(l.get("label") or l["concept"])})
+                elif l["relation"] in SHOWN_RELATIONS:
+                    rels.append({"rel": l["relation"], "conceito": l["concept"], "label": _label(l.get("label") or l["concept"]),
+                                 "condicao": l.get("condition") or ""})
+                elif l["relation"] == "MENTIONS":
+                    mentions.append({"conceito": l["concept"], "label": _label(l.get("label") or l["concept"])})
+            types = sorted({_label(t) for c in e.get("components") or [] for t in (c.get("types") or []) if isinstance(t, str)})
+            i = eco_by_id.get(e["id"])
+            mapa = [{"verbo": x["verb"], "recurso": x["resource"], "conceito": _concept(x["resource"]), "texto": x.get("text", "")}
+                    for x in eco_edges.get(i, []) if x["verb"] != "AMBIGUOUS"] if i is not None else []
+            self._add({"id": e["id"], "nome": e["name"], "tipo": e["kind"], "grupo": group,
+                       "ascendencia": e.get("ascendancy") or None, "atributo": e.get("attribute") or "",
+                       "tags": list(e.get("tags") or []), "tipos": types, "regras": _dedup(rules, ("rel", "conceito")),
+                       "relacoes": _dedup(rels, ("rel", "conceito")),
+                       "mencoes": [{k: v for k, v in m.items() if k != "_k"} for m in
+                                   _dedup([dict(m, _k=m["label"].casefold().rstrip("s")) for m in mentions], ("_k",))],
+                       "mapa": _dedup(mapa, ("verbo", "conceito")),
+                       "textos": texts, "degrau": 4 if "lineage" in (e.get("tags") or []) else None, "copias": 1,
+                       "fonte": "catálogo RePoE", "icone": icons.get(e.get("source_id") or "", "")})
+        for i, r in enumerate(eco.records):
+            if r["kind"] not in ITEM_KINDS:
+                continue
+            mapa = [{"verbo": x["verb"], "recurso": x["resource"], "conceito": _concept(x["resource"]), "texto": x.get("text", "")}
+                    for x in eco_edges.get(i, []) if x["verb"] != "AMBIGUOUS"]
+            self._add({"id": r["id"], "nome": r["name"], "tipo": r["kind"], "grupo": "ITEM", "ascendencia": None,
+                       "atributo": r.get("owner") or "", "tags": list(r.get("tags") or []), "tipos": [], "regras": [], "relacoes": [],
+                       "mencoes": [], "mapa": _dedup(mapa, ("verbo", "conceito")), "textos": list(r["lines"]),
+                       "degrau": r.get("degrau"), "copias": 1, "fonte": "dados do PoB", "raio": r.get("radius"),
+                       "nota": r.get("note"), "base": r.get("owner")})
+
+    def _add(self, item: dict):
+        self.items[item["id"]] = item
+        keys = {}
+        for t in item["tags"]:
+            keys[_concept(t)] = _label(t)
+        for t in item["tipos"]:
+            keys.setdefault(_concept(t), t)
+        for r in item["relacoes"] + item["mencoes"] + [x for x in item["regras"] if x["rel"] == "ACEITA"]:
+            keys.setdefault(r["conceito"], r["label"])
+        for m in item["mapa"]:
+            keys.setdefault(m["conceito"], m["recurso"])
+        item["_conceitos"] = set(k for k in keys if k)
+        item["_busca"] = plain(" ".join([item["nome"], *item["textos"], *item["tags"], *keys.values()]))
+        for k, label in keys.items():
+            if k:
+                self.by_concept.setdefault(k, set()).add(item["id"])
+                self.labels.setdefault(k, label.lower() if label.isupper() else label)
+
+    def strength(self, item: dict, key: str) -> tuple:
+        """Quão direto a opção mexe no conceito: relação semântica/mapa forte, tag, tipo, menção, só texto."""
+        best = 9
+        for r in item["relacoes"]:
+            if r["conceito"] == key:
+                best = min(best, REL_RANK.get(r["rel"], 4))
+        for m in item["mapa"]:
+            if m["conceito"] == key:
+                best = min(best, REL_RANK.get(m["verbo"], 4))
+        if any(_concept(t) == key for t in item["tags"]):
+            best = min(best, 2)
+        if best == 9 and any(_concept(t) == key for t in item["tipos"]):
+            best = 5
+        if best == 9 and any(m["conceito"] == key for m in item["mencoes"]):
+            best = 6
+        return (best,)
+
+    def line_for(self, item: dict, key: str | None, q: str | None) -> str:
+        words = [w for w in [(self.labels.get(key) or "") if key else "", q or ""] if w]
+        for w in words:
+            pw = plain(w)
+            hit = [t for t in item["textos"] if pw and pw in plain(t)]
+            if hit:
+                return sorted(hit, key=lambda t: (line_rank(t), len(t)))[0]
+        if key:
+            for m in item["mapa"]:
+                if m["conceito"] == key and m.get("texto"):
+                    return m["texto"]
+        return item["textos"][0] if item["textos"] else ""
+
+
+def plain_markup(text: str) -> str:
+    return re.sub(r"\[([^\[\]]+)\]", lambda m: m.group(1).split("|")[-1], str(text or ""))
+
+
+def _dedup(rows: list, keys: tuple) -> list:
+    out, seen = [], set()
+    for r in rows:
+        k = tuple(r.get(x) for x in keys)
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    return out
+
+
+def index(eco=None) -> Index:
+    catalog = _catalog()
+    if eco is None:
+        from src import economy
+        eco = economy.current_map()
+    key = (id(catalog), id(eco))
+    if _index_cache.get("key") != key:
+        _index_cache["key"], _index_cache["index"] = key, Index(catalog, eco)
+    return _index_cache["index"]
+
+
+def _public(item: dict, line: str = "", compat: str | None = None) -> dict:
+    out = {k: v for k, v in item.items() if not k.startswith("_") and k != "textos"}
+    out["texto"] = _short(line)
+    out["n_textos"] = len(item["textos"])
+    if compat:
+        out["compat"] = compat
+    return out
+
+
+def options(keyword: str | None = None, q: str | None = None, grupo: str | None = None, skill: str | None = None,
+            offset: int = 0, limit: int = 40, eco=None) -> dict:
+    """Todas as opções de um conceito (tag, tipo, relação ou recurso), filtradas por palavra e grupo, com contagem por grupo."""
+    idx = index(eco)
+    key = _concept(keyword) if keyword else ""
+    qp = plain(q).strip() if q else ""
+    if not key and not qp:
+        raise ValueError("informe keyword (conceito, tag) ou q (palavra)")
+    if key:
+        ids = set(idx.by_concept.get(key, set()))
+        label = plain(idx.labels.get(key) or keyword)
+        # texto que cita o conceito sem ligação declarada (a semântica não pega tudo)
+        if len(label) >= 4:
+            ids |= {i for i, it in idx.items.items() if label in it["_busca"]}
+    else:
+        ids = set(idx.items)
+    if qp:
+        words = qp.split()
+        ids = {i for i in ids if all(w in idx.items[i]["_busca"] for w in words)}
+    skill_entity = None
+    if skill:
+        found = idx.catalog.exact_name(skill, {"SKILL", "META"})
+        skill_entity = found[0] if found else None
+        if skill_entity:
+            ids.discard(skill_entity["id"])
+    rows = [idx.items[i] for i in ids]
+    counts = {g: 0 for g in GROUPS}
+    for r in rows:
+        counts[r["grupo"]] += 1
+    if grupo:
+        rows = [r for r in rows if r["grupo"] == grupo]
+    lines = {r["id"]: idx.line_for(r, key or None, qp or None) for r in rows}
+    compat: dict[str, str] = {}
+    if skill_entity:
+        entities = _entities([skill_entity["id"]] + [r["id"] for r in rows if r["tipo"] == "SUPPORT"])
+        compat = {r["id"]: support_compat(entities.get(skill_entity["id"]), entities.get(r["id"])) for r in rows if r["tipo"] == "SUPPORT"}
+    compat_rank = {"incompatible": 1}  # incompatível por tipos vai para o fim; não verificado fica no lugar dele
+    rows.sort(key=lambda r: (compat_rank.get(compat.get(r["id"]), 0), (idx.strength(r, key) if key else (0,)),
+                             line_rank(lines[r["id"]]), KIND_ORDER.get(r["tipo"], 20), r["nome"].casefold()))
+    offset, limit = max(0, int(offset or 0)), max(1, min(120, int(limit or 40)))
+    page = rows[offset:offset + limit]
+    out = []
+    for r in page:
+        item = _public(r, lines[r["id"]], compat.get(r["id"]))
+        item["forca"] = idx.strength(r, key)[0] if key else None
+        out.append(item)
+    return {"conceito": key or None, "label": (idx.labels.get(key) if key else None) or keyword, "q": q or None,
+            "grupo": grupo or None, "total": len(rows), "por_grupo": counts, "grupos": GROUPS, "offset": offset,
+            "limit": limit, "opcoes": out,
+            "aviso": "Relações e tags são pistas do texto do jogo, não prova de sinergia nem nota de poder."}
+
+
+def entity(eid: str, skill: str | None = None, eco=None) -> dict:
+    """Uma opção inteira: todos os textos, tags, tipos, relações semânticas e o que o mapa lê nela."""
+    idx = index(eco)
+    item = idx.items.get(eid)
+    if not item:
+        raise ValueError("registro não encontrado no índice do brainstorm")
+    out = {k: v for k, v in item.items() if not k.startswith("_")}
+    if skill and item["tipo"] == "SUPPORT":
+        found = idx.catalog.exact_name(skill, {"SKILL", "META"})
+        if found:
+            ents = _entities([found[0]["id"], eid])
+            out["compat"] = support_compat(ents.get(found[0]["id"]), ents.get(eid))
+    return out
+
+
+def skill_keywords(name: str, eco=None) -> dict:
+    """Ponto de partida do fluxo: a skill com todas as tags, tipos e relações (as genéricas marcadas)."""
+    idx = index(eco)
+    found = idx.catalog.exact_name(name, {"SKILL", "META"})
+    if not found:
+        raise ValueError(f'skill "{name}" não encontrada no catálogo')
+    item = idx.items.get(found[0]["id"])
+    return entity(found[0]["id"], eco=eco) if item else {"nome": name}
+
+
+# ---------- galeria de skills (como o poedb: ícone, tier, categoria, tags, texto) ----------
+ATTR_TAGS = {"strength", "dexterity", "intelligence", "grants_active_skill"}
+COLOR_ATTR = {"r": "STR", "g": "DEX", "b": "INT", "w": "—"}
+GEM_LEVELS = (1, 20)  # custo mostrado no nível 1 e no 20 da gema
+
+
+def _gem_rows() -> dict:
+    """Linhas do skill_gems do RePoE por metadata id (ícone, tier, categoria, supports recomendados)."""
+    if "gems" not in _index_cache:
+        from src import assets
+        try:
+            _index_cache["gems"] = assets.skill_gems()
+        except Exception:  # sem rede e sem snapshot: a galeria sai sem ícone nem tier
+            _index_cache["gems"] = {}
+    return _index_cache["gems"]
+
+
+def _skill_rows() -> dict:
+    """skills.min.json do snapshot RePoE mais recente (custo, reserva, cooldown, tempo de uso, armas)."""
+    if "skills" not in _index_cache:
+        from src import assets
+        rows = {}
+        for path in assets._snapshot_candidates("skills.min.json"):
+            try:
+                rows = json.loads(path.read_text(encoding="utf-8"))
+                break
+            except (OSError, json.JSONDecodeError):
+                continue
+        _index_cache["skills"] = rows
+    return _index_cache["skills"]
+
+
+def _icon(row: dict | None) -> str:
+    from src import assets
+    return assets.image_url((row or {}).get("icon_dds_file") or "") if row else ""
+
+
+def _gem_brief(e: dict, gem: dict | None) -> dict:
+    desc = ""
+    for c in e.get("components") or []:
+        for t in c.get("texts") or []:
+            if str(t.get("path", "")).endswith("active_skill.description"):
+                desc = plain_markup(t.get("text") or "")
+                break
+        if desc:
+            break
+    tier = int((gem or {}).get("crafting_level") or 0)
+    cats = list((gem or {}).get("crafting_types") or [])
+    if e["kind"] == "META" or (gem or {}).get("gem_type") == "spirit":
+        cats = cats or ["Spirit"]
+    return {"id": e["id"], "nome": e["name"], "tipo": e["kind"], "icone": _icon(gem), "cor": e.get("color") or "w",
+            "atributo": COLOR_ATTR.get(e.get("color") or "w", "—"), "tier": tier, "categorias": cats,
+            "concedida": not tier and e["kind"] == "SKILL",
+            "tags": [t for t in e.get("tags") or [] if t not in ATTR_TAGS], "descricao": desc}
+
+
+def skill_gallery() -> dict:
+    """Todas as gems de skill e de Spirit lançadas, com ícone e o que a carta do poedb mostra; filtros feitos no cliente."""
+    if "gallery" in _index_cache:
+        return _index_cache["gallery"]
+    gems = _gem_rows()
+    out, seen = [], set()
+    for e in _catalog().ordered:
+        if e["kind"] not in ("SKILL", "META") or "DNT" in e["name"] or not e.get("selectable", True):
+            continue
+        if e.get("availability") not in (None, "", "released"):
+            continue
+        key = e["name"].casefold()
+        if key in seen:  # Axe Slash e afins existem uma vez por arma: um cartão só
+            continue
+        seen.add(key)
+        out.append(_gem_brief(e, gems.get(e.get("source_id"))))
+    out.sort(key=lambda g: (g["concedida"], g["tier"] or 99, g["nome"].casefold()))
+    cats = sorted({c for g in out for c in g["categorias"]})
+    tags: dict[str, int] = {}
+    for g in out:
+        for t in g["tags"]:
+            tags[t] = tags.get(t, 0) + 1
+    res = {"skills": out, "categorias": cats, "tags": sorted(tags.items(), key=lambda x: (-x[1], x[0])),
+           "fonte": "catálogo RePoE (skill_gems, skills); arte servida pelo image.ggpk.exposed",
+           "aviso": "Tier = nível da gema bruta que a corta (crafting_level); sem tier = concedida por item, nó, ascendência ou arma."}
+    _index_cache["gallery"] = res
+    return res
+
+
+def _level_value(per_level: dict, level: int, key: str):
+    """Valor de `key` no nível pedido: o per_level só traz o que muda, então vale o último nível <= o pedido."""
+    best = None
+    for lv in sorted(per_level, key=int):
+        if int(lv) > level:
+            break
+        if key in (per_level[lv] or {}):
+            best = per_level[lv][key]
+    return best
+
+
+def skill_sheet(name: str, eco=None) -> dict:
+    """Ficha de uma gem: cada efeito com descrição, linhas e tipos; custo, reserva, cooldown, tempo de uso, armas,
+    supports recomendados e as keywords que o núcleo do brainstorm teria."""
+    cat = _catalog()
+    found = cat.exact_name(name, {"SKILL", "META"})
+    if not found:
+        raise ValueError(f'skill "{name}" não encontrada no catálogo')
+    e = found[0]
+    gem = _gem_rows().get(e.get("source_id"))
+    out = _gem_brief(e, gem)
+    skills = _skill_rows()
+    effects = []
+    for c in e.get("components") or []:
+        desc = next((plain_markup(t.get("text") or "") for t in c.get("texts") or []
+                     if str(t.get("path", "")).endswith("active_skill.description")), "")
+        # linha por nível da gema: mostra o nível 1 e o 20 (o per_level vai até o 40, que nenhum personagem usa)
+        by_shape: dict[str, dict] = {}
+        for t in c.get("texts") or []:
+            text = plain_markup(t.get("text") or "").strip()
+            if not text or text == desc:
+                continue
+            m = re.search(r"per_level\.(\d+)\.", str(t.get("path", "")))
+            lv = int(m.group(1)) if m else None
+            slot = by_shape.setdefault(re.sub(r"\d+(?:\.\d+)?", "#", text), {"texto": text, "_lv": lv, "nivel1": None})
+            if lv is None:
+                slot["texto"] = text
+            else:
+                if lv == GEM_LEVELS[0]:
+                    slot["nivel1"] = text
+                if lv <= GEM_LEVELS[1] and (slot["_lv"] is None or lv >= slot["_lv"] or slot["_lv"] > GEM_LEVELS[1]):
+                    slot["texto"], slot["_lv"] = text, lv
+        lines = []
+        for slot in by_shape.values():
+            row_ = {"texto": slot["texto"]}
+            if slot["_lv"] is not None:
+                row_["nivel"] = slot["_lv"]
+                if slot["nivel1"] and slot["nivel1"] != slot["texto"]:
+                    row_["nivel1"] = slot["nivel1"]
+            lines.append(row_)
+        row = skills.get(c["id"]) or {}
+        per, static = row.get("per_level") or {}, row.get("static") or {}
+        info = {}
+        if row.get("cast_time"):
+            info["tempo_de_uso"] = f"{row['cast_time'] / 1000:g} s"
+        for key, label in (("costs", "custo"), ("reservations", "reserva")):
+            vals = [static.get(key)] if static.get(key) else [_level_value(per, lv, key) for lv in GEM_LEVELS]
+            if any(vals):
+                shown = [", ".join(f"{v} {k}" for k, v in (x or {}).items()) or "0" for x in vals]
+                info[label] = (shown[0] if len(set(shown)) == 1
+                               else " → ".join(shown) + f" (nível {GEM_LEVELS[0]} → {GEM_LEVELS[1]})")
+        cd = static.get("cooldown") or _level_value(per, GEM_LEVELS[0], "cooldown")
+        if cd:
+            info["recarga"] = f"{cd / 1000:g} s"
+        uses = static.get("stored_uses") or _level_value(per, GEM_LEVELS[0], "stored_uses")
+        if uses and uses > 1:
+            info["usos"] = uses
+        if static.get("attack_speed_multiplier"):
+            info["velocidade_de_ataque"] = f"{static['attack_speed_multiplier']:+g}%"
+        weapons = (row.get("active_skill") or {}).get("weapon_restrictions") or []
+        effects.append({"id": c["id"], "nome": c.get("name") or e["name"], "descricao": desc,
+                        "linhas": lines, "tipos": sorted(_label(t) for t in c.get("types") or []),
+                        "armas": weapons, "dados": info})
+    out["efeitos"] = effects
+    gems = _gem_rows()
+    recs = []
+    for mid in (gem or {}).get("recommended_supports") or []:
+        g = gems.get(mid) or gems.get(mid.replace("/Gem/", "/Gems/"))
+        if g:
+            recs.append({"nome": (g.get("base_item") or {}).get("display_name") or mid.rsplit("/", 1)[-1], "icone": _icon(g)})
+    out["supports_recomendados"] = recs
+    try:
+        eco = eco or __import__("src.economy", fromlist=["current_map"]).current_map()
+        si, _record_ = _record(eco, e["name"])
+        out["keywords"] = keywords_of(eco, si)
+    except ValueError:
+        out["keywords"] = []
+    return out
+
+
+def gem_icons() -> dict[str, str]:
+    """Ícone por metadata id, para os cartões do explorador."""
+    return {mid: _icon(r) for mid, r in _gem_rows().items() if isinstance(r, dict) and r.get("icon_dds_file")}

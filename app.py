@@ -20,6 +20,8 @@ from src import pob_bridge,ggg_api,tree_simulator,workbench,trade,assets,economy
 class Application:
     def __init__(self):
         storage.init();self.catalog=Catalog();self.lock=threading.Lock()
+        from src.lab import brainstorm as _bs
+        _bs.set_catalog_provider(lambda:self.catalog)  # o explorador do brainstorm usa o mesmo catálogo da busca
         self.jobs=Jobs(self.refresh)
     def refresh(self):
         new=Catalog()
@@ -228,7 +230,8 @@ def make_handler(application):
                         '/tree-sim.js':('tree-sim.js','application/javascript; charset=utf-8'),
                         '/tree-sim.css':('tree-sim.css','text/css; charset=utf-8'),
                         '/workbench.js':('workbench.js','application/javascript; charset=utf-8'),
-                        '/workbench.css':('workbench.css','text/css; charset=utf-8')}
+                        '/workbench.css':('workbench.css','text/css; charset=utf-8'),
+                        '/brainstorm.js':('brainstorm.js','application/javascript; charset=utf-8'),'/brainstorm.css':('brainstorm.css','text/css; charset=utf-8')}
                 if p.path in routes:
                     name,ctype=routes[p.path];b=(WEB/name).read_bytes()
                     self.send_response(200);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(b)))

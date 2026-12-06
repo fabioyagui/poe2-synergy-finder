@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PoE2 · Synergy Finder</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><link rel="stylesheet" href="/tree-sim.css"><script src="/tree-sim.js" defer></script><script src="/workbench.js" defer></script>
-<link rel="stylesheet" href="/workbench.css">
+<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script>
 <link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/terminal.css"><script src="/vendor/xterm.js" defer></script><script src="/vendor/addon-fit.js" defer></script><script src="/terminal.js" defer></script>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark" aria-hidden="true">◇</div><div><strong>POE2 <span>SYNERGY FINDER</span></strong><small>DADOS + POB · <span id="appVersion">0.19.5</span></small></div></div>
-  <div class="top-actions"><span class="connection" id="dataLabel">Lendo base local…</span><button id="openBuildLibrary" class="secondary">Builds</button><button id="openCurrentBuild" class="secondary build-button" hidden>Build atual</button><button id="openPob" class="secondary">Importar PoB</button><button id="openCodex" class="secondary">Codex MCP</button><button id="openTerminal" class="secondary">Terminal</button><button id="openData" class="secondary">Base de dados</button></div>
+  <div class="top-actions"><span class="connection" id="dataLabel">Lendo base local…</span><button id="openBuildLibrary" class="secondary">Builds</button><button id="openCurrentBuild" class="secondary build-button" hidden>Build atual</button><button id="openBrainstorm" class="secondary" title="Fluxo da build antes do lab e do juiz: núcleo, keywords, vetores, defesa">Brainstorm</button><button id="openPob" class="secondary">Importar PoB</button><button id="openCodex" class="secondary">Codex MCP</button><button id="openTerminal" class="secondary">Terminal</button><button id="openData" class="secondary">Base de dados</button></div>
 </header>
 <div id="toast" role="status" hidden></div>
 <section id="jobPanel" class="job-panel" hidden aria-live="polite">
@@ -47,6 +47,37 @@
   <div id="libraryGggPanel" hidden></div>
   <div id="libraryLadderPanel" hidden></div>
 </section>
+
+<section id="brainstormWorkspace" class="bs-workspace" hidden>
+  <div class="build-page-head">
+    <div><span class="eyebrow">ANTES DO LAB E DO JUIZ</span><h1>Brainstorm</h1><p class="muted">Monte o fluxo da build como uma cadeia de escolhas: a interação do núcleo, as keywords da skill, os vetores de escala de cada keyword, o que foi validado e, por último, a defesa. Cada clique abre todas as opções da base com as tags e a semântica; nada aqui reprova.</p></div>
+    <div class="build-page-actions"><button id="bsBack" class="secondary">← Voltar ao Finder</button></div>
+  </div>
+  <div class="bs-picker">
+    <label>Brainstorm<select id="bsPick"><option value="">Escolha um brainstorm…</option></select></label>
+    <button id="bsShowNew" class="secondary">Novo brainstorm</button>
+  </div>
+  <form id="bsNew" class="bs-new" hidden>
+    <h2>Novo brainstorm</h2><p class="muted">Escolha a skill do núcleo na galeria: filtre por atributo, arma ou tag e clique numa gema para ver a ficha inteira (efeitos, linhas por nível, custo, tipos, supports recomendados). Comece por uma interação só.</p>
+    <input type="hidden" name="skill">
+    <div id="bsGallery" class="bs bs-gal"></div>
+    <div id="bsNewFields" hidden>
+      <div id="bsPicked" class="bs-picked"></div>
+      <div class="bs-form">
+        <label>Nome da pasta (opcional)<input name="nome" placeholder="caltrops-poison"></label>
+        <label class="wide">A interação<textarea name="interacao" placeholder="Duas auras de Caltrops ao mesmo tempo: o dobro de caltrops a cada rolagem."></textarea></label>
+        <label class="wide">Por que ela é forte (opcional)<textarea name="por_que"></textarea></label>
+        <label>Keywords a mais (vírgula)<input name="keywords" placeholder="poison"></label>
+        <label>Peças: unique, nó, mecânica (vírgula)<input name="pecas" placeholder="Splinter of Lorrata"></label>
+        <label class="bs-check"><input type="checkbox" name="sugerir" value="1"> pré-preencher com sugestões do mapa (ideia)</label>
+      </div>
+      <div class="bs-row"><button class="primary" type="submit">Criar</button></div>
+    </div>
+  </form>
+  <p id="bsStatus" class="bs-status" role="status"></p>
+  <div id="bsRoot"></div>
+</section>
+
 <section id="buildWorkspace" class="build-workspace" hidden>
   <div class="build-page-head">
     <div>
