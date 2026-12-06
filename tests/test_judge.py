@@ -37,6 +37,9 @@ GEMS = {
     "Sniper's Mark": {"support": False, "levels": USUAL, "tier": 1, "tags": frozenset({"mark"})},
     "Wild Protector": {"support": False, "levels": USUAL, "tier": 0, "tags": frozenset({"minion"})},
     "Uul-Netol's Embrace": {"support": True, "lineage": True, "levels": {1: 0}, "tags": frozenset({"support"})},
+    "Zarokh's Refrain": {"support": True, "lineage": True, "levels": {1: 0}, "tags": frozenset({"support"}),
+                         "families": frozenset({"Spell Echo"})},
+    "Spell Echo": {"support": True, "levels": {1: 0}, "tags": frozenset({"support"}), "families": frozenset({"Spell Echo"})},
     **{s: {"support": True, "levels": {1: 0}, "tags": frozenset({"support"})}
        for s in ("Feeding Frenzy I", "Rapid Attacks II", "Hulking Minions", "Muster", "Heavy Swing", "Minion Mastery")},
 }
@@ -153,6 +156,14 @@ class StageRules(unittest.TestCase):
         twice = build_xml(level=70, gems=[(None, [("Wolf Pack", 16), ("Uul-Netol's Embrace", 1)]),
                                           (None, [("Explosive Spear", 16), ("Uul-Netol's Embrace", 1)])])
         self.assertTrue(any("lineage é um só por personagem" in f["motivo"] for f in verdict(twice, trilha="desbalanceada")["reprovas"]))
+
+    def test_support_family_conflict(self):
+        same = build_xml(level=70, gems=[(None, [("Explosive Spear", 16), ("Zarokh's Refrain", 1), ("Spell Echo", 1)])])
+        rules = [f["motivo"] for f in verdict(same, trilha="desbalanceada")["reprovas"]]
+        self.assertTrue(any("Spell Echo e Zarokh's Refrain são da mesma família (Spell Echo)" in m for m in rules))
+        apart = build_xml(level=70, gems=[(None, [("Explosive Spear", 16), ("Zarokh's Refrain", 1)]),
+                                          (None, [("Wolf Pack", 16), ("Spell Echo", 1)])])
+        self.assertFalse(any("mesma família" in f["motivo"] for f in verdict(apart, trilha="desbalanceada")["reprovas"]))
 
     def test_skill_tier_and_gem_level(self):
         early = verdict(build_xml(level=20, gems=[(None, [("Wolf Pack", 6)])], config='<Input name="resistancePenalty" number="-10"/>'),

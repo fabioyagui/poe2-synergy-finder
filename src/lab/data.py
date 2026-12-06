@@ -128,7 +128,10 @@ def affix_pool(base: dict) -> list[dict]:
 
 @lru_cache(maxsize=None)
 def _gems_by_name() -> dict[str, dict]:
-    """Gems.lua + Skills/*.lua do PoB: nome (casefold) -> {name, effect, lineage, support, levels}.
+    """Gems.lua + Skills/*.lua do PoB: nome (casefold) -> {name, effect, lineage, support, levels, tags, families}.
+
+    families = gemFamily do Gems.lua (pode ter mais de uma, separadas por vírgula): dois supports da mesma família não
+    cabem na mesma skill. Os lineage dividem família com supports comuns (Zarokh's Refrain = Spell Echo).
 
     levels = {nível da gem: nível de personagem exigido}, do levelRequirement do efeito concedido.
     """
@@ -149,11 +152,13 @@ def _gems_by_name() -> dict[str, dict]:
         if not (name and effect):
             continue
         gem_type = re.search(r'gemType = "([^"]*)"', body)
+        family = re.search(r'gemFamily = "([^"]*)"', body)
         tags = re.search(r"\n\t\ttags = \{(.*?)\n\t\t\}", body, re.S)
         out.setdefault(name.group(1).casefold(), {
             "name": name.group(1), "effect": effect.group(1), "lineage": "lineage = true" in body,
             "support": bool(gem_type and "Support" in gem_type.group(1)), "levels": reqs.get(effect.group(1)) or {},
-            "tags": frozenset(re.findall(r"(\w+) = true", tags.group(1))) if tags else frozenset()})
+            "tags": frozenset(re.findall(r"(\w+) = true", tags.group(1))) if tags else frozenset(),
+            "families": frozenset(f.strip() for f in family.group(1).split(",") if f.strip()) if family else frozenset()})
     return out
 
 

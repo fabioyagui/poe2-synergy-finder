@@ -444,6 +444,16 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
             if group["source"]:
                 avisos.append(f"grupo {gi} é concedido por item/nó ({group['source']}) e tem supports: [VERIFY in game] "
                               "se a skill concedida aceita supports")
+        # Família: dois supports da mesma família não cabem na mesma skill (Rapid Attacks I e II; um lineage e o
+        # support comum da família dele, ex. Zarokh's Refrain e Spell Echo). Família = gemFamily do PoB. [VERIFY in game]
+        by_family = {}
+        for g in supports:
+            for fam in gem_of(g["name"]).get("families") or ():
+                by_family.setdefault(fam, []).append(g["name"])
+        for fam, names in by_family.items():
+            if len(set(names)) > 1:
+                fails.append(_fail("supports", f"grupo {gi}: {' e '.join(sorted(set(names)))} são da mesma família ({fam}); "
+                                               "o jogo não aceita os dois na mesma skill"))
         for g in supports:
             seen_supports.setdefault(g["name"], []).append(gi)
             if gem_of(g["name"]).get("lineage") and not UNIQUES_ALLOWED[track]:
