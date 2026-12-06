@@ -1,0 +1,21 @@
+{
+  "_": "Como jogar por ato, da build por etapas do Finder (builds-teste/starter-warrior-shieldwall-smith, ancora.md e etapas.md). Sem passos presos à rota: a rota é a do overlay.",
+  "aviso": "Build montada no lab do Finder (PoB 0.5.5, árvore 0_5), aprovada no juiz nas 8 etapas em 2026-12-06. O ×2 do muro quebrado o PoB não modela; nada conferido no jogo. Na 1.0 a árvore muda: refazer.",
+  "atos": {
+    "1": {
+      "jogar": "Rolling Slam + Boneshatter limpam; Perfect Strike (do nível 14) em raro e chefe; Infernal Cry antes de bater; Herald of Ash do nível 10. Gear: maça com físico plano, escudo com armadura plana (vira o dano do Shield Wall no ato 2), Body Armour branca sempre (Smith's Masterwork)."
+    },
+    "2": {
+      "jogar": "Nível 22: Shield Wall entra como skill principal (Heavy Swing, Efficiency I, Fire Attunement) e a 1ª ascensão pega Smith's Masterwork e Flowing Metal. Shield Charge para andar e quebrar muros, Shockwave Totem, Leap Slam. Só resistência a fogo no gear: Coal Stoker dá gelo e raio depois."
+    },
+    "3": {
+      "jogar": "Nível 31: Fortifying Cry quebra os muros (o dano dobra) e dá o buff; Sunder depois da armadura quebrada. Shield Wall com Brutality. 2ª ascensão (nível 38): Tantalum Alloy e Kitavan Engraving."
+    },
+    "4": {
+      "jogar": "Shield Wall com Efficiency II e Brutality II; Sunder com Rapid Attacks II. Continua com fogo no gear e mana em anel Lazuli e amuleto (o leech precisa de teto)."
+    },
+    "5": {
+      "jogar": "3ª ascensão no nível 60: Coal Stoker fecha 75/75/75 só com fogo. Nível 65: Impale no Shield Wall e Scavenged Plating; a partir daqui a maça pede níveis de skill melee."
+    }
+  }
+}

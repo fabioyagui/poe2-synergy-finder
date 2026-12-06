@@ -1,0 +1,932 @@
+{
+ "name": "Smith of Kitava · Shield Wall (starter SSF)",
+ "author": "Finder (lab)",
+ "url": "",
+ "updated": "2026-11-08",
+ "cls": "Warrior",
+ "asc": "Smith of Kitava",
+ "variants": [
+  {
+   "title": "Ato 1 · etapa L15",
+   "act": 1,
+   "etapa": 15,
+   "gems": [
+    {
+     "n": "Boneshatter",
+     "sup": [
+      "Impact Shockwave",
+      "Magnified Area I"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Mace Strike",
+     "sup": [
+      "Concentrated Area",
+      "Fire Attunement"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Rolling Slam",
+     "sup": [
+      "Rapid Attacks I"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Infernal Cry",
+     "sup": [
+      "Tireless"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Perfect Strike",
+     "sup": [
+      "Window of Opportunity I"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [],
+     "lv": 5
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 18,
+    "ord": [
+     "Brutal",
+     "Smash"
+    ],
+    "ids": [
+     55473,
+     54811,
+     33556,
+     58528,
+     21387,
+     3988,
+     27373,
+     5710,
+     46325,
+     19011,
+     16725,
+     45363,
+     3936,
+     57703,
+     64284,
+     63114,
+     43164,
+     26725
+    ],
+    "ascIds": [],
+    "key": [],
+    "asc": [],
+    "ascPts": 0
+   },
+   "gear": [
+    "Slim Mace",
+    "Braced Tower Shield",
+    "Iron Cuirass",
+    "Soldier Greathelm",
+    "Riveted Mitts",
+    "Iron Greaves",
+    "Amber Amulet",
+    "Iron Ring",
+    "Lazuli Ring",
+    "Wide Belt"
+   ],
+   "regex": "slim mace|tower|phys|life|to arm|wide|amber|soldier|iron|riveted|lazuli"
+  },
+  {
+   "title": "Ato 2 · etapa L31",
+   "act": 2,
+   "etapa": 31,
+   "gems": [
+    {
+     "n": "Shield Wall",
+     "sup": [
+      "Heavy Swing",
+      "Efficiency I",
+      "Brutality I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Fortifying Cry",
+     "sup": [
+      "Raging Cry",
+      "Close Combat I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Sunder",
+     "sup": [
+      "Prolonged Duration II",
+      "Rage I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Infernal Cry",
+     "sup": [
+      "Tireless",
+      "Magnified Area II"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Shockwave Totem",
+     "sup": [
+      "Urgent Totems I",
+      "Hardy Totems I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [
+      "Magnified Area I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Shield Charge",
+     "sup": [
+      "Rapid Attacks I"
+     ],
+     "lv": 9
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 38,
+    "ord": [
+     "Reverberating Impact",
+     "Beef",
+     "Burning Strikes",
+     "Smash",
+     "Blood Rush",
+     "Brutal",
+     "Behemoth"
+    ],
+    "ids": [
+     33556,
+     58528,
+     57405,
+     59767,
+     25482,
+     6544,
+     26725,
+     46325,
+     19011,
+     3936,
+     57703,
+     45363,
+     43164,
+     55473,
+     54811,
+     50561,
+     16725,
+     53405,
+     12418,
+     21387,
+     4527,
+     52298,
+     51369,
+     3988,
+     39083,
+     9638,
+     26798,
+     5710,
+     59945,
+     27373,
+     53443,
+     5642,
+     54485,
+     64807,
+     64284,
+     63114,
+     56061,
+     23307
+    ],
+    "ascIds": [
+     9988,
+     13772
+    ],
+    "key": [],
+    "asc": [
+     "Smith's Masterwork",
+     "Flowing Metal"
+    ],
+    "ascPts": 2
+   },
+   "gear": [
+    "Plated Mace",
+    "Rampart Tower Shield",
+    "Steel Plate",
+    "Spired Greathelm",
+    "Bolstered Mitts",
+    "Trimmed Greaves",
+    "Amber Amulet",
+    "Ruby Ring",
+    "Lazuli Ring",
+    "Plate Belt"
+   ],
+   "regex": "plated mace|tower|phys|life|to arm|regen|plate|amber|spired|steel|bolstered|trimmed|lazuli|ruby"
+  },
+  {
+   "title": "Ato 3 · etapa L45",
+   "act": 3,
+   "etapa": 45,
+   "gems": [
+    {
+     "n": "Shield Wall",
+     "sup": [
+      "Heavy Swing",
+      "Efficiency II",
+      "Brutality II"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Fortifying Cry",
+     "sup": [
+      "Raging Cry",
+      "Close Combat I",
+      "Heft"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Sunder",
+     "sup": [
+      "Prolonged Duration II",
+      "Rage I",
+      "Rapid Attacks II"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Infernal Cry",
+     "sup": [
+      "Tireless",
+      "Magnified Area II"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Shockwave Totem",
+     "sup": [
+      "Urgent Totems I",
+      "Hardy Totems I"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [
+      "Magnified Area I"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Shield Charge",
+     "sup": [
+      "Rapid Attacks I"
+     ],
+     "lv": 11
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 56,
+    "ord": [
+     "The Molten One's Gift",
+     "Burning Strikes",
+     "Reverberating Impact",
+     "Beef",
+     "Behemoth",
+     "Smash",
+     "Brutal",
+     "Blood Rush"
+    ],
+    "ids": [
+     28542,
+     57703,
+     16725,
+     6544,
+     64807,
+     9737,
+     58528,
+     12418,
+     57405,
+     59767,
+     25482,
+     3988,
+     21387,
+     26725,
+     5642,
+     54485,
+     2491,
+     27373,
+     46325,
+     19011,
+     51369,
+     54099,
+     3936,
+     3446,
+     53719,
+     43164,
+     28304,
+     9638,
+     8493,
+     55473,
+     54811,
+     28175,
+     47006,
+     27082,
+     53405,
+     51561,
+     36522,
+     62498,
+     20350,
+     45363,
+     50561,
+     52298,
+     4527,
+     23307,
+     64471,
+     43174,
+     26798,
+     5710,
+     59945,
+     53443,
+     33556,
+     39083,
+     64284,
+     63114,
+     56061,
+     37258
+    ],
+    "ascIds": [
+     9988,
+     13772,
+     60913,
+     61039
+    ],
+    "key": [],
+    "asc": [
+     "Smith's Masterwork",
+     "Flowing Metal",
+     "Kitavan Engraving",
+     "Tantalum Alloy"
+    ],
+    "ascPts": 4
+   },
+   "gear": [
+    "Morning Star",
+    "Crucible Tower Shield",
+    "Juggernaut Plate",
+    "Commander Greathelm",
+    "Detailed Mitts",
+    "Plated Greaves",
+    "Amber Amulet",
+    "Ruby Ring",
+    "Lazuli Ring",
+    "Sinew Belt"
+   ],
+   "regex": "morning star|tower|life|phys|um mana|to arm|regen|sinew|amber|commander|juggernaut|detailed|plated|lazuli|ruby"
+  },
+  {
+   "title": "Ato 4 · etapa L60",
+   "act": 4,
+   "etapa": 60,
+   "gems": [
+    {
+     "n": "Shield Wall",
+     "sup": [
+      "Heavy Swing",
+      "Efficiency II",
+      "Brutality II"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Fortifying Cry",
+     "sup": [
+      "Raging Cry",
+      "Close Combat I",
+      "Heft"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Sunder",
+     "sup": [
+      "Prolonged Duration II",
+      "Rage I",
+      "Rapid Attacks II"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Infernal Cry",
+     "sup": [
+      "Tireless",
+      "Magnified Area II"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Shockwave Totem",
+     "sup": [
+      "Urgent Totems I",
+      "Hardy Totems I"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [
+      "Magnified Area I"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Shield Charge",
+     "sup": [
+      "Rapid Attacks I"
+     ],
+     "lv": 14
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 75,
+    "ord": [
+     "Burning Strikes",
+     "Blood Rush",
+     "Bolstering Yell",
+     "Battle Trance",
+     "Momentum",
+     "Reverberating Impact",
+     "Smash",
+     "Light on your Feet",
+     "Behemoth",
+     "The Molten One's Gift",
+     "Brutal",
+     "Beef"
+    ],
+    "ids": [
+     32564,
+     37258,
+     11786,
+     6544,
+     26725,
+     39207,
+     19011,
+     3936,
+     57703,
+     39083,
+     55473,
+     26070,
+     27082,
+     36522,
+     37276,
+     3988,
+     64471,
+     9638,
+     28304,
+     63579,
+     59945,
+     53443,
+     63114,
+     56061,
+     29447,
+     62216,
+     52373,
+     64807,
+     9737,
+     58528,
+     57405,
+     59767,
+     59480,
+     2491,
+     38130,
+     7716,
+     46325,
+     51561,
+     50561,
+     54099,
+     45363,
+     53719,
+     2864,
+     43164,
+     33556,
+     55131,
+     20350,
+     54811,
+     27373,
+     47006,
+     23307,
+     12418,
+     33518,
+     52556,
+     53405,
+     21387,
+     3446,
+     26798,
+     52298,
+     5642,
+     28542,
+     43174,
+     16725,
+     5710,
+     51369,
+     4527,
+     37519,
+     17045,
+     28175,
+     54485,
+     62498,
+     64284,
+     8493,
+     25482,
+     16347
+    ],
+    "ascIds": [
+     9988,
+     57959,
+     60913,
+     61039,
+     13772,
+     14960
+    ],
+    "key": [],
+    "asc": [
+     "Smith's Masterwork",
+     "Coal Stoker",
+     "Kitavan Engraving",
+     "Tantalum Alloy",
+     "Flowing Metal",
+     "Fire Resistance"
+    ],
+    "ascPts": 6
+   },
+   "gear": [
+    "Bandit Mace",
+    "Noble Tower Shield",
+    "Heavy Plate",
+    "Noble Greathelm",
+    "Feathered Mitts",
+    "Carved Greaves",
+    "Bloodstone Amulet",
+    "Ruby Ring",
+    "Lazuli Ring",
+    "Sinew Belt"
+   ],
+   "regex": "bandit mace|tower|life|fire r|phys|um mana|streng|to arm|regen|sinew|bloodstone|noble|heavy|feathered|carved|lazuli|ruby"
+  },
+  {
+   "title": "Interlúdio · etapa L65",
+   "act": 5,
+   "etapa": 65,
+   "gems": [
+    {
+     "n": "Shield Wall",
+     "sup": [
+      "Heavy Swing",
+      "Efficiency II",
+      "Brutality II",
+      "Impale"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Fortifying Cry",
+     "sup": [
+      "Raging Cry",
+      "Close Combat I",
+      "Heft",
+      "Enraged Warcry I"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Sunder",
+     "sup": [
+      "Prolonged Duration II",
+      "Rage I",
+      "Rapid Attacks II"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Infernal Cry",
+     "sup": [
+      "Tireless",
+      "Magnified Area II",
+      "Cooldown Recovery II"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Shockwave Totem",
+     "sup": [
+      "Urgent Totems II",
+      "Hardy Totems II"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [
+      "Magnified Area I",
+      "Precision I"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Shield Charge",
+     "sup": [
+      "Rapid Attacks I"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Scavenged Plating",
+     "sup": [
+      "Prolonged Duration I"
+     ],
+     "lv": 15
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 88,
+    "ord": [
+     "Tempered Defences",
+     "Blood Rush",
+     "Bolstering Yell",
+     "Battle Trance",
+     "Momentum",
+     "Burning Strikes",
+     "Reverberating Impact",
+     "Adrenaline Rush",
+     "Polished Iron",
+     "Smash",
+     "Brutal",
+     "Light on your Feet",
+     "Beef",
+     "The Molten One's Gift",
+     "Behemoth"
+    ],
+    "ids": [
+     18157,
+     32564,
+     37258,
+     16347,
+     21274,
+     50561,
+     26725,
+     54127,
+     39207,
+     19011,
+     3936,
+     3446,
+     39083,
+     56978,
+     55473,
+     26070,
+     27082,
+     36522,
+     37276,
+     3988,
+     54818,
+     17045,
+     28304,
+     63579,
+     59945,
+     27373,
+     63114,
+     56061,
+     54283,
+     6544,
+     29447,
+     62216,
+     52373,
+     64807,
+     9737,
+     58528,
+     2864,
+     57405,
+     59767,
+     21387,
+     62051,
+     4527,
+     59480,
+     2491,
+     38130,
+     17340,
+     26324,
+     7716,
+     46325,
+     27950,
+     20350,
+     51561,
+     54099,
+     54485,
+     45363,
+     5710,
+     43164,
+     26798,
+     55131,
+     23307,
+     54811,
+     33556,
+     47006,
+     40341,
+     25482,
+     11786,
+     16725,
+     62498,
+     9638,
+     53405,
+     52298,
+     8493,
+     28542,
+     53443,
+     43174,
+     53719,
+     52556,
+     51369,
+     12418,
+     64471,
+     33518,
+     5642,
+     28175,
+     37519,
+     64284,
+     15182,
+     4128,
+     57703
+    ],
+    "ascIds": [
+     9988,
+     57959,
+     60913,
+     61039,
+     13772,
+     14960
+    ],
+    "key": [],
+    "asc": [
+     "Smith's Masterwork",
+     "Coal Stoker",
+     "Kitavan Engraving",
+     "Tantalum Alloy",
+     "Flowing Metal",
+     "Fire Resistance"
+    ],
+    "ascPts": 6
+   },
+   "gear": [
+    "Torment Club",
+    "Blacksteel Tower Shield",
+    "Glorious Plate",
+    "Guardian Greathelm",
+    "Grand Mitts",
+    "Bulwark Greaves",
+    "Bloodstone Amulet",
+    "Ruby Ring",
+    "Lazuli Ring",
+    "Sinew Belt"
+   ],
+   "regex": "torment club|tower|life|fire r|streng|phys|melee|um mana|to arm|ed arm|regen|sinew|bloodstone|guardian|glorious|grand|bulwark|lazuli|ruby"
+  }
+ ],
+ "picks": [],
+ "img": {
+  "cls": "https://cdn.mobalytics.gg/assets/poe-2/images/game/classes/icon/warrior.jpg",
+  "asc": "https://cdn.mobalytics.gg/assets/poe-2/images/game/ascendancies/icon/poe-2-smith-of-kitava.jpg"
+ },
+ "icons": {
+  "Boneshatter": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteBoneshatter.webp",
+  "Impact Shockwave": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/ImpactShockwaveSupport.webp",
+  "Magnified Area I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/IncreasedAreaOfEffectSupport.webp",
+  "Mace Strike": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/OneHandMaceDefaultSkill.webp",
+  "Concentrated Area": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/ConcentratedEffectSupport.webp",
+  "Fire Attunement": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/AddedFireDamageSupport.webp",
+  "Rolling Slam": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteDoubleSlam.webp",
+  "Rapid Attacks I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/FasterAttack.webp",
+  "Infernal Cry": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteInfernalCry.webp",
+  "Tireless": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/TirelessSupport.webp",
+  "Perfect Strike": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BrutePerfectStrike.webp",
+  "Window of Opportunity I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/WindowOfOpportunitySupport.webp",
+  "Herald of Ash": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/HeraldOfAshSkill.webp",
+  "Slim Mace": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace03.webp",
+  "Braced Tower Shield": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Tower03.webp",
+  "Iron Cuirass": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr03.webp",
+  "Soldier Greathelm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr02.webp",
+  "Riveted Mitts": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr02.webp",
+  "Iron Greaves": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStr02.webp",
+  "Amber Amulet": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Amulets/Basetypes/AmberAmulet.webp",
+  "Iron Ring": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Rings/Basetypes/IronRing.webp",
+  "Lazuli Ring": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Rings/Basetypes/LazuliRing.webp",
+  "Wide Belt": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Belts/Basetypes/Belt03.webp",
+  "Brutal": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/strongarm.webp",
+  "Smash": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNotable.webp",
+  "Shield Wall": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteShieldWall.webp",
+  "Heavy Swing": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/MeleePhysicalDamageSupport.webp",
+  "Efficiency I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/Inspiration.webp",
+  "Brutality I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/BrutalitySupport.webp",
+  "Fortifying Cry": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/WarriorShieldingCry.webp",
+  "Raging Cry": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/RagingCrySupport.webp",
+  "Close Combat I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/CloseCombatSupport.webp",
+  "Sunder": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteSunder.webp",
+  "Prolonged Duration II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/MoreDurationSupport.webp",
+  "Rage I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/RageSupport.webp",
+  "Magnified Area II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/IncreasedAreaOfEffectSupport.webp",
+  "Shockwave Totem": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteShockwaveTotem.webp",
+  "Urgent Totems I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/TotemPlacementSpeedSupport.webp",
+  "Hardy Totems I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/MoreTotemLifeSupport.webp",
+  "Shield Charge": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteShieldCharge.webp",
+  "Plated Mace": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace06.webp",
+  "Rampart Tower Shield": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Tower06.webp",
+  "Steel Plate": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr06.webp",
+  "Spired Greathelm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr04.webp",
+  "Bolstered Mitts": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr04.webp",
+  "Trimmed Greaves": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStr04.webp",
+  "Ruby Ring": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Rings/Basetypes/RubyRing.webp",
+  "Plate Belt": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Belts/Basetypes/Belt05.webp",
+  "Reverberating Impact": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/AreaDmgNode.webp",
+  "Beef": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/plusstrength.webp",
+  "Burning Strikes": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/firedamageint.webp",
+  "Blood Rush": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/attackspeed.webp",
+  "Behemoth": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/AreaDmgNode.webp",
+  "Smith's Masterwork": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCanOnlyWearNormalRarityBodyArmour.webp",
+  "Flowing Metal": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus8.webp",
+  "Efficiency II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/Inspiration.webp",
+  "Brutality II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/BrutalitySupport.webp",
+  "Heft": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/HeftSupport.webp",
+  "Rapid Attacks II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/FasterAttack.webp",
+  "Morning Star": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace09.webp",
+  "Crucible Tower Shield": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Tower09.webp",
+  "Juggernaut Plate": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr09.webp",
+  "Commander Greathelm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr07.webp",
+  "Detailed Mitts": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr06.webp",
+  "Plated Greaves": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStr02.webp",
+  "Sinew Belt": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Belts/Basetypes/SinewBelt.webp",
+  "The Molten One's Gift": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/ArmourBreak1BuffIcon.webp",
+  "Kitavan Engraving": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus5.webp",
+  "Tantalum Alloy": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus1.webp",
+  "Bandit Mace": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace07.webp",
+  "Noble Tower Shield": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Tower07.webp",
+  "Heavy Plate": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr07.webp",
+  "Noble Greathelm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr05.webp",
+  "Feathered Mitts": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr05.webp",
+  "Carved Greaves": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStr05.webp",
+  "Bloodstone Amulet": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
+  "Bolstering Yell": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/WarCryEffect.webp",
+  "Battle Trance": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/Rage.webp",
+  "Momentum": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/legstrength.webp",
+  "Light on your Feet": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/legstrength.webp",
+  "Coal Stoker": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaFireResistAppliesToColdLightning.webp",
+  "Fire Resistance": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaNode.webp",
+  "Impale": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/ImpaleSupport.webp",
+  "Enraged Warcry I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/EnragedWarcrySupport.webp",
+  "Cooldown Recovery II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/CooldownReductionSupport.webp",
+  "Urgent Totems II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/TotemPlacementSpeedSupport.webp",
+  "Hardy Totems II": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/MoreTotemLifeSupport.webp",
+  "Precision I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/PrecisionSupport.webp",
+  "Scavenged Plating": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteScavengedPlating.webp",
+  "Prolonged Duration I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/MoreDurationSupport.webp",
+  "Torment Club": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace01.webp",
+  "Blacksteel Tower Shield": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Tower01.webp",
+  "Glorious Plate": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr01.webp",
+  "Guardian Greathelm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr11.webp",
+  "Grand Mitts": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr01.webp",
+  "Bulwark Greaves": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStr02.webp",
+  "Tempered Defences": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/dmgreduction.webp",
+  "Adrenaline Rush": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/increasedrunspeeddex.webp",
+  "Polished Iron": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/passives/dmgreduction.webp"
+ },
+ "fonte": {
+  "tipo": "etapas",
+  "pasta": "builds-teste/starter-warrior-shieldwall-smith",
+  "etapas": [
+   15,
+   22,
+   30,
+   31,
+   45,
+   60,
+   65,
+   75
+  ]
+ }
+}

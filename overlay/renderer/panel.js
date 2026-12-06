@@ -746,7 +746,7 @@
     const ic = g.icons || {};
     const im = (name, cls) => (ic[name] ? `<img class="${cls}" src="${esc(iconUrl(ic[name]))}" alt="" loading="lazy">` : '');
     const port = g.img && (g.img.asc || g.img.cls);
-    let h = `<div class="bd-head gd-head">${port ? `<img class="gd-port" src="${esc(iconUrl(port))}" alt="">` : ''}<div>${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span> <button class="link small" data-open="1">abrir o guia</button></div></div>`;
+    let h = `<div class="bd-head gd-head">${port ? `<img class="gd-port" src="${esc(iconUrl(port))}" alt="">` : ''}<div>${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span>${g.url ? ' <button class="link small" data-open="1">abrir o guia</button>' : ''}</div></div>`;
     if (g.warn) h += `<div class="it-line muted small">${esc(g.warn)}</div>`;
     if (steps.length) {
       h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;

@@ -1,8 +1,11 @@
-"""Gera renderer/data/guides.js: guias de build (Mobalytics) que o overlay mostra na aba Guia e na bússola.
+"""Gera renderer/data/guides.js: guias de build (Mobalytics ou do Finder) que o overlay mostra na aba Guia e na bússola.
 
-Duas fontes por guia:
+Três fontes por guia:
   tools/cache/guias/<slug>.json   documento bruto baixado do site (fora do git). Baixar com:
                                   npx electron tools/guia/baixar.js mobalytics.gg/poe-2/builds/<slug> tools/cache/guias/<slug>.json
+  tools/guia/<slug>.guia.json     guia pronto, no formato do guides.js, feito pelo Finder de uma build por etapas
+                                  (python -m src.lab.guide_export builds-teste/<pasta>); sem ícones: recebe os dos
+                                  outros guias pelo nome (fill_icons)
   tools/guia/<slug>.passos.json   passos da build escritos à mão, em português, presos à zona da rota (opcional)
 
 Do bruto saem só os dados: gemas e suportes por variante, ordem dos notáveis, prioridade de gear, regex da loja e as
@@ -172,6 +175,27 @@ def convert(slug: str, doc: dict) -> dict:
             "img": {k: v for k, v in (("cls", tag_img.get("class")), ("asc", tag_img.get("ascendancy"))) if v}, "icons": icons}
 
 
+def fill_icons(guides: dict) -> None:
+    """Nome sem ícone num guia (gem, support, base ou nó) recebe o ícone que outro guia já traz para o mesmo
+    nome; os guias do Finder (builds por etapas) chegam sem o que o RePoE não cobre."""
+    pool = {}
+    for g in guides.values():
+        pool.update(g.get("icons") or {})
+    for g in guides.values():
+        icons = g.setdefault("icons", {})
+        names = set()
+        for v in g.get("variants") or []:
+            for x in v.get("gems") or []:
+                names.add(x.get("n"))
+                names.update(x.get("sup") or [])
+            names.update(v.get("gear") or [])
+            names.update((v.get("tree") or {}).get("ord") or [])
+            names.update((v.get("tree") or {}).get("asc") or [])
+        for n in names:
+            if n and n not in icons and n in pool:
+                icons[n] = pool[n]
+
+
 def load_old() -> dict:
     if not os.path.exists(OUT):
         return {}
@@ -185,6 +209,10 @@ def main() -> int:
     for p in sorted(glob.glob(os.path.join(RAW, "*.json"))):
         slug = os.path.splitext(os.path.basename(p))[0]
         guides[slug] = convert(slug, json.load(io.open(p, encoding="utf8")))
+    for p in sorted(glob.glob(os.path.join(STEPS, "*.guia.json"))):   # guias do Finder (builds por etapas)
+        slug = os.path.basename(p)[:-len(".guia.json")]
+        guides[slug] = json.load(io.open(p, encoding="utf8"))
+    fill_icons(guides)
     for slug, g in guides.items():
         for k in ("steps", "play", "warn"):
             g.pop(k, None)
@@ -207,7 +235,8 @@ def main() -> int:
     if errs:
         print("\n".join(errs))
         return 1
-    head = "// GERADO por tools/guia.py: não editar. Fontes: tools/cache/guias/*.json (site) e tools/guia/*.passos.json (passos).\n"
+    head = ("// GERADO por tools/guia.py: não editar. Fontes: tools/cache/guias/*.json (site), tools/guia/*.guia.json "
+            "(Finder, builds por etapas) e tools/guia/*.passos.json (passos).\n")
     body = json.dumps(guides, ensure_ascii=False, separators=(",", ":"))
     io.open(OUT, "w", encoding="utf8", newline="\n").write(head + "window.GUIDES = " + body + ";\n")
     for slug, g in guides.items():

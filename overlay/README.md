@@ -46,7 +46,7 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   Trial of Chaos no Ato 3): opção em ⚙, ligada por padrão.
 - **Recompensas de quest são permanentes e iguais para todas as classes** (+resistências, +spirit, +vida, slot de
   charm, pontos de passiva, Uncut Skill Gem): `renderer/data/rewards.js`. Não há gema por classe.
-- **Guia**: guia de build do Mobalytics escolhido em ⚙. Mostra o que fazer no ato (cada passo com a zona, o nível ou o item que o libera), como jogar, gemas e suportes, ordem dos notáveis, prioridade de gear e a regex da loja. Os passos da zona atual aparecem também sob o passo da rota e no trilho da bússola ("build aqui"). Para incluir outro guia: `npx electron tools/guia/baixar.js mobalytics.gg/poe-2/builds/<slug> tools/cache/guias/<slug>.json` e `python -I tools/guia.py`; os passos por zona são escritos à mão em `tools/guia/<slug>.passos.json` (sem esse arquivo o guia entra só com os dados).
+- **Guia**: guia de build do Mobalytics escolhido em ⚙. Mostra o que fazer no ato (cada passo com a zona, o nível ou o item que o libera), como jogar, gemas e suportes, ordem dos notáveis, prioridade de gear e a regex da loja. Os passos da zona atual aparecem também sob o passo da rota e no trilho da bússola ("build aqui"). Para incluir outro guia: `npx electron tools/guia/baixar.js mobalytics.gg/poe-2/builds/<slug> tools/cache/guias/<slug>.json` e `python -I tools/guia.py`; os passos por zona são escritos à mão em `tools/guia/<slug>.passos.json` (sem esse arquivo o guia entra só com os dados). Uma build por etapas do Finder (`builds-teste/<pasta>/L<nível>.xml`) também vira guia: `python -m src.lab.guide_export <pasta> --name "..."` na pasta do Finder escreve `tools/guia/<pasta>.guia.json` (um ato por etapa mais próxima do fim do ato; gems, árvore, gear e regex da etapa; ícones do mesmo CDN) e regenera o `guides.js`; o "como jogar" por ato vai no `.passos.json` como nos outros.
 - **Antes de começar** (⚙ e, no primeiro passo, na aba Itens): checklist das configurações do jogo que valem para o rush (transparência do mapa, tecla de dodge roll, alocação rápida de atributo, restrições de gem desligadas, canais de áudio). Nas cidades a aba Itens mostra os atalhos de clique nos NPCs (Ctrl+clique no Hooded One identifica, Alt+clique abre o respec, Alt+clique direito no gambler) e quem é o gambler, o marcial e a caster do ato (`renderer/data/tips.js`).
 - **Itens (📦)**: tiers de bota (velocidade), vida, resistências, +nível de skills, dano de arma, spirit, frascos e charms por nível de área, gerados
   do RePoE (`tools/items.py`). Sem sockets de link: a skill escala por nível de gema e supports.
@@ -200,6 +200,18 @@ ato (L15, L32, L45, L53, L64) e depois L75 e L90. Ao terminar, o painel passa a 
 Leva 1 a 3 min. Os números das etapas são do PoB e o juiz costuma reprovar (bases brancas não dão atributo; encaixe de joia sem
 joia; 4 supports na campanha): é o guia medido, não uma build aprovada. O que o guia diz e o PoB não recebe vai em `avisos`
 (gems que o catálogo não tem, nós que o PoB podou, uniques).
+
+## Guia a partir de uma build por etapas do Finder
+
+O caminho inverso do import: `python -m src.lab.guide_export builds-teste/<pasta> --name "..." [--slug] [--author] [--url]`
+lê os `L<nível>.xml` da pasta (o que `lab stages` gera) e escreve `tools/guia/<slug>.guia.json` no formato do `guides.js`:
+uma variante por ato com a etapa de nível mais próximo do fim do ato (A1 L15, A2 L32, A3 L45, A4 L53, interlúdio L64, pelos
+inícios de ato de `stages.RESIST_PENALTY`; empate fica com a menor; `L<nível> respec - ...` vale no lugar da etapa do mesmo
+nível), com as gems e supports da etapa (grupos concedidos por item ou nó ficam de fora; set II marcado), a árvore na ordem
+de alocação (ids, notáveis, keystones, ascendência), as bases equipadas e a regex da loja das `Notes`. Os ícones vêm do mesmo
+CDN dos guias do site: nós pela arte do `tree.json`, gems e bases pelo RePoE (`src/assets.py`); o que faltar, `tools/guia.py`
+completa pelo nome dos outros guias. O aviso e o "como jogar" por ato vão em `tools/guia/<slug>.passos.json`. Sem `url`, o
+cartão não mostra "abrir o guia". Exemplo: `starter-warrior-shieldwall-smith` (Smith of Kitava, Shield Wall, starter SSF).
 
 O cartão **Guia de build** é o rodapé das colunas da esquerda e do centro e ocupa a altura que sobra: gems do ato com o ícone
 da skill e os suportes com ícone (verde/vermelho = já está ou falta no personagem), nível da sua gem contra o do guia e os
