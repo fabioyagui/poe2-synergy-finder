@@ -2,7 +2,7 @@
  "name": "Smith of Kitava · Shield Wall (starter SSF)",
  "author": "Finder (lab)",
  "url": "",
- "updated": "2026-11-08",
+ "updated": "2026-12-06",
  "cls": "Warrior",
  "asc": "Smith of Kitava",
  "variants": [
@@ -14,22 +14,16 @@
     {
      "n": "Boneshatter",
      "sup": [
+      "Fire Attunement",
       "Impact Shockwave",
       "Magnified Area I"
      ],
      "lv": 5
     },
     {
-     "n": "Mace Strike",
-     "sup": [
-      "Concentrated Area",
-      "Fire Attunement"
-     ],
-     "lv": 5
-    },
-    {
      "n": "Rolling Slam",
      "sup": [
+      "Concentrated Area",
       "Rapid Attacks I"
      ],
      "lv": 5
@@ -98,7 +92,7 @@
     "Lazuli Ring",
     "Wide Belt"
    ],
-   "regex": "slim mace|tower|phys|life|to arm|wide|amber|soldier|iron|riveted|lazuli"
+   "regex": "slim mace|tower|phys|to arm|life|iron|riveted|lazuli|wide|soldier|amber"
   },
   {
    "title": "Ato 2 · etapa L31",
@@ -236,7 +230,7 @@
     "Lazuli Ring",
     "Plate Belt"
    ],
-   "regex": "plated mace|tower|phys|life|to arm|regen|plate|amber|spired|steel|bolstered|trimmed|lazuli|ruby"
+   "regex": "plated mace|tower|phys|regen|life|to arm|trimmed|bolstered|lazuli|plate|spired|steel|amber|ruby"
   },
   {
    "title": "Ato 3 · etapa L45",
@@ -399,7 +393,7 @@
     "Lazuli Ring",
     "Sinew Belt"
    ],
-   "regex": "morning star|tower|life|phys|um mana|to arm|regen|sinew|amber|commander|juggernaut|detailed|plated|lazuli|ruby"
+   "regex": "morning star|tower|life|phys|regen|um mana|to arm|plated|detailed|lazuli|sinew|commander|juggernaut|amber|ruby"
   },
   {
    "title": "Ato 4 · etapa L60",
@@ -589,7 +583,7 @@
     "Lazuli Ring",
     "Sinew Belt"
    ],
-   "regex": "bandit mace|tower|life|fire r|phys|um mana|streng|to arm|regen|sinew|bloodstone|noble|heavy|feathered|carved|lazuli|ruby"
+   "regex": "bandit mace|tower|life|fire r|phys|um mana|regen|to arm|streng|carved|feathered|lazuli|sinew|noble|heavy|bloodstone|ruby"
   },
   {
    "title": "Interlúdio · etapa L65",
@@ -806,7 +800,7 @@
     "Lazuli Ring",
     "Sinew Belt"
    ],
-   "regex": "torment club|tower|life|fire r|streng|phys|melee|um mana|to arm|ed arm|regen|sinew|bloodstone|guardian|glorious|grand|bulwark|lazuli|ruby"
+   "regex": "torment club|tower|life|fire r|streng|phys|melee|um mana|to arm|ed arm|regen|bulwark|grand|lazuli|sinew|guardian|glorious|bloodstone|ruby"
   }
  ],
  "picks": [],
@@ -816,12 +810,11 @@
  },
  "icons": {
   "Boneshatter": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteBoneshatter.webp",
+  "Fire Attunement": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/AddedFireDamageSupport.webp",
   "Impact Shockwave": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/ImpactShockwaveSupport.webp",
   "Magnified Area I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/IncreasedAreaOfEffectSupport.webp",
-  "Mace Strike": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/OneHandMaceDefaultSkill.webp",
-  "Concentrated Area": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/ConcentratedEffectSupport.webp",
-  "Fire Attunement": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/AddedFireDamageSupport.webp",
   "Rolling Slam": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteDoubleSlam.webp",
+  "Concentrated Area": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/ConcentratedEffectSupport.webp",
   "Rapid Attacks I": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/FasterAttack.webp",
   "Infernal Cry": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/BruteInfernalCry.webp",
   "Tireless": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/Support/TirelessSupport.webp",

@@ -35,5 +35,7 @@ supports no plano. Support troca de skill sem custo, então a ordem de corte imp
 
 O L15 põe Concentrated Area e Fire Attunement no Mace Strike. Mace Strike não é de área (Concentrated não faz nada) e o
 XML da etapa usa a variante de duas mãos da gem (`Melee2HMacePlayer`) com uma maça de uma mão: o PoB não calcula o grupo
-e o juiz não viu. Os dois supports rendem +27% e +32% em Boneshatter e Rolling Slam. Pendente: refazer o bloco L1 de
-`montar.py` e regerar as etapas, o guia do painel e os `.build` do jogo.
+e o juiz não viu. Os dois supports rendem +27% e +32% em Boneshatter e Rolling Slam. Refeito no mesmo dia (autor: "Sim, refazer L15"): bloco L1 de
+`montar.py` com Boneshatter + Fire Attunement + Impact Shockwave + Magnified Area I e Rolling Slam + Concentrated Area +
+Rapid Attacks I, Mace Strike fora; etapas regeradas (L15 TotalDPS 80,2 → 101,7 no Boneshatter, juiz aprovado nas 8 etapas),
+guia do painel e `.build` do jogo regerados.
