@@ -136,6 +136,25 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
   sorteado, então a bússola mostra a regra do guia para o marco em que você diz estar, não a direção real. Setas
   N/NE/... valem porque a câmera é fixa; "oposto à entrada", "cole numa parede" e afins são glifos. Cidades e zonas
   sem marcos (quase todos os Interlúdios) não mostram nada. Nenhum marco foi conferido no jogo.
+- **HUD mínimo (uma linha na borda da tela do jogo)**, desde 2026-12-07, ideia tirada do overlay do Guia do Exilado
+  (Zahduk): uma terceira janela igual à da bússola (tela cheia, transparente, nunca recebe clique) que desenha só uma
+  linha embaixo (ou em cima, em ⚙): `ATO 1 · FREYTHORN` (ato e zona real do Client.txt) · `▸` o passo atual da rota
+  (com a zona do passo na frente quando você está noutra) · `★` o bônus permanente desta área por ganhar (ou `✓` já
+  ganho) com a quest que o dá · a regex da loja quando você está na cidade (a etapa da build do Finder no seu nível,
+  senão a build por etapas da aba Regex, senão o guia) · os totais: bônus ganhos/29, pontos de passiva/24, Spirit/100.
+  **Ctrl+Alt+U** liga e desliga; em ⚙ ficam a borda, o tamanho, a opacidade e se a regex aparece. Ligado por padrão,
+  mas só aparece com a rota posicionada. O estado é o mesmo retrato que a principal manda ao painel (`panel:sync`),
+  enxuto, repassado por `hud:state`, então o HUD acompanha mesmo com o painel fechado. Dev: `--screenshot` grava
+  `<png>-hud.png` (na captura a janela desenha fora da tela, `offscreen`, e nunca aparece).
+- **Bônus permanentes da campanha** (`renderer/data/bonus.js`, gerado por `python -I tools/bonus.py`): 29 bônus por
+  área. Os 24 pontos de passiva vêm dos passos `sp` da rota (12 passos, Kingsmarch incluído); os outros 17
+  (resistência, Spirit, vida, slot de charm, armadura, mana, flasks, velocidade) vêm do bloco `questRewards` de um
+  guia do Mobalytics guardado em `tools/cache/guias/` (texto do modificador do jogo), cada um preso ao passo da rota em
+  que se ganha. O painel mostra o cartão **Bônus permanentes** (Gearing) com os bônus do ato: `✓` ganho, `○` por
+  ganhar, dourado = a zona em que você está; o clique marca à mão (`bonusDone` na config). Um bônus conta como ganho
+  quando foi marcado, quando o passo da rota já ficou para trás ou, para pontos, quando o Client.txt já contou pontos
+  suficientes (`You have received N Passive Skill Points`, na ordem da rota; `renderer/bonus-lib.js`). É a melhor
+  inferência do overlay, não uma leitura do jogo.
 - **Build do Finder (🧪)**: as etapas da build por etapas escolhida em ⚙ (`/api/pob/stages`, `/api/pob/stages/builds`
   do Finder). Com o Finder fechado o painel avisa e o resto segue normal.
 - **Consertar (🩺)**: o seu personagem contra um alvo, o mais longe primeiro, medido no PoB 2 headless do Finder
@@ -233,6 +252,8 @@ da skill.
 - `src/logwatcher.js` — lê o `Client.txt` do PoE 2 (`Generating level`, `is now level`, `Passive Skill Points`).
 - `src/config.js` — config em `%APPDATA%\poe2-rush-overlay\config.json`, detecção do `Client.txt`.
 - `renderer/data/route.js` — **a rota**. `renderer/data/rewards.js` — recompensas permanentes por quest.
+- `renderer/data/bonus.js` — bônus permanentes por área (gerado por `tools/bonus.py`); `renderer/bonus-lib.js` — quais já foram ganhos (painel e HUD).
+- `renderer/hud.html`, `hud.js` — HUD mínimo (uma linha na borda da tela do jogo). `renderer/compass.html`, `compass.js` — bússola.
 - `renderer/data/areas.js`, `classes.js`, `items.js` — gerados (`tools/areas.py`, `tools/classes.py`, `tools/items.py`).
 - `renderer/data/items-notes.js` — notas de itens por zona (à mão). `layouts.js`, `maps.js` — vazios por enquanto; `mappins.js` — pinos do mapa do ato, escrito por `tools/mappins/gerar.js`.
 - `renderer/app.js` — lógica do overlay. `renderer/actmap.js` — mapa do ato (pinos do jogo ou layout automático).

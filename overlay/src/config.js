@@ -40,6 +40,12 @@ const DEFAULTS = {
   // começam desligadas. Ctrl+Alt+H mostra o overlay; Ctrl+Alt+B liga a bússola.
   overlayShown: false,
   compass: { on: false, side: 'left' },
+  // HUD mínimo (renderer/hud.html, 2026-12-07): uma linha na borda da tela do jogo, que nunca recebe clique, com
+  // ato · área · próximo passo · bônus permanente da área · regex da loja (na cidade) · totais dos bônus. Ligado por
+  // padrão (só aparece com a rota posicionada); Ctrl+Alt+U liga/desliga. pos: bottom | top; size e opacity do traço.
+  hud: { on: true, pos: 'bottom', size: 1.0, opacity: 0.85, regex: true },
+  // bônus permanentes marcados à mão no painel: id de renderer/data/bonus.js -> true (ganho) | false (por ganhar)
+  bonusDone: {},
   // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba dos detalhes, tamanho da fonte,
   // bloco de detalhes (abas Zona / Guia / Build / Consertar) aberto ou dobrado
   panel: { on: true, bounds: null, tab: 'zona', fontScale: 1.0, details: false },
@@ -57,7 +63,9 @@ const DEFAULTS = {
     compassPrev: 'F7',
     toggleCompass: 'Ctrl+Alt+B',
     // painel do 2º monitor: abrir/fechar
-    togglePanel: 'Ctrl+Alt+P'
+    togglePanel: 'Ctrl+Alt+P',
+    // HUD mínimo: ligar/desligar
+    toggleHud: 'Ctrl+Alt+U'
   }
 };
 
@@ -70,7 +78,7 @@ function loadConfig() {
     const raw = fs.readFileSync(configPath(), 'utf8');
     const saved = JSON.parse(raw);
     const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
-    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) }, panel: { ...DEFAULTS.panel, ...(saved.panel || {}) } };
+    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) }, panel: { ...DEFAULTS.panel, ...(saved.panel || {}) }, hud: { ...DEFAULTS.hud, ...(saved.hud || {}) } };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULTS));
   }

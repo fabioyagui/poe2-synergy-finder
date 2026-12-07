@@ -77,7 +77,7 @@ function createWindow() {
   const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
   win.on('moved', saveBounds);
   win.on('resized', saveBounds);
-  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (panelWin) panelWin.close(); });
+  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (hudWin) hudWin.close(); if (panelWin) panelWin.close(); });
   win.on('restore', () => {
     win.setSkipTaskbar(true);
     win.setAlwaysOnTop(true, 'screen-saver');
@@ -104,6 +104,10 @@ function createWindow() {
             await new Promise((r) => setTimeout(r, 600));
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-compass.png', (await compassWin.webContents.capturePage()).toPNG());
           }
+          if (hudWin) {   // dev: o HUD também (na captura ele desenha fora da tela: offscreen)
+            await new Promise((r) => setTimeout(r, 500));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-hud.png', (await hudWin.webContents.capturePage()).toPNG());
+          }
           if (panelWin) {   // dev: o painel do 2º monitor também
             if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, PANEL_WAIT)); }
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-panel.png', (await panelWin.webContents.capturePage()).toPNG());
@@ -128,6 +132,7 @@ function registerHotkeys() {
         if (action === 'compassNext') { compassStep(1); return; }
         if (action === 'compassPrev') { compassStep(-1); return; }
         if (action === 'togglePanel') { togglePanel(); return; }
+        if (action === 'toggleHud') { config.hud = { ...(config.hud || {}), on: !(config.hud && config.hud.on !== false) }; saveConfig(config); sendHud(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
         if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
         if (win) win.webContents.send('hotkey', action);
       });
@@ -200,6 +205,51 @@ function createCompass() {
   compassWin.on('closed', () => { compassWin = null; compassReady = false; });
 }
 ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
+
+// ---- HUD mínimo: uma linha na borda da tela do jogo (2026-12-07, ideia tirada do Guia do Exilado) ----
+// Ato · área · próximo passo · bônus permanente da área · regex da loja · totais dos bônus. A janela é igual à da
+// bússola (tela cheia, transparente, nunca recebe clique nem foco); a página (renderer/hud.js) desenha só a linha.
+// O estado é o retrato que a principal manda ao painel (`panel:sync`), enxuto, mais a bússola e a config do HUD;
+// vai a cada sendPanel, então o HUD acompanha mesmo com o painel fechado.
+let hudWin = null;
+let hudReady = false;
+function hudState() {
+  const h = config.hud || {};
+  return { on: h.on !== false, pos: h.pos || 'bottom', size: h.size || 1, opacity: h.opacity == null ? 0.85 : h.opacity, regex: h.regex !== false, hotkeys: config.hotkeys || {} };
+}
+function hudSnap(s) {
+  if (!s) return null;
+  return { idx: s.idx, stepId: s.stepId, lastArea: s.lastArea, lastZone: s.lastZone, playerLevel: s.playerLevel, points: s.points || 0, cfg: s.cfg,
+    build: { stages: (s.build || {}).stages || null }, rx: { list: (s.rx || {}).list || [] } };
+}
+function syncHudWindow() {
+  if (!hudWin || hudWin.isDestroyed()) return;
+  if (hudState().on && !HIDE_INGAME) { if (!hudWin.isVisible()) { hudWin.showInactive(); hudWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  else if (hudWin.isVisible()) hudWin.hide();
+}
+function sendHud() {
+  if (hudWin && !hudWin.isDestroyed() && hudReady) hudWin.webContents.send('hud:state', { hud: hudState(), snap: hudSnap(panelSnap), compass: compassState() });
+  syncHudWindow();
+}
+function createHud() {
+  const ref = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const b = COMPASS_SIZE || ref.bounds;
+  hudWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false, transparent: true, backgroundColor: '#00000000', alwaysOnTop: true, skipTaskbar: true,
+    resizable: false, movable: false, focusable: false, hasShadow: false, fullscreenable: false, show: false,
+    title: 'PoE2 Rush Overlay: HUD',
+    // na captura de dev (HIDE_INGAME) a janela não aparece na tela: desenha fora dela (offscreen) só para o PNG
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, offscreen: HIDE_INGAME }
+  });
+  hudWin.setIgnoreMouseEvents(true);
+  hudWin.setAlwaysOnTop(true, 'screen-saver');
+  hudWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  hudWin.loadFile(path.join(__dirname, 'renderer', 'hud.html'));
+  hudWin.once('ready-to-show', () => { if (hudWin && hudState().on && !HIDE_INGAME) hudWin.showInactive(); });
+  hudWin.on('closed', () => { hudWin = null; hudReady = false; });
+}
+ipcMain.on('hud:ready', () => { hudReady = true; sendHud(); });
 // A janela da bússola não recebe o mouse, então o main avisa onde o cursor está: a página apaga o trilho ou a
 // seta enquanto o cursor estiver em cima (ex.: inventário aberto por baixo do trilho).
 let compassCursor = '';
@@ -227,6 +277,7 @@ function panelDisplay() {
   return all.find((d) => d.id !== mine.id) || mine;
 }
 function sendPanel() {
+  sendHud();
   if (!panelWin || panelWin.isDestroyed() || !panelReady || !panelSnap) return;
   panelWin.webContents.send('panel:state', { ...panelSnap, compass: compassState() });
 }
@@ -376,7 +427,7 @@ ipcMain.handle('config:set', (e, patch) => {
   const prevClient = config.clientTxt;
   const prevHk = JSON.stringify(config.hotkeys);
   // os objetos aninhados são mesclados com o que já havia (um patch { panel: { details } } não pode apagar bounds/tab/fontScale)
-  const prev = { hotkeys: config.hotkeys || {}, finder: config.finder || {}, guide: config.guide || {}, compass: config.compass || {}, panel: config.panel || {} };
+  const prev = { hotkeys: config.hotkeys || {}, finder: config.finder || {}, guide: config.guide || {}, compass: config.compass || {}, panel: config.panel || {}, hud: config.hud || {}, bonusDone: config.bonusDone || {} };
   config = { ...config, ...patch };
   for (const k of Object.keys(prev)) if (patch[k]) config[k] = { ...prev[k], ...patch[k] };
   saveConfig(config);
@@ -553,6 +604,7 @@ if (!gotLock && !SCREENSHOT) {
   app.whenReady().then(() => {
     createWindow();
     createCompass();
+    createHud();
     // o painel é a tela principal (2026-12-05): abre sempre, mesmo que uma config antiga guarde panel.on = false
     createPanel();
     registerHotkeys();

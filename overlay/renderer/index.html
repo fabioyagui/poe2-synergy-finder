@@ -232,6 +232,14 @@
           <span>Bússola na tela (seta + marcos da zona atual)</span>
           <select id="compassSide" title="Lado do trilho de marcos"><option value="right">trilho à direita</option><option value="left">trilho à esquerda</option></select>
         </label>
+        <label class="field row" title="Uma linha na borda da tela do jogo, que nunca recebe clique: ato e área, o próximo passo, o bônus permanente da área (pontos, Spirit, resistência...), a regex da loja quando você está na cidade e os totais dos bônus. Ctrl+Alt+U liga/desliga.">
+          <input id="hudOn" type="checkbox">
+          <span>HUD mínimo (uma linha: ato · área · passo · bônus da área · regex na cidade)</span>
+          <select id="hudPos" title="Borda da tela"><option value="bottom">embaixo</option><option value="top">em cima</option></select>
+          <select id="hudSize" title="Tamanho"><option value="0.85">menor</option><option value="1">normal</option><option value="1.2">maior</option><option value="1.4">bem maior</option></select>
+          <select id="hudOpacity" title="Opacidade"><option value="0.55">55%</option><option value="0.7">70%</option><option value="0.85">85%</option><option value="1">100%</option></select>
+          <input id="hudRegex" type="checkbox" title="Mostrar a regex da loja na cidade"><span title="Mostrar a regex da loja quando você está na cidade">regex</span>
+        </label>
         <label class="field row" title="Janela de tela cheia no outro monitor com tudo o que este overlay sabe: onde você está, o que fazer, itens, regex, guia e mapa do ato. Ctrl+Alt+P abre/fecha.">
           <input id="panelOn" type="checkbox">
           <span>Painel no 2º monitor (abre no monitor em que o overlay não está)</span>

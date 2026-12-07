@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>PoE2 Rush Overlay: HUD</title>
+<style>
+/* HUD mínimo: uma linha na borda da tela do jogo, que nunca recebe clique (a janela é igual à da bússola).
+   Desenhada para 1080 de altura; hud.js aplica zoom = altura da tela / 1080 x o tamanho escolhido em ⚙. */
+:root { --text:#e7e4dc; --muted:#9a978d; --gold:#d7b65c; --gold2:#f1d58a; --ok:#7fd68a; --blue:#6fb3e0; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:100%; height:100%; overflow:hidden; background:transparent; font-family:"Segoe UI","Segoe UI Symbol","Noto Sans",Arial,sans-serif; color:var(--text); user-select:none; }
+body.off #bar { display:none; }
+#bar { position:absolute; left:50%; bottom:0; transform:translateX(-50%); display:flex; align-items:center; max-width:1760px; height:30px; padding:0 6px; background:rgba(14,14,18,0.84); border:1px solid rgba(215,182,92,0.4); border-bottom:0; border-radius:9px 9px 0 0; box-shadow:0 -4px 18px rgba(0,0,0,0.45); font-size:15px; line-height:28px; white-space:nowrap; }
+#bar.top { bottom:auto; top:0; border-bottom:1px solid rgba(215,182,92,0.4); border-top:0; border-radius:0 0 9px 9px; box-shadow:0 4px 18px rgba(0,0,0,0.45); }
+#bar > span { padding:0 10px; border-left:1px solid rgba(255,255,255,0.12); overflow:hidden; text-overflow:ellipsis; }
+#bar > span:first-child { border-left:0; }
+.act { color:var(--gold); font-size:12px; letter-spacing:1.4px; text-transform:uppercase; font-weight:600; }
+.act b { color:var(--gold2); font-weight:700; margin-left:7px; letter-spacing:0.6px; font-size:13px; }
+.step { max-width:640px; }
+.step .k { color:var(--muted); margin-right:6px; }
+.step .z { color:var(--gold2); margin-right:6px; }
+.bonus { color:var(--ok); }
+.bonus.done { color:var(--muted); }
+.bonus i { font-style:normal; color:var(--muted); margin-left:7px; font-size:13px; }
+.rx { color:var(--blue); font-family:Consolas,"Cascadia Mono",monospace; font-size:13px; max-width:760px; }
+.rx .k { color:var(--muted); font-family:"Segoe UI",Arial,sans-serif; margin-right:6px; }
+.tot { color:var(--muted); font-size:12.5px; letter-spacing:0.3px; }
+.tot b { color:var(--text); font-weight:600; }
+</style>
+</head>
+<body class="off">
+<div id="bar"></div>
+<script src="data/areas.js"></script>
+<script src="data/route.js"></script>
+<script src="data/guides.js"></script>
+<script src="data/bonus.js"></script>
+<script src="bonus-lib.js"></script>
+<script src="hud.js"></script>
+</body>
+</html>

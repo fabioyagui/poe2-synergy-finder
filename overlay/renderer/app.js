@@ -32,6 +32,7 @@
     guideOpen: false,   // janela do guia (📐) aberta; guideArea = zona que ela mostra
     guideArea: null,
     timerHandle: null,
+    points: 0,            // pontos de passiva recebidos nesta run (Client.txt): progresso dos bônus permanentes
     visited: new Set()   // area ids entered in this run (replay + live)
   };
 
@@ -136,6 +137,8 @@
     }
     if (ev.type === 'points') {
       if (!ev.replay) showToast(ev.weaponSet ? `+${ev.n} ponto(s) de passiva de conjunto de arma` : `+${ev.n} ponto(s) de passiva`);
+      state.points += ev.n || 0;
+      syncPanel();
       return;
     }
     if (ev.type === 'levelup') {
@@ -185,6 +188,7 @@
     const zones = events.filter((e) => e.type === 'zone' && e.areaId);
     for (const ev of events) if (ev.type === 'levelup') { state.playerLevel = ev.level; if (ev.character) state.playerName = ev.character; if (ev.cls) noteClass(ev.cls); }
     zones.forEach((z) => state.visited.add(z.areaId));
+    state.points = events.filter((e) => e.type === 'points').reduce((a, e) => a + (e.n || 0), 0);   // a run começa no último The Riverbank do log
     if (zones.length) { state.lastZone = areaName(zones[zones.length - 1].areaId); state.lastArea = zones[zones.length - 1].areaId; }
 
     // Timer: if this run's start area (The Riverbank) is in the history, rebuild start + act splits from log timestamps.
@@ -1494,7 +1498,7 @@
       const s = cur();
       window.overlay.panelSync({
         idx: state.idx, stepId: s ? s.id : null, lastArea: state.lastArea || null, lastZone: state.lastZone || null,
-        playerLevel: state.playerLevel, visited: [...state.visited], cls: playerClass(), asc: state.detectedAsc || null,
+        playerLevel: state.playerLevel, visited: [...state.visited], cls: playerClass(), asc: state.detectedAsc || null, points: state.points,
         cfg: state.cfg, guideOpen: state.guideOpen,
         build: { stages: build.stages, info: build.info, error: build.error, loading: build.loading },
         rx: { list: rx.list, error: rx.error }, fix: { data: fix.data, error: fix.error, loading: fix.loading, importing: fix.importing, noPlan: fix.noPlan },
@@ -1560,9 +1564,10 @@
     fillSetup();
     if (!build.list.length) loadBuildList();
     { const c = state.cfg.compass || {}; $('compassOn').checked = c.on !== false; $('compassSide').value = c.side || 'left'; }
+    { const h = state.cfg.hud || {}; $('hudOn').checked = h.on !== false; $('hudPos').value = h.pos || 'bottom'; $('hudSize').value = h.size || 1; $('hudOpacity').value = h.opacity == null ? 0.85 : h.opacity; $('hudRegex').checked = h.regex !== false; }
     $('panelOn').checked = !state.cfg.panel || state.cfg.panel.on !== false;
     const hk = $('hotkeys'); hk.innerHTML = '';
-    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar' };
+    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {
       const l = document.createElement('label');
       l.innerHTML = `${labels[k] || k}<input type="text" data-hk="${k}" value="${esc(v)}">`;
@@ -1623,6 +1628,11 @@
     $('buildListRefresh').addEventListener('click', () => loadBuildList());
     $('compassOn').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ compass: { on: e.target.checked } }); });
     $('compassSide').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ compass: { side: e.target.value } }); });
+    $('hudOn').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ hud: { on: e.target.checked } }); });
+    $('hudPos').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ hud: { pos: e.target.value } }); });
+    $('hudSize').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ hud: { size: parseFloat(e.target.value) || 1 } }); });
+    $('hudOpacity').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ hud: { opacity: parseFloat(e.target.value) } }); });
+    $('hudRegex').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ hud: { regex: e.target.checked } }); });
     $('regexRefresh').addEventListener('click', () => { loadRegexBuilds(); showToast('Procurando builds por etapas…'); });
     $('regexBuild').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ regexBuild: e.target.value || null }); renderRegex(cur()); });
     $('finderRoot').addEventListener('change', async (e) => { state.cfg = await window.overlay.setConfig({ finder: { root: e.target.value.trim() || 'C:\\PoE2\\poe2-synergy-finder' } }); loadRegexBuilds(); });

@@ -962,6 +962,23 @@
     h += soon.map(({ q, step }, k) => { const x = REWARDS[q]; return `<div class="reward${k === 0 && !quests.length ? '' : ' later'}"><b>${esc(x.n)}</b> <span class="z">(${esc(shortName(step.zone))})</span>: ${items(x, step.reward)}</div>`; }).join('');
     $('questBody').innerHTML = h || '<div class="line muted">Nenhuma entrega de quest no resto deste ato.</div>';
   }
+  // ---------- BÔNUS PERMANENTES do ato (data/bonus.js + bonus-lib.js): ganhos e por ganhar; o clique marca à mão ----------
+  // Ganho = marcado, passo da rota já passado ou pontos contados no Client.txt (bonus-lib.js). Dourado = a zona em que você está.
+  function renderBonus(s) {
+    const B = window.BonusLib; if (!B) return;
+    const p = B.progress(st.all, s.id, cfg(), st.snap.points || 0);
+    $('bonusTag').textContent = `${p.done}/${p.total} · pontos ${p.points}/${p.pointsTotal} · Spirit ${p.spirit}/${p.spiritTotal}`;
+    const here = st.snap.lastArea || s.area;
+    const act = p.list.filter((b) => b.act === s.act);
+    const chip = (b) => `<span class="bchip${b.ok ? ' ok' : ''}${b.area === here ? ' here' : ''}" data-bonus="${esc(b.id)}" title="${esc(b.quest)} · ${esc(b.areaName)} · ${esc(b.text)}${b.ok ? ' · ganho' : ' · por ganhar'}">${b.ok ? '✓' : '○'} ${esc(b.short)} <i>${esc(shortName(b.areaName))}</i></span>`;
+    $('bonusBody').innerHTML = act.length ? `<div class="chips">${act.map(chip).join('')}</div>` : '<div class="line muted">Nenhum bônus permanente neste ato.</div>';
+    $('bonusBody').querySelectorAll('[data-bonus]').forEach((el) => el.addEventListener('click', () => {
+      const b = p.list.find((x) => x.id === el.dataset.bonus); if (!b) return;
+      if (st.snap && st.snap.cfg) st.snap.cfg.bonusDone = { ...(cfg().bonusDone || {}), [b.id]: !b.ok };
+      window.overlay.setConfig({ bonusDone: { [b.id]: !b.ok } });
+      renderBonus(s);
+    }));
+  }
   function actLevelRange(act) {
     const lv = st.all.filter((x) => x.act === act).map((x) => (AREAS[x.area] || {}).lv).filter((v) => v);
     return lv.length ? { start: Math.min(...lv), end: Math.max(...lv) } : null;
@@ -1377,7 +1394,7 @@
     $('nextToggle').textContent = st.nextOpen ? 'esconder ▾' : 'mostrar ▸'; $('nextWrap').classList.toggle('hidden', !st.nextOpen);
     if (st.nextOpen) { renderNext(s); renderSkips(s); }
     renderChar(); renderItemPreview(); renderUrgent(); renderGuia(s);
-    renderItems(s); renderQuests(s);
+    renderItems(s); renderQuests(s); renderBonus(s);
     $('mapToggle').textContent = st.mapOpen ? 'esconder ▾' : 'mostrar ▸'; $('mapWrap').classList.toggle('hidden', !st.mapOpen);
     if (st.mapOpen) renderActMap(s);
     renderDetails(s); renderRegex(s); renderNpc(s); renderSetup(s);

@@ -16,6 +16,9 @@ contextBridge.exposeInMainWorld('overlay', {
   onCompass: (cb) => ipcRenderer.on('compass:state', (_e, st) => cb(st)),
   compassReady: () => ipcRenderer.send('compass:ready'),
   onCompassCursor: (cb) => ipcRenderer.on('compass:cursor', (_e, p) => cb(p)),
+  // HUD mínimo (renderer/hud.js): recebe o estado do main
+  onHud: (cb) => ipcRenderer.on('hud:state', (_e, st) => cb(st)),
+  hudReady: () => ipcRenderer.send('hud:ready'),
   onClickThrough: (cb) => ipcRenderer.on('click-through', (_e, on) => cb(on)),
   simulate: (ev) => ipcRenderer.invoke('simulate', ev),
   finderGet: (p) => ipcRenderer.invoke('finder:get', p),
