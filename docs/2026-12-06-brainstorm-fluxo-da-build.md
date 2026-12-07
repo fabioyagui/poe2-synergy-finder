@@ -159,6 +159,81 @@ Caltrops do zero em 2026-12-06 (L60, arma branca, supports L1):
 É uma busca gulosa sobre o que o PoB modela, não um otimizador global. Mecânica que o PoB não modela, como as duas
 auras de Caltrops do vídeo, não aparece.
 
+## Foco em recursos e sinergia (2026-12-07)
+
+Pedido do autor: a árvore pesa menos que as interações (há árvores que só correm atrás de joias), e árvore, resistência
+e defesa vêm por último, como no método do josiahyeet. O que importa primeiro é a economia de recursos: quem gera,
+quem gasta, e a sinergia entre ascendência, uniques, gems de skill e supports.
+
+**Como era (medido no PoB, Trail of Caltrops starter L60, montagem de 2026-12-06).** A árvore ficava com 28% do
+ganho (em escala log) e nenhuma das 9 escolhas era interação. Os supports sozinhos multiplicavam o número por 4,6, os
+4 notáveis sozinhos por 2,7. Pela razão "ganho no fluxo ÷ ganho sozinha", os notáveis davam 0,30–0,33: são
+"increased" e dividem a mesma soma. Os supports davam 0,78–0,98 ("more", multiplicam). A busca gulosa escolhia um
+notável cedo pelo ganho sozinho (+62%), que no fim valia +20%, e os nós entravam sem custo de caminho.
+
+**O que mudou.**
+
+- `montar` ganhou `foco`. O padrão é `recursos`: só entram peças que geram, leem, gastam ou escalam um recurso que a
+  skill toca no mapa de economia. São supports, nós de ascendência (uma ascendência por personagem, até 4 nós como
+  linhas de mod) e, na desbalanceada, uniques e lineage. Quem gera um recurso novo traz quem o usa. Quem lê um
+  recurso sem gerador no fluxo traz quem o gera. Árvore, defesa e dano genérico ficam para o foco `completo`, onde a
+  árvore entra numa fase final (padrão 2 nós), salvo o nó ligado a uma keyword que outra peça abriu.
+- A escolha soma a sinergia: ganho no fluxo + (ganho no fluxo − ganho sozinha). Cada rodada registra `sozinho` e
+  `sinergia`. A história diz se a peça só vale com as anteriores (interação), se multiplica ou se divide a soma.
+- Config honesta, também no medidor (`brainstorm.RESOURCE_CONFIG`). Condição do inimigo, carga ou buff fica ligada
+  no PoB só quando a skill ou uma peça medida gera aquele recurso. Antes tudo rodava sem condição, e uma peça que lê
+  "inimigo com maim" media 0 mesmo com a Caltrops aplicando maim.
+- O mapa errava "gera" em dois casos, e a config honesta ligaria cargas que ninguém gera. Um é a negação: a
+  Ferocity diz "cannot generate Frenzy Charges". O outro é a condição: na Empowered Sparks ("Generating a Power
+  Charge ... Empowers") e na "Additional Power Charge Chance" ("when you gain a Power Charge"). `resource_links` agora
+  trata esses casos como "lê". Antes da correção, a Falling Thunder com Empowered Sparks media +400% com power
+  charges que nada no fluxo gerava.
+- Peça cujo texto o PoB não lê é medida pela condição que ela liga, quando gera um recurso. Sem isso, vai para
+  `nao_medidos` (testar à mão).
+- Livro de recursos (`montagem.recursos`, tabela na página): por recurso, quem gera, usa, escala ou limita. "Fecha"
+  quando há gerador e usuário. Recurso usado sem gerador traz até 3 geradores como conectores a testar à mão (outra
+  skill não entra na medição).
+- Juiz (`src/lab/judge.py`): árvore, resistência e a seção Defesa só avisam. Pontos de passiva acima do orçamento,
+  soquete sem joia, resistência abaixo da meta (com quanto falta por elemento) e Defesa ausente ou sem justificativa
+  viram avisos. Pontos de ascendência continuam reprovando.
+
+**Resultados (PoB, L60, arma branca da família, supports L1, sem árvore nem gear, inimigo normal do nível).**
+
+- Trail of Caltrops, starter: a skill toca thorns (só escala), maim e energy. Dos 12 candidatos só a Thornskin II mexe
+  no número: 85,7 → 179,9 por uso (o 85,7 já conta o inimigo com maim, que a skill aplica). A economia de recursos da
+  Caltrops é pequena. O resto do dano dela vem de "more" e "increased" genéricos (foco completo).
+- Falling Thunder, starter: a skill gasta power charges, e nenhum support ou nó de ascendência sem lineage que o PoB
+  mede gera power charge. O livro mostra "power charge: usado sem gerador no fluxo" e sugere testar à mão Ailith's
+  Chimes e Guatelitzi's Ablation (supports lineage, degrau 4) e a skill Devour. O fluxo foi de 218,8 para 294,4 DPS só
+  com nós de projétil do Deadeye. Com power charges ligadas o número passa de 1.000: esse é o tamanho do conector
+  que falta.
+
+Limites: busca gulosa sobre o que o PoB modela. O mapa de economia é um conjunto de regras sobre o texto do jogo e
+ainda pode ler errado uma linha (os papéis do livro são pistas, não prova). Nós de ascendência entram como linhas
+soltas, sem caminho e sem trocar a classe da medição.
+
+## Começar por atributo (2026-12-07)
+
+"Novo brainstorm" abre agora em "Começar por atributo" (a galeria de skills continua na outra aba). O autor escolhe STR,
+DEX, INT ou uma combinação, e a op `entrada {atributos}` (`brainstorm.entry_by_attributes`) devolve as peças que pedem
+esses atributos:
+
+- **Ascendências:** classe pelo personagem do `ascendancies.min.json` do RePoE (`Metadata/Characters/StrInt/...`), arte
+  da ascendência (`passive_tree_image`, em jpg) e os notáveis de cada uma com o texto e o mapa.
+- **Armas:** classe de item pelo atributo que a maioria das bases pede (`base_items`); "skills de …" filtra as skills
+  pela arma, "uniques" filtra os uniques daquela classe.
+- **Uniques:** arte do `uniques.min.json` do RePoE (`assets.uniques()`), texto inteiro do PoB, tags, recursos do mapa e
+  degrau. O atributo é o que a base pede: `exato` (os escolhidos), `parcial` (só parte deles), `livre` (anel, amuleto,
+  cinto, joia).
+- **Skills e supports** da cor dos atributos, com os recursos do mapa.
+
+Numa combinação aparecem também as peças de um só dos atributos (`parcial`). Clicar num recurso filtra todas as abas
+pelo que mexe nele (tudo, só quem produz, só quem usa). "+ mesa" junta as peças; a mesa mostra cada recurso em comum e
+se ele fecha (alguém produz e outro usa ou escala), se falta produtor (alguém lê ou consome e ninguém produz) ou se
+ninguém usa, com um botão para achar a peça que falta. Uma skill na mesa cria o brainstorm com ela no núcleo, as outras
+peças em "Peças" e as ligações em "A interação". Os recursos genéricos (hit, duration, kill, passive) ficam fora. As
+ligações vêm do mapa de economia sobre o texto: pistas para testar, não prova de sinergia.
+
 ## Arquivos e operações
 
 - Em `builds-teste/<nome>/`:

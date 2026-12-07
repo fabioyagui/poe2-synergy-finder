@@ -14,9 +14,11 @@ from . import VERSION, storage
 
 BASE_ITEMS_URL = "https://repoe-fork.github.io/poe2/base_items.min.json"
 SKILL_GEMS_URL = "https://repoe-fork.github.io/poe2/skill_gems.min.json"
+UNIQUES_URL = "https://repoe-fork.github.io/poe2/uniques.min.json"
 CACHE_DIR = storage.DATA / "assets"
 BASE_CACHE = CACHE_DIR / "base_items.min.json"
 GEM_CACHE = CACHE_DIR / "skill_gems.min.json"
+UNIQUE_CACHE = CACHE_DIR / "uniques.min.json"
 # Backward-compatible name used by older tests/integrations.
 CACHE = BASE_CACHE
 USER_AGENT = f"PoE2-Synergy-Finder/{VERSION} (local visual asset resolver)"
@@ -84,6 +86,11 @@ def base_items() -> dict:
 
 def skill_gems() -> dict:
     return _dataset(GEM_CACHE, "skill_gems.min.json", SKILL_GEMS_URL, "de gems")
+
+
+def uniques() -> dict:
+    """Arte dos uniques (visual_identity.dds_file) por id; o texto vem do PoB."""
+    return _dataset(UNIQUE_CACHE, "uniques.min.json", UNIQUES_URL, "de uniques")
 
 
 def _index(data: dict) -> dict[str, dict]:

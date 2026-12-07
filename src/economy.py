@@ -234,6 +234,14 @@ _RULES = [
         r"(?:\brepeats?\b|additional times?|twice)[^.]{0,30}(?:per|for each|for every) (?:\w+ ){0,2}{R}",
         r"{R}[^.]{0,30}(?:\brepeats?\b|an additional time|twice|trigger\w* again)",
         r"(?:per|for each|for every) (?:\w+ ){0,2}{R}[^.]{0,30}(?:\brepeats?\b|additional (?:\w+ ){0,3}|twice)",
+        # espalhar o estado de um alvo para os vizinhos (josiahyeet, 2026-12-08): Herald of Plague "spreads its Poison",
+        # Contagion "spreads itself, Curses, and other ... Debuffs", Hex Bloom "Curses ... spread to enemies"
+        # (o "to" separa de "creates a spreading Aftershock" e "spreading Chilled Ground around")
+        r"\bspread(?:s|ing)? (?:\w+,? ){0,4}{R}[^.]{0,70}\bto\b", r"{R}[^.]{0,40}\bspreads? to\b",
+        # explodir quando o alvo afetado morre: Fiery Death "Enemies Ignited ... explode on death", Rupture the Flesh
+        # "Cursed Enemies Killed by you ... Explode", Bursting Plague "an enemy Poisoned by a supported skill dies"
+        r"{R}[^.]{0,60}\bexplode\w*(?: \w+){0,5} on death", r"{R}[^.]{0,30}\b(?:killed|dies|die)\b[^.]{0,90}\bexplode",
+        r"when an enemy {R}[^.]{0,40}\bdies\b",
     ]),
     ("CONSUMES", [
         r"(?:consum|spend|sacrific|expend|detonat|remov)\w*(?: \w+){0,5} {R}",
@@ -320,6 +328,9 @@ def verbs_for(clause: str, start: int, end: int, resource: str) -> list[str]:
     # Evento não é "produzido": "inflict X on Hit" lê o hit.
     if category == "event":
         found = ["READS" if v == "PRODUCES" else v for v in found]
+    # Totem ou minion que explode ao morrer não replica nada: a regra de "explode na morte" é para estado de inimigo.
+    if category == "entity" and "REPLICATES" in found and re.search(r"\bexplode", window, re.I):
+        found = [v for v in found if v != "REPLICATES"]
     found = list(dict.fromkeys(found))
     structural = [v for v in found if v in _STRUCTURAL][:2]
     if structural:
@@ -376,11 +387,22 @@ MAGNITUDE = [
     # Stone" / "their Explicit Modifiers are transformed into more powerful related Modifiers"
     ("item transformation", "AMPLIFIES", 3,
      re.compile(r"\bbase type transformed\b|\bmodifiers are transformed into more powerful\b", re.I)),
+    # PoE 2, josiahyeet (2026-12-08): um hit grande num alvo vira o pacote inteiro quando o estado do alvo passa para os
+    # vizinhos. Espalha: Contagion, Herald of Plague, Hex Bloom, Fan the Flames. Explode na morte: Fiery Death, Bursting
+    # Plague, Rupture the Flesh/Soul. A família vale para qualquer ailment; qual ailment vem pelas regras de REPLICATES.
+    ("ailment spread", "REPLICATES", 3,
+     # explosão só de inimigo ("Totems ... explode on death" da Tawhoa's Tending é outra coisa)
+     re.compile(r"\bspread(?:s|ing)?\b[^.]{0,80}\b(?:enem|nearby|within|to other)|\bspreads? (?:its|the|itself)\b|"
+                r"\b(?:enem\w*|targets?)\b[^.]{0,90}\b(?:dies?|death|killed|slain)\b[^.]{0,90}\bexplode|"
+                r"\b(?:enem\w*|targets?)\b[^.]{0,90}\bexplode\w*(?: \w+){0,5} on (?:death|kill)|"
+                # Herald of Blood "killing an enemy with Blood Loss will cause a bloody explosion"; Herald of Ice
+                # "Enemies you Shatter explode"
+                r"\bkilling an? (?:\w+ ){0,2}enemy\b[^.]{0,60}\bexplosion|\benemies you \w+ explode\b", re.I)),
 ]
 MAGNITUDE_CATEGORY = {"damage as extra": "stat", "additional projectiles": "stat", "resistance overcap": "stat",
                       "ailment types": "stat", "gem levels": "stat", "gem quality": "stat", "support gems": "entity",
                       "granted skill": "entity", "allocated node": "item", "mirrored item": "item",
-                      "extra sockets": "item", "item transformation": "item"}
+                      "extra sockets": "item", "item transformation": "item", "ailment spread": "event"}
 CATEGORY.update(MAGNITUDE_CATEGORY)
 # Grupo "ferramenta": efeitos sobre as gems e as skills em geral, não sobre um tipo de dano, arma ou recurso. É o
 # amplificador universal (Gemling): vale para qualquer skill, então a força aparece na amplitude, não num "more".

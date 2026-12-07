@@ -20,6 +20,8 @@
       <span id="status" class="status"><i id="statusDot" class="dot off"></i><span id="statusText" class="muted">Client.txt</span></span>
       <button id="btnPrev" class="icon" title="Passo anterior (Ctrl+Alt+←)">◀</button>
       <button id="btnNext" title="Próximo passo (Ctrl+Alt+→)">▶ próximo passo</button>
+      <span class="hudpos" title="Posição do HUD no jogo (a barra de uma linha em cima da barra de XP). Cada clique move 5 px de 1080; muda na hora e fica salvo.">HUD
+        <button class="icon small" data-hud="shift:-5" title="HUD para a esquerda">◀</button><button class="icon small" data-hud="shift:5" title="HUD para a direita">▶</button><button class="icon small" data-hud="lift:5" title="HUD para cima">▲</button><button class="icon small" data-hud="lift:-5" title="HUD para baixo">▼</button><button class="icon small" data-hud="reset" title="HUD na posição padrão (ao lado do relógio do jogo)">↺</button><span id="hudPosVal" class="muted"></span></span>
       <button id="btnFontDown" class="icon" title="Fonte menor">A−</button>
       <button id="btnFontUp" class="icon" title="Fonte maior">A+</button>
       <button id="btnMax" class="icon" title="Maximizar / restaurar">▢</button>
@@ -31,18 +33,15 @@
     <main id="cols">
       <!-- AGORA: onde estou, a fila da zona, a bússola -->
       <section id="colL" class="col">
-        <div class="card c-zona" id="hereCard">
-          <div class="kicker">Zona <span class="tag">onde estou</span></div>
-          <div id="hereZone" class="zone-name">Zona</div>
-          <div id="hereMeta" class="meta"></div>
-          <div id="nextExit" class="blk"></div>
-          <div id="exits" class="fold"></div>
-        </div>
+        <div class="col-h"><b>1</b> Fazer agora <span>o passo, a saída</span></div>
         <div class="card c-agora" id="nowCard">
-          <div class="kicker">Agora <span class="tag" id="nowTag"></span></div>
+          <div class="here-line"><span id="hereZone" class="zone-name">Zona</span> <span class="tag" id="nowTag"></span></div>
+          <div id="hereMeta" class="meta"></div>
           <div id="nowBig" class="big">Carregando rota…</div>
           <div id="nowSub" class="sub"></div>
+          <div id="nextExit" class="blk"></div>
           <div id="queue" class="queue"></div>
+          <div id="exits" class="fold"></div>
           <div id="nowKeys" class="keys"></div>
           <div id="guideHere"></div>
         </div>
@@ -63,6 +62,7 @@
 
       <!-- PERSONAGEM: a ficha como o jogo mostra -->
       <section id="colC" class="col">
+        <div class="col-h"><b>2</b> Personagem <span>consultar</span></div>
         <div class="card c-char" id="charCard">
           <div class="kicker">Personagem <span class="tag" id="charTag">ficha</span>
             <span class="spacer"></span><span class="hint" id="charWhen"></span>
@@ -83,7 +83,7 @@
               <div id="itemPreview" class="item-preview hidden"></div>
             </div>
             <div class="char-gems">
-              <div class="kicker sub-k">Gems <span class="hint">nível, DPS como a tela de Skills do jogo e o PoB contra o inimigo da faixa (set II = 2º conjunto de armas), supports · ○ = encaixe vazio · clique na gem = extras</span></div>
+              <div class="kicker sub-k" title="Nível e DPS como a tela de Skills do jogo; embaixo, o PoB contra o inimigo da faixa (set II = 2º conjunto de armas). Ícones = supports, ○ vermelho = encaixe vazio. Clique na gem para os extras.">Gems <span class="hint">clique = extras</span><span class="spacer"></span><span id="gemPager" class="pager"></span></div>
               <div id="charGems" class="gems"></div>
             </div>
           </div>
@@ -92,6 +92,7 @@
 
       <!-- URGENTE, GEARING e REFERÊNCIA -->
       <section id="colR" class="col">
+        <div class="col-h"><b>3</b> Preparar <span>alertas, gear, recompensas</span></div>
         <div class="card c-urg" id="urgentCard">
           <div class="kicker">Urgente <span class="tag" id="urgentTag">o que está mais longe do alvo</span></div>
           <div id="urgentBody"></div>
@@ -108,6 +109,7 @@
           <div class="kicker">Bônus permanentes <span class="tag" id="bonusTag"></span><span class="spacer"></span><span class="hint">clique = marcar ganho / por ganhar</span></div>
           <div id="bonusBody"></div>
         </div>
+        <div class="col-h more"><span>Sob demanda</span></div>
         <div class="card c-ref" id="mapCard">
           <div class="fold tight"><span>Mapa do ato</span><button class="lnk" id="mapToggle">mostrar ▸</button></div>
           <div id="mapWrap" class="hidden">

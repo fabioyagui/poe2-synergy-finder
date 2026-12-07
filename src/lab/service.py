@@ -688,8 +688,10 @@ def act_brainstorm(p: dict) -> dict:
     op: listar {} · criar {nome?, skill, interacao?, keywords?, pecas?, por_que?, sugerir?:false, refazer?} ·
     ver {nome, completo?} · opcoes {keyword?|q?, grupo?, skill?, offset?, limite?} · entidade {id, skill?} | {nome da skill} ·
     editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · medir {nome, nivel?:60} ·
-    montar {nome, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:4, min_ganho?:3, tempo?:300} (job em segundo plano) ·
-    montagem {nome} (progresso e resultado do job) · promover {nome, trilha?}.
+    montar {nome, foco?:recursos|completo, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:2, nos_ascendencia?:4,
+    min_ganho?:3, tempo?:300} (job em segundo plano; foco recursos: só peças que geram, leem ou gastam recursos do fluxo) ·
+    montagem {nome} (progresso e resultado do job) · promover {nome, trilha?} · condicoes {} (todas as condições do jogo) ·
+    hit_espalha {so_hit?:true, limite?:40} (hit raro + ailment do hit + peça que espalha o ailment; src/lab/hit_spread.py).
     completo:true devolve o estado inteiro (a página do Finder usa)."""
     from src import economy
     from src.lab import brainstorm as bs
@@ -753,12 +755,16 @@ def act_brainstorm(p: dict) -> dict:
         family, _skill = _family_of(skill, p.get("familia") or (state.get("medidor") or {}).get("familia"))
         level = _level(p.get("nivel") or (state.get("medidor") or {}).get("nivel"), 60)
         _require_engine()
-        opts = {"trilha": str(p.get("trilha") or "starter"), "encaixes": int(p.get("encaixes") or 5),
-                "nos": int(p.get("nos") if p.get("nos") not in (None, "") else 4),
+        opts = {"foco": str(p.get("foco") or "recursos"), "trilha": str(p.get("trilha") or "starter"),
+                "encaixes": int(p.get("encaixes") or 5),
+                "nos": int(p.get("nos") if p.get("nos") not in (None, "") else 2),
+                "nos_ascendencia": int(p.get("nos_ascendencia") if p.get("nos_ascendencia") not in (None, "") else 4),
                 "min_ganho": float(p.get("min_ganho") or 3), "tempo": max(30.0, min(1800.0, float(p.get("tempo") or 300)))}
         from src.lab import brainstorm_auto as auto
         if opts["trilha"] not in auto.TRILHAS:
             raise ValueError(f"trilha: {' ou '.join(auto.TRILHAS)}")
+        if opts["foco"] not in auto.FOCOS:
+            raise ValueError(f"foco: {' ou '.join(auto.FOCOS)}")
         job = {"nome": nome, "estado": "rodando", "inicio": time.time(), "nivel": level, "familia": family, **opts,
                "progresso": {"fase": "começando"}}
         _AUTO_JOBS[nome] = job
@@ -792,7 +798,14 @@ def act_brainstorm(p: dict) -> dict:
         return bs.skill_gallery()
     if op == "ficha":
         return bs.skill_sheet(str(p.get("nome") or ""))
-    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria ou ficha")
+    if op == "entrada":
+        return bs.entry_by_attributes(p.get("atributos") or [])
+    if op == "condicoes":
+        return bs.conditions_list()
+    if op == "hit_espalha":
+        from src.lab import hit_spread
+        return hit_spread.search(only_hit=p.get("so_hit", True) is not False, limit=int(p.get("limite") or 40))
+    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria, ficha, entrada, condicoes ou hit_espalha")
 
 
 ACTIONS = {

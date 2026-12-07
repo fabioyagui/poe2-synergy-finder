@@ -11,7 +11,7 @@
   const ST_VAR = {'ideia': '#55667d', 'pendente': 'var(--int)', 'funciona': 'var(--dex)', 'não funciona': 'var(--str)', 'caro demais': 'var(--gold)'};
   const TIPO = {SUPPORT: 'support', NOTABLE: 'notável', KEYSTONE: 'keystone', ASCENDANCY_NODE: 'ascendência', SKILL: 'skill', META: 'skill',
     UNIQUE: 'unique', JEWEL_UNIQUE: 'joia unique', TIME_LOST: 'time-lost', TIMELESS: 'timeless', RUNE: 'runa', SOUL_CORE: 'soul core',
-    IDOL: 'ídolo', AUGMENT: 'augment', MOD: 'afixo', JEWEL_MOD: 'afixo de joia', PASSIVE: 'passiva', AUTOR: 'do autor'};
+    IDOL: 'ídolo', AUGMENT: 'augment', MOD: 'afixo', JEWEL_MOD: 'afixo de joia', PASSIVE: 'passiva', AUTOR: 'do autor', ARMA: 'arma', ASCENDENCIA: 'ascendência'};
   const REL = {PRODUCES: 'produz', ENABLES: 'habilita', GENERATES: 'gera', CREATES: 'cria', CONSUMES: 'consome', REQUIRES: 'exige',
     AMPLIFIES: 'amplifica', REDUCES: 'reduz', MODIFIES: 'modifica', PREVENTS: 'impede', PREVENTS_CONSUMPTION: 'impede consumo',
     REPLICATES: 'replica', UNLOCKS: 'destrava', READS: 'lê', CONVERTS: 'converte', LIMITS: 'limita'};
@@ -93,9 +93,22 @@
   const MEASURE_TIP = 'Mede no PoB a skill sozinha, o fluxo inteiro (supports no grupo, uniques equipados, nós e joias como linhas de mod) e o fluxo sem cada vetor, um de cada vez. Vetores em "não funciona" e "caro demais" ficam fora.';
 
   // ---------- montar sozinho: o PoB testa as opções e explica cada escolha (src/lab/brainstorm_auto.py) ----------
-  const AUTO_TRILHAS = [['starter', 'starter: supports e nós da árvore'], ['desbalanceada', 'desbalanceada: + uniques e lineage']];
+  const AUTO_TRILHAS = [['starter', 'starter: supports e ascendência'], ['desbalanceada', 'desbalanceada: + uniques e lineage']];
+  const AUTO_FOCOS = [['recursos', 'recursos e sinergia (o resto depois)'], ['completo', 'completo: + dano genérico, árvore por último']];
+  const LEDGER_USE = ['gasta', 'lê', 'replica', 'libera'];
   const AUTO_TEMPOS = [[120, '2 min'], [300, '5 min'], [600, '10 min']];
-  const AUTO_TIP = 'Junta as opções das keywords do fluxo (e, na desbalanceada, os uniques da arma), mede cada uma no PoB por cima do fluxo atual, põe a que mais soma e repete com o fluxo novo. Quando uma peça produz algo novo (ex.: poison), isso vira keyword e as opções dele entram na busca.';
+  const AUTO_TIP = 'Foco recursos: só entram peças que geram, leem ou gastam um recurso que a skill toca (supports, nós de ascendência e, na desbalanceada, uniques). Mede cada uma no PoB por cima do fluxo atual, premia a que rende mais junto das outras do que sozinha (sinergia) e repete. Quem gera um recurso novo traz quem o gasta; quem lê um recurso sem gerador traz quem o gera. Árvore, defesa e dano genérico ficam para depois (foco completo).';
+
+  function ledgerTable(rows) {
+    if (!(rows || []).length) return '';
+    const names = (r, keys) => keys.flatMap(k => (r.papeis[k] || []).map(n => `${h(n)} <small>(${h(k)})</small>`)).join(', ') || '—';
+    return `<h4 class="bs-mh4">Livro de recursos: quem gera, quem usa</h4><div class="bs-mtable"><table class="bs-ledger">
+      <thead><tr><th>recurso</th><th>estado</th><th>gera</th><th>usa (gasta, lê, replica, libera)</th><th>escala ou limita</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td><b>${h(r.recurso)}</b></td>
+        <td><span class="bs-lstate ${r.estado.startsWith('fecha') ? 'ok' : r.estado.startsWith('usado') ? 'gap' : ''}">${h(r.estado)}</span>
+          ${(r.conectores || []).length ? `<br><small>quem gera, para testar à mão: ${r.conectores.map(h).join(', ')}</small>` : ''}</td>
+        <td>${names(r, ['gera'])}</td><td>${names(r, LEDGER_USE)}</td><td>${names(r, ['escala', 'converte', 'limita'])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
 
   function autoProgress(job) {
     if (!job) return '';
@@ -103,7 +116,7 @@
     if (job.estado !== 'rodando') return '';
     const p = job.progresso || {}, frac = p.de ? Math.min(1, p.testando / p.de) : 0;
     return `<div class="bs-autoprog" role="status">
-      <div>${p.rodada ? `Rodada ${p.rodada} · testando ${p.testando} de ${p.de}: <b>${h(p.peca)}</b> · fluxo agora ${num(p.fluxo)}` : h(p.fase || 'começando')} · ${h(job.segundos)} s de no máximo ${h(job.tempo)} s</div>
+      <div>${p.rodada ? `${p.fase === 'arvore' ? 'Árvore · ' : ''}Rodada ${p.rodada} · testando ${p.testando} de ${p.de}: <b>${h(p.peca)}</b> · fluxo agora ${num(p.fluxo)}` : h(p.fase || 'começando')} · ${h(job.segundos)} s de no máximo ${h(job.tempo)} s</div>
       <progress max="1" value="${frac.toFixed(3)}"></progress>
       ${(p.escolhidas || []).length ? `<small>no fluxo até aqui: ${p.escolhidas.map(h).join(' → ')}</small>` : ''}</div>`;
   }
@@ -113,26 +126,29 @@
     if (!ed && !m) return '';
     const running = ui.auto?.estado === 'rodando';
     const sel = (act, rows, cur) => `<select data-act="${act}" ${running ? 'disabled' : ''}>${rows.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-    const ctl = ed ? `<div class="bs-mctl"><label>trilha ${sel('atrilha', AUTO_TRILHAS, ui.atrilha || 'starter')}</label>
+    const ctl = ed ? `<div class="bs-mctl"><label>foco ${sel('afoco', AUTO_FOCOS, ui.afoco || 'recursos')}</label>
+        <label>trilha ${sel('atrilha', AUTO_TRILHAS, ui.atrilha || 'starter')}</label>
         <label>tempo ${sel('atempo', AUTO_TEMPOS, ui.atempo || 300)}</label>
         <button class="bs-primary" data-act="auto" ${running || ui.busy ? 'disabled' : ''} title="${h(AUTO_TIP)}">${running ? 'Montando…' : 'Montar sozinho'}</button></div>` : '';
-    const story = m ? `<h4 class="bs-mh4">Como o fluxo foi montado · ${h(m.data)} · trilha ${h(m.trilha || 'starter')} · L${h(m.nivel)}</h4>
+    const syn = r => r.escolhido && r.sozinho != null ? `${sgn(r.sozinho)} → ${sgn(r.ganho)}` : '';
+    const story = m ? `<h4 class="bs-mh4">Como o fluxo foi montado · ${h(m.data)} · foco ${h(m.foco || 'completo')} · trilha ${h(m.trilha || 'starter')} · L${h(m.nivel)}${m.ascendencia ? ` · ${h(m.ascendencia)}` : ''}</h4>
       <ol class="bs-story">${(m.historia || []).map(x => `<li>${h(x)}</li>`).join('')}</ol>
-      <details class="bs-mtable"><summary>Ver as rodadas: as 5 melhores de cada uma</summary><table>
-        <thead><tr><th>rodada</th><th>entrou</th><th>as 5 melhores (quanto somavam ao fluxo da rodada)</th><th>testadas</th></tr></thead>
-        <tbody>${(m.rodadas || []).map(r => `<tr><td>${h(r.rodada)}</td><td>${h(r.escolhido || '— parou')}</td>
+      ${ledgerTable(m.recursos)}
+      <details class="bs-mtable"><summary>Ver as rodadas: sinergia e as 5 melhores de cada uma</summary><table>
+        <thead><tr><th>rodada</th><th>entrou</th><th title="ganho da peça sozinha sobre o começo → ganho dela no fluxo da rodada">sozinha → no fluxo</th><th>as 5 melhores (quanto somavam ao fluxo da rodada)</th><th>testadas</th></tr></thead>
+        <tbody>${(m.rodadas || []).map(r => `<tr><td>${h(r.rodada)}${r.fase === 'arvore' ? ' <small>árvore</small>' : ''}</td><td>${h(r.escolhido || '— parou')}</td><td>${syn(r)}</td>
           <td>${(r.top || []).map(t => `${h(t.nome)} ${sgn(t.ganho)}`).join(' · ')}</td><td>${h(r.testados)}</td></tr>`).join('')}</tbody></table></details>
       ${(m.sem_efeito || []).length ? `<details class="bs-mtable"><summary>Sem nenhum efeito no PoB (${m.sem_efeito.length}): pode ser mecânica que ele não modela</summary>
         <p class="bs-mnote">${m.sem_efeito.map(h).join(' · ')}</p></details>` : ''}
       <p class="bs-mnote">${h(m.condicoes)}. Busca gulosa sobre o que o PoB modela: um bom ponto de partida, não a melhor build possível.</p>` : '';
     return `<section class="bs-auto"><div class="bs-mhead"><div><span class="bs-eyebrow">MONTAR SOZINHO</span>
-        <p class="bs-muted">Você só escolhe a skill. O PoB testa as opções uma a uma, põe no fluxo a que mais soma e repete com o fluxo novo. Cada escolha vira um vetor com a explicação.</p></div>${ctl}</div>
+        <p class="bs-muted">Você só escolhe a skill. No foco recursos o PoB testa só o que gera, lê ou gasta os recursos da skill, põe no fluxo a peça que mais rende junto das outras e repete. Cada escolha vira um vetor com a explicação; árvore e defesa vêm depois.</p></div>${ctl}</div>
       <div data-slot="autoprog">${autoProgress(ui.auto)}</div>${story}</section>`;
   }
 
   async function startAuto(ui) {
     try {
-      const out = await ui.opts.onAuto({trilha: ui.atrilha || 'starter', tempo: Number(ui.atempo || 300), nivel: ui.mlevel || ui.state.medidor?.nivel || 60});
+      const out = await ui.opts.onAuto({foco: ui.afoco || 'recursos', trilha: ui.atrilha || 'starter', tempo: Number(ui.atempo || 300), nivel: ui.mlevel || ui.state.medidor?.nivel || 60});
       if (out.estado) ui.state = out.estado;
       ui.auto = out.montagem_job; ui.msg = ''; ui.err = false;
       draw(ui); pollAuto(ui);
@@ -351,7 +367,8 @@
     const tip = tipos.map(t => `<button class="bs-t tipo ${NEG_TYPE.test(t) ? 'neg' : ''}" data-act="go" data-kw="${h(t)}" title="Tipo da gem (regra de compatibilidade de supports)">${h(t)}</button>`);
     const rules = (item.regras || []).map(r => `<button class="bs-t tipo ${r.rel === 'EXCLUI' ? 'neg' : ''}" data-act="go" data-kw="${h(r.label)}" title="Regra de tipos do support: ${r.rel === 'EXCLUI' ? 'não entra em skills com este tipo' : 'entra em skills com este tipo'}"><b>${r.rel === 'EXCLUI' ? 'exclui' : 'aceita'}</b> ${h(r.label)}</button>`);
     const row = (label, arr) => arr.length ? `<div class="bs-chipset"><em>${label}</em>${arr.join('')}</div>` : '';
-    return row('relações', rel) + row('mapa', map) + row('tags', tags) + row('tipos', tip.concat(extra ? [extra] : [])) + row('regra', rules) + row('cita', men);
+    const cond = (item.condicoes || []).map(c => `<button class="bs-t cond" data-act="go" data-kw="${h(c)}" title="Condição que o texto exige (aba Condições do jogo)">${h(c)}</button>`);
+    return row('condição', cond) + row('relações', rel) + row('mapa', map) + row('tags', tags) + row('tipos', tip.concat(extra ? [extra] : [])) + row('regra', rules) + row('cita', men);
   }
 
   function mark(text, words) {
@@ -406,6 +423,8 @@
         ${chips(e, true)}
         ${!isSkillRoot ? `<div class="bs-opt-actions">${flow.has(e.id) ? '<button disabled>no fluxo ✓</button>' : `<button class="bs-add" data-act="add" data-id="${h(e.id)}" data-compat="${h(e.compat || '')}">+ no fluxo${tk ? ` em ${h(tk)}` : ''}</button>`}</div>` : ''}
         <p class="bs-muted" style="font-size:10px;margin:8px 0 0">Fonte: ${h(e.fonte || '')}${e.base ? ' · ' + h(e.base) : ''}</p></div>`;
+    } else if (step?.t === 'conds' && ui.conds) {
+      body = conditionsPanel(ui);
     } else if (ui.res) {
       const r = ui.res, words = [r.label || '', ...(ui.q || '').split(/\s+/)];
       const tabs = `<div class="bs-tabs" role="tablist"><button class="${!ui.grupo ? 'on' : ''}" data-act="tab" data-g="">Tudo<b>${Object.values(r.por_grupo || {}).reduce((a, b) => a + b, 0)}</b></button>
@@ -415,8 +434,37 @@
         ${r.total > r.opcoes.length ? `<div class="bs-more-row"><button data-act="more">Mostrar mais (${r.opcoes.length} de ${r.total})</button></div>` : ''}`;
     }
     return `<section class="bs-explore"><div class="bs-explore-head"><div><span class="bs-eyebrow">EXPLORAR · PRÓXIMO PASSO</span>
-        <div class="bs-crumbs" style="margin-top:6px">${crumbs || '<span class="bs-empty">Abra a skill do núcleo.</span>'}</div></div></div>
+        <div class="bs-crumbs" style="margin-top:6px">${crumbs || '<span class="bs-empty">Abra a skill do núcleo.</span>'}</div></div>
+        ${ui.opts.onConditions ? `<button class="bs-cond-open ${step?.t === 'conds' ? 'on' : ''}" data-act="conds" title="Todas as condições que o jogo oferece: Low Life, Hit Recently, inimigo Ignited…">Condições do jogo</button>` : ''}</div>
       ${search}${body}</section>`;
+  }
+
+  const COND_CLASS = [['estado', 'Estados de combate'], ['equipamento', 'Equipamento'], ['texto', 'Escritas no jogo, sem leitura no PoB'], ['técnica', 'Filtros técnicos do PoB']];
+  function conditionsPanel(ui) {
+    const d = ui.conds, f = ui.condFilter || {ator: '', q: ''}, q = plain(f.q || '');
+    const all = [...d.pob, ...d.texto];
+    const ok = c => (!f.ator || c.ator === f.ator) && (!q || plain(c.nome).includes(q) || (c.frases || []).some(x => plain(x).includes(q)));
+    const actors = [...new Set(all.map(c => c.ator))];
+    const chip = c => {
+      const cfg = c.config_principal ? `PoB: ${c.config_principal}${c.liga_no_medidor ? ' · o medidor liga quando uma peça gera ' + c.recurso : ''}` : (c.classe === 'texto' ? 'o PoB não lê esta frase' : 'sem opção de config no PoB');
+      return `<button class="bs-cond ${c.liga_no_medidor ? 'auto' : c.config_principal ? 'cfg' : c.classe === 'texto' ? 'txt' : ''}" data-act="go" data-kw="${h(c.nome)}"
+        title="${h(c.ator_label)} · ${h(cfg)}${c.frases?.length ? ' · frases: ' + h(c.frases.slice(0, 4).join(' | ')) : ''}">${h(c.nome)}<b>${c.n_textos}</b></button>`;
+    };
+    const groups = COND_CLASS.map(([k, label]) => {
+      const rows = all.filter(c => c.classe === k && ok(c));
+      if (!rows.length) return '';
+      const inner = `<div class="bs-cond-list">${rows.map(chip).join('')}</div>`;
+      return k === 'estado' ? `<h4 class="bs-mh4">${h(label)} <small>${rows.length}</small></h4>${inner}`
+        : `<details class="bs-cond-group"><summary>${h(label)} <small>${rows.length}</small></summary>${inner}</details>`;
+    }).join('');
+    return `<div class="bs-conds">
+      <p class="bs-hint">${all.length} condições com texto no PoE 2. O número é quantas peças a exigem; clique para abrir as peças. Verde: o medidor liga a condição no PoB quando uma peça do fluxo gera o recurso. Azul: o PoB tem a opção, mas nada a liga sozinho. Cinza tracejado: frase do jogo que o PoB não lê (pista para testar no jogo).</p>
+      <div class="bs-gfrow"><em>De quem</em>${['', ...actors].map(a => `<button type="button" class="bs-gf ${(f.ator || '') === a ? 'on' : ''}" data-act="cond-ator" data-v="${h(a)}">${h(a ? (d.atores[a] || a) : 'todos')}</button>`).join('')}
+        <input type="search" class="bs-cond-q" value="${h(f.q || '')}" placeholder="Filtrar (ex.: life, recently, ignited)…"></div>
+      ${groups || '<p class="bs-empty">Nada com esse filtro.</p>'}
+      <details class="bs-cond-group"><summary>O PoB conhece, mas nenhum texto do PoE 2 usa <small>${d.sem_texto.length}</small></summary>
+        <p class="bs-muted">Herança do PoE 1 no PoB. Não entram no explorador.</p><p class="bs-muted">${d.sem_texto.map(c => h(c.nome)).join(' · ')}</p></details>
+      <p class="bs-muted" style="font-size:10px;margin-top:8px">${h(d.aviso)}</p></div>`;
   }
 
   async function load(ui) {
@@ -425,7 +473,8 @@
     ui.loading = true; ui.res = null; ui.ent = null; draw(ui);
     const skill = (ui.state.nucleo?.skills || [])[0] || '';
     try {
-      if (step.t === 'entity') ui.ent = await ui.opts.onEntity(step.id ? {id: step.id, skill} : {nome: step.nome});
+      if (step.t === 'conds') { if (!ui.conds) ui.conds = await ui.opts.onConditions(); }
+      else if (step.t === 'entity') ui.ent = await ui.opts.onEntity(step.id ? {id: step.id, skill} : {nome: step.nome});
       else if (step.t === 'concept') ui.res = await ui.opts.onOptions(ui.global && ui.q ? {q: ui.q, grupo: ui.grupo, skill, limite: ui.limit}
         : {keyword: step.label, q: ui.q, grupo: ui.grupo, skill, limite: ui.limit});
       else if (step.t === 'search') ui.res = await ui.opts.onOptions({q: step.label, grupo: ui.grupo, skill, limite: ui.limit});
@@ -474,6 +523,8 @@
       if (act === 'kw') { ui.kw = b.dataset.kw; ui.chain = ui.chain.slice(0, 1); push(ui, {t: 'concept', label: b.dataset.kw}); return; }
       if (act === 'skill') { ui.chain = []; push(ui, {t: 'entity', label: b.dataset.name, nome: b.dataset.name}); return; }
       if (act === 'go') { push(ui, {t: 'concept', label: b.dataset.kw}); return; }
+      if (act === 'conds') { if (current(ui)?.t !== 'conds') push(ui, {t: 'conds', label: 'Condições do jogo'}); return; }
+      if (act === 'cond-ator') { ui.condFilter = {...(ui.condFilter || {}), ator: b.dataset.v}; draw(ui); return; }
       if (act === 'ent') {
         const o = (ui.res?.opcoes || []).find(x => x.id === b.dataset.id);
         push(ui, {t: 'entity', label: o?.nome || ui.ent?.nome || 'opção', id: b.dataset.id}); return;
@@ -505,10 +556,18 @@
     ui.root.addEventListener('keydown', ev => {
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.bs-kw-box')) { ev.preventDefault(); ev.target.click(); }
     });
+    ui.root.addEventListener('input', ev => {
+      if (!ev.target.classList.contains('bs-cond-q')) return;
+      ui.condFilter = {...(ui.condFilter || {}), q: ev.target.value};
+      const pos = ev.target.selectionStart;
+      draw(ui);
+      const inp = ui.root.querySelector('.bs-cond-q'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    });
     ui.root.addEventListener('change', ev => {
       if (ev.target.matches('select[data-act="target"]')) { ui.target = ev.target.value; draw(ui); }
       if (ev.target.matches('select[data-act="mlevel"]')) ui.mlevel = Number(ev.target.value) || 60;
       if (ev.target.matches('select[data-act="atrilha"]')) ui.atrilha = ev.target.value;
+      if (ev.target.matches('select[data-act="afoco"]')) ui.afoco = ev.target.value;
       if (ev.target.matches('select[data-act="atempo"]')) ui.atempo = Number(ev.target.value) || 300;
     });
     ui.root.addEventListener('submit', ev => {
@@ -652,6 +711,242 @@
     };
   }
 
+  // ---------- ponto de partida por atributo (2026-12-07) ----------
+  // O autor escolhe STR, DEX, INT (ou uma combinação) e vê as peças que pedem esses atributos: ascendências com os
+  // notáveis, armas, uniques (arte, texto inteiro, tags), skills e supports da cor. Clicar num recurso filtra tudo pelo
+  // que mexe nele; "+ mesa" junta as peças e a mesa mostra o que liga com o quê (quem produz, quem usa). Uma skill na mesa
+  // vira o núcleo de um brainstorm novo, com as outras peças. As ligações são do mapa de economia: pistas, não prova.
+  const ENTRY_TABS = [['ascendencias', 'Ascendências'], ['armas', 'Armas'], ['uniques', 'Uniques'], ['skills', 'Skills'], ['supports', 'Supports']];
+  const ATTR_C = {STR: 'r', DEX: 'g', INT: 'b'};
+  const FIT_TIP = {exato: 'pede exatamente os atributos escolhidos', parcial: 'pede só parte dos atributos escolhidos',
+    livre: 'não pede atributo (anel, amuleto, cinto, joia, frasco…)'};
+  const MAKER = new Set(['PRODUCES', 'GENERATES', 'CREATES', 'ENABLES', 'REPLICATES', 'UNLOCKS']);
+  const NEED = new Set(['READS', 'CONSUMES', 'REQUIRES', 'CONVERTS']);  // depende de alguém produzir
+  const USER = new Set([...NEED, 'AMPLIFIES']);  // usa ou escala
+  const MESA_KEY = 'poe2.brainstorm.mesa';
+  const ENTRY_PAGE = 60;
+
+  function entry(host, api, onUse) {
+    const e = {attrs: new Set(), data: null, cache: {}, tab: 'ascendencias', q: '', foco: null, verb: '', fit: '', slot: '',
+      shown: ENTRY_PAGE, busy: false, err: '', open: new Set(), full: new Set(), mesa: []};
+    try { e.mesa = JSON.parse(localStorage.getItem(MESA_KEY) || '[]'); } catch { e.mesa = []; }
+    const saveMesa = () => { try { localStorage.setItem(MESA_KEY, JSON.stringify(e.mesa)); } catch { /* sem storage: a mesa vive só na página */ } };
+    const inMesa = id => e.mesa.some(p => p.id === id);
+    const attrBadges = arr => (arr || []).map(a => `<span class="bs-badge attr" data-c="${ATTR_C[a] || 'w'}">${h(a)}</span>`).join('');
+    const verbOk = (v, mode) => !mode || (mode === 'prod' ? MAKER.has(v) : USER.has(v));
+    function touches(it, foco, mode = e.verb) {
+      if (!foco) return true;
+      const maps = it.nos ? it.nos.flatMap(n => n.mapa) : (it.mapa || []);
+      if (maps.some(m => m.conceito === foco.conceito && verbOk(m.verbo, mode))) return true;
+      if (mode) return false;
+      const w = plain(foco.label);
+      return w.length >= 4 && plain((it.textos || []).join(' ') + ' ' + (it.nos || []).map(n => n.textos.join(' ')).join(' ')).includes(w);
+    }
+    function matches(it) {
+      const q = plain(e.q).trim();
+      if (q && !plain([it.nome, it.base, it.slot, it.classe, ...(it.textos || []), ...(it.tags || []), ...(it.categorias || []), it.descricao,
+        ...(it.nos || []).map(n => n.nome + ' ' + n.textos.join(' '))].join(' ')).includes(q)) return false;
+      if (e.tab === 'uniques' && e.fit && it.encaixe !== e.fit) return false;
+      if (e.tab === 'uniques' && e.slot && it.slot !== e.slot) return false;
+      return touches(it, e.foco);
+    }
+    const rows = tab => (e.data?.[tab] || []);
+    const piece = (it, extra = {}) => ({id: it.id, nome: it.nome, tipo: it.tipo, imagem: it.imagem || it.icone || '',
+      mapa: it.nos ? it.nos.flatMap(n => n.mapa) : (it.mapa || []), ...extra});
+    const mapChips = (mapa) => {
+      const seen = new Set();
+      return (mapa || []).filter(m => !seen.has(m.verbo + m.conceito) && seen.add(m.verbo + m.conceito)).map(m =>
+        `<button type="button" class="bs-t rel ${REL_CLASS[m.verbo] || ''} ${e.foco?.conceito === m.conceito ? 'on' : ''}" data-e="foco" data-v="${h(m.conceito)}" data-l="${h(m.recurso)}" title="Mostrar tudo que mexe com ${h(m.recurso)}"><b>${h(REL[m.verbo] || m.verbo)}</b>${h(m.recurso)}</button>`).join('');
+    };
+    const tagChips = tags => (tags || []).slice(0, 8).map(t => `<button type="button" class="bs-t tag" data-e="q" data-v="${h(t)}" title="Filtrar por ${h(t)}">${h(t)}</button>`).join('');
+    const mesaBtn = (id, label = '') => `<button type="button" class="bs-add ${inMesa(id) ? 'on' : ''}" data-e="mesa" data-id="${h(id)}">${inMesa(id) ? '✓ na mesa' : '+ mesa'}${label}</button>`;
+    const LINES_MAX = 10;
+    const linesOf = (arr, id) => {
+      if (!arr || !arr.length) return '';
+      const all = !id || e.full.has(id) || arr.length <= LINES_MAX + 2;
+      const shown = all ? arr : arr.slice(0, LINES_MAX);
+      return `<ul class="bs-elines">${shown.map(t => `<li>${h(t)}</li>`).join('')}</ul>${all ? (id && arr.length > LINES_MAX + 2 ? `<button type="button" class="bs-link" data-e="linhas" data-id="${h(id)}">menos linhas</button>` : '')
+        : `<button type="button" class="bs-link" data-e="linhas" data-id="${h(id)}">+${arr.length - LINES_MAX} linhas</button>`}`;
+    };
+    const row = (label, html) => html ? `<div class="bs-chipset"><em>${label}</em>${html}</div>` : '';
+
+    function cardAsc(a) {
+      const open = e.open.has(a.id) || !!e.foco || !!e.q;
+      const nodes = a.nos.filter(n => !e.foco || touches(n, e.foco)).filter(n => !e.q || plain(n.nome + ' ' + n.textos.join(' ')).includes(plain(e.q)) || plain(a.nome).includes(plain(e.q)));
+      return `<article class="bs-ecard asc" data-k="ASCENDANCY_NODE">
+        ${a.imagem ? `<img class="bs-eart" src="${h(a.imagem)}" alt="" loading="lazy">` : ''}
+        <div class="bs-ehead"><div><strong>${h(a.nome)}</strong><span class="bs-esub">${h(a.classe)}</span></div><span class="bs-badges">${attrBadges(a.atributos)}<span class="bs-badge" title="${h(FIT_TIP[a.encaixe])}">${h(a.encaixe)}</span></span></div>
+        ${a.frase ? `<p class="bs-efrase">${h(a.frase)}</p>` : ''}
+        <details data-id="${h(a.id)}" ${open ? 'open' : ''}><summary>${nodes.length} de ${a.nos.length} notáveis${open ? '' : ': ' + h(a.nos.map(n => n.nome).join(' · '))}</summary>
+          ${nodes.map(n => `<div class="bs-enode"><div class="bs-ehead"><strong>${h(n.nome)}</strong>${mesaBtn(n.id)}</div>${linesOf(n.textos)}${row('mapa', mapChips(n.mapa))}</div>`).join('')}
+        </details></article>`;
+    }
+    function cardWeapon(w) {
+      const outras = Object.entries(w.outras || {}).map(([k, n]) => `${k} (${n})`).join(', ');
+      return `<article class="bs-ecard" data-k="RUNE">
+        <div class="bs-erow">${w.imagem ? `<img class="bs-eimg" src="${h(w.imagem)}" alt="" loading="lazy">` : ''}<div class="bs-ebody">
+        <div class="bs-ehead"><strong>${h(w.nome)}</strong><span class="bs-badges">${attrBadges(w.atributos)}<span class="bs-badge" title="${h(FIT_TIP[w.encaixe])}">${h(w.encaixe)}</span></span></div>
+        <span class="bs-esub">${w.bases} bases · ${h(w.exemplos.join(' → '))}</span>
+        ${outras ? `<span class="bs-esub">algumas bases pedem ${h(outras)}</span>` : ''}
+        <div class="bs-opt-actions"><button type="button" data-e="armaskills" data-v="${h(w.conceito)}">skills de ${h(w.conceito)}</button><button type="button" data-e="armauq" data-v="${h(w.classe)}">uniques</button>${mesaBtn(w.id)}</div>
+        </div></div></article>`;
+    }
+    function cardUnique(u) {
+      return `<article class="bs-ecard" data-k="UNIQUE">
+        <div class="bs-erow"><div class="bs-eimgbox">${u.imagem ? `<img src="${h(u.imagem)}" alt="" loading="lazy">` : '<span class="bs-gnoimg">?</span>'}</div><div class="bs-ebody">
+        <div class="bs-ehead"><div><strong class="bs-uname">${h(u.nome)}</strong><span class="bs-esub">${h(u.base)}${u.slot ? ' · ' + h(u.slot) : ''}${u.nivel ? ' · nível ' + u.nivel : ''}</span></div>
+          <span class="bs-badges">${attrBadges(u.atributos)}<span class="bs-badge" title="${h(FIT_TIP[u.encaixe])}">${h(u.encaixe)}</span>${u.degrau ? `<span class="bs-badge" title="Degrau de obtenção estimado">degrau ${u.degrau}</span>` : ''}${u.raio ? `<span class="bs-badge">raio ${h(u.raio)}</span>` : ''}</span></div>
+        ${linesOf(u.textos, u.id)}${row('mapa', mapChips(u.mapa))}${row('tags', tagChips(u.tags))}
+        <div class="bs-opt-actions">${mesaBtn(u.id)}</div></div></div></article>`;
+    }
+    function cardSkill(s) {
+      return `<article class="bs-ecard gem" data-k="SKILL" data-c="${h(s.cor)}">
+        <div class="bs-erow">${s.icone ? `<img class="bs-eimg" src="${h(s.icone)}" alt="" loading="lazy">` : ''}<div class="bs-ebody">
+        <div class="bs-ehead"><div><strong>${h(s.nome)}</strong><span class="bs-esub">${s.tier ? 'T' + s.tier : (s.tipo === 'META' ? 'Spirit' : 'concedida')}${s.categorias.length ? ' · ' + h(s.categorias.join(', ')) : ''}</span></div><span class="bs-badges">${attrBadges(s.atributos)}</span></div>
+        ${s.descricao ? `<p class="bs-edesc">${h(s.descricao)}</p>` : ''}
+        ${row('mapa', mapChips(s.mapa))}${row('tags', tagChips(s.tags))}
+        <div class="bs-opt-actions"><button type="button" data-e="usar" data-v="${h(s.nome)}" title="Abre a ficha e cria o brainstorm com esta skill no núcleo">usar no núcleo</button>${mesaBtn(s.id)}</div></div></div></article>`;
+    }
+    function cardSupport(s) {
+      return `<article class="bs-ecard gem" data-k="SUPPORT" data-c="${h(s.cor)}">
+        <div class="bs-erow">${s.icone ? `<img class="bs-eimg" src="${h(s.icone)}" alt="" loading="lazy">` : ''}<div class="bs-ebody">
+        <div class="bs-ehead"><strong>${h(s.nome)}</strong><span class="bs-badges">${attrBadges(s.atributos)}${s.linhagem ? '<span class="bs-badge" title="Support de linhagem: drop raro, só na trilha desbalanceada">linhagem</span>' : ''}</span></div>
+        ${linesOf(s.textos)}${row('mapa', mapChips(s.mapa))}
+        <div class="bs-opt-actions">${mesaBtn(s.id)}</div></div></div></article>`;
+    }
+    const CARD = {ascendencias: cardAsc, armas: cardWeapon, uniques: cardUnique, skills: cardSkill, supports: cardSupport};
+
+    // a mesa: o que liga com o quê, pelo mapa de economia de cada peça
+    function links() {
+      const by = new Map();
+      for (const p of e.mesa) for (const m of p.mapa || []) {
+        if (!m.conceito) continue;
+        if (!by.has(m.conceito)) by.set(m.conceito, {conceito: m.conceito, label: m.recurso, quem: new Map()});
+        const c = by.get(m.conceito);
+        if (!c.quem.has(p.id)) c.quem.set(p.id, {nome: p.nome, verbos: new Set()});
+        c.quem.get(p.id).verbos.add(m.verbo);
+      }
+      return [...by.values()].map(c => {
+        const q = [...c.quem.values()];
+        const has = (x, set) => [...x.verbos].some(v => set.has(v));
+        const makers = q.filter(x => has(x, MAKER)), users = q.filter(x => has(x, USER)), needs = q.filter(x => has(x, NEED));
+        const fecha = makers.length && users.length && (makers.length > 1 || users.some(u => u !== makers[0]));
+        const st = fecha ? 'fecha' : needs.length && !makers.length ? 'falta produtor' : makers.length && !users.length ? 'ninguém usa' : 'mesmo recurso';
+        return {...c, q, st, n: q.length};
+      }).sort((a, b) => (b.n - a.n) || ((a.st === 'fecha') ? -1 : (b.st === 'fecha') ? 1 : 0));
+    }
+    function mesaHtml() {
+      if (!e.mesa.length) return `<aside class="bs-mesa empty"><h4>Mesa</h4><p class="bs-muted">Junte aqui as peças que conversam (+ mesa). A mesa mostra o recurso que liga cada par: quem produz, quem usa, e o que ainda falta. Uma skill na mesa vira o núcleo do brainstorm, com as outras peças.</p></aside>`;
+      const L = links();
+      const shared = L.filter(c => c.n >= 2), lone = L.filter(c => c.n < 2 && c.st === 'falta produtor').slice(0, 10);
+      const skills = e.mesa.filter(p => p.tipo === 'SKILL' || p.tipo === 'META');
+      const qText = c => c.q.map(x => `${h(x.nome)} <i>${[...x.verbos].map(v => h(REL[v] || v)).join('/')}</i>`).join(' · ');
+      const find = (c, mode, label) => `<button type="button" class="bs-link" data-e="achar" data-v="${h(c.conceito)}" data-l="${h(c.label)}" data-m="${mode}">${label}</button>`;
+      return `<aside class="bs-mesa"><div class="bs-ehead"><h4>Mesa · ${e.mesa.length} peças</h4><button type="button" class="bs-link" data-e="limpar">limpar</button></div>
+        <ul class="bs-mlist">${e.mesa.map(p => `<li data-k="${h(p.tipo)}">${p.imagem ? `<img src="${h(p.imagem)}" alt="" loading="lazy">` : ''}<span>${h(p.nome)}<small>${h(TIPO[p.tipo] || p.tipo.toLowerCase())}${p.dono ? ' · ' + h(p.dono) : ''}</small></span><button type="button" class="bs-link" data-e="tirar" data-id="${h(p.id)}" aria-label="Tirar ${h(p.nome)} da mesa">×</button></li>`).join('')}</ul>
+        <h5>Ligações <span class="bs-muted">${shared.length}</span></h5>
+        ${shared.length ? shared.map(c => `<div class="bs-mlink" data-st="${h(c.st)}"><div class="bs-ehead"><button type="button" class="bs-t rel" data-e="foco" data-v="${h(c.conceito)}" data-l="${h(c.label)}">${h(c.label)}</button><span class="bs-mst">${h(c.st)}</span></div>
+          <p>${qText(c)}</p>${c.st === 'falta produtor' ? find(c, 'prod', 'achar quem produz') : c.st === 'ninguém usa' ? find(c, 'uso', 'achar quem usa') : ''}</div>`).join('')
+          : '<p class="bs-muted">Nenhum recurso em comum ainda. Clique num recurso de uma peça para ver quem mais mexe nele.</p>'}
+        ${lone.length ? `<h5>Lê sem produtor</h5><div class="bs-chipset">${lone.map(c => find(c, 'prod', h(c.label))).join('')}</div>` : ''}
+        ${skills.length ? `<div class="bs-mcta">${skills.map(s => `<button type="button" class="bs-primary" data-e="criar" data-v="${h(s.nome)}">Criar brainstorm com ${h(s.nome)}</button>`).join('')}<small class="bs-muted">As outras peças vão para "Peças" e as ligações para "A interação".</small></div>`
+          : '<p class="bs-muted bs-mhint">Ponha uma skill na mesa para criar o brainstorm com ela no núcleo.</p>'}
+        <p class="bs-muted" style="font-size:10px">Ligações lidas pelo mapa de economia sobre o texto do jogo: pistas para testar, não prova de sinergia.</p></aside>`;
+    }
+
+    function draw() {
+      const at = `<div class="bs-gfrow"><em>Atributos</em>${['STR', 'DEX', 'INT'].map(a => `<button type="button" class="bs-gf ${e.attrs.has(a) ? 'on' : ''}" data-e="attr" data-v="${a}" data-c="${ATTR_C[a]}">${a}</button>`).join('')}
+        <span class="bs-muted bs-ehint">um, dois ou os três: a combinação mostra as peças que pedem esses atributos (as de um só deles também)</span></div>`;
+      if (!e.attrs.size) { host.innerHTML = at + `<div class="bs-ebody2"><p class="bs-empty">Escolha um atributo para começar.</p>${mesaHtml()}</div>`; return; }
+      if (e.err) { host.innerHTML = at + `<p class="bs-status err">${h(e.err)}</p>`; return; }
+      if (!e.data) { host.innerHTML = at + `<p class="bs-muted">${e.busy ? 'Juntando as peças… (a primeira vez lê o catálogo inteiro, uns 10 s)' : ''}</p>`; return; }
+      const list = rows(e.tab).filter(matches);
+      const tabs = ENTRY_TABS.map(([k, l]) => `<button type="button" class="${e.tab === k ? 'on' : ''}" data-e="tab" data-v="${k}">${l}<b>${rows(k).filter(it => { const t = e.tab; e.tab = k; const ok = matches(it); e.tab = t; return ok; }).length}</b></button>`).join('');
+      const slots = e.tab === 'uniques' ? [...new Set(rows('uniques').map(u => u.slot).filter(Boolean))].sort() : [];
+      const sub = e.tab === 'uniques' ? `<div class="bs-gfrow"><em>Encaixe</em>${['', 'exato', 'parcial', 'livre'].map(f => `<button type="button" class="bs-gf ${e.fit === f ? 'on' : ''}" data-e="fit" data-v="${f}" title="${h(FIT_TIP[f] || 'todos')}">${f || 'todos'}</button>`).join('')}
+          <select class="bs-eslot" aria-label="Slot do unique"><option value="">todos os slots</option>${slots.map(s => `<option ${e.slot === s ? 'selected' : ''}>${h(s)}</option>`).join('')}</select></div>` : '';
+      const foco = e.foco ? `<div class="bs-efoco">Mostrando o que ${e.verb === 'prod' ? '<b>produz</b>' : e.verb === 'uso' ? '<b>usa</b>' : 'mexe com'} <strong>${h(e.foco.label)}</strong>
+          ${['', 'prod', 'uso'].map(v => `<button type="button" class="bs-gf ${e.verb === v ? 'on' : ''}" data-e="verb" data-v="${v}">${v === 'prod' ? 'produz' : v === 'uso' ? 'usa' : 'tudo'}</button>`).join('')}
+          <button type="button" class="bs-link" data-e="semfoco">tirar o filtro</button></div>` : '';
+      host.innerHTML = at + `<div class="bs-ebody2"><div class="bs-emain">
+        <div class="bs-tabs" role="tablist">${tabs}</div>
+        <div class="bs-gfrow"><input type="search" class="bs-gq bs-eq" value="${h(e.q)}" placeholder="filtrar por palavra" aria-label="Filtrar as peças"></div>${sub}${foco}
+        <div class="bs-gcount">${list.length} ${h(ENTRY_TABS.find(t => t[0] === e.tab)[1].toLowerCase())} · ${h(e.data.atributos.join(' + '))}</div>
+        <div class="bs-egrid ${e.tab}">${list.slice(0, e.shown).map(CARD[e.tab]).join('') || '<p class="bs-empty">Nada com esses filtros.</p>'}</div>
+        ${list.length > e.shown ? `<div class="bs-more-row"><button type="button" data-e="mais">mostrar mais ${Math.min(ENTRY_PAGE, list.length - e.shown)} de ${list.length - e.shown}</button></div>` : ''}
+        <p class="bs-muted" style="font-size:10px">${h(e.data.aviso)} Fonte: ${h(e.data.fonte)}.</p>
+      </div>${mesaHtml()}</div>`;
+    }
+
+    async function load() {
+      const key = [...e.attrs].sort().join('+');
+      e.err = ''; e.shown = ENTRY_PAGE;
+      if (!key) { e.data = null; draw(); return; }
+      if (e.cache[key]) { e.data = e.cache[key]; draw(); return; }
+      e.data = null; e.busy = true; draw();
+      try { e.cache[key] = await api('entrada', {atributos: [...e.attrs]}); if ([...e.attrs].sort().join('+') === key) e.data = e.cache[key]; }
+      catch (err) { e.err = err.message; }
+      finally { e.busy = false; }
+      draw();
+    }
+    function findItem(id) {
+      for (const [k] of ENTRY_TABS) for (const it of rows(k)) {
+        if (it.id === id) return piece(it);
+        for (const n of it.nos || []) if (n.id === id) return piece(n, {tipo: 'ASCENDANCY_NODE', dono: it.nome, imagem: ''});
+      }
+      return null;
+    }
+    function interaction(skill) {
+      const L = links().filter(c => c.n >= 2);
+      const others = e.mesa.filter(p => p.nome !== skill).map(p => p.nome);
+      const ties = L.map(c => `${c.label} (${c.q.map(x => `${x.nome} ${[...x.verbos].map(v => REL[v] || v).join('/')}`).join('; ')})`);
+      return {pecas: others, interacao: `${skill}${others.length ? ' com ' + others.join(', ') : ''}.${ties.length ? ' Ligam por: ' + ties.join(' · ') + '.' : ''}`};
+    }
+
+    host.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-e]');
+      if (!b || !host.contains(b)) return;
+      const act = b.dataset.e, v = b.dataset.v;
+      if (act === 'attr') { e.attrs.has(v) ? e.attrs.delete(v) : e.attrs.add(v); load(); return; }
+      if (act === 'tab') { e.tab = v; e.shown = ENTRY_PAGE; if (v !== 'uniques') { e.fit = ''; e.slot = ''; } }
+      else if (act === 'foco') { e.foco = e.foco?.conceito === v && !e.verb ? null : {conceito: v, label: b.dataset.l || v}; e.verb = ''; e.shown = ENTRY_PAGE; }
+      else if (act === 'achar') { e.foco = {conceito: v, label: b.dataset.l || v}; e.verb = b.dataset.m; e.shown = ENTRY_PAGE; }
+      else if (act === 'verb') e.verb = v;
+      else if (act === 'semfoco') { e.foco = null; e.verb = ''; }
+      else if (act === 'q') { e.q = v; e.shown = ENTRY_PAGE; }
+      else if (act === 'fit') e.fit = v;
+      else if (act === 'mais') e.shown += ENTRY_PAGE;
+      else if (act === 'linhas') { const id = b.dataset.id; e.full.has(id) ? e.full.delete(id) : e.full.add(id); }
+      else if (act === 'armaskills') { e.tab = 'skills'; e.q = v; e.foco = null; e.shown = ENTRY_PAGE; }
+      else if (act === 'armauq') { e.tab = 'uniques'; e.q = ''; e.slot = v; e.fit = ''; e.shown = ENTRY_PAGE; }
+      else if (act === 'mesa') {
+        const id = b.dataset.id;
+        if (inMesa(id)) e.mesa = e.mesa.filter(p => p.id !== id); else { const p = findItem(id); if (p) e.mesa.push(p); }
+        saveMesa();
+      }
+      else if (act === 'tirar') { e.mesa = e.mesa.filter(p => p.id !== b.dataset.id); saveMesa(); }
+      else if (act === 'limpar') { e.mesa = []; saveMesa(); }
+      else if (act === 'usar') { onUse(v, null); return; }
+      else if (act === 'criar') { onUse(v, interaction(v)); return; }
+      draw();
+    });
+    // só o clique do autor abre ou fecha um grupo de notáveis (o filtro abre todos sem mexer no que ele escolheu)
+    host.addEventListener('click', ev => {
+      const d = ev.target.closest('summary')?.parentElement;
+      if (d && d.dataset.id) setTimeout(() => { d.open ? e.open.add(d.dataset.id) : e.open.delete(d.dataset.id); });
+    });
+    host.addEventListener('input', ev => {
+      if (!ev.target.classList.contains('bs-eq')) return;
+      e.q = ev.target.value; e.shown = ENTRY_PAGE;
+      const pos = ev.target.selectionStart;
+      draw();
+      const inp = host.querySelector('.bs-eq'); inp.focus(); inp.setSelectionRange(pos, pos);
+    });
+    host.addEventListener('change', ev => { if (ev.target.classList.contains('bs-eslot')) { e.slot = ev.target.value; e.shown = ENTRY_PAGE; draw(); } });
+    host.addEventListener('error', ev => { if (ev.target.tagName === 'IMG') ev.target.style.visibility = 'hidden'; }, true);
+    return {show() { draw(); }};
+  }
+
   function initPage() {
     const el = id => document.getElementById(id);
     if (!el('brainstormWorkspace')) return;
@@ -675,7 +970,8 @@
       onPromote: () => api('promover', {nome: current}),
       onReload: () => api('ver', {nome: current, completo: true}),
       onOptions: p => api('opcoes', p),
-      onEntity: p => api('entidade', p)}; };
+      onEntity: p => api('entidade', p),
+      onConditions: () => api('condicoes')}; };
 
     async function refreshList(select) {
       const d = await api('listar');
@@ -704,22 +1000,48 @@
     el('bsBack').addEventListener('click', () => window.setAppMode('finder'));
     el('bsPick').addEventListener('change', e => openOne(e.target.value));
     const form = el('bsNew');
-    const gal = gallery(el('bsGallery'), api, sheet => {
+    const pickSkill = sheet => {
       form.elements.skill.value = sheet.nome;
       if (!form.elements.nome.value) form.elements.nome.placeholder = sheet.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       el('bsPicked').innerHTML = `${sheet.icone ? `<img src="${h(sheet.icone)}" alt="">` : ''}<div><span class="eyebrow">NÚCLEO</span><strong>${h(sheet.nome)}</strong>
         <small>${sheet.keywords.length} keywords: ${sheet.keywords.map(k => h(k.nome)).join(', ')}</small></div>
         <button type="button" class="secondary" id="bsRepick">Trocar skill</button>`;
-      el('bsGallery').hidden = true; el('bsNewFields').hidden = false;
+      el('bsGallery').hidden = true; el('bsEntry').hidden = true; el('bsModes').hidden = true; el('bsNewFields').hidden = false;
       form.elements.interacao.focus();
+    };
+    const gal = gallery(el('bsGallery'), api, pickSkill);
+    // ponto de partida por atributo: "usar" abre a ficha da skill e cai no mesmo formulário, com as peças da mesa
+    const ent = entry(el('bsEntry'), api, async (nome, extra) => {
+      status(`Abrindo a ficha de ${nome}…`);
+      try {
+        const sheet = await api('ficha', {nome});
+        pickSkill(sheet);
+        if (extra) { form.elements.pecas.value = extra.pecas.join(', '); if (!form.elements.interacao.value.trim()) form.elements.interacao.value = extra.interacao; }
+        status('');
+      } catch (e) { status(e.message, true); }
+    });
+    let mode = localStorage.getItem('poe2.brainstorm.modo') || 'entrada';
+    function showMode() {
+      const picked = !!form.elements.skill.value;
+      el('bsModes').hidden = picked;
+      el('bsEntry').hidden = picked || mode !== 'entrada';
+      el('bsGallery').hidden = picked || mode !== 'galeria';
+      el('bsModes').querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+      if (!picked) { if (mode === 'galeria') gal.load(); else ent.show(); }
+    }
+    el('bsModes').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-mode]');
+      if (!b) return;
+      mode = b.dataset.mode; try { localStorage.setItem('poe2.brainstorm.modo', mode); } catch { /* sem storage */ }
+      showMode();
     });
     el('bsPicked').addEventListener('click', ev => {
       if (ev.target.id !== 'bsRepick') return;
-      el('bsGallery').hidden = false; el('bsNewFields').hidden = true; form.elements.skill.value = '';
+      el('bsNewFields').hidden = true; form.elements.skill.value = ''; showMode();
     });
     function openNew(show) {
       form.hidden = !show;
-      if (show) { const has = !!form.elements.skill.value; el('bsGallery').hidden = has; el('bsNewFields').hidden = !has; gal.load(); }
+      if (show) { el('bsNewFields').hidden = !form.elements.skill.value; showMode(); }
     }
     el('bsShowNew').addEventListener('click', () => openNew(form.hidden));
     el('bsNew').addEventListener('submit', async ev => {
@@ -731,7 +1053,7 @@
       try {
         const out = await api('criar', {nome: d.nome || d.skill, skill: d.skill, interacao: d.interacao, por_que: d.por_que,
           keywords: list(d.keywords), pecas: list(d.pecas), sugerir: !!d.sugerir, completo: true});
-        ev.target.reset(); form.elements.skill.value = ''; form.hidden = true; el('bsGallery').hidden = false; el('bsNewFields').hidden = true; gal.reset();
+        ev.target.reset(); form.elements.skill.value = ''; form.hidden = true; el('bsNewFields').hidden = true; gal.reset(); showMode();
         await refreshList(out.estado.nome);
         current = out.estado.nome; show(out.estado);
         status(`Criado com ${out.estado.keywords.length} keywords da skill. Clique numa keyword ou numa tag para abrir as opções.`);

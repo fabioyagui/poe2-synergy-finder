@@ -293,7 +293,7 @@ class BrainstormTest(unittest.TestCase):
     # ---------- montar sozinho ----------
     def _fake_flow(self):
         """PoB falso: Multishot dá +50% sempre; Lasting Toxins (nó de poison) só soma depois que a Splinter aplica veneno."""
-        def flow_runner(lab, skill, cls, level, weapon, hyp, pick):
+        def flow_runner(lab, skill, cls, level, weapon, hyp, pick, base_config=None):
             def run(pieces):
                 names = {x["nome"] for x in pieces}
                 v = 100.0 * (1.5 if "Multishot II" in names else 1)
@@ -327,23 +327,28 @@ class BrainstormTest(unittest.TestCase):
 
     def test_auto_starter_uses_supports_and_nodes_but_no_uniques(self):
         auto = self._auto_setup()
-        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60)
+        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60, foco="completo")
         rep = res["relatorio"]
         self.assertEqual([r["escolhido"] for r in rep["rodadas"] if r["escolhido"]], ["Multishot II"])
         self.assertNotIn("Splinter of Lorrata", str(rep["rodadas"]))  # unique é degrau 4: fora da starter
         self.assertEqual((rep["inicio"], rep["fim"], rep["metrica"]), (100.0, 150.0, "CombinedAvg"))
         self.assertIn("acabaram os encaixes ou os candidatos", rep["parou"])  # o único candidato já entrou
+        self.assertIn("; árvore: ", rep["parou"])  # a árvore vem por último, numa fase própria
 
     def test_auto_unbalanced_follows_the_chain_and_explains_it(self):
         auto = self._auto_setup()
-        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60, trilha="desbalanceada")
+        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60, trilha="desbalanceada",
+                       foco="completo")
         rep = res["relatorio"]
         picks = [r for r in rep["rodadas"] if r["escolhido"]]
         self.assertEqual([r["escolhido"] for r in picks], ["Multishot II", "Splinter of Lorrata", "Lasting Toxins"])
         splinter, lasting = picks[1], picks[2]
         self.assertEqual(splinter["abriu"], ["poison"])  # o mapa diz que ela produz poison, e o PoB confirmou a chance
         self.assertEqual(lasting["via"], "Splinter of Lorrata")
-        self.assertIn("Ele produz poison", " ".join(rep["historia"]))
+        # o nó entra antes da fase da árvore porque liga numa keyword aberta pela Splinter; sozinho não somava nada
+        self.assertEqual((lasting["fase"], lasting["sozinho"], lasting["sinergia"]), ("principal", 0.0, None))
+        self.assertIn("Liga poison ao fluxo", " ".join(rep["historia"]))
+        self.assertIn("só vale com as peças anteriores", " ".join(rep["historia"]))
         # vetores para o quadro: o nó de poison vai para a keyword nova, aberta pela Splinter
         out = auto.apply(self.eco, "auto", res)
         self.assertEqual(out["vetores_novos"], 3)
@@ -358,8 +363,126 @@ class BrainstormTest(unittest.TestCase):
         auto = self._auto_setup()
         bs.edit(self.eco, "auto", [{"op": "vetor", "keyword": "projectile", "registro": "support:multishot", "criar_keyword": True,
                                     "estado": "nao funciona", "motivo": "o autor descartou"}])
-        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60)
+        res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60, foco="completo")
         self.assertNotIn("Multishot II", str(res["relatorio"]["rodadas"]))
+
+    def test_resource_links_drop_negated_and_conditional_producers(self):
+        """O mapa leu "cannot generate Frenzy Charges" e "Generating a Power Charge ... Empowers" como "gera": a config honesta
+        ligaria cargas que ninguém gera."""
+        ferocity = {"textos": ["Supported Skills cannot generate Frenzy Charges"], "relacoes": [
+            {"rel": "GENERATES", "conceito": "FRENZYCHARGE", "label": "Frenzy Charge"}], "mapa": [
+            {"verbo": "CONSUMES", "recurso": "frenzy charge", "conceito": "FRENZYCHARGE", "texto": "consume a Frenzy Charge"}]}
+        self.assertEqual(bs.resource_links(ferocity), {"FRENZYCHARGE": ("frenzy charge", {"CONSUMES", "READS"})})
+        self.assertEqual(bs.produced_config(ferocity), {})
+        sparks = {"textos": [], "relacoes": [], "mapa": [{"verbo": "PRODUCES", "recurso": "power charge", "conceito": "POWERCHARGE",
+                                                          "texto": "Generating a Power Charge with supported Skills Empowers 3 Attacks"}]}
+        self.assertEqual(bs.resource_links(sparks)["POWERCHARGE"][1], {"READS"})
+        caltrops = {"textos": ["Maim on Hit"], "relacoes": [], "mapa": [{"verbo": "PRODUCES", "recurso": "maim", "conceito": "MAIM",
+                                                                          "texto": "Maim on Hit"}]}
+        self.assertEqual(bs.produced_config(caltrops), {"conditionEnemyMaimed": True})
+
+    def test_auto_resources_follow_the_economy_and_reward_synergy(self):
+        """Foco recursos: Caltrops gera maim; o nó de ascendência lê maim e gera poison; o support gasta poison e só vale
+        com o nó. Multishot (sem recurso) e o notável ficam de fora."""
+        auto = self._auto_setup()
+        self.catalog.ordered += [
+            {"id": "asc:cripple", "name": "Crippling Venom", "kind": "ASCENDANCY_NODE", "ascendancy": "Pathfinder", "tags": [],
+             "texts": [{"text": "30% more Damage against Maimed Enemies"}, {"text": "Poison Maimed Enemies on Hit"}], "links": []},
+            {"id": "asc:other", "name": "Far Shot", "kind": "ASCENDANCY_NODE", "ascendancy": "Deadeye", "tags": [],
+             "texts": [{"text": "Maimed enemies take 5% increased damage"}], "links": []},
+            {"id": "support:feast", "name": "Venom Feast", "kind": "SUPPORT", "tags": ["support"],
+             "texts": [{"text": "Consumes Poison on Hit to deal more Damage"}], "links": []}]
+        base = len(self.eco.records)
+        self.eco.records += [{"id": "asc:cripple", "name": "Crippling Venom", "kind": "ASCENDANCY_NODE", "tags": [], "lines": []},
+                             {"id": "asc:other", "name": "Far Shot", "kind": "ASCENDANCY_NODE", "tags": [], "lines": []},
+                             {"id": "support:feast", "name": "Venom Feast", "kind": "SUPPORT", "tags": [], "lines": []}]
+        self.eco.edges += [{"i": base, "resource": "maim", "verb": "READS", "text": "30% more Damage against Maimed Enemies"},
+                           {"i": base, "resource": "poison", "verb": "PRODUCES", "text": "Poison Maimed Enemies on Hit"},
+                           {"i": base + 1, "resource": "maim", "verb": "READS", "text": "Maimed enemies take 5% increased damage"},
+                           {"i": base + 2, "resource": "poison", "verb": "CONSUMES", "text": "Consumes Poison on Hit"}]
+        bs._index_cache.pop("key", None)
+
+        seen = {}
+
+        def flow_runner(lab, skill, cls, level, weapon, hyp, pick, base_config=None):
+            seen["base"] = base_config
+
+            def run(pieces):
+                names = {x["nome"] for x in pieces}
+                if "Crippling Venom" in names:
+                    seen["piece"] = next(x for x in pieces if x["nome"] == "Crippling Venom").get("config")
+                v = 100.0 * (1.5 if "Multishot II" in names else 1) * (1.3 if "Crippling Venom" in names else 1)
+                v *= 1.1 if "Far Shot" in names else 1
+                v *= 1.6 if {"Crippling Venom", "Venom Feast"} <= names else 1
+                return {"CombinedAvg": v, "Speed": 0}
+            return run
+        with mock.patch.object(bs, "flow_runner", flow_runner):
+            res = auto.run(None, bs.load("auto"), "Spear", "Huntress", "Jagged Spear", 60, eco=self.eco, tempo=60)
+        rep = res["relatorio"]
+        picks = [r for r in rep["rodadas"] if r["escolhido"]]
+        self.assertEqual([r["escolhido"] for r in picks], ["Crippling Venom", "Venom Feast"])
+        self.assertNotIn("Multishot II", str(rep["rodadas"]))  # não toca recurso nenhum: vem depois
+        self.assertNotIn("Far Shot", [r["escolhido"] for r in picks])  # outra ascendência: uma por personagem
+        self.assertEqual(rep["ascendencia"], "Pathfinder")
+        feast = picks[1]
+        self.assertEqual((feast["via"], feast["sozinho"], feast["keyword"]), ("Crippling Venom", 0.0, "poison"))
+        self.assertEqual(picks[0]["abriu"], ["poison"])
+        ledger = {r["recurso"]: r for r in rep["recursos"]}
+        self.assertEqual(ledger["maim"]["estado"], "fecha: gera e usa")
+        self.assertEqual(ledger["poison"]["papeis"], {"gera": ["Crippling Venom"], "gasta": ["Venom Feast"]})
+        text = " ".join(rep["historia"])
+        self.assertIn("Foco recursos: a skill toca maim", text)
+        self.assertIn("Recurso poison (fecha: gera e usa)", text)
+        self.assertEqual(rep["foco"], "recursos")
+        # config honesta: a skill gera maim (inimigo com maim ligado); o nó gera poison e leva a condição dele junto
+        self.assertEqual(seen["base"], {"conditionEnemyMaimed": True})
+        self.assertEqual(seen["piece"], {"conditionEnemyPoisoned": True})
+
+    def test_entry_by_attribute_lists_classes_weapons_uniques_and_gems_with_their_resources(self):
+        node = {"id": "asc:node", "name": "Fateful Vision", "kind": "ASCENDANCY_NODE", "tags": [], "ascendancy": "Oracle",
+                "texts": [{"text": "Maim on Hit"}], "links": [], "is_notable": True}
+        small = {"id": "asc:small", "name": "Spell Damage", "kind": "ASCENDANCY_NODE", "tags": [], "ascendancy": "Oracle",
+                 "texts": [{"text": "12% increased Spell Damage"}], "links": []}
+        self.catalog.ordered += [node, small]
+        self.catalog.entries = {e["id"]: e for e in self.catalog.ordered}
+        self.eco.records[2]["owner"] = "Wrapped Quarterstaff"
+        self.eco.records.append({"id": "unique:ring", "name": "Ventor's Gamble", "kind": "UNIQUE", "tags": [], "owner": "Gold Ring",
+                                 "lines": ["+10% to all Elemental Resistances"]})
+        bs._index_cache["bases_by_name"] = {
+            "Wrapped Quarterstaff": {"name": "Wrapped Quarterstaff", "item_class": "Warstaff", "release_state": "released",
+                                     "requirements": {"dexterity": 10, "intelligence": 10, "level": 1},
+                                     "visual_identity": {"dds_file": "Art/2DItems/Weapons/Warstaff01.dds"}},
+            "Gold Ring": {"name": "Gold Ring", "item_class": "Ring", "release_state": "released", "requirements": {"level": 1}},
+            "Crude Bow": {"name": "Crude Bow", "item_class": "Bow", "release_state": "released", "requirements": {"dexterity": 5}}}
+        bs._index_cache["unique_art"] = {"Splinter of Lorrata": "https://img/lorrata.png"}
+        rows = {"Monk1": {"name": "Martial Artist", "character": ["Metadata/Characters/DexInt/DexIntFourb", "Monk"]},
+                "Druid1": {"name": "Oracle", "character": ["Metadata/Characters/StrInt/StrIntFourb", "Druid"],
+                           "passive_tree_image": "Art/2DArt/BaseClassIllustrations/OracleAscendancy.dds"},
+                "Shadow1": {"name": "[DNT-UNUSED] Fisher", "character": ["Metadata/Characters/DexInt/x", "Shadow"]}}
+        with mock.patch.object(bs, "_ascendancy_rows", return_value=rows):
+            out = bs.entry_by_attributes(["dex", "INT"], eco=self.eco)
+            only_str = bs.entry_by_attributes(["STR"], eco=self.eco)
+        self.assertEqual(out["atributos"], ["DEX", "INT"])
+        self.assertEqual([a["nome"] for a in out["ascendencias"]], ["Martial Artist"])  # Oracle pede STR, DNT fora
+        self.assertEqual(out["ascendencias"][0]["encaixe"], "exato")
+        weapons = {w["nome"]: w["encaixe"] for w in out["armas"]}
+        self.assertEqual(weapons, {"Quarterstaff": "exato", "Bow": "parcial"})
+        uq = {u["nome"]: u for u in out["uniques"]}
+        self.assertEqual(uq["Splinter of Lorrata"]["imagem"], "https://img/lorrata.png")
+        self.assertEqual(uq["Splinter of Lorrata"]["textos"], ["Always Poison on Hit with this weapon"])
+        self.assertEqual(uq["Splinter of Lorrata"]["mapa"][0]["verbo"], "PRODUCES")
+        self.assertEqual(uq["Ventor's Gamble"]["encaixe"], "livre")  # anel não pede atributo
+        self.assertEqual([s["nome"] for s in out["skills"]], ["Trail of Caltrops", "Bone Blast"])  # g e b
+        self.assertEqual([s["nome"] for s in out["supports"]], [])  # o support falso não tem cor
+        self.assertEqual(only_str["skills"], [])
+        self.assertNotIn("Splinter of Lorrata", {u["nome"] for u in only_str["uniques"]})
+        with mock.patch.object(bs, "_ascendancy_rows", return_value=rows):
+            oracle = bs.entry_by_attributes(["STR", "INT"], eco=self.eco)["ascendencias"]
+        self.assertEqual([(a["nome"], [n["nome"] for n in a["nos"]]) for a in oracle], [("Oracle", ["Fateful Vision"])])
+        self.assertIn("format=jpg", oracle[0]["imagem"])
+        with self.assertRaises(ValueError):
+            bs.entry_by_attributes([], eco=self.eco)
+
 
 if __name__ == "__main__":
     unittest.main()

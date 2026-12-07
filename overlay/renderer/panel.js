@@ -219,7 +219,8 @@
       const hid = st.all.find((x) => x.act === s.act && x.area === id && !x.modes && !st.steps.includes(x));
       return `<s>${esc(shortName(A.n))}</s> (${hid && hid.sp ? '+1 ponto, ' : ''}skip)`;
     });
-    $('exits').innerHTML = rows.length ? `<span>Outras saídas: ${rows.join(' · ')}</span>` : '';
+    const exOpen = !!($('exits').querySelector('details') || {}).open;
+    $('exits').innerHTML = rows.length ? `<details${exOpen ? ' open' : ''}><summary>Outras saídas da zona (${rows.length})</summary><span>${rows.join(' · ')}</span></details>` : '';
   }
 
   // ---------- mapa do ato (renderer/actmap.js) ----------
@@ -445,6 +446,7 @@
     h += `<div class="fold"><span>${esc(left)}</span>${ai.n ? `<span class="links">${L && L.guia ? `<button class="lnk${st.snap.guideOpen ? ' on' : ''}" data-link="guide">📐 guia</button>` : ''}<button class="lnk" data-link="wiki">poe2wiki</button><button class="lnk" data-link="db">poe2db</button></span>` : ''}</div>`;
     const body = $('bussBody');
     body.innerHTML = h;
+    $('bussCard').classList.toggle('quiet', !body.querySelector('.rule:not(.muted), .line'));
     body.querySelectorAll('[data-link]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.link === 'guide') cmd({ a: 'guide' });
       else if (b.dataset.link === 'wiki') window.overlay.openExternal('https://www.poe2wiki.net/wiki/' + encodeURIComponent(ai.n.replace(/ /g, '_')));
@@ -817,7 +819,8 @@
       if ((v.gear || []).length || v.regex) {
         c3 += `<div class="bd-sec"><b>Gear, por prioridade</b><div class="gd-gear">${(v.gear || []).map((n, i) => `<span class="gd-item${cls(F ? bases.has(n.toLowerCase()) : null)}" title="${esc(n)}: ${i + 1}º na prioridade do guia">${im(n, 'ii') || '<span class="ii"></span>'}<span>${esc(n)}</span></span>`).join('')}</div>`;
         if (F) c3 += `<div class="it-line muted small">verde = uma peça equipada é dessa base (só a base; afixos não contam)</div>`;
-        if (v.regex) c3 += `<div class="it-line"><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar regex da loja</button><span class="regex">${esc(v.regex)}</span></div>`;
+        if (v.regex) c3 += `<div class="it-line"><button class="copy" data-copy="${esc(v.regex)}">📋 Copiar regex da loja</button><span class="regex">${esc(v.regex)}</span></div>` +
+          `<div class="it-line muted small">escrita pelo autor do guia (${esc(g.author || 'guia')}) para o ${esc(v.title || 'ato')}; é a mesma do modo <b>Guia</b> da barra de baixo</div>`;
         c3 += '</div>';
       }
       h += `<div class="gd-grid"><div>${c1}</div><div>${c2}</div><div>${c3}</div></div>`;
@@ -1148,8 +1151,14 @@
   st.gemOpen = st.gemOpen || new Set();
   function renderGems(f) {
     st.lastF = f;
-    const gems = f.gems || [];
+    const all = f.gems || [];
     const main = f.skill_principal;
+    // 4 gems por página, na altura do inventário (pedido do autor, 2026-12-07: não deixar o espaço sob o inventário vazio)
+    const pages = Math.max(1, Math.ceil(all.length / GEMS_PER_PAGE));
+    st.gemPage = Math.min(Math.max(0, st.gemPage || 0), pages - 1);
+    const gems = all.slice(st.gemPage * GEMS_PER_PAGE, (st.gemPage + 1) * GEMS_PER_PAGE);
+    $('gemPager').innerHTML = pages > 1 ? `<span class="muted">${all.length} gems</span><button class="icon small" data-pg="-1"${st.gemPage ? '' : ' disabled'} title="Página anterior">‹</button><b>${st.gemPage + 1}/${pages}</b><button class="icon small" data-pg="1"${st.gemPage < pages - 1 ? '' : ' disabled'} title="Próxima página">›</button>` : '';
+    $('gemPager').querySelectorAll('[data-pg]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); st.gemPage += Number(b.dataset.pg); renderGems(st.lastF); }));
     $('charGems').innerHTML = gems.length ? gems.map((g) => {
       const sups = (g.supports || []).map((x) => `<img src="${esc(iconUrl(x.icon))}" alt="" title="${esc(x.nome)}${x.nivel ? ' (nível ' + esc(x.nivel) + ')' : ''}">`).join('') +
         Array.from({ length: g.vazios || 0 }, () => '<span class="hole" title="Encaixe de support vazio: um Jeweller\'s Orb ou uma gema bruta de suporte">○</span>').join('');
@@ -1157,20 +1166,30 @@
       const ws = p && p.set === 2 ? ' · <i class="ws" title="Medido com o segundo conjunto de armas (set II): é o que dá mais a esta skill; no jogo cada skill usa o conjunto a que está presa">set II</i>' : '';
       const j = p && p.jogo;
       // com hit: os números como a tela de Skills do jogo (sem inimigo, sem selos/repetições) e, embaixo, o PoB contra o inimigo da faixa
-      const dps = j ? `<div class="gd" title="Como a tela de Skills do jogo: dano sem inimigo, hit médio com crítico, DPS = hit × lances por segundo. Embaixo, o PoB contra o inimigo da faixa (armadura, resistência, exposure) com selos e repetições. Clique para os extras."><b>${fmtN(j.dps)}</b> dps<small>${fmtN(j.hit)} por hit · ${j.min}–${j.max} · ${p.por_segundo}/s${ws}</small><small class="pb">PoB vs inimigo da faixa: ${fmtN(p.dps)} dps · ${fmtN(p.hit)}/hit</small></div>`
-        : p ? `<div class="gd" title="PoB 2 headless: config da faixa, inimigo padrão, sem cargas. 0 pode ser skill que o PoB não modela.${p.dot ? ' Inclui ' + fmtN(p.dot) + ' de dano contínuo.' : ''} Clique para os extras."><b>${fmtN(p.dps)}</b> dps<small>${fmtN(p.hit)} por hit · ${p.por_segundo}/s${ws}</small></div>`
+      const dps = j ? `<div class="gd" title="Como a tela de Skills do jogo: dano sem inimigo, hit médio com crítico, DPS = hit × lances por segundo. Embaixo, o PoB contra o inimigo da faixa (armadura, resistência, exposure) com selos e repetições. Clique para os extras."><b>${fmtN(j.dps)}</b> dps<small title="hit ${j.min}–${j.max}">${fmtN(j.hit)}/hit · ${p.por_segundo}/s${ws}</small><small class="pb">PoB vs inimigo: ${fmtN(p.dps)}</small></div>`
+        : p ? `<div class="gd" title="PoB 2 headless: config da faixa, inimigo padrão, sem cargas. 0 pode ser skill que o PoB não modela.${p.dot ? ' Inclui ' + fmtN(p.dot) + ' de dano contínuo.' : ''} Clique para os extras."><b>${fmtN(p.dps)}</b> dps<small>${fmtN(p.hit)}/hit · ${p.por_segundo}/s${ws}</small></div>`
         : '<div class="gd muted" title="Sem medida do PoB para esta gem">—</div>';
       const open = p && (p.extras || []).length && st.gemOpen.has(g.nome);
       const extras = open ? `<div class="gem-x">${p.extras.map((e) => `<span class="k">${esc(e[0])}</span><span class="v">${esc(e[1])}</span>`).join('')}</div>` : '';
       return `<div class="gem-row${p && (p.extras || []).length ? ' has-x' : ''}${open ? ' open' : ''}" data-gem="${esc(g.nome)}"><img class="g" src="${esc(iconUrl(g.skill_icon || g.icon))}" alt="" title="${esc(g.tags || '')}"><div class="gi"><div class="gn">${esc(g.nome)}${g.nome === main ? '<span class="main">principal</span>' : ''}</div>` +
-        `<div class="gm">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''} · ${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ` · <b style="color:var(--red)">${g.vazios} vazio(s)</b>` : ''}</div><div class="sups">${sups}</div></div>${dps}</div>${extras}`;
+        `<div class="gm" title="${(g.supports || []).length} de ${g.encaixes} supports${g.vazios ? ', ' + g.vazios + ' encaixe(s) vazio(s)' : ''}">nível ${esc(g.nivel || '?')}${g.custo ? ' · ' + esc(g.custo) : ''}</div><div class="sups">${sups}</div></div>${dps}</div>${extras}`;
     }).join('') : '<div class="line muted">Sem gems no JSON do personagem.</div>';
     $('charGems').querySelectorAll('.gem-row.has-x').forEach((row) => row.addEventListener('click', () => {
       const name = row.getAttribute('data-gem');
       if (st.gemOpen.has(name)) st.gemOpen.delete(name); else st.gemOpen.add(name);
       if (st.lastF) renderGems(st.lastF);
     }));
+    syncGemHeight();
   }
+  const GEMS_PER_PAGE = 4;
+  // a lista de gems tem a altura do inventário quando as duas estão lado a lado (empilhadas: altura livre)
+  function syncGemHeight() {
+    const d = $('charDoll'), g = $('charGems');
+    const side = d.offsetHeight && g.getBoundingClientRect().left >= d.getBoundingClientRect().right;
+    g.style.height = side ? d.offsetHeight + 'px' : '';
+    g.classList.toggle('fit', !!side);
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => syncGemHeight()).observe($('charDoll'));
   // seletor da build a seguir (a mesma lista do ⚙: /api/pob/stages/builds); só reconstrói quando a lista ou a escolha mudam
   let buildSig = '';
   function renderBuildSelect() {
@@ -1287,6 +1306,31 @@
   }
 
   // ---------- URGENTE: as duas linhas do Consertar mais longe do alvo ----------
+  // detalhes: as 2 primeiras linhas à vista, o resto dobrado (aberto continua aberto na próxima pintura)
+  const urOpen = new Set();
+  // classe de cada build por etapas (linha "Classe:" do etapas.md, pela pasta): a build seguida de outra classe não vira alerta
+  let stageClasses = null, stageAt = 0;
+  function stageClassOf(p) {
+    if (window.overlay.stagesList && Date.now() - stageAt > 300000) {
+      stageAt = Date.now();
+      window.overlay.stagesList().then((r) => {
+        stageClasses = {};
+        (r.builds || []).forEach((b) => { if (b.classe) stageClasses[b.pasta] = b.classe; });
+        renderUrgent();
+      }).catch(() => {});
+    }
+    const m = /[\\/]([^\\/]+)[\\/][^\\/]+$/.exec(p || '');
+    return (m && stageClasses && stageClasses[m[1]]) || '';
+  }
+  function urDetails(r) {
+    const d = (r.detalhe || []).map((x) => `<div class="ur-det">${esc(x)}</div>`);
+    if (d.length <= 3) return d.join('');
+    return d.slice(0, 2).join('') + `<details class="ur-more" data-k="${esc(r.nome)}"${urOpen.has(r.nome) ? ' open' : ''}><summary>mais ${d.length - 2}</summary>${d.slice(2).join('')}</details>`;
+  }
+  document.addEventListener('toggle', (e) => {
+    const k = e.target && e.target.dataset && e.target.dataset.k;
+    if (k !== undefined && e.target.classList.contains('ur-more')) { if (e.target.open) urOpen.add(k); else urOpen.delete(k); }
+  }, true);
   function renderUrgent() {
     const F = st.snap.ficha || {}, X = st.snap.fix || {};
     const f = F.data;
@@ -1294,11 +1338,23 @@
     const src = f || X.data;
     $('urgentTag').textContent = src ? (src.etapa ? `contra ${src.etapa}` : 'o que está mais longe do alvo') : 'sem medida';
     if (!src) { $('urgentBody').innerHTML = `<div class="line muted">${F.loading || X.loading ? 'Medindo…' : 'Sem ficha: ⤓ atualizar no Personagem.'}</div>`; return; }
+    const P = (f && f.personagem) || {};
+    const want = (cfg().finder || {}).build || '';
+    const bcls = stageClassOf(want).split(/[ (]/)[0];
+    const pcls = String(P.classe || '').replace(/\d+$/, '');
+    $('urgentCard').classList.toggle('calm', false);
+    if (bcls && pcls && bcls.toLowerCase() !== pcls.toLowerCase()) {
+      const same = Object.entries(stageClasses || {}).filter(([, c]) => c.split(/[ (]/)[0].toLowerCase() === pcls.toLowerCase()).map(([n]) => ({ nome: n }));
+      $('urgentBody').innerHTML = `<div class="ur-row fx-medio"><div class="ur-top"><span class="ur-nm">A build seguida é de ${esc(bcls)}; o personagem é ${esc(pcls)}</span></div>` +
+        `<div class="ur-how">Os alvos dela (nós, gems) não valem para este personagem. Troque em <b>seguir</b>, no cartão Personagem${same.length ? `: ${same.map((b) => esc(b.nome)).join(', ')}` : ' (nenhuma build de ' + esc(pcls) + ' na pasta builds-teste)'}.</div></div>`;
+      return;
+    }
+    if (!rows.length) $('urgentCard').classList.add('calm');
     if (!rows.length) { $('urgentBody').innerHTML = `<div class="ur-ok">✓ Nada longe do alvo<small>${(src.em_dia || []).length} linha(s) em dia · ${(src.consertar || []).length} perto do alvo (Consertar completo em Referência)</small></div>`; return; }
     $('urgentBody').innerHTML = rows.map((r) => {
       const pct = Math.round((1 - r.distancia) * 100);
       return `<div class="ur-row fx-${r.estado === 'médio' ? 'medio' : 'longe'}"><div class="ur-top"><span class="ur-nm">${esc(r.nome)}</span><span class="ur-val">${esc(r.atual)} <small>de ${esc(r.alvo)}</small></span></div>` +
-        `<div class="fx-bar"><i style="width:${pct}%"></i></div>${(r.detalhe || []).map((d) => `<div class="ur-det">${esc(d)}</div>`).join('')}<div class="ur-how">${esc(r.como)}</div></div>`;
+        `<div class="fx-bar"><i style="width:${pct}%"></i></div>${urDetails(r)}<div class="ur-how">${esc(r.como)}</div></div>`;
     }).join('') + `<div class="fold"><span>${(src.consertar || []).length - rows.length} outra(s) linha(s) e ${(src.em_dia || []).length} em dia</span><span class="muted small">alvos: ${src.etapa && src.etapa.includes('juiz') ? 'metas por faixa do juiz (método, não regra do jogo)' : 'a etapa do plano'}</span></div>`;
   }
 
@@ -1322,34 +1378,44 @@
     if (b.stages && b.stages.length) {
       const { here, now } = stagesForStep(s);
       const stg = here || now;
-      if (stg && stageRegex(stg, s)) return { rx: stageRegex(stg, s), foot: `${stg.titulo} · ato ${s.act}` };
+      if (stg && stageRegex(stg, s)) return { rx: stageRegex(stg, s), foot: `gerada pelo Finder: ${stg.titulo} da build seguida · ato ${s.act}` };
     }
     const rxb = ((st.snap.rx || {}).list || []).find((x) => x.path === cfg().regexBuild);
     if (rxb) {
       const r = actLevelRange(s.act);
       const fit = r ? rxb.etapas.filter((e) => e.level <= r.end) : [];
       const e = fit.length ? fit[fit.length - 1] : rxb.etapas[0];
-      if (e && e.regex) return { rx: e.regex, foot: `${rxb.nome} · etapa L${e.level}` };
+      if (e && e.regex) return { rx: e.regex, foot: `gerada pelo Finder: ${rxb.nome} · etapa L${e.level}` };
     }
     const g = GUIDES[cfg().buildGuide];
     const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
-    if (v && v.regex) return { rx: v.regex, foot: `guia ${g.name}` };
-    return { rx: '', foot: 'sem build escolhida (⚙ no overlay: build do Finder, build por etapas ou guia)' };
+    if (v && v.regex) return { rx: v.regex, foot: `escrita por ${g.author || 'o autor'} no guia (sem build seguida)` };
+    return { rx: '', foot: 'sem build escolhida (seguir, no cartão Personagem)' };
   }
-  const RX_MODES = [['generico', 'Genérico'], ['cidade', 'Cidade'], ['nivel', 'Nível'], ['build', 'Build']];
+  // cada modo diz de onde vem a regex: o overlay gera Genérico, Cidade e Nível; o Finder gera a da build seguida; o autor
+  // do guia escreve a do modo Guia (a mesma do cartão Guia de build). O HUD do jogo mostra a do modo escolhido aqui.
+  const RX_MODES = [['generico', 'Genérico'], ['cidade', 'Cidade'], ['nivel', 'Nível'], ['build', 'Build'], ['guia', 'Guia']];
+  function guideRegexOf(s) {
+    const g = GUIDES[cfg().buildGuide];
+    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    return v && v.regex ? { rx: v.regex, foot: `escrita por ${g.author || 'o autor'} no guia · ${v.title || 'ato ' + s.act}` } : null;
+  }
   function renderRegexBar(s) {
     const away = transitArea(s);
     const a = AREAS[away || s.area] || {};
     const zoneLv = a.lv || (actLevelRange(s.act) || {}).start || 1;
     const lvl = st.snap.playerLevel || zoneLv;
-    const mode = RX_MODES.some(([m]) => m === (cfg().panel || {}).regexMode) ? cfg().panel.regexMode : 'cidade';
+    const guia = guideRegexOf(s);
+    const modes = RX_MODES.filter(([m]) => m !== 'guia' || guia);
+    const mode = modes.some(([m]) => m === (cfg().panel || {}).regexMode) ? cfg().panel.regexMode : 'cidade';
     const opts = {
-      generico: { rx: GENERIC_RX, foot: 'vale em qualquer loja' },
-      cidade: { rx: levelRegex(zoneLv), foot: `ato ${s.act} · ilvl ${zoneLv}${a.town ? ' (cidade)' : ''}` },
-      nivel: { rx: levelRegex(lvl), foot: `o que você já pode usar · L${lvl}` },
-      build: buildRegexOf(s)
+      generico: { rx: GENERIC_RX, foot: 'gerada pelo overlay: vida, velocidade e resistências, em qualquer loja' },
+      cidade: { rx: levelRegex(zoneLv), foot: `gerada pelo overlay: afixos que rolam no ilvl ${zoneLv} (ato ${s.act}${a.town ? ', cidade' : ''})` },
+      nivel: { rx: levelRegex(lvl), foot: `gerada pelo overlay: o que você já pode usar no L${lvl}` },
+      build: buildRegexOf(s),
+      guia: guia || { rx: '', foot: '' }
     };
-    $('rxModes').innerHTML = RX_MODES.map(([m, l]) => `<button class="${m === mode ? 'on' : ''}" data-m="${m}">${l}${m === 'cidade' ? ' · Ato ' + s.act : m === 'nivel' ? ' · L' + lvl : ''}</button>`).join('');
+    $('rxModes').innerHTML = modes.map(([m, l]) => `<button class="${m === mode ? 'on' : ''}" data-m="${m}">${l}${m === 'cidade' ? ' · Ato ' + s.act : m === 'nivel' ? ' · L' + lvl : ''}</button>`).join('');
     $('rxModes').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       const p = cfg().panel || {};
       if (st.snap && st.snap.cfg) st.snap.cfg.panel = { ...p, regexMode: b.dataset.m };
@@ -1361,8 +1427,11 @@
     t.textContent = o.rx || o.foot;
     t.classList.toggle('none', !o.rx);
     $('rxFoot').textContent = o.rx ? `${o.foot} · ${o.rx.length} caracteres` : '';
+    $('rxFoot').title = $('rxFoot').textContent;
     $('rxCopy').dataset.copy = o.rx || '';
     $('rxCopy').disabled = !o.rx;
+    // a mesma regex vai para o HUD do jogo, que a mostra e copia com Ctrl+Alt+R
+    if (window.overlay.regexCurrent) window.overlay.regexCurrent({ rx: o.rx || '', modo: (RX_MODES.find(([m]) => m === mode) || [])[1] || '' });
   }
 
   // ---------- comuns ----------
@@ -1410,6 +1479,22 @@
     const font = (d) => { const p = cfg().panel || {}; const v = Math.max(0.7, Math.min(1.6, Math.round(((p.fontScale || 1) + d) * 20) / 20)); if (st.snap) st.snap.cfg.panel = { ...p, fontScale: v }; applyVisuals(); window.overlay.setConfig({ panel: { fontScale: v } }); };
     $('btnFontDown').addEventListener('click', () => font(-0.05));
     $('btnFontUp').addEventListener('click', () => font(0.05));
+    // posição do HUD do jogo (px de 1080; padrão ao lado do relógio: shift 25, lift 15 = hud.html): muda na hora, fica salva
+    const HUD_PAD = { shift: 25, lift: 15 };
+    let hudCfg = null;   // a config devolvida pela principal: o retrato do painel pode chegar com a config de antes do clique
+    window.overlay.getConfig().then((c) => { hudCfg = (c && c.hud) || {}; showHudPos(); }).catch(() => {});
+    const hudPos = () => { const h = hudCfg || cfg().hud || {}; return { shift: h.shift == null ? HUD_PAD.shift : h.shift, lift: h.lift == null ? HUD_PAD.lift : h.lift }; };
+    const showHudPos = () => { const p = hudPos(); $('hudPosVal').textContent = `${p.shift >= 0 ? '+' : ''}${p.shift},${p.lift}`; };
+    document.querySelectorAll('[data-hud]').forEach((b) => b.addEventListener('click', () => {
+      const [k, d] = b.dataset.hud.split(':');
+      const p = hudPos();
+      const next = k === 'reset' ? { shift: null, lift: null }
+        : k === 'shift' ? { shift: Math.max(-600, Math.min(600, p.shift + Number(d))) } : { lift: Math.max(0, Math.min(900, p.lift + Number(d))) };
+      hudCfg = { ...(hudCfg || cfg().hud || {}), ...next };
+      showHudPos();
+      window.overlay.setConfig({ hud: next }).then((c) => { hudCfg = (c && c.hud) || hudCfg; showHudPos(); });
+    }));
+    setInterval(showHudPos, 2000);
     $('buildRefresh').addEventListener('click', () => { cmd({ a: 'stages' }); showToast('Recarregando as etapas do Finder…'); });
     $('fixRefresh').addEventListener('click', () => cmd({ a: 'fix' }));
     $('fixImport').addEventListener('click', () => { cmd({ a: 'import' }); showToast('Importando o personagem pelo Finder…'); });

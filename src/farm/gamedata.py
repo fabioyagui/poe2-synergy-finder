@@ -4,7 +4,7 @@ O que sai daqui vem do próprio jogo, não de guia:
 
 - **Mestres do atlas** (`atlasclasspassiveclasses` e `atlasclasspassives`): Doryani, Hilda e Jado, 12 passivas cada,
   em 4 fileiras de 3 (coluna de fileira = `_90` no spec do PoB). O texto de cada passiva sai das stat descriptions do
-  jogo (`atlas_stat_descriptions.csd` e os que ele inclui), em português quando o jogo tem a tradução.
+  jogo (`atlas_stat_descriptions.csd` e os que ele inclui), em inglês, como o autor joga (2026-12-08).
 - **Subárvores do atlas por mecânica** (`atlaspassiveskillsubtrees`): Breach, Expedition, Delirium, Ritual, Abyss,
   Incursion.
 - **Ícones de conteúdo do atlas** (`endgamemapcontentvisualidentity`): o ícone que o mapa mostra para cada conteúdo.
@@ -26,14 +26,12 @@ from src.farm import datc64
 
 GAME_DIR = storage.DATA / "cache" / "farm" / "game"
 ART_DIR = GAME_DIR / "art"
-FORMAT = 1
+FORMAT = 2
 
 TABLES = ("atlasclasspassiveclasses", "atlasclasspassives", "stats", "atlaspassiveskillsubtrees",
           "endgamemapcontentvisualidentity")
-TRANSLATED = ("atlasclasspassiveclasses", "atlasclasspassives")
 STATDESC = ("atlas_stat_descriptions", "map_stat_descriptions", "endgame_map_stat_descriptions",
             "stat_descriptions")
-LANGS = {"pt": "Portuguese", "en": None}
 
 # Regra de escolha (poe2db.tw/Atlas_Masters, lido em 2026-12-07; [VERIFY] no jogo): "12 nodes of which 4 can be
 # selected at the same time"; cada fileira de 3 é liberada por missões do mestre; a escolha muda a qualquer momento e
@@ -169,7 +167,7 @@ def clean_markup(text: str) -> str:
     return text.replace("\\n", "\n").strip()
 
 
-def describe(stats: dict[str, int], descs: dict[str, dict], lang: str | None = "Portuguese") -> list[str]:
+def describe(stats: dict[str, int], descs: dict[str, dict], lang: str | None = None) -> list[str]:
     """Linhas de texto para {stat: valor}, como o jogo mostra. Stat sem descrição volta como o id cru."""
     lines, done = [], set()
     for sid in stats:
@@ -245,22 +243,16 @@ def art_file(key: str) -> Path | None:
 
 # ---------- atlas ----------
 
-def _tables(game: Path) -> tuple[dict, dict]:
+def _tables(game: Path) -> dict:
     raw = GAME_DIR / "raw"
     want = [f"data/balance/{t}.datc64" for t in TABLES]
-    want += [f"data/balance/portuguese/{t}.datc64" for t in TRANSLATED]
     want += [f"data/statdescriptions/{s}.csd" for s in STATDESC]
     extract(want, raw, game)
     spec = _spec()
     tabs = {}
     for t in TABLES:
         tabs[t] = datc64.read(raw / f"data/balance/{t}.datc64", t, spec)
-    pt = {}
-    for t in TRANSLATED:
-        f = raw / f"data/balance/portuguese/{t}.datc64"
-        if f.is_file():
-            pt[t] = datc64.read(f, t, spec)
-    return tabs, pt
+    return tabs
 
 
 def _descs(game: Path) -> dict[str, dict]:
@@ -277,35 +269,30 @@ def _descs(game: Path) -> dict[str, dict]:
 def build(game: Path | None = None, art: bool = True) -> dict:
     """Lê o cliente e grava `data/cache/farm/game/atlas.json`."""
     game = game or _game()
-    tabs, pt = _tables(game)
+    tabs = _tables(game)
     descs = _descs(game)
     stats = tabs["stats"]
     classes = tabs["atlasclasspassiveclasses"].rows()
-    pt_classes = pt["atlasclasspassiveclasses"].rows() if "atlasclasspassiveclasses" in pt else []
     passives = tabs["atlasclasspassives"].rows()
-    pt_passives = {r["Id"]: r for r in pt["atlasclasspassives"].rows()} if "atlasclasspassives" in pt else {}
 
     masters = []
     for idx, c in enumerate(classes):
         if c["Id"] in ("None", ""):
             continue
-        cpt = pt_classes[idx] if idx < len(pt_classes) else {}
         nodes = []
         for r in passives:
             if r["Class"] != idx:
                 continue
             sv = {stats.row(s)["Id"]: v for s, v in zip(r["Stats"], r["StatValues"])}
-            rp = pt_passives.get(r["Id"], {})
             nodes.append({
-                "id": r["Id"], "fileira": r.get("_90"), "nome": r["Name"], "nome_pt": rp.get("Name") or r["Name"],
+                "id": r["Id"], "fileira": r.get("_90"), "nome": r["Name"],
                 "flavour": r["FlavourText"].replace("\r", ""),
-                "flavour_pt": (rp.get("FlavourText") or r["FlavourText"]).replace("\r", ""),
-                "stats": sv, "texto": describe(sv, descs, None), "texto_pt": describe(sv, descs, "Portuguese"),
+                "stats": sv, "texto": describe(sv, descs, None),
                 "icone": r["KeystoneArt"], "icone_ativo": r["KeystoneArtActive"],
             })
         nodes.sort(key=lambda n: (n["fileira"] or 0, int(re.sub(r"\D", "", n["id"]) or 0)))
         masters.append({
-            "id": c["Id"], "titulo": c["Description"], "titulo_pt": cpt.get("Description") or c["Description"],
+            "id": c["Id"], "titulo": c["Description"],
             "retrato": c["MasterNormal"], "aba": c["TabActive"], "aba_inativa": c["TabInactive"],
             "libera": MASTER_UNLOCK.get(c["Id"], ""), "passivas": nodes,
         })
@@ -358,9 +345,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     d = atlas(refresh=a.refazer)
     for m in d["mestres"]:
-        print(f"{m['titulo_pt']} ({len(m['passivas'])} passivas)")
+        print(f"{m['titulo']} ({len(m['passivas'])} passivas)")
         for n in m["passivas"]:
-            print(f"  [{n['fileira']}] {n['nome_pt']}: {' / '.join(n['texto_pt'])}")
+            print(f"  [{n['fileira']}] {n['nome']}: {' / '.join(n['texto'])}")
     print(f"arte: {len(d['arte'])} imagens em {ART_DIR}")
     return 0
 

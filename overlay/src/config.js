@@ -65,7 +65,9 @@ const DEFAULTS = {
     // painel do 2º monitor: abrir/fechar
     togglePanel: 'Ctrl+Alt+P',
     // HUD mínimo: ligar/desligar
-    toggleHud: 'Ctrl+Alt+U'
+    toggleHud: 'Ctrl+Alt+U',
+    // copiar a regex da loja que o HUD e a barra do painel mostram (o HUD não recebe clique)
+    copyRegex: 'Ctrl+Alt+R'
   }
 };
 

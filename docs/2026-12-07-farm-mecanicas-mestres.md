@@ -17,14 +17,19 @@ o `spec.lua` do Export do PoB descreve as colunas. Cache em `data/cache/farm/gam
 |---|---|
 | `atlasclasspassiveclasses` | Os três mestres: Doryani (Ciência de Doryani), Hilda (Caça de Hilda), Jado (Espionagem de Jado), com retrato e abas |
 | `atlasclasspassives` | 12 passivas por mestre, em 4 fileiras de 3 (coluna `_90` do spec), stats, valores, ícone normal e ativo, texto de ambientação |
-| `portuguese/atlasclasspassives` | Nomes e ambientação em português |
-| `stats` + `atlas_stat_descriptions.csd` (e `map_`, `endgame_map_`, `stat_descriptions`) | Texto de cada passiva como o jogo mostra, em português quando há tradução |
+| `stats` + `atlas_stat_descriptions.csd` (e `map_`, `endgame_map_`, `stat_descriptions`) | Texto de cada passiva como o jogo mostra, em inglês |
 | `atlaspassiveskillsubtrees` | Subárvores por mecânica: Breach, Expedition, Delirium, Ritual, Abyss, Incursion |
 | `endgamemapcontentvisualidentity` | Ícone de cada conteúdo de mapa no atlas |
 
 As imagens são arte da GGG convertida de `.dds` para PNG (Pillow) e ficam só no cache local, fora do git. O spec do
 `endgamemapcontent` não bate com a largura da linha no cliente atual (93 bytes contra 109 do spec); por isso os ícones
 saem da tabela de identidade visual, lida linha a linha.
+
+## Idioma
+
+O autor joga em inglês (2026-12-08): nomes e textos das passivas vêm do cliente em inglês, e os termos do jogo no
+catálogo (mecânicas, saídas, Tablets, Waystones) ficam em inglês; só a explicação em volta é em português. O leitor
+de stat descriptions continua aceitando outra língua (`describe(..., lang)`), mas o cache não a extrai.
 
 ## Regra dos mestres
 

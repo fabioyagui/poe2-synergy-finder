@@ -1567,7 +1567,7 @@
     { const h = state.cfg.hud || {}; $('hudOn').checked = h.on !== false; $('hudPos').value = h.pos || 'bottom'; $('hudSize').value = h.size || 1; $('hudOpacity').value = h.opacity == null ? 0.85 : h.opacity; $('hudRegex').checked = h.regex !== false; }
     $('panelOn').checked = !state.cfg.panel || state.cfg.panel.on !== false;
     const hk = $('hotkeys'); hk.innerHTML = '';
-    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar' };
+    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar', copyRegex: 'Copiar a regex da loja (a do HUD e da barra do painel)' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {
       const l = document.createElement('label');
       l.innerHTML = `${labels[k] || k}<input type="text" data-hk="${k}" value="${esc(v)}">`;

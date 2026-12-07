@@ -13,6 +13,10 @@ Porte do juiz do projeto PoE 1 (2026-10-24) com as regras do PoE 2:
   alternativas, com que evidência, a linha `Trilha:`, e desde 2026-12-06 os vetores de escala testados com
   o estado de cada um e a defesa justificada pela região da árvore; método do josiahyeet, ver
   `private/docs/2026-12-06-metodo-josiahyeet-vetores-testados.md`).
+- Desde 2026-12-07 (decisão do autor) árvore, resistência e defesa não reprovam: vêm por último, depois das
+  interações. Pontos de passiva acima do orçamento, soquete sem joia, resistência abaixo da meta e a seção
+  Defesa ausente viram avisos com o que falta. Pontos de ascendência continuam reprovando (a ascendência faz
+  parte das interações e o orçamento dela é o que os Trials dão).
 
 A parte pura (`judge_stage`, `check_item`, `check_anchor`) recebe os fatos já medidos; `measure` e
 `judge_build` usam o motor. A nota não é /100: é √(DPS × EHP) medida no PoB, comparável só entre versões
@@ -436,17 +440,16 @@ def check_anchor(folder: Path | None) -> dict:
     vectors = check_vectors(text)
     if not vectors["ok"]:
         return {"ok": False, "motivo": f"{ANCHOR_FILE}: {vectors['motivo']}{hint}"}
-    defense = check_defense(text)
-    if not defense["ok"]:
-        return {"ok": False, "motivo": f"{ANCHOR_FILE}: {defense['motivo']}{hint}"}
+    defense = check_defense(text)  # defesa vem por último (autor, 2026-12-07): sem ela o juiz avisa, não reprova
+    warn = [] if defense["ok"] else [f"{ANCHOR_FILE}: {defense['motivo']}{hint} (não reprova: a defesa vem por último)"]
     m = _TRILHA_LINE.search(text)
     if not m:
         return {"ok": False, "motivo": f"{ANCHOR_FILE} sem a linha 'Trilha: campanha | starter | desbalanceada' "
                                        "(a trilha decide quais limites de gear valem)"}
     estados = ", ".join(f"{n} {st}" for st, n in sorted(vectors["estados"].items()))
-    return {"ok": True, "motivo": f"{ANCHOR_FILE} com {n_alt} alternativas, vetores testados ({estados}), defesa justificada, "
-                                  f"trilha {m.group(1).casefold()}",
-            "trilha": m.group(1).casefold(), "vetores": vectors["estados"], "defesa": defense["texto"]}
+    return {"ok": True, "motivo": f"{ANCHOR_FILE} com {n_alt} alternativas, vetores testados ({estados}), "
+                                  + ("defesa justificada, " if defense["ok"] else "defesa pendente, ") + f"trilha {m.group(1).casefold()}",
+            "trilha": m.group(1).casefold(), "vetores": vectors["estados"], "defesa": defense.get("texto"), "avisos": warn}
 
 
 # ---------- etapas.md ----------
@@ -499,9 +502,11 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
     asc = [n for n in allocated if (tree.get(n) or {}).get("ascendancy") and kind(n) not in stages.FIXED_KINDS]
     used = [n for n in allocated if not (tree.get(n) or {}).get("ascendancy") and kind(n) not in stages.FIXED_KINDS]
     asc_budget = ascendancy_points(level)
+    # Árvore não reprova (decisão do autor, 2026-12-07): a árvore vem por último, depois das interações; o juiz avisa.
     if len(used) > budget:
-        fails.append(_fail("pontos", f"{len(used)} pontos de passiva; a etapa L{level} tem {budget} "
-                                     f"({level - 1} de nível + {stages.quest_points(level, acts)} de missão)"))
+        avisos.append(f"árvore: {len(used)} pontos de passiva; a etapa L{level} tem {budget} "
+                      f"({level - 1} de nível + {stages.quest_points(level, acts)} de missão): corte {len(used) - budget} "
+                      "antes de jogar (não reprova: a árvore vem por último)")
     elif budget - len(used) > 2:
         avisos.append(f"{budget - len(used)} pontos de passiva sem uso")
     if len(asc) > asc_budget:
@@ -509,15 +514,15 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
         fails.append(_fail("ascendência", f"{len(asc)} pontos de ascendência no L{level}; o orçamento é {asc_budget} "
                                           f"(precisa da {nxt}; tabela ASCENSIONS, [VERIFY in game])"))
     if declared and declared.get("pontos") is not None and declared["pontos"] > len(used):
-        fails.append(_fail("pontos", f"etapas.md declara {declared['pontos']} pontos, o PoB alocou {len(used)}: "
-                                     "nós planejados foram descartados"))
+        avisos.append(f"árvore: etapas.md declara {declared['pontos']} pontos, o PoB alocou {len(used)}: "
+                      "nós planejados foram descartados")
 
     # Soquetes de joia.
     for n in allocated:
         if kind(n) == "Socket":
             item_id = b["sockets"].get(n, 0)
             if not item_id or item_id not in b["items"]:
-                fails.append(_fail("joia", f"soquete {n} alocado sem joia"))
+                avisos.append(f"árvore: soquete {n} alocado sem joia (ponto gasto sem efeito)")
 
     # Gems: nível exigido, supports por skill, lineage, support repetido.
     seen_supports = {}
@@ -684,10 +689,12 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
     if len(marks) > 1:
         fails.append(_fail("maldições", f"{len(marks)} marcas ({', '.join(marks)}); só uma fica ativa"))
     meta = meta_for(level)
-    for e in ELEMENTS:
-        v = st.get(e)
-        if meta["resistencia"] and isinstance(v, (int, float)) and v < meta["resistencia"]:  # meta 0 = não cobra
-            fails.append(_fail("resistência", f"{e} {v:g}% abaixo da meta {meta['resistencia']}% da faixa L{meta['desde']}+"))
+    # Resistência não reprova (decisão do autor, 2026-12-07): achar peças com as resistências exatas é difícil e a
+    # defesa vem por último (método do josiahyeet). O juiz mostra quanto falta em cada elemento.
+    short = [(e, v) for e in ELEMENTS if meta["resistencia"] and isinstance(v := st.get(e), (int, float)) and v < meta["resistencia"]]
+    if short:
+        avisos.append("resistência abaixo da meta {}% da faixa L{}+: {} (não reprova: defesa vem por último)".format(
+            meta["resistencia"], meta["desde"], ", ".join(f"{e.replace('Resist', '')} {v:g}% (faltam {meta['resistencia'] - v:g})" for e, v in short)))
     pool = (st.get("Life") or 0) + (st.get("EnergyShield") or 0)
     if pool < meta["vida_es"]:
         fails.append(_fail("vida", f"vida + ES {pool:g} abaixo da meta {meta['vida_es']} da faixa L{meta['desde']}+"))

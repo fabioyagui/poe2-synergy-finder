@@ -27,9 +27,9 @@ description
 ATLAS = {
     "regra_mestres": gamedata.MASTER_RULE,
     "mestres": [{"id": "Jado", "passivas": [
-        {"id": "J1", "fileira": 1, "nome_pt": "Um", "stats": {"map_strongbox_x": 1}, "texto": ["Strongboxes are big"]},
-        {"id": "J2", "fileira": 1, "nome_pt": "Dois", "stats": {"map_breach_y": 1}, "texto": ["Breach"]},
-        {"id": "J3", "fileira": 2, "nome_pt": "Três", "stats": {"map_z": 1}, "texto": ["Map Bosses drop more"]},
+        {"id": "J1", "fileira": 1, "nome": "Um", "stats": {"map_strongbox_x": 1}, "texto": ["Strongboxes are big"]},
+        {"id": "J2", "fileira": 1, "nome": "Dois", "stats": {"map_breach_y": 1}, "texto": ["Breach"]},
+        {"id": "J3", "fileira": 2, "nome": "Três", "stats": {"map_z": 1}, "texto": ["Map Bosses drop more"]},
     ]}],
 }
 

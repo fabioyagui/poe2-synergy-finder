@@ -49,7 +49,7 @@
 </section>
 <section id="farmWorkspace" class="farm-workspace" hidden>
   <div class="build-page-head">
-    <div><span class="eyebrow">FARM</span><h1>Farm</h1><p class="muted">Mecânicas de farm com os mestres do atlas lidos do cliente do jogo, estratégias, preços de saída do exchange do poe.ninja e sessões medidas. Preço de saída não é lucro por hora: o lucro só vem de uma sessão medida.</p></div>
+    <div><span class="eyebrow">FARM</span><h1>Farm</h1><p class="muted">Mecânicas de farm com os Atlas Masters lidos do cliente do jogo, estratégias, preços de saída do exchange do poe.ninja e sessões medidas. Preço de saída não é lucro por hora: o lucro só vem de uma sessão medida.</p></div>
     <div class="build-page-actions"><button id="farmBack" class="secondary">← Voltar ao Finder</button></div>
   </div>
   <div class="library-tabs" role="tablist">
@@ -72,20 +72,20 @@
 
   <div data-farm-panel="estrategias" hidden>
     <div class="fm-builder farm-block">
-      <div class="farm-block-head"><h2 id="fmFormTitle">Nova estratégia</h2><span class="muted">conteúdo + configuração (mestre, subárvores, tábuas) + build + saída. Fica em private/farm/estrategias.json</span></div>
+      <div class="farm-block-head"><h2 id="fmFormTitle">Nova estratégia</h2><span class="muted">conteúdo + configuração (Atlas Master, subtrees, Tablets) + build + saída. Fica em private/farm/estrategias.json</span></div>
       <form id="fmForm" class="fm-form" autocomplete="off">
         <input type="hidden" name="id">
-        <label class="fm-name">Nome<input name="nome" required placeholder="Breach com Jado e tábuas"></label>
+        <label class="fm-name">Nome<input name="nome" required placeholder="Breach com Jado e Tablets"></label>
         <label>Estado<select name="estado" id="fmState"></select></label>
         <div class="fm-field fm-wide"><span class="fm-label">Mecânicas</span><div id="fmPickMechs" class="fm-chipset"></div></div>
-        <div class="fm-field fm-wide"><span class="fm-label">Mestre do atlas e passivas <small id="fmRule" class="muted"></small></span>
+        <div class="fm-field fm-wide"><span class="fm-label">Atlas Master e passivas <small id="fmRule" class="muted"></small></span>
           <div id="fmPickMaster" class="fm-master-tabs" role="tablist"></div>
           <div id="fmPickPassives" class="fm-rows"></div></div>
-        <div class="fm-field fm-wide" id="fmSubtreesWrap" hidden><span class="fm-label">Subárvores do atlas</span><div id="fmSubtrees" class="fm-subtrees"></div></div>
-        <label>Tábuas<input name="tabuas" placeholder="Breach ×3 na torre"></label>
+        <div class="fm-field fm-wide" id="fmSubtreesWrap" hidden><span class="fm-label">Subtrees do atlas</span><div id="fmSubtrees" class="fm-subtrees"></div></div>
+        <label>Tablets<input name="tabuas" placeholder="Breach Tablet ×3 na Tower"></label>
         <label>Waystone<input name="waystone" placeholder="T15, 6 mods, corrompida"></label>
         <label>Build de farm<input name="build" placeholder="Spirit Walker Twister"></label>
-        <label class="fm-wide">Entrada e custo por rodada<input name="entrada" placeholder="1 waystone + 1 tábua por mapa"></label>
+        <label class="fm-wide">Entrada e custo por rodada<input name="entrada" placeholder="1 Waystone + 1 Tablet por mapa"></label>
         <label class="fm-wide">Notas<textarea name="notas" rows="2" placeholder="Hipótese, o que pode derrubar a estratégia"></textarea></label>
         <div class="fm-field fm-wide"><span class="fm-label">O que contar em cada sessão</span><ul id="fmMeasure" class="fm-measure"></ul></div>
         <div class="fm-wide fm-actions"><button type="button" id="fmReset" class="secondary">Limpar</button><button id="fmSave" class="primary" type="submit">Salvar estratégia</button></div>
@@ -174,8 +174,10 @@
     <button id="bsShowNew" class="secondary">Novo brainstorm</button>
   </div>
   <form id="bsNew" class="bs-new" hidden>
-    <h2>Novo brainstorm</h2><p class="muted">Escolha a skill do núcleo na galeria: filtre por atributo, arma ou tag e clique numa gema para ver a ficha inteira (efeitos, linhas por nível, custo, tipos, supports recomendados). Comece por uma interação só.</p>
+    <h2>Novo brainstorm</h2><p class="muted">Comece pelo atributo (STR, DEX, INT ou uma combinação) e junte na mesa as peças que conversam, ou vá direto à galeria de skills. Comece por uma interação só.</p>
     <input type="hidden" name="skill">
+    <div id="bsModes" class="bs-modes" role="tablist"><button type="button" data-mode="entrada">Começar por atributo</button><button type="button" data-mode="galeria">Galeria de skills</button></div>
+    <div id="bsEntry" class="bs bs-entry" hidden></div>
     <div id="bsGallery" class="bs bs-gal"></div>
     <div id="bsNewFields" hidden>
       <div id="bsPicked" class="bs-picked"></div>

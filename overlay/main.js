@@ -133,6 +133,7 @@ function registerHotkeys() {
         if (action === 'compassPrev') { compassStep(-1); return; }
         if (action === 'togglePanel') { togglePanel(); return; }
         if (action === 'toggleHud') { config.hud = { ...(config.hud || {}), on: !(config.hud && config.hud.on !== false) }; saveConfig(config); sendHud(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
+        if (action === 'copyRegex') { if (currentRx && currentRx.rx) { clipboard.writeText(currentRx.rx); rxCopiedAt = Date.now(); sendHud(); setTimeout(sendHud, 2600); } return; }
         if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
         if (win) win.webContents.send('hotkey', action);
       });
@@ -215,7 +216,7 @@ let hudWin = null;
 let hudReady = false;
 function hudState() {
   const h = config.hud || {};
-  return { on: h.on !== false, pos: h.pos || 'bottom', size: h.size || 1, opacity: h.opacity == null ? 0.85 : h.opacity, regex: h.regex !== false, hotkeys: config.hotkeys || {} };
+  return { on: h.on !== false, pos: h.pos || 'bottom', size: h.size || 1, opacity: h.opacity == null ? 0.85 : h.opacity, lift: h.lift == null ? null : h.lift, shift: h.shift == null ? null : h.shift, tips: h.tips !== false, rotate: h.rotate == null ? 15 : h.rotate, regex: h.regex !== false, hotkeys: config.hotkeys || {} };
 }
 function hudSnap(s) {
   if (!s) return null;
@@ -227,8 +228,12 @@ function syncHudWindow() {
   if (hudState().on && !HIDE_INGAME) { if (!hudWin.isVisible()) { hudWin.showInactive(); hudWin.setAlwaysOnTop(true, 'screen-saver'); } }
   else if (hudWin.isVisible()) hudWin.hide();
 }
+// a regex da barra do painel (o modo escolhido lá): uma só fonte para o painel, o HUD e o Ctrl+Alt+R (2026-12-07)
+let currentRx = null;
+let rxCopiedAt = 0;
+ipcMain.on('regex:current', (_e, r) => { if (JSON.stringify(r) !== JSON.stringify(currentRx)) { currentRx = r; sendHud(); } });
 function sendHud() {
-  if (hudWin && !hudWin.isDestroyed() && hudReady) hudWin.webContents.send('hud:state', { hud: hudState(), snap: hudSnap(panelSnap), compass: compassState() });
+  if (hudWin && !hudWin.isDestroyed() && hudReady) hudWin.webContents.send('hud:state', { hud: hudState(), snap: hudSnap(panelSnap), compass: compassState(), rx: currentRx, copiada: Date.now() - rxCopiedAt < 2500 });
   syncHudWindow();
 }
 function createHud() {

@@ -28,15 +28,15 @@
 
   // ---------- mestres (destaque da página) ----------
   function mastersHero() {
-    if (!data.mestres.length) return '<p class="data-error">Os mestres do atlas não vieram do cliente do jogo.</p>';
+    if (!data.mestres.length) return '<p class="data-error">Os Atlas Masters não vieram do cliente do jogo.</p>';
     viewMaster = viewMaster || data.mestres[0].id;
     const m = master(viewMaster);
     const rule = data.regra_mestres || {};
     return `<div class="fm-hero">
-      <div class="fm-hero-head"><span class="eyebrow">MESTRES DO ATLAS</span>
-        <h2>${h(m.titulo_pt)}</h2>
+      <div class="fm-hero-head"><span class="eyebrow">ATLAS MASTERS</span>
+        <h2>${h(m.titulo)}</h2>
         <p class="muted">${h(m.libera || '')}</p>
-        <p class="fm-rule">${num(rule.pontos, 0)} passivas ativas por mestre, ${rule.uma_por_fileira ? 'uma por fileira' : 'em qualquer fileira'} · <span class="fm-verify">${h(rule.verificar || '')}</span></p></div>
+        <p class="fm-rule">${num(rule.pontos, 0)} passivas ativas por Atlas Master, ${rule.uma_por_fileira ? 'uma por fileira' : 'em qualquer fileira'} · <span class="fm-verify">${h(rule.verificar || '')}</span></p></div>
       <div class="fm-portraits" role="tablist">${data.mestres.map(x => `<button role="tab" aria-selected="${x.id === viewMaster}" class="fm-portrait${x.id === viewMaster ? ' active' : ''}" data-master="${h(x.id)}">
         ${img(x.retrato_arte, 'fm-portrait-img', x.id)}<span>${h(x.id)}</span></button>`).join('')}</div>
       <div class="fm-rows fm-rows-view">${rows(m, false)}</div></div>`;
@@ -52,9 +52,9 @@
         const related = selectable && p.mecanicas.some(x => hot.has(x));
         const tag = selectable ? 'button type="button"' : 'div';
         return `<${tag} class="fm-passive${chosen ? ' chosen' : ''}${related ? ' related' : ''}" ${selectable ? `data-pick="${h(p.id)}" data-row="${h(r)}" aria-pressed="${chosen}"` : ''}>
-          ${img(chosen ? p.icone_ativo_arte : p.icone_arte, 'fm-passive-img', p.nome_pt)}
-          <span class="fm-passive-body"><b>${h(p.nome_pt)}</b>
-          ${p.texto_pt.map(t => `<span class="fm-passive-line">${h(t)}</span>`).join('')}
+          ${img(chosen ? p.icone_ativo_arte : p.icone_arte, 'fm-passive-img', p.nome)}
+          <span class="fm-passive-body"><b>${h(p.nome)}</b>
+          ${p.texto.map(t => `<span class="fm-passive-line">${h(t)}</span>`).join('')}
           ${p.mecanicas.length ? `<span class="fm-mini-chips">${p.mecanicas.map(x => `<i>${h(mech(x)?.nome || x)}</i>`).join('')}</span>` : ''}</span>
         </${selectable ? 'button' : 'div'}>`;
       }).join('')}</div></div>`).join('');
@@ -81,7 +81,7 @@
       <button class="fm-mech-head" data-mech="${h(m.id)}" aria-expanded="${open}">
         ${img(m.icone_arte, 'fm-mech-icon', m.nome)}
         <span class="fm-mech-title"><b>${h(m.nome)}</b><small>${h(data.grupos[m.grupo] || '')}</small></span>
-        <span class="fm-mech-badges">${m.subarvore ? '<i class="fm-badge tree">subárvore</i>' : ''}${masters.map(x => `<i class="fm-badge">${h(x)}</i>`).join('')}${m.exchange.length ? '<i class="fm-badge price">preço</i>' : ''}</span>
+        <span class="fm-mech-badges">${m.subarvore ? '<i class="fm-badge tree">subtree</i>' : ''}${masters.map(x => `<i class="fm-badge">${h(x)}</i>`).join('')}${m.exchange.length ? '<i class="fm-badge price">preço</i>' : ''}</span>
       </button>
       <p class="fm-mech-summary">${h(m.resumo)}</p>
       ${open ? mechDetail(m) : ''}
@@ -95,15 +95,15 @@
       </tbody></table>` : '<p class="muted">Sem saída com preço.</p>'}</div>`).join('');
     const masters = m.mestres.length ? m.mestres.map(p => {
       const pp = passive(p.id);
-      return `<div class="fm-link">${img(pp?.icone_arte, 'fm-link-img', p.nome)}<span><b>${h(p.nome)}</b> <small class="muted">${h(p.mestre)} · fileira ${h(p.fileira)}</small><br><small>${h((pp?.texto_pt || []).join(' · '))}</small></span></div>`;
-    }).join('') : '<p class="muted">Nenhuma passiva de mestre cita esta mecânica.</p>';
+      return `<div class="fm-link">${img(pp?.icone_arte, 'fm-link-img', p.nome)}<span><b>${h(p.nome)}</b> <small class="muted">${h(p.mestre)} · fileira ${h(p.fileira)}</small><br><small>${h((pp?.texto || []).join(' · '))}</small></span></div>`;
+    }).join('') : '<p class="muted">Nenhuma passiva de Atlas Master cita esta mecânica.</p>';
     return `<div class="fm-detail">
       <div class="fm-detail-grid">
         <section><h4>Entrada</h4><p>${h(m.entrada)}</p><h4>Saídas</h4><p>${h(m.saidas)}</p>
           ${m.exchange.length ? `<p class="muted">Exchange do poe.ninja: ${m.exchange.map(h).join(', ')}</p>` : '<p class="muted">Sem tipo próprio no exchange: preço à mão.</p>'}
           <h4>Alavancas</h4><ul>${m.alavancas.map(a => `<li>${h(a)}</li>`).join('')}</ul></section>
         <section><h4>O que contar na sessão</h4><ul class="fm-measure">${m.medir.map(a => `<li>${h(a)}</li>`).join('')}</ul>
-          <h4>Passivas dos mestres que citam a mecânica</h4>${masters}</section>
+          <h4>Passivas dos Atlas Masters que citam a mecânica</h4>${masters}</section>
       </div>
       ${m.verificar ? `<p class="inspector-notice">${h(m.verificar)}</p>` : ''}
       ${prices ? `<h4>Saídas mais caras no começo das ligas passadas</h4><p class="explanation">Preço de saída no exchange, não lucro por hora. Pico dos dias 0–6 e o dia em que caiu à metade.</p><div class="fm-prices">${prices}</div>` : ''}
@@ -133,11 +133,11 @@
       ${img(m.icone_arte, 'fm-chip-img')}${h(m.nome)}</button>`).join('');
     const rule = data.regra_mestres || {};
     el('fmRule').textContent = `${rule.pontos} passivas, ${rule.uma_por_fileira ? 'uma por fileira' : 'quaisquer'}; dourado = cita uma mecânica escolhida`;
-    el('fmPickMaster').innerHTML = [['', 'Nenhum'], ...data.mestres.map(m => [m.id, m.titulo_pt])].map(([id, t]) => {
+    el('fmPickMaster').innerHTML = [['', 'Nenhum'], ...data.mestres.map(m => [m.id, m.titulo])].map(([id, t]) => {
       const m = id && master(id);
       return `<button type="button" role="tab" aria-selected="${(pick.mestre || '') === id}" class="${(pick.mestre || '') === id ? 'active' : ''}" data-pick-master="${h(id)}">${m ? img(m.retrato_arte, 'fm-tab-img') : ''}${h(t)}</button>`;
     }).join('');
-    el('fmPickPassives').innerHTML = pick.mestre ? rows(master(pick.mestre), true) : '<p class="muted">Sem mestre: a estratégia não depende das passivas de mestre.</p>';
+    el('fmPickPassives').innerHTML = pick.mestre ? rows(master(pick.mestre), true) : '<p class="muted">Sem Atlas Master: a estratégia não depende dessas passivas.</p>';
     const subs = [...pick.mecanicas].map(mech).filter(m => m?.subarvore);
     el('fmSubtreesWrap').hidden = !subs.length;
     // Sem style inline (a CSP do Finder só aceita folha de estilo): o fundo da subárvore é uma <img>.
@@ -196,7 +196,7 @@
           <div><b>${h(s.nome)}</b><small class="muted">${s.origem === 'levantamento' ? 'levantamento (estrategias.md)' : 'montada · ' + h(s.atualizada || '')}</small></div>
           <span class="fm-state" data-state="${h(String(s.estado || '').split(/[ ,]/)[0])}">${h(s.estado || 'ideia')}</span></div>
         <p class="fm-strat-line">${ms.map(m => h(m.nome)).join(' + ') || '<span class="muted">sem mecânica ligada</span>'}${s.build ? ` · build: ${h(s.build)}` : ''}</p>
-        ${s.mestre ? `<div class="fm-strat-passives"><small class="muted">${h(master(s.mestre)?.titulo_pt || s.mestre)}</small>${ps.map(p => `<span title="${h(p.texto_pt.join(' · '))}">${img(p.icone_ativo_arte, 'fm-link-img', p.nome_pt)}${h(p.nome_pt)}</span>`).join('')}</div>` : ''}
+        ${s.mestre ? `<div class="fm-strat-passives"><small class="muted">${h(master(s.mestre)?.titulo || s.mestre)}</small>${ps.map(p => `<span title="${h(p.texto.join(' · '))}">${img(p.icone_ativo_arte, 'fm-link-img', p.nome)}${h(p.nome)}</span>`).join('')}</div>` : ''}
         ${s.subarvores ? `<p class="fm-strat-line muted">${Object.entries(s.subarvores).map(([k, v]) => `${h(k)}: ${h(v)}`).join(' · ')}</p>` : ''}
         <div class="fm-strat-foot"><span>${num(s.sessoes, 0)} sessão(ões)${profit ? ' · mediana ' + profit : ' · sem lucro medido'}</span>
           <span class="fm-strat-btns"><button class="text-button" data-session="${i}">Registrar sessão</button>

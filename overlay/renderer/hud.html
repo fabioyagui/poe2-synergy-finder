@@ -11,21 +11,36 @@
 * { box-sizing:border-box; margin:0; padding:0; }
 html, body { width:100%; height:100%; overflow:hidden; background:transparent; font-family:"Segoe UI","Segoe UI Symbol","Noto Sans",Arial,sans-serif; color:var(--text); user-select:none; }
 body.off #bar { display:none; }
-#bar { position:absolute; left:50%; bottom:0; transform:translateX(-50%); display:flex; align-items:center; max-width:1760px; height:30px; padding:0 6px; background:rgba(14,14,18,0.84); border:1px solid rgba(215,182,92,0.4); border-bottom:0; border-radius:9px 9px 0 0; box-shadow:0 -4px 18px rgba(0,0,0,0.45); font-size:15px; line-height:28px; white-space:nowrap; }
-#bar.top { bottom:auto; top:0; border-bottom:1px solid rgba(215,182,92,0.4); border-top:0; border-radius:0 0 9px 9px; box-shadow:0 4px 18px rgba(0,0,0,0.45); }
-#bar > span { padding:0 10px; border-left:1px solid rgba(255,255,255,0.12); overflow:hidden; text-overflow:ellipsis; }
-#bar > span:first-child { border-left:0; }
+/* embaixo, ao lado do relógio do jogo: base logo acima da barra de XP (--lift) e o centro um pouco à direita (--shift), para
+   o relógio ficar à esquerda da barra. Tudo em px de 1080: o zoom acompanha a altura da tela como a interface do jogo, então
+   a posição relativa ao centro vale em qualquer largura (ultrawide inclusive). A 2ª linha cresce para cima. Config:
+   hud.lift e hud.shift, em px de 1080 (2026-12-07). Linha 1: zona e passo; linha 2: bônus, regex da loja e totais. */
+#bar { position:absolute; left:calc(50% + var(--shift, 25px)); bottom:var(--lift, 15px); transform:translateX(-50%); display:flex; flex-direction:column; width:max-content; max-width:800px; padding:1px 6px; background:rgba(14,14,18,0.84); border:1px solid rgba(215,182,92,0.4); border-radius:9px; box-shadow:0 -4px 18px rgba(0,0,0,0.45); font-size:14px; line-height:23px; white-space:nowrap; }
+#bar .row { display:flex; align-items:center; min-width:0; }
+#bar .row + .row { border-top:1px solid rgba(255,255,255,0.08); }
+#bar.top { bottom:auto; top:0; left:50%; border-bottom:1px solid rgba(215,182,92,0.4); border-top:0; border-radius:0 0 9px 9px; box-shadow:0 4px 18px rgba(0,0,0,0.45); }
+#bar .row > span { padding:0 9px; border-left:1px solid rgba(255,255,255,0.12); overflow:hidden; text-overflow:ellipsis; }
+#bar .row > span:first-child { border-left:0; }
 .act { color:var(--gold); font-size:12px; letter-spacing:1.4px; text-transform:uppercase; font-weight:600; }
 .act b { color:var(--gold2); font-weight:700; margin-left:7px; letter-spacing:0.6px; font-size:13px; }
-.step { max-width:640px; }
+#bar .row > span.act, #bar .row > span.tot { flex:none; }   /* a zona e os totais inteiros; quem encurta é o passo ou a regex */
+#bar .row > span.step, #bar .row > span.rx { flex:1 1 auto; min-width:100px; }
 .step .k { color:var(--muted); margin-right:6px; }
 .step .z { color:var(--gold2); margin-right:6px; }
 .bonus { color:var(--ok); }
 .bonus.done { color:var(--muted); }
 .bonus i { font-style:normal; color:var(--muted); margin-left:7px; font-size:13px; }
-.rx { color:var(--blue); font-family:Consolas,"Cascadia Mono",monospace; font-size:13px; max-width:760px; }
+.rx { color:var(--blue); font-family:Consolas,"Cascadia Mono",monospace; font-size:13px; }
 .rx .k { color:var(--muted); font-family:"Segoe UI",Arial,sans-serif; margin-right:6px; }
+.rx .k kbd { font:11px Consolas,monospace; color:var(--text); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 4px; margin-left:4px; }
+.rx .k b.ok { color:var(--ok); }
 .tot { color:var(--muted); font-size:12.5px; letter-spacing:0.3px; }
+/* linha de baixo, rotativa: skip do ato ou dica de rush; quebra em até 2 linhas em vez de cortar */
+#bar .row.tipr { align-items:flex-start; }
+#bar .row.tipr > span.tip { flex:1 1 auto; white-space:normal; font-size:12.5px; line-height:17px; padding:3px 9px; color:#cfcbbf; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; max-width:740px; }
+.tip b { font-weight:700; font-size:11px; letter-spacing:0.6px; text-transform:uppercase; margin-right:7px; }
+.tip b.ks { color:var(--gold2); } .tip b.kd { color:var(--blue); }
+#bar .row.tipr > span.n { flex:none; color:var(--muted); font-size:11px; line-height:23px; }
 .tot b { color:var(--text); font-weight:600; }
 </style>
 </head>

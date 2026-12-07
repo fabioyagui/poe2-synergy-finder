@@ -119,6 +119,13 @@ def _resources(eco) -> set[str]:
     return {r for v in eco.status()["resources_by_category"].values() for r in v}
 
 
+def _lexicon(eco) -> set[str]:
+    """Recursos do mapa mais os do léxico que ainda não têm aresta (low life, low mana): condição ligada a eles liga a
+    config assim que alguma peça os gerar."""
+    from src.economy import TAG_RESOURCES
+    return _resources(eco) | {v[0] for v in TAG_RESOURCES.values()}
+
+
 def _resource_for(keyword: str, resources: set[str]) -> str | None:
     k = keyword.replace("_", " ").casefold()
     if k in TAG_RESOURCE:
@@ -145,6 +152,13 @@ def keywords_of(eco, skill_index: int, extras=()) -> list[dict]:
     for e in eco.edges:
         if e["i"] == skill_index and e["verb"] != "AMBIGUOUS" and e["resource"] not in GENERIC_TAGS | GENERIC_RESOURCES:
             add(e["resource"], f"texto ({e['verb']})")
+    # condições que o texto da skill exige (while on Low Life, against Ignited enemies): src/lab/conditions.py
+    try:
+        item = index(eco).items.get(record.get("id"))
+    except Exception:  # noqa: BLE001 - sem índice (PoB ausente) as keywords seguem sem condições
+        item = None
+    for cond in (item or {}).get("condicoes") or []:
+        add(cond, "condição")
     for extra in extras or ():
         if str(extra).strip():
             add(str(extra).strip(), "autor")
@@ -730,6 +744,26 @@ class Index:
                        "mencoes": [], "mapa": _dedup(mapa, ("verbo", "conceito")), "textos": list(r["lines"]),
                        "degrau": r.get("degrau"), "copias": 1, "fonte": "dados do PoB", "raio": r.get("radius"),
                        "nota": r.get("note"), "base": r.get("owner")})
+        self._conditions()
+
+    def _conditions(self):
+        """Condições do jogo (src/lab/conditions.py): cada uma vira um conceito do explorador e um chip da peça."""
+        from src.lab import conditions
+        try:
+            self.condicoes = conditions.build(self.items, _lexicon(self.eco))
+        except (FileNotFoundError, OSError):
+            self.condicoes = {"pob": [], "texto": [], "sem_texto": [], "por_item": {}}
+        for row in self.condicoes["pob"] + self.condicoes["texto"]:
+            key = _concept(row["nome"])
+            if not key:
+                continue
+            row["conceito"] = key
+            self.by_concept.setdefault(key, set()).update(row["ids"])
+            self.labels.setdefault(key, row["nome"])
+            for iid in row["ids"]:
+                self.items[iid]["_conceitos"].add(key)
+        for iid, names in self.condicoes["por_item"].items():
+            self.items[iid]["condicoes"] = names
 
     def _add(self, item: dict):
         self.items[item["id"]] = item
@@ -864,6 +898,28 @@ def options(keyword: str | None = None, q: str | None = None, grupo: str | None 
             "grupo": grupo or None, "total": len(rows), "por_grupo": counts, "grupos": GROUPS, "offset": offset,
             "limit": limit, "opcoes": out,
             "aviso": "Relações e tags são pistas do texto do jogo, não prova de sinergia nem nota de poder."}
+
+
+def conditions_list(eco=None) -> dict:
+    """Todas as condições do jogo para a aba Condições: lidas pelo PoB (com a opção de config que as liga), escritas
+    no jogo sem leitura do PoB e as que o PoB conhece sem texto no PoE 2. Clicar numa abre o conceito no explorador."""
+    idx = index(eco)
+    c = idx.condicoes
+    strip = lambda rows: [{k: v for k, v in r.items() if k not in ("ids", "_rx")} for r in rows]
+    table = resource_config()
+    rows = strip(c["pob"])
+    for r in rows:
+        r["liga_no_medidor"] = bool(r.get("config_principal") and r["config_principal"] in table.get(r.get("recurso"), {}))
+    return {"pob": rows, "texto": strip(c["texto"]),
+            "sem_texto": [{"nome": r["nome"], "ator": r["ator"], "config_principal": r.get("config_principal")} for r in c["sem_texto"]],
+            "atores": conditions_actor_labels(),
+            "aviso": "Frase -> condição é a leitura do PoB (ModParser); as do texto sem leitura do PoB não ligam nada no "
+                     "PoB e o 'pendente' fica para o jogo. Nenhuma é prova de sinergia."}
+
+
+def conditions_actor_labels() -> dict:
+    from src.lab import conditions
+    return dict(conditions.ACTOR_LABEL)
 
 
 def entity(eid: str, skill: str | None = None, eco=None) -> dict:
@@ -1071,6 +1127,195 @@ def gem_icons() -> dict[str, str]:
     return {mid: _icon(r) for mid, r in _gem_rows().items() if isinstance(r, dict) and r.get("icon_dds_file")}
 
 
+# ---------- ponto de partida por atributo: classe/ascendência, armas, uniques e gems de STR, DEX, INT ----------
+ATTRS = ("STR", "DEX", "INT")
+_REQ_ATTR = {"strength": "STR", "dexterity": "DEX", "intelligence": "INT"}
+_CLASS_ATTR = {"Str": ("STR",), "Dex": ("DEX",), "Int": ("INT",), "StrDex": ("STR", "DEX"), "DexInt": ("DEX", "INT"),
+               "StrInt": ("STR", "INT"), "StrDexInt": ATTRS}
+WEAPON_CLASSES = {"One Hand Mace": "Mace", "Two Hand Mace": "Mace", "Warstaff": "Quarterstaff", "Bow": "Bow",
+                  "Crossbow": "Crossbow", "Spear": "Spear", "Claw": "Claw", "Dagger": "Dagger", "One Hand Sword": "Sword",
+                  "Two Hand Sword": "Sword", "One Hand Axe": "Axe", "Two Hand Axe": "Axe", "Flail": "Flail",
+                  "Sceptre": "Sceptre", "Staff": "Staff", "Wand": "Wand", "Talisman": "Talisman", "Focus": "Focus",
+                  "Shield": "Shield", "Buckler": "Buckler", "Quiver": "Quiver"}
+WEAPON_LABEL = {"Warstaff": "Quarterstaff"}
+
+
+def _attr_set(req: dict | None) -> tuple:
+    return tuple(a for k, a in _REQ_ATTR.items() if (req or {}).get(k))
+
+
+def _fit(have: tuple, chosen: tuple) -> str | None:
+    """exato: a peça pede os atributos escolhidos; parcial: pede só parte deles; livre: não pede nenhum."""
+    if not have:
+        return "livre"
+    if set(have) == set(chosen):
+        return "exato"
+    return "parcial" if set(have) <= set(chosen) else None
+
+
+def _mapa_curto(item: dict | None) -> list:
+    return [{"verbo": m["verbo"], "conceito": m["conceito"], "recurso": m["recurso"]} for m in (item or {}).get("mapa") or []
+            if m.get("conceito") and m["recurso"] not in GENERIC_RESOURCES]
+
+
+def _bases_by_name() -> dict:
+    if "bases_by_name" not in _index_cache:
+        from src import assets
+        rows = {}
+        try:
+            for r in assets.base_items().values():
+                if isinstance(r, dict) and r.get("name") and r.get("release_state") == "released":
+                    rows.setdefault(r["name"], r)
+        except Exception:
+            pass
+        _index_cache["bases_by_name"] = rows
+    return _index_cache["bases_by_name"]
+
+
+def _unique_art() -> dict:
+    """Arte do unique por nome (RePoE uniques; a arte alternativa só quando não há a normal)."""
+    if "unique_art" not in _index_cache:
+        from src import assets
+        art = {}
+        try:
+            for r in assets.uniques().values():
+                dds = ((r or {}).get("visual_identity") or {}).get("dds_file") or ""
+                if r.get("name") and dds and (r["name"] not in art or not r.get("is_alternate_art")):
+                    art[r["name"]] = assets.image_url(dds)
+        except Exception:  # sem rede e sem cache: os cartões saem sem arte
+            pass
+        _index_cache["unique_art"] = art
+    return _index_cache["unique_art"]
+
+
+def _ascendancy_rows() -> dict:
+    from src import assets
+    for path in assets._snapshot_candidates("ascendancies.min.json"):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return {}
+
+
+def _weapons(chosen: tuple) -> list:
+    from src import assets
+    by_class: dict[str, list] = {}
+    for r in _bases_by_name().values():
+        if r.get("item_class") in WEAPON_CLASSES:
+            by_class.setdefault(r["item_class"], []).append(r)
+    out = []
+    for cls, rows in by_class.items():
+        sets: dict[tuple, int] = {}
+        for r in rows:
+            s = _attr_set(r.get("requirements"))
+            if s:
+                sets[s] = sets.get(s, 0) + 1
+        if not sets:
+            continue
+        main = max(sets.items(), key=lambda x: x[1])[0]
+        fit = _fit(main, chosen)
+        if fit not in ("exato", "parcial"):
+            continue
+        rows.sort(key=lambda r: ((r.get("requirements") or {}).get("level") or 0, r["name"]))
+        first = rows[0]
+        out.append({"id": "arma:" + cls, "nome": WEAPON_LABEL.get(cls, cls), "classe": cls, "tipo": "ARMA",
+                    "conceito": WEAPON_CLASSES[cls], "atributos": list(main), "encaixe": fit,
+                    "imagem": assets.image_url(((first.get("visual_identity") or {}).get("dds_file")) or ""),
+                    "bases": len(rows), "exemplos": [rows[0]["name"], rows[len(rows) // 2]["name"], rows[-1]["name"]],
+                    "outras": {"/".join(k): n for k, n in sets.items() if k != main}})
+    out.sort(key=lambda w: (w["encaixe"] != "exato", w["nome"]))
+    return out
+
+
+def _ascendancies(idx, chosen: tuple) -> list:
+    from src import assets
+    cat = idx.catalog
+    nodes: dict[str, list] = {}
+    for it in idx.items.values():
+        if it["tipo"] != "ASCENDANCY_NODE" or not it.get("ascendencia") or it["nome"] in ("", "Passive Point"):
+            continue
+        e = (getattr(cat, "entries", None) or {}).get(it["id"]) or {}
+        if not (e.get("is_notable") or e.get("is_keystone")):
+            continue
+        nodes.setdefault(it["ascendencia"], []).append({"id": it["id"], "nome": it["nome"], "textos": it["textos"],
+                                                        "mapa": _mapa_curto(it), "tags": it["tags"]})
+    out = []
+    for key, r in _ascendancy_rows().items():
+        name = r.get("name") or ""
+        if not name or "DNT" in name or r.get("disabled"):
+            continue
+        ch = r.get("character") or []
+        folder = (ch[0].split("/")[2] if ch and isinstance(ch[0], str) and ch[0].count("/") >= 3 else "")
+        have = _CLASS_ATTR.get(folder, ())
+        fit = _fit(have, chosen)
+        if fit not in ("exato", "parcial"):
+            continue
+        ns = sorted(nodes.get(name, []), key=lambda n: n["nome"])
+        out.append({"id": "asc:" + key, "nome": name, "classe": ch[1] if len(ch) > 1 else "", "tipo": "ASCENDENCIA",
+                    "atributos": list(have), "encaixe": fit, "imagem": assets.image_url(r.get("passive_tree_image") or "").replace("format=png", "format=jpg"),
+                    "frase": r.get("flavour_text") or "", "nos": ns,
+                    "mapa": _dedup([m for n in ns for m in n["mapa"]], ("verbo", "conceito"))})
+    out.sort(key=lambda a: (a["encaixe"] != "exato", a["classe"], a["nome"]))
+    return out
+
+
+def _uniques(idx, chosen: tuple) -> list:
+    bases, art = _bases_by_name(), _unique_art()
+    out = []
+    for it in idx.items.values():
+        if it["tipo"] not in ("UNIQUE", "JEWEL_UNIQUE"):
+            continue
+        base = bases.get(it.get("base") or "") or {}
+        have = _attr_set(base.get("requirements"))
+        fit = _fit(have, chosen)
+        if not fit:
+            continue
+        out.append({"id": it["id"], "nome": it["nome"], "tipo": it["tipo"], "base": it.get("base") or "",
+                    "slot": base.get("item_class") or ("Jewel" if it["tipo"] == "JEWEL_UNIQUE" else ""),
+                    "atributos": list(have), "encaixe": fit, "imagem": art.get(it["nome"], ""), "textos": it["textos"],
+                    "tags": it["tags"], "mapa": _mapa_curto(it), "degrau": it.get("degrau"), "raio": it.get("raio"),
+                    "nivel": (base.get("requirements") or {}).get("level") or 0})
+    order = {"exato": 0, "parcial": 1, "livre": 2}
+    out.sort(key=lambda u: (order[u["encaixe"]], u["slot"], u["nome"]))
+    return out
+
+
+def _gems(idx, chosen: tuple) -> tuple[list, list]:
+    cols = {c for c, a in COLOR_ATTR.items() if a in chosen}
+    skills = []
+    for s in skill_gallery()["skills"]:
+        if s["cor"] in cols:
+            skills.append({**s, "atributos": [s["atributo"]], "mapa": _mapa_curto(idx.items.get(s["id"]))})
+    icons, sups = gem_icons(), []
+    for e in idx.catalog.ordered:
+        if e["kind"] != "SUPPORT" or (e.get("color") or "w") not in cols or e["id"] not in idx.items:
+            continue
+        it = idx.items[e["id"]]
+        sups.append({"id": e["id"], "nome": e["name"], "tipo": "SUPPORT", "cor": e.get("color"),
+                     "atributos": [COLOR_ATTR[e.get("color")]], "icone": icons.get(e.get("source_id") or "", ""),
+                     "textos": it["textos"][:4], "tags": it["tags"], "mapa": _mapa_curto(it),
+                     "linhagem": "lineage" in (e.get("tags") or [])})
+    sups.sort(key=lambda s: (s["linhagem"], s["nome"].casefold()))
+    return skills, sups
+
+
+def entry_by_attributes(atributos, eco=None) -> dict:
+    """Ponto de partida do brainstorm pelo atributo (um, dois ou os três): as classes e ascendências, as armas, os uniques
+    e as gems que pedem esses atributos, cada peça com o que o mapa de economia lê nela (para ver o que liga com o quê)."""
+    chosen = tuple(a for a in ATTRS if a in {str(x).strip().upper()[:3] for x in (atributos or [])})
+    if not chosen:
+        raise ValueError("escolha um ou mais atributos: STR, DEX, INT")
+    idx = index(eco)
+    skills, sups = _gems(idx, chosen)
+    return {"atributos": list(chosen), "ascendencias": _ascendancies(idx, chosen), "armas": _weapons(chosen),
+            "uniques": _uniques(idx, chosen), "skills": skills, "supports": sups,
+            "fonte": "RePoE (ascendancies, base_items, uniques, skill_gems) e dados do PoB (texto dos uniques); "
+                     "arte do image.ggpk.exposed",
+            "aviso": "Atributo da peça = o que a base ou a classe pede (exato: os escolhidos; parcial: parte deles; livre: "
+                     "nenhum). As ligações vêm do mapa de economia sobre o texto: pistas, não prova de sinergia."}
+
+
 # ---------- medidor: o resultado final do fluxo no PoB, com o que cada vetor soma ----------
 MEASURE_FIELDS = ["CombinedDPS", "CombinedAvg", "TotalDPS", "AverageDamage", "TotalDot", "PoisonDPS", "BleedDPS",
                   "IgniteDPS", "PoisonDamage", "BleedDamage", "IgniteDamage", "TotalEHP", "Life"]
@@ -1115,6 +1360,95 @@ def _unique_item(name: str) -> dict | None:
     return {"slot": slot, "texto": text, "base": u["base"], "arquivo": file}
 
 
+# Config honesta (método, regra 8): condição do inimigo, carga ou buff só fica ligada no PoB quando uma peça do fluxo
+# (ou a skill do núcleo) gera o recurso, pelo mapa de economia. Sem isso, peça que lê "inimigo com maim" mede 0.
+_EXPOSURE = {"conditionEnemyFireExposure": True, "conditionEnemyColdExposure": True, "conditionEnemyLightningExposure": True}
+RESOURCE_CONFIG = {
+    "maim": {"conditionEnemyMaimed": True}, "poison": {"conditionEnemyPoisoned": True},
+    "bleed": {"conditionEnemyBleeding": True}, "bleeding": {"conditionEnemyBleeding": True},
+    "ignite": {"conditionEnemyIgnited": True}, "shock": {"conditionEnemyShocked": True},
+    "chill": {"conditionEnemyChilled": True}, "freeze": {"conditionEnemyFrozen": True},
+    "power charge": {"usePowerCharges": True}, "frenzy charge": {"useFrenzyCharges": True},
+    "endurance charge": {"useEnduranceCharges": True}, "curse": {"conditionEnemyCursed": True},
+    "intimidate": {"conditionEnemyIntimidated": True}, "pin": {"conditionEnemyPinned": True},
+    "heavy stun": {"conditionEnemyHeavyStunned": True}, "armour break": {"conditionEnemyArmourBroken": True},
+    "exposure": _EXPOSURE, "onslaught": {"buffOnslaught": True},
+}
+PRODUCER_RELATIONS = {"PRODUCES", "GENERATES", "CREATES", "ENABLES"}
+ROLE_VERBS = {"PRODUCES", "CONSUMES", "READS", "REPLICATES", "UNLOCKS", "AMPLIFIES", "CONVERTS", "LIMITS"}
+REL_VERB = {"PRODUCES": "PRODUCES", "GENERATES": "PRODUCES", "CREATES": "PRODUCES", "ENABLES": "PRODUCES",
+            "CONSUMES": "CONSUMES", "REQUIRES": "READS", "AMPLIFIES": "AMPLIFIES"}
+# o mapa e a semântica erram em dois casos que ligariam config sem produtor: negação ("cannot generate Frenzy
+# Charges", Ferocity) e condição ("Generating a Power Charge ... Empowers", Empowered Sparks lê, não gera)
+_NEGATED = re.compile(r"\b(?:cannot|can't|can not|never)\s+(?:be\s+)?(?:generate|gain|create|apply|inflict|grant)\w*\s+([^.,;/]+)", re.I)
+_CONDITION = re.compile(r"^\s*(?:when\s+|on\s+|while\s+|after\s+)?(?:generating|gaining|consuming)\b"
+                        r"|\bwhen(?:ever)?\s+you\s+(?:gain|generate|consume)\b|\badditional\b", re.I)
+
+
+def resource_links(item: dict | None, quiet=frozenset()) -> dict:
+    """{conceito: (rótulo, {verbos})} das ligações da peça com recursos (mapa de economia e relações semânticas), sem
+    os "gera" que o texto nega ou que são condição de outro efeito."""
+    item = item or {}
+    negated = [plain(m.group(1)) for t in item.get("textos") or [] for m in _NEGATED.finditer(t)]
+    no_gen = lambda label: any(plain(label).rstrip("s") in n for n in negated)
+    out: dict[str, tuple] = {}
+    for m in item.get("mapa") or []:
+        if m["verbo"] not in ROLE_VERBS or not m.get("conceito") or plain(m["recurso"]) in quiet:
+            continue
+        verb = m["verbo"]
+        if verb == "PRODUCES" and (_CONDITION.search(m.get("texto") or "") or no_gen(m["recurso"])):
+            verb = "READS"
+        out.setdefault(m["conceito"], (m["recurso"], set()))[1].add(verb)
+    for r in item.get("relacoes") or []:
+        verb = REL_VERB.get(r["rel"])
+        if not verb or not r.get("conceito") or plain(r["label"]) in quiet:
+            continue
+        if verb == "PRODUCES" and (no_gen(r["label"]) or _CONDITION.search(r.get("condicao") or "")):
+            verb = "READS"
+        out.setdefault(r["conceito"], (r["label"].lower(), set()))[1].add(verb)
+    return out
+
+
+def resource_config() -> dict:
+    """RESOURCE_CONFIG mais as condições do jogo ligadas a um recurso do mapa (conditions.py): quem gera "low life",
+    "surrounded" ou "ignite" liga a opção do PoB da condição. As escritas à mão em RESOURCE_CONFIG vencem."""
+    if "resource_config" not in _index_cache:
+        out = {k: dict(v) for k, v in RESOURCE_CONFIG.items()}
+        try:
+            from src import economy
+            from src.lab import conditions
+            res = _lexicon(economy.current_map())
+            for c in conditions.pob_conditions():
+                if c["ator"] not in ("self", "enemy"):
+                    continue
+                r = conditions.resource_for(c, res)
+                cfg = conditions.config_values(c)
+                # condição do próprio personagem com nome de ailment (Ignited em você) não liga o ailment no inimigo
+                if r and cfg and r not in out and (c["ator"] == "enemy" or c["classe"] == "estado" and r not in _ENEMY_STATES):
+                    out[r] = cfg
+        except (FileNotFoundError, OSError):
+            pass
+        _index_cache["resource_config"] = out
+    return _index_cache["resource_config"]
+
+
+_ENEMY_STATES = {"ignite", "shock", "chill", "freeze", "poison", "bleed", "bleeding", "curse", "maim", "hinder", "blind",
+                 "daze", "electrocute", "immobilise", "heavy stun", "armour break", "exposure", "mark", "slow", "pin"}
+
+
+def produced_config(item: dict | None) -> dict:
+    """Variáveis de config do PoB que a peça liga porque gera o recurso (resource_config)."""
+    cfg, table = {}, resource_config()
+    for _key, (label, verbs) in resource_links(item).items():
+        if "PRODUCES" in verbs:
+            cfg.update(table.get(plain(label), {}))
+    return cfg
+
+
+def core_item(idx, skill: str) -> dict | None:
+    return next((it for it in idx.items.values() if it["nome"] == skill and it["grupo"] == "SKILL"), None)
+
+
 def meter_plan(state: dict, idx=None) -> dict:
     """O que entra na medição: supports vão para o grupo da skill; uniques com slot são equipados (o PoB lê os mods
     locais); nós, joias e augments entram como linhas de mod (Custom Modifiers); o resto fica fora com o motivo."""
@@ -1125,14 +1459,15 @@ def meter_plan(state: dict, idx=None) -> dict:
             gone.append({"id": v["id"], "nome": v["nome"], "estado": v["estado"]})
             continue
         item = idx.items.get(v.get("registro") or "") if v.get("registro") else None
+        cfg = {"config": produced_config(item)} if produced_config(item) else {}
         if v.get("tipo") == "SUPPORT":
-            sups.append({"id": v["id"], "nome": v["nome"]})
+            sups.append({"id": v["id"], "nome": v["nome"], **cfg})
             continue
         equip = _unique_item(v["nome"]) if item and item["tipo"] in ("UNIQUE",) else None
         if equip:
-            items.append({"id": v["id"], "nome": v["nome"], **equip})
+            items.append({"id": v["id"], "nome": v["nome"], **equip, **cfg})
         elif item and item["tipo"] in MOD_KINDS and item["textos"]:
-            mods.append({"id": v["id"], "nome": v["nome"], "linhas": list(item["textos"])})
+            mods.append({"id": v["id"], "nome": v["nome"], "linhas": list(item["textos"]), **cfg})
         else:
             why = ("sem registro do catálogo (vetor escrito à mão)" if not item else
                    "skill não se mede como vetor: entra no núcleo" if v.get("tipo") in ("SKILL", "META") else
@@ -1154,10 +1489,12 @@ def _side(before: dict, after: dict, skip: str) -> dict:
     return out
 
 
-def flow_runner(lab, skill: str, cls: str, level: int, weapon: str | None, hyp_mods: str, pick: dict):
+def flow_runner(lab, skill: str, cls: str, level: int, weapon: str | None, hyp_mods: str, pick: dict,
+                base_config: dict | None = None):
     """run(peças) -> stats do PoB. Peça com `slot` é item equipado (um unique de arma toma o lugar da arma branca), com
-    `lidas` são linhas de mod (Custom Modifiers), as outras são supports no grupo da skill. A primeira chamada escolhe a
-    skill ativa e a parte; as outras medem a mesma."""
+    `lidas` são linhas de mod (Custom Modifiers), as outras são supports no grupo da skill. A config é a do inimigo
+    mais `base_config` (o que a skill do núcleo gera) e o `config` de cada peça medida (o que ela gera). A primeira
+    chamada escolhe a skill ativa e a parte; as outras medem a mesma."""
     from src.lab import bench
     from src.lab.engine import gem_level
     glevel = gem_level(level)
@@ -1169,7 +1506,10 @@ def flow_runner(lab, skill: str, cls: str, level: int, weapon: str | None, hyp_m
                 lab.equip(it["slot"], it["texto"])
         group = lab.group([(skill, glevel, 0)] + [(x["nome"], 1, 0) for x in pieces if not x.get("slot") and "lidas" not in x])
         lines = NL.join(x for x in [hyp_mods, *[l for m in pieces if "lidas" in m for l in m["lidas"]]] if x)
-        return _pick_run(lab, group, {**bench.enemy_config(level), "customMods": lines}, MEASURE_FIELDS, pick)
+        config = {**bench.enemy_config(level), **(base_config or {})}
+        for it in pieces:
+            config.update(it.get("config") or {})
+        return _pick_run(lab, group, {**config, "customMods": lines}, MEASURE_FIELDS, pick)
     return run
 
 
@@ -1190,7 +1530,9 @@ def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, le
         m["nao_lidas"] = [l for l in m["linhas"] if l in unread]
     pick = {"k": None}
     pieces = plan["supports"] + plan["itens"] + plan["mods"]
-    run = flow_runner(lab, skill, cls, level, weapon, hyp_mods, pick)  # a primeira chamada (o fluxo inteiro) fixa skill e parte
+    core_cfg = produced_config(core_item(index(), skill))
+    run = flow_runner(lab, skill, cls, level, weapon, hyp_mods, pick, base_config=core_cfg)  # a 1ª chamada fixa skill e parte
+    flow_cfg = sorted({k for x in [core_cfg, *[p.get("config") or {} for p in pieces]] for k in x})
 
     full = run(pieces)
     base = run([])
@@ -1228,10 +1570,12 @@ def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, le
             "ehp": [round(base.get("TotalEHP") or 0), round(full.get("TotalEHP") or 0)],
             "efeitos": _side(base, full, metric),
             "por_vetor": sorted(contrib, key=lambda c: -(c["soma_pct"] or 0)), "fora": plan["fora"],
-            "descartados": plan["descartados"], "assinatura": plan["assinatura"], "avisos": warn,
+            "descartados": plan["descartados"], "assinatura": plan["assinatura"], "avisos": warn, "config": flow_cfg,
             "condicoes": f"PoB, {cls} L{level}, arma branca {weapon or 'nenhuma'} (um unique de arma toma o lugar dela), "
                          f"gem L{glevel} q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas "
-                         "(sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte "
+                         "(sem caminho na árvore); inimigo normal do nível; "
+                         + (f"condições ligadas só pelo que o fluxo gera ({', '.join(flow_cfg)}); " if flow_cfg else "sem condições ligadas; ")
+                         + "a mesma skill e parte "
                          "em todas as medições"
                          + ("; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, "
                             "fica pendente de teste no jogo" if per_use else "")}
