@@ -110,6 +110,20 @@
         <td>${names(r, ['gera'])}</td><td>${names(r, LEDGER_USE)}</td><td>${names(r, ['escala', 'converte', 'limita'])}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
+  const declared = ui => (ui.adecl ||= new Set(ui.state.montagem?.condicoes_declaradas || []));
+  function condTable(ui, rows, editable) {
+    if (!(rows || []).length) return '';
+    const set = declared(ui);
+    return `<h4 class="bs-mh4">Condições do jogo: quem pede, quem gera</h4><div class="bs-mtable"><table class="bs-ledger">
+      <thead><tr><th>condição</th><th>estado</th><th>pedem</th><th>gera</th><th title="ganho da peça com a condição ligada à mão; fora do fluxo">se fosse verdadeira</th>${editable ? '<th></th>' : ''}</tr></thead>
+      <tbody>${rows.map(r => `<tr><td><b>${h(r.condicao)}</b> <small>${h(r.ator)}</small></td>
+        <td><span class="bs-lstate ${r.estado.startsWith('ligada') || r.estado.startsWith('declarada') ? 'ok' : 'gap'}">${h(r.estado)}</span>
+          ${(r.conectores || []).length ? `<br><small>quem gera, para testar: ${r.conectores.map(h).join(', ')}</small>` : ''}${r.nota ? `<br><small>${h(r.nota)}</small>` : ''}</td>
+        <td>${(r.pedem || []).map(h).join(', ') || '—'}</td><td>${(r.geradores || []).map(h).join(', ') || '—'}</td>
+        <td>${(r.potencial || []).map(p => `${h(p.nome)} ${sgn(p.ganho)}`).join(', ') || '—'}</td>
+        ${editable ? `<td>${r.estado.startsWith('ligada') ? '' : `<button type="button" class="bs-gf ${set.has(r.condicao) ? 'on' : ''}" data-act="adecl" data-v="${h(r.condicao)}" title="Ligar esta condição na próxima montagem: use só se ela for verdade na sua build (ex.: você joga em Low Life)">${set.has(r.condicao) ? '✓ declarada' : 'declarar verdadeira'}</button>`}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  }
+
   function autoProgress(job) {
     if (!job) return '';
     if (job.estado === 'erro') return `<p class="bs-status err">${h(job.erro)}</p>`;
@@ -129,11 +143,13 @@
     const ctl = ed ? `<div class="bs-mctl"><label>foco ${sel('afoco', AUTO_FOCOS, ui.afoco || 'recursos')}</label>
         <label>trilha ${sel('atrilha', AUTO_TRILHAS, ui.atrilha || 'starter')}</label>
         <label>tempo ${sel('atempo', AUTO_TEMPOS, ui.atempo || 300)}</label>
-        <button class="bs-primary" data-act="auto" ${running || ui.busy ? 'disabled' : ''} title="${h(AUTO_TIP)}">${running ? 'Montando…' : 'Montar sozinho'}</button></div>` : '';
+        <button class="bs-primary" data-act="auto" ${running || ui.busy ? 'disabled' : ''} title="${h(AUTO_TIP)}">${running ? 'Montando…' : 'Montar sozinho'}</button></div>
+        ${declared(ui).size ? `<p class="bs-mnote">Condições declaradas verdadeiras (ligadas na próxima montagem): ${[...declared(ui)].map(n => `<button type="button" class="bs-gf on" data-act="adecl" data-v="${h(n)}" title="tirar">${h(n)} ×</button>`).join(' ')}</p>` : ''}` : '';
     const syn = r => r.escolhido && r.sozinho != null ? `${sgn(r.sozinho)} → ${sgn(r.ganho)}` : '';
     const story = m ? `<h4 class="bs-mh4">Como o fluxo foi montado · ${h(m.data)} · foco ${h(m.foco || 'completo')} · trilha ${h(m.trilha || 'starter')} · L${h(m.nivel)}${m.ascendencia ? ` · ${h(m.ascendencia)}` : ''}</h4>
       <ol class="bs-story">${(m.historia || []).map(x => `<li>${h(x)}</li>`).join('')}</ol>
       ${ledgerTable(m.recursos)}
+      ${condTable(ui, m.condicoes_jogo, ed)}
       <details class="bs-mtable"><summary>Ver as rodadas: sinergia e as 5 melhores de cada uma</summary><table>
         <thead><tr><th>rodada</th><th>entrou</th><th title="ganho da peça sozinha sobre o começo → ganho dela no fluxo da rodada">sozinha → no fluxo</th><th>as 5 melhores (quanto somavam ao fluxo da rodada)</th><th>testadas</th></tr></thead>
         <tbody>${(m.rodadas || []).map(r => `<tr><td>${h(r.rodada)}${r.fase === 'arvore' ? ' <small>árvore</small>' : ''}</td><td>${h(r.escolhido || '— parou')}</td><td>${syn(r)}</td>
@@ -148,7 +164,7 @@
 
   async function startAuto(ui) {
     try {
-      const out = await ui.opts.onAuto({foco: ui.afoco || 'recursos', trilha: ui.atrilha || 'starter', tempo: Number(ui.atempo || 300), nivel: ui.mlevel || ui.state.medidor?.nivel || 60});
+      const out = await ui.opts.onAuto({foco: ui.afoco || 'recursos', trilha: ui.atrilha || 'starter', tempo: Number(ui.atempo || 300), nivel: ui.mlevel || ui.state.medidor?.nivel || 60, condicoes: [...declared(ui)]});
       if (out.estado) ui.state = out.estado;
       ui.auto = out.montagem_job; ui.msg = ''; ui.err = false;
       draw(ui); pollAuto(ui);
@@ -425,6 +441,8 @@
         <p class="bs-muted" style="font-size:10px;margin:8px 0 0">Fonte: ${h(e.fonte || '')}${e.base ? ' · ' + h(e.base) : ''}</p></div>`;
     } else if (step?.t === 'conds' && ui.conds) {
       body = conditionsPanel(ui);
+    } else if (step?.t === 'tags' && ui.concepts) {
+      body = conceptsPanel(ui);
     } else if (ui.res) {
       const r = ui.res, words = [r.label || '', ...(ui.q || '').split(/\s+/)];
       const tabs = `<div class="bs-tabs" role="tablist"><button class="${!ui.grupo ? 'on' : ''}" data-act="tab" data-g="">Tudo<b>${Object.values(r.por_grupo || {}).reduce((a, b) => a + b, 0)}</b></button>
@@ -435,7 +453,8 @@
     }
     return `<section class="bs-explore"><div class="bs-explore-head"><div><span class="bs-eyebrow">EXPLORAR · PRÓXIMO PASSO</span>
         <div class="bs-crumbs" style="margin-top:6px">${crumbs || '<span class="bs-empty">Abra a skill do núcleo.</span>'}</div></div>
-        ${ui.opts.onConditions ? `<button class="bs-cond-open ${step?.t === 'conds' ? 'on' : ''}" data-act="conds" title="Todas as condições que o jogo oferece: Low Life, Hit Recently, inimigo Ignited…">Condições do jogo</button>` : ''}</div>
+        <div class="bs-head-btns">${ui.opts.onConcepts ? `<button class="bs-cond-open ${step?.t === 'tags' ? 'on' : ''}" data-act="tags" title="Todas as tags e conceitos que o explorador conhece, com busca: tags do jogo, recursos, condições, relações, tipos">Todas as tags</button>` : ''}
+        ${ui.opts.onConditions ? `<button class="bs-cond-open ${step?.t === 'conds' ? 'on' : ''}" data-act="conds" title="Todas as condições que o jogo oferece: Low Life, Hit Recently, inimigo Ignited…">Condições do jogo</button>` : ''}</div></div>
       ${search}${body}</section>`;
   }
 
@@ -467,6 +486,21 @@
       <p class="bs-muted" style="font-size:10px;margin-top:8px">${h(d.aviso)}</p></div>`;
   }
 
+  const TAGS_LIMIT = 400;
+  function conceptsPanel(ui) {
+    const d = ui.concepts, f = ui.tagFilter || {orig: '', q: ''}, q = plain(f.q || '');
+    const rows = d.conceitos.filter(c => (!f.orig || c.origens.includes(f.orig)) && (!q || plain(c.label).includes(q)));
+    const shown = rows.slice(0, q ? rows.length : TAGS_LIMIT);
+    const tip = c => `${c.origens.map(o => d.origens[o] || o).join(' · ')} — ${Object.entries(c.por_grupo).map(([g, n]) => `${d.grupos[g] || g} ${n}`).join(', ')}`;
+    return `<div class="bs-conds">
+      <p class="bs-hint">${d.conceitos.length} tags e conceitos. O número é quantas peças (supports, skills, árvore, ascendência, itens) tocam cada um; clique para abrir as peças. Passe o mouse para ver de onde vem e em que grupos aparece.</p>
+      <div class="bs-gfrow"><em>Origem</em>${['', ...Object.keys(d.origens)].map(o => `<button type="button" class="bs-gf ${(f.orig || '') === o ? 'on' : ''}" data-act="tag-orig" data-v="${h(o)}">${h(o ? d.origens[o] : 'todas')}</button>`).join('')}
+        <input type="search" class="bs-tag-q" value="${h(f.q || '')}" placeholder="Buscar tag (ex.: ignite, minion, charge)…"></div>
+      ${shown.length ? `<div class="bs-cond-list">${shown.map(c => `<button class="bs-cond cfg" data-act="go" data-kw="${h(c.label)}" title="${h(tip(c))}">${h(c.label)}<b>${c.n}</b></button>`).join('')}</div>` : '<p class="bs-empty">Nada com esse filtro.</p>'}
+      ${rows.length > shown.length ? `<p class="bs-muted">Mostrando ${shown.length} de ${rows.length}, as mais usadas. Digite para buscar entre todas.</p>` : ''}
+      <p class="bs-muted" style="font-size:10px;margin-top:8px">${h(d.aviso)}</p></div>`;
+  }
+
   async function load(ui) {
     const step = current(ui);
     if (!step) return;
@@ -474,6 +508,7 @@
     const skill = (ui.state.nucleo?.skills || [])[0] || '';
     try {
       if (step.t === 'conds') { if (!ui.conds) ui.conds = await ui.opts.onConditions(); }
+      else if (step.t === 'tags') { if (!ui.concepts) ui.concepts = await ui.opts.onConcepts(); }
       else if (step.t === 'entity') ui.ent = await ui.opts.onEntity(step.id ? {id: step.id, skill} : {nome: step.nome});
       else if (step.t === 'concept') ui.res = await ui.opts.onOptions(ui.global && ui.q ? {q: ui.q, grupo: ui.grupo, skill, limite: ui.limit}
         : {keyword: step.label, q: ui.q, grupo: ui.grupo, skill, limite: ui.limit});
@@ -524,6 +559,9 @@
       if (act === 'skill') { ui.chain = []; push(ui, {t: 'entity', label: b.dataset.name, nome: b.dataset.name}); return; }
       if (act === 'go') { push(ui, {t: 'concept', label: b.dataset.kw}); return; }
       if (act === 'conds') { if (current(ui)?.t !== 'conds') push(ui, {t: 'conds', label: 'Condições do jogo'}); return; }
+      if (act === 'tags') { if (current(ui)?.t !== 'tags') push(ui, {t: 'tags', label: 'Todas as tags'}); return; }
+      if (act === 'tag-orig') { ui.tagFilter = {...(ui.tagFilter || {}), orig: b.dataset.v}; draw(ui); return; }
+      if (act === 'adecl') { const set = declared(ui); set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v); draw(ui); return; }
       if (act === 'cond-ator') { ui.condFilter = {...(ui.condFilter || {}), ator: b.dataset.v}; draw(ui); return; }
       if (act === 'ent') {
         const o = (ui.res?.opcoes || []).find(x => x.id === b.dataset.id);
@@ -557,11 +595,13 @@
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.bs-kw-box')) { ev.preventDefault(); ev.target.click(); }
     });
     ui.root.addEventListener('input', ev => {
-      if (!ev.target.classList.contains('bs-cond-q')) return;
-      ui.condFilter = {...(ui.condFilter || {}), q: ev.target.value};
+      const cls = ['bs-cond-q', 'bs-tag-q'].find(c => ev.target.classList.contains(c));
+      if (!cls) return;
+      if (cls === 'bs-cond-q') ui.condFilter = {...(ui.condFilter || {}), q: ev.target.value};
+      else ui.tagFilter = {...(ui.tagFilter || {}), q: ev.target.value};
       const pos = ev.target.selectionStart;
       draw(ui);
-      const inp = ui.root.querySelector('.bs-cond-q'); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+      const inp = ui.root.querySelector('.' + cls); if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
     });
     ui.root.addEventListener('change', ev => {
       if (ev.target.matches('select[data-act="target"]')) { ui.target = ev.target.value; draw(ui); }
@@ -971,7 +1011,7 @@
       onReload: () => api('ver', {nome: current, completo: true}),
       onOptions: p => api('opcoes', p),
       onEntity: p => api('entidade', p),
-      onConditions: () => api('condicoes')}; };
+      onConditions: () => api('condicoes'), onConcepts: () => api('conceitos')}; };
 
     async function refreshList(select) {
       const d = await api('listar');

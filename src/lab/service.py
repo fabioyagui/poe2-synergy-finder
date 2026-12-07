@@ -689,7 +689,7 @@ def act_brainstorm(p: dict) -> dict:
     ver {nome, completo?} · opcoes {keyword?|q?, grupo?, skill?, offset?, limite?} · entidade {id, skill?} | {nome da skill} ·
     editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · medir {nome, nivel?:60} ·
     montar {nome, foco?:recursos|completo, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:2, nos_ascendencia?:4,
-    min_ganho?:3, tempo?:300} (job em segundo plano; foco recursos: só peças que geram, leem ou gastam recursos do fluxo) ·
+    min_ganho?:3, tempo?:300, condicoes?:[condições declaradas verdadeiras]} (job em segundo plano; foco recursos: só peças que geram, leem ou gastam recursos do fluxo) ·
     montagem {nome} (progresso e resultado do job) · promover {nome, trilha?} · condicoes {} (todas as condições do jogo) ·
     hit_espalha {so_hit?:true, limite?:40} (hit raro + ailment do hit + peça que espalha o ailment; src/lab/hit_spread.py).
     completo:true devolve o estado inteiro (a página do Finder usa)."""
@@ -759,7 +759,8 @@ def act_brainstorm(p: dict) -> dict:
                 "encaixes": int(p.get("encaixes") or 5),
                 "nos": int(p.get("nos") if p.get("nos") not in (None, "") else 2),
                 "nos_ascendencia": int(p.get("nos_ascendencia") if p.get("nos_ascendencia") not in (None, "") else 4),
-                "min_ganho": float(p.get("min_ganho") or 3), "tempo": max(30.0, min(1800.0, float(p.get("tempo") or 300)))}
+                "min_ganho": float(p.get("min_ganho") or 3), "tempo": max(30.0, min(1800.0, float(p.get("tempo") or 300))),
+                "condicoes": [str(x) for x in (p.get("condicoes") or []) if str(x).strip()]}
         from src.lab import brainstorm_auto as auto
         if opts["trilha"] not in auto.TRILHAS:
             raise ValueError(f"trilha: {' ou '.join(auto.TRILHAS)}")
@@ -800,12 +801,14 @@ def act_brainstorm(p: dict) -> dict:
         return bs.skill_sheet(str(p.get("nome") or ""))
     if op == "entrada":
         return bs.entry_by_attributes(p.get("atributos") or [])
+    if op == "conceitos":
+        return bs.concepts_list()
     if op == "condicoes":
         return bs.conditions_list()
     if op == "hit_espalha":
         from src.lab import hit_spread
         return hit_spread.search(only_hit=p.get("so_hit", True) is not False, limit=int(p.get("limite") or 40))
-    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria, ficha, entrada, condicoes ou hit_espalha")
+    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria, ficha, entrada, condicoes, conceitos ou hit_espalha")
 
 
 ACTIONS = {

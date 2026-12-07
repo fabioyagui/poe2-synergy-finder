@@ -320,6 +320,8 @@
 /* condições do jogo */
 .bs .bs-cond-open{margin-left:auto;padding:5px 10px;border:1px solid #3b4f66;border-radius:6px;background:#15202c;color:#cfe0f2;font-size:12px;cursor:pointer}
 .bs .bs-cond-open:hover,.bs .bs-cond-open.on{border-color:var(--gold);color:#f1e3bb}
+.bs .bs-head-btns{margin-left:auto;display:flex;gap:6px;align-items:flex-start}
+.bs .bs-head-btns .bs-cond-open{margin-left:0}
 .bs .bs-t.cond{background:#1d2a22;border-color:#3d5a46;color:#bfe3c9}
 .bs .bs-conds .bs-gfrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .bs .bs-cond-q{flex:1;min-width:180px;padding:4px 8px;border:1px solid #2c3b4e;border-radius:6px;background:#0f1720;color:#dbe5f2;font-size:12px}

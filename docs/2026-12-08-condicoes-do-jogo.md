@@ -46,3 +46,41 @@ Retrato de 2026-12-08 (PoB 0.23.1, PoE 2 0.5):
   pelo mapa de economia.
 - Low Life e Low Mana ainda não têm quem os gere no mapa de economia. A config deles só liga quando uma peça passar
   a gerar o recurso. Até lá, uma peça que lê Low Life mede 0 no medidor, e isso é honesto.
+
+## Montar sozinho com as condições (2026-12-08)
+`src/lab/brainstorm_auto.py` passou a montar cadeias de condição. Antes, uma peça que pede uma condição ("more damage
+against Frozen enemies") media 0 sozinha e parava, e o gerador da condição também media 0 sozinho, porque ninguém a
+lia. A busca gulosa nunca escolhia nenhum dos dois.
+
+- **Quem pede e quem gera entram juntos:**
+  - quando um recurso entra no fluxo, as peças que pedem a condição dele também viram candidatas;
+  - quando a skill ou uma peça escolhida pede uma condição, quem a gera vira candidato.
+- **Par:** a peça que pede uma condição sem gerador no fluxo é medida junto com até 2 geradores
+  (`PAIRS_PER_ROUND` = 8 medições por rodada). O par ocupa dois lugares, então a nota de escolha é o ganho por lugar
+  (média geométrica) contado duas vezes. Um gerador só conta quando liga a opção da condição no PoB.
+- **Fora dos geradores:**
+  - um texto "on you" / "to you" não conta como gerador de condição no inimigo (o Cool Headed lia como gerador
+    de ignite);
+  - support incompatível com a skill por tipos também fica fora.
+- **O hit da própria skill** (`brainstorm.hit_ailment_config`, usado também pelo medidor):
+  - o inimigo conta como em ignite, bleed ou poison quando o PoB mostra uma chance de 25% ou mais por hit da skill
+    sozinha (`HIT_AILMENT_MIN_CHANCE`, escolha de método [VERIFY]). O Fireball L60 com varinha branca tem 0,4%: não liga;
+  - um hit de frio liga chill (no PoE 2 todo hit de frio dá chill [VERIFY]);
+  - shock e freeze dependem de chance ou acúmulo, então só ligam com um gerador escrito.
+- **Potencial:** uma peça que pede uma condição que nada gera (Low Life, Killed Recently, Full Life) é medida com a
+  condição ligada à mão, até 6 peças. O ganho sai no relatório como "se fosse verdadeira" e não entra no fluxo.
+- **Declarar:** o autor marca uma condição como verdade na build dele (botão "declarar verdadeira" na tabela de
+  condições do relatório, ou `condicoes: [...]` na op `montar`). Ela fica ligada em todas as medições da montagem
+  seguinte, e o relatório diz que foi declarada.
+- **Relatório:** `condicoes_jogo` lista, por condição, quem pede, quem gera, o potencial e os conectores para testar
+  à mão. A história conta cada par.
+
+Retrato no PoB (Spark L60, Sorceress, varinha branca, 3 min): a rodada 2 escolheu o par Biting Frost II + Chance to
+Freeze (+40%). Nenhum dos dois somava nada sozinho. O Biting Frost diz "Supported Skills cannot cause Freeze buildup":
+se ele impede o próprio Chance to Freeze de congelar, só o jogo mostra [VERIFY]. O PoB mede com a condição ligada.
+
+## Todas as tags (2026-12-08)
+O botão "Todas as tags" no explorador (op `conceitos`, `brainstorm.concepts_list`) lista os 866 conceitos que o
+explorador conhece. Cada um mostra quantas peças o tocam e em quais grupos, e vem de uma destas origens: tags do
+jogo, recursos do mapa de economia, condições, relações do texto, tipos de gem e regras de support, menções. Há
+busca e filtro por origem; um clique abre as peças do conceito.

@@ -24,6 +24,7 @@ conector a testar à mão.
 """
 from __future__ import annotations
 
+import re
 import time
 from datetime import date
 
@@ -52,6 +53,31 @@ USE_VERBS = {"CONSUMES", "READS", "REPLICATES", "UNLOCKS"}
 SYNERGY_UP, SYNERGY_DOWN = 1.15, 0.7  # razão "no fluxo ÷ sozinha": acima, as peças se multiplicam; abaixo, dividem a mesma soma
 CONNECTORS = 3  # skills que geram um recurso lido sem gerador no fluxo, sugeridas para testar à mão
 TEXT_MAX = 240
+# condições do jogo (src/lab/conditions.py): peça que pede uma condição sem gerador no fluxo é medida em par com quem a gera
+PAIRS_PER_ROUND = 8  # medições de par por rodada
+PAIR_PRODUCERS = 2  # geradores tentados por condição pedida
+POTENTIAL_MAX = 6  # peças medidas com a condição ligada à mão (potencial, fora do fluxo)
+POTENTIAL_EXTRA = 30  # segundos além do tempo para medir o potencial
+_ON_YOU = re.compile(r"\b(?:to|on) you\b", re.I)
+
+
+def cond_table(idx) -> dict:
+    """{nome: condição do PoB com opção de config} do índice do brainstorm."""
+    return {r["nome"]: r for r in (getattr(idx, "condicoes", None) or {}).get("pob", []) if r.get("config")}
+
+
+def cond_key(row: dict) -> str | None:
+    """Conceito do recurso cujo gerador liga a condição. Condição do próprio personagem com nome de ailment (Bleeding
+    em você) não é gerada por quem aplica o ailment no inimigo."""
+    rec = row.get("recurso")
+    if not rec or (row["ator"] == "self" and rec in bs._ENEMY_STATES):
+        return None
+    return bs._concept(rec) or None
+
+
+def cond_vars(row: dict) -> dict:
+    from src.lab import conditions
+    return conditions.config_values(row)
 
 
 def _texto(item: dict) -> str:
@@ -91,7 +117,8 @@ def synergy(gain: float, solo: float | None) -> float | None:
 class Montagem:
     def __init__(self, lab, state: dict, family: str, cls: str, weapon: str | None, level: int, hyp_mods: str = "",
                  encaixes: int = bs.MAX_SUPPORTS, nos: int = 2, nos_ascendencia: int = 4, min_ganho: float = 3.0,
-                 tempo: float = 300, trilha: str = "starter", foco: str = "recursos", progress=None, eco=None):
+                 tempo: float = 300, trilha: str = "starter", foco: str = "recursos", progress=None, eco=None,
+                 condicoes=()):
         if trilha not in TRILHAS:
             raise ValueError(f"trilha: {' ou '.join(TRILHAS)}")
         if foco not in FOCOS:
@@ -108,7 +135,19 @@ class Montagem:
         self.idx = bs.index(eco)
         self.pick = {"k": None}
         self.core = bs.core_item(self.idx, self.skill)
-        self.base_config = bs.produced_config(self.core)  # config honesta: só o que a skill do núcleo gera
+        self.cond = cond_table(self.idx)
+        self.cond_by_key: dict[str, list] = {}
+        for row in self.cond.values():
+            if self.wanted(row) and cond_key(row):
+                self.cond_by_key.setdefault(cond_key(row), []).append(row)
+        # condições que o autor declara verdadeiras na build dele (low life, full life, killed recently...)
+        self.declared = [n for n in dict.fromkeys(condicoes or ()) if n in self.cond]
+        declared_cfg = {k: v for n in self.declared for k, v in cond_vars(self.cond[n]).items()}
+        # config honesta: só o que a skill do núcleo gera, mais o que o autor declarou
+        self.base_config = {**bs.produced_config(self.core), **declared_cfg}
+        self.pair_dead: set = set()
+        self._compat_cache: dict = {}
+        self.potential: list = []
         self.run = bs.flow_runner(lab, self.skill, cls, level, weapon, hyp_mods, self.pick, base_config=self.base_config)
         self.pool: dict[str, dict] = {}
         self.keywords = {bs.plain(k["nome"]): k["nome"] for k in state["keywords"]}
@@ -166,8 +205,124 @@ class Montagem:
                                  "linha": _texto(item) or line,
                                  "nota": line if not _texto(item) or line.startswith(("o jogo", "unique de")) else "",
                                  "peca": piece, "medidas": [], "parado": False, "item": item,
-                                 "conferida": "lidas" not in piece}
+                                 "conferida": "lidas" not in piece, "precisa": self.needs(item)}
         return True
+
+    # ---------- condições do jogo ----------
+    def wanted(self, row: dict) -> bool:
+        """Condição de estado (do personagem ou do inimigo) com opção no PoB; equipamento e técnica ficam fora."""
+        return (row["ator"] == "enemy" or row.get("classe") == "estado") and bool(cond_vars(row))
+
+    def needs(self, item: dict) -> list:
+        """Condições do PoB que o texto da peça pede ("against Ignited enemies", "while on Low Life")."""
+        rows = [self.cond.get(n) for n in item.get("condicoes") or []]
+        return [r for r in rows if r and self.wanted(r)]
+
+    def flow_cfg(self, chosen: list) -> dict:
+        cfg = dict(self.base_config)
+        for x in chosen:
+            cfg.update(x.get("config") or {})
+        return cfg
+
+    def unmet(self, c: dict, cfg: dict) -> list:
+        return [r for r in c.get("precisa") or [] if not all(cfg.get(k) for k in cond_vars(r))]
+
+    def producers(self, row: dict, via: str) -> list:
+        """Peças que geram o recurso da condição e, medidas, ligam a opção dela no PoB (entram no pool)."""
+        key, want, out = cond_key(row), cond_vars(row), []
+        for iid in self.idx.by_concept.get(key, ()) if key else ():
+            item = self.idx.items[iid]
+            link = resource_links(item).get(key)
+            if not link or "PRODUCES" not in link[1]:
+                continue
+            gen = [m.get("texto") or "" for m in item.get("mapa") or [] if m.get("conceito") == key and m["verbo"] == "PRODUCES"]
+            if row["ator"] == "enemy" and gen and all(_ON_YOU.search(t) for t in gen):
+                continue  # "Ignite applied to you": o ailment é em você, não no inimigo
+            if item["tipo"] == "SUPPORT":
+                if iid not in self._compat_cache:
+                    self._compat_cache.update(self._compat([item]) or {iid: None})
+                if self._compat_cache.get(iid) == "incompatible":
+                    continue
+            self._add(item, row["recurso"], via, f"gera {row['recurso']}")
+            p = self.pool.get(iid)
+            if p and all((p["peca"].get("config") or {}).get(k) for k in want):
+                out.append(p)
+        # quem já rendeu sozinho antes; supports antes de nós e itens
+        out.sort(key=lambda p: (-(p["medidas"][-1]["ganho"] if p["medidas"] else 0), p["tipo"] != "SUPPORT", p["nome"]))
+        return out
+
+    def pairs(self, chosen: list, cfg: dict, taken: set) -> list:
+        """(peça que pede, gerador, condição) para medir juntos: sozinha a peça não liga a condição e o gerador
+        sozinho não tem quem a leia, então a busca gulosa nunca escolheria nenhum dos dois."""
+        out = []
+        for c in list(self.pool.values()):
+            if c["id"] in taken or c.get("nao_medivel") or not self.in_phase(c) or not self.fits(c, chosen):
+                continue
+            for row in self.unmet(c, cfg):
+                if not cond_key(row):
+                    continue
+                prods = [p for p in self.producers(row, c["nome"]) if p["id"] not in taken and p["id"] != c["id"]
+                         and (c["id"], p["id"]) not in self.pair_dead and not p.get("nao_medivel")]
+                for p in prods[:PAIR_PRODUCERS]:
+                    if self.fits(p, chosen) and self.fits(c, chosen + [p["peca"]]):
+                        out.append((c, p, row))
+        return out
+
+    def measure_potential(self, chosen: list, taken: set):
+        """Peças que pedem uma condição que nada no fluxo gera: o ganho com a condição ligada à mão. Fica fora do
+        fluxo; é o que valeria se a condição for verdadeira na sua build (ou se uma peça fora dos dados a gerar)."""
+        cfg, base, seen = self.flow_cfg(chosen), None, set()
+        cands = [c for c in self.pool.values() if c["id"] not in taken and self.unmet(c, cfg) and self.fits(c, chosen)]
+        self._check_lines(cands)
+        for c in cands:
+            if len(seen) >= POTENTIAL_MAX or time.time() - self.t0 > self.budget + POTENTIAL_EXTRA:
+                break
+            if c.get("nao_medivel"):
+                continue
+            forced = {k: v for r in self.unmet(c, cfg) for k, v in cond_vars(r).items()}
+            try:
+                base = base if base is not None else self.value(self.measure(chosen))
+                gain = _pct(self.value(self.measure(chosen + [{**c["peca"], "config": {**(c["peca"].get("config") or {}),
+                                                                                       **forced}}])), base)
+            except Exception:  # noqa: BLE001 - peça que o PoB recusa fica sem potencial
+                continue
+            seen.add(c["id"])
+            if gain > 0:
+                self.potential.append({"nome": c["nome"], "tipo": c["tipo"], "ganho": gain, "texto": c["linha"],
+                                       "condicoes": [r["nome"] for r in self.unmet(c, cfg)]})
+
+    def conditions_report(self, picked: list, chosen: list) -> list:
+        """Por condição pedida no fluxo ou no pool: quem pede, quem gera e se está ligada na medição."""
+        cfg, rows = self.flow_cfg(chosen), {}
+        who = ([(f"{self.skill} (núcleo)", self.needs(self.core))] if self.core else []) + \
+              [(c["nome"], c.get("precisa") or []) for c in picked]
+        for name, needs in who:
+            for r in needs:
+                rows.setdefault(r["nome"], {"condicao": r["nome"], "ator": r.get("ator_label") or r["ator"],
+                                            "pedem": [], "potencial": []})["pedem"].append(name)
+        for p in self.potential:
+            for n in p["condicoes"]:
+                row = rows.setdefault(n, {"condicao": n, "ator": (self.cond[n].get("ator_label") or self.cond[n]["ator"]),
+                                          "pedem": [], "potencial": []})
+                row["potencial"].append({"nome": p["nome"], "ganho": p["ganho"]})
+        out = []
+        for n, row in rows.items():
+            r = self.cond[n]
+            on = all(cfg.get(k) for k in cond_vars(r))
+            gens = ([f"{self.skill} (o hit)"] if all((getattr(self, "hit_cfg", None) or {}).get(k) for k in cond_vars(r))
+                    else []) + [p["nome"] for p in picked if all((p["peca"].get("config") or {}).get(k) for k in cond_vars(r))]
+            row["estado"] = ("declarada pelo autor" if n in self.declared else "ligada: gerada no fluxo" if on
+                             else "sem gerador no fluxo")
+            row["geradores"] = gens
+            if not on and n not in self.declared:
+                row["conectores"] = [f"{x['nome']} ({x['tipo'].lower().replace('_', ' ')})"
+                                     for x in self.producers(r, row["pedem"][0] if row["pedem"] else "")][:CONNECTORS]
+                if not cond_key(r):
+                    row["nota"] = "estado de jogo: nenhuma peça dos dados gera; declare se for verdade na sua build"
+            out.append(row)
+        rank = {"ligada: gerada no fluxo": 0, "declarada pelo autor": 1, "sem gerador no fluxo": 2}
+        out.sort(key=lambda x: (rank[x["estado"]], -max([p["ganho"] for p in x["potencial"]] or [0]), x["condicao"]))
+        return out
 
     def add_keyword(self, kw: str, via: str | None = None) -> int:
         """Foco completo: as opções do explorador para a keyword, por grupo."""
@@ -214,7 +369,28 @@ class Montagem:
             line = next((m["texto"] for m in item.get("mapa") or [] if m.get("conceito") == key and m.get("texto")), "")
             if self._add(item, label, via, line):
                 taken[group] = taken.get(group, 0) + 1
+        # quem pede a condição que este recurso liga ("against Ignited enemies" para ignite)
+        for row in self.cond_by_key.get(key, ()):
+            items = [self.idx.items[i] for i in sorted(row["ids"]) if i in self.idx.items]
+            compat = self._compat([i for i in items if i["tipo"] == "SUPPORT"])
+            for item in items:
+                if compat.get(item["id"]) == "incompatible":
+                    continue  # "Supports Attacks" numa spell: o support nem encaixa
+                group = "ASCENDENCIA" if item["tipo"] == "ASCENDANCY_NODE" else item["grupo"]
+                if group in RES_CAPS and taken.get(group, 0) < RES_CAPS[group] * 2 \
+                        and self._add(item, label, via, f"pede {row['nome']}"):
+                    taken[group] = taken.get(group, 0) + 1
         return sum(taken.values())
+
+    def open_needs(self, item: dict | None, via: str | None = None) -> list:
+        """As condições que a peça pede entram no fluxo como recurso: os geradores viram candidatos."""
+        new = []
+        for row in self.needs(item or {}):
+            key = cond_key(row)
+            if key and key not in self.res:
+                self.add_resource(key, row["recurso"], via=via, need="geradores")
+                new.append(row["recurso"].lower())
+        return new
 
     def _compat(self, supports: list) -> dict:
         if not supports:
@@ -229,6 +405,14 @@ class Montagem:
             return {}
 
     def seed(self):
+        self.open_needs(self.core)  # condições que o texto da skill pede: os geradores entram na busca
+        # o ailment que o hit aplica pelo tipo de dano (fogo -> ignite): quem o lê, gasta ou pede entra na busca. A
+        # condição do inimigo só liga com um gerador escrito no texto (config honesta), por isso vira par.
+        from src.lab import hit_spread
+        for ail, why in hit_spread._ailments_of(self.core or {}).items():
+            key = bs._concept(ail)
+            if key and "chance" not in why and key in self.cond_by_key:
+                self.add_resource(key, ail, need="usuarios")
         if self.foco == "recursos":
             for key, (label, verbs) in resource_links(self.core or {}).items():
                 self.add_resource(key, label, need="usuarios" if "PRODUCES" in verbs else "geradores")
@@ -323,8 +507,12 @@ class Montagem:
         chosen = start["supports"] + start["itens"] + start["mods"]
         self.start = list(chosen)
         self.seed()
+        # o ailment que o hit da skill já aplica (o PoB mostra dano dele): o inimigo conta como em ignite/bleed/poison
+        self.hit_cfg = {k: v for k, v in bs.hit_ailment_config(self.core, self.measure([])).items()
+                        if k not in self.base_config}
+        self.base_config.update(self.hit_cfg)  # o mesmo dict que o flow_runner lê
         base = self.measure(chosen)
-        self.metric = "CombinedAvg" if not (base.get("Speed") or 0) else "CombinedDPS"
+        self.metric ="CombinedAvg" if not (base.get("Speed") or 0) else "CombinedDPS"
         if not base.get(self.metric):
             self.metric = "CombinedAvg" if base.get("CombinedAvg") else "AverageDamage"
         self.first_value = first_value = self.value(base)
@@ -345,7 +533,7 @@ class Montagem:
                          and self.in_phase(c) and self.fits(c, chosen)]
                 self._check_lines(cands)
                 cands = [c for c in cands if not c.get("nao_medivel")]
-                if not cands:
+                if not cands and not self.pairs(chosen, self.flow_cfg(chosen), taken_ids):
                     parked = any(c["parado"] and not c.get("nao_medivel") and self.in_phase(c) for c in self.pool.values())
                     stop = ("as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)" if parked
                             else "acabaram os encaixes ou os candidatos")
@@ -371,44 +559,89 @@ class Montagem:
                         c["parado"] = True  # sem efeito agora; volta se uma keyword nova ligar nele
                     elif gain < 0 and len(c["medidas"]) >= 2 and c["medidas"][-2]["ganho"] < 0:
                         c["parado"] = True  # piora o fluxo duas rodadas seguidas: para de gastar medição nele
-                    results.append([gain, c, fx, row, None])
+                    results.append([gain, c, fx, row, None, None])
+                # pares: a peça que pede uma condição medida junto com quem a gera
+                cfg_now = self.flow_cfg(chosen)
+                for c, p, cond in self.pairs(chosen, cfg_now, taken_ids)[:PAIRS_PER_ROUND]:
+                    if time.time() - self.t0 > self.budget:
+                        break
+                    self._check_lines([c, p])
+                    if c.get("nao_medivel") or p.get("nao_medivel"):
+                        continue
+                    self.progress({"rodada": r, "fase": phase, "testando": len(results), "de": len(cands),
+                                   "peca": f"{c['nome']} + {p['nome']}", "medicoes": self.runs, "fluxo": cur_v,
+                                   "escolhidas": [x["nome"] for x in picked]})
+                    try:
+                        row = self.measure(chosen + [p["peca"], c["peca"]])
+                    except Exception:  # noqa: BLE001 - par que o PoB recusa fica fora
+                        self.pair_dead.add((c["id"], p["id"]))
+                        continue
+                    gain = _pct(self.value(row), cur_v)
+                    if gain <= 0:
+                        self.pair_dead.add((c["id"], p["id"]))
+                        continue
+                    results.append([gain, c, bs._side(cur, row, self.metric), row, None, (p, cond)])
                 timed_out = time.time() - self.t0 > self.budget
                 if not results:
                     stop = "acabou o tempo" if timed_out else "nenhum candidato mediu"
                     break
                 # sinergia: o que a peça ganha a mais por causa das já escolhidas pesa de novo na escolha
+                # par: ocupa dois lugares, então conta o ganho por lugar (média geométrica) duas vezes; a sinergia
+                # já está nele (sozinha a peça que pede a condição não somava nada)
                 for x in results:
                     if x[0] >= self.min_gain:
-                        x[4] = x[0] + max(0.0, x[0] - self.solo_gain(x[1]))
+                        x[4] = (2 * ((1 + x[0] / 100) ** 0.5 - 1) * 100 if x[5]
+                                else x[0] + max(0.0, x[0] - self.solo_gain(x[1])))
                 ok = sorted([x for x in results if x[4] is not None], key=lambda x: -x[4])
                 results.sort(key=lambda x: -x[0])
-                top = [{"nome": x[1]["nome"], "ganho": x[0]} for x in results[:5]]
-                worst = [{"nome": x[1]["nome"], "ganho": x[0], "efeitos": x[2]} for x in results[-3:] if x[0] < 0]
+                label = lambda x: x[1]["nome"] + (f" + {x[5][0]['nome']}" if x[5] else "")
+                top = [{"nome": label(x), "ganho": x[0]} for x in results[:5]]
+                worst = [{"nome": label(x), "ganho": x[0], "efeitos": x[2]} for x in results[-3:] if x[0] < 0]
                 if not ok:
                     best = results[0]
-                    stop = (f"nenhuma peça somava {self.min_gain:g}% ou mais (a melhor, {best[1]['nome']}, somava "
+                    stop = (f"nenhuma peça somava {self.min_gain:g}% ou mais (a melhor, {label(best)}, somava "
                             f"{best[0]:+.1f}%)" + ("; o tempo também acabou" if timed_out else ""))
                     rounds.append({"rodada": r, "fase": phase, "escolhido": None, "testados": len(results), "top": top,
                                    "piores": worst})
                     break
-                gain, c, fx, row, score = ok[0]
+                gain, c, fx, row, score, pair = ok[0]
                 solo = self.solo_gain(c)
-                chosen.append(c["peca"])
-                picked.append(c)
-                c["escolhida"] = True
+                cfg_before = self.flow_cfg(chosen)
+                partner, cond = pair or (None, None)
+                for x in ([partner] if partner else []) + [c]:
+                    chosen.append(x["peca"])
+                    picked.append(x)
+                    x["escolhida"] = True
                 new_kws = self._opens(c, cur, row)
+                if partner:
+                    new_kws = list(dict.fromkeys(self._opens(partner, cur, row) + new_kws))
+                    opened[partner["id"]] = new_kws
+                new_kws = list(dict.fromkeys(new_kws + self.open_needs(c["item"], c["nome"])))
                 opened[c["id"]] = new_kws
-                g1 = c["medidas"][0]["ganho"]
+                # condição que acabou de ligar: quem a pedia e tinha parado volta a ser testado
+                cfg_after = self.flow_cfg(chosen)
+                turned = {k for k, v in cfg_after.items() if v and not cfg_before.get(k)}
+                for x in self.pool.values():
+                    if x["parado"] and not x.get("nao_medivel") and any(set(cond_vars(rr)) & turned for rr in x.get("precisa") or []):
+                        x["parado"] = False
+                g1 = c["medidas"][0]["ganho"] if c["medidas"] else None
+                liga = sorted({k for x in ([partner] if partner else []) + [c] for k in (x["peca"].get("config") or {})})
                 rounds.append({"rodada": r, "fase": phase, "escolhido": c["nome"], "id": c["id"], "tipo": c["tipo"],
+                               **({"par": partner["nome"], "par_id": partner["id"], "par_tipo": partner["tipo"],
+                                   "par_como": self._how(partner), "par_linha": partner["linha"],
+                                   "condicao": cond["nome"]} if partner else {}),
                                "como": self._how(c), "keyword": c["keyword"], "via": c["via"], "de": cur_v,
                                "para": self.value(row), "ganho": gain, "sozinho": solo, "sinergia": synergy(gain, solo),
                                "nota_escolha": round(score, 1),
-                               "ganho_na_1a": g1 if c["medidas"][0]["rodada"] < r else None, "efeitos": fx, "abriu": new_kws,
+                               "ganho_na_1a": g1 if c["medidas"] and c["medidas"][0]["rodada"] < r else None, "efeitos": fx,
+                               "abriu": new_kws,
                                "linha": c["linha"], "nota": c["nota"], "testados": len(results), "top": top, "piores": worst,
                                **({"ascendencia": c["peca"]["asc"]} if c["peca"].get("asc") else {}),
-                               **({"liga": sorted(c["peca"]["config"])} if c["peca"].get("config") else {}),
+                               **({"liga": liga} if liga else {}),
                                **({"so_config": True} if c.get("so_config") else {}),
                                **({"nao_lidas": c["peca"]["nao_lidas"]} if c["peca"].get("nao_lidas") else {})})
+                for x in ([partner] if partner else []) + [c]:
+                    x["_rodada"] = rounds[-1]
                 cur = row
                 if timed_out:
                     stop = "acabou o tempo"
@@ -416,6 +649,7 @@ class Montagem:
             stops.append(stop if phase == "principal" else f"árvore: {stop}")
             if stop.startswith("acabou o tempo"):
                 break
+        self.measure_potential(chosen, {x["id"] for x in chosen})
         report = {"data": date.today().isoformat(), "skill": self.skill, "nivel": self.level, "familia": self.family,
                   "trilha": self.trilha, "foco": self.foco,
                   "metrica": self.metric, "inicio": first_value, "fim": self.value(cur),
@@ -427,7 +661,8 @@ class Montagem:
                   "ascendencia": next((c["peca"]["asc"] for c in picked if c["peca"].get("asc")), None),
                   "parametros": {"foco": self.foco, "trilha": self.trilha, "encaixes": self.slots, "nos": self.nodes,
                                  "nos_ascendencia": self.asc_nodes, "min_ganho": self.min_gain, "tempo": self.budget},
-                  "condicoes": self._conditions()}
+                  "condicoes": self._conditions(), "condicoes_jogo": self.conditions_report(picked, chosen),
+                  "condicoes_declaradas": self.declared}
         report["historia"] = self.story(report)
         return {"relatorio": report, "ops": self.ops(rounds, picked, opened, report)}
 
@@ -444,7 +679,11 @@ class Montagem:
                 f"PoB, {self.cls} L{self.level}, arma branca {self.weapon or 'nenhuma'} (um unique de arma toma o lugar dela), "
                 "supports L1, sem árvore nem gear; nós como linhas de mod soltas, sem caminho na árvore e sem trocar a classe; "
                 "inimigo normal do nível; condição do inimigo ou carga ligada só quando a skill ou uma peça medida gera o "
-                "recurso (config honesta)" + (f"; a skill liga {', '.join(sorted(self.base_config))}" if self.base_config else ""))
+                "recurso (config honesta); peça que pede uma condição sem gerador no fluxo é medida em par com quem a gera"
+                + (f"; condições declaradas pelo autor: {', '.join(self.declared)}" if self.declared else "")
+                + (f"; o hit da skill já aplica o ailment no PoB, então liga {', '.join(sorted(self.hit_cfg))}"
+                   if getattr(self, "hit_cfg", None) else "")
+                + (f"; a skill liga {', '.join(sorted(self.base_config))}" if self.base_config else ""))
 
     def _how(self, c: dict) -> str:
         p = c["peca"]
@@ -576,12 +815,20 @@ class Montagem:
             what = "recurso" if rep["foco"] == "recursos" else "keyword"
             s = (f"Rodada {r['rodada']}: {r['escolhido']} ({r['como']}{note}, {what} {r['keyword']}) levou o fluxo de "
                  f"{num(r['de'])} para {num(r['para'])} ({_sgn(r['ganho'])}).")
-            s += self._synergy_line(r)
+            if r.get("par"):
+                s = (f"Rodada {r['rodada']}: o par {r['escolhido']} + {r['par']} ({what} {r['keyword']}) levou o fluxo de "
+                     f"{num(r['de'])} para {num(r['para'])} ({_sgn(r['ganho'])}). {r['par']} gera a condição "
+                     f"{r['condicao']}, que {r['escolhido']} pede; sozinhas, nenhuma das duas somava nada.")
+            else:
+                s += self._synergy_line(r)
             if r.get("via"):
                 s += f" Entrou na busca por causa de {r['via']}."
             if r["abriu"]:
                 s += f" Liga {', '.join(r['abriu'])} ao fluxo: as peças disso entraram na busca."
-            if r.get("liga"):
+            if r.get("liga") and r.get("par"):
+                s += (f" A medição liga {', '.join(r['liga'])} no PoB porque o par gera o recurso (config honesta). O PoB "
+                      "mede com a condição ligada; se uma das duas peças impede a outra de gerá-la, só o jogo mostra [VERIFY].")
+            elif r.get("liga"):
                 s += f" Ele gera o recurso, então a medição liga {', '.join(r['liga'])} no PoB (config honesta)."
             if r.get("so_config"):
                 s += " O texto dele o PoB não lê: o número vem só dessa condição ligada."
@@ -598,6 +845,19 @@ class Montagem:
             if row.get("conectores"):
                 s += f" Quem gera, para testar à mão: {', '.join(row['conectores'])}."
             out.append(s)
+        for row in rep.get("condicoes_jogo") or []:
+            s = f"Condição {row['condicao']} ({row['estado']})"
+            if row["pedem"]:
+                s += f": pedem {', '.join(row['pedem'])}"
+            if row.get("geradores"):
+                s += f"; gera {', '.join(row['geradores'])}"
+            if row.get("potencial"):
+                s += "; se fosse verdadeira: " + ", ".join(f"{p['nome']} {_sgn(p['ganho'])}" for p in row["potencial"])
+            if row.get("conectores"):
+                s += f"; quem gera, para testar: {', '.join(row['conectores'])}"
+            if row.get("nota"):
+                s += f" ({row['nota']})"
+            out.append(s + ".")
         if rep.get("nao_medidos"):
             out.append("Ligadas a recursos do fluxo, mas o PoB não lê o texto (testar à mão): "
                        + ", ".join(x["nome"] for x in rep["nao_medidos"][:8]) + ".")
@@ -608,7 +868,8 @@ class Montagem:
     def ops(self, rounds, picked, opened, rep) -> list:
         """Vetores para o quadro: cada escolhido em `funciona`, com a explicação no motivo."""
         out = []
-        for r, c in zip([x for x in rounds if x.get("escolhido")], picked):
+        for c in picked:
+            r = c["_rodada"]
             if self.foco == "recursos":
                 kw, origin = c["keyword"], (f"via {c['via']}" if c["via"] else "montar sozinho")
             else:
@@ -617,9 +878,15 @@ class Montagem:
             fx = " · ".join(f"{k} {a} → {b}" for k, (a, b) in (r["efeitos"] or {}).items())
             why = [f"Montar sozinho ({self.foco}), rodada {r['rodada']}: o fluxo foi de {_num(r['de'])} para "
                    f"{_num(r['para'])} ({_sgn(r['ganho'])}, PoB)."]
-            syn = self._synergy_line(r).strip()
-            if syn:
-                why.append(syn)
+            if r.get("par"):
+                other = r["escolhido"] if c["nome"] == r["par"] else r["par"]
+                role = "gera" if c["nome"] == r["par"] else "pede"
+                why.append(f"Entrou em par com {other}: esta peça {role} a condição {r['condicao']}; sozinha nenhuma das "
+                           "duas liga ou lê a condição, então o PoB mediu as duas juntas.")
+            else:
+                syn = self._synergy_line(r).strip()
+                if syn:
+                    why.append(syn)
             if r.get("nota"):
                 why.append(r["nota"][0].upper() + r["nota"][1:] + ".")
             if fx:

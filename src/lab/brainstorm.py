@@ -917,6 +917,53 @@ def conditions_list(eco=None) -> dict:
                      "PoB e o 'pendente' fica para o jogo. Nenhuma é prova de sinergia."}
 
 
+CONCEPT_ORIGINS = {"tag": "Tags do jogo", "recurso": "Recursos do mapa de economia", "condicao": "Condições",
+                   "relacao": "Relações do texto (gera, exige, amplifica...)", "tipo": "Tipos de gem e regras de support",
+                   "mencao": "Mencionados no texto"}
+
+
+def concepts_list(eco=None) -> dict:
+    """Todos os conceitos do explorador (tags, recursos do mapa, condições, relações, tipos, menções) com quantas peças
+    tocam cada um e por quais origens. Clicar num abre as opções dele, como um chip."""
+    idx = index(eco)
+    origins: dict[str, set] = {}
+
+    def mark(key, origin):
+        if key:
+            origins.setdefault(key, set()).add(origin)
+
+    for item in idx.items.values():
+        for t in item["tags"]:
+            mark(_concept(t), "tag")
+        for m in item["mapa"]:
+            mark(m.get("conceito"), "recurso")
+        for r in item["relacoes"]:
+            mark(r.get("conceito"), "relacao")
+        for t in item["tipos"]:
+            mark(_concept(t), "tipo")
+        for x in item["regras"]:
+            if x["rel"] == "ACEITA":
+                mark(x.get("conceito"), "tipo")
+        for m in item["mencoes"]:
+            mark(m.get("conceito"), "mencao")
+    for row in idx.condicoes["pob"] + idx.condicoes["texto"]:
+        mark(row.get("conceito"), "condicao")
+    rows = []
+    for key, ids in idx.by_concept.items():
+        if not ids or key not in idx.labels:
+            continue
+        by_group: dict[str, int] = {}
+        for i in ids:
+            g = idx.items[i]["grupo"] if i in idx.items else None
+            if g:
+                by_group[g] = by_group.get(g, 0) + 1
+        orig = sorted(origins.get(key) or {"mencao"}, key=list(CONCEPT_ORIGINS).index)
+        rows.append({"label": idx.labels[key], "conceito": key, "n": len(ids), "por_grupo": by_group, "origens": orig})
+    rows.sort(key=lambda r: (-r["n"], r["label"].casefold()))
+    return {"conceitos": rows, "origens": CONCEPT_ORIGINS, "grupos": GROUPS,
+            "aviso": "Conceitos lidos do texto do jogo, das tags e do mapa de economia: pistas de busca, não prova de sinergia."}
+
+
 def conditions_actor_labels() -> dict:
     from src.lab import conditions
     return dict(conditions.ACTOR_LABEL)
@@ -1328,7 +1375,7 @@ HISTORY_MAX = 60
 SIDE_STATS = {"ProjectileCount": "projéteis", "CritChance": "chance de crítico %", "HitChance": "chance de acerto %",
               "AreaOfEffectRadiusMetres": "raio (m)", "Duration": "duração (s)", "Speed": "usos por segundo",
               "PoisonChance": "chance de poison %", "PoisonDPS": "poison DPS", "BleedChance": "chance de bleed %",
-              "BleedDPS": "bleed DPS", "IgniteDPS": "ignite DPS", "TotalEHP": "EHP"}
+              "BleedDPS": "bleed DPS", "IgniteChance": "chance de ignite %", "IgniteDPS": "ignite DPS", "TotalEHP": "EHP"}
 MEASURE_FIELDS = sorted(set(MEASURE_FIELDS) | set(SIDE_STATS))
 WEAPON_FILES = {"axe", "bow", "claw", "crossbow", "dagger", "flail", "mace", "quarterstaff", "spear", "staff", "sword",
                 "wand", "sceptre", "talisman", "fishing"}
@@ -1445,6 +1492,23 @@ def produced_config(item: dict | None) -> dict:
     return cfg
 
 
+HIT_AILMENT_CHANCE = {"ignite": "IgniteChance", "bleed": "BleedChance", "poison": "PoisonChance"}
+HIT_AILMENT_MIN_CHANCE = 25  # % por hit: acima disso o alvo fica em ignite/bleed/poison quase sempre [VERIFY]
+
+
+def hit_ailment_config(core: dict | None, row: dict) -> dict:
+    """Config do ailment que o hit da própria skill aplica: o inimigo conta como em ignite, bleed ou poison quando o PoB
+    mostra chance desse ailment de HIT_AILMENT_MIN_CHANCE% ou mais por hit na skill sozinha (`row`); chill quando o hit é de frio (no PoE 2 todo hit de frio dá
+    chill [VERIFY]). Shock e freeze dependem de chance ou acúmulo: só com um gerador escrito no texto."""
+    from src.lab import hit_spread
+    cfg, table = {}, resource_config()
+    for ail, why in hit_spread._ailments_of(core or {}).items():
+        field = HIT_AILMENT_CHANCE.get(ail)
+        if (field and (row.get(field) or 0) >= HIT_AILMENT_MIN_CHANCE) or (ail == "chill" and "chance" not in why):
+            cfg.update(table.get(ail, {}))
+    return cfg
+
+
 def core_item(idx, skill: str) -> dict | None:
     return next((it for it in idx.items.values() if it["nome"] == skill and it["grupo"] == "SKILL"), None)
 
@@ -1530,12 +1594,17 @@ def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, le
         m["nao_lidas"] = [l for l in m["linhas"] if l in unread]
     pick = {"k": None}
     pieces = plan["supports"] + plan["itens"] + plan["mods"]
-    core_cfg = produced_config(core_item(index(), skill))
+    core = core_item(index(), skill)
+    core_cfg = produced_config(core)
     run = flow_runner(lab, skill, cls, level, weapon, hyp_mods, pick, base_config=core_cfg)  # a 1ª chamada fixa skill e parte
+    base = run([])
+    hit_cfg = {k: v for k, v in hit_ailment_config(core, base).items() if k not in core_cfg}
+    if hit_cfg:
+        core_cfg.update(hit_cfg)  # o mesmo dict que o flow_runner lê: vale nas medições seguintes
+        base = run([])
     flow_cfg = sorted({k for x in [core_cfg, *[p.get("config") or {} for p in pieces]] for k in x})
 
     full = run(pieces)
-    base = run([])
     # sem velocidade de uso (gatilho, hazard) o PoB mostra média por uso: CombinedAvg = hit + o dano inteiro de um ailment
     # (o CombinedDPS dessas skills é só o hit); com velocidade, DPS combinado (hit + ailments por segundo)
     per_use = not (full.get("Speed") or 0)
