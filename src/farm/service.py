@@ -235,7 +235,42 @@ def _session_ranking(by: dict[str, list[float]]) -> list[dict]:
     return rows
 
 
+def a_mecanicas(p: dict) -> dict:
+    """Catálogo de mecânicas de farm com mestres do atlas, ícones do jogo e preços das saídas por liga."""
+    from src.farm import mecanicas
+    return mecanicas.catalogo(com_precos=p.get("precos", True) is not False)
+
+
+def a_estrategias(p: dict) -> dict:
+    from src.farm import mecanicas
+    return mecanicas.estrategias()
+
+
+def a_estrategia_salvar(p: dict) -> dict:
+    from src.farm import mecanicas
+    st = p.get("estrategia") if isinstance(p.get("estrategia"), dict) else p
+    return {"salva": mecanicas.salvar(dict(st))}
+
+
+def a_estrategia_apagar(p: dict) -> dict:
+    from src.farm import mecanicas
+    sid = str(p.get("id") or "").strip()
+    if not sid:
+        raise ValueError("falta o id da estratégia")
+    return {"apagada": mecanicas.apagar(sid), "id": sid}
+
+
+def a_atlas(p: dict) -> dict:
+    """Relê mestres, subárvores e arte do cliente do jogo (refazer:true força)."""
+    from src.farm import gamedata
+    d = gamedata.atlas(refresh=bool(p.get("refazer")))
+    return {"versao_jogo": d["versao_jogo"], "mestres": [m["id"] for m in d["mestres"]],
+            "subarvores": [s["id"] for s in d["subarvores"]], "imagens": len(d["arte"])}
+
+
 ACTIONS = {
+    "mecanicas": a_mecanicas, "estrategias": a_estrategias, "estrategia_salvar": a_estrategia_salvar,
+    "estrategia_apagar": a_estrategia_apagar, "atlas": a_atlas,
     "ligas": a_ligas, "historico": a_historico, "janelas": a_janelas, "recorrentes": a_recorrentes,
     "valorizacao": a_valorizacao, "altas": a_altas, "compras": a_compras, "retrato": a_retrato, "sinais": a_sinais,
     "ranking_saidas": a_ranking_saidas, "sessao": a_sessao, "sessoes": a_sessoes,

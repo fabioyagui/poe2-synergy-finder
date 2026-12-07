@@ -614,7 +614,8 @@ def tool_lab(args: dict) -> dict:
 
 
 FARM_ACTIONS = {"ligas", "historico", "janelas", "recorrentes", "valorizacao", "altas", "compras", "retrato",
-                "sinais", "ranking_saidas", "sessao", "sessoes"}
+                "sinais", "ranking_saidas", "sessao", "sessoes", "mecanicas", "estrategias", "estrategia_salvar",
+                "estrategia_apagar", "atlas"}
 
 
 def tool_farm(args: dict) -> dict:
@@ -946,12 +947,17 @@ TOOLS = {
             "'AAAA-MM-DD', liga?, base?:[ligas passadas]} (saída cara, preço firme e volume subindo entre o 1º e o último "
             "retrato; precisa de 2+ retratos) · sessao {liga, estrategia, build, duracao_min, custo, receita, moeda?:'div'|"
             "'ex'|'chaos', precos:'fonte, data', rodadas?, notas?, data?} (escreve uma linha em private/farm/sessoes.md e "
-            "devolve o lucro/h) · sessoes {estrategia?} (lista, mediana e ranking de lucro/h por estratégia e moeda). Sem "
-            "árvore do atlas: o PoE 2 não tem export dela."),
+            "devolve o lucro/h) · sessoes {estrategia?} (lista, mediana e ranking de lucro/h por estratégia e moeda) · "
+            "mecanicas {precos?:true} (catálogo de mecânicas de farm: entrada, saídas, o que contar na sessão, passivas dos "
+            "mestres do atlas Doryani/Hilda/Jado que citam a mecânica, lidas do cliente do jogo, e saídas mais caras do "
+            "começo das ligas no cache) · estrategias {} (as montadas em private/farm/estrategias.json e as do levantamento, "
+            "com sessões e lucro/h) · estrategia_salvar {nome, mecanicas:[ids], mestre?, passivas?:[ids, uma por fileira, "
+            "até 4], subarvores?, tabuas?, waystone?, build?, entrada?, estado?, notas?} · estrategia_apagar {id} · atlas "
+            "{refazer?} (relê mestres, subárvores e imagens do cliente). Sem a árvore completa do atlas."),
         "schema": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "description": "ligas, historico, janelas, recorrentes, valorizacao, altas, compras, ranking_saidas, retrato, sinais, sessao, sessoes"},
+                "action": {"type": "string", "description": "ligas, historico, janelas, recorrentes, valorizacao, altas, compras, ranking_saidas, retrato, sinais, sessao, sessoes, mecanicas, estrategias, estrategia_salvar, estrategia_apagar, atlas"},
                 "params": {"type": "object", "description": "Parâmetros da ação (ver descrição)."},
             },
             "required": ["action"],

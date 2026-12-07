@@ -39,6 +39,8 @@ MAX_BODY = 64_000
 MAX_FAILS, LOCK_SECONDS = 8, 300
 STATIC = {"/farm.js": ("farm.js", "application/javascript; charset=utf-8"),
           "/farm.css": ("farm.css", "text/css; charset=utf-8"),
+          "/farm-atlas.js": ("farm-atlas.js", "application/javascript; charset=utf-8"),
+          "/farm-atlas.css": ("farm-atlas.css", "text/css; charset=utf-8"),
           "/style.css": ("style.css", "text/css; charset=utf-8")}
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; "
        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -79,7 +81,8 @@ def _shell(title: str, body: str) -> bytes:
     return f"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/farm.css">
-<script src="/farm.js" defer></script></head>
+<script src="/farm.js" defer></script>
+<link rel="stylesheet" href="/farm-atlas.css"><script src="/farm-atlas.js" defer></script></head>
 <body class="farm-remote-body">
 <header class="farm-remote-top"><strong>POE2 <span>FARM</span></strong>{body[0]}</header>
 {body[1]}
@@ -195,6 +198,11 @@ def make_handler(token: str, guard: Guard | None = None):
                 if url.path in STATIC:
                     name, ctype = STATIC[url.path]
                     return self._send(200, (WEB / name).read_bytes(), ctype)
+                if url.path.startswith("/game-art/") and url.path.endswith(".png") and self._authed():
+                    from src.farm import gamedata
+                    f = gamedata.art_file(url.path[len("/game-art/"):-4])
+                    if f:
+                        return self._send(200, f.read_bytes(), "image/png")
                 if url.path != "/":
                     return self._send(404, b"Nao encontrado.", "text/plain; charset=utf-8")
                 given = (parse_qs(url.query).get("t") or [""])[0]

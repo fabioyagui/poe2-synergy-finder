@@ -133,20 +133,22 @@
 
   // ---------- navegação ----------
   function setTab(tab) {
-    if (!document.querySelector(`[data-farm-tab="${tab}"]`)) tab = 'precos';
+    if (!document.querySelector(`[data-farm-tab="${tab}"]`)) tab = 'mecanicas';
     document.querySelectorAll('[data-farm-tab]').forEach(b => b.classList.toggle('active', b.dataset.farmTab === tab));
     document.querySelectorAll('[data-farm-panel]').forEach(p => { p.hidden = p.dataset.farmPanel !== tab; });
     try { localStorage.setItem('farmTab', tab); } catch (e) { /* sem storage: só não lembra a aba */ }
     if (tab === 'sessoes' && !el('farmSessionsResult').innerHTML) run(null, 'farmSessionsResult', sessions);
     if (tab === 'ranking' && !el('farmRankSess').innerHTML) run(null, 'farmRankSess', rankSessions);
+    document.dispatchEvent(new CustomEvent('farm:tab', {detail: tab}));
   }
+  window.farmSetTab = setTab;
 
   // No Finder a página abre pelo botão Farm; no modo celular (src/farm/remote.py) ela já vem sozinha na tela.
   const remote = () => typeof window.setAppMode !== 'function';
 
   function open() {
     if (!remote()) window.setAppMode('farm');
-    let tab = 'precos';
+    let tab = 'mecanicas';
     try { tab = localStorage.getItem('farmTab') || tab; } catch (e) { /* padrão */ }
     setTab(tab);
   }

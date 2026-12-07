@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PoE2 · Synergy Finder</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><link rel="stylesheet" href="/tree-sim.css"><script src="/tree-sim.js" defer></script><script src="/workbench.js" defer></script>
-<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/farm.css"><script src="/farm.js" defer></script><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script>
+<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/farm.css"><script src="/farm.js" defer></script><link rel="stylesheet" href="/farm-atlas.css"><script src="/farm-atlas.js" defer></script><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script>
 <link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/terminal.css"><script src="/vendor/xterm.js" defer></script><script src="/vendor/addon-fit.js" defer></script><script src="/terminal.js" defer></script>
 </head>
 <body>
@@ -49,16 +49,56 @@
 </section>
 <section id="farmWorkspace" class="farm-workspace" hidden>
   <div class="build-page-head">
-    <div><span class="eyebrow">FARM</span><h1>Farm</h1><p class="muted">Preços de saída do exchange do poe.ninja e sessões medidas. Preço de saída não é lucro por hora: o lucro só vem de uma sessão medida. Sem árvore do atlas: o PoE 2 não tem export dela.</p></div>
+    <div><span class="eyebrow">FARM</span><h1>Farm</h1><p class="muted">Mecânicas de farm com os mestres do atlas lidos do cliente do jogo, estratégias, preços de saída do exchange do poe.ninja e sessões medidas. Preço de saída não é lucro por hora: o lucro só vem de uma sessão medida.</p></div>
     <div class="build-page-actions"><button id="farmBack" class="secondary">← Voltar ao Finder</button></div>
   </div>
   <div class="library-tabs" role="tablist">
-    <button data-farm-tab="precos" class="active">Preços</button>
+    <button data-farm-tab="mecanicas" class="active">Mecânicas</button>
+    <button data-farm-tab="estrategias">Estratégias</button>
+    <button data-farm-tab="precos">Preços</button>
     <button data-farm-tab="sessoes">Sessões</button>
     <button data-farm-tab="ranking">Ranking</button>
   </div>
 
-  <div data-farm-panel="precos">
+  <div data-farm-panel="mecanicas">
+    <div id="fmMasters" class="fm-masters"></div>
+    <div class="fm-toolbar">
+      <div id="fmGroups" class="fm-filter" role="group" aria-label="Grupo de mecânica"></div>
+      <input id="fmSearch" type="search" placeholder="Buscar mecânica, saída ou passiva" aria-label="Buscar mecânica">
+    </div>
+    <div id="fmMechs" class="fm-mechs"><p class="muted farm-wait">Lendo o atlas do cliente do jogo…</p></div>
+    <p class="fm-source muted" id="fmSource"></p>
+  </div>
+
+  <div data-farm-panel="estrategias" hidden>
+    <div class="fm-builder farm-block">
+      <div class="farm-block-head"><h2 id="fmFormTitle">Nova estratégia</h2><span class="muted">conteúdo + configuração (mestre, subárvores, tábuas) + build + saída. Fica em private/farm/estrategias.json</span></div>
+      <form id="fmForm" class="fm-form" autocomplete="off">
+        <input type="hidden" name="id">
+        <label class="fm-name">Nome<input name="nome" required placeholder="Breach com Jado e tábuas"></label>
+        <label>Estado<select name="estado" id="fmState"></select></label>
+        <div class="fm-field fm-wide"><span class="fm-label">Mecânicas</span><div id="fmPickMechs" class="fm-chipset"></div></div>
+        <div class="fm-field fm-wide"><span class="fm-label">Mestre do atlas e passivas <small id="fmRule" class="muted"></small></span>
+          <div id="fmPickMaster" class="fm-master-tabs" role="tablist"></div>
+          <div id="fmPickPassives" class="fm-rows"></div></div>
+        <div class="fm-field fm-wide" id="fmSubtreesWrap" hidden><span class="fm-label">Subárvores do atlas</span><div id="fmSubtrees" class="fm-subtrees"></div></div>
+        <label>Tábuas<input name="tabuas" placeholder="Breach ×3 na torre"></label>
+        <label>Waystone<input name="waystone" placeholder="T15, 6 mods, corrompida"></label>
+        <label>Build de farm<input name="build" placeholder="Spirit Walker Twister"></label>
+        <label class="fm-wide">Entrada e custo por rodada<input name="entrada" placeholder="1 waystone + 1 tábua por mapa"></label>
+        <label class="fm-wide">Notas<textarea name="notas" rows="2" placeholder="Hipótese, o que pode derrubar a estratégia"></textarea></label>
+        <div class="fm-field fm-wide"><span class="fm-label">O que contar em cada sessão</span><ul id="fmMeasure" class="fm-measure"></ul></div>
+        <div class="fm-wide fm-actions"><button type="button" id="fmReset" class="secondary">Limpar</button><button id="fmSave" class="primary" type="submit">Salvar estratégia</button></div>
+      </form>
+      <div id="fmFormResult"></div>
+    </div>
+    <div class="farm-block">
+      <div class="farm-block-head"><h2>Estratégias</h2><span class="muted">as montadas aqui e as do levantamento (private/farm/estrategias.md); lucro/h só das sessões registradas com o mesmo nome</span></div>
+      <div id="fmList"></div>
+    </div>
+  </div>
+
+  <div data-farm-panel="precos" hidden>
     <div class="farm-block">
       <div class="farm-block-head"><h2>Liga ao vivo</h2><span class="muted">retratos do exchange; sinal = saída cara, preço firme e volume subindo</span></div>
       <div class="farm-controls">

@@ -115,6 +115,19 @@ def _cache_path(league: str) -> Path:
     return HIST_DIR / (re.sub(r"[^A-Za-z0-9_.-]", "_", league) + ".json")
 
 
+def leagues_cached() -> list[str]:
+    """Ligas com histórico completo no cache, da mais antiga para a mais nova."""
+    out = []
+    for f in sorted(HIST_DIR.glob("*.json")) if HIST_DIR.exists() else []:
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if d.get("complete", True) and d.get("league"):
+            out.append((d.get("start") or "", d["league"]))
+    return [name for _, name in sorted(out)]
+
+
 def _decode(data: dict) -> dict:
     for it in data["items"].values():
         it["div"] = {int(k): v for k, v in it["div"].items()}
