@@ -56,6 +56,29 @@ class VerbTests(unittest.TestCase):
         self.assertIn(("freeze", "CONSUMES"), self.verbs("[Consume|Consumes] [Freeze] on enemies to deal 250% more Damage"))
         self.assertIn(("rage", "PRODUCES"), self.verbs("[Gain] 5 [Rage] on [Hit]"))
 
+    def test_infusion_keeps_its_element(self):
+        # 暗黑心尘 (2026-12-09): Frost Bomb (Cold) não alimenta o Comet (só Fire)
+        frost = self.verbs("Detonates, leaving behind a [Cold] [ElementalInfusion|Infusion]")
+        comet = self.verbs("[Consume|Consumes] a [Fire] [ElementalInfusion|Infusion] if possible to cause a devastating blast")
+        self.assertIn(("cold infusion", "PRODUCES"), frost)
+        self.assertNotIn(("fire infusion", "PRODUCES"), frost)
+        self.assertIn(("infusion", "PRODUCES"), frost)  # alimenta o Firestorm, que consome as três
+        self.assertIn(("fire infusion", "CONSUMES"), comet)
+        self.assertIn(("lightning infusion", "READS"), self.verbs("200% more damage when [Lightning] [ElementalInfusion|Infused]"))
+
+    def test_unspecified_and_verisium_infusion_feed_every_element(self):
+        snap = self.verbs("creating an elemental blast that leaves behind an [ElementalInfusion|Infusion] [Remnant]")
+        verisium = self.verbs("Generates 1 [VerisiumInfusion|Verisium Infusion]")
+        for el in economy.INFUSION_ELEMENTS:
+            self.assertIn((el, "PRODUCES"), snap)
+            self.assertIn((el, "PRODUCES"), verisium)
+
+    def test_overgrown_is_a_resource_produced_and_read(self):
+        self.assertIn(("overgrown", "PRODUCES"), self.verbs("[Plant|Plants] in the area become [Plant|Overgrown]"))
+        self.assertIn(("overgrown", "PRODUCES"), self.verbs("Plant skills are now overgrown when performed from within Toxic Bloom"))
+        self.assertIn(("overgrown", "READS"), self.verbs("[Plant|Overgrown] vines deal 50% more damage"))
+        self.assertIn(("overgrown", "READS"), self.verbs("50% more damage when [Plant|Overgrown]"))
+
     def test_participle_reads_the_state(self):
         self.assertIn(("shock", "READS"), self.verbs("40% more Damage against [Shock|Shocked] enemies"))
 

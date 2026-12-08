@@ -1451,6 +1451,32 @@
     document.documentElement.style.fontSize = `${Math.round(15 * (p.fontScale || 1))}px`;
   }
 
+  // ---------- DINHEIRO AGORA: trade da campanha por ato (data/trade.js) ----------
+  // Faixa larga entre a trilha do ato e as colunas: aparece a partir do ato de cada item e fica até ser marcada feita.
+  const TRADE = window.TRADE || [];
+  const TRADE_KEY = 'poe2rush.tradeDone';
+  const TRADE_ICON = { guardar: '🔒', vender: '💰', virar: '⇄' };
+  const tradeDone = () => { try { return new Set(JSON.parse(localStorage.getItem(TRADE_KEY) || '[]')); } catch (_) { return new Set(); } };
+  function renderTrade(s) {
+    const box = $('tradeBanner');
+    const done = tradeDone();
+    const act = s.act || 1;
+    const open = TRADE.filter((x) => x.desde <= act && !done.has(x.id));
+    box.classList.toggle('hidden', !open.length);
+    if (!open.length) { box.innerHTML = ''; return; }
+    // o item do ato atual primeiro: é o que acabou de abrir
+    open.sort((a, b) => b.desde - a.desde);
+    box.innerHTML = `<span class="tb-k">Dinheiro agora</span>` + open.map((x) =>
+      `<span class="tb-it${x.desde === act ? ' novo' : ''}" title="${esc(x.why)}"><i>${TRADE_ICON[x.tipo] || '•'}</i>${esc(x.t)}` +
+      `<button class="tb-ok" data-trade="${esc(x.id)}" title="Feito: some da faixa (volta com ↺ no fim)">✓</button></span>`).join('') +
+      (done.size ? `<button class="tb-reset lnk" title="Mostrar de novo os itens marcados feitos">↺ ${done.size}</button>` : '');
+    box.querySelectorAll('[data-trade]').forEach((b) => b.addEventListener('click', () => {
+      const d = tradeDone(); d.add(b.dataset.trade); localStorage.setItem(TRADE_KEY, JSON.stringify([...d])); renderTrade(s);
+    }));
+    const r = box.querySelector('.tb-reset');
+    if (r) r.addEventListener('click', () => { localStorage.removeItem(TRADE_KEY); renderTrade(s); });
+  }
+
   function render() {
     if (!st.snap) return;
     rebuild();
@@ -1458,7 +1484,7 @@
     if (!s) return;
     st.tab = (cfg().panel || {}).tab || st.tab;
     applyVisuals();
-    renderTop(s); renderStrip(s);
+    renderTop(s); renderStrip(s); renderTrade(s);
     renderHere(s); renderNow(s); renderBuss(s);
     $('nextToggle').textContent = st.nextOpen ? 'esconder ▾' : 'mostrar ▸'; $('nextWrap').classList.toggle('hidden', !st.nextOpen);
     if (st.nextOpen) { renderNext(s); renderSkips(s); }

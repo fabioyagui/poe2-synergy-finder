@@ -589,3 +589,17 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 
 /* a origem da regex (gerada pelo overlay, pelo Finder ou escrita pelo autor do guia) em até 2 linhas ao lado dela */
 .rx-foot { white-space: normal; max-width: 34ch; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ---- DINHEIRO AGORA: trade da campanha por ato (data/trade.js) ---- */
+.trade-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 14px 0; padding: 8px 12px;
+  border: 1px solid var(--gold); border-left: 6px solid var(--gold2); border-radius: 10px;
+  background: linear-gradient(90deg, rgba(215, 182, 92, 0.22), rgba(215, 182, 92, 0.06)); }
+.trade-banner.hidden { display: none; }
+.trade-banner .tb-k { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 800; color: var(--gold2); margin-right: 4px; }
+.trade-banner .tb-it { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35); font-weight: 600; font-size: 0.95rem; cursor: help; }
+.trade-banner .tb-it.novo { background: var(--gold); color: #1b1608; animation: tb-pulse 1.6s ease-in-out 3; }
+.trade-banner .tb-it i { font-style: normal; }
+.trade-banner .tb-ok { padding: 0 7px; border-radius: 999px; font-size: 0.8rem; line-height: 1.5; }
+.trade-banner .tb-reset { margin-left: auto; font-size: 0.75rem; }
+@keyframes tb-pulse { 50% { box-shadow: 0 0 0 4px rgba(241, 213, 138, 0.45); } }

@@ -47,7 +47,8 @@ TAG_RESOURCES = {
     # acumuláveis e cargas
     "Rage": ("rage", "stack"), "Combo": ("combo", "stack"), "Glory": ("glory", "stack"),
     "Seal": ("seal", "stack"), "Volatility": ("volatility", "stack"), "Heat": ("heat", "stack"),
-    "ElementalInfusion": ("infusion", "stack"), "VerisiumInfusion": ("infusion", "stack"),
+    # Infusion sem elemento no texto ("Elemental Infusion", "Infusion Remnant"); as de elemento ficam em PLAIN_RESOURCES
+    "ElementalInfusion": ("infusion", "stack"), "VerisiumInfusion": ("verisium infusion", "stack"),
     "Power": ("power", "stack"), "Withered": ("withered", "stack"), "Incision": ("incision", "stack"),
     "Impale": ("impale", "stack"), "CorruptedBlood": ("corrupted blood", "stack"),
     "FlamesOfChayula": ("flames of chayula", "stack"), "PurpleFlamesOfChayula": ("flames of chayula", "stack"),
@@ -130,7 +131,21 @@ PLAIN_RESOURCES = {
     "twister": ("entity", r"twisters?"),
     "lodged spear": ("entity", r"lodged spears?|spears? (?:is |are )?lodged"),
     "hit": ("event", r"on hit|when you hit|per enemy hit|enem(?:y|ies) hit"),
+    # Infusion por elemento (2026-12-09): o Comet só consome Fire, o Spark só Cold. Num recurso só, o mapa juntava
+    # Frost Bomb (Cold) com Comet. O texto é "[Fire] [ElementalInfusion|Infusion]" ou "Fire-Infused".
+    "fire infusion": ("stack", r"fire[- ]infus(?:ions?|ed)"),
+    "cold infusion": ("stack", r"cold[- ]infus(?:ions?|ed)"),
+    "lightning infusion": ("stack", r"lightning[- ]infus(?:ions?|ed)"),
+    # Overgrown (2026-12-09): o RePoE marca como [Plant|Overgrown]; Thunderstorm produz ("Plants in the area become
+    # Overgrown"), Thrashing Vines, Vine Arrow e Briarpatch leem ("50% more damage when Overgrown").
+    "overgrown": ("state", r"overgr(?:own|ows?|owing)"),
 }
+# Quem produz uma Infusion sem elemento (Snap, Siphon Elements: depende do ailment) ou Verisium ("can be used in place
+# of any Elemental Infusions") alimenta as três; quem produz uma de elemento alimenta também a genérica (Firestorm
+# "Can Consume all three types"). Só para PRODUCES; a aresta derivada leva `via`.
+INFUSION_ELEMENTS = ("fire infusion", "cold infusion", "lightning infusion")
+FEEDS = {"infusion": INFUSION_ELEMENTS, "verisium infusion": INFUSION_ELEMENTS,
+         **{el: ("infusion",) for el in INFUSION_ELEMENTS}}
 # Tão comuns que só fazem barulho no ranking de âncoras.
 UNIVERSAL = {"hit", "life", "mana", "duration", "area", "projectile", "critical hit", "resistances",
              "chain", "pierce", "fork", "attributes"}
@@ -294,6 +309,9 @@ _RULES = [
         r"chance to (?:\w+ ){0,3}{R}", r"^{R} (?:\w+ ){0,2}(?:on|when)\b",
         r"{R} (?:all |nearby |the |any )?(?:enem|target|everything|them|you\b)",
         r"{R}(?: \w+){0,3} (?:is|are) (?:created|generated|granted|applied|inflicted)",
+        # estado que não termina em -ed/-en: Thunderstorm "Plants in the area become Overgrown", Lifesprig "your next
+        # plant skill will be Overgrown"
+        r"\b(?:becomes?|will be) {R}",
     ]),
     ("AMPLIFIES", [
         r"(?:additional|\+\d+%?)(?: \w+){0,4} {R}",
@@ -354,6 +372,12 @@ def verbs_for(clause: str, start: int, end: int, resource: str) -> list[str]:
     # Totem ou minion que explode ao morrer não replica nada: a regra de "explode na morte" é para estado de inimigo.
     if category == "entity" and "REPLICATES" in found and re.search(r"\bexplode", window, re.I):
         found = [v for v in found if v != "REPLICATES"]
+    # "Overgrown vines deal 50% more damage" (Thrashing Vines) é condição sobre a planta, não amplificação do estado.
+    # Toxic Domain (notas 1.0): "Plant skills are now overgrown when performed from within Toxic Bloom" produz.
+    if resource == "overgrown":
+        if re.search(r"\b(?:are|is) (?:now )?" + _TOKEN, window, re.I):
+            found = ["PRODUCES"]
+        found = ["READS" if v == "AMPLIFIES" else v for v in found] or ["READS"]
     found = list(dict.fromkeys(found))
     structural = [v for v in found if v in _STRUCTURAL][:2]
     if structural:
@@ -657,6 +681,9 @@ def edges_for(record: dict) -> list[dict]:
             for verb in verbs_for(clause, s, e, resource) or ["AMBIGUOUS"]:
                 name = f'{resource} ({record["name"]})' if resource in PER_SKILL_RESOURCES else resource
                 edges.append({"resource": name, "verb": verb, "text": clause})
+                if verb == "PRODUCES":
+                    edges.extend({"resource": fed, "verb": verb, "text": clause, "via": resource}
+                                 for fed in FEEDS.get(resource, ()))
     resolved = {x["resource"] for x in edges if x["verb"] != "AMBIGUOUS"}
     seen, out = set(), []
     for x in edges:
@@ -720,6 +747,8 @@ class EconomyMap:
         r = self.records[e["i"]]
         out = {"resource": e["resource"], "verb": e["verb"], "text": e["text"],
                "name": r["name"], "kind": r["kind"], "id": r["id"]}
+        if e.get("via"):
+            out["via"] = e["via"]
         if r["ascendancy"]:
             out["ascendancy"] = r["ascendancy"]
         self._item_fields(r, out)
