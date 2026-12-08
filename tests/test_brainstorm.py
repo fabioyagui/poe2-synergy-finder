@@ -408,6 +408,9 @@ class BrainstormTest(unittest.TestCase):
         caltrops = {"textos": ["Maim on Hit"], "relacoes": [], "mapa": [{"verbo": "PRODUCES", "recurso": "maim", "conceito": "MAIM",
                                                                           "texto": "Maim on Hit"}]}
         self.assertEqual(bs.produced_config(caltrops), {"conditionEnemyMaimed": True})
+        orb = {"textos": [], "relacoes": [], "mapa": [{"verbo": "PRODUCES", "recurso": "lightning infusion", "conceito": "LIGHTNINGINFUSION",
+                                                       "texto": "The Orb leaves behind a Lightning Infusion Remnant when it expires"}]}
+        self.assertTrue(bs.produced_config(orb).get("arcLightningInfused"))
 
     def test_auto_resources_follow_the_economy_and_reward_synergy(self):
         """Foco recursos: Caltrops gera maim; o nó de ascendência lê maim e gera poison; o support gasta poison e só vale

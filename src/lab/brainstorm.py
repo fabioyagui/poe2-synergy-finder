@@ -1549,6 +1549,9 @@ RESOURCE_CONFIG = {
     "intimidate": {"conditionEnemyIntimidated": True}, "pin": {"conditionEnemyPinned": True},
     "heavy stun": {"conditionEnemyHeavyStunned": True}, "armour break": {"conditionEnemyArmourBroken": True},
     "exposure": _EXPOSURE, "onslaught": {"buffOnslaught": True},
+    # 2026-12-09: Orb of Storms / Lightning Warp no fluxo deixam a Infusion que o Arc (e o Flame Wall) consomem; sem isto
+    # o medidor nunca ligava o "Lightning Infused?" do PoB e o ganho principal do Arc infundido ficava fora.
+    "lightning infusion": {"arcLightningInfused": True, "flameWallInfused": True},
 }
 PRODUCER_RELATIONS = {"PRODUCES", "GENERATES", "CREATES", "ENABLES"}
 ROLE_VERBS = {"PRODUCES", "CONSUMES", "READS", "REPLICATES", "UNLOCKS", "AMPLIFIES", "CONVERTS", "LIMITS"}
