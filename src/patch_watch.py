@@ -1,16 +1,18 @@
 """Vigia das patch notes do PoE 2: detecta o tópico novo no fórum oficial, baixa o texto e dispara a análise.
 
-Fonte: fórum "Early Access Patch Notes" (https://www.pathofexile.com/forum/view-forum/2212) e, só para avisar,
-"Early Access Announcements" (view-forum/2211). Não há RSS do fórum; a página HTML é lida direto (uma requisição
-por fórum a cada verificação).
+Fontes: o site novo https://pathofexile2.com/community (JSON em `internal-api/community/posts`; desde a 1.0 as notas
+saem lá: post 683 = "Content Update 1.0.0", 2026-12-08), o fórum "Early Access Patch Notes"
+(https://www.pathofexile.com/forum/view-forum/2212) e, só para avisar, "Early Access Announcements" (view-forum/2211).
+Não há RSS; uma requisição por fonte a cada verificação. Ids do site levam o prefixo `c` (c683).
 
 O que acontece a cada `verificar`:
 1. Lê os dois fóruns e compara com os tópicos já vistos em `data/patch/vigia.json`. Na primeira execução só
    registra o que já existe (nada dispara).
 2. Tópico novo: aviso no Windows (toast) e linha em `data/patch/vigia.log`.
 3. Tópico novo do fórum de patch notes cujo título bate com o alvo (`alvo` em vigia.json; padrão: qualquer "Patch
-   Notes" que não seja hotfix nem versão 0.x): baixa os posts da GGG (páginas 1–3, só `tr.staff`), grava
-   `data/patch/notas/<id>-<slug>.html` e `.md`, avisa e roda a análise.
+   Notes" que não seja hotfix nem versão 0.x), ou post da equipe no site com `type` patch_notes que não seja hotfix
+   nem 0.x (`ALVO_SITE`): baixa (posts da GGG, páginas 1–3, só `tr.staff`/`tr.newsPost`; ou o JSON do site), grava
+   `data/patch/notas/<id>-<slug>.html|.json` e `.md`, avisa e roda a análise.
 4. Análise = `claude -p` nesta pasta com o prompt de `private/prompts/analise-patch-notes.md` mais o caminho das
    notas; a saída vai para `data/patch/analise/<id>-<hora>.log` e os documentos que a análise escreve ficam em
    `private/docs/` (o prompt diz quais). Uma só análise por tópico (`analises` em vigia.json).
@@ -20,7 +22,7 @@ Comandos (`python -m src.patch_watch ...`, ou `VIGIA_PATCH_NOTES.bat ...`):
   vigiar [--minutos 15]                      laço na janela aberta (alternativa ao agendamento)
   agendar [--minutos 15] / desagendar        tarefa do Agendador do Windows (pythonw, sem janela)
   status                                     estado do vigia e da tarefa agendada
-  baixar ID                                  só baixa um tópico (para ler notas antigas)
+  baixar ID                                  só baixa um tópico (para ler notas antigas; c683 = post do site)
   analisar ID                                roda ou repete a análise de um tópico baixado
 
 Se o `claude -p` falhar por login expirado, o vigia avisa e repete a análise na verificação seguinte; basta abrir o
@@ -54,12 +56,18 @@ PROMPT = ROOT / "private" / "prompts" / "analise-patch-notes.md"
 
 FORUM_NOTAS = 2212
 FORUM_AVISOS = 2211
-FORUNS = {FORUM_NOTAS: "Early Access Patch Notes", FORUM_AVISOS: "Early Access Announcements"}
+FORUM_COMUNIDADE = "comunidade"  # site novo pathofexile2.com; desde a 1.0 as notas saem lá
+FORUNS = {FORUM_COMUNIDADE: "pathofexile2.com (comunidade)", FORUM_NOTAS: "Early Access Patch Notes",
+          FORUM_AVISOS: "Early Access Announcements"}
+COMUNIDADE = "https://pathofexile2.com/internal-api/community/posts"
+COMUNIDADE_TAGS = ("patch-notes", "announcement")  # `?tags[]=<tag>&sort=new` (lista geral vem da mais antiga)
+COMUNIDADE_URL = "https://pathofexile2.com/community/post/{id}"
 BASE = "https://www.pathofexile.com"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 # Qualquer tópico "Patch Notes" que não seja hotfix nem da versão 0.x: cobre "1.0.0 Patch Notes", "Path of Exile 2:
 # 1.0 Patch Notes" e as notas de balanceamento seguintes (1.0.1 ...); cada tópico é analisado uma vez só.
-ALVO_PADRAO = r"(?i)^(?!.*hotfix)(?!.*(?<![\d.])0\.\d)(?=.*patch notes)"
+ALVO_PADRAO = r"(?i)^(?!.*hotfix)(?!.*(?<![\d.])0\.\d)(?=.*(patch notes|content update))"  # 1.0.0 saiu como "Content Update 1.0.0"
+ALVO_SITE = r"(?i)^(?!.*hotfix)(?!.*(?<![\d.])0\.\d)"  # no site o tipo do post já diz que é patch notes
 TAREFA = "PoE2 Vigia Patch Notes"
 TIMEOUT_ANALISE = 3 * 3600
 REPETIR = {"sem_login", "sem_claude", "sem_prompt"}  # análises que a próxima verificação tenta de novo
@@ -191,6 +199,75 @@ def slug(t: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:60] or "topico"
 
 
+# ------------------------------------------------------------------------------------------ site pathofexile2.com
+
+def listar_comunidade(pagina: str | None = None) -> list[dict]:
+    """Posts da equipe (`author.staff`) com as tags patch-notes e announcement, mais novos primeiro.
+    `id` com prefixo c para não colidir com os ids do fórum."""
+    paginas = [pagina] if pagina is not None else [baixar(f"{COMUNIDADE}?tags[]={t}&sort=new&limit=50") for t in COMUNIDADE_TAGS]
+    dados = []
+    for s in paginas:
+        try:
+            dados.extend(json.loads(s)["data"])
+        except (ValueError, KeyError, TypeError) as e:
+            raise RuntimeError(f"comunidade: JSON inesperado ({e})")
+    out, ids = [], set()
+    for p in dados:
+        if not (p.get("author") or {}).get("staff") or p["id"] in ids:
+            continue
+        ids.add(p["id"])
+        out.append({"id": f"c{p['id']}", "titulo": p.get("title") or str(p["id"]), "data": p.get("createTime"),
+                    "url": COMUNIDADE_URL.format(id=p["id"]), "forum": FORUM_COMUNIDADE, "tipo": p.get("type"),
+                    "tags": [t.get("id") for t in p.get("tags") or []]})
+    return out
+
+
+def doc_para_texto(no: dict) -> str:
+    """Documento ProseMirror (o `content` do JSON do site) -> markdown simples."""
+    t = no.get("type")
+    filhos = no.get("content") or []
+    if t == "text":
+        s = no.get("text", "")
+        marcas = [m.get("type") for m in no.get("marks") or []]
+        if "bold" in marcas and s.strip():
+            s = f"**{s}**"
+        if "italic" in marcas and s.strip():
+            s = f"_{s}_"
+        for m in no.get("marks") or []:
+            if m.get("type") == "link" and (m.get("attrs") or {}).get("href"):
+                s = f"[{s}]({m['attrs']['href']})"
+        return s
+    if t == "hardBreak":
+        return "\n"
+    if t == "image":
+        return f"![imagem]({(no.get('attrs') or {}).get('src', '')})\n\n"
+    if t in ("bulletList", "orderedList"):
+        itens = []
+        for i, f in enumerate(filhos, 1):
+            linhas = doc_para_texto(f).strip("\n").split("\n")
+            marcador = f"{i}. " if t == "orderedList" else "- "
+            itens.append(marcador + linhas[0] + "".join("\n  " + l for l in linhas[1:] if l.strip()))
+        return "\n".join(itens) + "\n\n"
+    dentro = "".join(doc_para_texto(f) for f in filhos)
+    if t == "heading":
+        return "\n" + "#" * int((no.get("attrs") or {}).get("level") or 2) + " " + dentro.strip().strip("*") + "\n\n"
+    if t == "paragraph":
+        return dentro + "\n\n"
+    if t == "horizontalRule":
+        return "\n---\n\n"
+    return dentro
+
+
+def baixar_post_comunidade(pid: str) -> tuple[str, str, str]:
+    """(JSON bruto, markdown, título) de um post do site novo; `pid` com ou sem o prefixo c."""
+    bruto = baixar(f"{COMUNIDADE}/{pid.lstrip('c')}")
+    d = json.loads(bruto)["data"]
+    c = d.get("content")
+    texto = doc_para_texto(c) if isinstance(c, dict) else html_para_texto(str(c or ""))
+    texto = re.sub(r"\n{3,}", "\n\n", texto).strip() + "\n"
+    return bruto, texto, d.get("title") or pid
+
+
 # ------------------------------------------------------------------------------------------------------------ aviso
 
 def avisar(titulo: str, texto: str) -> None:
@@ -246,7 +323,7 @@ def rodar_analise(tid: str, titulo: str, caminho_md: Path, url: str) -> dict:
         return {"status": "sem_prompt", "log": str(log)}
     prompt = PROMPT.read_text(encoding="utf-8")
     prompt += (f"\n\n## Entrada desta rodada\n- Tópico: {titulo}\n- URL: {url}\n"
-               f"- Notas baixadas em {_agora()}: `{_rel(caminho_md)}` (texto) e o `.html` ao lado.\n"
+               f"- Notas baixadas em {_agora()}: `{_rel(caminho_md)}` (texto) e o original (`.html` ou `.json`) ao lado.\n"
                f"- Data de hoje: {datetime.now():%Y-%m-%d}\n")
     cmd = [exe, "-p", prompt, "--dangerously-skip-permissions", "--output-format", "text",
            "--add-dir", "C:/GameBrain"]
@@ -281,10 +358,15 @@ def rodar_analise(tid: str, titulo: str, caminho_md: Path, url: str) -> dict:
 
 def guardar_notas(tid: str, titulo: str, url: str, estado: dict) -> Path:
     NOTAS.mkdir(parents=True, exist_ok=True)
-    html_posts, texto, titulo_pagina = baixar_topico(tid)
+    if tid.startswith("c"):
+        bruto, texto, titulo_pagina = baixar_post_comunidade(tid)
+        ext = ".json"
+    else:
+        bruto, texto, titulo_pagina = baixar_topico(tid)
+        ext = ".html"
     titulo = titulo or titulo_pagina
     base = NOTAS / f"{tid}-{slug(titulo)}"
-    base.with_suffix(".html").write_text(html_posts, encoding="utf-8")
+    base.with_suffix(ext).write_text(bruto, encoding="utf-8")
     cab = f"# {titulo}\n\nFonte: {url}\nBaixado em: {_agora()}\n\n"
     base.with_suffix(".md").write_text(cab + texto, encoding="utf-8")
     estado["notas"][tid] = {"titulo": titulo, "url": url, "arquivo": _rel(base.with_suffix(".md")),
@@ -296,11 +378,15 @@ def guardar_notas(tid: str, titulo: str, url: str, estado: dict) -> Path:
 def verificar(sem_analise: bool = False, simular: str | None = None, paginas: dict[int, str] | None = None) -> dict:
     estado = carregar_estado()
     alvo = re.compile(estado.get("alvo") or ALVO_PADRAO)
+    alvo_site = re.compile(estado.get("alvo_site") or ALVO_SITE)
     primeira = not estado["vistos"]
     novos, disparos = [], []
     for forum in FORUNS:
+        # fonte nova numa base já existente: só registra o que há (nada dispara), como na primeira verificação
+        primeira_da_fonte = primeira or not any(v.get("forum") == forum for v in estado["vistos"].values())
         try:
-            topicos = listar_forum(forum, (paginas or {}).get(forum))
+            pagina = (paginas or {}).get(forum)
+            topicos = listar_comunidade(pagina) if forum == FORUM_COMUNIDADE else listar_forum(forum, pagina)
         except RuntimeError as e:
             registrar(str(e))
             continue
@@ -314,17 +400,27 @@ def verificar(sem_analise: bool = False, simular: str | None = None, paginas: di
         for t in topicos:
             if t["id"] in estado["vistos"]:
                 continue
-            estado["vistos"][t["id"]] = {"titulo": t["titulo"], "forum": forum, "data": t["data"], "visto_em": _agora()}
-            if primeira:
+            estado["vistos"][t["id"]] = {"titulo": t["titulo"], "forum": forum, "data": t["data"], "visto_em": _agora(),
+                                         **({"tipo": t["tipo"]} if t.get("tipo") else {})}
+            if primeira_da_fonte:
                 continue
             novos.append(t)
             registrar(f"tópico novo em {FORUNS[forum]}: {t['titulo']} ({t['url']})")
+        if primeira_da_fonte and not primeira:
+            registrar(f"fonte nova {FORUNS[forum]}: {sum(1 for v in estado['vistos'].values() if v.get('forum') == forum)} tópicos registrados")
     if simular:
         novos = [t for t in novos if t["id"] != simular]
-        novos.append({"id": simular, "titulo": estado["vistos"].get(simular, {}).get("titulo") or f"simulação {simular}",
-                      "url": f"{BASE}/forum/view-thread/{simular}", "forum": FORUM_NOTAS, "data": None, "simulado": True})
+        visto = estado["vistos"].get(simular, {})
+        site = simular.startswith("c")
+        novos.append({"id": simular, "titulo": visto.get("titulo") or f"simulação {simular}",
+                      "url": COMUNIDADE_URL.format(id=simular[1:]) if site else f"{BASE}/forum/view-thread/{simular}",
+                      "forum": FORUM_COMUNIDADE if site else FORUM_NOTAS, "data": None, "simulado": True})
     for t in novos:
-        e_alvo = t["forum"] == FORUM_NOTAS and (bool(alvo.search(t["titulo"])) or t.get("simulado", False))
+        if t["forum"] == FORUM_COMUNIDADE:
+            e_alvo = t.get("tipo") == "patch_notes" and bool(alvo_site.search(t["titulo"]))
+        else:
+            e_alvo = t["forum"] == FORUM_NOTAS and bool(alvo.search(t["titulo"]))
+        e_alvo = e_alvo or t.get("simulado", False)
         if not e_alvo:
             avisar(f"PoE2: novo em {FORUNS[t['forum']]}", t["titulo"])
             continue
@@ -405,7 +501,8 @@ def desagendar() -> int:
 def status() -> None:
     estado = carregar_estado()
     print(f"última verificação: {estado.get('ultima_verificacao')}")
-    print(f"alvo: {estado.get('alvo')}")
+    print(f"alvo (fórum): {estado.get('alvo') or ALVO_PADRAO}")
+    print(f"alvo (site, posts patch_notes): {estado.get('alvo_site') or ALVO_SITE}")
     print(f"tópicos vistos: {len(estado['vistos'])}")
     for tid, n in estado["notas"].items():
         print(f"notas baixadas: {tid} {n['titulo']} -> {n['arquivo']} ({n['baixado_em']})")
@@ -472,7 +569,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "baixar":
         estado = carregar_estado()
-        md = guardar_notas(args.id, "", f"{BASE}/forum/view-thread/{args.id}", estado)
+        url = COMUNIDADE_URL.format(id=args.id[1:]) if args.id.startswith("c") else f"{BASE}/forum/view-thread/{args.id}"
+        md = guardar_notas(args.id, "", url, estado)
         salvar_estado(estado)
         print(md)
         return 0

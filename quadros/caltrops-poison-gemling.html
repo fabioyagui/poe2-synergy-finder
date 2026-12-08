@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brainstorm · Trail of Caltrops</title><style>:root{--bg:#0c1016;--panel:#121923;--raised:#17212d;--line:#293647;--text:#e8edf4;--muted:#9aaac0;--gold:#e1b867;--str:#f08085;--dex:#74cba1;--int:#79b7fb;--neutral:#bac4d2;--attr:var(--neutral);color-scheme:dark}
+/* Brainstorm de build: quadro do fluxo (como o do vídeo) e explorador em cadeia. Mesmos tokens do Finder (style.css :root).
+   Também vai embutido no brainstorm.html de cada pasta, que só tem os tokens: o estilo daqui não depende do resto. */
+.bs{--core:#79b7fb;--kw:#e1b867;--vec:#e8955a;--val:#a99cf5;--def:#6fb4e8;font:14px/1.5 'Segoe UI',system-ui,sans-serif;color:var(--text);max-width:1600px;margin:0 auto}
+.bs button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--raised);color:var(--text);padding:7px 11px}
+.bs button:hover{border-color:#61738c;background:#213042}
+.bs button:disabled{opacity:.45;cursor:default}
+.bs button:focus-visible,.bs input:focus-visible,.bs textarea:focus-visible,.bs select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bs input,.bs textarea,.bs select{font:inherit;background:#0d151f;color:var(--text);border:1px solid #304156;border-radius:9px;padding:8px 10px;min-width:0}
+.bs textarea{resize:vertical;min-height:62px;width:100%}
+.bs .bs-eyebrow{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1.5px}
+.bs .bs-muted{color:var(--muted)}
+.bs-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:12px}
+.bs-head h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.4px}
+.bs-head p{margin:0;font-size:12px}
+.bs-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bs .bs-primary{background:var(--gold);border-color:var(--gold);color:#1d180e;font-weight:700}
+.bs .bs-primary:hover{background:#eed098;border-color:#eed098}
+.bs-status{font-size:12px;margin:6px 0 10px;color:#bcdfca}
+.bs-status.err{color:#f1c0c1}
+.bs-warn{font-size:11px;color:#decb9b;background:#29251b;border:1px solid #5a5037;border-radius:8px;padding:8px 10px;margin:0 0 12px}
+.bs-empty{font-size:12px;color:#7d8fa6;font-style:italic}
+.bs .bs-link{background:none;border:0;padding:2px 5px;font-size:11px;color:var(--muted)}
+.bs .bs-link:hover{color:var(--text);background:#233043}
+.bs .bs-add{font-size:11px;padding:4px 9px;background:none;color:var(--gold);border-color:#5b4d30}
+
+/* ---------- quadro: núcleo → keywords → vetores → validadas → defesa/outros ---------- */
+.bs-board-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0d141d;padding:18px 16px;margin-bottom:16px}
+.bs-board{display:grid;grid-template-columns:190px 30px 170px 30px minmax(260px,1fr) 30px 230px 30px 230px;column-gap:0;row-gap:10px;min-width:1180px}
+.bs-colhead{font-size:15px;font-weight:600;color:#d7e1ee;text-align:center;padding-bottom:4px}
+.bs-box{border-radius:10px;padding:10px 12px;min-width:0;border:1px solid;position:relative}
+.bs-core-box{grid-column:1;align-self:center;border-color:var(--core);background:#132235;text-align:center}
+.bs-core-box p{margin:0 0 6px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bs-kw-box{grid-column:3;border-color:var(--kw);background:#2a2415;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;min-height:74px}
+.bs-kw-box strong{font-size:15px;text-transform:capitalize;color:#f2dca8}
+.bs-kw-box small{font-size:10px;color:#bba77a}
+.bs-kw-box:hover,.bs-kw-box.on{background:#3a3119;box-shadow:0 0 0 2px #e1b86755}
+.bs-vec-box{grid-column:5;border-color:var(--vec);background:#2a1c13;display:flex;flex-wrap:wrap;gap:5px;align-content:center;align-items:center;min-height:74px}
+.bs-val-box{grid-column:7;border-color:var(--val);background:#1e1b33;align-self:stretch}
+.bs-def-box{grid-column:9;border-color:var(--def);background:#13263a;align-self:stretch}
+.bs-val-box h4,.bs-def-box h4{font-size:10px;letter-spacing:1.2px;color:var(--muted);margin:8px 0 3px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.bs-val-box h4:first-child,.bs-def-box h4:first-child{margin-top:0}
+.bs-val-box ul,.bs-def-box ul{margin:0;padding-left:16px;font-size:12px}
+.bs-def-box p,.bs-val-box p{font-size:12px;margin:0 0 4px;overflow-wrap:anywhere}
+/* setas: ramo do núcleo para cada keyword, keyword -> vetores, e as colunas que juntam tudo */
+.bs-branch,.bs-link-arrow{position:relative;min-height:74px}
+.bs-branch:before,.bs-link-arrow:before{content:'';position:absolute;left:0;right:6px;top:50%;border-top:1px solid #6d7f97}
+.bs-branch:after,.bs-link-arrow:after{content:'';position:absolute;right:0;top:calc(50% - 4px);border:4px solid transparent;border-left:6px solid #6d7f97}
+.bs-branch{border-left:0}.bs-branch>i{position:absolute;left:0;top:-10px;bottom:0;border-left:1px solid #6d7f97}
+.bs-branch.first{border-left:0}.bs-branch.first>i{position:absolute;left:0;top:50%;bottom:0;border-left:1px solid #6d7f97}
+.bs-branch.last{border-left:0}.bs-branch.last>i{position:absolute;left:0;top:-10px;bottom:50%;border-left:1px solid #6d7f97}
+.bs-branch.only{border-left:0}.bs-branch.only>i{display:none}
+.bs-join{display:flex;align-items:center;justify-content:center;color:#6d7f97;font-size:18px}
+/* vetores no quadro */
+.bs-chip{--st:#55667d;display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;max-width:230px;font-size:12px;line-height:1.25}
+.bs .bs-chip{padding:4px 8px;border-radius:7px;border:1px solid #4a3627;border-left:3px solid var(--st);background:#1d1610}
+.bs-chip span{font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.bs .bs-chip.sel{outline:2px solid var(--gold);outline-offset:1px}
+.bs .bs-chip[data-st="ideia"]{border-style:dashed;border-left-style:solid;color:#d6c4b4}
+.bs-chip[data-st="funciona"]{--st:var(--dex)}
+.bs .bs-chip[data-st="não funciona"]{--st:var(--str);text-decoration:line-through;text-decoration-color:#f0808599}
+.bs-chip[data-st="caro demais"]{--st:var(--gold)}
+.bs-chip[data-st="pendente"]{--st:var(--int)}
+.bs-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.bs-legend .bs-chip{background:#121a25;border-color:#2c3b4e}
+
+/* ---------- editor do vetor e formulários ---------- */
+.bs-panel{border:1px solid #4b6380;border-radius:12px;background:#131e2b;padding:14px 16px;margin-bottom:14px}
+.bs-panel h3{margin:2px 0 4px;font-size:17px}
+.bs-text{font-size:12px;color:#c5d0df;background:#0d151f;border:1px solid #233246;border-radius:8px;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.bs-states{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.bs .bs-states button{font-size:12px;padding:5px 10px;border-left:3px solid var(--st,#55667d)}
+.bs .bs-states button.on{background:#25364b;border-color:#6d87a8;border-left-color:var(--st,#55667d)}
+.bs-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;align-items:end;margin-top:8px}
+.bs-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+.bs-form .wide{grid-column:1/-1}
+.bs-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.bs-measure{font-size:12px;color:#bcdfca;border-left:2px solid var(--dex);padding:4px 10px;margin:8px 0}
+
+/* ---------- explorador em cadeia ---------- */
+.bs-explore{border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:14px;background:#111a25;padding:14px 16px;margin-bottom:16px}
+.bs-explore-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.bs-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px}
+.bs .bs-crumb{background:#182331;border-color:#2c3b4e;padding:4px 9px;font-size:12px}
+.bs .bs-crumb.cur{border-color:var(--gold);color:#f2dca8}
+.bs-crumb-sep{color:#55667d}
+.bs-searchrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bs-searchrow input[type=search]{flex:1;min-width:240px;padding:10px 12px}
+.bs-searchrow label{font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.bs-tabs{display:flex;gap:3px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.bs .bs-tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:8px 12px;white-space:nowrap}
+.bs .bs-tabs button.on{color:#fff;border-bottom-color:var(--gold)}
+.bs-tabs b{font-weight:400;font-size:11px;color:#7f93ac;margin-left:4px}
+.bs-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.bs-opt{border:1px solid #2a394b;border-left:3px solid var(--k,#55667d);border-radius:10px;background:#141f2c;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.bs-opt.in{background:#18261d;border-color:#355c4c}
+.bs-opt-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.bs .bs-opt-name{background:none;border:0;padding:0;font-weight:700;font-size:14px;color:var(--k,#dbe5f2);text-align:left}
+.bs .bs-opt-name:hover{text-decoration:underline;background:none}
+.bs-badges{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.bs-badge{font-size:9px;letter-spacing:.5px;text-transform:uppercase;border:1px solid #3a4b60;border-radius:5px;padding:1px 6px;color:#b8c7da;white-space:nowrap}
+.bs-badge.ok{color:#97ddbb;border-color:#355c4c}.bs-badge.no{color:#f7b1b1;border-color:#633e44}.bs-badge.unk{color:#e3c795;border-color:#645234}
+.bs-opt-text{font-size:12px;color:#c5d0df;overflow-wrap:anywhere}
+.bs-opt-text mark{background:#4a3d1c;color:#f6e3b0;border-radius:3px;padding:0 2px}
+.bs-chipset{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bs-chipset>em{font-size:9px;letter-spacing:.6px;color:#7f93ac;font-style:normal;text-transform:uppercase;margin-right:2px}
+.bs .bs-t{font-size:10px;padding:2px 7px;border-radius:5px;line-height:1.5}
+.bs .bs-t.tag{background:#22291f;border-color:#4a4b32;color:#e4d9b2}
+.bs .bs-t.tag:hover{background:#383824;border-color:var(--gold)}
+.bs .bs-t.tipo{background:#142131;border-color:#32475f;color:#bbcee6}
+.bs .bs-t.tipo.neg{background:#2b171b;border-color:#6a3a41;color:#f3b5b8}
+.bs .bs-t.rel{background:#1a2937;border-color:#384a5e;color:#abcbe7}
+.bs .bs-t.rel b{font-weight:600;margin-right:3px;color:#7fb2e6}
+.bs .bs-t.rel.up b{color:#97ddbb}.bs .bs-t.rel.down b{color:#f3a7aa}.bs .bs-t.rel.need b{color:#e3c795}
+.bs .bs-t.men{background:none;border-color:#2c3b4e;color:#9fb0c6}
+.bs .bs-t.map{background:#211c30;border-color:#4a3f6e;color:#cfc4f7}
+.bs .bs-t.on{outline:1px solid var(--gold)}
+.bs-opt-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.bs .bs-opt-actions button{font-size:11px;padding:4px 9px}
+.bs-entity{border:1px solid #3b4f68;border-radius:12px;background:#152131;padding:14px 16px;margin-bottom:12px}
+.bs-entity h3{font-size:20px;margin:2px 0 6px}
+.bs-entity .bs-chipset{margin-top:6px}
+.bs-more-row{text-align:center;margin-top:12px}
+.bs-hint{font-size:11px;color:var(--muted);margin:0 0 10px}
+[data-k=SUPPORT]{--k:#79b7fb}[data-k=SKILL],[data-k=META]{--k:#74cba1}[data-k=NOTABLE],[data-k=KEYSTONE],[data-k=PASSIVE]{--k:#e1b867}
+[data-k=ASCENDANCY_NODE]{--k:#d39af0}[data-k=UNIQUE],[data-k=JEWEL_UNIQUE]{--k:#e8955a}[data-k=TIME_LOST],[data-k=TIMELESS],[data-k=JEWEL_MOD]{--k:#7fd6d0}
+[data-k=RUNE],[data-k=SOUL_CORE],[data-k=IDOL],[data-k=AUGMENT],[data-k=MOD]{--k:#bac4d2}
+
+/* ---------- página do Finder ---------- */
+.bs-workspace{padding:22px 34px 40px;max-width:1640px;margin:0 auto}
+.bs-picker{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end;margin-bottom:14px}
+.bs-picker label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}
+.bs-picker select{min-width:300px}
+.bs-new{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;background:#0f1822}
+.bs-new h2{font-size:16px;margin:0 0 4px}
+.bs-new p{font-size:12px;margin:0 0 8px}
+.bs-new .bs-form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+.bs-new input,.bs-new textarea{background:#0d151f;border-color:#304156;padding:9px 10px}
+
+@media(max-width:900px){.bs-head{flex-direction:column}.bs-opts{grid-template-columns:1fr}}
+.bs-new .bs-check{flex-direction:row;align-items:center;gap:8px}
+/* ícones das gems no explorador */
+.bs-ico{width:30px;height:30px;border-radius:6px;object-fit:contain;background:#0b1118;flex:none}
+.bs-ico.big{width:48px;height:48px}
+.bs-opt-top .bs-opt-name,.bs-entity .bs-opt-top h3{flex:1}
+/* galeria de skills (Novo brainstorm) */
+.bs-gal{margin-top:10px}
+.bs-gfilters{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.bs-gfrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bs-gfrow>em{font-style:normal;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);width:78px;flex:none}
+.bs .bs-gf{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid #2c3b4e;background:#111a25;color:#c8d3e1;cursor:pointer}
+.bs .bs-gf b{font-weight:400;color:var(--muted);font-size:10px;margin-left:2px}
+.bs .bs-gf:hover{border-color:#4a5d75}
+.bs .bs-gf.on{background:#3a3119;border-color:var(--gold);color:#f2dca8}
+.bs .bs-gf[data-c="r"]{color:var(--str)}.bs .bs-gf[data-c="g"]{color:var(--dex)}.bs .bs-gf[data-c="b"]{color:var(--int)}
+.bs-gq{margin-left:auto;width:220px;padding:5px 10px!important;font-size:12px!important}
+.bs-gcount{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.bs-gbody{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34%,460px);gap:14px;align-items:start}
+.bs-glist{max-height:72vh;overflow-y:auto;padding-right:4px}
+.bs-gsec{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px;position:sticky;top:0;background:var(--bg,#0a0f15);padding:4px 0;z-index:1}
+.bs-gsec span{color:#6d7f97;font-weight:400}
+.bs-ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.bs .bs-gcard{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto auto auto;column-gap:8px;text-align:left;padding:7px 8px;border-radius:9px;
+  border:1px solid #243245;border-top:2px solid #55667d;background:#111a25;color:var(--text);cursor:pointer;min-width:0}
+.bs .bs-gcard[data-c="r"]{border-top-color:var(--str)}.bs .bs-gcard[data-c="g"]{border-top-color:var(--dex)}.bs .bs-gcard[data-c="b"]{border-top-color:var(--int)}
+.bs .bs-gcard:hover{background:#17222f}
+.bs .bs-gcard.on{box-shadow:0 0 0 2px var(--gold);background:#1d1a12}
+.bs .bs-gcard img,.bs-gnoimg{grid-row:1 / span 3;width:40px;height:40px;object-fit:contain;border-radius:6px;background:#0b1118}
+.bs-gnoimg{display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.bs-gname{font-size:12.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.bs-gmeta{font-size:10.5px;color:#b9a47a}
+.bs-gtags{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bs-sheet{position:sticky;top:8px;max-height:76vh;overflow-y:auto;border:1px solid #2c3b4e;border-top:3px solid #55667d;border-radius:12px;background:#0f1822;padding:14px}
+.bs-sheet[data-c="r"]{border-top-color:var(--str)}.bs-sheet[data-c="g"]{border-top-color:var(--dex)}.bs-sheet[data-c="b"]{border-top-color:var(--int)}
+.bs-sheet.empty{border-style:dashed}
+.bs-sh-head{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.bs-sh-head img{width:64px;height:64px;object-fit:contain;border-radius:8px;background:#0b1118}
+.bs-sh-head h3{margin:0 0 4px;font-size:18px}
+.bs-badge.attr[data-c="r"]{color:var(--str)}.bs-badge.attr[data-c="g"]{color:var(--dex)}.bs-badge.attr[data-c="b"]{color:var(--int)}
+.bs-sh-desc{font-size:13px;color:#d6dfeb;margin:6px 0 8px}
+.bs-sh-eff{border-top:1px solid #1f2c3b;padding-top:8px;margin-top:8px}
+.bs-sh-eff h5,.bs-sh-h{margin:0 0 4px;font-size:12px;color:#f2dca8;letter-spacing:.3px}
+.bs-sh-h{margin-top:12px}
+.bs-sh-eff p{font-size:12px;margin:0 0 6px;color:#c5d0df}
+.bs-kvs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
+.bs-kv{font-size:11px;background:#16212e;border:1px solid #26354a;border-radius:6px;padding:2px 7px}
+.bs-kv em{font-style:normal;color:var(--muted);margin-right:5px}
+.bs-sh-lines{margin:0 0 6px;padding-left:16px;font-size:12px;color:#8fb3e0}
+.bs-sh-lines li{margin:2px 0}
+.bs-sh-lines small{color:var(--muted);font-size:9.5px}
+.bs-sh-lv1{font-size:10.5px;color:var(--muted)}
+.bs-t.tag.on{background:#3a3119;border-color:var(--gold)}
+.bs-recs{display:flex;flex-wrap:wrap;gap:5px}
+.bs-rec{display:flex;align-items:center;gap:5px;font-size:11.5px;background:#16212e;border:1px solid #26354a;border-radius:7px;padding:3px 7px 3px 3px}
+.bs-rec img{width:22px;height:22px;object-fit:contain}
+.bs-picked{display:flex;gap:12px;align-items:center;border:1px solid #2c3b4e;border-radius:10px;padding:10px;margin:8px 0 10px;background:#0f1822}
+.bs-picked img{width:48px;height:48px;object-fit:contain}
+.bs-picked div{display:flex;flex-direction:column;flex:1}
+.bs-picked small{color:var(--muted);font-size:11px}
+@media(max-width:860px){.bs-gbody{grid-template-columns:1fr}.bs-sheet{position:static;max-height:none}}
+
+/* medidor: resultado final no PoB. Azul #5aa2ee soma, âmbar #c98a2e tira (par validado no validate_palette.js, modo escuro) */
+.bs-meter{border:1px solid var(--line);border-top:2px solid #5aa2ee;border-radius:14px;background:#111a25;padding:14px 16px;margin-bottom:16px}
+.bs-mhead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.bs-mhead p{margin:4px 0 0;font-size:12px;max-width:760px}
+.bs-mside{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bs-mctl{display:flex;gap:8px;align-items:center}
+.bs-mctl label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.bs-mctl select{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.bs-mbadge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.bs-mbadge.warn{border-color:#c98a2e;color:var(--text)}
+.bs-mbadge.warn::before{content:"⚠ ";color:#c98a2e}
+.bs-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.bs-tile{border:1px solid #223042;border-radius:10px;padding:10px 12px;background:#0d141d;min-width:0}
+.bs-tile span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.bs-tile strong{display:block;font-size:24px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.bs-tile small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.bs-mfxall{font-size:12px;color:var(--muted);margin:0 0 4px}
+.bs-mh4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px;font-weight:600}
+.bs-mrow{display:grid;grid-template-columns:minmax(150px,220px) 1fr 70px;gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid #1b2634}
+.bs-mname strong{display:block;font-size:13px}
+.bs-mname small{font-size:11px;color:var(--muted)}
+.bs-mtrack{position:relative;height:14px}
+.bs-mtrack b{position:absolute;top:0;height:14px}
+.bs-mtrack b.pos{background:#5aa2ee;border-radius:0 4px 4px 0}
+.bs-mtrack b.neg{background:#c98a2e;border-radius:4px 0 0 4px}
+.bs-mzero{position:absolute;top:-4px;bottom:-4px;width:1px;background:#4b5d73}
+.bs-mval{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.bs-mfx{grid-column:2 / span 2;font-size:11px;color:var(--muted)}
+.bs-mfx .warn{color:var(--text)}
+.bs-mout{font-size:12px;color:var(--muted);margin:4px 0 0;padding-left:18px}
+.bs-mhist{width:100%;height:auto;max-height:160px;display:block}
+.bs-mhist .grid{stroke:#1f2b3a;stroke-width:1}
+.bs-mhist text{fill:var(--muted);font-size:10px}
+.bs-mhist .line{fill:none;stroke:#5aa2ee;stroke-width:2}
+.bs-mhist .dot{fill:#5aa2ee;stroke:#111a25;stroke-width:2}
+.bs-mhist .hit{fill:transparent;cursor:default}
+.bs-mhist .pt:hover .dot{r:6}
+.bs-mhist text.last{fill:var(--text);font-size:11px}
+.bs-mtable{margin-top:8px;font-size:12px}
+.bs-mtable summary{cursor:pointer;color:var(--muted)}
+.bs-mtable table{width:100%;border-collapse:collapse;margin-top:6px}
+.bs-mtable th,.bs-mtable td{text-align:left;padding:4px 8px;border-bottom:1px solid #1b2634;font-variant-numeric:tabular-nums}
+.bs-mtable th{color:var(--muted);font-weight:500}
+.bs-mnote{font-size:11px;color:var(--muted);margin:10px 0 0}
+.bs-mwarn{font-size:12px;margin:8px 0 0;padding-left:18px}
+.bs-chip em{font-style:normal;font-size:10px;color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.bs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bs-mrow{grid-template-columns:1fr 60px}.bs-mtrack{grid-column:1 / span 2;grid-row:2}.bs-mfx{grid-column:1 / span 2}}
+
+body{padding:24px 30px}</style></head><body><div id="bsRoot"></div><script id="bsData" type="application/json">{"versao": 1, "nome": "caltrops-poison-gemling", "criado": "2026-12-06", "atualizado": "2026-12-06", "nucleo": {"interacao": "Duas auras de Trail of Caltrops ativas ao mesmo tempo: o dobro de caltrops a cada rolagem.", "skills": ["Trail of Caltrops"], "pecas": ["Splinter of Lorrata"], "por_que": "Caltrops é ataque, projétil e hazard: escala como skill de arco sem depender da arma; o hit vem da rolagem."}, "keywords": [{"nome": "attack", "origem": "tag", "recurso": null}, {"nome": "area", "origem": "tag", "recurso": "area"}, {"nome": "projectile", "origem": "tag", "recurso": "projectile"}, {"nome": "physical", "origem": "tag", "recurso": null}, {"nome": "hazard", "origem": "tag", "recurso": "hazard"}, {"nome": "thorns", "origem": "texto (AMPLIFIES)", "recurso": "thorns"}, {"nome": "maim", "origem": "texto (PRODUCES)", "recurso": "maim"}, {"nome": "poison", "origem": "autor", "recurso": "poison"}, {"nome": "critical", "origem": "autor", "recurso": "critical hit"}, {"nome": "spell", "origem": "explorador", "recurso": null}], "vetores": [{"id": "v1", "keyword": "projectile", "nome": "Multishot II", "tipo": "SUPPORT", "registro": "926ff2f248eaec0f76129478", "ascendencia": null, "texto": "Supported Skills fire 2 additional Projectiles", "via": "EXPLORADOR", "degrau": null, "compat": "type_match", "tags": ["support", "projectile"], "fonte": "catálogo RePoE", "estado": "funciona", "motivo": "afirmação do josiahyeet (vídeo 2026-12-06): Multishot cria mais caltrops por rolagem [VERIFY]", "medida": "", "soma": {"pct": -28.8, "metrica": "CombinedAvg", "nivel": 60, "data": "2026-12-06"}}, {"id": "v2", "keyword": "poison", "nome": "Deadly Poison II", "tipo": "SUPPORT", "registro": "f789734dc3b1d168e9999053", "ascendencia": null, "texto": "100% more Magnitude of Poison inflicted with Supported Skills", "via": "EXPLORADOR", "degrau": null, "compat": "unknown", "tags": ["support", "chaos"], "fonte": "catálogo RePoE", "estado": "ideia", "motivo": "", "medida": "", "soma": {"pct": 8.6, "metrica": "CombinedAvg", "nivel": 60, "data": "2026-12-06"}}, {"id": "v3", "keyword": "poison", "nome": "Lasting Toxins", "tipo": "NOTABLE", "registro": "189d191a08a70dff200a2f5c", "ascendencia": null, "texto": "40% increased Poison Duration", "via": "EXPLORADOR", "degrau": null, "compat": null, "tags": [], "fonte": "catálogo RePoE", "estado": "funciona", "motivo": "criador: duração de poison é o que deixa os stacks comporem", "medida": "", "soma": {"pct": 30.8, "metrica": "CombinedAvg", "nivel": 60, "data": "2026-12-06"}}, {"id": "v4", "keyword": "hazard", "nome": "Rearm II", "tipo": "SUPPORT", "registro": "44e2e040be828ad47a78a668", "ascendencia": null, "texto": "Hazards created by Supported Skills have 30% chance to rearm after they are triggered", "via": "EXPLORADOR", "degrau": null, "compat": "unknown", "tags": ["support", "hazard"], "fonte": "catálogo RePoE", "estado": "pendente", "motivo": "criador cita Rearm II no quadro; não medido", "medida": "", "soma": {"pct": 23.4, "metrica": "CombinedAvg", "nivel": 60, "data": "2026-12-06"}}, {"id": "v5", "keyword": "projectile", "nome": "Ricochet I", "tipo": "SUPPORT", "registro": "c3bcacac08c12ead528193fc", "ascendencia": null, "texto": "Projectiles from Supported Skills have 40% chance to Chain an additional time from terrain", "via": "EXPLORADOR", "degrau": null, "compat": "incompatible", "tags": ["support", "projectile"], "fonte": "catálogo RePoE", "estado": "não funciona", "motivo": "catálogo: Trail of Caltrops tem o tipo CannotChain e o Ricochet sai incompatível por tipos (o criador deixou como pergunta)", "medida": ""}, {"id": "v6", "keyword": "poison", "nome": "Splinter of Lorrata", "tipo": "UNIQUE", "registro": "unique:Splinter of Lorrata", "ascendencia": null, "texto": "Always Poison on Hit with this weapon", "via": "EXPLORADOR", "degrau": 4, "compat": null, "tags": ["Dawn of the Hunt"], "fonte": "dados do PoB", "estado": "funciona", "motivo": "afirmação do criador: qualquer número de poisons da arma; 200-300 stacks rolando [VERIFY]", "medida": "", "soma": {"pct": 257.0, "metrica": "CombinedAvg", "nivel": 60, "data": "2026-12-06"}}, {"id": "v7", "keyword": "critical", "nome": "Crit (Ghostwrithe/Resolve)", "tipo": "AUTOR", "registro": null, "ascendencia": null, "texto": "", "via": "AUTOR", "degrau": null, "compat": null, "tags": [], "fonte": "autor", "estado": "caro demais", "motivo": "criador: perto de 1000 divines; a build fecha sem crit", "medida": ""}, {"id": "v8", "keyword": "spell", "nome": "Arakaali's Lust", "tipo": "SUPPORT", "registro": "b98974e61dbcf6c3e70e3061", "ascendencia": null, "texto": "Supports any Skill that Hits Enemies, causing it to deal increasingly higher damage the more Poisons are on the target.", "via": "EXPLORADOR", "degrau": 4, "compat": "unknown", "tags": ["support", "lineage"], "fonte": "catálogo RePoE", "estado": "ideia", "motivo": "", "medida": "", "soma": {"pct": 0.0, "metrica": "CombinedAvg", "nivel": 60, "data": "2026-12-06"}}], "arvore": {"regioes": ["poison e hazard (lado Shadow/Ranger)", "projétil: Surpassing chance (+projéteis)"], "notas": "árvore depois das keywords validadas"}, "defesa": {"estrutura": "ES e evasão, Ghost Dance e Wind Dancer", "porque": "os nós de poison e hazard ficam no lado Shadow/Ranger da árvore"}, "outros": ["cetro de Spirit para as auras (trouxe o lobo: keyword companion)", "Cast on Dodge", "velocidade e recarga do dodge roll"], "notas": [], "testes": [], "medidor": {"nivel": 60, "familia": "Spear"}, "medicoes": [{"data": "2026-12-06", "nivel": 60, "metrica": "CombinedAvg", "medido_em": "Caltrops (skill 2 da gema, parte 1)", "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica", "por_uso": true, "base": 81.8, "fluxo": 107.1, "ganho_pct": 30.9, "ehp": [855, 855], "efeitos": {"projéteis": [1, 3], "duração (s)": [8.02, 8.81], "chance de poison %": [0, 100], "poison DPS": [0, 31.42]}, "por_vetor": [{"id": "v6", "nome": "Splinter of Lorrata", "como": "equipado (Weapon 1)", "sem_ele": 30.0, "soma_pct": 257.0, "efeitos": {"chance de poison %": [0, 100], "poison DPS": [0, 31.42]}}, {"id": "v3", "nome": "Lasting Toxins", "como": "linhas de mod", "sem_ele": 81.9, "soma_pct": 30.8, "efeitos": {"duração (s)": [8.02, 8.81]}}, {"id": "v4", "nome": "Rearm II", "como": "support", "sem_ele": 86.8, "soma_pct": 23.4, "efeitos": {"poison DPS": [24.17, 31.42]}}, {"id": "v2", "nome": "Deadly Poison II", "como": "support", "sem_ele": 98.6, "soma_pct": 8.6, "efeitos": {"poison DPS": [22.72, 31.42]}}, {"id": "v8", "nome": "Arakaali's Lust", "como": "support", "sem_ele": 107.1, "soma_pct": 0.0, "efeitos": {}}, {"id": "v1", "nome": "Multishot II", "como": "support", "sem_ele": 150.5, "soma_pct": -28.8, "efeitos": {"projéteis": [1, 3], "poison DPS": [42.54, 31.42]}}], "fora": [], "assinatura": ["v1", "v2", "v3", "v4", "v6", "v8"], "avisos": [], "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo"}, {"data": "2026-12-06", "nivel": 60, "metrica": "CombinedAvg", "medido_em": "Caltrops (skill 2 da gema, parte 1)", "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica", "por_uso": true, "base": 81.8, "fluxo": 107.1, "ganho_pct": 30.9, "ehp": [855, 855], "efeitos": {"projéteis": [1, 3], "duração (s)": [8.02, 8.81], "chance de poison %": [0, 100], "poison DPS": [0, 31.42]}, "por_vetor": [{"id": "v6", "nome": "Splinter of Lorrata", "como": "equipado (Weapon 1)", "sem_ele": 30.0, "soma_pct": 257.0, "efeitos": {"chance de poison %": [0, 100], "poison DPS": [0, 31.42]}}, {"id": "v3", "nome": "Lasting Toxins", "como": "linhas de mod", "sem_ele": 81.9, "soma_pct": 30.8, "efeitos": {"duração (s)": [8.02, 8.81]}}, {"id": "v4", "nome": "Rearm II", "como": "support", "sem_ele": 86.8, "soma_pct": 23.4, "efeitos": {"poison DPS": [24.17, 31.42]}}, {"id": "v2", "nome": "Deadly Poison II", "como": "support", "sem_ele": 98.6, "soma_pct": 8.6, "efeitos": {"poison DPS": [22.72, 31.42]}}, {"id": "v8", "nome": "Arakaali's Lust", "como": "support", "sem_ele": 107.1, "soma_pct": 0.0, "efeitos": {}}, {"id": "v1", "nome": "Multishot II", "como": "support", "sem_ele": 150.5, "soma_pct": -28.8, "efeitos": {"projéteis": [1, 3], "poison DPS": [42.54, 31.42]}}], "fora": [], "assinatura": ["v1", "v2", "v3", "v4", "v6", "v8"], "avisos": [], "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo", "mudou": [], "desde_anterior_pct": 0.0}, {"data": "2026-12-06", "nivel": 60, "metrica": "CombinedAvg", "medido_em": "Caltrops (skill 2 da gema, parte 1)", "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica", "por_uso": true, "base": 81.8, "fluxo": 107.1, "ganho_pct": 30.9, "ehp": [855, 855], "efeitos": {"projéteis": [1, 3], "duração (s)": [8.02, 8.81], "chance de poison %": [0, 100], "poison DPS": [0, 31.42]}, "por_vetor": [{"id": "v6", "nome": "Splinter of Lorrata", "como": "equipado (Weapon 1)", "sem_ele": 30.0, "soma_pct": 257.0, "efeitos": {"chance de poison %": [0, 100], "poison DPS": [0, 31.42]}}, {"id": "v3", "nome": "Lasting Toxins", "como": "linhas de mod", "sem_ele": 81.9, "soma_pct": 30.8, "efeitos": {"duração (s)": [8.02, 8.81]}}, {"id": "v4", "nome": "Rearm II", "como": "support", "sem_ele": 86.8, "soma_pct": 23.4, "efeitos": {"poison DPS": [24.17, 31.42]}}, {"id": "v2", "nome": "Deadly Poison II", "como": "support", "sem_ele": 98.6, "soma_pct": 8.6, "efeitos": {"poison DPS": [22.72, 31.42]}}, {"id": "v8", "nome": "Arakaali's Lust", "como": "support", "sem_ele": 107.1, "soma_pct": 0.0, "efeitos": {}}, {"id": "v1", "nome": "Multishot II", "como": "support", "sem_ele": 150.5, "soma_pct": -28.8, "efeitos": {"projéteis": [1, 3], "poison DPS": [42.54, 31.42]}}], "fora": [], "descartados": [{"id": "v5", "nome": "Ricochet I", "estado": "não funciona"}, {"id": "v7", "nome": "Crit (Ghostwrithe/Resolve)", "estado": "caro demais"}], "assinatura": ["v1", "v2", "v3", "v4", "v6", "v8"], "avisos": [], "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo", "mudou": [], "desde_anterior_pct": 0.0}]}</script><script>// Brainstorm de build: o fluxo antes do laboratório e do juiz (src/lab/brainstorm.py). Nunca reprova.
+// Quadro como o do vídeo "A Complete & Methodical Process to Build Making in PoE 2" (josiahyeet, 2026-12-06):
+// núcleo -> keywords -> vetores de escala -> validadas -> árvore, defesa e outros. Embaixo, o explorador em cadeia:
+// cada escolha abre todas as opções da base do Finder (catálogo RePoE + dados do PoB), com todas as tags, os tipos de gem
+// e as relações semânticas; qualquer uma delas é um clique para o próximo passo, sem sair para o poe2db.
+// Brainstorm.render(root, estado, {editable, onOp, onTest, onMeasure, onPromote, onReload, onOptions, onEntity}); sem editable é o
+// que vai no brainstorm.html de cada pasta (só o quadro). A página do Finder (#brainstormWorkspace) usa POST /api/lab/brainstorm.
+(() => {
+  const STATES = ['ideia', 'pendente', 'funciona', 'não funciona', 'caro demais'];
+  const ORDER = {'funciona': 0, 'pendente': 1, 'caro demais': 2, 'não funciona': 3, 'ideia': 4};
+  const ST_VAR = {'ideia': '#55667d', 'pendente': 'var(--int)', 'funciona': 'var(--dex)', 'não funciona': 'var(--str)', 'caro demais': 'var(--gold)'};
+  const TIPO = {SUPPORT: 'support', NOTABLE: 'notável', KEYSTONE: 'keystone', ASCENDANCY_NODE: 'ascendência', SKILL: 'skill', META: 'skill',
+    UNIQUE: 'unique', JEWEL_UNIQUE: 'joia unique', TIME_LOST: 'time-lost', TIMELESS: 'timeless', RUNE: 'runa', SOUL_CORE: 'soul core',
+    IDOL: 'ídolo', AUGMENT: 'augment', MOD: 'afixo', JEWEL_MOD: 'afixo de joia', PASSIVE: 'passiva', AUTOR: 'do autor'};
+  const REL = {PRODUCES: 'produz', ENABLES: 'habilita', GENERATES: 'gera', CREATES: 'cria', CONSUMES: 'consome', REQUIRES: 'exige',
+    AMPLIFIES: 'amplifica', REDUCES: 'reduz', MODIFIES: 'modifica', PREVENTS: 'impede', PREVENTS_CONSUMPTION: 'impede consumo',
+    REPLICATES: 'replica', UNLOCKS: 'destrava', READS: 'lê', CONVERTS: 'converte', LIMITS: 'limita'};
+  const REL_CLASS = {AMPLIFIES: 'up', PRODUCES: 'up', GENERATES: 'up', CREATES: 'up', ENABLES: 'up', REPLICATES: 'up', UNLOCKS: 'up',
+    REDUCES: 'down', PREVENTS: 'down', PREVENTS_CONSUMPTION: 'down', LIMITS: 'down', REQUIRES: 'need', CONSUMES: 'need'};
+  const COMPAT = {type_match: ['ok', 'compatível'], incompatible: ['no', 'incompatível'], unknown: ['unk', 'tipos não verificados']};
+  const COMPAT_TIP = {type_match: 'Algum efeito da skill passa na regra de tipos do support (aceita e não exclui).',
+    incompatible: 'Nenhum efeito da skill passa na regra de tipos do support (veja a linha REGRA e os tipos da skill).',
+    unknown: 'A regra de tipos do support está incompleta nos dados (ex.: sem lista de exclusão no RePoE); o catálogo não presume compatibilidade. Confira a linha REGRA.'};
+  const NEG_TYPE = /^(cannot|no[A-Z]|not)/i;
+  const TIPOS_IN_CARD = 6;
+  const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const list = v => String(v || '').split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+  const lines = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const plain = v => String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+  function validated(s) {
+    return (s.keywords || []).map(k => ({keyword: k.nome, ok: (s.vetores || []).filter(v => v.keyword === k.nome && v.estado === 'funciona').map(v => v.nome)}))
+      .filter(x => x.ok.length);
+  }
+
+  function render(root, state, opts = {}) {
+    const ui = root._bs || (root._bs = {sel: null, form: null, kw: null, chain: [], q: '', grupo: '', limit: 40, global: false,
+      target: '', res: null, ent: null, loading: false, msg: '', err: false, busy: false});
+    Object.assign(ui, {root, state, opts});
+    if (ui.sel && !(state.vetores || []).some(v => v.id === ui.sel)) ui.sel = null;
+    if (opts.editable && opts.onOptions && !ui.chain.length) {
+      const skill = (state.nucleo?.skills || [])[0];
+      if (skill) { ui.chain = [{t: 'entity', label: skill, nome: skill}]; load(ui); }
+    }
+    draw(ui);
+  }
+
+  function draw(ui) {
+    ui.root.innerHTML = `<div class="bs">${page(ui)}</div>`;
+    // o Finder manda CSP sem 'unsafe-inline': atributo style é ignorado; pelo CSSOM vale
+    ui.root.querySelectorAll('[style]').forEach(el => { const css = el.getAttribute('style'); el.removeAttribute('style'); el.style.cssText = css; });
+    if (!ui.bound) { bind(ui); ui.bound = true; }
+  }
+
+  // ---------- quadro ----------
+  function page(ui) {
+    const s = ui.state, ed = !!ui.opts.editable, vs = s.vetores || [];
+    const counts = Object.fromEntries(STATES.map(st => [st, vs.filter(v => v.estado === st).length]));
+    return `
+      <div class="bs-head">
+        <div><span class="bs-eyebrow">BRAINSTORM · ${h(s.nome)}</span>
+          <h1>${h((s.nucleo?.skills || []).join(' + ') || s.nome)}</h1>
+          <p class="bs-muted">Atualizado em ${h(s.atualizado || '—')} · ${vs.length} vetores · ${validated(s).length} keyword(s) validada(s)</p></div>
+        ${ed ? `<div class="bs-actions">
+          <button data-act="reload" ${ui.busy ? 'disabled' : ''}>Recarregar</button>
+          <button class="bs-primary" data-act="promote" ${ui.busy ? 'disabled' : ''} title="Escreve Vetores testados e Defesa na ancora.md da pasta (o que o juiz cobra); os vetores em ideia ficam fora">Levar para a ancora.md</button>
+        </div>` : ''}
+      </div>
+      ${ui.msg ? `<p class="bs-status ${ui.err ? 'err' : ''}" role="status">${h(ui.msg)}</p>` : ''}
+      ${meter(ui)}
+      <div class="bs-legend">${STATES.map(st => `<span class="bs-chip" data-st="${st}" style="--st:${ST_VAR[st]}"><span>estado</span>${h(st)} · ${counts[st]}</span>`).join('')}</div>
+      ${board(ui)}
+      ${panel(ui)}
+      ${ed && ui.opts.onOptions ? explorer(ui) : ''}
+      <div class="bs-warn">Tags, tipos e relações vêm do texto do jogo e são pistas, não prova de sinergia nem nota de poder. Todo vetor nasce
+        <b>ideia</b>; o estado vem de um teste (PoB ou jogo), e o motivo fica escrito, inclusive do que não serviu.</div>`;
+  }
+
+  // ---------- medidor: o resultado final do fluxo no PoB ----------
+  // Par divergente validado com o validate_palette.js da skill dataviz (modo escuro, superfície #121821, CVD ok):
+  // azul = o vetor soma, âmbar = o vetor tira. O número com sinal fica sempre ao lado (a cor nunca vai sozinha).
+  const LEVELS = [14, 30, 45, 60, 75, 90];
+  const num = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', {maximumFractionDigits: 1});
+  const sgn = v => v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v))}%`;
+  const fx = e => Object.entries(e || {}).map(([k, [a, b]]) => `${k} ${num(a)} → ${num(b)}`).join(' · ');
+  const MEASURE_TIP = 'Mede no PoB a skill sozinha, o fluxo inteiro (supports no grupo, uniques equipados, nós e joias como linhas de mod) e o fluxo sem cada vetor, um de cada vez. Vetores em "não funciona" e "caro demais" ficam fora.';
+
+  function meter(ui) {
+    const s = ui.state, hist = s.medicoes || [], m = hist[hist.length - 1], st = s._medidor || {};
+    const ed = !!ui.opts.editable && !!ui.opts.onMeasure;
+    if (!m && !ed) return '';
+    const lvl = ui.mlevel || s.medidor?.nivel || m?.nivel || 60;
+    const badge = !m ? '<span class="bs-mbadge">ainda não medido</span>'
+      : st.medido && !st.atualizado ? '<span class="bs-mbadge warn" title="Algum vetor entrou, saiu ou mudou de estado desde a última medição">desatualizado: o fluxo mudou</span>' : '';
+    const controls = ed ? `<div class="bs-mctl"><label>nível <select data-act="mlevel" ${ui.busy ? 'disabled' : ''}>${[...new Set([...LEVELS, lvl])].sort((a, b) => a - b)
+        .map(l => `<option value="${l}" ${l === lvl ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <button class="bs-primary" data-act="measure" ${ui.busy ? 'disabled' : ''} title="${h(MEASURE_TIP)}">Medir agora</button></div>` : '';
+    const head = `<div class="bs-mhead"><div><span class="bs-eyebrow">MEDIDOR · RESULTADO FINAL NO POB</span>
+        <p class="bs-muted">${m ? `${h(m.metrica_nome)} · medido em ${h(m.medido_em)} · L${h(m.nivel)} · ${h(m.data)}${m.hipotese ? ` · hipótese: ${h(m.hipotese)}` : ''}`
+          : 'Um número para saber se o fluxo melhora ou piora: a skill sozinha, o fluxo inteiro e quanto cada vetor soma no conjunto.'}</p></div>
+        <div class="bs-mside">${badge}${controls}</div></div>`;
+    if (!m) return `<section class="bs-meter">${head}</section>`;
+    const prevN = hist.length > 1;
+    const tile = (label, value, sub) => `<div class="bs-tile"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
+    const ehp = m.ehp || [0, 0];
+    const tiles = `<div class="bs-tiles">
+      ${tile('Skill sozinha', num(m.base), 'sem nenhum vetor')}
+      ${tile('Fluxo inteiro', num(m.fluxo), `${sgn(m.ganho_pct)} sobre a skill sozinha`)}
+      ${tile('Desde a anterior', prevN ? sgn(m.desde_anterior_pct) : '—', prevN ? (h((m.mudou || []).join(', ')) || 'o fluxo não mudou') : 'primeira medição')}
+      ${tile('EHP', num(ehp[1]), ehp[0] !== ehp[1] ? `${num(ehp[0])} sem os vetores` : 'os vetores não mexem na defesa')}</div>`;
+    const all = fx(m.efeitos);
+    const rows = m.por_vetor || [];
+    const vals = rows.map(r => r.soma_pct || 0), lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = (hi - lo) || 1;
+    const zero = -lo / span * 100;
+    const bars = rows.map(r => {
+      const p = r.soma_pct || 0, w = Math.abs(p) / span * 100, left = p >= 0 ? zero : zero - w;
+      const extra = fx(r.efeitos);
+      return `<div class="bs-mrow" title="${h(`${r.nome}: o fluxo sem ele dá ${num(r.sem_ele)}; com ele, ${num(m.fluxo)}`)}">
+        <div class="bs-mname"><strong>${h(r.nome)}</strong><small>${h(r.como)}</small></div>
+        <div class="bs-mtrack"><i class="bs-mzero" style="left:${zero.toFixed(2)}%"></i>${p ? `<b class="${p > 0 ? 'pos' : 'neg'}" style="left:${left.toFixed(2)}%;width:${Math.max(w, 0.8).toFixed(2)}%"></b>` : ''}</div>
+        <div class="bs-mval">${r.soma_pct == null ? '—' : sgn(p)}</div>
+        ${extra || r.nao_lidas ? `<div class="bs-mfx">${extra ? 'além do número: ' + h(extra) : ''}${r.nao_lidas ? `<span class="warn">${extra ? ' · ' : ''}${r.nao_lidas.length} linha(s) que o PoB não lê: ${h(r.nao_lidas.join(' | '))}</span>` : ''}</div>` : ''}</div>`;
+    }).join('');
+    const outs = [...(m.fora || []).map(f => `<li><b>${h(f.nome)}</b>: ${h(f.motivo)}</li>`),
+      ...(m.descartados || []).map(f => `<li><b>${h(f.nome)}</b>: descartado (${h(f.estado)}), não entra no fluxo</li>`)];
+    const out = outs.length ? `<h4 class="bs-mh4">Fora do medidor</h4><ul class="bs-mout">${outs.join('')}</ul>` : '';
+    const table = `<details class="bs-mtable"><summary>Ver em tabela (${hist.length} medição${hist.length > 1 ? 'ões' : ''})</summary><table>
+      <thead><tr><th>data</th><th>nível</th><th>métrica</th><th>skill sozinha</th><th>fluxo</th><th>desde a anterior</th><th>mudou</th></tr></thead>
+      <tbody>${hist.slice().reverse().map(x => `<tr><td>${h(x.data)}</td><td>${h(x.nivel)}</td><td>${h(x.metrica)}</td><td>${num(x.base)}</td><td>${num(x.fluxo)}</td>
+        <td>${x.desde_anterior_pct == null ? '—' : sgn(x.desde_anterior_pct)}</td><td>${h((x.mudou || []).join(', '))}</td></tr>`).join('')}</tbody></table></details>`;
+    return `<section class="bs-meter">${head}${tiles}
+      ${all ? `<p class="bs-mfxall">Além do número, o fluxo muda: ${h(all)}</p>` : ''}
+      <h4 class="bs-mh4">Quanto cada vetor soma (o fluxo inteiro contra o fluxo sem ele)</h4>
+      <div class="bs-mbars">${bars || '<p class="bs-empty">Nenhum vetor medível no fluxo.</p>'}</div>${out}
+      <h4 class="bs-mh4">Histórico do fluxo</h4>${history(m, hist)}${table}
+      ${(m.avisos || []).length ? `<ul class="bs-mwarn">${m.avisos.map(a => `<li>${h(a)}</li>`).join('')}</ul>` : ''}
+      <p class="bs-mnote">${h(m.condicoes)}. Número do PoB, não do jogo: o que ele não modela fica fora, e 0 pode ser mecânica não modelada.</p></section>`;
+  }
+
+  function history(m, hist) {
+    const pts = hist.filter(x => x.metrica === m.metrica);
+    const skipped = hist.length - pts.length;
+    if (pts.length < 2) return `<p class="bs-mnote">A linha aparece a partir da 2ª medição com a mesma métrica.${skipped ? ` ${skipped} medição(ões) com outra métrica ficam só na tabela.` : ''}</p>`;
+    const W = 640, H = 130, L = 48, R = 56, T = 12, B = 22;
+    const ys = pts.map(p => p.fluxo || 0), y0 = Math.min(0, ...ys), y1 = Math.max(...ys) || 1;
+    const x = i => L + i * (W - L - R) / (pts.length - 1);
+    const y = v => T + (1 - (v - y0) / ((y1 - y0) || 1)) * (H - T - B);
+    const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.fluxo || 0).toFixed(1)}`).join('');
+    const last = pts[pts.length - 1];
+    const tip = p => `${p.data} · L${p.nivel} · fluxo ${num(p.fluxo)}${p.desde_anterior_pct != null ? ` (${sgn(p.desde_anterior_pct)})` : ''}${(p.mudou || []).length ? ' · ' + p.mudou.join(', ') : ''}`;
+    return `<svg class="bs-mhist" viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo em cada medição; a tabela abaixo tem os mesmos números">
+      ${[y0, (y0 + y1) / 2, y1].map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"></line><text x="${L - 6}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end">${num(t)}</text>`).join('')}
+      <path class="line" d="${path}"></path>
+      ${pts.map((p, i) => `<g class="pt"><circle class="hit" cx="${x(i).toFixed(1)}" cy="${y(p.fluxo || 0).toFixed(1)}" r="12"></circle><circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(p.fluxo || 0).toFixed(1)}" r="4"></circle><title>${h(tip(p))}</title></g>`).join('')}
+      <text class="last" x="${(x(pts.length - 1) + 8).toFixed(1)}" y="${(y(last.fluxo || 0) + 4).toFixed(1)}">${num(last.fluxo)}</text>
+      <text x="${L}" y="${H - 6}">1ª</text><text x="${(W - R).toFixed(1)}" y="${H - 6}" text-anchor="end">${pts.length}ª medição</text>
+    </svg>`;
+  }
+
+  function vchip(ui, v) {
+    const soma = v.soma && v.soma.pct != null ? v.soma : null;
+    const title = h([v.texto, v.motivo && `Motivo: ${v.motivo}`, v.medida, soma && `No fluxo medido (L${soma.nivel}, ${soma.data}): ${sgn(soma.pct)}`].filter(Boolean).join('\n'));
+    return `<button class="bs-chip${ui.sel === v.id ? ' sel' : ''}" data-act="sel" data-id="${h(v.id)}" data-st="${h(v.estado)}" title="${title}"><span>${h(TIPO[v.tipo] || v.tipo || '')}</span>${h(v.nome)}${soma ? `<em>${sgn(soma.pct)}</em>` : ''}</button>`;
+  }
+
+  function board(ui) {
+    const s = ui.state, ed = !!ui.opts.editable, n = s.nucleo || {}, kws = s.keywords || [], rows = Math.max(1, kws.length);
+    const head = `<div class="bs-colhead" style="grid-column:1">Núcleo</div><div class="bs-colhead" style="grid-column:3">Keywords</div>
+      <div class="bs-colhead" style="grid-column:5">Vetores de escala</div><div class="bs-colhead" style="grid-column:7">Validadas</div>
+      <div class="bs-colhead" style="grid-column:9">Árvore · Defesa · Outros</div>`;
+    const span = `grid-row:2 / span ${rows}`;
+    const core = `<div class="bs-box bs-core-box" style="${span}">
+      ${n.interacao ? `<p>${h(n.interacao)}</p>` : '<p class="bs-empty">Qual interação você quer explorar? Uma, no máximo duas.</p>'}
+      <div>${(n.skills || []).map(x => ed ? `<button class="bs-link" data-act="skill" data-name="${h(x)}" title="Abrir a skill no explorador: todas as tags">${h(x)}</button>` : `<b>${h(x)}</b>`).join(' + ')}</div>
+      ${(n.pecas || []).length ? `<p class="bs-muted" style="font-size:11px;margin-top:6px">${(n.pecas || []).map(h).join(' · ')}</p>` : ''}
+      ${ed ? '<button class="bs-link" data-act="form" data-form="nucleo">editar núcleo</button>' : ''}</div>`;
+    const lanes = kws.map((k, i) => {
+      const row = `grid-row:${i + 2}`;
+      const pos = kws.length === 1 ? 'only' : i === 0 ? 'first' : i === kws.length - 1 ? 'last' : '';
+      const vs = (s.vetores || []).filter(v => v.keyword === k.nome).sort((a, b) => ORDER[a.estado] - ORDER[b.estado]);
+      return `<div class="bs-branch ${pos}" style="grid-column:2;${row}"><i></i></div>
+        <div class="bs-box bs-kw-box ${ui.kw === k.nome ? 'on' : ''}" style="${row}" data-act="kw" data-kw="${h(k.nome)}" role="button" tabindex="0" title="Abrir todas as opções de ${h(k.nome)}">
+          <strong>${h(k.nome)}</strong><small>${h(k.origem || '')}</small></div>
+        <div class="bs-link-arrow" style="grid-column:4;${row}"></div>
+        <div class="bs-box bs-vec-box" style="${row}">${vs.map(v => vchip(ui, v)).join('') || '<span class="bs-empty">Nada escolhido.</span>'}
+          ${ed ? `<button class="bs-add" data-act="kw" data-kw="${h(k.nome)}">+ escolher</button>` : ''}</div>`;
+    }).join('') || `<div class="bs-box bs-kw-box" style="grid-row:2"><small>Sem keywords: clique numa tag da skill no explorador.</small></div>`;
+    const val = validated(s);
+    const pend = (s.vetores || []).filter(v => v.estado === 'pendente');
+    const valBox = `<div class="bs-join" style="grid-column:6;${span}">→</div><div class="bs-box bs-val-box" style="${span}">
+      ${val.length ? val.map(x => `<h4>${h(x.keyword)}</h4><ul>${x.ok.map(o => `<li>${h(o)}</li>`).join('')}</ul>`).join('')
+        : '<p class="bs-empty">Keyword validada = ao menos um vetor que funciona no teste.</p>'}
+      ${pend.length ? `<h4>pendentes</h4><ul>${pend.map(v => `<li>${h(v.nome)}</li>`).join('')}</ul>` : ''}</div>`;
+    const a = s.arvore || {}, d = s.defesa || {}, o = s.outros || [];
+    const edit = key => ed ? `<button class="bs-link" data-act="form" data-form="${key}">editar</button>` : '';
+    const defBox = `<div class="bs-join" style="grid-column:8;${span}">→</div><div class="bs-box bs-def-box" style="${span}">
+      <h4>Árvore ${edit('arvore')}</h4>${(a.regioes || []).length ? `<ul>${a.regioes.map(r => `<li>${h(r)}</li>`).join('')}</ul>` : '<p class="bs-empty">Onde os nós validados se agrupam.</p>'}${a.notas ? `<p>${h(a.notas)}</p>` : ''}
+      <h4>Defesa ${edit('defesa')}</h4>${d.estrutura ? `<p><b>${h(d.estrutura)}</b></p>${d.porque ? `<p class="bs-muted">porque ${h(d.porque.replace(/^porque\s+/i, ''))}</p>` : '<p class="bs-empty">Falta o porquê (o juiz cobra).</p>'}`
+        : '<p class="bs-empty">Por último, pela região dos nós ofensivos.</p>'}
+      <h4>Outros ${edit('outros')}</h4>${o.length ? `<ul>${o.map(x => `<li>${h(x)}</li>`).join('')}</ul>` : '<p class="bs-empty">Auras, mobilidade, qualidade de vida.</p>'}
+      ${(s.notas || []).length ? `<h4>Notas</h4><ul>${s.notas.map(x => `<li>${h(x.texto)}</li>`).join('')}</ul>` : ''}</div>`;
+    return `<div class="bs-board-wrap"><div class="bs-board">${head}${core}${lanes}${valBox}${defBox}</div></div>`;
+  }
+
+  // ---------- painel: vetor selecionado ou formulário ----------
+  function panel(ui) {
+    const s = ui.state, ed = !!ui.opts.editable;
+    const actions = `<div class="bs-row"><button class="bs-add" type="submit">Salvar</button><button type="button" data-act="cancel">Cancelar</button></div>`;
+    if (ui.form === 'nucleo') {
+      const n = s.nucleo || {};
+      return `<form class="bs-panel" data-submit="nucleo"><span class="bs-eyebrow">NÚCLEO</span><div class="bs-form">
+        <label class="wide">A interação (uma só, a que você quer explorar)<textarea name="interacao">${h(n.interacao)}</textarea></label>
+        <label class="wide">Por que ela é forte<textarea name="por_que">${h(n.por_que)}</textarea></label>
+        <label>Skills (vírgula)<input name="skills" value="${h((n.skills || []).join(', '))}"></label>
+        <label>Peças: unique, nó, mecânica (vírgula)<input name="pecas" value="${h((n.pecas || []).join(', '))}"></label></div>${actions}</form>`;
+    }
+    if (ui.form === 'arvore') {
+      const a = s.arvore || {};
+      return `<form class="bs-panel" data-submit="arvore"><span class="bs-eyebrow">ÁRVORE</span><div class="bs-form">
+        <label class="wide">Regiões (uma por linha)<textarea name="regioes">${h((a.regioes || []).join('\n'))}</textarea></label>
+        <label class="wide">Notas<textarea name="notas">${h(a.notas)}</textarea></label></div>${actions}</form>`;
+    }
+    if (ui.form === 'defesa') {
+      const d = s.defesa || {};
+      return `<form class="bs-panel" data-submit="defesa"><span class="bs-eyebrow">DEFESA POR ÚLTIMO</span><div class="bs-form">
+        <label class="wide">Estrutura<input name="estrutura" value="${h(d.estrutura)}" placeholder="ES e evasão, Ghost Dance"></label>
+        <label class="wide">Porque<textarea name="porque" placeholder="os nós de poison e hazard ficam no lado Shadow/Ranger">${h(d.porque)}</textarea></label></div>${actions}</form>`;
+    }
+    if (ui.form === 'outros') {
+      return `<form class="bs-panel" data-submit="outros"><span class="bs-eyebrow">OUTROS</span><div class="bs-form">
+        <label class="wide">Um por linha (auras, mobilidade, QoL)<textarea name="itens">${h((s.outros || []).join('\n'))}</textarea></label>
+        <label class="wide">Nota solta (opcional)<input name="nota"></label></div>${actions}</form>`;
+    }
+    const v = (s.vetores || []).find(x => x.id === ui.sel);
+    if (!v) return '';
+    return `<div class="bs-panel"><span class="bs-eyebrow">VETOR ${h(v.id)} · ${h(v.keyword).toUpperCase()}</span>
+      <h3>${h(v.nome)} <span class="bs-muted" style="font-size:12px;font-weight:400">${h(TIPO[v.tipo] || v.tipo)}${v.ascendencia ? ' · ' + h(v.ascendencia) : ''}${v.degrau ? ' · degrau ' + h(v.degrau) : ''}${v.compat ? ' · ' + h((COMPAT[v.compat] || [, v.compat])[1]) : ''}</span></h3>
+      ${v.texto ? `<div class="bs-text">${h(v.texto)}</div>` : ''}
+      ${v.medida ? `<div class="bs-measure">${h(v.medida)}</div>` : ''}
+      ${v.soma && v.soma.pct != null ? `<div class="bs-measure">No fluxo medido (L${h(v.soma.nivel)}, ${h(v.soma.data)}): ${sgn(v.soma.pct)} no resultado final, contra o fluxo sem ele.</div>` : ''}
+      ${ed ? `<div class="bs-states" role="group" aria-label="Estado">${STATES.map(st =>
+        `<button data-act="state" data-st="${st}" class="${v.estado === st ? 'on' : ''}" style="--st:${ST_VAR[st]}">${h(st)}</button>`).join('')}</div>
+        <label class="bs-muted" style="font-size:11px;display:block">Motivo (o que o teste mostrou, ou por que saiu)<textarea id="bsMotivo">${h(v.motivo)}</textarea></label>
+        <div class="bs-row"><button class="bs-add" data-act="save-motivo">Salvar motivo</button>
+          ${v.registro && ui.opts.onEntity ? `<button data-act="open-vec">Abrir no explorador</button>` : ''}
+          ${v.tipo === 'SUPPORT' ? `<button data-act="test" ${ui.busy ? 'disabled' : ''} title="Build mínima da família da skill, arma branca, sem árvore nem gear, inimigo normal do nível; mede sem e com o support">Medir no PoB</button>` : ''}
+          <button data-act="remove">Remover</button><button data-act="close">Fechar</button></div>`
+        : `<p class="bs-muted" style="font-size:12px;margin:6px 0 0">Estado: <b>${h(v.estado)}</b>${v.motivo ? ` · ${h(v.motivo)}` : ''}</p>`}</div>`;
+  }
+
+  // ---------- explorador em cadeia ----------
+  function current(ui) { return ui.chain[ui.chain.length - 1]; }
+  function conceptStep(ui) { for (let i = ui.chain.length - 1; i >= 0; i--) if (ui.chain[i].t === 'concept') return ui.chain[i]; return null; }
+  function parentEntity(ui) {
+    const c = ui.chain.findLastIndex ? ui.chain.findLastIndex(x => x.t === 'concept') : -1;
+    for (let i = c - 1; i >= 0; i--) if (ui.chain[i].t === 'entity' && i > 0) return ui.chain[i];
+    return null;
+  }
+  function targetKw(ui) { return ui.target || conceptStep(ui)?.label || ui.kw || ''; }
+  const inFlow = ui => new Set((ui.state.vetores || []).map(v => v.registro).filter(Boolean));
+
+  function chips(item, full) {
+    const rel = (item.relacoes || []).map(r => `<button class="bs-t rel ${REL_CLASS[r.rel] || ''}" data-act="go" data-kw="${h(r.label)}" title="${h(r.rel + (r.condicao ? ' · condição: ' + r.condicao : ''))}"><b>${h(REL[r.rel] || r.rel)}</b>${h(r.label)}</button>`);
+    const map = (item.mapa || []).map(m => `<button class="bs-t map" data-act="go" data-kw="${h(m.recurso)}" title="${h(m.texto || '')}"><b>${h(REL[m.verbo] || m.verbo)}</b>${h(m.recurso)}</button>`);
+    const men = (item.mencoes || []).map(m => `<button class="bs-t men" data-act="go" data-kw="${h(m.label)}">${h(m.label)}</button>`);
+    const tags = (item.tags || []).map(t => `<button class="bs-t tag" data-act="go" data-kw="${h(t)}">${h(t)}</button>`);
+    let tipos = (item.tipos || []);
+    let extra = '';
+    if (!full && tipos.length > TIPOS_IN_CARD) {
+      const neg = tipos.filter(t => NEG_TYPE.test(t)), rest = tipos.filter(t => !NEG_TYPE.test(t));
+      const keep = [...neg, ...rest.slice(0, Math.max(0, TIPOS_IN_CARD - neg.length))];
+      extra = `<button class="bs-t men" data-act="ent" data-id="${h(item.id)}" title="Ver todos os tipos">+${tipos.length - keep.length} tipos</button>`;
+      tipos = keep;
+    }
+    const tip = tipos.map(t => `<button class="bs-t tipo ${NEG_TYPE.test(t) ? 'neg' : ''}" data-act="go" data-kw="${h(t)}" title="Tipo da gem (regra de compatibilidade de supports)">${h(t)}</button>`);
+    const rules = (item.regras || []).map(r => `<button class="bs-t tipo ${r.rel === 'EXCLUI' ? 'neg' : ''}" data-act="go" data-kw="${h(r.label)}" title="Regra de tipos do support: ${r.rel === 'EXCLUI' ? 'não entra em skills com este tipo' : 'entra em skills com este tipo'}"><b>${r.rel === 'EXCLUI' ? 'exclui' : 'aceita'}</b> ${h(r.label)}</button>`);
+    const row = (label, arr) => arr.length ? `<div class="bs-chipset"><em>${label}</em>${arr.join('')}</div>` : '';
+    return row('relações', rel) + row('mapa', map) + row('tags', tags) + row('tipos', tip.concat(extra ? [extra] : [])) + row('regra', rules) + row('cita', men);
+  }
+
+  function mark(text, words) {
+    let out = h(text);
+    for (const w of words.filter(x => x && x.length >= 3)) {
+      const rx = new RegExp(h(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      out = out.replace(rx, m => `<mark>${m}</mark>`);
+    }
+    return out;
+  }
+
+  function badges(item) {
+    const b = [`<span class="bs-badge">${h(TIPO[item.tipo] || item.tipo)}</span>`];
+    if (item.ascendencia) b.push(`<span class="bs-badge">${h(item.ascendencia)}</span>`);
+    if (item.compat && COMPAT[item.compat]) b.push(`<span class="bs-badge ${COMPAT[item.compat][0]}" title="${COMPAT_TIP[item.compat]}">${COMPAT[item.compat][1]}</span>`);
+    if (item.degrau) b.push(`<span class="bs-badge" title="Degrau de obtenção estimado pelo tipo">degrau ${h(item.degrau)}</span>`);
+    if (item.copias > 1) b.push(`<span class="bs-badge" title="Nós iguais na árvore">×${h(item.copias)} nós</span>`);
+    if (item.raio) b.push(`<span class="bs-badge" title="${h(item.nota || '')}">raio ${h(item.raio)}</span>`);
+    return b.join('');
+  }
+
+  const ico = (o, cls = 'bs-ico') => o.icone ? `<img class="${cls}" src="${h(o.icone)}" alt="" loading="lazy">` : '';
+
+  function option(ui, o, words, flow) {
+    const isIn = flow.has(o.id);
+    return `<div class="bs-opt ${isIn ? 'in' : ''}" data-k="${h(o.tipo)}">
+      <div class="bs-opt-top">${ico(o)}<button class="bs-opt-name" data-act="ent" data-id="${h(o.id)}" title="Abrir: todas as tags e textos, e seguir a cadeia">${h(o.nome)}</button>
+        <div class="bs-badges">${badges(o)}</div></div>
+      ${o.texto ? `<div class="bs-opt-text">${mark(o.texto, words)}${o.n_textos > 1 ? ` <span class="bs-muted" style="font-size:10px">(+${o.n_textos - 1} linhas)</span>` : ''}</div>` : ''}
+      ${chips(o, false)}
+      <div class="bs-opt-actions">${isIn ? '<button disabled>no fluxo ✓</button>' : `<button class="bs-add" data-act="add" data-id="${h(o.id)}" data-compat="${h(o.compat || '')}">+ no fluxo${targetKw(ui) ? ` em ${h(targetKw(ui))}` : ''}</button>`}</div></div>`;
+  }
+
+  function explorer(ui) {
+    const step = current(ui), kws = ui.state.keywords || [], flow = inFlow(ui);
+    const crumbs = ui.chain.map((c, i) => `${i ? '<span class="bs-crumb-sep">›</span>' : ''}<button class="bs-crumb ${i === ui.chain.length - 1 ? 'cur' : ''}" data-act="crumb" data-i="${i}" title="${c.t === 'concept' ? 'conceito' : c.t === 'search' ? 'busca' : 'opção'}">${c.t === 'search' ? '🔍 ' : ''}${h(c.label)}</button>`).join('');
+    const tk = targetKw(ui), known = kws.some(k => plain(k.nome) === plain(tk));
+    const target = `<label>Adicionar em <select data-act="target"><option value="">${tk ? h(tk) + (known ? '' : ' (keyword nova)') : 'escolha a keyword'}</option>
+      ${kws.filter(k => plain(k.nome) !== plain(tk)).map(k => `<option value="${h(k.nome)}" ${ui.target === k.nome ? 'selected' : ''}>${h(k.nome)}</option>`).join('')}</select></label>`;
+    const search = `<form class="bs-searchrow" data-submit="search">
+      <input type="search" name="q" value="${h(ui.q)}" placeholder="${step?.t === 'concept' ? `Filtrar ${h(step.label)} por palavra (ex.: more, duration, chain)…` : 'Buscar por palavra em toda a base (ex.: splinter, poison duration)…'}">
+      ${step?.t === 'concept' ? `<label><input type="checkbox" name="global" ${ui.global ? 'checked' : ''}> buscar em toda a base</label>` : ''}
+      <button type="submit">Buscar</button>${target}</form>`;
+    let body = '';
+    if (ui.loading) body = '<p class="bs-muted">Abrindo…</p>';
+    else if (step?.t === 'entity' && ui.ent) {
+      const e = ui.ent, words = [conceptStep(ui)?.label || ''];
+      const isSkillRoot = ui.chain.length === 1;
+      body = `<div class="bs-entity" data-k="${h(e.tipo)}"><div class="bs-opt-top">${ico(e, 'bs-ico big')}<h3 style="color:var(--k,#dbe5f2)">${h(e.nome)}</h3><div class="bs-badges">${badges(e)}</div></div>
+        ${isSkillRoot ? '<p class="bs-hint">Ponto de partida: todas as tags, tipos e relações da skill. Clique em qualquer uma para abrir as opções; a escolha vira um vetor e as tags dela seguem a cadeia.</p>' : ''}
+        <div class="bs-text">${(e.textos || []).map(t => mark(t, words)).join('\n') || '<span class="bs-empty">Sem texto.</span>'}</div>
+        ${chips(e, true)}
+        ${!isSkillRoot ? `<div class="bs-opt-actions">${flow.has(e.id) ? '<button disabled>no fluxo ✓</button>' : `<button class="bs-add" data-act="add" data-id="${h(e.id)}" data-compat="${h(e.compat || '')}">+ no fluxo${tk ? ` em ${h(tk)}` : ''}</button>`}</div>` : ''}
+        <p class="bs-muted" style="font-size:10px;margin:8px 0 0">Fonte: ${h(e.fonte || '')}${e.base ? ' · ' + h(e.base) : ''}</p></div>`;
+    } else if (ui.res) {
+      const r = ui.res, words = [r.label || '', ...(ui.q || '').split(/\s+/)];
+      const tabs = `<div class="bs-tabs" role="tablist"><button class="${!ui.grupo ? 'on' : ''}" data-act="tab" data-g="">Tudo<b>${Object.values(r.por_grupo || {}).reduce((a, b) => a + b, 0)}</b></button>
+        ${Object.entries(r.grupos || {}).map(([g, label]) => `<button class="${ui.grupo === g ? 'on' : ''}" data-act="tab" data-g="${g}">${h(label)}<b>${r.por_grupo?.[g] || 0}</b></button>`).join('')}</div>`;
+      body = `${tabs}${(r.opcoes || []).length ? `<div class="bs-opts">${r.opcoes.map(o => option(ui, o, words, flow)).join('')}</div>`
+        : '<p class="bs-empty">Nada com esse filtro.</p>'}
+        ${r.total > r.opcoes.length ? `<div class="bs-more-row"><button data-act="more">Mostrar mais (${r.opcoes.length} de ${r.total})</button></div>` : ''}`;
+    }
+    return `<section class="bs-explore"><div class="bs-explore-head"><div><span class="bs-eyebrow">EXPLORAR · PRÓXIMO PASSO</span>
+        <div class="bs-crumbs" style="margin-top:6px">${crumbs || '<span class="bs-empty">Abra a skill do núcleo.</span>'}</div></div></div>
+      ${search}${body}</section>`;
+  }
+
+  async function load(ui) {
+    const step = current(ui);
+    if (!step) return;
+    ui.loading = true; ui.res = null; ui.ent = null; draw(ui);
+    const skill = (ui.state.nucleo?.skills || [])[0] || '';
+    try {
+      if (step.t === 'entity') ui.ent = await ui.opts.onEntity(step.id ? {id: step.id, skill} : {nome: step.nome});
+      else if (step.t === 'concept') ui.res = await ui.opts.onOptions(ui.global && ui.q ? {q: ui.q, grupo: ui.grupo, skill, limite: ui.limit}
+        : {keyword: step.label, q: ui.q, grupo: ui.grupo, skill, limite: ui.limit});
+      else if (step.t === 'search') ui.res = await ui.opts.onOptions({q: step.label, grupo: ui.grupo, skill, limite: ui.limit});
+    } catch (e) { ui.msg = e.message; ui.err = true; }
+    finally { ui.loading = false; draw(ui); }
+  }
+
+  function push(ui, step) {
+    const top = current(ui);
+    if (top && top.t === step.t && plain(top.label) === plain(step.label) && top.id === step.id) return;
+    ui.chain.push(step); ui.q = ''; ui.grupo = ''; ui.limit = 40; ui.global = false; ui.target = '';
+    load(ui);
+    ui.root.querySelector('.bs-explore')?.scrollIntoView({block: 'start', behavior: 'smooth'});
+  }
+
+  // ---------- ações ----------
+  async function run(ui, fn, okMsg, wait = 'Salvando…') {
+    if (!fn) return;
+    ui.busy = true; ui.msg = wait; ui.err = false; draw(ui);
+    try {
+      const out = await fn();
+      if (out?.estado) ui.state = out.estado;
+      ui.msg = okMsg ? okMsg(out) : ''; ui.form = null;
+    } catch (e) { ui.msg = e.message; ui.err = true; }
+    finally { ui.busy = false; draw(ui); }
+  }
+  const op = (ui, ops, msg) => run(ui, ui.opts.onOp && (() => ui.opts.onOp(ops)), msg);
+
+  function addFromExplorer(ui, id, compat) {
+    const kw = targetKw(ui);
+    if (!kw) { ui.msg = 'Escolha em qual keyword adicionar (campo "Adicionar em").'; ui.err = true; draw(ui); return; }
+    const parent = parentEntity(ui);
+    const item = ui.ent?.id === id ? ui.ent : (ui.res?.opcoes || []).find(o => o.id === id);
+    op(ui, [{op: 'vetor', keyword: kw, registro: id, criar_keyword: true, origem: parent ? `via ${parent.label}` : 'explorador', compat: compat || null}],
+      () => `${item?.nome || 'Opção'} entrou em ${kw} como ideia.`);
+  }
+
+  function bind(ui) {
+    ui.root.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-act]');
+      if (!b || !ui.root.contains(b) || b.tagName === 'SELECT') return;
+      const act = b.dataset.act;
+      if (act === 'sel') { ui.sel = ui.sel === b.dataset.id ? null : b.dataset.id; ui.form = null; draw(ui); return; }
+      if (act === 'close') { ui.sel = null; draw(ui); return; }
+      if (!ui.opts.editable) return;
+      if (act === 'kw') { ui.kw = b.dataset.kw; ui.chain = ui.chain.slice(0, 1); push(ui, {t: 'concept', label: b.dataset.kw}); return; }
+      if (act === 'skill') { ui.chain = []; push(ui, {t: 'entity', label: b.dataset.name, nome: b.dataset.name}); return; }
+      if (act === 'go') { push(ui, {t: 'concept', label: b.dataset.kw}); return; }
+      if (act === 'ent') {
+        const o = (ui.res?.opcoes || []).find(x => x.id === b.dataset.id);
+        push(ui, {t: 'entity', label: o?.nome || ui.ent?.nome || 'opção', id: b.dataset.id}); return;
+      }
+      if (act === 'crumb') { ui.chain = ui.chain.slice(0, Number(b.dataset.i) + 1); ui.q = ''; ui.grupo = ''; ui.limit = 40; load(ui); return; }
+      if (act === 'tab') { ui.grupo = b.dataset.g; ui.limit = 40; load(ui); return; }
+      if (act === 'more') { ui.limit += 40; load(ui); return; }
+      if (act === 'add') { addFromExplorer(ui, b.dataset.id, b.dataset.compat); return; }
+      if (act === 'form') { ui.form = b.dataset.form; ui.sel = null; draw(ui); return; }
+      if (act === 'cancel') { ev.preventDefault(); ui.form = null; draw(ui); return; }
+      const motivo = () => ui.root.querySelector('#bsMotivo')?.value ?? '';
+      const v = (ui.state.vetores || []).find(x => x.id === ui.sel);
+      if (act === 'open-vec' && v) { ui.kw = v.keyword; ui.chain = ui.chain.slice(0, 1).concat([{t: 'concept', label: v.keyword}]); push(ui, {t: 'entity', label: v.nome, id: v.registro}); return; }
+      if (act === 'state' && v) op(ui, [{op: 'estado', id: v.id, estado: b.dataset.st, motivo: motivo()}], () => `${v.nome}: ${b.dataset.st}`);
+      if (act === 'save-motivo' && v) op(ui, [{op: 'estado', id: v.id, estado: v.estado, motivo: motivo()}], () => 'Motivo salvo.');
+      if (act === 'remove' && v && confirm(`Remover ${v.nome} do brainstorm?`)) op(ui, [{op: 'remover', id: v.id}], () => `${v.nome} removido.`);
+      if (act === 'test' && v) run(ui, ui.opts.onTest && (() => ui.opts.onTest(v.id)), out => {
+        const r = out?.resultado || {};
+        return `${v.nome}: ${r.metrica} ${r.sem} → ${r.com}${r.ganho_pct != null ? ` (${r.ganho_pct > 0 ? '+' : ''}${r.ganho_pct}%)` : ''}. ${r.condicoes || ''} O estado continua com você.`;
+      });
+      if (act === 'measure') run(ui, ui.opts.onMeasure && (() => ui.opts.onMeasure(ui.mlevel || ui.state.medidor?.nivel || 60)), out => {
+        const m = out?.medicao || {};
+        return `Medido: fluxo ${num(m.fluxo)} (${sgn(m.ganho_pct)} sobre a skill sozinha)${m.desde_anterior_pct != null ? `, ${sgn(m.desde_anterior_pct)} desde a anterior` : ''}.`;
+      }, 'Medindo no PoB: o fluxo inteiro e o fluxo sem cada vetor (cerca de 10 s)…');
+      if (act === 'promote') run(ui, ui.opts.onPromote, out => `ancora.md: ${out.vetores} vetores (${(out.arquivos || []).join(', ')})` + (out.avisos?.length ? '. ' + out.avisos.join('; ') : ''));
+      if (act === 'reload') run(ui, ui.opts.onReload, () => '');
+    });
+    ui.root.addEventListener('keydown', ev => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.bs-kw-box')) { ev.preventDefault(); ev.target.click(); }
+    });
+    ui.root.addEventListener('change', ev => {
+      if (ev.target.matches('select[data-act="target"]')) { ui.target = ev.target.value; draw(ui); }
+      if (ev.target.matches('select[data-act="mlevel"]')) ui.mlevel = Number(ev.target.value) || 60;
+    });
+    ui.root.addEventListener('submit', ev => {
+      const f = ev.target.closest('form[data-submit]');
+      if (!f) return;
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(f).entries()), kind = f.dataset.submit;
+      if (kind === 'search') {
+        const q = (d.q || '').trim(), step = current(ui);
+        if (step?.t === 'concept' && !d.global) { ui.q = q; ui.limit = 40; load(ui); return; }
+        if (!q) return;
+        if (step?.t === 'concept') { ui.global = true; ui.q = q; ui.limit = 40; load(ui); return; }
+        push(ui, {t: 'search', label: q}); return;
+      }
+      if (kind === 'nucleo') op(ui, [{op: 'nucleo', interacao: d.interacao, por_que: d.por_que, skills: list(d.skills), pecas: list(d.pecas)}], () => 'Núcleo salvo.');
+      if (kind === 'arvore') op(ui, [{op: 'arvore', regioes: lines(d.regioes), notas: d.notas}], () => 'Árvore salva.');
+      if (kind === 'defesa') op(ui, [{op: 'defesa', estrutura: d.estrutura, porque: d.porque}], () => 'Defesa salva.');
+      if (kind === 'outros') op(ui, [{op: 'outros', itens: lines(d.itens)}, ...(d.nota?.trim() ? [{op: 'nota', texto: d.nota}] : [])], () => 'Salvo.');
+    });
+  }
+
+  // ---------- página do Finder ----------
+  /* ---------- galeria de skills: escolher o núcleo vendo os dados, sem digitar ---------- */
+  const ATTR = [['', 'Todos'], ['r', 'STR'], ['g', 'DEX'], ['b', 'INT'], ['w', 'Sem atributo']];
+  const TAGS_SHOWN = 28;
+
+  function gallery(host, api, onPick) {
+    const g = {data: null, attr: '', cat: '', tags: new Set(), q: '', allTags: false, sel: '', sheet: null, sheetErr: '', busy: false};
+    const sheets = {};
+
+    function visible() {
+      const q = plain(g.q).trim();
+      return g.data.skills.filter(s => (!g.attr || s.cor === g.attr)
+        && (!g.cat || (g.cat === '__granted' ? s.concedida : s.categorias.includes(g.cat)))
+        && [...g.tags].every(t => s.tags.includes(t))
+        && (!q || plain(s.nome + ' ' + s.descricao + ' ' + s.tags.join(' ')).includes(q)));
+    }
+    const card = s => `<button type="button" class="bs-gcard ${g.sel === s.nome ? 'on' : ''}" data-g="pick" data-name="${h(s.nome)}" data-c="${h(s.cor)}" title="${h(s.descricao)}">
+        ${s.icone ? `<img src="${h(s.icone)}" alt="" loading="lazy">` : '<span class="bs-gnoimg">?</span>'}
+        <span class="bs-gname">${h(s.nome)}</span>
+        <span class="bs-gmeta">${s.tier ? `T${s.tier}` : (s.tipo === 'META' ? 'Spirit' : 'concedida')}${s.categorias.length ? ' · ' + h(s.categorias.join(', ')) : ''}</span>
+        <span class="bs-gtags">${s.tags.slice(0, 4).map(h).join(' · ')}</span></button>`;
+
+    function grid(rows) {
+      if (!rows.length) return '<p class="bs-empty">Nenhuma gema com esses filtros.</p>';
+      const groups = new Map();
+      for (const s of rows) {
+        const k = s.concedida ? 'Concedidas (item, nó, ascendência, arma)' : s.tipo === 'META' && !s.tier ? 'Spirit e meta' : `Tier ${s.tier}`;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(s);
+      }
+      return [...groups].map(([k, arr]) => `<h4 class="bs-gsec">${h(k)} <span>${arr.length}</span></h4><div class="bs-ggrid">${arr.map(card).join('')}</div>`).join('');
+    }
+
+    function sheetHtml() {
+      if (!g.sel) return '<div class="bs-sheet empty"><p class="bs-muted">Clique numa gema para ver a ficha inteira: todos os efeitos, as linhas no nível 1 e 20, custo, tipos e os supports que o jogo recomenda.</p></div>';
+      if (g.sheetErr) return `<div class="bs-sheet"><p class="bs-status err">${h(g.sheetErr)}</p></div>`;
+      const s = g.sheet;
+      if (!s) return '<div class="bs-sheet"><p class="bs-muted">Abrindo a ficha…</p></div>';
+      const dados = d => Object.entries(d || {}).map(([k, v]) => `<span class="bs-kv"><em>${h(k.replace(/_/g, ' '))}</em>${h(v)}</span>`).join('');
+      const efeitos = s.efeitos.map(e => `<div class="bs-sh-eff">
+          <h5>${h(e.nome)}</h5>
+          ${e.descricao && e.descricao !== s.descricao ? `<p>${h(e.descricao)}</p>` : ''}
+          ${Object.keys(e.dados || {}).length ? `<div class="bs-kvs">${dados(e.dados)}</div>` : ''}
+          ${e.linhas.length ? `<ul class="bs-sh-lines">${e.linhas.map(l => `<li>${h(l.texto)}${l.nivel ? ` <small title="linha da gema no nível ${l.nivel}">nv ${l.nivel}</small>` : ''}${l.nivel1 ? `<div class="bs-sh-lv1">nível 1: ${h(l.nivel1)}</div>` : ''}</li>`).join('')}</ul>` : ''}
+          ${e.armas.length ? `<p class="bs-muted">Armas: ${h(e.armas.join(', '))}</p>` : ''}
+          ${e.tipos.length ? `<div class="bs-chipset"><em>tipos</em>${e.tipos.map(t => `<span class="bs-t tipo ${/^Cannot|NotApplied|^No[A-Z]/.test(t.replace(/ /g, '')) ? 'neg' : ''}">${h(t)}</span>`).join('')}</div>` : ''}
+        </div>`).join('');
+      return `<div class="bs-sheet" data-c="${h(s.cor)}">
+        <div class="bs-sh-head">${s.icone ? `<img src="${h(s.icone)}" alt="">` : ''}<div><h3>${h(s.nome)}</h3>
+          <div class="bs-badges"><span class="bs-badge">${s.tier ? 'Tier ' + s.tier : s.tipo === 'META' ? 'Spirit' : 'concedida'}</span>
+          ${s.categorias.map(c => `<span class="bs-badge">${h(c)}</span>`).join('')}<span class="bs-badge attr" data-c="${h(s.cor)}">${h(s.atributo)}</span></div></div></div>
+        ${s.descricao ? `<p class="bs-sh-desc">${h(s.descricao)}</p>` : ''}
+        <div class="bs-chipset"><em>tags</em>${s.tags.map(t => `<button type="button" class="bs-t tag ${g.tags.has(t) ? 'on' : ''}" data-g="tag" data-tag="${h(t)}" title="Filtrar a galeria por esta tag">${h(t)}</button>`).join('')}</div>
+        ${efeitos}
+        ${s.supports_recomendados.length ? `<h5 class="bs-sh-h">Supports recomendados pelo jogo</h5><div class="bs-recs">${s.supports_recomendados.map(r => `<span class="bs-rec">${r.icone ? `<img src="${h(r.icone)}" alt="" loading="lazy">` : ''}${h(r.nome)}</span>`).join('')}</div>` : ''}
+        ${s.keywords.length ? `<h5 class="bs-sh-h">Keywords que o núcleo vai ter</h5><div class="bs-chipset">${s.keywords.map(k => `<span class="bs-t rel" title="origem: ${h(k.origem)}">${h(k.nome)}</span>`).join('')}</div>` : ''}
+        <div class="bs-row"><button type="button" class="bs-primary" data-g="use">Usar ${h(s.nome)} no núcleo</button></div>
+        <p class="bs-muted" style="font-size:10px">Fonte: RePoE (skill_gems, skills); arte do image.ggpk.exposed. Linhas por nível da gema, não do personagem.</p></div>`;
+    }
+
+    function draw() {
+      if (!g.data) { host.innerHTML = `<p class="bs-muted">${g.busy ? 'Abrindo a galeria de gems…' : ''}</p>`; return; }
+      const rows = visible(), d = g.data;
+      const chip = (act, val, label, on, extra = '') => `<button type="button" class="bs-gf ${on ? 'on' : ''}" data-g="${act}" data-v="${h(val)}" ${extra}>${label}</button>`;
+      const tags = g.allTags ? d.tags : d.tags.slice(0, TAGS_SHOWN);
+      host.innerHTML = `<div class="bs-gfilters">
+          <div class="bs-gfrow"><em>Atributo</em>${ATTR.map(([v, l]) => chip('attr', v, l, g.attr === v, v ? `data-c="${v}"` : '')).join('')}
+            <input type="search" class="bs-gq" value="${h(g.q)}" placeholder="filtrar (opcional)" aria-label="Filtrar gems por palavra"></div>
+          <div class="bs-gfrow"><em>Categoria</em>${chip('cat', '', 'Todas', !g.cat)}${d.categorias.map(c => chip('cat', c, h(c), g.cat === c)).join('')}${chip('cat', '__granted', 'Concedidas', g.cat === '__granted')}</div>
+          <div class="bs-gfrow"><em>Tags</em>${tags.map(([t, n]) => chip('tagf', t, `${h(t)} <b>${n}</b>`, g.tags.has(t))).join('')}
+            <button type="button" class="bs-link" data-g="moretags">${g.allTags ? 'menos tags' : `+${d.tags.length - TAGS_SHOWN} tags`}</button>
+            ${g.tags.size || g.attr || g.cat || g.q ? '<button type="button" class="bs-link" data-g="clear">limpar filtros</button>' : ''}</div>
+        </div>
+        <div class="bs-gcount">${rows.length} de ${d.skills.length} gems${g.tags.size ? ' com ' + [...g.tags].map(h).join(' + ') : ''}</div>
+        <div class="bs-gbody"><div class="bs-glist">${grid(rows)}</div>${sheetHtml()}</div>`;
+    }
+
+    async function openSheet(name) {
+      g.sel = name; g.sheetErr = '';
+      g.sheet = sheets[name] || null;
+      draw();
+      if (g.sheet) return;
+      try { g.sheet = sheets[name] = await api('ficha', {nome: name}); }
+      catch (e) { g.sheetErr = e.message; }
+      if (g.sel === name) draw();
+    }
+
+    host.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-g]');
+      if (!b || !host.contains(b)) return;
+      const act = b.dataset.g, v = b.dataset.v;
+      if (act === 'pick') { openSheet(b.dataset.name); return; }
+      if (act === 'use') { onPick(g.sheet); return; }
+      if (act === 'attr') g.attr = v;
+      else if (act === 'cat') g.cat = v;
+      else if (act === 'tagf' || act === 'tag') { const t = v || b.dataset.tag; g.tags.has(t) ? g.tags.delete(t) : g.tags.add(t); }
+      else if (act === 'moretags') g.allTags = !g.allTags;
+      else if (act === 'clear') { g.attr = ''; g.cat = ''; g.q = ''; g.tags.clear(); }
+      draw();
+    });
+    host.addEventListener('input', ev => {
+      if (!ev.target.classList.contains('bs-gq')) return;
+      g.q = ev.target.value;
+      const pos = ev.target.selectionStart;
+      draw();
+      const inp = host.querySelector('.bs-gq'); inp.focus(); inp.setSelectionRange(pos, pos);
+    });
+    // ícone que não carrega (sem rede) some em vez de quebrar o cartão; CSP não deixa onerror inline
+    host.addEventListener('error', ev => { if (ev.target.tagName === 'IMG') ev.target.style.visibility = 'hidden'; }, true);
+
+    return {
+      async load() {
+        if (g.data || g.busy) return;
+        g.busy = true; draw();
+        try { g.data = await api('galeria'); } catch (e) { host.innerHTML = `<p class="bs-status err">${h(e.message)}</p>`; return; }
+        finally { g.busy = false; }
+        draw();
+      },
+      reset() { g.sel = ''; g.sheet = null; if (g.data) draw(); }
+    };
+  }
+
+  function initPage() {
+    const el = id => document.getElementById(id);
+    if (!el('brainstormWorkspace')) return;
+    const root = el('bsRoot');
+    let current = null;
+
+    async function api(op, params = {}) {
+      const r = await fetch('/api/lab/brainstorm', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Local-App': 'poe2-explorer'},
+        body: JSON.stringify({op, ...params})});
+      const j = await r.json().catch(() => ({error: `HTTP ${r.status}`}));
+      if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      return j;
+    }
+    const status = (text, err = false) => { el('bsStatus').textContent = text; el('bsStatus').classList.toggle('err', err); };
+    const opts = () => ({editable: true,
+      onOp: ops => api('editar', {nome: current, ops, completo: true}),
+      onTest: id => api('testar', {nome: current, id, completo: true}),
+      onMeasure: nivel => api('medir', {nome: current, nivel, completo: true}),
+      onPromote: () => api('promover', {nome: current}),
+      onReload: () => api('ver', {nome: current, completo: true}),
+      onOptions: p => api('opcoes', p),
+      onEntity: p => api('entidade', p)});
+
+    async function refreshList(select) {
+      const d = await api('listar');
+      const pick = el('bsPick');
+      pick.innerHTML = '<option value="">Escolha um brainstorm…</option>' + d.builds.map(b =>
+        `<option value="${h(b.nome)}">${h(b.nome)} · ${h((b.skills || []).join(' + '))} · ${b.vetores} vetores${b.tem_etapas ? ' · tem etapas' : ''}</option>`).join('');
+      if (select) pick.value = select;
+      if (!d.builds.length) openNew(true);
+      return d.builds;
+    }
+    function show(state) { root._bs = null; root.innerHTML = ''; render(root, state, opts()); }
+    async function openOne(nome) {
+      if (!nome) { root.innerHTML = ''; current = null; return; }
+      status('Abrindo…');
+      try {
+        const d = await api('ver', {nome, completo: true});
+        current = nome; show(d.estado);
+        status(`Quadro salvo também em ${d.html} (abre fora do Finder).`);
+      } catch (e) { status(e.message, true); }
+    }
+
+    el('openBrainstorm').addEventListener('click', async () => {
+      window.setAppMode('brainstorm');
+      try { await refreshList(current); } catch (e) { status(e.message, true); }
+    });
+    el('bsBack').addEventListener('click', () => window.setAppMode('finder'));
+    el('bsPick').addEventListener('change', e => openOne(e.target.value));
+    const form = el('bsNew');
+    const gal = gallery(el('bsGallery'), api, sheet => {
+      form.elements.skill.value = sheet.nome;
+      if (!form.elements.nome.value) form.elements.nome.placeholder = sheet.nome.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      el('bsPicked').innerHTML = `${sheet.icone ? `<img src="${h(sheet.icone)}" alt="">` : ''}<div><span class="eyebrow">NÚCLEO</span><strong>${h(sheet.nome)}</strong>
+        <small>${sheet.keywords.length} keywords: ${sheet.keywords.map(k => h(k.nome)).join(', ')}</small></div>
+        <button type="button" class="secondary" id="bsRepick">Trocar skill</button>`;
+      el('bsGallery').hidden = true; el('bsNewFields').hidden = false;
+      form.elements.interacao.focus();
+    });
+    el('bsPicked').addEventListener('click', ev => {
+      if (ev.target.id !== 'bsRepick') return;
+      el('bsGallery').hidden = false; el('bsNewFields').hidden = true; form.elements.skill.value = '';
+    });
+    function openNew(show) {
+      form.hidden = !show;
+      if (show) { const has = !!form.elements.skill.value; el('bsGallery').hidden = has; el('bsNewFields').hidden = !has; gal.load(); }
+    }
+    el('bsShowNew').addEventListener('click', () => openNew(form.hidden));
+    el('bsNew').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(ev.target).entries());
+      if (!d.skill) { status('Escolha a skill do núcleo na galeria.', true); return; }
+      const btn = ev.target.querySelector('button[type=submit]');
+      btn.disabled = true; status('Lendo a skill no catálogo…');
+      try {
+        const out = await api('criar', {nome: d.nome || d.skill, skill: d.skill, interacao: d.interacao, por_que: d.por_que,
+          keywords: list(d.keywords), pecas: list(d.pecas), sugerir: !!d.sugerir, completo: true});
+        ev.target.reset(); form.elements.skill.value = ''; form.hidden = true; el('bsGallery').hidden = false; el('bsNewFields').hidden = true; gal.reset();
+        await refreshList(out.estado.nome);
+        current = out.estado.nome; show(out.estado);
+        status(`Criado com ${out.estado.keywords.length} keywords da skill. Clique numa keyword ou numa tag para abrir as opções.`);
+      } catch (e) { status(e.message, true); }
+      finally { btn.disabled = false; }
+    });
+  }
+
+  window.Brainstorm = {render, validated};
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPage); else initPage();
+  }
+})();
+
+Brainstorm.render(document.getElementById('bsRoot'), JSON.parse(document.getElementById('bsData').textContent), {editable:false});</script></body></html>

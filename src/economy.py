@@ -140,6 +140,29 @@ _PLAIN = [(name, cat, re.compile(r"(?<![\w'])(?:" + pat + r")(?![\w])", re.I))
 CATEGORY = {name: cat for name, cat in TAG_RESOURCES.values()}
 CATEGORY.update({name: cat for name, (cat, _pat) in PLAIN_RESOURCES.items()})
 
+
+
+def register_resources(extra: dict[str, list | tuple]) -> list[str]:
+    """Acrescenta recursos simples ({nome: [categoria, regex]}) ao léxico em tempo de execução.
+
+    Usado pela camada de notas de patch (`src.patch_layer`): termos novos do jogo (Decay, Valour, ...) que o RePoE
+    instalado ainda não traz. Um nome já existente é ignorado. Devolve os nomes acrescentados."""
+    novos = []
+    for name, val in (extra or {}).items():
+        if name in PLAIN_RESOURCES or name in CATEGORY or not isinstance(val, (list, tuple)) or len(val) != 2:
+            continue
+        cat, pat = val
+        try:
+            rx = re.compile(r"(?<![\w'])(?:" + pat + r")(?![\w])", re.I)
+        except re.error:
+            continue
+        PLAIN_RESOURCES[name] = (cat, pat)
+        _PLAIN.append((name, cat, rx))
+        CATEGORY[name] = cat
+        novos.append(name)
+    return novos
+
+
 _MARKUP = re.compile(r"\[([^\]|]+)(?:\|([^\]]*))?\]")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z])|\n+")
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
@@ -957,7 +980,11 @@ def current_map() -> EconomyMap:
     global _cached
     from src import storage
     meta = storage.meta()
-    stamp = json.dumps(meta, sort_keys=True, ensure_ascii=False)
+    try:
+        from src import patch_layer
+    except Exception:  # pragma: no cover
+        patch_layer = None
+    stamp = json.dumps(meta, sort_keys=True, ensure_ascii=False) + "|" + (patch_layer.carimbo() if patch_layer else "")
     with _lock:
         if _cached and _cached[0] == stamp:
             return _cached[1]
@@ -968,6 +995,12 @@ def current_map() -> EconomyMap:
         extra, extra_info = pob_records()
         info.update(extra_info)
         records = [r for r in (record_from_entity(e) for e in entities) if r] + extra
+        if patch_layer is not None:
+            # camada de notas de patch: texto das notas sobre as peças (hipótese; o PoB continua na versão anterior)
+            register_resources(patch_layer.recursos_extras())
+            records, camada_info = patch_layer.aplicar(records)
+            if camada_info:
+                info["camada"] = camada_info
         try:
             from src.lab import data
             quality = data.quality_effects()

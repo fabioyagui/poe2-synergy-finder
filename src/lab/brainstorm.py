@@ -18,6 +18,7 @@ mesmo desenho de `web/brainstorm.js`).
 """
 from __future__ import annotations
 
+import html as html_mod
 import json
 import re
 import unicodedata
@@ -277,8 +278,56 @@ def save(state: dict) -> dict:
     folder = folder_of(state["nome"])
     folder.mkdir(parents=True, exist_ok=True)
     (folder / FILE).write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (folder / HTML).write_text(render_html(state), encoding="utf-8")
+    html = render_html(state)
+    (folder / HTML).write_text(html, encoding="utf-8")
+    mirror_board(state["nome"], html)
     return state
+
+
+# Pasta rastreada no git com uma cópia de cada quadro (brainstorm.html) e um índice: para abrir no Deck ou em outro PC
+# depois de um pull, sem o Finder rodando. `builds-teste/` continua sendo a fonte (brainstorm.json fica lá).
+def _quadros_dir() -> Path:
+    return EXPORT_DIR.parent / "quadros"  # ao lado de builds-teste (nos testes, ao lado da pasta temporária)
+
+
+def mirror_board(nome: str, html: str | None = None) -> Path:
+    QUADROS_DIR = _quadros_dir()
+    QUADROS_DIR.mkdir(parents=True, exist_ok=True)
+    if html is None:
+        html = (folder_of(nome) / HTML).read_text(encoding="utf-8")
+    dest = QUADROS_DIR / f"{slug(nome)}.html"
+    dest.write_text(html, encoding="utf-8")
+    write_boards_index()
+    return dest
+
+
+def write_boards_index() -> Path:
+    QUADROS_DIR = _quadros_dir()
+    QUADROS_DIR.mkdir(parents=True, exist_ok=True)
+    rows = list_all()
+    for r in rows:
+        src = folder_of(r["nome"]) / HTML
+        dest = QUADROS_DIR / f"{slug(r['nome'])}.html"
+        if src.exists() and (not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime):
+            dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+    rows.sort(key=lambda r: (r.get("atualizado") or ""), reverse=True)
+    items = "".join(
+        f'<li><a href="{html_mod.escape(slug(r["nome"]))}.html"><strong>{html_mod.escape(r["nome"])}</strong></a>'
+        f'<span class="m"> · {html_mod.escape(", ".join(r["skills"]))} · {r["vetores"]} vetores · {r["validadas"]} keyword(s) validada(s)'
+        f' · {html_mod.escape(r.get("atualizado") or "")}</span>'
+        f'{("<p>" + html_mod.escape(_short(r["interacao"])) + "</p>") if r.get("interacao") else ""}</li>'
+        for r in rows)
+    page = ("<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>Quadros de brainstorm</title><style>:root{color-scheme:dark}body{background:#0c1016;color:#e8edf4;font:15px/1.5 system-ui,sans-serif;"
+            "margin:0;padding:24px;max-width:900px}h1{color:#e1b867;font-size:22px}ul{list-style:none;padding:0}li{border:1px solid #293647;"
+            "border-radius:10px;padding:12px 14px;margin:10px 0;background:#121923}a{color:#79b7fb;text-decoration:none}.m{color:#9aaac0;font-size:13px}"
+            "p{margin:6px 0 0;color:#bac4d2;font-size:13px}.n{color:#9aaac0;font-size:12px}</style></head><body>"
+            f"<h1>Quadros de brainstorm</h1><p class=\"n\">Cópia só de leitura de cada <code>builds-teste/&lt;nome&gt;/brainstorm.html</code>, "
+            "gerada a cada save do Finder. Abre sem servidor. Tags e relações são pistas do texto do jogo; só o número do PoB confirma.</p>"
+            f"<ul>{items}</ul></body></html>")
+    out = QUADROS_DIR / "index.html"
+    out.write_text(page, encoding="utf-8")
+    return out
 
 
 def validated(state: dict) -> list[dict]:
@@ -634,7 +683,8 @@ def render_html(state: dict) -> str:
 # opção é um clique para o próximo passo.
 _catalog_provider = None
 _index_cache: dict = {}
-GROUPS = {"SUPPORT": "Supports", "SKILL": "Skills", "ARVORE": "Árvore", "ASCENDENCIA": "Ascendência", "ITEM": "Itens e joias"}
+GROUPS = {"SUPPORT": "Supports", "SKILL": "Skills", "ARVORE": "Árvore", "ASCENDENCIA": "Ascendência", "ITEM": "Itens e joias",
+          "NOTAS": "Regras das notas"}
 CATALOG_GROUP = {"SUPPORT": "SUPPORT", "SKILL": "SKILL", "META": "SKILL", "NOTABLE": "ARVORE", "KEYSTONE": "ARVORE",
                  "PASSIVE": "ARVORE", "ASCENDANCY_NODE": "ASCENDENCIA"}
 KIND_ORDER = {"SUPPORT": 0, "KEYSTONE": 1, "NOTABLE": 2, "ASCENDANCY_NODE": 3, "UNIQUE": 4, "JEWEL_UNIQUE": 5, "TIME_LOST": 6,
@@ -725,7 +775,13 @@ class Index:
             i = eco_by_id.get(e["id"])
             mapa = [{"verbo": x["verb"], "recurso": x["resource"], "conceito": _concept(x["resource"]), "texto": x.get("text", "")}
                     for x in eco_edges.get(i, []) if x["verb"] != "AMBIGUOUS"] if i is not None else []
-            self._add({"id": e["id"], "nome": e["name"], "tipo": e["kind"], "grupo": group,
+            fonte, camada = "catálogo RePoE", None
+            if i is not None and eco.records[i].get("camada"):
+                # camada de notas de patch (src/patch_layer): as linhas novas entram no texto, marcadas como hipótese
+                camada = eco.records[i]["camada"]
+                texts = texts + [t for t in camada.get("linhas_novas") or [] if t not in texts]
+                fonte = f"catálogo RePoE + notas {camada['versao']} (hipótese)"
+            self._add({"id": e["id"], "nome": e["name"], "tipo": e["kind"], "grupo": group, "camada": camada,
                        "ascendencia": e.get("ascendancy") or None, "atributo": e.get("attribute") or "",
                        "tags": list(e.get("tags") or []), "tipos": types, "regras": _dedup(rules, ("rel", "conceito")),
                        "relacoes": _dedup(rels, ("rel", "conceito")),
@@ -733,17 +789,32 @@ class Index:
                                    _dedup([dict(m, _k=m["label"].casefold().rstrip("s")) for m in mentions], ("_k",))],
                        "mapa": _dedup(mapa, ("verbo", "conceito")),
                        "textos": texts, "degrau": 4 if "lineage" in (e.get("tags") or []) else None, "copias": 1,
-                       "fonte": "catálogo RePoE", "icone": icons.get(e.get("source_id") or "", "")})
+                       "fonte": fonte, "icone": icons.get(e.get("source_id") or "", "")})
         for i, r in enumerate(eco.records):
-            if r["kind"] not in ITEM_KINDS:
+            camada = r.get("camada") if str(r["id"]).startswith("patch:") else None
+            if r["kind"] not in ITEM_KINDS and not camada:
                 continue
             mapa = [{"verbo": x["verb"], "recurso": x["resource"], "conceito": _concept(x["resource"]), "texto": x.get("text", "")}
                     for x in eco_edges.get(i, []) if x["verb"] != "AMBIGUOUS"]
+            if camada:
+                # peça que só existe no texto das notas (keystone novo, nó de ascendência nova, regra do jogo): hipótese
+                grupo = "ITEM" if r["kind"] in ITEM_KINDS else CATALOG_GROUP.get(r["kind"], "NOTAS")
+                fonte = f"notas {camada['versao']} (hipótese)"
+                if camada.get("sem_correspondencia"):
+                    fonte += ", peça não encontrada no catálogo instalado"
+                self._add({"id": r["id"], "nome": r["name"], "tipo": r["kind"], "grupo": grupo, "ascendencia": r.get("ascendancy") or None,
+                           "atributo": r.get("owner") or "", "tags": list(r.get("tags") or []), "tipos": [], "regras": [], "relacoes": [],
+                           "mencoes": [], "mapa": _dedup(mapa, ("verbo", "conceito")), "textos": list(r["lines"]),
+                           "degrau": r.get("degrau"), "copias": 1, "fonte": fonte, "camada": camada})
+                continue
+            fonte = "dados do PoB"
+            if r.get("camada"):
+                fonte += f" + notas {r['camada']['versao']} (hipótese)"
             self._add({"id": r["id"], "nome": r["name"], "tipo": r["kind"], "grupo": "ITEM", "ascendencia": None,
                        "atributo": r.get("owner") or "", "tags": list(r.get("tags") or []), "tipos": [], "regras": [], "relacoes": [],
                        "mencoes": [], "mapa": _dedup(mapa, ("verbo", "conceito")), "textos": list(r["lines"]),
-                       "degrau": r.get("degrau"), "copias": 1, "fonte": "dados do PoB", "raio": r.get("radius"),
-                       "nota": r.get("note"), "base": r.get("owner")})
+                       "degrau": r.get("degrau"), "copias": 1, "fonte": fonte, "raio": r.get("radius"),
+                       "nota": r.get("note"), "base": r.get("owner"), "camada": r.get("camada")})
         self._conditions()
 
     def _conditions(self):
@@ -1179,6 +1250,9 @@ ATTRS = ("STR", "DEX", "INT")
 _REQ_ATTR = {"strength": "STR", "dexterity": "DEX", "intelligence": "INT"}
 _CLASS_ATTR = {"Str": ("STR",), "Dex": ("DEX",), "Int": ("INT",), "StrDex": ("STR", "DEX"), "DexInt": ("DEX", "INT"),
                "StrInt": ("STR", "INT"), "StrDexInt": ATTRS}
+# Ascendências que ainda não existem no RePoE instalado (notas 1.0, 2026-12-08): classe e pasta de atributo [VERIFY]
+NEW_ASCENDANCIES = {"Knight": ("Duelist", "StrDex"), "Master at Arms": ("Duelist", "StrDex"),
+                    "Assassin": ("Shadow", "DexInt"), "Infiltrator": ("Shadow", "DexInt")}
 WEAPON_CLASSES = {"One Hand Mace": "Mace", "Two Hand Mace": "Mace", "Warstaff": "Quarterstaff", "Bow": "Bow",
                   "Crossbow": "Crossbow", "Spear": "Spear", "Claw": "Claw", "Dagger": "Dagger", "One Hand Sword": "Sword",
                   "Two Hand Sword": "Sword", "One Hand Axe": "Axe", "Two Hand Axe": "Axe", "Flail": "Flail",
@@ -1283,12 +1357,18 @@ def _ascendancies(idx, chosen: tuple) -> list:
         if it["tipo"] != "ASCENDANCY_NODE" or not it.get("ascendencia") or it["nome"] in ("", "Passive Point"):
             continue
         e = (getattr(cat, "entries", None) or {}).get(it["id"]) or {}
-        if not (e.get("is_notable") or e.get("is_keystone")):
-            continue
+        if not (e.get("is_notable") or e.get("is_keystone") or it.get("camada")):
+            continue  # nó da camada de notas (ascendência nova): entra como hipótese
         nodes.setdefault(it["ascendencia"], []).append({"id": it["id"], "nome": it["nome"], "textos": it["textos"],
-                                                        "mapa": _mapa_curto(it), "tags": it["tags"]})
+                                                        "mapa": _mapa_curto(it), "tags": it["tags"],
+                                                        "fonte": it.get("fonte") if it.get("camada") else ""})
     out = []
-    for key, r in _ascendancy_rows().items():
+    rows = dict(_ascendancy_rows())
+    for name, (cls, folder) in NEW_ASCENDANCIES.items():
+        # ascendência que só existe na camada de notas: card sem imagem, marcado como hipótese
+        if name in nodes and not any((r.get("name") or "") == name for r in rows.values()):
+            rows["notas:" + name] = {"name": name, "character": [f"Art/2DArt/{folder}/x", cls], "hipotese": True}
+    for key, r in rows.items():
         name = r.get("name") or ""
         if not name or "DNT" in name or r.get("disabled"):
             continue
@@ -1299,10 +1379,22 @@ def _ascendancies(idx, chosen: tuple) -> list:
         if fit not in ("exato", "parcial"):
             continue
         ns = sorted(nodes.get(name, []), key=lambda n: n["nome"])
+        # o que a ascendência mexe, somado dos seus notáveis: recursos do mapa (com quantos nós tocam cada um) e tags
+        recursos: dict[tuple, dict] = {}
+        for n in ns:
+            for m in n["mapa"]:
+                k = (m["verbo"], m["conceito"])
+                row = recursos.setdefault(k, dict(m, nos=0))
+                row["nos"] += 1
+        tags: dict[str, int] = {}
+        for n in ns:
+            for t in n["tags"]:
+                tags[t] = tags.get(t, 0) + 1
         out.append({"id": "asc:" + key, "nome": name, "classe": ch[1] if len(ch) > 1 else "", "tipo": "ASCENDENCIA",
                     "atributos": list(have), "encaixe": fit, "imagem": assets.image_url(r.get("passive_tree_image") or "").replace("format=png", "format=jpg"),
-                    "frase": r.get("flavour_text") or "", "nos": ns,
-                    "mapa": _dedup([m for n in ns for m in n["mapa"]], ("verbo", "conceito"))})
+                    "frase": r.get("flavour_text") or "", "nos": ns, "hipotese": bool(r.get("hipotese")),
+                    "mapa": sorted(recursos.values(), key=lambda m: (-m["nos"], m["recurso"])),
+                    "tags": [t for t, _n in sorted(tags.items(), key=lambda x: (-x[1], x[0]))]})
     out.sort(key=lambda a: (a["encaixe"] != "exato", a["classe"], a["nome"]))
     return out
 

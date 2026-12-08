@@ -813,12 +813,15 @@
     function cardAsc(a) {
       const open = e.open.has(a.id) || !!e.foco || !!e.q;
       const nodes = a.nos.filter(n => !e.foco || touches(n, e.foco)).filter(n => !e.q || plain(n.nome + ' ' + n.textos.join(' ')).includes(plain(e.q)) || plain(a.nome).includes(plain(e.q)));
+      // o que a ascendência mexe (somado dos notáveis): recurso do mapa com quantos nós tocam, e as tags; clique filtra
+      const ascMap = (a.mapa || []).map(m => `<button type="button" class="bs-t rel ${REL_CLASS[m.verbo] || ''} ${e.foco?.conceito === m.conceito ? 'on' : ''}" data-e="foco" data-v="${h(m.conceito)}" data-l="${h(m.recurso)}" title="${m.nos} notável(is) desta ascendência mexe(m) com ${h(m.recurso)}; clique para ver tudo que mexe"><b>${h(REL[m.verbo] || m.verbo)}</b>${h(m.recurso)}${m.nos > 1 ? ` <i>${m.nos}</i>` : ''}</button>`).join('');
       return `<article class="bs-ecard asc" data-k="ASCENDANCY_NODE">
         ${a.imagem ? `<img class="bs-eart" src="${h(a.imagem)}" alt="" loading="lazy">` : ''}
-        <div class="bs-ehead"><div><strong>${h(a.nome)}</strong><span class="bs-esub">${h(a.classe)}</span></div><span class="bs-badges">${attrBadges(a.atributos)}<span class="bs-badge" title="${h(FIT_TIP[a.encaixe])}">${h(a.encaixe)}</span></span></div>
+        <div class="bs-ehead"><div><strong>${h(a.nome)}</strong><span class="bs-esub">${h(a.classe)}</span></div><span class="bs-badges">${attrBadges(a.atributos)}<span class="bs-badge" title="${h(FIT_TIP[a.encaixe])}">${h(a.encaixe)}</span>${a.hipotese ? '<span class="bs-badge" title="Ascendência lida só das notas de patch: hipótese de texto, sem dados do RePoE/PoB">notas · hipótese</span>' : ''}</span></div>
         ${a.frase ? `<p class="bs-efrase">${h(a.frase)}</p>` : ''}
+        ${row('mexe com', ascMap)}${row('tags', tagChips(a.tags))}
         <details data-id="${h(a.id)}" ${open ? 'open' : ''}><summary>${nodes.length} de ${a.nos.length} notáveis${open ? '' : ': ' + h(a.nos.map(n => n.nome).join(' · '))}</summary>
-          ${nodes.map(n => `<div class="bs-enode"><div class="bs-ehead"><strong>${h(n.nome)}</strong>${mesaBtn(n.id)}</div>${linesOf(n.textos)}${row('mapa', mapChips(n.mapa))}</div>`).join('')}
+          ${nodes.map(n => `<div class="bs-enode"><div class="bs-ehead"><strong>${h(n.nome)}${n.fonte ? `<span class="bs-esub"> · ${h(n.fonte)}</span>` : ''}</strong>${mesaBtn(n.id)}</div>${linesOf(n.textos)}${row('mapa', mapChips(n.mapa))}</div>`).join('')}
         </details></article>`;
     }
     function cardWeapon(w) {
