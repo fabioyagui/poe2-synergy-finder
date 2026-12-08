@@ -154,6 +154,11 @@ class MecanicasTests(unittest.TestCase):
         self.assertTrue(mecanicas.apagar("breach-jado"))
         self.assertFalse(mecanicas.apagar("breach-jado"))
 
+    def test_slug_drops_accents_and_market_group_exists(self):
+        self.assertEqual(mecanicas._slug("Atos 1-3: stash pública"), "atos-1-3-stash-publica")
+        self.assertEqual({m["id"] for m in mecanicas.CATALOGO if m["grupo"] == "mercado"},
+                         {"exchange_flip", "investimento", "live_search", "craft_venda"})
+
     def test_survey_lists_names_states_and_mechanics(self):
         mecanicas.SURVEY.write_text("# T\n## Levantamento de x\ntexto\n## Trial of Chaos\n- Estado: ideia\n"
                                     "## 200% Delirium Abyss\n- Estado: pendente de teste\n## <nome>\n- Estado: x\n",

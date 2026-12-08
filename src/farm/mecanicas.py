@@ -20,6 +20,7 @@ import json
 import re
 import statistics
 import time
+import unicodedata
 from pathlib import Path
 
 from src import storage
@@ -43,6 +44,7 @@ GRUPOS = {
     "mapa": "Conteúdo dentro do mapa",
     "chefes": "Chefes e progressão do atlas",
     "fora": "Fora dos mapas",
+    "mercado": "Trade e exchange (sem mapa)",
 }
 
 # Palavras no id do stat (ou no texto em inglês) que ligam uma passiva de mestre a uma mecânica.
@@ -192,6 +194,45 @@ CATALOGO = [
      "entrada": "Djinn Barya.", "saidas": "Relics, moeda.", "exchange": ["Fragments"],
      "alavancas": ["Relics equipadas"], "contar": ["Runs", "Andar final"],
      "verificar": "Saídas no 1.0 [VERIFY]"},
+    # ---- trade e exchange: lucro sem rodar conteúdo; precisa de gold para as taxas ----
+    {"id": "exchange_flip", "nome": "Currency Exchange: spreads e três vias", "grupo": "mercado", "icone": None,
+     "subarvore": None,
+     "resumo": "Ordens no exchange abaixo e acima do preço do meio; volta por três moedas (ex.: Alch -> Regal -> Ex) "
+               "em vez de duas. Maior nos dias 1-2, quando ninguém sabe o preço.",
+     "entrada": "Exchange liberado no Ato 4; gold para as taxas; antes disso, pares de moeda numa stash pública.",
+     "saidas": "Exalted e Divine.", "exchange": [],
+     "alavancas": ["Gold acumulado para taxa (vender raros ao vendedor)", "As 10 vagas de ordem ocupadas",
+                   "Horário: comprar quando US/EU dormem, vender quando acordam [VERIFY]"],
+     "contar": ["Gold gasto em taxa", "Ordens fechadas", "Ex/div no começo e no fim (mesma cotação)"],
+     "verificar": "Spread das primeiras horas não aparece no histórico diário do poe.ninja"},
+    {"id": "investimento", "nome": "Investimento: comprar e segurar", "grupo": "mercado", "icone": None,
+     "subarvore": None,
+     "resumo": "Comprar nos primeiros dias o que o histórico mostra subindo na liga (Chaos Orb, omens de craft, "
+               "Perfect Chaos, Hinekora's Lock) e vender semanas depois. Exalted perde valor contra Divine o tempo todo.",
+     "entrada": "Divines ou Exalted livres na semana 1.", "saidas": "Divine.",
+     "exchange": ["Currency", "Ritual", "Abyss", "Fragments"],
+     "alavancas": ["Dia da compra", "Dia da venda", "Comparar com a mesma semana da liga anterior (aba Preços)"],
+     "contar": ["Preço de compra e de venda com data", "Quantidade", "Ganho em divine contra só guardar divine"],
+     "verificar": "Calendário de duas ligas 0.5 só; patch muda demanda (ex.: sockets de joia na árvore da 1.0)"},
+    {"id": "live_search", "nome": "Live search: uniques e joias abaixo do preço", "grupo": "mercado", "icone": None,
+     "subarvore": None,
+     "resumo": "Busca ao vivo no trade com preço máximo: uniques de leveling no dia 1, joias e uniques de endgame "
+               "(Prism of Belief, Megalomaniac, Timeless) na semana 1-2. Comprar o que aparece barato e revender.",
+     "entrada": "Capital e um filtro de uma build que você conhece bem.", "saidas": "Divine; itens que você usa.",
+     "exchange": [],
+     "alavancas": ["Filtro de uma build conhecida (notáveis ofensivos difíceis de alcançar)",
+                   "Só comprar item que você usaria se não vender"],
+     "contar": ["Compras", "Vendas e preço", "Itens parados ou vendidos com perda"],
+     "verificar": "Nomes de itens e preços são da 0.5 [VERIFY na 1.0]"},
+    {"id": "craft_venda", "nome": "Craft para vender: gems e nichos", "grupo": "mercado", "icone": None,
+     "subarvore": None,
+     "resumo": "Gems de skill meta com 20% e 5 sockets corrompidas atrás de +1 ou 23%; supports exatas cortadas das "
+               "Uncut; uniques com anoint ou socket novo da temporada. Satura quando fica público.",
+     "entrada": "Uncut Skill/Support Gems, Gemcutter's Prism, Perfect Jeweller's Orb, Vaal Orb.",
+     "saidas": "Gems prontas, itens craftados.", "exchange": ["UncutGems"],
+     "alavancas": ["Gem da skill mais usada da liga (poe.ninja)", "Custo por tentativa contra o preço de cada resultado"],
+     "contar": ["Tentativas", "Resultados (+1, 23%, ruim revendível, perdido)", "Custo e receita"],
+     "verificar": "Chance de +1 na Vaal e regras de corrupção na 1.0 [VERIFY]"},
 ]
 
 
@@ -297,7 +338,8 @@ def _save(rows: list[dict]):
 
 
 def _slug(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "estrategia"
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()  # "pública" -> "publica"
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-") or "estrategia"
 
 
 def validar(st: dict, atlas: dict | None = None) -> list[str]:

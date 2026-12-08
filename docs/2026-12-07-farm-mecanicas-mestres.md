@@ -42,10 +42,11 @@ início (missão das 4 Great Beasts); Jado ao completar um mapa de anomalia (mis
 
 ## Catálogo de mecânicas
 
-`mecanicas.CATALOGO` tem 20 mecânicas em quatro grupos: com subárvore no atlas (Breach, Expedition, Delirium, Ritual,
+`mecanicas.CATALOGO` tem 24 mecânicas em cinco grupos: com subárvore no atlas (Breach, Expedition, Delirium, Ritual,
 Abyss, Incursion), conteúdo do mapa (essências, caixas-forte, santuários, exilados, espíritos Azmeri, monstros raros e
 mágicos, corrupção), chefes e progressão (chefes de mapa, cidadelas e chefes supremos, exploração do atlas, tábuas,
-itens excepcionais) e fora dos mapas (Trial of Chaos, Trial of the Sekhemas). Cada uma tem entrada, saídas, alavancas,
+itens excepcionais), fora dos mapas (Trial of Chaos, Trial of the Sekhemas) e, desde 2026-12-08, trade e exchange sem
+mapa (spreads e três vias no exchange, investimento de comprar e segurar, live search, craft para vender). Cada uma tem entrada, saídas, alavancas,
 o que contar numa sessão (além de duração, rodadas, custo e receita) e os tipos do exchange onde a saída aparece. O
 texto escrito à mão é resumo; o que não veio dos dados está marcado [VERIFY]. Incursion aparece no cliente sem notas
 lidas: tudo pendente.
