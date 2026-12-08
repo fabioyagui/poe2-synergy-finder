@@ -33,8 +33,14 @@ HTML = "brainstorm.html"
 VERSION = 1
 
 # Estados de um vetor. `ideia` só existe aqui (ainda não testado); os outros são os do juiz (`judge.ANCHOR_STATES`).
-STATES = ("ideia", "pendente", "funciona", "não funciona", "caro demais")
-TESTED = ("pendente", "funciona", "não funciona", "caro demais")
+# `enchimento`: fica no link por outra razão que não o dano (cor para Gem Studded, efeito de ascendência) e entra na
+# medição; `atrapalha`: quebra a interação (added fire na Oil Grenade) e sai do fluxo, como os descartados
+# (josiahyeet, 2026-12-08: supports obrigatórios, flexíveis e de enchimento; lista de modificadores proibidos).
+STATES = ("ideia", "pendente", "funciona", "enchimento", "atrapalha", "não funciona", "caro demais")
+TESTED = ("pendente", "funciona", "enchimento", "atrapalha", "não funciona", "caro demais")
+# Campos do núcleo. `dano`: de que é feito o dano e o que o lê, antes das keywords; `premissa`: a jogabilidade que a
+# build promete (tap sem timing, 1 botão), que uma nota de patch pode quebrar sem tirar dano (josiahyeet, 2026-12-08).
+CORE_TEXT = ("interacao", "por_que", "dano", "premissa")
 
 # Tags que descrevem a gem, não o que a escala.
 GENERIC_TAGS = {"dexterity", "strength", "intelligence", "grants_active_skill", "buff", "persistent", "trigger",
@@ -256,7 +262,7 @@ def suggest(eco, skill_index: int, keyword: dict, taken: set, quotas=None, compa
 def _empty(nome: str) -> dict:
     today = date.today().isoformat()
     return {"versao": VERSION, "nome": slug(nome), "criado": today, "atualizado": today,
-            "nucleo": {"interacao": "", "skills": [], "pecas": [], "por_que": ""},
+            "nucleo": {"interacao": "", "skills": [], "pecas": [], "por_que": "", "dano": "", "premissa": ""},
             "keywords": [], "vetores": [], "arvore": {"regioes": [], "notas": ""},
             "defesa": {"estrutura": "", "porque": ""}, "outros": [], "notas": [], "testes": []}
 
@@ -274,7 +280,10 @@ def load(nome: str) -> dict:
                 (path.parent / HTML).write_text(board.read_text(encoding="utf-8"), encoding="utf-8")
         else:
             raise ValueError(f"sem brainstorm em {path.parent.name}: crie com op 'criar'")
-    return json.loads(path.read_text(encoding="utf-8"))
+    state = json.loads(path.read_text(encoding="utf-8"))
+    for key in CORE_TEXT:  # quadros de antes de 2026-12-08 não têm dano nem premissa
+        state.setdefault("nucleo", {}).setdefault(key, "")
+    return state
 
 
 def _next_id(state: dict) -> str:
@@ -375,7 +384,7 @@ def summary(state: dict, full: bool = False) -> dict:
 
 # ---------- operações ----------
 def create(eco, nome: str, skill: str, interacao: str = "", keywords=(), pecas=(), por_que: str = "",
-           refazer: bool = False, quotas=None, sugerir: bool = False) -> dict:
+           refazer: bool = False, quotas=None, sugerir: bool = False, dano: str = "", premissa: str = "") -> dict:
     """Núcleo e keywords da skill. Com `sugerir`, pré-preenche vetores `ideia` do mapa; sem, as opções ficam no
     explorador (`options`) para o autor escolher uma a uma."""
     path = folder_of(nome) / FILE
@@ -384,7 +393,7 @@ def create(eco, nome: str, skill: str, interacao: str = "", keywords=(), pecas=(
     si, record = _record(eco, skill)
     state = _empty(nome)
     state["nucleo"] = {"interacao": interacao, "skills": [record["name"]], "pecas": [p for p in pecas if str(p).strip()],
-                       "por_que": por_que}
+                       "por_que": por_que, "dano": dano, "premissa": premissa}
     state["keywords"] = keywords_of(eco, si, keywords)
     if not sugerir:
         return save(state)
@@ -475,7 +484,7 @@ def edit(eco, nome: str, ops: list) -> dict:
             state["vetores"] = [v for v in state["vetores"] if v["keyword"] != name]
             log.append(f"keyword {name} removida com os vetores")
         elif kind == "nucleo":
-            for key in ("interacao", "por_que"):
+            for key in CORE_TEXT:
                 if key in op:
                     state["nucleo"][key] = str(op[key] or "")
             for key in ("skills", "pecas"):
@@ -613,7 +622,7 @@ def promote(nome: str, trilha: str | None = None) -> dict:
     state = load(nome)
     folder = folder_of(state["nome"])
     vectors = [v for v in state["vetores"] if v["estado"] in TESTED]
-    lines = ["Estados: funciona | não funciona | caro demais | pendente. Gerado do brainstorm.json "
+    lines = ["Estados: funciona | enchimento | atrapalha | não funciona | caro demais | pendente. Gerado do brainstorm.json "
              f"({date.today().isoformat()}); vetores ainda em 'ideia' ficam fora."]
     for v in vectors:
         tail = "; ".join(x for x in (v.get("motivo"), v.get("medida")) if x)
@@ -623,6 +632,11 @@ def promote(nome: str, trilha: str | None = None) -> dict:
     if d.get("estrutura"):
         porque = d.get("porque", "").strip()
         sections["Defesa"] = d["estrutura"].strip().rstrip(".") + (f", porque {porque}" if porque and not re.match(r"(?i)porque|pois", porque) else (f", {porque}" if porque else "")) + "."
+    n = state["nucleo"]
+    premise = [f"- {label}: {n[key].strip()}" for key, label in (("dano", "Dano"), ("premissa", "Jogabilidade"))
+               if str(n.get(key) or "").strip()]
+    if premise:
+        sections["Premissa"] = NL.join(premise)
     targets = [folder / "ancora.md"] + ([folder / "ancora-modelo.md"] if (folder / "ancora-modelo.md").exists() else [])
     written = []
     for path in targets:
@@ -636,6 +650,8 @@ def promote(nome: str, trilha: str | None = None) -> dict:
         warn.append(f"só {len(vectors)} vetor(es) fora de 'ideia': o juiz pede ao menos 2")
     if "Defesa" not in sections:
         warn.append("defesa vazia no brainstorm: a ancora.md ficou sem a seção Defesa")
+    if "Premissa" not in sections:
+        warn.append("núcleo sem dano nem premissa: a ancora.md ficou sem a seção Premissa (o juiz só avisa)")
     return {"pasta": str(folder), "arquivos": written, "vetores": len(vectors), "avisos": warn}
 
 
@@ -1479,7 +1495,7 @@ def entry_by_attributes(atributos, eco=None) -> dict:
 # ---------- medidor: o resultado final do fluxo no PoB, com o que cada vetor soma ----------
 MEASURE_FIELDS = ["CombinedDPS", "CombinedAvg", "TotalDPS", "AverageDamage", "TotalDot", "PoisonDPS", "BleedDPS",
                   "IgniteDPS", "PoisonDamage", "BleedDamage", "IgniteDamage", "TotalEHP", "Life"]
-OUT_OF_METER = {"não funciona", "caro demais"}  # descartados não entram no fluxo medido
+OUT_OF_METER = {"não funciona", "caro demais", "atrapalha"}  # descartados e proibidos não entram no fluxo medido
 MOD_KINDS = {"NOTABLE", "KEYSTONE", "PASSIVE", "ASCENDANCY_NODE"} | ITEM_KINDS
 MAX_SUPPORTS = 5  # encaixes de uma gem no fim de jogo; a campanha tem menos (o juiz cobra)
 HISTORY_MAX = 60

@@ -489,7 +489,8 @@ def act_stages(p: dict) -> dict:
 
     params: levels? [15, 30, ...] · gems? (grupos; padrão: os da sessão, sem os concedidos por item/nó) ·
     respecs? [{level, remove, add, skills, gear, motivo}] · gear? {nível: [{slot, text, degrau}]} · config? · name? · trilha? ·
-    conjunto2? [níveis] (etapas medidas com o 2º conjunto de armas empunhado: Weapon 1 Swap / Weapon 2 Swap)
+    conjunto2? [níveis] (etapas medidas com o 2º conjunto de armas empunhado: Weapon 1 Swap / Weapon 2 Swap) ·
+    gargalos? {nível: "clear|chefe|velocidade|defesa|sustentação: nota"} (o que segura a build dali em diante; vai para etapas.md)
     Grava builds-teste/<nome>/L<nível>.xml, .codigo-pob.txt, etapas.md, o arquivo de loadouts e o juiz.json.
     """
     s = _current()
@@ -720,7 +721,7 @@ def _auto_worker(nome: str, family: str, level: int, opts: dict):
 
 def act_brainstorm(p: dict) -> dict:
     """brainstorm {op, ...}: o fluxo antes do lab e do juiz (src/lab/brainstorm.py). Nunca reprova.
-    op: listar {} · criar {nome?, skill, interacao?, keywords?, pecas?, por_que?, sugerir?:false, refazer?} ·
+    op: listar {} · criar {nome?, skill, interacao?, keywords?, pecas?, por_que?, dano?, premissa?, sugerir?:false, refazer?} ·
     ver {nome, completo?} · opcoes {keyword?|q?, grupo?, skill?, offset?, limite?} · entidade {id, skill?} | {nome da skill} ·
     editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · medir {nome, nivel?:60} ·
     montar {nome, foco?:recursos|completo, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:2, nos_ascendencia?:4,
@@ -748,7 +749,8 @@ def act_brainstorm(p: dict) -> dict:
             raise ValueError("informe skill")
         state = bs.create(economy.current_map(), str(p.get("nome") or skill), skill, str(p.get("interacao") or ""),
                           p.get("keywords") or [], p.get("pecas") or [], str(p.get("por_que") or ""),
-                          bool(p.get("refazer")), sugerir=bool(p.get("sugerir")))
+                          bool(p.get("refazer")), sugerir=bool(p.get("sugerir")),
+                          dano=str(p.get("dano") or ""), premissa=str(p.get("premissa") or ""))
         return with_state(bs.summary(state), state["nome"])
     if op == "ver":
         state = bs.load(str(p.get("nome") or ""))

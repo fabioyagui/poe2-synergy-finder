@@ -399,6 +399,10 @@ def render_md(name: str, class_name: str, ascendancy: str, stages: list[dict], n
                   + (f"; ascendência: {s['pontos']['ascendencia']} nós" if s['pontos'].get("ascendencia") else "") + ".", ""]
         if s.get("respec"):
             lines += [f"Motivo: {s['respec']}.", ""]
+        if s.get("gargalo"):
+            g = s["gargalo"]
+            lines += [f"Gargalo: {g['tipo']}" + (f" ({g['nota']})" if g.get("nota") else "")
+                      + ". O próximo upgrade mira nele.", ""]
         lines += ["Gems:", ""]
         for i, group in enumerate(s["gems"], 1):
             parts = [f"{g['name']} {g['level']}" + (f"/{g['quality']}q" if g.get("quality") else "")
@@ -539,6 +543,41 @@ def parse_config(raw) -> dict[int, dict]:
             out[int(k)] = v
         return out
     return {1: raw}
+
+
+# O que segura a build naquela etapa; o próximo upgrade mira nele (josiahyeet, 2026-12-08: com dano sobrando, o
+# upgrade vai para clear ou defesa, não para mais dano).
+BOTTLENECKS = ("clear", "chefe", "velocidade", "defesa", "sustentação")
+
+
+def parse_bottlenecks(raw) -> dict[int, dict]:
+    """gargalos do pedido -> {nível: {tipo, nota}}. Aceita {"30": "chefe: falta dano em alvo único"} ou
+    {"30": {"tipo": "chefe", "nota": "..."}}; cada um vale do seu nível em diante."""
+    if raw in (None, "", {}, []):
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError('gargalos deve ser {nível: "tipo: nota"}, tipo um de ' + ", ".join(BOTTLENECKS))
+    out = {}
+    for k, v in raw.items():
+        if not str(k).isdigit() or not 1 <= int(k) <= 100:
+            raise ValueError(f"gargalos: nível inválido {k!r}")
+        if isinstance(v, dict):
+            tipo, nota = str(v.get("tipo") or ""), str(v.get("nota") or "")
+        else:
+            tipo, _, nota = str(v or "").partition(":")
+        tipo = tipo.strip().casefold()
+        if tipo == "sustentacao":
+            tipo = "sustentação"
+        if tipo not in BOTTLENECKS:
+            raise ValueError(f"gargalos[{k}]: tipo {tipo!r} desconhecido; use um de " + ", ".join(BOTTLENECKS))
+        out[int(k)] = {"tipo": tipo, "nota": nota.strip()}
+    return out
+
+
+def bottleneck_at(plan: dict[int, dict], level: int) -> dict | None:
+    """Gargalo vigente numa etapa: o do maior nível <= level."""
+    keys = [k for k in plan if k <= level]
+    return plan[max(keys)] if keys else None
 
 
 def config_at(plan: dict[int, dict], level: int) -> dict:
@@ -776,6 +815,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
     config_plan = parse_config(params.get("config"))  # condições com produtor na build, por nível
     sobra = parse_attributes(params.get("atributos"))  # atributo dos nós "+5" que sobram depois dos requisitos
     set2_levels = parse_levels(params.get("conjunto2"))  # etapas medidas com o 2º conjunto de armas
+    bottlenecks = parse_bottlenecks(params.get("gargalos"))  # o que segura a build em cada etapa
     name = safe_name(params.get("name") or session["name"]) or "lab"
     folder = Path(out_dir) / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -875,7 +915,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
         (folder / filename.replace(".xml", ".codigo-pob.txt")).write_text(pob_code(xml), encoding="utf-8")
         current = set(nodes) | set(asc_nodes)
         return {"arquivo": filename, "level": level, "respec": motivo, "config": config, "atributos": atributos,
-                "regex_vendedor": regex, "conjunto": conjunto,
+                "regex_vendedor": regex, "conjunto": conjunto, "gargalo": bottleneck_at(bottlenecks, level),
                 "pontos": {"disponiveis": budget, "usados": len(nodes), "cortados": max(0, len(planned) - len(nodes)),
                            "ascendencia": len(asc_nodes)},
                 "gems": plan, "nos_novos": names(sorted(current - previous_nodes)),

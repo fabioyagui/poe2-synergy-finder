@@ -184,6 +184,17 @@ class PureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             stages.parse_respecs([{"remove": [1]}], {1})
 
+    def test_bottlenecks_are_validated_and_apply_from_their_level(self):
+        plan = stages.parse_bottlenecks({"30": "chefe: falta dano em alvo único", "60": {"tipo": "Sustentacao", "nota": "mana"}})
+        self.assertEqual(plan, {30: {"tipo": "chefe", "nota": "falta dano em alvo único"}, 60: {"tipo": "sustentação", "nota": "mana"}})
+        self.assertIsNone(stages.bottleneck_at(plan, 15))
+        self.assertEqual(stages.bottleneck_at(plan, 45)["tipo"], "chefe")
+        self.assertEqual(stages.parse_bottlenecks(None), {})
+        with self.assertRaises(ValueError):
+            stages.parse_bottlenecks({"30": "dps"})
+        with self.assertRaises(ValueError):
+            stages.parse_bottlenecks({"abc": "clear"})
+
     def test_xml_gems_skip_granted_groups_and_items(self):
         xml = ('<PathOfBuilding2><Items activeItemSet="1"><Item id="1">\n\t\t\tRarity: RARE\nPlano\nIron Ring\nItem Level: 15\n'
                '+8 to Strength\n\t\t</Item><Item id="2">Rarity: NORMAL\nHardwood Spear\nHardwood Spear</Item>'
@@ -218,6 +229,8 @@ class PureTests(unittest.TestCase):
         self.assertIn("3 do plano fora do orçamento; ascendência: 2 nós", md)
         self.assertIn("Minion da skill principal (um minion): TotalDPS 400.5", md)
         self.assertIn("## Aproximações", md)
+        md = stages.render_md("Teste", "Huntress", "", [{**plain, "gargalo": {"tipo": "clear", "nota": "pouca área"}}])
+        self.assertIn("Gargalo: clear (pouca área). O próximo upgrade mira nele.", md)
 
 
 class LoadoutTests(unittest.TestCase):

@@ -137,7 +137,9 @@ class BrainstormTest(unittest.TestCase):
                                           "## Alternativas\n- A\n- B\n\n## Evidência\ny\n\n## Vetores testados\nvelho\n",
                                           encoding="utf-8")
         out = bs.promote("fluxo")
-        self.assertEqual((out["vetores"], out["avisos"]), (2, []))
+        self.assertEqual(out["vetores"], 2)
+        self.assertEqual(len(out["avisos"]), 1)  # só o núcleo sem dano nem premissa (aviso, não reprova)
+        self.assertIn("premissa", out["avisos"][0])
         text = (folder / "ancora.md").read_text(encoding="utf-8")
         self.assertNotIn("velho", text)
         self.assertIn("- Multishot II (Projectile): funciona. mais caltrops por rolagem", text)
@@ -145,11 +147,29 @@ class BrainstormTest(unittest.TestCase):
         self.assertTrue(judge.check_vectors(text)["ok"])
         self.assertTrue(judge.check_defense(text)["ok"])
 
+    def test_core_damage_and_premise_go_to_the_anchor_and_new_states(self):
+        bs.create(self.eco, "premissa", "Trail of Caltrops", dano="poison do hit", premissa="tap sem timing")
+        bs.edit(self.eco, "premissa", [
+            {"op": "nucleo", "interacao": "caltrops", "dano": "poison do hit, lê o hit", "premissa": "1 botão"},
+            {"op": "vetor", "keyword": "projectile", "nome": "Gem Studded", "estado": "enchimento", "motivo": "cor"},
+            {"op": "vetor", "keyword": "projectile", "nome": "Added Fire", "estado": "atrapalha", "motivo": "quebra a interação"},
+        ])
+        st = bs.load("premissa")
+        self.assertEqual((st["nucleo"]["dano"], st["nucleo"]["premissa"]), ("poison do hit, lê o hit", "1 botão"))
+        self.assertEqual(bs.validated(st), [])  # enchimento e atrapalha não validam keyword
+        out = bs.promote("premissa", trilha="starter")
+        text = (Path(self.tmp.name) / "premissa" / "ancora.md").read_text(encoding="utf-8")
+        self.assertIn("## Premissa\n- Dano: poison do hit, lê o hit\n- Jogabilidade: 1 botão", text)
+        self.assertIn("- Added Fire (Projectile): atrapalha. quebra a interação", text)
+        self.assertTrue(judge.check_premise(text)["ok"])
+        self.assertTrue(judge.check_vectors(text)["ok"])
+        self.assertFalse(any("premissa" in a for a in out["avisos"]))
+
     def test_promote_without_anchor_writes_skeleton_and_warns(self):
         bs.create(self.eco, "vazio", "Trail of Caltrops", interacao="duas auras")
         out = bs.promote("vazio", trilha="desbalanceada")
         self.assertEqual(out["arquivos"], ["ancora.md"])
-        self.assertEqual(len(out["avisos"]), 2)  # menos de 2 vetores testados e sem defesa
+        self.assertEqual(len(out["avisos"]), 3)  # menos de 2 vetores testados, sem defesa, sem dano nem premissa
         folder = Path(self.tmp.name) / "vazio"
         text = (folder / "ancora.md").read_text(encoding="utf-8")
         (folder / "ancora.md").write_text(text.replace("## Alternativas\n", "## Alternativas\n- A\n- B\n"), encoding="utf-8")
@@ -238,6 +258,14 @@ class BrainstormTest(unittest.TestCase):
         self.assertIn("escrito à mão", plan["fora"][0]["motivo"])
         self.assertEqual(plan["descartados"], [{"id": ids["Ricochet I"], "nome": "Ricochet I", "estado": "não funciona"}])
         self.assertEqual(plan["assinatura"], sorted([ids["Multishot II"], ids["Splinter of Lorrata"], ids["Projectile Damage"]]))
+        # atrapalha sai do fluxo medido como "não funciona"; enchimento fica dentro
+        bs.edit(self.eco, "medidor", [{"op": "estado", "id": ids["Multishot II"], "estado": "atrapalha", "motivo": "x"},
+                                      {"op": "estado", "id": ids["Projectile Damage"], "estado": "enchimento", "motivo": "cor"}])
+        with mock.patch.object(bs, "_unique_item", side_effect=lambda n: equip if n == "Splinter of Lorrata" else None):
+            plan = bs.meter_plan(bs.load("medidor"))
+        self.assertEqual(plan["supports"], [])
+        self.assertIn("Multishot II", [x["nome"] for x in plan["descartados"]])
+        self.assertIn("Projectile Damage", [x["nome"] for x in plan["mods"]])
 
     def test_side_effects_skip_the_metric_and_ignore_rounding_noise(self):
         before = {"ProjectileCount": 1, "PoisonDPS": 0, "CombinedAvg": 50, "Duration": 8.001}

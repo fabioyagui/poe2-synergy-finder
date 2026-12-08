@@ -60,6 +60,8 @@
 .bs .bs-chip[data-st="não funciona"]{--st:var(--str);text-decoration:line-through;text-decoration-color:#f0808599}
 .bs-chip[data-st="caro demais"]{--st:var(--gold)}
 .bs-chip[data-st="pendente"]{--st:var(--int)}
+.bs-chip[data-st="enchimento"]{--st:#7f93a8}
+.bs .bs-chip[data-st="atrapalha"]{--st:#d9534f;text-decoration:line-through;text-decoration-color:#d9534f99}
 .bs-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .bs-legend .bs-chip{background:#121a25;border-color:#2c3b4e}
 

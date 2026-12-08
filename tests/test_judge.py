@@ -153,9 +153,18 @@ class TablesAndRecords(unittest.TestCase):
             self.assertIn("sem justificativa", judge.check_anchor(Path(tmp))["avisos"][0])
             path.write_text(path.read_text(encoding="utf-8").replace("ES e evasão.", "ES e evasão, porque os nós de poison ficam no lado Shadow."), encoding="utf-8")
             res = judge.check_anchor(Path(tmp))
+            self.assertEqual(len(res["avisos"]), 1)
+            self.assertIn("sem a seção Premissa", res["avisos"][0])  # premissa (josiahyeet, 2026-12-08): só avisa
+            self.assertTrue(res["ok"])
+            path.write_text(path.read_text(encoding="utf-8") + "# Premissa\n- Dano: poison do hit\n- Jogabilidade: 1 botão\n", encoding="utf-8")
+            path.write_text(path.read_text(encoding="utf-8").replace(
+                "# Vetores testados\n", "# Vetores testados\n- Gem Studded (cor): enchimento, cor para a ascendência\n"
+                                        "- Added Fire (ignite): atrapalha, quebra a interação\n"), encoding="utf-8")
+            res = judge.check_anchor(Path(tmp))
             self.assertEqual(res["avisos"], [])
+            self.assertIn("1 botão", res["premissa"])
             self.assertEqual(res["trilha"], "desbalanceada")
-            self.assertEqual(res["vetores"], {"funciona": 1, "nao funciona": 1})
+            self.assertEqual(res["vetores"], {"funciona": 1, "nao funciona": 1, "enchimento": 1, "atrapalha": 1})
             self.assertTrue(res["ok"])
         self.assertIsNone(judge.check_anchor(None)["ok"])
 

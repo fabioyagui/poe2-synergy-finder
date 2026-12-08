@@ -145,7 +145,9 @@ ANCHOR_FILE = "ancora.md"
 ANCHOR_SECTIONS = ("Skill", "Por que", "Alternativas", "Evidência")  # mais "Vetores testados" e "Defesa", conferidas à parte
 # Vetores testados: cada candidata (support, nó, unique, mecânica) ligada a uma keyword da skill, com o estado do teste.
 # Um vetor descartado fica no registro com o motivo; é o que separa "não testei" de "testei e não serve".
-ANCHOR_STATES = ("funciona", "nao funciona", "caro demais", "pendente")
+# enchimento: support no link por cor ou efeito de ascendência, não por dano; atrapalha: quebra a interação (proibido)
+ANCHOR_STATES = ("funciona", "nao funciona", "caro demais", "pendente", "enchimento", "atrapalha")
+ANCHOR_STATES_TEXT = "funciona | enchimento | atrapalha | não funciona | caro demais | pendente"
 ANCHOR_MIN_VECTORS = 2
 # Defesa: a estrutura defensiva se escolhe por último e pela região da árvore onde os nós ofensivos caíram
 # (josiahyeet, 2026-12-06); a seção precisa dizer qual e por quê.
@@ -401,7 +403,7 @@ def check_vectors(text: str) -> dict:
         return {"ok": False, "motivo": f"Vetores testados lista {len(items)} vetor(es); o mínimo é {ANCHOR_MIN_VECTORS}, "
                                        "um por candidata testada (support, nó, unique, mecânica) com o estado"}
     if sem_estado:
-        return {"ok": False, "motivo": "Vetores testados sem estado (funciona | não funciona | caro demais | pendente): "
+        return {"ok": False, "motivo": f"Vetores testados sem estado ({ANCHOR_STATES_TEXT}): "
                                        + "; ".join(sem_estado)}
     return {"ok": True, "estados": states}
 
@@ -414,6 +416,16 @@ def check_defense(text: str) -> dict:
     if not _JUSTIFICATION.search(body):
         return {"ok": False, "motivo": "Defesa sem justificativa: escreva 'X, porque os nós ofensivos ficaram em Y' "
                                        "(a defesa se escolhe pela região da árvore, por último)"}
+    return {"ok": True, "texto": re.sub(r"\s+", " ", body)[:160]}
+
+
+def check_premise(text: str) -> dict:
+    """Seção `Premissa`: de que é feito o dano e a jogabilidade que a build promete (josiahyeet, 2026-12-08: a nota de
+    patch que quebra a premissa mata a build sem tirar dano). Só avisa."""
+    body = (_section(text, "Premissa") or "").strip()
+    if not body:
+        return {"ok": False, "motivo": "sem a seção Premissa: diga de que é feito o dano (o que o lê) e a jogabilidade "
+                                       "que a build promete (ex.: tap sem timing, 1 botão)"}
     return {"ok": True, "texto": re.sub(r"\s+", " ", body)[:160]}
 
 
@@ -442,6 +454,9 @@ def check_anchor(folder: Path | None) -> dict:
         return {"ok": False, "motivo": f"{ANCHOR_FILE}: {vectors['motivo']}{hint}"}
     defense = check_defense(text)  # defesa vem por último (autor, 2026-12-07): sem ela o juiz avisa, não reprova
     warn = [] if defense["ok"] else [f"{ANCHOR_FILE}: {defense['motivo']}{hint} (não reprova: a defesa vem por último)"]
+    premise = check_premise(text)
+    if not premise["ok"]:
+        warn.append(f"{ANCHOR_FILE}: {premise['motivo']}{hint} (não reprova)")
     m = _TRILHA_LINE.search(text)
     if not m:
         return {"ok": False, "motivo": f"{ANCHOR_FILE} sem a linha 'Trilha: campanha | starter | desbalanceada' "
@@ -449,7 +464,8 @@ def check_anchor(folder: Path | None) -> dict:
     estados = ", ".join(f"{n} {st}" for st, n in sorted(vectors["estados"].items()))
     return {"ok": True, "motivo": f"{ANCHOR_FILE} com {n_alt} alternativas, vetores testados ({estados}), "
                                   + ("defesa justificada, " if defense["ok"] else "defesa pendente, ") + f"trilha {m.group(1).casefold()}",
-            "trilha": m.group(1).casefold(), "vetores": vectors["estados"], "defesa": defense.get("texto"), "avisos": warn}
+            "trilha": m.group(1).casefold(), "vetores": vectors["estados"], "defesa": defense.get("texto"),
+            "premissa": premise.get("texto"), "avisos": warn}
 
 
 # ---------- etapas.md ----------

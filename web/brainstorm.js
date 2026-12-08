@@ -6,9 +6,9 @@
 // Brainstorm.render(root, estado, {editable, onOp, onTest, onMeasure, onAuto, onAutoStatus, onPromote, onReload, onOptions, onEntity}); sem editable é o
 // que vai no brainstorm.html de cada pasta (só o quadro). A página do Finder (#brainstormWorkspace) usa POST /api/lab/brainstorm.
 (() => {
-  const STATES = ['ideia', 'pendente', 'funciona', 'não funciona', 'caro demais'];
-  const ORDER = {'funciona': 0, 'pendente': 1, 'caro demais': 2, 'não funciona': 3, 'ideia': 4};
-  const ST_VAR = {'ideia': '#55667d', 'pendente': 'var(--int)', 'funciona': 'var(--dex)', 'não funciona': 'var(--str)', 'caro demais': 'var(--gold)'};
+  const STATES = ['ideia', 'pendente', 'funciona', 'enchimento', 'atrapalha', 'não funciona', 'caro demais'];
+  const ORDER = {'funciona': 0, 'enchimento': 1, 'pendente': 2, 'caro demais': 3, 'atrapalha': 4, 'não funciona': 5, 'ideia': 6};
+  const ST_VAR = {'ideia': '#55667d', 'pendente': 'var(--int)', 'funciona': 'var(--dex)', 'enchimento': '#7f93a8', 'atrapalha': '#d9534f', 'não funciona': 'var(--str)', 'caro demais': 'var(--gold)'};
   const TIPO = {SUPPORT: 'support', NOTABLE: 'notável', KEYSTONE: 'keystone', ASCENDANCY_NODE: 'ascendência', SKILL: 'skill', META: 'skill',
     UNIQUE: 'unique', JEWEL_UNIQUE: 'joia unique', TIME_LOST: 'time-lost', TIMELESS: 'timeless', RUNE: 'runa', SOUL_CORE: 'soul core',
     IDOL: 'ídolo', AUGMENT: 'augment', MOD: 'afixo', JEWEL_MOD: 'afixo de joia', PASSIVE: 'passiva', AUTOR: 'do autor', ARMA: 'arma', ASCENDENCIA: 'ascendência'};
@@ -90,7 +90,7 @@
   const num = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', {maximumFractionDigits: 1});
   const sgn = v => v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v))}%`;
   const fx = e => Object.entries(e || {}).map(([k, [a, b]]) => `${k} ${num(a)} → ${num(b)}`).join(' · ');
-  const MEASURE_TIP = 'Mede no PoB a skill sozinha, o fluxo inteiro (supports no grupo, uniques equipados, nós e joias como linhas de mod) e o fluxo sem cada vetor, um de cada vez. Vetores em "não funciona" e "caro demais" ficam fora.';
+  const MEASURE_TIP = 'Mede no PoB a skill sozinha, o fluxo inteiro (supports no grupo, uniques equipados, nós e joias como linhas de mod) e o fluxo sem cada vetor, um de cada vez. Vetores em "não funciona", "caro demais" e "atrapalha" ficam fora; "enchimento" fica dentro.';
 
   // ---------- montar sozinho: o PoB testa as opções e explica cada escolha (src/lab/brainstorm_auto.py) ----------
   const AUTO_TRILHAS = [['starter', 'starter: supports e ascendência'], ['desbalanceada', 'desbalanceada: + uniques e lineage']];
@@ -378,6 +378,8 @@
       ${n.interacao ? `<p>${h(n.interacao)}</p>` : '<p class="bs-empty">Qual interação você quer explorar? Uma, no máximo duas.</p>'}
       <div>${(n.skills || []).map(x => ed ? `<button class="bs-link" data-act="skill" data-name="${h(x)}" title="Abrir a skill no explorador: todas as tags">${h(x)}</button>` : `<b>${h(x)}</b>`).join(' + ')}</div>
       ${(n.pecas || []).length ? `<p class="bs-muted" style="font-size:11px;margin-top:6px">${(n.pecas || []).map(h).join(' · ')}</p>` : ''}
+      ${n.dano ? `<p class="bs-muted" style="font-size:11px;margin-top:6px"><b>Dano:</b> ${h(n.dano)}</p>` : ''}
+      ${n.premissa ? `<p class="bs-muted" style="font-size:11px;margin-top:4px"><b>Premissa:</b> ${h(n.premissa)}</p>` : ''}
       ${ed ? '<button class="bs-link" data-act="form" data-form="nucleo">editar núcleo</button>' : ''}</div>`;
     const lanes = kws.map((k, i) => {
       const row = `grid-row:${i + 2}`;
@@ -416,6 +418,8 @@
       return `<form class="bs-panel" data-submit="nucleo"><span class="bs-eyebrow">NÚCLEO</span><div class="bs-form">
         <label class="wide">A interação (uma só, a que você quer explorar)<textarea name="interacao">${h(n.interacao)}</textarea></label>
         <label class="wide">Por que ela é forte<textarea name="por_que">${h(n.por_que)}</textarea></label>
+        <label class="wide">De que é feito o dano (e o que o lê: hit, DoT, gem level, atributo)<textarea name="dano">${h(n.dano)}</textarea></label>
+        <label class="wide">Premissa de jogabilidade (ex.: tap sem timing, 1 botão; o que a mata)<textarea name="premissa">${h(n.premissa)}</textarea></label>
         <label>Skills (vírgula)<input name="skills" value="${h((n.skills || []).join(', '))}"></label>
         <label>Peças: unique, nó, mecânica (vírgula)<input name="pecas" value="${h((n.pecas || []).join(', '))}"></label></div>${actions}</form>`;
     }
@@ -764,7 +768,7 @@
         if (step?.t === 'concept') { ui.global = true; ui.q = q; ui.limit = 40; load(ui); return; }
         push(ui, {t: 'search', label: q}); return;
       }
-      if (kind === 'nucleo') op(ui, [{op: 'nucleo', interacao: d.interacao, por_que: d.por_que, skills: list(d.skills), pecas: list(d.pecas)}], () => 'Núcleo salvo.');
+      if (kind === 'nucleo') op(ui, [{op: 'nucleo', interacao: d.interacao, por_que: d.por_que, dano: d.dano, premissa: d.premissa, skills: list(d.skills), pecas: list(d.pecas)}], () => 'Núcleo salvo.');
       if (kind === 'arvore') op(ui, [{op: 'arvore', regioes: lines(d.regioes), notas: d.notas}], () => 'Árvore salva.');
       if (kind === 'defesa') op(ui, [{op: 'defesa', estrutura: d.estrutura, porque: d.porque}], () => 'Defesa salva.');
       if (kind === 'outros') op(ui, [{op: 'outros', itens: lines(d.itens)}, ...(d.nota?.trim() ? [{op: 'nota', texto: d.nota}] : [])], () => 'Salvo.');
