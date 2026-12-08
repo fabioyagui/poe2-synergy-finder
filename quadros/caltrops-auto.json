@@ -1,0 +1,706 @@
+{
+ "versao": 1,
+ "nome": "caltrops-auto",
+ "criado": "2026-12-06",
+ "atualizado": "2026-12-07",
+ "nucleo": {
+  "interacao": "Montado sozinho a partir só da skill (trilha starter).",
+  "skills": [
+   "Trail of Caltrops"
+  ],
+  "pecas": [],
+  "por_que": ""
+ },
+ "keywords": [
+  {
+   "nome": "attack",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "area",
+   "origem": "tag",
+   "recurso": "area"
+  },
+  {
+   "nome": "projectile",
+   "origem": "tag",
+   "recurso": "projectile"
+  },
+  {
+   "nome": "physical",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "hazard",
+   "origem": "tag",
+   "recurso": "hazard"
+  },
+  {
+   "nome": "thorns",
+   "origem": "texto (AMPLIFIES)",
+   "recurso": "thorns"
+  },
+  {
+   "nome": "maim",
+   "origem": "texto (PRODUCES)",
+   "recurso": "maim"
+  },
+  {
+   "nome": "recomendados pelo jogo",
+   "origem": "montar sozinho",
+   "recurso": null
+  }
+ ],
+ "vetores": [
+  {
+   "id": "v1",
+   "keyword": "thorns",
+   "nome": "Thornskin II",
+   "tipo": "SUPPORT",
+   "registro": "012017a48bdf7f90208a3f6d",
+   "ascendencia": null,
+   "texto": "Deal 70% increased Thorns Damage while a Supported Skill is active",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "buff",
+    "persistent"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 1: o fluxo foi de 81,8 para 171,7 (+109,9%, PoB). Texto: Supports Persistent Buff Skills, causing you to deal increased Thorns Damage while the Supported Skill is active. / Deal 70% increased Thorns Damage while a Supported Skill is active",
+   "medida": "",
+   "soma": {
+    "pct": 41.3,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v2",
+   "keyword": "attack",
+   "nome": "Brutality II",
+   "tipo": "SUPPORT",
+   "registro": "2d6cf2d9265e9670db8466ae",
+   "ascendencia": null,
+   "texto": "Supports any skill that deals damage, boosting its Physical damage at the expense of all other Damage Types.",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "physical"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 2: o fluxo foi de 171,7 para 242,3 (+41,1%, PoB). O jogo recomenda para esta skill. Texto: Supports any skill that deals damage, boosting its Physical damage at the expense of all other Damage Types. / Supported Skills deal no Chaos Damage / Supported Skills deal no Elemental Damage / Supported Skills deal 30% more Physical Dama…",
+   "medida": "",
+   "soma": {
+    "pct": 35.9,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v3",
+   "keyword": "hazard",
+   "nome": "Delayed Danger",
+   "tipo": "NOTABLE",
+   "registro": "55c258e0d31412e6ab9681ff",
+   "ascendencia": null,
+   "texto": "40% increased Hazard Damage",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 3: o fluxo foi de 242,3 para 315,8 (+30,3%, PoB). Além do número: duração (s) 8.02 → 10.43. Texto: 40% increased Hazard Damage / 30% increased Hazard Duration",
+   "medida": "",
+   "soma": {
+    "pct": 20.1,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v4",
+   "keyword": "physical",
+   "nome": "Physical Mastery",
+   "tipo": "SUPPORT",
+   "registro": "8d81267de027f2d6b1d77715",
+   "ascendencia": null,
+   "texto": "Supports Physical skills, granting them an additional level. Does not support skills which do not have levels.",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "physical"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 4: o fluxo foi de 315,8 para 375,7 (+19,0%, PoB). O jogo recomenda para esta skill. Texto: Supports Physical skills, granting them an additional level. Does not support skills which do not have levels. / +1 to Level of Supported Physical Skills",
+   "medida": "",
+   "soma": {
+    "pct": 17.8,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v5",
+   "keyword": "hazard",
+   "nome": "Delayed Reaction",
+   "tipo": "SUPPORT",
+   "registro": "69b7c274a973b76c4e46f725",
+   "ascendencia": null,
+   "texto": "Hazards created by Supported Skills deal 15% more Damage",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "hazard"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 5: o fluxo foi de 375,7 para 444,2 (+18,2%, PoB). Além do número: duração (s) 10.43 → 3.13. Texto: Supports Skills which create Hazards, causing those Hazards to only be able to trigger immediately after creation or at the end of their duration. Created Hazards have significantly lowered duration, and deal more damage. / Hazards created…",
+   "medida": "",
+   "soma": {
+    "pct": 17.7,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v6",
+   "keyword": "maim",
+   "nome": "Impair",
+   "tipo": "NOTABLE",
+   "registro": "e4f004012fce04b175050340",
+   "ascendencia": null,
+   "texto": "Attacks have 10% chance to Maim on Hit",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 6: o fluxo foi de 444,2 para 507,9 (+14,3%, PoB). Texto: 25% increased Damage with One Handed Weapons / Attacks have 10% chance to Maim on Hit",
+   "medida": "",
+   "soma": {
+    "pct": 11.7,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v7",
+   "keyword": "maim",
+   "nome": "Maiming Strike",
+   "tipo": "NOTABLE",
+   "registro": "209d158d3a3a29700bcee95d",
+   "ascendencia": null,
+   "texto": "Attacks have 25% chance to Maim on Hit",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 7: o fluxo foi de 507,9 para 571,9 (+12,6%, PoB). Texto: 25% increased Attack Damage / Attacks have 25% chance to Maim on Hit",
+   "medida": "",
+   "soma": {
+    "pct": 11.7,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v8",
+   "keyword": "recomendados pelo jogo",
+   "nome": "Precision I",
+   "tipo": "SUPPORT",
+   "registro": "d512e832bc74646131b3abfe",
+   "ascendencia": null,
+   "texto": "Supports Persistent Buff Skills, causing you to gain increased Accuracy while the Skill is active.",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "buff",
+    "persistent"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 8: o fluxo foi de 571,9 para 619,3 (+8,3%, PoB). O jogo recomenda para esta skill. Além do número: chance de crítico % 4.45 → 4.8 · chance de acerto % 89 → 96. Texto: Supports Persistent Buff Skills, causing you to gain increased Accuracy while the Skill is active. / 30% Increased Accuracy Rating while a Supported Skill is active",
+   "medida": "",
+   "soma": {
+    "pct": 6.8,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  },
+  {
+   "id": "v9",
+   "keyword": "projectile",
+   "nome": "Ricochet",
+   "tipo": "NOTABLE",
+   "registro": "fa45a74ffeb979ffc43e19a0",
+   "ascendencia": null,
+   "texto": "Projectiles have 10% chance to Chain an additional time from terrain",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho, rodada 9: o fluxo foi de 619,3 para 660,5 (+6,7%, PoB). Texto: Projectiles have 10% chance to Chain an additional time from terrain / 15% increased Projectile Damage",
+   "medida": "",
+   "soma": {
+    "pct": 6.6,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-07"
+   }
+  }
+ ],
+ "arvore": {
+  "regioes": [],
+  "notas": ""
+ },
+ "defesa": {
+  "estrutura": "",
+  "porque": ""
+ },
+ "outros": [],
+ "notas": [],
+ "testes": [],
+ "montagem": {
+  "data": "2026-12-07",
+  "skill": "Trail of Caltrops",
+  "nivel": 60,
+  "familia": "Spear",
+  "trilha": "starter",
+  "foco": "recursos",
+  "metrica": "CombinedAvg",
+  "inicio": 385.3,
+  "fim": 385.3,
+  "ganho_pct": 0.0,
+  "rodadas": [
+   {
+    "rodada": 1,
+    "fase": "principal",
+    "escolhido": null,
+    "testados": 2,
+    "top": [
+     {
+      "nome": "Spiked Plates",
+      "ganho": 0.0
+     },
+     {
+      "nome": "The Soul Springs Eternal",
+      "ganho": 0.0
+     }
+    ],
+    "piores": []
+   }
+  ],
+  "parou": "nenhuma peça somava 3% ou mais (a melhor, Spiked Plates, somava +0.0%)",
+  "candidatos": 12,
+  "medicoes": 3,
+  "segundos": 3,
+  "sem_efeito": [
+   "Spiked Plates",
+   "The Soul Springs Eternal"
+  ],
+  "recursos": [
+   {
+    "recurso": "energy",
+    "conceito": "ENERGY",
+    "papeis": {
+     "gera": [
+      "Trail of Caltrops (núcleo)"
+     ]
+    },
+    "estado": "gerado sem quem use",
+    "pecas": 1
+   },
+   {
+    "recurso": "maim",
+    "conceito": "MAIM",
+    "papeis": {
+     "gera": [
+      "Trail of Caltrops (núcleo)"
+     ]
+    },
+    "estado": "gerado sem quem use",
+    "pecas": 1
+   },
+   {
+    "recurso": "thorns",
+    "conceito": "THORNS",
+    "papeis": {
+     "escala": [
+      "Trail of Caltrops (núcleo)"
+     ]
+    },
+    "estado": "só escala ou limita",
+    "pecas": 1
+   }
+  ],
+  "nao_medidos": [],
+  "ascendencia": null,
+  "parametros": {
+   "foco": "recursos",
+   "trilha": "starter",
+   "encaixes": 5,
+   "nos": 2,
+   "nos_ascendencia": 4,
+   "min_ganho": 3.0,
+   "tempo": 300.0
+  },
+  "condicoes": "foco recursos: só peças que tocam um recurso do fluxo (supports, nós de ascendência); sem árvore, defesa nem dano genérico; escolha pelo ganho no fluxo mais a sinergia (o que a peça ganha a mais por causa das escolhidas); PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), supports L1, sem árvore nem gear; nós como linhas de mod soltas, sem caminho na árvore e sem trocar a classe; inimigo normal do nível; condição do inimigo ou carga ligada só quando a skill ou uma peça medida gera o recurso (config honesta); a skill liga conditionEnemyMaimed",
+  "historia": [
+   "Trail of Caltrops sozinha (com o que já estava no fluxo): 385,3 de dano por uso.",
+   "Foco recursos: a skill toca energy, maim, thorns; só entram peças que geram, leem, gastam ou escalam um recurso do fluxo. Árvore, defesa e dano genérico vêm depois.",
+   "Parou porque nenhuma peça somava 3% ou mais (a melhor, Spiked Plates, somava +0.0%). No fim: 385,3 (±0,0% sobre o começo), 3 medições em 3 s, 12 candidatos."
+  ]
+ },
+ "montagens": [
+  {
+   "data": "2026-12-06",
+   "nivel": 60,
+   "inicio": 81.8,
+   "fim": 660.5,
+   "ganho_pct": 707.5,
+   "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+   "medicoes": 138
+  },
+  {
+   "data": "2026-12-07",
+   "nivel": 60,
+   "foco": "recursos",
+   "inicio": 385.3,
+   "fim": 385.3,
+   "ganho_pct": 0.0,
+   "parou": "nenhuma peça somava 3% ou mais (a melhor, Spiked Plates, somava +0.0%)",
+   "medicoes": 3
+  }
+ ],
+ "medidor": {
+  "nivel": 60,
+  "familia": "Spear"
+ },
+ "medicoes": [
+  {
+   "data": "2026-12-06",
+   "nivel": 60,
+   "metrica": "CombinedAvg",
+   "medido_em": "Caltrops (skill 2 da gema, parte 1)",
+   "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
+   "por_uso": true,
+   "base": 81.8,
+   "fluxo": 660.5,
+   "ganho_pct": 707.5,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {
+    "chance de crítico %": [
+     4.45,
+     4.8
+    ],
+    "chance de acerto %": [
+     89,
+     96
+    ],
+    "duração (s)": [
+     8.02,
+     3.13
+    ]
+   },
+   "por_vetor": [
+    {
+     "id": "v1",
+     "nome": "Thornskin II",
+     "como": "support",
+     "sem_ele": 467.5,
+     "soma_pct": 41.3,
+     "efeitos": {}
+    },
+    {
+     "id": "v2",
+     "nome": "Brutality II",
+     "como": "support",
+     "sem_ele": 485.9,
+     "soma_pct": 35.9,
+     "efeitos": {}
+    },
+    {
+     "id": "v3",
+     "nome": "Delayed Danger",
+     "como": "linhas de mod",
+     "sem_ele": 550.0,
+     "soma_pct": 20.1,
+     "efeitos": {
+      "duração (s)": [
+       2.41,
+       3.13
+      ]
+     }
+    },
+    {
+     "id": "v4",
+     "nome": "Physical Mastery",
+     "como": "support",
+     "sem_ele": 560.7,
+     "soma_pct": 17.8,
+     "efeitos": {}
+    },
+    {
+     "id": "v5",
+     "nome": "Delayed Reaction",
+     "como": "support",
+     "sem_ele": 561.2,
+     "soma_pct": 17.7,
+     "efeitos": {
+      "duração (s)": [
+       10.43,
+       3.13
+      ]
+     }
+    },
+    {
+     "id": "v6",
+     "nome": "Impair",
+     "como": "linhas de mod",
+     "sem_ele": 591.5,
+     "soma_pct": 11.7,
+     "efeitos": {},
+     "nao_lidas": [
+      "Attacks have 10% chance to Maim on Hit"
+     ]
+    },
+    {
+     "id": "v7",
+     "nome": "Maiming Strike",
+     "como": "linhas de mod",
+     "sem_ele": 591.5,
+     "soma_pct": 11.7,
+     "efeitos": {},
+     "nao_lidas": [
+      "Attacks have 25% chance to Maim on Hit"
+     ]
+    },
+    {
+     "id": "v8",
+     "nome": "Precision I",
+     "como": "support",
+     "sem_ele": 610.0,
+     "soma_pct": 8.3,
+     "efeitos": {
+      "chance de crítico %": [
+       4.45,
+       4.8
+      ],
+      "chance de acerto %": [
+       89,
+       96
+      ]
+     }
+    },
+    {
+     "id": "v9",
+     "nome": "Ricochet",
+     "como": "linhas de mod",
+     "sem_ele": 619.3,
+     "soma_pct": 6.7,
+     "efeitos": {}
+    }
+   ],
+   "fora": [],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6",
+    "v7",
+    "v8",
+    "v9"
+   ],
+   "avisos": [
+    "2 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo"
+  },
+  {
+   "data": "2026-12-07",
+   "nivel": 60,
+   "metrica": "CombinedAvg",
+   "medido_em": "Caltrops (skill 2 da gema, parte 1)",
+   "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
+   "por_uso": true,
+   "base": 85.7,
+   "fluxo": 682.3,
+   "ganho_pct": 696.1,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {
+    "chance de crítico %": [
+     4.65,
+     4.95
+    ],
+    "chance de acerto %": [
+     93,
+     99
+    ],
+    "duração (s)": [
+     8.02,
+     3.13
+    ]
+   },
+   "por_vetor": [
+    {
+     "id": "v1",
+     "nome": "Thornskin II",
+     "como": "support",
+     "sem_ele": 483.0,
+     "soma_pct": 41.3,
+     "efeitos": {}
+    },
+    {
+     "id": "v2",
+     "nome": "Brutality II",
+     "como": "support",
+     "sem_ele": 501.9,
+     "soma_pct": 35.9,
+     "efeitos": {}
+    },
+    {
+     "id": "v3",
+     "nome": "Delayed Danger",
+     "como": "linhas de mod",
+     "sem_ele": 568.2,
+     "soma_pct": 20.1,
+     "efeitos": {
+      "duração (s)": [
+       2.41,
+       3.13
+      ]
+     }
+    },
+    {
+     "id": "v4",
+     "nome": "Physical Mastery",
+     "como": "support",
+     "sem_ele": 579.2,
+     "soma_pct": 17.8,
+     "efeitos": {}
+    },
+    {
+     "id": "v5",
+     "nome": "Delayed Reaction",
+     "como": "support",
+     "sem_ele": 579.7,
+     "soma_pct": 17.7,
+     "efeitos": {
+      "duração (s)": [
+       10.43,
+       3.13
+      ]
+     }
+    },
+    {
+     "id": "v6",
+     "nome": "Impair",
+     "como": "linhas de mod",
+     "sem_ele": 611.0,
+     "soma_pct": 11.7,
+     "efeitos": {},
+     "nao_lidas": [
+      "Attacks have 10% chance to Maim on Hit"
+     ]
+    },
+    {
+     "id": "v7",
+     "nome": "Maiming Strike",
+     "como": "linhas de mod",
+     "sem_ele": 611.0,
+     "soma_pct": 11.7,
+     "efeitos": {},
+     "nao_lidas": [
+      "Attacks have 25% chance to Maim on Hit"
+     ]
+    },
+    {
+     "id": "v8",
+     "nome": "Precision I",
+     "como": "support",
+     "sem_ele": 638.8,
+     "soma_pct": 6.8,
+     "efeitos": {
+      "chance de crítico %": [
+       4.65,
+       4.95
+      ],
+      "chance de acerto %": [
+       93,
+       99
+      ]
+     }
+    },
+    {
+     "id": "v9",
+     "nome": "Ricochet",
+     "como": "linhas de mod",
+     "sem_ele": 639.8,
+     "soma_pct": 6.6,
+     "efeitos": {}
+    }
+   ],
+   "fora": [],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6",
+    "v7",
+    "v8",
+    "v9"
+   ],
+   "avisos": [
+    "2 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "config": [
+    "conditionEnemyMaimed"
+   ],
+   "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível; condições ligadas só pelo que o fluxo gera (conditionEnemyMaimed); a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo",
+   "mudou": [],
+   "desde_anterior_pct": 3.3
+  }
+ ]
+}

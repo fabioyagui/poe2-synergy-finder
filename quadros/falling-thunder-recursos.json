@@ -1,0 +1,365 @@
+{
+ "versao": 1,
+ "nome": "falling-thunder-recursos",
+ "criado": "2026-12-07",
+ "atualizado": "2026-12-07",
+ "nucleo": {
+  "interacao": "",
+  "skills": [
+   "Falling Thunder"
+  ],
+  "pecas": [],
+  "por_que": ""
+ },
+ "keywords": [
+  {
+   "nome": "attack",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "area",
+   "origem": "tag",
+   "recurso": "area"
+  },
+  {
+   "nome": "melee",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "slam",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "projectile",
+   "origem": "tag",
+   "recurso": "projectile"
+  },
+  {
+   "nome": "lightning",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "power charge",
+   "origem": "texto (CONSUMES)",
+   "recurso": "power charge"
+  },
+  {
+   "nome": "pierce",
+   "origem": "texto (READS)",
+   "recurso": "pierce"
+  }
+ ],
+ "vetores": [
+  {
+   "id": "v1",
+   "keyword": "projectile",
+   "nome": "Point Blank",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "092f06f2bf18878077a90f11",
+   "ascendencia": "Deadeye",
+   "texto": "Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 1: o fluxo foi de 218,8 para 262,6 (+20,0%, PoB). Texto: Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres",
+   "medida": ""
+  },
+  {
+   "id": "v2",
+   "keyword": "projectile",
+   "nome": "Projectile Damage",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "320642cae8f38da6d9eef58a",
+   "ascendencia": "Deadeye",
+   "texto": "12% increased Projectile Damage",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 2: o fluxo foi de 262,6 para 294,4 (+12,1%, PoB). Sozinha somava +11,9%: rende quase o mesmo no fluxo (soma independente, sem interação). Texto: 12% increased Projectile Damage",
+   "medida": ""
+  }
+ ],
+ "arvore": {
+  "regioes": [],
+  "notas": ""
+ },
+ "defesa": {
+  "estrutura": "",
+  "porque": ""
+ },
+ "outros": [],
+ "notas": [],
+ "testes": [],
+ "montagem": {
+  "data": "2026-12-07",
+  "skill": "Falling Thunder",
+  "nivel": 60,
+  "familia": "Quarterstaff",
+  "trilha": "starter",
+  "foco": "recursos",
+  "metrica": "CombinedDPS",
+  "inicio": 218.8,
+  "fim": 294.4,
+  "ganho_pct": 34.6,
+  "rodadas": [
+   {
+    "rodada": 1,
+    "fase": "principal",
+    "escolhido": "Point Blank",
+    "id": "092f06f2bf18878077a90f11",
+    "tipo": "ASCENDANCY_NODE",
+    "como": "ascendência Deadeye",
+    "keyword": "projectile",
+    "via": null,
+    "de": 218.8,
+    "para": 262.6,
+    "ganho": 20.0,
+    "sozinho": 20.0,
+    "sinergia": 1.0,
+    "nota_escolha": 20.0,
+    "ganho_na_1a": null,
+    "efeitos": {},
+    "abriu": [],
+    "linha": "Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres",
+    "nota": "",
+    "testados": 30,
+    "top": [
+     {
+      "nome": "Point Blank",
+      "ganho": 20.0
+     },
+     {
+      "nome": "Projectile Damage",
+      "ganho": 11.9
+     },
+     {
+      "nome": "Energy Shield if Consumed Power Charge",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Energy Shield if Consumed Power Charge",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Price of Power",
+      "ganho": 0.0
+     }
+    ],
+    "piores": [
+     {
+      "nome": "Gambleshot",
+      "ganho": -14.9,
+      "efeitos": {}
+     }
+    ],
+    "ascendencia": "Deadeye"
+   },
+   {
+    "rodada": 2,
+    "fase": "principal",
+    "escolhido": "Projectile Damage",
+    "id": "320642cae8f38da6d9eef58a",
+    "tipo": "ASCENDANCY_NODE",
+    "como": "ascendência Deadeye",
+    "keyword": "projectile",
+    "via": null,
+    "de": 262.6,
+    "para": 294.4,
+    "ganho": 12.1,
+    "sozinho": 11.9,
+    "sinergia": 1.02,
+    "nota_escolha": 12.3,
+    "ganho_na_1a": 11.9,
+    "efeitos": {},
+    "abriu": [],
+    "linha": "12% increased Projectile Damage",
+    "nota": "",
+    "testados": 2,
+    "top": [
+     {
+      "nome": "Projectile Damage",
+      "ganho": 12.1
+     },
+     {
+      "nome": "Gambleshot",
+      "ganho": -15.0
+     }
+    ],
+    "piores": [
+     {
+      "nome": "Gambleshot",
+      "ganho": -15.0,
+      "efeitos": {}
+     }
+    ],
+    "ascendencia": "Deadeye"
+   }
+  ],
+  "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+  "candidatos": 32,
+  "medicoes": 33,
+  "segundos": 21,
+  "sem_efeito": [
+   "Cannons, Ready!",
+   "Empowered Sparks I",
+   "Empowered Sparks II",
+   "Energy Shield if Consumed Power Charge",
+   "Energy Shield if Consumed Power Charge",
+   "Far Shot",
+   "Ferocity",
+   "Flamepierce",
+   "Freezefork",
+   "Jagged Ground I",
+   "Nova Projectiles I",
+   "Pierce I",
+   "Pierce II",
+   "Pierce III",
+   "Price of Power",
+   "Projectile Acceleration II",
+   "Projectile Speed",
+   "Projectile Speed",
+   "Punch Through",
+   "Rally",
+   "Retreat I",
+   "Retreat II",
+   "Retreat III",
+   "Ricochet I",
+   "Ricochet II",
+   "Ricochet III",
+   "Tumult"
+  ],
+  "recursos": [
+   {
+    "recurso": "projectile",
+    "conceito": "PROJECTILE",
+    "papeis": {
+     "gasta": [
+      "Falling Thunder (núcleo)"
+     ],
+     "escala": [
+      "Point Blank",
+      "Projectile Damage"
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 3,
+    "conectores": [
+     "Disengage (skill)",
+     "Glacial Lance (skill)",
+     "Oil Barrage (skill)"
+    ]
+   },
+   {
+    "recurso": "charges",
+    "conceito": "CHARGES",
+    "papeis": {
+     "gasta": [
+      "Falling Thunder (núcleo)"
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": [
+     "Ailith's Chimes (support)",
+     "Combat Frenzy (skill)",
+     "Crushing Fear (skill)"
+    ]
+   },
+   {
+    "recurso": "pierce",
+    "conceito": "PIERCE",
+    "papeis": {
+     "lê": [
+      "Falling Thunder (núcleo)"
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": []
+   },
+   {
+    "recurso": "power charge",
+    "conceito": "POWERCHARGE",
+    "papeis": {
+     "gasta": [
+      "Falling Thunder (núcleo)"
+     ],
+     "lê": [
+      "Falling Thunder (núcleo)"
+     ],
+     "escala": [
+      "Falling Thunder (núcleo)"
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": [
+     "Ailith's Chimes (support)",
+     "Devour (skill)",
+     "Guatelitzi's Ablation (support)"
+    ]
+   }
+  ],
+  "nao_medidos": [
+   {
+    "nome": "Steward of Kulemak",
+    "tipo": "ASCENDANCY_NODE",
+    "recurso": "power charge",
+    "texto": "Damaging Spells consume a Power Charge if able to trigger Abyssal Apparition",
+    "ascendencia": "Abyssal Lich"
+   },
+   {
+    "nome": "Additional Power Charge Chance",
+    "tipo": "ASCENDANCY_NODE",
+    "recurso": "power charge",
+    "texto": "10% chance when you gain a Power Charge to gain an additional Power Charge",
+    "ascendencia": "Martial Artist"
+   }
+  ],
+  "ascendencia": "Deadeye",
+  "parametros": {
+   "foco": "recursos",
+   "trilha": "starter",
+   "encaixes": 5,
+   "nos": 2,
+   "nos_ascendencia": 4,
+   "min_ganho": 3.0,
+   "tempo": 300.0
+  },
+  "condicoes": "foco recursos: só peças que tocam um recurso do fluxo (supports, nós de ascendência); sem árvore, defesa nem dano genérico; escolha pelo ganho no fluxo mais a sinergia (o que a peça ganha a mais por causa das escolhidas); PoB, Monk L60, arma branca Bladed Quarterstaff (um unique de arma toma o lugar dela), supports L1, sem árvore nem gear; nós como linhas de mod soltas, sem caminho na árvore e sem trocar a classe; inimigo normal do nível; condição do inimigo ou carga ligada só quando a skill ou uma peça medida gera o recurso (config honesta)",
+  "historia": [
+   "Falling Thunder sozinha (com o que já estava no fluxo): 218,8 de DPS.",
+   "Foco recursos: a skill toca charges, pierce, power charge, projectile; só entram peças que geram, leem, gastam ou escalam um recurso do fluxo. Árvore, defesa e dano genérico vêm depois.",
+   "Rodada 1: Point Blank (ascendência Deadeye, recurso projectile) levou o fluxo de 218,8 para 262,6 (+20,0%). Texto: \"Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres\".",
+   "Rodada 2: Projectile Damage (ascendência Deadeye, recurso projectile) levou o fluxo de 262,6 para 294,4 (+12,1%). Sozinha somava +11,9%: rende quase o mesmo no fluxo (soma independente, sem interação). Texto: \"12% increased Projectile Damage\".",
+   "Recurso projectile (usado sem gerador no fluxo) — gasta: Falling Thunder (núcleo); escala: Point Blank, Projectile Damage. Quem gera, para testar à mão: Disengage (skill), Glacial Lance (skill), Oil Barrage (skill).",
+   "Recurso charges (usado sem gerador no fluxo) — gasta: Falling Thunder (núcleo). Quem gera, para testar à mão: Ailith's Chimes (support), Combat Frenzy (skill), Crushing Fear (skill).",
+   "Recurso pierce (usado sem gerador no fluxo) — lê: Falling Thunder (núcleo).",
+   "Recurso power charge (usado sem gerador no fluxo) — gasta: Falling Thunder (núcleo); lê: Falling Thunder (núcleo); escala: Falling Thunder (núcleo). Quem gera, para testar à mão: Ailith's Chimes (support), Devour (skill), Guatelitzi's Ablation (support).",
+   "Ligadas a recursos do fluxo, mas o PoB não lê o texto (testar à mão): Steward of Kulemak, Additional Power Charge Chance.",
+   "Parou porque as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios). No fim: 294,4 (+34,6% sobre o começo), 33 medições em 21 s, 32 candidatos."
+  ]
+ },
+ "montagens": [
+  {
+   "data": "2026-12-07",
+   "nivel": 60,
+   "foco": "recursos",
+   "inicio": 218.8,
+   "fim": 294.4,
+   "ganho_pct": 34.6,
+   "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+   "medicoes": 33
+  }
+ ]
+}

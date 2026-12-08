@@ -1,0 +1,919 @@
+{
+ "versao": 1,
+ "nome": "gemling-totem-arc",
+ "criado": "2026-12-08",
+ "atualizado": "2026-12-08",
+ "nucleo": {
+  "interacao": "Arc lançado por Spell Totem no Gemling Legionnaire: o totem consome 3 Power Charges e dá 20% more por carga (notas 1.0); Arc base x1,5 nas notas; infusão caiu de 200% para 100% more. Totem paga o custo do Arc com a mana do jogador (1.0).",
+  "skills": [
+   "Arc"
+  ],
+  "pecas": [
+   "Spell Totem"
+  ],
+  "por_que": "Hipótese das notas 1.0 medida no PoB 0.5.5 (builds-teste/gemling-totem-arc-hipotese-1.0.json): x1,87 sem infusão, x1,25 com infusão. Falta: produtor de Power Charge e a conta da mana."
+ },
+ "keywords": [
+  {
+   "nome": "spell",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "projectile",
+   "origem": "tag",
+   "recurso": "projectile"
+  },
+  {
+   "nome": "lightning",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "chaining",
+   "origem": "tag",
+   "recurso": "chain"
+  },
+  {
+   "nome": "repeatable",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "chain",
+   "origem": "texto (READS)",
+   "recurso": "chain"
+  },
+  {
+   "nome": "infusion",
+   "origem": "texto (CONSUMES)",
+   "recurso": "infusion"
+  },
+  {
+   "nome": "shock",
+   "origem": "texto (AMPLIFIES)",
+   "recurso": "shock"
+  },
+  {
+   "nome": "damage as extra",
+   "origem": "via I am the Thunder...",
+   "recurso": "damage as extra"
+  },
+  {
+   "nome": "freeze",
+   "origem": "via I am the Blizzard...",
+   "recurso": "freeze"
+  },
+  {
+   "nome": "exposure",
+   "origem": "via Lightning Exposure",
+   "recurso": "exposure"
+  }
+ ],
+ "vetores": [
+  {
+   "id": "v1",
+   "keyword": "shock",
+   "nome": "Lightning Exposure",
+   "tipo": "SUPPORT",
+   "registro": "7275e3a305525d3593ba9634",
+   "ascendencia": null,
+   "texto": "Supported Skills inflict Exposure for 8 seconds on Shocking a target",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "lightning",
+    "duration"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 1: o fluxo foi de 220,0 para 343,2 (+56,0%, PoB). Texto: Supports any skill that Hits enemies, causing it to inflict Exposure when inflicting Shock. / Supported Skills inflict Exposure for 8 seconds on Shocking a target",
+   "medida": "",
+   "soma": {
+    "pct": 61.2,
+    "metrica": "CombinedDPS",
+    "nivel": 60,
+    "data": "2026-12-08"
+   }
+  },
+  {
+   "id": "v2",
+   "keyword": "shock",
+   "nome": "I am the Thunder...",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "d7f1ad6c9b0d7f1252cff56f",
+   "ascendencia": "Invoker",
+   "texto": "25% chance on Shocking Enemies to created Shocked Ground",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE + notas 1.0.0 (hipótese)",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 2: o fluxo foi de 343,2 para 378,0 (+10,1%, PoB). Sozinha somava +10,1%: rende quase o mesmo no fluxo (soma independente, sem interação). Texto: 25% chance on Shocking Enemies to created Shocked Ground / Gain 10% of Damage as Extra Lightning Damage / now grants 15% of Damage as Extra Lightning Damage.",
+   "medida": "",
+   "soma": {
+    "pct": 9.1,
+    "metrica": "CombinedDPS",
+    "nivel": 60,
+    "data": "2026-12-08"
+   }
+  },
+  {
+   "id": "v3",
+   "keyword": "damage as extra",
+   "nome": "I am the Blizzard...",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "0ab158eca5214fbff42b226f",
+   "ascendencia": "Invoker",
+   "texto": "Gain 10% of Damage as Extra Cold Damage",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE + notas 1.0.0 (hipótese)",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 3: o fluxo foi de 378,0 para 412,0 (+9,0%, PoB). Sozinha somava +9,9%: rende quase o mesmo no fluxo (soma independente, sem interação). Texto: On Freezing Enemies create Chilled Ground / Gain 10% of Damage as Extra Cold Damage / now grants 15% of Damage as Extra Cold Damage.",
+   "medida": "",
+   "soma": {
+    "pct": 9.1,
+    "metrica": "CombinedDPS",
+    "nivel": 60,
+    "data": "2026-12-08"
+   }
+  },
+  {
+   "id": "v4",
+   "keyword": "freeze",
+   "nome": "Chance to Freeze",
+   "tipo": "SUPPORT",
+   "registro": "c9421fe8e73ac8927a5cce0d",
+   "ascendencia": null,
+   "texto": "Supported Skills have 20% chance to Freeze",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 4: o fluxo foi de 412,0 para 576,6 (+40,0%, PoB). Entrou em par com Biting Frost I: esta peça gera a condição Enemy Frozen; sozinha nenhuma das duas liga ou lê a condição, então o PoB mediu as duas juntas. Texto: Supported Skills have 20% chance to Freeze",
+   "medida": "",
+   "soma": {
+    "pct": 40.0,
+    "metrica": "CombinedDPS",
+    "nivel": 60,
+    "data": "2026-12-08"
+   }
+  },
+  {
+   "id": "v5",
+   "keyword": "freeze",
+   "nome": "Biting Frost I",
+   "tipo": "SUPPORT",
+   "registro": "f227e517fbcdd87798ce9aae",
+   "ascendencia": null,
+   "texto": "Supported Skills Consume Freeze on enemies to deal 40% more Damage",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "cold",
+    "payoff"
+   ],
+   "fonte": "catálogo RePoE + notas 1.0.0 (hipótese)",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 4: o fluxo foi de 412,0 para 576,6 (+40,0%, PoB). Entrou em par com Chance to Freeze: esta peça pede a condição Enemy Frozen; sozinha nenhuma das duas liga ou lê a condição, então o PoB mediu as duas juntas. Texto: Supports any skill that Hits enemies, causing them to deal more damage to Frozen enemies but consume their Freeze. Cannot support skills that Consume Freeze. / Supported Skills cannot cause Freeze buildup / Supported Skills Consume Freeze…",
+   "medida": "",
+   "soma": {
+    "pct": 40.0,
+    "metrica": "CombinedDPS",
+    "nivel": 60,
+    "data": "2026-12-08"
+   }
+  },
+  {
+   "id": "v6",
+   "keyword": "exposure",
+   "nome": "Potent Exposure",
+   "tipo": "SUPPORT",
+   "registro": "bd6d1ffc24be9f13feadcfbf",
+   "ascendencia": null,
+   "texto": "Now grants 30% increased Effect of Exposure.",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "spell"
+   ],
+   "fonte": "catálogo RePoE + notas 1.0.0 (hipótese)",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 5: o fluxo foi de 576,6 para 595,8 (+3,3%, PoB). Sozinha não somava nada (±0,0%): só vale com as peças anteriores (interação). Texto: Supports Skills which apply Exposure to Enemies, increasing the effect of applied Exposure. / Exposure applied by Supported Skills has 20% increased effect / Now grants 30% increased Effect of Exposure.",
+   "medida": "",
+   "soma": {
+    "pct": 3.3,
+    "metrica": "CombinedDPS",
+    "nivel": 60,
+    "data": "2026-12-08"
+   }
+  }
+ ],
+ "arvore": {
+  "regioes": [],
+  "notas": ""
+ },
+ "defesa": {
+  "estrutura": "",
+  "porque": ""
+ },
+ "outros": [],
+ "notas": [],
+ "testes": [],
+ "montagem": {
+  "data": "2026-12-08",
+  "skill": "Arc",
+  "nivel": 60,
+  "familia": "Elemental",
+  "trilha": "starter",
+  "foco": "recursos",
+  "metrica": "CombinedDPS",
+  "inicio": 220.0,
+  "fim": 595.8,
+  "ganho_pct": 170.8,
+  "rodadas": [
+   {
+    "rodada": 1,
+    "fase": "principal",
+    "escolhido": "Lightning Exposure",
+    "id": "7275e3a305525d3593ba9634",
+    "tipo": "SUPPORT",
+    "como": "support",
+    "keyword": "shock",
+    "via": null,
+    "de": 220.0,
+    "para": 343.2,
+    "ganho": 56.0,
+    "sozinho": 56.0,
+    "sinergia": 1.0,
+    "nota_escolha": 56.0,
+    "ganho_na_1a": null,
+    "efeitos": {},
+    "abriu": [
+     "exposure"
+    ],
+    "linha": "Supports any skill that Hits enemies, causing it to inflict Exposure when inflicting Shock. / Supported Skills inflict Exposure for 8 seconds on Shocking a target",
+    "nota": "",
+    "testados": 26,
+    "top": [
+     {
+      "nome": "Lightning Exposure",
+      "ganho": 56.0
+     },
+     {
+      "nome": "Enervation",
+      "ganho": 30.0
+     },
+     {
+      "nome": "Lasting Shock",
+      "ganho": 30.0
+     },
+     {
+      "nome": "Shock Conduction",
+      "ganho": 30.0
+     },
+     {
+      "nome": "Shock Chance",
+      "ganho": 30.0
+     }
+    ],
+    "piores": [
+     {
+      "nome": "Chain I",
+      "ganho": -30.0,
+      "efeitos": {}
+     },
+     {
+      "nome": "Chain III",
+      "ganho": -40.1,
+      "efeitos": {}
+     },
+     {
+      "nome": "Chain II",
+      "ganho": -50.0,
+      "efeitos": {}
+     }
+    ],
+    "liga": [
+     "conditionEnemyColdExposure",
+     "conditionEnemyFireExposure",
+     "conditionEnemyLightningExposure",
+     "conditionEnemyShocked"
+    ]
+   },
+   {
+    "rodada": 2,
+    "fase": "principal",
+    "escolhido": "I am the Thunder...",
+    "id": "d7f1ad6c9b0d7f1252cff56f",
+    "tipo": "ASCENDANCY_NODE",
+    "como": "ascendência Invoker",
+    "keyword": "shock",
+    "via": null,
+    "de": 343.2,
+    "para": 378.0,
+    "ganho": 10.1,
+    "sozinho": 10.1,
+    "sinergia": 1.0,
+    "nota_escolha": 10.1,
+    "ganho_na_1a": 10.1,
+    "efeitos": {},
+    "abriu": [
+     "shocked ground",
+     "damage as extra"
+    ],
+    "linha": "25% chance on Shocking Enemies to created Shocked Ground / Gain 10% of Damage as Extra Lightning Damage / now grants 15% of Damage as Extra Lightning Damage.",
+    "nota": "",
+    "testados": 16,
+    "top": [
+     {
+      "nome": "I am the Thunder...",
+      "ganho": 10.1
+     },
+     {
+      "nome": "Turning of the Seasons",
+      "ganho": 10.1
+     },
+     {
+      "nome": "Potent Exposure",
+      "ganho": 3.3
+     },
+     {
+      "nome": "Enervation",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Lasting Shock",
+      "ganho": 0.0
+     }
+    ],
+    "piores": [
+     {
+      "nome": "Chain I",
+      "ganho": -30.0,
+      "efeitos": {}
+     },
+     {
+      "nome": "Chain III",
+      "ganho": -40.1,
+      "efeitos": {}
+     },
+     {
+      "nome": "Chain II",
+      "ganho": -50.0,
+      "efeitos": {}
+     }
+    ],
+    "ascendencia": "Invoker",
+    "nao_lidas": [
+     "now grants 15% of Damage as Extra Lightning Damage."
+    ]
+   },
+   {
+    "rodada": 3,
+    "fase": "principal",
+    "escolhido": "I am the Blizzard...",
+    "id": "0ab158eca5214fbff42b226f",
+    "tipo": "ASCENDANCY_NODE",
+    "como": "ascendência Invoker",
+    "keyword": "damage as extra",
+    "via": "I am the Thunder...",
+    "de": 378.0,
+    "para": 412.0,
+    "ganho": 9.0,
+    "sozinho": 9.9,
+    "sinergia": 0.91,
+    "nota_escolha": 9.0,
+    "ganho_na_1a": null,
+    "efeitos": {},
+    "abriu": [
+     "chilled ground",
+     "freeze"
+    ],
+    "linha": "On Freezing Enemies create Chilled Ground / Gain 10% of Damage as Extra Cold Damage / now grants 15% of Damage as Extra Cold Damage.",
+    "nota": "",
+    "testados": 12,
+    "top": [
+     {
+      "nome": "I am the Blizzard...",
+      "ganho": 9.0
+     },
+     {
+      "nome": "Potent Exposure",
+      "ganho": 3.3
+     },
+     {
+      "nome": "Charged Mark",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Shocking Leap",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Ambrosia",
+      "ganho": 0.0
+     }
+    ],
+    "piores": [
+     {
+      "nome": "Chaos Attunement",
+      "ganho": -31.2,
+      "efeitos": {}
+     },
+     {
+      "nome": "Brutality I",
+      "ganho": -100.0,
+      "efeitos": {}
+     },
+     {
+      "nome": "Brutality II",
+      "ganho": -100.0,
+      "efeitos": {}
+     }
+    ],
+    "ascendencia": "Invoker",
+    "nao_lidas": [
+     "now grants 15% of Damage as Extra Cold Damage."
+    ]
+   },
+   {
+    "rodada": 4,
+    "fase": "principal",
+    "escolhido": "Biting Frost I",
+    "id": "f227e517fbcdd87798ce9aae",
+    "tipo": "SUPPORT",
+    "par": "Chance to Freeze",
+    "par_id": "c9421fe8e73ac8927a5cce0d",
+    "par_tipo": "SUPPORT",
+    "par_como": "support",
+    "par_linha": "Supported Skills have 20% chance to Freeze",
+    "condicao": "Enemy Frozen",
+    "como": "support",
+    "keyword": "freeze",
+    "via": "I am the Blizzard...",
+    "de": 412.0,
+    "para": 576.6,
+    "ganho": 40.0,
+    "sozinho": 0.0,
+    "sinergia": null,
+    "nota_escolha": 36.6,
+    "ganho_na_1a": null,
+    "efeitos": {},
+    "abriu": [],
+    "linha": "Supports any skill that Hits enemies, causing them to deal more damage to Frozen enemies but consume their Freeze. Cannot support skills that Consume Freeze. / Supported Skills cannot cause Freeze buildup / Supported Skills Consume Freeze…",
+    "nota": "",
+    "testados": 20,
+    "top": [
+     {
+      "nome": "Biting Frost I + Chance to Freeze",
+      "ganho": 40.0
+     },
+     {
+      "nome": "Biting Frost I + Chaotic Freeze",
+      "ganho": 40.0
+     },
+     {
+      "nome": "Biting Frost II + Chance to Freeze",
+      "ganho": 40.0
+     },
+     {
+      "nome": "Biting Frost II + Chaotic Freeze",
+      "ganho": 40.0
+     },
+     {
+      "nome": "Potent Exposure",
+      "ganho": 3.3
+     }
+    ],
+    "piores": [
+     {
+      "nome": "Chaos Attunement",
+      "ganho": -32.7,
+      "efeitos": {}
+     },
+     {
+      "nome": "Brutality I",
+      "ganho": -100.0,
+      "efeitos": {}
+     },
+     {
+      "nome": "Brutality II",
+      "ganho": -100.0,
+      "efeitos": {}
+     }
+    ],
+    "liga": [
+     "conditionEnemyFrozen"
+    ]
+   },
+   {
+    "rodada": 5,
+    "fase": "principal",
+    "escolhido": "Potent Exposure",
+    "id": "bd6d1ffc24be9f13feadcfbf",
+    "tipo": "SUPPORT",
+    "como": "support",
+    "keyword": "exposure",
+    "via": "Lightning Exposure",
+    "de": 576.6,
+    "para": 595.8,
+    "ganho": 3.3,
+    "sozinho": 0.0,
+    "sinergia": null,
+    "nota_escolha": 6.6,
+    "ganho_na_1a": 3.3,
+    "efeitos": {},
+    "abriu": [],
+    "linha": "Supports Skills which apply Exposure to Enemies, increasing the effect of applied Exposure. / Exposure applied by Supported Skills has 20% increased effect / Now grants 30% increased Effect of Exposure.",
+    "nota": "",
+    "testados": 4,
+    "top": [
+     {
+      "nome": "Potent Exposure",
+      "ganho": 3.3
+     },
+     {
+      "nome": "Rime",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Chaotic Freeze",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Deep Freeze",
+      "ganho": 0.0
+     }
+    ],
+    "piores": [],
+    "liga": [
+     "conditionEnemyColdExposure",
+     "conditionEnemyFireExposure",
+     "conditionEnemyLightningExposure"
+    ]
+   }
+  ],
+  "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+  "candidatos": 56,
+  "medicoes": 87,
+  "segundos": 43,
+  "sem_efeito": [
+   "Ambrosia",
+   "Ambrosia II",
+   "Brittle Armour",
+   "Chaotic Freeze",
+   "Charged Mark",
+   "Charged Shots I",
+   "Charged Shots II",
+   "Cold Exposure",
+   "Coursing Current",
+   "Deep Freeze",
+   "Electrocute",
+   "Electromagnetism",
+   "Elemental Discharge",
+   "Exposing Cry",
+   "Fire Exposure",
+   "Frost Nexus",
+   "Frostfire",
+   "Inhibitor",
+   "Innervate",
+   "Living Lightning",
+   "Living Lightning II",
+   "Neural Overload",
+   "Refraction III",
+   "Ricochet I",
+   "Ricochet II",
+   "Rime",
+   "Runic Extraction",
+   "Shaper of Storms",
+   "Shock Effect",
+   "Shocking Leap",
+   "Strike Twice",
+   "Warm Blooded"
+  ],
+  "recursos": [
+   {
+    "recurso": "freeze",
+    "conceito": "FREEZE",
+    "papeis": {
+     "lê": [
+      "I am the Blizzard...",
+      "Biting Frost I"
+     ],
+     "gera": [
+      "Chance to Freeze"
+     ],
+     "gasta": [
+      "Biting Frost I"
+     ],
+     "escala": [
+      "Biting Frost I"
+     ],
+     "limita": [
+      "Biting Frost I"
+     ]
+    },
+    "estado": "fecha: gera e usa",
+    "pecas": 3
+   },
+   {
+    "recurso": "shock",
+    "conceito": "SHOCK",
+    "papeis": {
+     "escala": [
+      "Arc (núcleo)"
+     ],
+     "lê": [
+      "Lightning Exposure",
+      "I am the Thunder..."
+     ],
+     "gera": [
+      "Lightning Exposure"
+     ]
+    },
+    "estado": "fecha: gera e usa",
+    "pecas": 3
+   },
+   {
+    "recurso": "chain",
+    "conceito": "CHAIN",
+    "papeis": {
+     "lê": [
+      "Arc (núcleo)"
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": []
+   },
+   {
+    "recurso": "chilled ground",
+    "conceito": "CHILLEDGROUND",
+    "papeis": {
+     "lê": [
+      "I am the Blizzard..."
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": [
+     "Arctic Howl (skill)",
+     "Creeping Chill (support)",
+     "Fangs of Frost (skill)"
+    ]
+   },
+   {
+    "recurso": "infusion",
+    "conceito": "INFUSION",
+    "papeis": {
+     "gasta": [
+      "Arc (núcleo)"
+     ],
+     "lê": [
+      "Arc (núcleo)"
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": [
+     "Frost Bomb (skill)",
+     "Lightning Warp (skill)",
+     "Living Bomb (skill)"
+    ]
+   },
+   {
+    "recurso": "shocked ground",
+    "conceito": "SHOCKEDGROUND",
+    "papeis": {
+     "lê": [
+      "I am the Thunder..."
+     ]
+    },
+    "estado": "usado sem gerador no fluxo",
+    "pecas": 1,
+    "conectores": [
+     "Charged Mark (support)",
+     "Gathering Storm (skill)",
+     "Lightning Warp (skill)"
+    ]
+   },
+   {
+    "recurso": "exposure",
+    "conceito": "EXPOSURE",
+    "papeis": {
+     "gera": [
+      "Lightning Exposure",
+      "Potent Exposure"
+     ],
+     "escala": [
+      "Potent Exposure"
+     ]
+    },
+    "estado": "gerado sem quem use",
+    "pecas": 2
+   },
+   {
+    "recurso": "damage as extra",
+    "conceito": "DAMAGEASEXTRA",
+    "papeis": {
+     "converte": [
+      "I am the Thunder...",
+      "I am the Blizzard..."
+     ]
+    },
+    "estado": "só escala ou limita",
+    "pecas": 2
+   }
+  ],
+  "nao_medidos": [
+   {
+    "nome": "Refracted Infusion",
+    "tipo": "ASCENDANCY_NODE",
+    "recurso": "infusion",
+    "texto": "When collecting an Elemental Infusion, gain another different Elemental Infusion",
+    "ascendencia": "Stormweaver"
+   }
+  ],
+  "ascendencia": "Invoker",
+  "parametros": {
+   "foco": "recursos",
+   "trilha": "starter",
+   "encaixes": 5,
+   "nos": 2,
+   "nos_ascendencia": 4,
+   "min_ganho": 3.0,
+   "tempo": 480.0
+  },
+  "condicoes": "foco recursos: só peças que tocam um recurso do fluxo (supports, nós de ascendência); sem árvore, defesa nem dano genérico; escolha pelo ganho no fluxo mais a sinergia (o que a peça ganha a mais por causa das escolhidas); PoB, Mercenary L60, arma branca nenhuma (um unique de arma toma o lugar dela), supports L1, sem árvore nem gear; nós como linhas de mod soltas, sem caminho na árvore e sem trocar a classe; inimigo normal do nível; condição do inimigo ou carga ligada só quando a skill ou uma peça medida gera o recurso (config honesta); peça que pede uma condição sem gerador no fluxo é medida em par com quem a gera",
+  "condicoes_jogo": [
+   {
+    "condicao": "Enemy Frozen",
+    "ator": "inimigo",
+    "pedem": [
+     "Biting Frost I"
+    ],
+    "potencial": [],
+    "estado": "ligada: gerada no fluxo",
+    "geradores": [
+     "Chance to Freeze"
+    ]
+   }
+  ],
+  "condicoes_declaradas": [],
+  "historia": [
+   "Arc sozinha (com o que já estava no fluxo): 220,0 de DPS.",
+   "Foco recursos: a skill toca chain, infusion, shock; só entram peças que geram, leem, gastam ou escalam um recurso do fluxo. Árvore, defesa e dano genérico vêm depois.",
+   "Rodada 1: Lightning Exposure (support, recurso shock) levou o fluxo de 220,0 para 343,2 (+56,0%). Liga exposure ao fluxo: as peças disso entraram na busca. Ele gera o recurso, então a medição liga conditionEnemyColdExposure, conditionEnemyFireExposure, conditionEnemyLightningExposure, conditionEnemyShocked no PoB (config honesta). Texto: \"Supports any skill that Hits enemies, causing it to inflict Exposure when inflicting Shock. / Supported Skills inflict Exposure for 8 seconds on Shocking a target\".",
+   "Rodada 2: I am the Thunder... (ascendência Invoker, recurso shock) levou o fluxo de 343,2 para 378,0 (+10,1%). Sozinha somava +10,1%: rende quase o mesmo no fluxo (soma independente, sem interação). Liga shocked ground, damage as extra ao fluxo: as peças disso entraram na busca. 1 linha(s) o PoB não lê e ficaram fora do número. Texto: \"25% chance on Shocking Enemies to created Shocked Ground / Gain 10% of Damage as Extra Lightning Damage / now grants 15% of Damage as Extra Lightning Damage.\".",
+   "Rodada 3: I am the Blizzard... (ascendência Invoker, recurso damage as extra) levou o fluxo de 378,0 para 412,0 (+9,0%). Sozinha somava +9,9%: rende quase o mesmo no fluxo (soma independente, sem interação). Entrou na busca por causa de I am the Thunder.... Liga chilled ground, freeze ao fluxo: as peças disso entraram na busca. 1 linha(s) o PoB não lê e ficaram fora do número. Texto: \"On Freezing Enemies create Chilled Ground / Gain 10% of Damage as Extra Cold Damage / now grants 15% of Damage as Extra Cold Damage.\".",
+   "Rodada 4: o par Biting Frost I + Chance to Freeze (recurso freeze) levou o fluxo de 412,0 para 576,6 (+40,0%). Chance to Freeze gera a condição Enemy Frozen, que Biting Frost I pede; sozinhas, nenhuma das duas somava nada. Entrou na busca por causa de I am the Blizzard.... A medição liga conditionEnemyFrozen no PoB porque o par gera o recurso (config honesta). O PoB mede com a condição ligada; se uma das duas peças impede a outra de gerá-la, só o jogo mostra [VERIFY]. Texto: \"Supports any skill that Hits enemies, causing them to deal more damage to Frozen enemies but consume their Freeze. Cannot support skills that Consume Freeze. / Supported Skills cannot cause Freeze buildup / Supported Skills Consume Freeze…\".",
+   "Rodada 5: Potent Exposure (support, recurso exposure) levou o fluxo de 576,6 para 595,8 (+3,3%). Sozinha não somava nada (±0,0%): só vale com as peças anteriores (interação). Entrou na busca por causa de Lightning Exposure. Ele gera o recurso, então a medição liga conditionEnemyColdExposure, conditionEnemyFireExposure, conditionEnemyLightningExposure no PoB (config honesta). Texto: \"Supports Skills which apply Exposure to Enemies, increasing the effect of applied Exposure. / Exposure applied by Supported Skills has 20% increased effect / Now grants 30% increased Effect of Exposure.\".",
+   "Recurso freeze (fecha: gera e usa) — lê: I am the Blizzard..., Biting Frost I; gera: Chance to Freeze; gasta: Biting Frost I; escala: Biting Frost I; limita: Biting Frost I.",
+   "Recurso shock (fecha: gera e usa) — escala: Arc (núcleo); lê: Lightning Exposure, I am the Thunder...; gera: Lightning Exposure.",
+   "Recurso chain (usado sem gerador no fluxo) — lê: Arc (núcleo).",
+   "Recurso chilled ground (usado sem gerador no fluxo) — lê: I am the Blizzard.... Quem gera, para testar à mão: Arctic Howl (skill), Creeping Chill (support), Fangs of Frost (skill).",
+   "Recurso infusion (usado sem gerador no fluxo) — gasta: Arc (núcleo); lê: Arc (núcleo). Quem gera, para testar à mão: Frost Bomb (skill), Lightning Warp (skill), Living Bomb (skill).",
+   "Recurso shocked ground (usado sem gerador no fluxo) — lê: I am the Thunder.... Quem gera, para testar à mão: Charged Mark (support), Gathering Storm (skill), Lightning Warp (skill).",
+   "Recurso exposure (gerado sem quem use) — gera: Lightning Exposure, Potent Exposure; escala: Potent Exposure.",
+   "Recurso damage as extra (só escala ou limita) — converte: I am the Thunder..., I am the Blizzard....",
+   "Condição Enemy Frozen (ligada: gerada no fluxo): pedem Biting Frost I; gera Chance to Freeze.",
+   "Ligadas a recursos do fluxo, mas o PoB não lê o texto (testar à mão): Refracted Infusion.",
+   "Parou porque as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios). No fim: 595,8 (+170,8% sobre o começo), 87 medições em 43 s, 56 candidatos."
+  ]
+ },
+ "montagens": [
+  {
+   "data": "2026-12-08",
+   "nivel": 60,
+   "foco": "recursos",
+   "inicio": 220.0,
+   "fim": 595.8,
+   "ganho_pct": 170.8,
+   "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+   "medicoes": 87
+  }
+ ],
+ "medidor": {
+  "nivel": 60,
+  "familia": "Elemental"
+ },
+ "medicoes": [
+  {
+   "data": "2026-12-08",
+   "nivel": 60,
+   "metrica": "CombinedDPS",
+   "medido_em": "Arc (skill 1 da gema, parte 1)",
+   "metrica_nome": "DPS combinado: hit + ailments por segundo",
+   "por_uso": false,
+   "base": 220.0,
+   "fluxo": 595.8,
+   "ganho_pct": 170.8,
+   "ehp": [
+    864,
+    864
+   ],
+   "efeitos": {},
+   "por_vetor": [
+    {
+     "id": "v1",
+     "nome": "Lightning Exposure",
+     "como": "support",
+     "sem_ele": 369.6,
+     "soma_pct": 61.2,
+     "efeitos": {}
+    },
+    {
+     "id": "v4",
+     "nome": "Chance to Freeze",
+     "como": "support",
+     "sem_ele": 425.7,
+     "soma_pct": 40.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v5",
+     "nome": "Biting Frost I",
+     "como": "support",
+     "sem_ele": 425.7,
+     "soma_pct": 40.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v2",
+     "nome": "I am the Thunder...",
+     "como": "linhas de mod",
+     "sem_ele": 546.3,
+     "soma_pct": 9.1,
+     "efeitos": {},
+     "nao_lidas": [
+      "now grants 15% of Damage as Extra Lightning Damage."
+     ]
+    },
+    {
+     "id": "v3",
+     "nome": "I am the Blizzard...",
+     "como": "linhas de mod",
+     "sem_ele": 546.3,
+     "soma_pct": 9.1,
+     "efeitos": {},
+     "nao_lidas": [
+      "now grants 15% of Damage as Extra Cold Damage."
+     ]
+    },
+    {
+     "id": "v6",
+     "nome": "Potent Exposure",
+     "como": "support",
+     "sem_ele": 576.6,
+     "soma_pct": 3.3,
+     "efeitos": {}
+    }
+   ],
+   "fora": [],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6"
+   ],
+   "avisos": [
+    "2 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "config": [
+    "conditionEnemyColdExposure",
+    "conditionEnemyFireExposure",
+    "conditionEnemyFrozen",
+    "conditionEnemyLightningExposure",
+    "conditionEnemyShocked"
+   ],
+   "condicoes": "PoB, Mercenary L60, arma branca nenhuma (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível; condições ligadas só pelo que o fluxo gera (conditionEnemyColdExposure, conditionEnemyFireExposure, conditionEnemyFrozen, conditionEnemyLightningExposure, conditionEnemyShocked); a mesma skill e parte em todas as medições",
+   "hipotese": {
+    "nome": "notas 1.0 totem arc",
+    "fonte": "c683 linhas 970 (Arc) e 1042 (Spell Totem)",
+    "gems": [
+     "ArcPlayer"
+    ],
+    "mods": 1,
+    "aviso": "números medidos com hipótese de patch: estimativa a partir das notas, não o PoB do patch novo"
+   }
+  }
+ ]
+}

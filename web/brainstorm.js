@@ -1020,7 +1020,7 @@
       const d = await api('listar');
       const pick = el('bsPick');
       pick.innerHTML = '<option value="">Escolha um brainstorm…</option>' + d.builds.map(b =>
-        `<option value="${h(b.nome)}">${h(b.nome)} · ${h((b.skills || []).join(' + '))} · ${b.vetores} vetores${b.tem_etapas ? ' · tem etapas' : ''}</option>`).join('');
+        `<option value="${h(b.nome)}">${h(b.nome)} · ${h((b.skills || []).join(' + '))} · ${b.vetores} vetores${b.tem_etapas ? ' · tem etapas' : ''}${b.origem === 'git' ? ' · do git' : ''}</option>`).join('');
       if (select) pick.value = select;
       if (!d.builds.length) openNew(true);
       return d.builds;

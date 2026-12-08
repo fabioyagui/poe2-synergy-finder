@@ -1,0 +1,680 @@
+{
+ "versao": 1,
+ "nome": "caltrops-poison-gemling",
+ "criado": "2026-12-06",
+ "atualizado": "2026-12-06",
+ "nucleo": {
+  "interacao": "Duas auras de Trail of Caltrops ativas ao mesmo tempo: o dobro de caltrops a cada rolagem.",
+  "skills": [
+   "Trail of Caltrops"
+  ],
+  "pecas": [
+   "Splinter of Lorrata"
+  ],
+  "por_que": "Caltrops é ataque, projétil e hazard: escala como skill de arco sem depender da arma; o hit vem da rolagem."
+ },
+ "keywords": [
+  {
+   "nome": "attack",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "area",
+   "origem": "tag",
+   "recurso": "area"
+  },
+  {
+   "nome": "projectile",
+   "origem": "tag",
+   "recurso": "projectile"
+  },
+  {
+   "nome": "physical",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "hazard",
+   "origem": "tag",
+   "recurso": "hazard"
+  },
+  {
+   "nome": "thorns",
+   "origem": "texto (AMPLIFIES)",
+   "recurso": "thorns"
+  },
+  {
+   "nome": "maim",
+   "origem": "texto (PRODUCES)",
+   "recurso": "maim"
+  },
+  {
+   "nome": "poison",
+   "origem": "autor",
+   "recurso": "poison"
+  },
+  {
+   "nome": "critical",
+   "origem": "autor",
+   "recurso": "critical hit"
+  },
+  {
+   "nome": "spell",
+   "origem": "explorador",
+   "recurso": null
+  }
+ ],
+ "vetores": [
+  {
+   "id": "v1",
+   "keyword": "projectile",
+   "nome": "Multishot II",
+   "tipo": "SUPPORT",
+   "registro": "926ff2f248eaec0f76129478",
+   "ascendencia": null,
+   "texto": "Supported Skills fire 2 additional Projectiles",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": "type_match",
+   "tags": [
+    "support",
+    "projectile"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "afirmação do josiahyeet (vídeo 2026-12-06): Multishot cria mais caltrops por rolagem [VERIFY]",
+   "medida": "",
+   "soma": {
+    "pct": -28.8,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "id": "v2",
+   "keyword": "poison",
+   "nome": "Deadly Poison II",
+   "tipo": "SUPPORT",
+   "registro": "f789734dc3b1d168e9999053",
+   "ascendencia": null,
+   "texto": "100% more Magnitude of Poison inflicted with Supported Skills",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": "unknown",
+   "tags": [
+    "support",
+    "chaos"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "soma": {
+    "pct": 8.6,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "id": "v3",
+   "keyword": "poison",
+   "nome": "Lasting Toxins",
+   "tipo": "NOTABLE",
+   "registro": "189d191a08a70dff200a2f5c",
+   "ascendencia": null,
+   "texto": "40% increased Poison Duration",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "criador: duração de poison é o que deixa os stacks comporem",
+   "medida": "",
+   "soma": {
+    "pct": 30.8,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "id": "v4",
+   "keyword": "hazard",
+   "nome": "Rearm II",
+   "tipo": "SUPPORT",
+   "registro": "44e2e040be828ad47a78a668",
+   "ascendencia": null,
+   "texto": "Hazards created by Supported Skills have 30% chance to rearm after they are triggered",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": "unknown",
+   "tags": [
+    "support",
+    "hazard"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "pendente",
+   "motivo": "criador cita Rearm II no quadro; não medido",
+   "medida": "",
+   "soma": {
+    "pct": 23.4,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "id": "v5",
+   "keyword": "projectile",
+   "nome": "Ricochet I",
+   "tipo": "SUPPORT",
+   "registro": "c3bcacac08c12ead528193fc",
+   "ascendencia": null,
+   "texto": "Projectiles from Supported Skills have 40% chance to Chain an additional time from terrain",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": "incompatible",
+   "tags": [
+    "support",
+    "projectile"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "não funciona",
+   "motivo": "catálogo: Trail of Caltrops tem o tipo CannotChain e o Ricochet sai incompatível por tipos (o criador deixou como pergunta)",
+   "medida": ""
+  },
+  {
+   "id": "v6",
+   "keyword": "poison",
+   "nome": "Splinter of Lorrata",
+   "tipo": "UNIQUE",
+   "registro": "unique:Splinter of Lorrata",
+   "ascendencia": null,
+   "texto": "Always Poison on Hit with this weapon",
+   "via": "EXPLORADOR",
+   "degrau": 4,
+   "compat": null,
+   "tags": [
+    "Dawn of the Hunt"
+   ],
+   "fonte": "dados do PoB",
+   "estado": "funciona",
+   "motivo": "afirmação do criador: qualquer número de poisons da arma; 200-300 stacks rolando [VERIFY]",
+   "medida": "",
+   "soma": {
+    "pct": 257.0,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "id": "v7",
+   "keyword": "critical",
+   "nome": "Crit (Ghostwrithe/Resolve)",
+   "tipo": "AUTOR",
+   "registro": null,
+   "ascendencia": null,
+   "texto": "",
+   "via": "AUTOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [],
+   "fonte": "autor",
+   "estado": "caro demais",
+   "motivo": "criador: perto de 1000 divines; a build fecha sem crit",
+   "medida": ""
+  },
+  {
+   "id": "v8",
+   "keyword": "spell",
+   "nome": "Arakaali's Lust",
+   "tipo": "SUPPORT",
+   "registro": "b98974e61dbcf6c3e70e3061",
+   "ascendencia": null,
+   "texto": "Supports any Skill that Hits Enemies, causing it to deal increasingly higher damage the more Poisons are on the target.",
+   "via": "EXPLORADOR",
+   "degrau": 4,
+   "compat": "unknown",
+   "tags": [
+    "support",
+    "lineage"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedAvg",
+    "nivel": 60,
+    "data": "2026-12-06"
+   }
+  }
+ ],
+ "arvore": {
+  "regioes": [
+   "poison e hazard (lado Shadow/Ranger)",
+   "projétil: Surpassing chance (+projéteis)"
+  ],
+  "notas": "árvore depois das keywords validadas"
+ },
+ "defesa": {
+  "estrutura": "ES e evasão, Ghost Dance e Wind Dancer",
+  "porque": "os nós de poison e hazard ficam no lado Shadow/Ranger da árvore"
+ },
+ "outros": [
+  "cetro de Spirit para as auras (trouxe o lobo: keyword companion)",
+  "Cast on Dodge",
+  "velocidade e recarga do dodge roll"
+ ],
+ "notas": [],
+ "testes": [],
+ "medidor": {
+  "nivel": 60,
+  "familia": "Spear"
+ },
+ "medicoes": [
+  {
+   "data": "2026-12-06",
+   "nivel": 60,
+   "metrica": "CombinedAvg",
+   "medido_em": "Caltrops (skill 2 da gema, parte 1)",
+   "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
+   "por_uso": true,
+   "base": 81.8,
+   "fluxo": 107.1,
+   "ganho_pct": 30.9,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {
+    "projéteis": [
+     1,
+     3
+    ],
+    "duração (s)": [
+     8.02,
+     8.81
+    ],
+    "chance de poison %": [
+     0,
+     100
+    ],
+    "poison DPS": [
+     0,
+     31.42
+    ]
+   },
+   "por_vetor": [
+    {
+     "id": "v6",
+     "nome": "Splinter of Lorrata",
+     "como": "equipado (Weapon 1)",
+     "sem_ele": 30.0,
+     "soma_pct": 257.0,
+     "efeitos": {
+      "chance de poison %": [
+       0,
+       100
+      ],
+      "poison DPS": [
+       0,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v3",
+     "nome": "Lasting Toxins",
+     "como": "linhas de mod",
+     "sem_ele": 81.9,
+     "soma_pct": 30.8,
+     "efeitos": {
+      "duração (s)": [
+       8.02,
+       8.81
+      ]
+     }
+    },
+    {
+     "id": "v4",
+     "nome": "Rearm II",
+     "como": "support",
+     "sem_ele": 86.8,
+     "soma_pct": 23.4,
+     "efeitos": {
+      "poison DPS": [
+       24.17,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v2",
+     "nome": "Deadly Poison II",
+     "como": "support",
+     "sem_ele": 98.6,
+     "soma_pct": 8.6,
+     "efeitos": {
+      "poison DPS": [
+       22.72,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v8",
+     "nome": "Arakaali's Lust",
+     "como": "support",
+     "sem_ele": 107.1,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v1",
+     "nome": "Multishot II",
+     "como": "support",
+     "sem_ele": 150.5,
+     "soma_pct": -28.8,
+     "efeitos": {
+      "projéteis": [
+       1,
+       3
+      ],
+      "poison DPS": [
+       42.54,
+       31.42
+      ]
+     }
+    }
+   ],
+   "fora": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v6",
+    "v8"
+   ],
+   "avisos": [],
+   "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo"
+  },
+  {
+   "data": "2026-12-06",
+   "nivel": 60,
+   "metrica": "CombinedAvg",
+   "medido_em": "Caltrops (skill 2 da gema, parte 1)",
+   "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
+   "por_uso": true,
+   "base": 81.8,
+   "fluxo": 107.1,
+   "ganho_pct": 30.9,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {
+    "projéteis": [
+     1,
+     3
+    ],
+    "duração (s)": [
+     8.02,
+     8.81
+    ],
+    "chance de poison %": [
+     0,
+     100
+    ],
+    "poison DPS": [
+     0,
+     31.42
+    ]
+   },
+   "por_vetor": [
+    {
+     "id": "v6",
+     "nome": "Splinter of Lorrata",
+     "como": "equipado (Weapon 1)",
+     "sem_ele": 30.0,
+     "soma_pct": 257.0,
+     "efeitos": {
+      "chance de poison %": [
+       0,
+       100
+      ],
+      "poison DPS": [
+       0,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v3",
+     "nome": "Lasting Toxins",
+     "como": "linhas de mod",
+     "sem_ele": 81.9,
+     "soma_pct": 30.8,
+     "efeitos": {
+      "duração (s)": [
+       8.02,
+       8.81
+      ]
+     }
+    },
+    {
+     "id": "v4",
+     "nome": "Rearm II",
+     "como": "support",
+     "sem_ele": 86.8,
+     "soma_pct": 23.4,
+     "efeitos": {
+      "poison DPS": [
+       24.17,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v2",
+     "nome": "Deadly Poison II",
+     "como": "support",
+     "sem_ele": 98.6,
+     "soma_pct": 8.6,
+     "efeitos": {
+      "poison DPS": [
+       22.72,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v8",
+     "nome": "Arakaali's Lust",
+     "como": "support",
+     "sem_ele": 107.1,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v1",
+     "nome": "Multishot II",
+     "como": "support",
+     "sem_ele": 150.5,
+     "soma_pct": -28.8,
+     "efeitos": {
+      "projéteis": [
+       1,
+       3
+      ],
+      "poison DPS": [
+       42.54,
+       31.42
+      ]
+     }
+    }
+   ],
+   "fora": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v6",
+    "v8"
+   ],
+   "avisos": [],
+   "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo",
+   "mudou": [],
+   "desde_anterior_pct": 0.0
+  },
+  {
+   "data": "2026-12-06",
+   "nivel": 60,
+   "metrica": "CombinedAvg",
+   "medido_em": "Caltrops (skill 2 da gema, parte 1)",
+   "metrica_nome": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
+   "por_uso": true,
+   "base": 81.8,
+   "fluxo": 107.1,
+   "ganho_pct": 30.9,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {
+    "projéteis": [
+     1,
+     3
+    ],
+    "duração (s)": [
+     8.02,
+     8.81
+    ],
+    "chance de poison %": [
+     0,
+     100
+    ],
+    "poison DPS": [
+     0,
+     31.42
+    ]
+   },
+   "por_vetor": [
+    {
+     "id": "v6",
+     "nome": "Splinter of Lorrata",
+     "como": "equipado (Weapon 1)",
+     "sem_ele": 30.0,
+     "soma_pct": 257.0,
+     "efeitos": {
+      "chance de poison %": [
+       0,
+       100
+      ],
+      "poison DPS": [
+       0,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v3",
+     "nome": "Lasting Toxins",
+     "como": "linhas de mod",
+     "sem_ele": 81.9,
+     "soma_pct": 30.8,
+     "efeitos": {
+      "duração (s)": [
+       8.02,
+       8.81
+      ]
+     }
+    },
+    {
+     "id": "v4",
+     "nome": "Rearm II",
+     "como": "support",
+     "sem_ele": 86.8,
+     "soma_pct": 23.4,
+     "efeitos": {
+      "poison DPS": [
+       24.17,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v2",
+     "nome": "Deadly Poison II",
+     "como": "support",
+     "sem_ele": 98.6,
+     "soma_pct": 8.6,
+     "efeitos": {
+      "poison DPS": [
+       22.72,
+       31.42
+      ]
+     }
+    },
+    {
+     "id": "v8",
+     "nome": "Arakaali's Lust",
+     "como": "support",
+     "sem_ele": 107.1,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v1",
+     "nome": "Multishot II",
+     "como": "support",
+     "sem_ele": 150.5,
+     "soma_pct": -28.8,
+     "efeitos": {
+      "projéteis": [
+       1,
+       3
+      ],
+      "poison DPS": [
+       42.54,
+       31.42
+      ]
+     }
+    }
+   ],
+   "fora": [],
+   "descartados": [
+    {
+     "id": "v5",
+     "nome": "Ricochet I",
+     "estado": "não funciona"
+    },
+    {
+     "id": "v7",
+     "nome": "Crit (Ghostwrithe/Resolve)",
+     "estado": "caro demais"
+    }
+   ],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v6",
+    "v8"
+   ],
+   "avisos": [],
+   "condicoes": "PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições; o número é de um hit (um projétil): quantos acertam o mesmo alvo o PoB não conta aqui, fica pendente de teste no jogo",
+   "mudou": [],
+   "desde_anterior_pct": 0.0
+  }
+ ]
+}

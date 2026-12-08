@@ -1,0 +1,1127 @@
+{
+ "versao": 1,
+ "nome": "essence-drain",
+ "criado": "2026-12-06",
+ "atualizado": "2026-12-06",
+ "nucleo": {
+  "interacao": "",
+  "skills": [
+   "Essence Drain"
+  ],
+  "pecas": [],
+  "por_que": ""
+ },
+ "keywords": [
+  {
+   "nome": "spell",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "projectile",
+   "origem": "tag",
+   "recurso": "projectile"
+  },
+  {
+   "nome": "chaos",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "repeatable",
+   "origem": "tag",
+   "recurso": null
+  }
+ ],
+ "vetores": [
+  {
+   "keyword": "spell",
+   "nome": "Electromagnetism",
+   "tipo": "SUPPORT",
+   "registro": "c9595d54c29d144c98dd8f75",
+   "ascendencia": null,
+   "texto": "20% more Damage per pulse performed",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v1",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Considered Casting",
+   "tipo": "SUPPORT",
+   "registro": "18c31c9bc9957a8ee0f05ad8",
+   "ascendencia": null,
+   "texto": "Supported Spells deal 35% more Damage",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "type_match",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v2",
+   "soma": {
+    "pct": 15.2,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Controlled Destruction",
+   "tipo": "SUPPORT",
+   "registro": "979a0e7c3aa933f177abe0e8",
+   "ascendencia": null,
+   "texto": "Supported Spells deal 25% more Hit Damage",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v3",
+   "soma": {
+    "pct": 16.9,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Extraction",
+   "tipo": "SUPPORT",
+   "registro": "4b86a383f9162e935bc7758b",
+   "ascendencia": null,
+   "texto": "Supported Skills Gain 35% of Damage as extra Chaos Damage",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "type_match",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v4",
+   "soma": {
+    "pct": 18.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Demon Form",
+   "tipo": "SKILL",
+   "registro": "006bc897700c824707f371e6",
+   "ascendencia": null,
+   "texto": "Deal 3% more Spell damage per Demonflame",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v5"
+  },
+  {
+   "keyword": "spell",
+   "nome": "Druidic Champion",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "ec301460cb55d0219908f656",
+   "ascendencia": "Shaman",
+   "texto": "Every 2 Rage also grants 1% more Spell damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v6",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Nocturne",
+   "tipo": "UNIQUE",
+   "registro": "unique:Nocturne",
+   "ascendencia": null,
+   "texto": "Parried enemies take more Spell Damage instead of more Attack Damage",
+   "via": "TEXTO",
+   "degrau": 4,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v7",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Warding Rune of Desperation",
+   "tipo": "RUNE",
+   "registro": "augment:Warding Rune of Desperation",
+   "ascendencia": null,
+   "texto": "Spell damage Penetrates 25% of enemy Elemental Resistances while on Low Runic Ward",
+   "via": "TEXTO",
+   "degrau": 1,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v8",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Turn the Clock Forward",
+   "tipo": "NOTABLE",
+   "registro": "a912d8c18b91ba5f6056ad11",
+   "ascendencia": null,
+   "texto": "20% increased Spell Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v9",
+   "soma": {
+    "pct": 11.7,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Potent Incantation",
+   "tipo": "NOTABLE",
+   "registro": "55a8edbacd9e158246fcd477",
+   "ascendencia": null,
+   "texto": "30% increased Spell Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v10",
+   "soma": {
+    "pct": 13.6,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "spell",
+   "nome": "Spell Damage",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "dd14bd1a63c47acc87814822",
+   "ascendencia": "Oracle",
+   "texto": "12% increased Spell Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v11",
+   "soma": {
+    "pct": 6.9,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Double Barrel I",
+   "tipo": "SUPPORT",
+   "registro": "48576bc89505801e935309cd",
+   "ascendencia": null,
+   "texto": "Supported Skills load an additional bolt",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v12",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Double Barrel III",
+   "tipo": "SUPPORT",
+   "registro": "5f6b4bdc1a6c8722d5020c46",
+   "ascendencia": null,
+   "texto": "Supported Skills load an additional bolt",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v13",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Double Barrel II",
+   "tipo": "SUPPORT",
+   "registro": "fc4ca3599121c40b9cf34665",
+   "ascendencia": null,
+   "texto": "Supported Skills load an additional bolt",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v14",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Streamlined Rounds",
+   "tipo": "SUPPORT",
+   "registro": "f5b0c448c21e192db4cb42fc",
+   "ascendencia": null,
+   "texto": "Supported Skills load 5 additional bolts",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v15",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Suffix: Projectiles have 5% chance to Chain an additional time from terrain",
+   "tipo": "JEWEL_MOD",
+   "registro": "jewelmod:JewelChainFromTerrain",
+   "ascendencia": null,
+   "texto": "Projectiles have 5% chance to Chain an additional time from terrain",
+   "via": "REPLICATES",
+   "degrau": 2,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v16",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Time-Lost Suffix in Radius: Projectiles have 2% chance to Chain an additional time from terrain",
+   "tipo": "TIME_LOST",
+   "registro": "jewelmod:JewelRadiusChainFromTerrain",
+   "ascendencia": null,
+   "texto": "Projectiles have 2% chance to Chain an additional time from terrain",
+   "via": "REPLICATES",
+   "degrau": 4,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v17",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Trick Shot",
+   "tipo": "NOTABLE",
+   "registro": "5c8140a7d2ec61c436ac7bc2",
+   "ascendencia": null,
+   "texto": "Projectiles have 15% chance to Chain an additional time from terrain",
+   "via": "REPLICATES",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v18",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Ricochet",
+   "tipo": "NOTABLE",
+   "registro": "fa45a74ffeb979ffc43e19a0",
+   "ascendencia": null,
+   "texto": "Projectiles have 10% chance to Chain an additional time from terrain",
+   "via": "REPLICATES",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v19",
+   "soma": {
+    "pct": 8.6,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Fragments Of The Past",
+   "tipo": "SKILL",
+   "registro": "dace473f6440fd163202f943",
+   "ascendencia": null,
+   "texto": "2 additional Projectiles",
+   "via": "AMPLIFIES",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v20"
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Far Shot",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "23e8d66e9881e5d7b6944e55",
+   "ascendencia": "Deadeye",
+   "texto": "Projectiles deal 0% more Hit damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres",
+   "via": "AMPLIFIES",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v21",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "projectile",
+   "nome": "Point Blank",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "092f06f2bf18878077a90f11",
+   "ascendencia": "Deadeye",
+   "texto": "Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres",
+   "via": "AMPLIFIES",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v22",
+   "soma": {
+    "pct": 20.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Profanity II",
+   "tipo": "SUPPORT",
+   "registro": "9700dc2cd29ce02c8e45b4a1",
+   "ascendencia": null,
+   "texto": "Supported Skills deal 5% more",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v23",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Profanity I",
+   "tipo": "SUPPORT",
+   "registro": "d558a7847441ea813b409076",
+   "ascendencia": null,
+   "texto": "Supported Skills deal 30% more",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v24",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Bursting Plague",
+   "tipo": "SUPPORT",
+   "registro": "41cd6118217af3579d73a18d",
+   "ascendencia": null,
+   "texto": "Has up to 100% more Area of Effect at maximum Plague",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v25",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Poison Spores",
+   "tipo": "SUPPORT",
+   "registro": "1cbf0216bf74b87590df387d",
+   "ascendencia": null,
+   "texto": "Stored Poison grants up to 300% more explosion Damage",
+   "via": "TAG",
+   "degrau": null,
+   "compat": "unknown",
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v26",
+   "soma": {
+    "pct": 0.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Damage as Chaos",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "a7b5a4e273562ae5b3df349a",
+   "ascendencia": "Acolyte of Chayula",
+   "texto": "Gain 4% of Damage as Extra Chaos Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v27",
+   "soma": {
+    "pct": 1.7,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Distant Dreamer",
+   "tipo": "NOTABLE",
+   "registro": "e1af645baf40c48da7aa3f9f",
+   "ascendencia": null,
+   "texto": "Gain 5% of Damage as Extra Chaos Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v28",
+   "soma": {
+    "pct": 2.3,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Relinquish Your Life",
+   "tipo": "NOTABLE",
+   "registro": "5dd06a61567d440007536d15",
+   "ascendencia": null,
+   "texto": "Gain 21% of Damage as Extra Chaos Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v29",
+   "soma": {
+    "pct": 9.9,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Ming's Heart",
+   "tipo": "UNIQUE",
+   "registro": "unique:Ming's Heart",
+   "ascendencia": null,
+   "texto": "Gain 40% of Damage as Extra Chaos Damage",
+   "via": "TEXTO",
+   "degrau": 4,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v30",
+   "soma": {
+    "pct": 21.2,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Palm of the Dreamer",
+   "tipo": "UNIQUE",
+   "registro": "unique:Palm of the Dreamer",
+   "ascendencia": null,
+   "texto": "Gain 27% of Damage as Extra Chaos Damage",
+   "via": "TEXTO",
+   "degrau": 4,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v31",
+   "soma": {
+    "pct": 13.5,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Archon of Chayula",
+   "tipo": "SKILL",
+   "registro": "e5642b4087528be0d7716714",
+   "ascendencia": null,
+   "texto": "Grants 20% more Physical and Chaos damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v32"
+  },
+  {
+   "keyword": "chaos",
+   "nome": "Chaos Damage",
+   "tipo": "ASCENDANCY_NODE",
+   "registro": "981855b7f2500fc116f4d704",
+   "ascendencia": "Acolyte of Chayula",
+   "texto": "11% increased Chaos Damage",
+   "via": "TEXTO",
+   "degrau": null,
+   "compat": null,
+   "fonte": "mapa",
+   "estado": "ideia",
+   "motivo": "",
+   "medida": "",
+   "id": "v33",
+   "soma": {
+    "pct": 6.0,
+    "metrica": "CombinedDPS",
+    "nivel": 14,
+    "data": "2026-12-06"
+   }
+  }
+ ],
+ "arvore": {
+  "regioes": [],
+  "notas": ""
+ },
+ "defesa": {
+  "estrutura": "",
+  "porque": ""
+ },
+ "outros": [],
+ "notas": [],
+ "testes": [],
+ "medidor": {
+  "nivel": 14,
+  "familia": "Occult"
+ },
+ "medicoes": [
+  {
+   "data": "2026-12-06",
+   "nivel": 14,
+   "metrica": "CombinedDPS",
+   "medido_em": "Essence Drain (skill 1 da gema, parte 1)",
+   "metrica_nome": "DPS combinado: hit + ailments por segundo",
+   "por_uso": false,
+   "base": 26.8,
+   "fluxo": 179.2,
+   "ganho_pct": 568.7,
+   "ehp": [
+    247,
+    368
+   ],
+   "efeitos": {
+    "chance de crítico %": [
+     7,
+     0
+    ],
+    "usos por segundo": [
+     1.25,
+     1.01
+    ],
+    "EHP": [
+     246.96,
+     367.9
+    ]
+   },
+   "por_vetor": [
+    {
+     "id": "v30",
+     "nome": "Ming's Heart",
+     "como": "equipado (Ring 1)",
+     "sem_ele": 147.8,
+     "soma_pct": 21.2,
+     "efeitos": {
+      "EHP": [
+       456.27,
+       367.9
+      ]
+     }
+    },
+    {
+     "id": "v22",
+     "nome": "Point Blank",
+     "como": "linhas de mod",
+     "sem_ele": 149.3,
+     "soma_pct": 20.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v4",
+     "nome": "Extraction",
+     "como": "support",
+     "sem_ele": 151.9,
+     "soma_pct": 18.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v3",
+     "nome": "Controlled Destruction",
+     "como": "support",
+     "sem_ele": 153.3,
+     "soma_pct": 16.9,
+     "efeitos": {
+      "chance de crítico %": [
+       7,
+       0
+      ]
+     }
+    },
+    {
+     "id": "v2",
+     "nome": "Considered Casting",
+     "como": "support",
+     "sem_ele": 155.6,
+     "soma_pct": 15.2,
+     "efeitos": {
+      "usos por segundo": [
+       1.19,
+       1.01
+      ]
+     }
+    },
+    {
+     "id": "v10",
+     "nome": "Potent Incantation",
+     "como": "linhas de mod",
+     "sem_ele": 157.8,
+     "soma_pct": 13.6,
+     "efeitos": {
+      "usos por segundo": [
+       1.06,
+       1.01
+      ]
+     }
+    },
+    {
+     "id": "v31",
+     "nome": "Palm of the Dreamer",
+     "como": "equipado (Weapon 1)",
+     "sem_ele": 157.9,
+     "soma_pct": 13.5,
+     "efeitos": {
+      "EHP": [
+       279.47,
+       367.9
+      ]
+     }
+    },
+    {
+     "id": "v9",
+     "nome": "Turn the Clock Forward",
+     "como": "linhas de mod",
+     "sem_ele": 160.5,
+     "soma_pct": 11.7,
+     "efeitos": {}
+    },
+    {
+     "id": "v29",
+     "nome": "Relinquish Your Life",
+     "como": "linhas de mod",
+     "sem_ele": 163.0,
+     "soma_pct": 9.9,
+     "efeitos": {}
+    },
+    {
+     "id": "v19",
+     "nome": "Ricochet",
+     "como": "linhas de mod",
+     "sem_ele": 165.0,
+     "soma_pct": 8.6,
+     "efeitos": {}
+    },
+    {
+     "id": "v11",
+     "nome": "Spell Damage",
+     "como": "linhas de mod",
+     "sem_ele": 167.6,
+     "soma_pct": 6.9,
+     "efeitos": {}
+    },
+    {
+     "id": "v33",
+     "nome": "Chaos Damage",
+     "como": "linhas de mod",
+     "sem_ele": 169.1,
+     "soma_pct": 6.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v28",
+     "nome": "Distant Dreamer",
+     "como": "linhas de mod",
+     "sem_ele": 175.2,
+     "soma_pct": 2.3,
+     "efeitos": {
+      "EHP": [
+       362.62,
+       367.9
+      ]
+     }
+    },
+    {
+     "id": "v27",
+     "nome": "Damage as Chaos",
+     "como": "linhas de mod",
+     "sem_ele": 176.2,
+     "soma_pct": 1.7,
+     "efeitos": {}
+    },
+    {
+     "id": "v1",
+     "nome": "Electromagnetism",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v12",
+     "nome": "Double Barrel I",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v13",
+     "nome": "Double Barrel III",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v14",
+     "nome": "Double Barrel II",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v15",
+     "nome": "Streamlined Rounds",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v23",
+     "nome": "Profanity II",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v24",
+     "nome": "Profanity I",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v25",
+     "nome": "Bursting Plague",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v26",
+     "nome": "Poison Spores",
+     "como": "support",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v7",
+     "nome": "Nocturne",
+     "como": "equipado (Weapon 2)",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {
+      "EHP": [
+       261.38,
+       367.9
+      ]
+     }
+    },
+    {
+     "id": "v6",
+     "nome": "Druidic Champion",
+     "como": "linhas de mod",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v8",
+     "nome": "Warding Rune of Desperation",
+     "como": "linhas de mod",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {},
+     "nao_lidas": [
+      "Spell damage Penetrates 25% of enemy Elemental Resistances while on Low Runic Ward"
+     ]
+    },
+    {
+     "id": "v16",
+     "nome": "Suffix: Projectiles have 5% chance to Chain an additional time from terrain",
+     "como": "linhas de mod",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v17",
+     "nome": "Time-Lost Suffix in Radius: Projectiles have 2% chance to Chain an additional time from terrain",
+     "como": "linhas de mod",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v18",
+     "nome": "Trick Shot",
+     "como": "linhas de mod",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v21",
+     "nome": "Far Shot",
+     "como": "linhas de mod",
+     "sem_ele": 179.2,
+     "soma_pct": 0.0,
+     "efeitos": {}
+    }
+   ],
+   "fora": [
+    {
+     "id": "v5",
+     "nome": "Demon Form",
+     "motivo": "skill não se mede como vetor: entra no núcleo"
+    },
+    {
+     "id": "v20",
+     "nome": "Fragments Of The Past",
+     "motivo": "skill não se mede como vetor: entra no núcleo"
+    },
+    {
+     "id": "v32",
+     "nome": "Archon of Chayula",
+     "motivo": "skill não se mede como vetor: entra no núcleo"
+    }
+   ],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v10",
+    "v11",
+    "v12",
+    "v13",
+    "v14",
+    "v15",
+    "v16",
+    "v17",
+    "v18",
+    "v19",
+    "v2",
+    "v21",
+    "v22",
+    "v23",
+    "v24",
+    "v25",
+    "v26",
+    "v27",
+    "v28",
+    "v29",
+    "v3",
+    "v30",
+    "v31",
+    "v33",
+    "v4",
+    "v6",
+    "v7",
+    "v8",
+    "v9"
+   ],
+   "avisos": [
+    "12 supports no grupo: a gem aceita no máximo 5 (fim de jogo); o número está acima do possível",
+    "1 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "condicoes": "PoB, Witch L14, arma branca nenhuma (um unique de arma toma o lugar dela), gem L5 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível, sem condições ligadas; a mesma skill e parte em todas as medições"
+  }
+ ]
+}

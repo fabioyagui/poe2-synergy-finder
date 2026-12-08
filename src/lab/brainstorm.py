@@ -264,7 +264,16 @@ def _empty(nome: str) -> dict:
 def load(nome: str) -> dict:
     path = folder_of(nome) / FILE
     if not path.exists():
-        raise ValueError(f"sem brainstorm em {path.parent.name}: crie com op 'criar'")
+        # quadro que veio pelo git (quadros/<nome>.json, de outro PC): importa para builds-teste na primeira abertura
+        src = _quadros_dir() / f"{slug(nome)}.json"
+        if src.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            board = _quadros_dir() / f"{slug(nome)}.html"
+            if board.exists():
+                (path.parent / HTML).write_text(board.read_text(encoding="utf-8"), encoding="utf-8")
+        else:
+            raise ValueError(f"sem brainstorm em {path.parent.name}: crie com op 'criar'")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -297,6 +306,9 @@ def mirror_board(nome: str, html: str | None = None) -> Path:
         html = (folder_of(nome) / HTML).read_text(encoding="utf-8")
     dest = QUADROS_DIR / f"{slug(nome)}.html"
     dest.write_text(html, encoding="utf-8")
+    src_json = folder_of(nome) / FILE
+    if src_json.exists():  # o estado também vai: outro PC abre o quadro no Finder dele (load importa)
+        (QUADROS_DIR / f"{slug(nome)}.json").write_text(src_json.read_text(encoding="utf-8"), encoding="utf-8")
     write_boards_index()
     return dest
 
@@ -306,10 +318,11 @@ def write_boards_index() -> Path:
     QUADROS_DIR.mkdir(parents=True, exist_ok=True)
     rows = list_all()
     for r in rows:
-        src = folder_of(r["nome"]) / HTML
-        dest = QUADROS_DIR / f"{slug(r['nome'])}.html"
-        if src.exists() and (not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime):
-            dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+        for name in (HTML, FILE):
+            src = folder_of(r["nome"]) / name
+            dest = QUADROS_DIR / f"{slug(r['nome'])}{Path(name).suffix}"
+            if src.exists() and (not dest.exists() or dest.stat().st_mtime < src.stat().st_mtime):
+                dest.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     rows.sort(key=lambda r: (r.get("atualizado") or ""), reverse=True)
     items = "".join(
         f'<li><a href="{html_mod.escape(slug(r["nome"]))}.html"><strong>{html_mod.escape(r["nome"])}</strong></a>'
@@ -644,16 +657,24 @@ def _replace_section(text: str, title: str, body: str) -> str:
 
 
 def list_all() -> list[dict]:
-    out = []
-    for path in sorted(EXPORT_DIR.glob(f"*/{FILE}")):
+    out, seen = [], set()
+    local = sorted(EXPORT_DIR.glob(f"*/{FILE}"))
+    # quadros que vieram pelo git e ainda não foram abertos aqui (quadros/<nome>.json): entram como "do git"
+    remote = [p for p in sorted(_quadros_dir().glob("*.json")) if not (EXPORT_DIR / p.stem / FILE).exists()]
+    for path in local + remote:
         try:
             s = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
-        out.append({"nome": s.get("nome") or path.parent.name, "skills": s.get("nucleo", {}).get("skills", []),
+        nome = s.get("nome") or (path.parent.name if path in local else path.stem)
+        if slug(nome) in seen:
+            continue
+        seen.add(slug(nome))
+        out.append({"nome": nome, "skills": s.get("nucleo", {}).get("skills", []),
                     "interacao": s.get("nucleo", {}).get("interacao", ""), "atualizado": s.get("atualizado"),
                     "vetores": len(s.get("vetores") or []), "validadas": len(validated(s)) if s.get("keywords") else 0,
-                    "tem_etapas": any(path.parent.glob("L*.xml"))})
+                    "tem_etapas": any(path.parent.glob("L*.xml")) if path in local else False,
+                    "origem": "local" if path in local else "git"})
     return out
 
 

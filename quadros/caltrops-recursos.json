@@ -1,0 +1,227 @@
+{
+ "versao": 1,
+ "nome": "caltrops-recursos",
+ "criado": "2026-12-07",
+ "atualizado": "2026-12-07",
+ "nucleo": {
+  "interacao": "",
+  "skills": [
+   "Trail of Caltrops"
+  ],
+  "pecas": [],
+  "por_que": ""
+ },
+ "keywords": [
+  {
+   "nome": "attack",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "area",
+   "origem": "tag",
+   "recurso": "area"
+  },
+  {
+   "nome": "projectile",
+   "origem": "tag",
+   "recurso": "projectile"
+  },
+  {
+   "nome": "physical",
+   "origem": "tag",
+   "recurso": null
+  },
+  {
+   "nome": "hazard",
+   "origem": "tag",
+   "recurso": "hazard"
+  },
+  {
+   "nome": "thorns",
+   "origem": "texto (AMPLIFIES)",
+   "recurso": "thorns"
+  },
+  {
+   "nome": "maim",
+   "origem": "texto (PRODUCES)",
+   "recurso": "maim"
+  }
+ ],
+ "vetores": [
+  {
+   "id": "v1",
+   "keyword": "thorns",
+   "nome": "Thornskin II",
+   "tipo": "SUPPORT",
+   "registro": "012017a48bdf7f90208a3f6d",
+   "ascendencia": null,
+   "texto": "Deal 70% increased Thorns Damage while a Supported Skill is active",
+   "via": "EXPLORADOR",
+   "degrau": null,
+   "compat": null,
+   "tags": [
+    "support",
+    "buff",
+    "persistent"
+   ],
+   "fonte": "catálogo RePoE",
+   "estado": "funciona",
+   "motivo": "Montar sozinho (recursos), rodada 1: o fluxo foi de 85,7 para 179,9 (+109,9%, PoB). Texto: Supports Persistent Buff Skills, causing you to deal increased Thorns Damage while the Supported Skill is active. / Deal 70% increased Thorns Damage while a Supported Skill is active",
+   "medida": ""
+  }
+ ],
+ "arvore": {
+  "regioes": [],
+  "notas": ""
+ },
+ "defesa": {
+  "estrutura": "",
+  "porque": ""
+ },
+ "outros": [],
+ "notas": [],
+ "testes": [],
+ "montagem": {
+  "data": "2026-12-07",
+  "skill": "Trail of Caltrops",
+  "nivel": 60,
+  "familia": "Spear",
+  "trilha": "starter",
+  "foco": "recursos",
+  "metrica": "CombinedAvg",
+  "inicio": 85.7,
+  "fim": 179.9,
+  "ganho_pct": 109.9,
+  "rodadas": [
+   {
+    "rodada": 1,
+    "fase": "principal",
+    "escolhido": "Thornskin II",
+    "id": "012017a48bdf7f90208a3f6d",
+    "tipo": "SUPPORT",
+    "como": "support",
+    "keyword": "thorns",
+    "via": null,
+    "de": 85.7,
+    "para": 179.9,
+    "ganho": 109.9,
+    "sozinho": 109.9,
+    "sinergia": 1.0,
+    "nota_escolha": 109.9,
+    "ganho_na_1a": null,
+    "efeitos": {},
+    "abriu": [],
+    "linha": "Supports Persistent Buff Skills, causing you to deal increased Thorns Damage while the Supported Skill is active. / Deal 70% increased Thorns Damage while a Supported Skill is active",
+    "nota": "",
+    "testados": 12,
+    "top": [
+     {
+      "nome": "Thornskin II",
+      "ganho": 109.9
+     },
+     {
+      "nome": "Thornskin I",
+      "ganho": 61.5
+     },
+     {
+      "nome": "Barbs III",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Barbs I",
+      "ganho": 0.0
+     },
+     {
+      "nome": "Barbs II",
+      "ganho": 0.0
+     }
+    ],
+    "piores": []
+   }
+  ],
+  "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+  "candidatos": 12,
+  "medicoes": 13,
+  "segundos": 7,
+  "sem_efeito": [
+   "Barbs I",
+   "Barbs II",
+   "Barbs III",
+   "Boundless Energy I",
+   "Boundless Energy II",
+   "Energy Capacitor",
+   "Maim",
+   "Spiked Plates",
+   "The Soul Springs Eternal",
+   "Undermine"
+  ],
+  "recursos": [
+   {
+    "recurso": "energy",
+    "conceito": "ENERGY",
+    "papeis": {
+     "gera": [
+      "Trail of Caltrops (núcleo)"
+     ]
+    },
+    "estado": "gerado sem quem use",
+    "pecas": 1
+   },
+   {
+    "recurso": "maim",
+    "conceito": "MAIM",
+    "papeis": {
+     "gera": [
+      "Trail of Caltrops (núcleo)"
+     ]
+    },
+    "estado": "gerado sem quem use",
+    "pecas": 1
+   },
+   {
+    "recurso": "thorns",
+    "conceito": "THORNS",
+    "papeis": {
+     "escala": [
+      "Trail of Caltrops (núcleo)",
+      "Thornskin II"
+     ]
+    },
+    "estado": "só escala ou limita",
+    "pecas": 2
+   }
+  ],
+  "nao_medidos": [],
+  "ascendencia": null,
+  "parametros": {
+   "foco": "recursos",
+   "trilha": "starter",
+   "encaixes": 5,
+   "nos": 2,
+   "nos_ascendencia": 4,
+   "min_ganho": 3.0,
+   "tempo": 300.0
+  },
+  "condicoes": "foco recursos: só peças que tocam um recurso do fluxo (supports, nós de ascendência); sem árvore, defesa nem dano genérico; escolha pelo ganho no fluxo mais a sinergia (o que a peça ganha a mais por causa das escolhidas); PoB, Huntress L60, arma branca Jagged Spear (um unique de arma toma o lugar dela), supports L1, sem árvore nem gear; nós como linhas de mod soltas, sem caminho na árvore e sem trocar a classe; inimigo normal do nível; condição do inimigo ou carga ligada só quando a skill ou uma peça medida gera o recurso (config honesta); a skill liga conditionEnemyMaimed",
+  "historia": [
+   "Trail of Caltrops sozinha (com o que já estava no fluxo): 85,7 de dano por uso.",
+   "Foco recursos: a skill toca energy, maim, thorns; só entram peças que geram, leem, gastam ou escalam um recurso do fluxo. Árvore, defesa e dano genérico vêm depois.",
+   "Rodada 1: Thornskin II (support, recurso thorns) levou o fluxo de 85,7 para 179,9 (+109,9%). Texto: \"Supports Persistent Buff Skills, causing you to deal increased Thorns Damage while the Supported Skill is active. / Deal 70% increased Thorns Damage while a Supported Skill is active\".",
+   "Recurso thorns (só escala ou limita) — escala: Trail of Caltrops (núcleo), Thornskin II.",
+   "Parou porque as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios). No fim: 179,9 (+109,9% sobre o começo), 13 medições em 7 s, 12 candidatos."
+  ]
+ },
+ "montagens": [
+  {
+   "data": "2026-12-07",
+   "nivel": 60,
+   "foco": "recursos",
+   "inicio": 85.7,
+   "fim": 179.9,
+   "ganho_pct": 109.9,
+   "parou": "as opções que sobraram não mudaram nada no PoB ou não cabem mais (encaixes cheios)",
+   "medicoes": 13
+  }
+ ]
+}
