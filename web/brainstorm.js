@@ -144,7 +144,8 @@
         <label>trilha ${sel('atrilha', AUTO_TRILHAS, ui.atrilha || 'starter')}</label>
         <label>tempo ${sel('atempo', AUTO_TEMPOS, ui.atempo || 300)}</label>
         <button class="bs-primary" data-act="auto" ${running || ui.busy ? 'disabled' : ''} title="${h(AUTO_TIP)}">${running ? 'Montando…' : 'Montar sozinho'}</button></div>
-        ${declared(ui).size ? `<p class="bs-mnote">Condições declaradas verdadeiras (ligadas na próxima montagem): ${[...declared(ui)].map(n => `<button type="button" class="bs-gf on" data-act="adecl" data-v="${h(n)}" title="tirar">${h(n)} ×</button>`).join(' ')}</p>` : ''}` : '';
+        ${declared(ui).size ? `<p class="bs-mnote">Condições declaradas verdadeiras (ligadas na próxima montagem): ${[...declared(ui)].map(n => `<button type="button" class="bs-gf on" data-act="adecl" data-v="${h(n)}" title="tirar">${h(n)} ×</button>`).join(' ')}</p>` : ''}
+        ${hypBox(ui)}` : '';
     const syn = r => r.escolhido && r.sozinho != null ? `${sgn(r.sozinho)} → ${sgn(r.ganho)}` : '';
     const story = m ? `<h4 class="bs-mh4">Como o fluxo foi montado · ${h(m.data)} · foco ${h(m.foco || 'completo')} · trilha ${h(m.trilha || 'starter')} · L${h(m.nivel)}${m.ascendencia ? ` · ${h(m.ascendencia)}` : ''}</h4>
       <ol class="bs-story">${(m.historia || []).map(x => `<li>${h(x)}</li>`).join('')}</ol>
@@ -160,6 +161,38 @@
     return `<section class="bs-auto"><div class="bs-mhead"><div><span class="bs-eyebrow">MONTAR SOZINHO</span>
         <p class="bs-muted">Você só escolhe a skill. No foco recursos o PoB testa só o que gera, lê ou gasta os recursos da skill, põe no fluxo a peça que mais rende junto das outras e repete. Cada escolha vira um vetor com a explicação; árvore e defesa vêm depois.</p></div>${ctl}</div>
       <div data-slot="autoprog">${autoProgress(ui.auto)}</div>${story}</section>`;
+  }
+
+  // Hipótese de patch (src/lab/hypothesis.py): troca números de gems na memória do PoB e aplica mods custom em todo motor
+  // do lab (Montar sozinho, Medir, testar) até ser desligada. O número medido sai marcado como hipótese: é estimativa das
+  // notas, não o PoB do patch novo. Só existe no Finder (POST /api/lab/hypothesis); o quadro exportado não tem.
+  const HYP_PLACEHOLDER = '{"nome": "notas 1.0 totem arc", "fonte": "c683 linhas 970 e 1042",\n "gems": [{"skill": "Arc", "scale": {"spell_minimum_base_lightning_damage": 1.55, "spell_maximum_base_lightning_damage": 1.516},\n           "constant": {"arc_damage_+%_final_from_infusion_consumption": 100}}],\n "mods": ["60% more Damage"]}';
+  function hypBox(ui) {
+    if (!ui.opts.onHypothesis) return '';
+    if (ui.hyp === undefined) {  // primeira vez: pergunta ao lab qual hipótese está ligada
+      ui.hyp = null;
+      ui.opts.onHypothesis({}).then(out => { ui.hyp = out.ativa || null; const s = ui.root.querySelector('[data-slot="hyp"]'); if (s) s.outerHTML = hypBox(ui); }).catch(() => {});
+    }
+    const a = ui.hyp;
+    return `<details class="bs-hyp" data-slot="hyp" ${a || ui.hypOpen ? 'open' : ''}><summary>Hipótese de patch: ${a ? `<b>${h(a.nome)}</b> ligada (${(a.gems || []).length} gem(s), ${Array.isArray(a.mods) ? a.mods.length : (a.mods || 0)} mod(s)) · toda medição sai marcada como hipótese` : 'nenhuma (o PoB instalado, como está)'}</summary>
+      <p class="bs-muted">Para medir o que as notas de um patch dizem antes do PoB novo: <code>gems</code> troca números de uma gem (<code>set</code>: castTime, cooldown, critChance, baseMultiplier…; <code>scale</code>: fator sobre um stat por nível; <code>constant</code>: valor de um stat fixo) e <code>mods</code> são linhas de mod do PoB aplicadas a tudo. Mod que o PoB não entende é recusado. Vale para Montar sozinho, Medir e testar até desligar.</p>
+      <textarea data-hyp spellcheck="false" placeholder="${h(HYP_PLACEHOLDER)}">${h(ui.hypText || '')}</textarea>
+      <div class="bs-opt-actions"><button type="button" data-act="hypon" ${ui.busy ? 'disabled' : ''}>Ligar hipótese</button><button type="button" data-act="hypoff" ${ui.busy || !a ? 'disabled' : ''}>Desligar</button><button type="button" data-act="hypex" title="Preenche com o exemplo das notas 1.0 (Spell Totem + Arc)">exemplo</button></div></details>`;
+  }
+  async function setHypothesis(ui, on) {
+    const ta = ui.root.querySelector('textarea[data-hyp]');
+    ui.hypText = ta ? ta.value : ui.hypText;
+    let payload = {reset: true};
+    if (on) {
+      try { payload = JSON.parse(ui.hypText || ''); } catch (e) { ui.msg = 'Hipótese: JSON inválido (' + e.message + ')'; ui.err = true; draw(ui); return; }
+    }
+    ui.busy = true; ui.hypOpen = true; draw(ui);
+    try {
+      const out = await ui.opts.onHypothesis(payload);
+      ui.hyp = out.ativa || null; ui.err = false;
+      ui.msg = on ? `Hipótese ligada: ${out.ativa?.nome || ''}. Gems trocadas no PoB: ${(out.gems || []).map(g => g.pob || g.skill).join(', ') || 'nenhuma'}; mods: ${(out.mods || []).join(' · ') || 'nenhum'}.` : 'Hipótese desligada: de volta ao PoB instalado.';
+    } catch (e) { ui.msg = e.message; ui.err = true; }
+    ui.busy = false; draw(ui);
   }
 
   async function startAuto(ui) {
@@ -584,6 +617,9 @@
         return `${v.nome}: ${r.metrica} ${r.sem} → ${r.com}${r.ganho_pct != null ? ` (${r.ganho_pct > 0 ? '+' : ''}${r.ganho_pct}%)` : ''}. ${r.condicoes || ''} O estado continua com você.`;
       });
       if (act === 'auto') { startAuto(ui); return; }
+      if (act === 'hypon') { setHypothesis(ui, true); return; }
+      if (act === 'hypoff') { setHypothesis(ui, false); return; }
+      if (act === 'hypex') { ui.hypText = HYP_PLACEHOLDER; ui.hypOpen = true; draw(ui); return; }
       if (act === 'measure') run(ui, ui.opts.onMeasure && (() => ui.opts.onMeasure(ui.mlevel || ui.state.medidor?.nivel || 60)), out => {
         const m = out?.medicao || {};
         return `Medido: fluxo ${num(m.fluxo)} (${sgn(m.ganho_pct)} sobre a skill sozinha)${m.desde_anterior_pct != null ? `, ${sgn(m.desde_anterior_pct)} desde a anterior` : ''}.`;
@@ -595,6 +631,7 @@
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.bs-kw-box')) { ev.preventDefault(); ev.target.click(); }
     });
     ui.root.addEventListener('input', ev => {
+      if (ev.target.matches('textarea[data-hyp]')) { ui.hypText = ev.target.value; return; }  // sobrevive aos redesenhos
       const cls = ['bs-cond-q', 'bs-tag-q'].find(c => ev.target.classList.contains(c));
       if (!cls) return;
       if (cls === 'bs-cond-q') ui.condFilter = {...(ui.condFilter || {}), q: ev.target.value};
@@ -1004,7 +1041,15 @@
       return j;
     }
     const status = (text, err = false) => { el('bsStatus').textContent = text; el('bsStatus').classList.toggle('err', err); };
+    async function labApi(action, params = {}) {  // ações do lab fora do brainstorm (hipótese de patch): POST /api/lab/<ação>
+      const r = await fetch('/api/lab/' + action, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Local-App': 'poe2-explorer'},
+        body: JSON.stringify(params)});
+      const j = await r.json().catch(() => ({error: `HTTP ${r.status}`}));
+      if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      return j;
+    }
     const opts = () => { const nome = current; return {editable: true,
+      onHypothesis: p => labApi('hypothesis', p),
       onAuto: p => api('montar', {nome, ...p, completo: true}),
       onAutoStatus: () => api('montagem', {nome, completo: true}),
       onOp: ops => api('editar', {nome: current, ops, completo: true}),
