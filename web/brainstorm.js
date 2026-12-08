@@ -165,26 +165,84 @@
 
   // Hipótese de patch (src/lab/hypothesis.py): troca números de gems na memória do PoB e aplica mods custom em todo motor
   // do lab (Montar sozinho, Medir, testar) até ser desligada. O número medido sai marcado como hipótese: é estimativa das
-  // notas, não o PoB do patch novo. Só existe no Finder (POST /api/lab/hypothesis); o quadro exportado não tem.
-  const HYP_PLACEHOLDER = '{"nome": "notas 1.0 totem arc", "fonte": "c683 linhas 970 e 1042",\n "gems": [{"skill": "Arc", "scale": {"spell_minimum_base_lightning_damage": 1.55, "spell_maximum_base_lightning_damage": 1.516},\n           "constant": {"arc_damage_+%_final_from_infusion_consumption": 100}}],\n "mods": ["60% more Damage"]}';
+  // notas, não o PoB do patch novo. Só existe no Finder (POST /api/lab/hypothesis e /hypothesis_gem); o quadro exportado não tem.
+  // O autor não escreve JSON: escolhe a gem, vê os números dela como estão no PoB e digita os novos; os mods são uma linha
+  // por linha. O JSON é montado aqui (buildHyp) e fica visível em "ver o JSON" só para conferir.
+  const HYP_FIELDS = [['castTime', 'tempo de uso (s)'], ['manaCost', 'custo de mana'], ['critChance', 'chance de crítico (%)'], ['cooldown', 'cooldown (s)'],
+    ['storedUses', 'usos guardados'], ['baseMultiplier', 'multiplicador base'], ['damageMultiplier', 'multiplicador de dano'],
+    ['attackSpeedMultiplier', 'multiplicador de velocidade'], ['attackTime', 'tempo de ataque'], ['spiritReservationFlat', 'reserva de Spirit']];
+  const HYP_SET_FIELDS = [['baseEffectiveness', 'eficácia base'], ['incrementalEffectiveness', 'eficácia por nível']];
+  const statLabel = n => n.replace(/_/g, ' ').replace(/\+%/g, '+%');
+  const hypForm = ui => ui.hypForm || (ui.hypForm = {nome: '', fonte: '', gems: [], mods: ''});
+  function buildHyp(ui) {
+    const f = hypForm(ui), gems = [];
+    for (const g of f.gems) {
+      const set = {}, scale = {}, constant = {};
+      for (const [k, v] of Object.entries(g.novos || {})) {
+        if (v === '' || v == null || !isFinite(Number(v))) continue;
+        const [kind, name] = k.split('|');
+        if (kind === 'set') set[name] = Number(v);
+        else if (kind === 'stat') { const old = g.stats[name]; if (old) scale[name] = Number(v) / old; }
+        else if (kind === 'const') constant[name] = Number(v);
+      }
+      if (Object.keys(set).length || Object.keys(scale).length || Object.keys(constant).length) gems.push({skill: g.skill, set, scale, constant});
+    }
+    const mods = (f.mods || '').split('\n').map(x => x.trim()).filter(Boolean);
+    return {nome: f.nome || 'hipótese', fonte: f.fonte || '', gems, mods};
+  }
   function hypBox(ui) {
     if (!ui.opts.onHypothesis) return '';
     if (ui.hyp === undefined) {  // primeira vez: pergunta ao lab qual hipótese está ligada
       ui.hyp = null;
       ui.opts.onHypothesis({}).then(out => { ui.hyp = out.ativa || null; const s = ui.root.querySelector('[data-slot="hyp"]'); if (s) s.outerHTML = hypBox(ui); }).catch(() => {});
     }
-    const a = ui.hyp;
+    const a = ui.hyp, f = hypForm(ui);
+    const num = (k, g, cur) => `<input type="number" step="any" data-hf="${h(k)}" data-g="${g}" value="${h(g.novos?.[k] ?? '')}" placeholder="${h(cur)}" title="novo valor; vazio = sem mudança">`;
+    const gemTable = (g, i) => {
+      const am = g.amostra || {};
+      const rows = [];
+      for (const [k, label] of HYP_FIELDS) if (am[k] != null) rows.push(`<tr><td>${h(label)}</td><td>${h(am[k])}</td><td>${num('set|' + k, g, am[k])}</td></tr>`);
+      (am.statSets || []).forEach((set, si) => {
+        const pre = (am.statSets.length > 1 ? (set.label || ('parte ' + (si + 1))) + ' · ' : '');
+        for (const [k, label] of HYP_SET_FIELDS) if (set[k] != null) rows.push(`<tr><td>${h(pre + label)}</td><td>${h(+Number(set[k]).toFixed(4))}</td><td>${num('set|' + k, g, set[k])}</td></tr>`);
+        for (const [name, v] of Object.entries(set.stats || {})) rows.push(`<tr><td>${h(pre + statLabel(name))} <small>por nível (L${h(am.nivel)})</small></td><td>${h(v)}</td><td>${num('stat|' + name, g, v)}</td></tr>`);
+        for (const [name, v] of Object.entries(set.constants || {})) rows.push(`<tr><td>${h(pre + statLabel(name))} <small>fixo</small></td><td>${h(v)}</td><td>${num('const|' + name, g, v)}</td></tr>`);
+      });
+      return `<details class="bs-hgem" open><summary><b>${h(g.skill)}</b> <small>${h(g.pob)} · ${rows.length} número(s) no PoB</small> <button type="button" class="bs-link" data-act="hypdel" data-g="${i}">tirar</button></summary>
+        <table class="bs-htab"><thead><tr><th>o que</th><th>hoje no PoB</th><th>novo</th></tr></thead><tbody>${rows.join('')}</tbody></table></details>`;
+    };
+    const json = JSON.stringify(buildHyp(ui), null, 1);
     return `<details class="bs-hyp" data-slot="hyp" ${a || ui.hypOpen ? 'open' : ''}><summary>Hipótese de patch: ${a ? `<b>${h(a.nome)}</b> ligada (${(a.gems || []).length} gem(s), ${Array.isArray(a.mods) ? a.mods.length : (a.mods || 0)} mod(s)) · toda medição sai marcada como hipótese` : 'nenhuma (o PoB instalado, como está)'}</summary>
-      <p class="bs-muted">Para medir o que as notas de um patch dizem antes do PoB novo: <code>gems</code> troca números de uma gem (<code>set</code>: castTime, cooldown, critChance, baseMultiplier…; <code>scale</code>: fator sobre um stat por nível; <code>constant</code>: valor de um stat fixo) e <code>mods</code> são linhas de mod do PoB aplicadas a tudo. Mod que o PoB não entende é recusado. Vale para Montar sozinho, Medir e testar até desligar.</p>
-      <textarea data-hyp spellcheck="false" placeholder="${h(HYP_PLACEHOLDER)}">${h(ui.hypText || '')}</textarea>
-      <div class="bs-opt-actions"><button type="button" data-act="hypon" ${ui.busy ? 'disabled' : ''}>Ligar hipótese</button><button type="button" data-act="hypoff" ${ui.busy || !a ? 'disabled' : ''}>Desligar</button><button type="button" data-act="hypex" title="Preenche com o exemplo das notas 1.0 (Spell Totem + Arc)">exemplo</button></div></details>`;
+      <p class="bs-muted">Para medir o que as notas de um patch dizem antes do PoB novo. Escolha a gem, veja os números dela como estão no PoB e digite os novos (vazio = não muda); mods são linhas de mod do PoB, uma por linha, aplicadas a tudo ("60% more Damage"). Vale para Montar sozinho, Medir e testar até desligar. Mod que o PoB não entende é recusado.</p>
+      <div class="bs-hrow"><label>nome <input data-hmeta="nome" value="${h(f.nome)}" placeholder="notas 1.0 totem arc"></label><label>fonte <input data-hmeta="fonte" value="${h(f.fonte)}" placeholder="post c683, linhas 970 e 1042"></label></div>
+      <div class="bs-hrow"><label>gem <input data-hgem list="bs-hgems" value="${h(ui.hypGemQ || '')}" placeholder="Arc, Spell Totem, Lightning Exposure…"></label>
+        <button type="button" data-act="hypgem" ${ui.busy ? 'disabled' : ''}>ver números no PoB</button><button type="button" data-act="hypex" title="Preenche o exemplo das notas 1.0: Arc 31–585, infusão 100%, totem 60% more">exemplo (Spell Totem + Arc)</button></div>
+      ${f.gems.map(gemTable).join('')}
+      <label class="bs-hmods">mods, uma linha por linha<textarea data-hmods spellcheck="false" placeholder="60% more Damage">${h(f.mods || '')}</textarea></label>
+      <div class="bs-opt-actions"><button type="button" class="bs-primary" data-act="hypon" ${ui.busy ? 'disabled' : ''}>Ligar hipótese</button><button type="button" data-act="hypoff" ${ui.busy || !a ? 'disabled' : ''}>Desligar</button></div>
+      <details class="bs-hjson"><summary>ver o JSON que vai para o lab (só conferência)</summary><pre>${h(json)}</pre></details></details>`;
+  }
+  async function hypGem(ui, skill, fill) {
+    skill = (skill || '').trim();
+    if (!skill || !ui.opts.onHypothesisGem) return;
+    ui.busy = true; ui.hypOpen = true; draw(ui);
+    try {
+      const out = await ui.opts.onHypothesisGem({skill});
+      const f = hypForm(ui);
+      const stats = {};
+      for (const set of out.amostra?.statSets || []) Object.assign(stats, set.stats || {});
+      const g = {skill: out.skill, pob: out.pob, amostra: out.amostra, stats, novos: fill || {}};
+      const i = f.gems.findIndex(x => x.pob === g.pob);
+      if (i >= 0) f.gems[i] = {...g, novos: {...f.gems[i].novos, ...(fill || {})}}; else f.gems.push(g);
+      ui.hypGemQ = ''; ui.err = false; ui.msg = `${out.skill}: números lidos do PoB (nível ${out.amostra?.nivel}). Digite só o que muda.`;
+    } catch (e) { ui.msg = e.message; ui.err = true; }
+    ui.busy = false; draw(ui);
   }
   async function setHypothesis(ui, on) {
-    const ta = ui.root.querySelector('textarea[data-hyp]');
-    ui.hypText = ta ? ta.value : ui.hypText;
     let payload = {reset: true};
     if (on) {
-      try { payload = JSON.parse(ui.hypText || ''); } catch (e) { ui.msg = 'Hipótese: JSON inválido (' + e.message + ')'; ui.err = true; draw(ui); return; }
+      payload = buildHyp(ui);
+      if (!payload.gems.length && !payload.mods.length) { ui.msg = 'Hipótese vazia: mude ao menos um número de uma gem ou escreva um mod.'; ui.err = true; draw(ui); return; }
     }
     ui.busy = true; ui.hypOpen = true; draw(ui);
     try {
@@ -193,6 +251,11 @@
       ui.msg = on ? `Hipótese ligada: ${out.ativa?.nome || ''}. Gems trocadas no PoB: ${(out.gems || []).map(g => g.pob || g.skill).join(', ') || 'nenhuma'}; mods: ${(out.mods || []).join(' · ') || 'nenhum'}.` : 'Hipótese desligada: de volta ao PoB instalado.';
     } catch (e) { ui.msg = e.message; ui.err = true; }
     ui.busy = false; draw(ui);
+  }
+  async function hypExample(ui) {
+    const f = hypForm(ui);
+    f.nome = 'notas 1.0 totem arc'; f.fonte = 'post c683, linhas 970 (Arc) e 1042 (Spell Totem)'; f.mods = '60% more Damage';
+    await hypGem(ui, 'Arc', {'stat|spell_minimum_base_lightning_damage': 31, 'stat|spell_maximum_base_lightning_damage': 585, 'const|arc_damage_+%_final_from_infusion_consumption': 100});
   }
 
   async function startAuto(ui) {
@@ -619,7 +682,9 @@
       if (act === 'auto') { startAuto(ui); return; }
       if (act === 'hypon') { setHypothesis(ui, true); return; }
       if (act === 'hypoff') { setHypothesis(ui, false); return; }
-      if (act === 'hypex') { ui.hypText = HYP_PLACEHOLDER; ui.hypOpen = true; draw(ui); return; }
+      if (act === 'hypex') { hypExample(ui); return; }
+      if (act === 'hypgem') { hypGem(ui, ui.root.querySelector('input[data-hgem]')?.value); return; }
+      if (act === 'hypdel') { hypForm(ui).gems.splice(Number(b.dataset.g), 1); ui.hypOpen = true; draw(ui); return; }
       if (act === 'measure') run(ui, ui.opts.onMeasure && (() => ui.opts.onMeasure(ui.mlevel || ui.state.medidor?.nivel || 60)), out => {
         const m = out?.medicao || {};
         return `Medido: fluxo ${num(m.fluxo)} (${sgn(m.ganho_pct)} sobre a skill sozinha)${m.desde_anterior_pct != null ? `, ${sgn(m.desde_anterior_pct)} desde a anterior` : ''}.`;
@@ -631,7 +696,10 @@
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.bs-kw-box')) { ev.preventDefault(); ev.target.click(); }
     });
     ui.root.addEventListener('input', ev => {
-      if (ev.target.matches('textarea[data-hyp]')) { ui.hypText = ev.target.value; return; }  // sobrevive aos redesenhos
+      if (ev.target.matches('textarea[data-hmods]')) { hypForm(ui).mods = ev.target.value; return; }  // o formulário sobrevive aos redesenhos
+      if (ev.target.matches('input[data-hmeta]')) { hypForm(ui)[ev.target.dataset.hmeta] = ev.target.value; return; }
+      if (ev.target.matches('input[data-hgem]')) { ui.hypGemQ = ev.target.value; return; }
+      if (ev.target.matches('input[data-hf]')) { const g = hypForm(ui).gems[Number(ev.target.dataset.g)]; if (g) (g.novos = g.novos || {})[ev.target.dataset.hf] = ev.target.value; return; }
       const cls = ['bs-cond-q', 'bs-tag-q'].find(c => ev.target.classList.contains(c));
       if (!cls) return;
       if (cls === 'bs-cond-q') ui.condFilter = {...(ui.condFilter || {}), q: ev.target.value};
@@ -1049,7 +1117,7 @@
       return j;
     }
     const opts = () => { const nome = current; return {editable: true,
-      onHypothesis: p => labApi('hypothesis', p),
+      onHypothesis: p => labApi('hypothesis', p), onHypothesisGem: p => labApi('hypothesis_gem', p),
       onAuto: p => api('montar', {nome, ...p, completo: true}),
       onAutoStatus: () => api('montagem', {nome, completo: true}),
       onOp: ops => api('editar', {nome: current, ops, completo: true}),

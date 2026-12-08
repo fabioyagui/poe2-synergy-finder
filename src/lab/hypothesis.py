@@ -125,6 +125,18 @@ def check_mods(lab, lines: list[str]) -> list[str]:
     return [r["line"] for r in rows if isinstance(r, dict) and not r.get("ok")]
 
 
+def sample(lab, skill: str) -> dict:
+    """Números de uma gem como estão na memória do PoB (nível 20 ou o último): castTime, custo, crit, e por statSet os
+    stats por nível e as constantes. É o que o formulário da página mostra para o autor trocar sem escrever JSON."""
+    from src.lab import data
+    info = data.gem_info(skill)
+    out = lab.req("sf_hypothesis_status", {"skill": info["effect"] if info else skill})
+    if not out.get("ok", True):
+        raise ValueError(out.get("error") or f"gem não encontrada no PoB: {skill}")
+    r = out.get("result") or {}
+    return {"skill": info["name"] if info else skill, "pob": info["effect"] if info else skill, "amostra": r.get("amostra") or {}}
+
+
 def set_active(value: dict | None) -> None:
     global _active
     _active = value

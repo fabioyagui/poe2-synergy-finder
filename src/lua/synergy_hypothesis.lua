@@ -104,6 +104,9 @@ local function sample(ge)
     local stats = {}
     for j, stat in ipairs(set.stats or {}) do if finite(sl[j]) then stats[stat] = sl[j] end end
     row.stats = stats
+    local constants = {}
+    for _, c in ipairs(set.constantStats or {}) do if type(c) == 'table' and c[1] and finite(c[2]) then constants[c[1]] = c[2] end end
+    row.constants = constants
     sets[i] = row
   end
   out.statSets = sets

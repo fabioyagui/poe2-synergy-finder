@@ -40,32 +40,27 @@ montar só olha para elas.
 
 ## 2. Ligar a hipótese das notas 1.0 (painel Montar sozinho → "Hipótese de patch")
 
-1. No painel **Montar sozinho**, abra "Hipótese de patch: nenhuma". Clique em **exemplo** (preenche o JSON abaixo) ou
-   cole:
+Sem JSON: o formulário lê os números da gem no PoB e você digita só o que muda.
 
-```json
-{"nome": "notas 1.0 totem arc", "fonte": "c683 linhas 970 e 1042",
- "gems": [{"skill": "Arc",
-           "scale": {"spell_minimum_base_lightning_damage": 1.55, "spell_maximum_base_lightning_damage": 1.516},
-           "constant": {"arc_damage_+%_final_from_infusion_consumption": 100}}],
- "mods": ["60% more Damage"]}
-```
-
-2. **Ligar hipótese**. A resposta diz as gems trocadas no PoB (ArcPlayer) e os mods aceitos. Fica ligada para Montar
-   sozinho, Medir e testar até "Desligar"; toda medição sai marcada "hipótese".
-
-O que cada linha significa:
-- `scale`: o Arc L20 passa de 20–386 para 31–585 (nota, linha 970): 31/20 = 1,55 e 585/386 = 1,516 sobre os stats por
-  nível de dano base.
-- `constant`: "100% more Damage when Lightning Infused (previously 200%)": o stat fixo da gem no PoB.
-- `mods`: o Spell Totem 1.0 dá 20% more por Power Charge consumida (nota, linha 1042) e consome 3: 60% more. Entra como
-  mod custom porque o PoB 0.5.5 não lê o stat do totem (nem o 10% antigo). É uma suposição: sem produtor de Power
-  Charge no fluxo, o totem nem sobe.
+1. No painel **Montar sozinho**, abra "Hipótese de patch: nenhuma".
+2. Para reproduzir este caso, clique em **exemplo (Spell Totem + Arc)**: ele preenche nome, fonte, lê o Arc no PoB e
+   põe os novos valores. Para conferir o que ele fez (ou fazer à mão):
+   - **gem**: digite `Arc` → "ver números no PoB". Aparece a tabela do Arc no nível 20: tempo de uso 1,1 s, custo 81,
+     crit 9%, dano base por nível mínimo 20 e máximo 386, e os fixos (infusão 200, chains por infusão 6, shock effect 50…).
+   - Coluna **novo**: mínimo `31`, máximo `585` (nota, linha 970: "31-585 at Gem level 20"); fixo "arc damage +% final
+     from infusion consumption" `100` (nota: "100% more Damage when Lightning Infused (previously 200%)").
+   - **mods, uma linha por linha**: `60% more Damage`. É o Spell Totem 1.0 (20% more por Power Charge consumida, nota
+     linha 1042) vezes 3 cargas. Entra como mod porque o PoB 0.5.5 não lê o stat do totem (nem o 10% antigo). É uma
+     suposição: sem produtor de Power Charge no fluxo, o totem nem sobe.
+3. **Ligar hipótese**. A resposta diz as gems trocadas no PoB (ArcPlayer) e os mods aceitos. Fica ligada para Montar
+   sozinho, Medir e testar até "Desligar"; toda medição sai marcada "hipótese". "ver o JSON" mostra o que foi mandado,
+   só para conferir.
 
 **Para outra build:** só precisa de hipótese quando a ideia depende de uma mudança das notas que o PoB instalado ainda
-não tem. Os nomes dos stats vêm do PoB (`Data/Skills/*.lua` da gem; o explorador mostra a ficha da skill com as linhas
-por nível). O que o PoB não lê (totem pagando mana, custo em cargas) fica fora do número e vai para o "pendente de
-teste no jogo". Peça nova (skill, support, keystone que não existe no PoB) não é simulável assim.
+não tem. Procure a gem pelo nome, leia a linha da nota e ache na tabela o número correspondente: dano base por nível
+(mínimo e máximo), tempo de uso, custo, cooldown, multiplicadores, ou um fixo da gem. O que não está na tabela nem
+vira mod (totem pagando mana, custo em cargas, mecânica nova) fica fora do número e vai para o "pendente de teste no
+jogo". Peça nova (skill, support, keystone que não existe no PoB) não é simulável assim.
 
 ## 3. Montar sozinho
 

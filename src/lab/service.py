@@ -554,6 +554,18 @@ def act_judge(p: dict) -> dict:
     return out
 
 
+def act_hypothesis_gem(p: dict) -> dict:
+    """hypothesis_gem {skill}: os números da gem na memória do PoB (nível 20), para montar uma hipótese sem JSON."""
+    skill = str(p.get("skill") or "").strip()
+    if not skill:
+        raise ValueError("informe skill")
+    _require_engine()
+    if _session:
+        return hypothesis.sample(_session["lab"], skill)
+    with Lab() as lab:
+        return hypothesis.sample(lab, skill)
+
+
 def act_hypothesis(p: dict) -> dict:
     """hypothesis {nome?, fonte?, gems?:[{skill, set?:{castTime, cooldown, critChance, baseMultiplier, storedUses,
     damageMultiplier, attackSpeedMultiplier, attackTime, manaCost, spiritReservationFlat, baseEffectiveness,
@@ -815,7 +827,7 @@ ACTIONS = {
     "open": act_open, "status": act_status, "close": act_close, "add_skill": act_add_skill, "equip": act_equip,
     "config": act_config, "config_options": act_config_options, "allocate": act_allocate, "select": act_select,
     "stats": act_stats, "tree_search": act_tree_search, "gear_search": act_gear_search, "export": act_export,
-    "stages": act_stages, "judge": act_judge, "hypothesis": act_hypothesis, "patch_diff": act_patch_diff, "usage": act_usage, "amplifier_scan": act_amplifier_scan,
+    "stages": act_stages, "judge": act_judge, "hypothesis": act_hypothesis, "hypothesis_gem": act_hypothesis_gem, "patch_diff": act_patch_diff, "usage": act_usage, "amplifier_scan": act_amplifier_scan,
     "brainstorm": act_brainstorm,
 }
 

@@ -343,3 +343,15 @@
 .bs-hyp summary b{color:#e1b867}
 .bs-hyp textarea{width:100%;min-height:96px;margin-top:6px;background:#0c1016;color:#e8edf4;border:1px solid #293647;border-radius:6px;font:12px/1.4 ui-monospace,Consolas,monospace;padding:6px;box-sizing:border-box}
 .bs-hyp code{color:#79b7fb}
+.bs-hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:6px 0}
+.bs-hrow label{display:flex;flex-direction:column;font-size:11px;color:#9aaac0;gap:2px}
+.bs-hrow input{background:#0c1016;color:#e8edf4;border:1px solid #293647;border-radius:6px;padding:4px 6px;font-size:12px;min-width:180px}
+.bs-hgem{margin:6px 0;border:1px solid #293647;border-radius:6px;padding:4px 8px}
+.bs-hgem summary{cursor:pointer;font-size:12px}
+.bs-htab{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.bs-htab th{text-align:left;color:#7f93ac;font-weight:500;font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:2px 6px}
+.bs-htab td{padding:2px 6px;border-top:1px solid #1f2a38}
+.bs-htab td small{color:#7f93ac}
+.bs-htab input{width:90px;background:#0c1016;color:#e1b867;border:1px solid #293647;border-radius:5px;padding:2px 5px;font-size:12px}
+.bs-hmods{display:flex;flex-direction:column;font-size:11px;color:#9aaac0;margin-top:6px}
+.bs-hjson pre{font-size:11px;color:#9aaac0;white-space:pre-wrap;max-height:200px;overflow:auto}
