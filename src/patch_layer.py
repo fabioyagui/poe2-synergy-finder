@@ -309,7 +309,8 @@ def status() -> dict:
         d = json.loads(p.read_text(encoding="utf-8"))
         from collections import Counter
         c = Counter(r["kind"] + ":" + r["camada"]["muda"] for r in d["registros"])
-        out.append({"versao": d["versao"], "ativa": d.get("ativa"), "notas": d.get("notas"), "registros": len(d["registros"]),
+        out.append({"versao": d["versao"], "ativa": bool(d.get("ativa")), "notas": d.get("notas"), "url": d.get("url"),
+                    "titulo": d.get("titulo"), "registros": len(d["registros"]),
                     "por_tipo": dict(sorted(c.items())), "sem_texto": len(d.get("sem_texto", [])),
                     "removidos": len(d.get("removidos", [])), "recursos": sorted(d.get("recursos", {}))})
     return {"camadas": out}
@@ -317,6 +318,8 @@ def status() -> dict:
 
 def _set_ativa(versao: str, ativa: bool) -> None:
     p = CAMADA / f"{versao}.json"
+    if not p.exists():
+        raise ValueError(f"camada {versao} não existe em {CAMADA}")
     d = json.loads(p.read_text(encoding="utf-8"))
     d["ativa"] = ativa
     p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")

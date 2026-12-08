@@ -1771,9 +1771,12 @@ def record_measure(nome: str, result: dict) -> dict:
     if prev:
         before, now = set(prev.get("assinatura") or []), set(result["assinatura"])
         names = {v["id"]: v["nome"] for v in state["vetores"]}
+        hyp_prev, hyp_now = (prev.get("hipotese") or {}).get("nome"), (result.get("hipotese") or {}).get("nome")
         result["mudou"] = ([f"+{names.get(i, i)}" for i in sorted(now - before)] + [f"−{names.get(i, i)}" for i in sorted(before - now)]
-                           + ([f"nível {prev.get('nivel')} → {result['nivel']}"] if prev.get("nivel") != result["nivel"] else []))
-        if prev.get("metrica") == result["metrica"] and prev.get("fluxo"):
+                           + ([f"nível {prev.get('nivel')} → {result['nivel']}"] if prev.get("nivel") != result["nivel"] else [])
+                           + ([f"hipótese {hyp_prev or 'nenhuma'} → {hyp_now or 'nenhuma'}"] if hyp_prev != hyp_now else []))
+        # a comparação só vale dentro da mesma métrica e do mesmo PoB (com ou sem a mesma hipótese)
+        if prev.get("metrica") == result["metrica"] and prev.get("fluxo") and hyp_prev == hyp_now:
             result["desde_anterior_pct"] = round((result["fluxo"] / prev["fluxo"] - 1) * 100, 1) if prev["fluxo"] else None
     hist.append(result)
     del hist[:-HISTORY_MAX]

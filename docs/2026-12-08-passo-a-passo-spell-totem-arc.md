@@ -2,8 +2,10 @@
 
 Resultado a alcançar (o mesmo do `quadros/gemling-totem-arc.html`): Arc sozinho 220 → fluxo 595,8 de CombinedDPS
 em 5 rodadas, com Lightning Exposure, I am the Thunder, I am the Blizzard, Chance to Freeze + Biting Frost I, Potent
-Exposure. Tudo com a hipótese das notas 1.0 ligada; sem ela o Arc sozinho dá 142,8 e o montar para na rodada 1 (+4,9%),
-como na sua tela.
+Exposure. Tudo com a hipótese das notas 1.0 ligada. No PoB instalado (0.5.5, sem hipótese) este mesmo quadro mede
+90,7 sozinho e 245,2 no fluxo (medido 2026-12-08, L60, Sorceress, arma branca): a hipótese multiplica os dois por
+~2,4 (x1,52 do dano base do Arc vezes x1,6 do totem). O 142,8 da sua tela era outro quadro ("arc", com sugestões), não
+é comparável.
 
 Cada passo tem um comentário "**para outra build:**" dizendo o que muda quando a ideia é outra.
 
@@ -55,6 +57,19 @@ Sem JSON: o formulário lê os números da gem no PoB e você digita só o que m
 3. **Ligar hipótese**. A resposta diz as gems trocadas no PoB (ArcPlayer) e os mods aceitos. Fica ligada para Montar
    sozinho, Medir e testar até "Desligar"; toda medição sai marcada "hipótese". "ver o JSON" mostra o que foi mandado,
    só para conferir.
+4. Com a hipótese ligada, **Medir agora** (e a medição final do Montar sozinho) mede duas vezes no mesmo motor: com a
+   hipótese e no PoB instalado (hipótese desligada). Os tiles "Skill sozinha" e "Fluxo inteiro" mostram os dois números
+   e quanto a hipótese muda cada um; a tabela do histórico tem a coluna "PoB instalado (sozinha · fluxo)". É o número
+   antigo e o novo lado a lado, não só a diferença.
+
+## 2b. Camada de notas (botão "Notas de patch" no explorador)
+
+Coisa diferente da hipótese: a camada é o **texto** das notas lido por regra (peças alteradas, novas, removidas e
+regras), que entra no explorador (origem "notas · hipótese") e no mapa de economia. O botão "Notas de patch" no
+cabeçalho do explorador lista as camadas em `data/patch/camada/` (versão, fonte, quantas peças por tipo, recursos
+novos) com **Ligar/Desligar** por camada. Ligar não muda nenhum número do PoB; para número, é a hipótese do passo 2.
+Uma camada nova nasce de `python -m src.patch_layer build <id das notas> --versao <versão>` depois que o vigia baixou
+as notas (`docs/2026-12-08-camada-notas-patch.md`).
 
 **Para outra build:** só precisa de hipótese quando a ideia depende de uma mudança das notas que o PoB instalado ainda
 não tem. Procure a gem pelo nome, leia a linha da nota e ache na tabela o número correspondente: dano base por nível

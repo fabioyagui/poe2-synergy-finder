@@ -300,16 +300,17 @@
         .map(l => `<option value="${l}" ${l === lvl ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <button class="bs-primary" data-act="measure" ${ui.busy ? 'disabled' : ''} title="${h(MEASURE_TIP)}">Medir agora</button></div>` : '';
     const head = `<div class="bs-mhead"><div><span class="bs-eyebrow">MEDIDOR · RESULTADO FINAL NO POB</span>
-        <p class="bs-muted">${m ? `${h(m.metrica_nome)} · medido em ${h(m.medido_em)} · L${h(m.nivel)} · ${h(m.data)}${m.hipotese ? ` · hipótese: ${h(m.hipotese)}` : ''}`
+        <p class="bs-muted">${m ? `${h(m.metrica_nome)} · medido em ${h(m.medido_em)} · L${h(m.nivel)} · ${h(m.data)}${m.hipotese ? ` · hipótese: ${h(m.hipotese.nome || m.hipotese)}` : ''}`
           : 'Um número para saber se o fluxo melhora ou piora: a skill sozinha, o fluxo inteiro e quanto cada vetor soma no conjunto.'}</p></div>
         <div class="bs-mside">${badge}${controls}</div></div>`;
     if (!m) return `<section class="bs-meter">${head}</section>`;
     const prevN = hist.length > 1;
     const tile = (label, value, sub) => `<div class="bs-tile"><span>${label}</span><strong>${value}</strong><small>${sub}</small></div>`;
     const ehp = m.ehp || [0, 0];
+    const pi = m.pob_instalado, hp = m.hipotese_pct || {};
     const tiles = `<div class="bs-tiles">
-      ${tile('Skill sozinha', num(m.base), 'sem nenhum vetor')}
-      ${tile('Fluxo inteiro', num(m.fluxo), `${sgn(m.ganho_pct)} sobre a skill sozinha`)}
+      ${tile('Skill sozinha', num(m.base), pi ? `hipótese · PoB instalado: ${num(pi.base)} (${sgn(hp.base)} com a hipótese)` : 'sem nenhum vetor')}
+      ${tile('Fluxo inteiro', num(m.fluxo), pi ? `hipótese · PoB instalado: ${num(pi.fluxo)} (${sgn(hp.fluxo)} com a hipótese) · ${sgn(m.ganho_pct)} sobre a skill sozinha` : `${sgn(m.ganho_pct)} sobre a skill sozinha`)}
       ${tile('Desde a anterior', prevN ? sgn(m.desde_anterior_pct) : '—', prevN ? (h((m.mudou || []).join(', ')) || 'o fluxo não mudou') : 'primeira medição')}
       ${tile('EHP', num(ehp[1]), ehp[0] !== ehp[1] ? `${num(ehp[0])} sem os vetores` : 'os vetores não mexem na defesa')}</div>`;
     const all = fx(m.efeitos);
@@ -329,8 +330,8 @@
       ...(m.descartados || []).map(f => `<li><b>${h(f.nome)}</b>: descartado (${h(f.estado)}), não entra no fluxo</li>`)];
     const out = outs.length ? `<h4 class="bs-mh4">Fora do medidor</h4><ul class="bs-mout">${outs.join('')}</ul>` : '';
     const table = `<details class="bs-mtable"><summary>Ver em tabela (${hist.length} medição${hist.length > 1 ? 'ões' : ''})</summary><table>
-      <thead><tr><th>data</th><th>nível</th><th>métrica</th><th>skill sozinha</th><th>fluxo</th><th>desde a anterior</th><th>mudou</th></tr></thead>
-      <tbody>${hist.slice().reverse().map(x => `<tr><td>${h(x.data)}</td><td>${h(x.nivel)}</td><td>${h(x.metrica)}</td><td>${num(x.base)}</td><td>${num(x.fluxo)}</td>
+      <thead><tr><th>data</th><th>nível</th><th>métrica</th><th>skill sozinha</th><th>fluxo</th><th>PoB instalado (sozinha · fluxo)</th><th>desde a anterior</th><th>mudou</th></tr></thead>
+      <tbody>${hist.slice().reverse().map(x => `<tr><td>${h(x.data)}</td><td>${h(x.nivel)}</td><td>${h(x.metrica)}${x.hipotese ? ' <small>hipótese</small>' : ''}</td><td>${num(x.base)}</td><td>${num(x.fluxo)}</td><td>${x.pob_instalado ? `${num(x.pob_instalado.base)} · ${num(x.pob_instalado.fluxo)}` : '—'}</td>
         <td>${x.desde_anterior_pct == null ? '—' : sgn(x.desde_anterior_pct)}</td><td>${h((x.mudou || []).join(', '))}</td></tr>`).join('')}</tbody></table></details>`;
     return `<section class="bs-meter">${head}${tiles}
       ${all ? `<p class="bs-mfxall">Além do número, o fluxo muda: ${h(all)}</p>` : ''}
@@ -515,6 +516,10 @@
   }
 
   function explorer(ui) {
+    if (ui.layers === undefined && ui.opts.onLayers) {  // primeira vez: quais camadas de notas estão ligadas
+      ui.layers = null;
+      ui.opts.onLayers({}).then(out => { ui.layers = out; layersOn(ui); draw(ui); }).catch(() => {});
+    }
     const step = current(ui), kws = ui.state.keywords || [], flow = inFlow(ui);
     const crumbs = ui.chain.map((c, i) => `${i ? '<span class="bs-crumb-sep">›</span>' : ''}<button class="bs-crumb ${i === ui.chain.length - 1 ? 'cur' : ''}" data-act="crumb" data-i="${i}" title="${c.t === 'concept' ? 'conceito' : c.t === 'search' ? 'busca' : 'opção'}">${c.t === 'search' ? '🔍 ' : ''}${h(c.label)}</button>`).join('');
     const tk = targetKw(ui), known = kws.some(k => plain(k.nome) === plain(tk));
@@ -539,6 +544,8 @@
       body = conditionsPanel(ui);
     } else if (step?.t === 'tags' && ui.concepts) {
       body = conceptsPanel(ui);
+    } else if (step?.t === 'camadas' && ui.layers) {
+      body = layersPanel(ui);
     } else if (ui.res) {
       const r = ui.res, words = [r.label || '', ...(ui.q || '').split(/\s+/)];
       const tabs = `<div class="bs-tabs" role="tablist"><button class="${!ui.grupo ? 'on' : ''}" data-act="tab" data-g="">Tudo<b>${Object.values(r.por_grupo || {}).reduce((a, b) => a + b, 0)}</b></button>
@@ -550,8 +557,35 @@
     return `<section class="bs-explore"><div class="bs-explore-head"><div><span class="bs-eyebrow">EXPLORAR · PRÓXIMO PASSO</span>
         <div class="bs-crumbs" style="margin-top:6px">${crumbs || '<span class="bs-empty">Abra a skill do núcleo.</span>'}</div></div>
         <div class="bs-head-btns">${ui.opts.onConcepts ? `<button class="bs-cond-open ${step?.t === 'tags' ? 'on' : ''}" data-act="tags" title="Todas as tags e conceitos que o explorador conhece, com busca: tags do jogo, recursos, condições, relações, tipos">Todas as tags</button>` : ''}
-        ${ui.opts.onConditions ? `<button class="bs-cond-open ${step?.t === 'conds' ? 'on' : ''}" data-act="conds" title="Todas as condições que o jogo oferece: Low Life, Hit Recently, inimigo Ignited…">Condições do jogo</button>` : ''}</div></div>
+        ${ui.opts.onConditions ? `<button class="bs-cond-open ${step?.t === 'conds' ? 'on' : ''}" data-act="conds" title="Todas as condições que o jogo oferece: Low Life, Hit Recently, inimigo Ignited…">Condições do jogo</button>` : ''}
+        ${ui.opts.onLayers ? `<button class="bs-cond-open ${step?.t === 'camadas' ? 'on' : ''} ${ui.layersOn ? 'lit' : ''}" data-act="camadas" title="Notas de patch lidas por regra (camada): ligar ou desligar o que o explorador e o mapa mostram">Notas de patch${ui.layersOn ? ` · ${h(ui.layersOn)}` : ''}</button>` : ''}</div></div>
       ${search}${body}</section>`;
+  }
+
+  function layersOn(ui) {
+    const on = (ui.layers?.camadas || []).filter(c => c.ativa).map(c => c.versao);
+    ui.layersOn = on.length ? on.join(', ') : '';
+  }
+  async function toggleLayer(ui, versao, acao) {
+    ui.busy = true; draw(ui);
+    try {
+      ui.layers = await ui.opts.onLayers({acao, versao}); layersOn(ui);
+      ui.res = null; ui.ent = null; ui.concepts = null; ui.conds = null;  // o explorador muda com a camada
+      ui.msg = `camada ${versao} ${acao === 'ligar' ? 'ligada' : 'desligada'}: o explorador e o mapa já leem ${acao === 'ligar' ? 'as notas' : 'só o catálogo'}; o PoB não muda (hipótese de patch é outra coisa, no painel Montar sozinho)`; ui.err = false;
+    } catch (e) { ui.msg = e.message; ui.err = true; }
+    finally { ui.busy = false; draw(ui); }
+  }
+  function layersPanel(ui) {
+    const rows = ui.layers?.camadas || [];
+    if (!rows.length) return `<div class="bs-layers"><p class="bs-empty">Nenhuma camada de notas em data/patch/camada/. Gere uma com <code>python -m src.patch_layer build &lt;id das notas&gt; --versao &lt;versão&gt;</code> depois que o vigia baixar as notas.</p></div>`;
+    const card = c => {
+      const por = Object.entries(c.por_tipo || {}).map(([k, n]) => `<span class="bs-t">${h(k.replace(':', ' · '))}<i>${n}</i></span>`).join('');
+      return `<div class="bs-layer ${c.ativa ? 'on' : ''}"><div class="bs-ehead"><div><strong>notas ${h(c.versao)}</strong><span class="bs-esub">${c.ativa ? 'ligada: o explorador e o mapa leem estas notas como hipótese' : 'desligada: só o catálogo RePoE e o PoB instalado'}</span></div>
+          <button class="${c.ativa ? '' : 'bs-primary'}" data-act="camada-toggle" data-v="${h(c.versao)}" data-on="${c.ativa ? 1 : 0}" ${ui.busy ? 'disabled' : ''}>${c.ativa ? 'Desligar' : 'Ligar'}</button></div>
+        <p class="bs-muted">${c.registros} peça(s) com texto · ${c.removidos} removida(s) · ${c.sem_texto} só com nome (não entram) · recursos novos: ${(c.recursos || []).join(', ') || 'nenhum'}${c.notas ? ` · fonte: ${h(c.notas)}` : ''}${c.url ? ` · <a href="${h(c.url)}" target="_blank" rel="noopener">post</a>` : ''}</p>
+        <div class="bs-tags">${por}</div></div>`;
+    };
+    return `<div class="bs-layers"><p class="bs-muted">Uma camada é o que as notas de um patch dizem, lida por regra do texto: skills, supports, nós de ascendência, keystones e uniques alterados ou novos, removidos e regras do jogo. Ligada, entra no explorador (origem "notas · hipótese") e no mapa de economia; o PoB continua na versão instalada, então nenhum número muda por aqui. Para medir um número das notas, use a "Hipótese de patch" do painel Montar sozinho.</p>${rows.map(card).join('')}</div>`;
   }
 
   const COND_CLASS = [['estado', 'Estados de combate'], ['equipamento', 'Equipamento'], ['texto', 'Escritas no jogo, sem leitura no PoB'], ['técnica', 'Filtros técnicos do PoB']];
@@ -605,6 +639,7 @@
     try {
       if (step.t === 'conds') { if (!ui.conds) ui.conds = await ui.opts.onConditions(); }
       else if (step.t === 'tags') { if (!ui.concepts) ui.concepts = await ui.opts.onConcepts(); }
+      else if (step.t === 'camadas') { ui.layers = await ui.opts.onLayers({}); layersOn(ui); }
       else if (step.t === 'entity') ui.ent = await ui.opts.onEntity(step.id ? {id: step.id, skill} : {nome: step.nome});
       else if (step.t === 'concept') ui.res = await ui.opts.onOptions(ui.global && ui.q ? {q: ui.q, grupo: ui.grupo, skill, limite: ui.limit}
         : {keyword: step.label, q: ui.q, grupo: ui.grupo, skill, limite: ui.limit});
@@ -656,6 +691,8 @@
       if (act === 'go') { push(ui, {t: 'concept', label: b.dataset.kw}); return; }
       if (act === 'conds') { if (current(ui)?.t !== 'conds') push(ui, {t: 'conds', label: 'Condições do jogo'}); return; }
       if (act === 'tags') { if (current(ui)?.t !== 'tags') push(ui, {t: 'tags', label: 'Todas as tags'}); return; }
+      if (act === 'camadas') { if (current(ui)?.t !== 'camadas') push(ui, {t: 'camadas', label: 'Notas de patch'}); return; }
+      if (act === 'camada-toggle') { toggleLayer(ui, b.dataset.v, b.dataset.on === '1' ? 'desligar' : 'ligar'); return; }
       if (act === 'tag-orig') { ui.tagFilter = {...(ui.tagFilter || {}), orig: b.dataset.v}; draw(ui); return; }
       if (act === 'adecl') { const set = declared(ui); set.has(b.dataset.v) ? set.delete(b.dataset.v) : set.add(b.dataset.v); draw(ui); return; }
       if (act === 'cond-ator') { ui.condFilter = {...(ui.condFilter || {}), ator: b.dataset.v}; draw(ui); return; }
@@ -1127,7 +1164,7 @@
       onReload: () => api('ver', {nome: current, completo: true}),
       onOptions: p => api('opcoes', p),
       onEntity: p => api('entidade', p),
-      onConditions: () => api('condicoes'), onConcepts: () => api('conceitos')}; };
+      onConditions: () => api('condicoes'), onConcepts: () => api('conceitos'), onLayers: p => api('camadas', p)}; };
 
     async function refreshList(select) {
       const d = await api('listar');

@@ -355,3 +355,10 @@
 .bs-htab input{width:90px;background:#0c1016;color:#e1b867;border:1px solid #293647;border-radius:5px;padding:2px 5px;font-size:12px}
 .bs-hmods{display:flex;flex-direction:column;font-size:11px;color:#9aaac0;margin-top:6px}
 .bs-hjson pre{font-size:11px;color:#9aaac0;white-space:pre-wrap;max-height:200px;overflow:auto}
+
+.bs .bs-cond-open.lit{border-color:#4c7a4c;color:#cfe8cf}
+.bs .bs-layers{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.bs .bs-layer{border:1px solid #2b3a4c;border-radius:8px;padding:10px 12px;background:#0f1721}
+.bs .bs-layer.on{border-color:#4c7a4c}
+.bs .bs-layer .bs-ehead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bs .bs-layer .bs-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}

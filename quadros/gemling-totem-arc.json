@@ -914,6 +914,331 @@
     "mods": 1,
     "aviso": "números medidos com hipótese de patch: estimativa a partir das notas, não o PoB do patch novo"
    }
+  },
+  {
+   "data": "2026-12-08",
+   "nivel": 60,
+   "metrica": "CombinedDPS",
+   "medido_em": "Arc (skill 1 da gema, parte 1)",
+   "metrica_nome": "DPS combinado: hit + ailments por segundo",
+   "por_uso": false,
+   "base": 220.0,
+   "fluxo": 595.8,
+   "ganho_pct": 170.8,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {},
+   "por_vetor": [
+    {
+     "id": "v1",
+     "nome": "Lightning Exposure",
+     "como": "support",
+     "sem_ele": 369.6,
+     "soma_pct": 61.2,
+     "efeitos": {}
+    },
+    {
+     "id": "v4",
+     "nome": "Chance to Freeze",
+     "como": "support",
+     "sem_ele": 425.7,
+     "soma_pct": 40.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v5",
+     "nome": "Biting Frost I",
+     "como": "support",
+     "sem_ele": 425.7,
+     "soma_pct": 40.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v2",
+     "nome": "I am the Thunder...",
+     "como": "linhas de mod",
+     "sem_ele": 546.3,
+     "soma_pct": 9.1,
+     "efeitos": {},
+     "nao_lidas": [
+      "15% of Damage as Extra Lightning Damage."
+     ]
+    },
+    {
+     "id": "v3",
+     "nome": "I am the Blizzard...",
+     "como": "linhas de mod",
+     "sem_ele": 546.3,
+     "soma_pct": 9.1,
+     "efeitos": {},
+     "nao_lidas": [
+      "15% of Damage as Extra Cold Damage."
+     ]
+    },
+    {
+     "id": "v6",
+     "nome": "Potent Exposure",
+     "como": "support",
+     "sem_ele": 576.6,
+     "soma_pct": 3.3,
+     "efeitos": {}
+    }
+   ],
+   "fora": [],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6"
+   ],
+   "avisos": [
+    "2 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "config": [
+    "conditionEnemyColdExposure",
+    "conditionEnemyFireExposure",
+    "conditionEnemyFrozen",
+    "conditionEnemyLightningExposure",
+    "conditionEnemyShocked"
+   ],
+   "condicoes": "PoB, Sorceress L60, arma branca nenhuma (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível; condições ligadas só pelo que o fluxo gera (conditionEnemyColdExposure, conditionEnemyFireExposure, conditionEnemyFrozen, conditionEnemyLightningExposure, conditionEnemyShocked); a mesma skill e parte em todas as medições",
+   "hipotese": {
+    "nome": "notas 1.0 totem arc",
+    "fonte": "post c683, linhas 970 (Arc) e 1042 (Spell Totem)",
+    "gems": [
+     "ArcPlayer"
+    ],
+    "mods": 1,
+    "aviso": "números medidos com hipótese de patch: estimativa a partir das notas, não o PoB do patch novo"
+   },
+   "pob_instalado": {
+    "base": 90.7,
+    "fluxo": 245.2,
+    "ganho_pct": 170.3,
+    "metrica": "CombinedDPS"
+   },
+   "hipotese_pct": {
+    "base": 142.6,
+    "fluxo": 143.0
+   },
+   "mudou": [],
+   "desde_anterior_pct": 0.0
+  },
+  {
+   "data": "2026-12-08",
+   "nivel": 60,
+   "metrica": "CombinedDPS",
+   "medido_em": "Arc (skill 1 da gema, parte 1)",
+   "metrica_nome": "DPS combinado: hit + ailments por segundo",
+   "por_uso": false,
+   "base": 90.7,
+   "fluxo": 245.2,
+   "ganho_pct": 170.3,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {},
+   "por_vetor": [
+    {
+     "id": "v1",
+     "nome": "Lightning Exposure",
+     "como": "support",
+     "sem_ele": 152.1,
+     "soma_pct": 61.2,
+     "efeitos": {}
+    },
+    {
+     "id": "v4",
+     "nome": "Chance to Freeze",
+     "como": "support",
+     "sem_ele": 174.9,
+     "soma_pct": 40.2,
+     "efeitos": {}
+    },
+    {
+     "id": "v5",
+     "nome": "Biting Frost I",
+     "como": "support",
+     "sem_ele": 174.9,
+     "soma_pct": 40.2,
+     "efeitos": {}
+    },
+    {
+     "id": "v2",
+     "nome": "I am the Thunder...",
+     "como": "linhas de mod",
+     "sem_ele": 225.2,
+     "soma_pct": 8.9,
+     "efeitos": {},
+     "nao_lidas": [
+      "15% of Damage as Extra Lightning Damage."
+     ]
+    },
+    {
+     "id": "v3",
+     "nome": "I am the Blizzard...",
+     "como": "linhas de mod",
+     "sem_ele": 225.2,
+     "soma_pct": 8.9,
+     "efeitos": {},
+     "nao_lidas": [
+      "15% of Damage as Extra Cold Damage."
+     ]
+    },
+    {
+     "id": "v6",
+     "nome": "Potent Exposure",
+     "como": "support",
+     "sem_ele": 237.3,
+     "soma_pct": 3.3,
+     "efeitos": {}
+    }
+   ],
+   "fora": [],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6"
+   ],
+   "avisos": [
+    "2 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "config": [
+    "conditionEnemyColdExposure",
+    "conditionEnemyFireExposure",
+    "conditionEnemyFrozen",
+    "conditionEnemyLightningExposure",
+    "conditionEnemyShocked"
+   ],
+   "condicoes": "PoB, Sorceress L60, arma branca nenhuma (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível; condições ligadas só pelo que o fluxo gera (conditionEnemyColdExposure, conditionEnemyFireExposure, conditionEnemyFrozen, conditionEnemyLightningExposure, conditionEnemyShocked); a mesma skill e parte em todas as medições",
+   "mudou": [
+    "hipótese notas 1.0 totem arc → nenhuma"
+   ]
+  },
+  {
+   "data": "2026-12-08",
+   "nivel": 60,
+   "metrica": "CombinedDPS",
+   "medido_em": "Arc (skill 1 da gema, parte 1)",
+   "metrica_nome": "DPS combinado: hit + ailments por segundo",
+   "por_uso": false,
+   "base": 220.0,
+   "fluxo": 595.8,
+   "ganho_pct": 170.8,
+   "ehp": [
+    855,
+    855
+   ],
+   "efeitos": {},
+   "por_vetor": [
+    {
+     "id": "v1",
+     "nome": "Lightning Exposure",
+     "como": "support",
+     "sem_ele": 369.6,
+     "soma_pct": 61.2,
+     "efeitos": {}
+    },
+    {
+     "id": "v4",
+     "nome": "Chance to Freeze",
+     "como": "support",
+     "sem_ele": 425.7,
+     "soma_pct": 40.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v5",
+     "nome": "Biting Frost I",
+     "como": "support",
+     "sem_ele": 425.7,
+     "soma_pct": 40.0,
+     "efeitos": {}
+    },
+    {
+     "id": "v2",
+     "nome": "I am the Thunder...",
+     "como": "linhas de mod",
+     "sem_ele": 546.3,
+     "soma_pct": 9.1,
+     "efeitos": {},
+     "nao_lidas": [
+      "15% of Damage as Extra Lightning Damage."
+     ]
+    },
+    {
+     "id": "v3",
+     "nome": "I am the Blizzard...",
+     "como": "linhas de mod",
+     "sem_ele": 546.3,
+     "soma_pct": 9.1,
+     "efeitos": {},
+     "nao_lidas": [
+      "15% of Damage as Extra Cold Damage."
+     ]
+    },
+    {
+     "id": "v6",
+     "nome": "Potent Exposure",
+     "como": "support",
+     "sem_ele": 576.6,
+     "soma_pct": 3.3,
+     "efeitos": {}
+    }
+   ],
+   "fora": [],
+   "descartados": [],
+   "assinatura": [
+    "v1",
+    "v2",
+    "v3",
+    "v4",
+    "v5",
+    "v6"
+   ],
+   "avisos": [
+    "2 linha(s) que o PoB não lê ficaram fora: o que elas fazem não está no número"
+   ],
+   "config": [
+    "conditionEnemyColdExposure",
+    "conditionEnemyFireExposure",
+    "conditionEnemyFrozen",
+    "conditionEnemyLightningExposure",
+    "conditionEnemyShocked"
+   ],
+   "condicoes": "PoB, Sorceress L60, arma branca nenhuma (um unique de arma toma o lugar dela), gem L14 q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas (sem caminho na árvore); inimigo normal do nível; condições ligadas só pelo que o fluxo gera (conditionEnemyColdExposure, conditionEnemyFireExposure, conditionEnemyFrozen, conditionEnemyLightningExposure, conditionEnemyShocked); a mesma skill e parte em todas as medições",
+   "hipotese": {
+    "nome": "notas 1.0 totem arc",
+    "fonte": "post c683, linhas 970 (Arc) e 1042 (Spell Totem)",
+    "gems": [
+     "ArcPlayer"
+    ],
+    "mods": 1,
+    "aviso": "números medidos com hipótese de patch: estimativa a partir das notas, não o PoB do patch novo"
+   },
+   "pob_instalado": {
+    "base": 90.7,
+    "fluxo": 245.2,
+    "ganho_pct": 170.3,
+    "metrica": "CombinedDPS"
+   },
+   "hipotese_pct": {
+    "base": 142.6,
+    "fluxo": 143.0
+   },
+   "mudou": [
+    "hipótese nenhuma → notas 1.0 totem arc"
+   ]
   }
  ]
 }

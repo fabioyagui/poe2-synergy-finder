@@ -665,6 +665,30 @@ def _auto_public(job: dict) -> dict:
     return out
 
 
+def _measure_both(lab, state: dict, family: str, level: int) -> dict:
+    """Mede o fluxo; com hipótese de patch ligada, mede também no PoB instalado (hipótese desligada no mesmo motor)
+    e devolve os dois números: `pob_instalado` = {base, fluxo, ganho_pct} e `hipotese` = o rótulo."""
+    from src.lab import brainstorm as bs, hypothesis
+    cls, weapon = data.FAMILY[family][0], data.weapon_for(family, level)
+    hyp = hypothesis.active()
+    if not hyp:
+        return bs.measure_flow(lab, state, family, cls, weapon, level, "")
+    hypothesis.set_active(None)
+    try:
+        hypothesis.apply(lab)
+        before = bs.measure_flow(lab, state, family, cls, weapon, level, "")
+    finally:
+        hypothesis.set_active(hyp)
+        hypothesis.apply(lab)
+    result = bs.measure_flow(lab, state, family, cls, weapon, level, hypothesis.custom_mods())
+    result["hipotese"] = hypothesis.label()
+    result["pob_instalado"] = {"base": before["base"], "fluxo": before["fluxo"], "ganho_pct": before["ganho_pct"],
+                               "metrica": before["metrica"]}
+    pct = lambda a, b: round((a / b - 1) * 100, 1) if b else None
+    result["hipotese_pct"] = {"base": pct(result["base"], before["base"]), "fluxo": pct(result["fluxo"], before["fluxo"])}
+    return result
+
+
 def _auto_worker(nome: str, family: str, level: int, opts: dict):
     from src import economy
     from src.lab import brainstorm as bs, brainstorm_auto as auto, hypothesis
@@ -681,10 +705,9 @@ def _auto_worker(nome: str, family: str, level: int, opts: dict):
                               eco=eco, **opts)
             out = auto.apply(eco, nome, result)
             job["progresso"] = {"fase": "medindo o fluxo final"}
-            measured = bs.measure_flow(lab, bs.load(nome), family, data.FAMILY[family][0],
-                                       data.weapon_for(family, level), level, hypothesis.custom_mods())
+            measured = _measure_both(lab, bs.load(nome), family, level)
         if hypothesis.active():
-            measured["hipotese"] = out["montagem"]["hipotese"] = hypothesis.label()
+            out["montagem"]["hipotese"] = hypothesis.label()
         state = bs.load(nome)
         state["medidor"] = {"nivel": level, "familia": family}
         bs.save(state)
@@ -796,13 +819,9 @@ def act_brainstorm(p: dict) -> dict:
         family, skill = _family_of(skill, p.get("familia") or (state.get("medidor") or {}).get("familia"))
         level = _level(p.get("nivel") or (state.get("medidor") or {}).get("nivel"), 60)
         _require_engine()
-        from src.lab import hypothesis
         with _lock:
             with Lab() as lab:
-                result = bs.measure_flow(lab, state, family, data.FAMILY[family][0], data.weapon_for(family, level), level,
-                                         hypothesis.custom_mods())
-        if hypothesis.active():
-            result["hipotese"] = hypothesis.label()
+                result = _measure_both(lab, state, family, level)
         state = bs.load(nome)
         state["medidor"] = {"nivel": level, "familia": family}
         bs.save(state)
@@ -817,10 +836,18 @@ def act_brainstorm(p: dict) -> dict:
         return bs.concepts_list()
     if op == "condicoes":
         return bs.conditions_list()
+    if op == "camadas":
+        from src import patch_layer
+        acao, versao = p.get("acao"), p.get("versao")
+        if acao in ("ligar", "desligar"):
+            if not versao:
+                raise ValueError("camadas: 'versao' obrigatória para ligar ou desligar")
+            patch_layer._set_ativa(str(versao), acao == "ligar")
+        return patch_layer.status()
     if op == "hit_espalha":
         from src.lab import hit_spread
         return hit_spread.search(only_hit=p.get("so_hit", True) is not False, limit=int(p.get("limite") or 40))
-    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria, ficha, entrada, condicoes, conceitos ou hit_espalha")
+    raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria, ficha, entrada, condicoes, camadas, conceitos ou hit_espalha")
 
 
 ACTIONS = {
