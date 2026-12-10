@@ -77,7 +77,7 @@ function createWindow() {
   const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
   win.on('moved', saveBounds);
   win.on('resized', saveBounds);
-  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (hudWin) hudWin.close(); if (panelWin) panelWin.close(); });
+  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (hudWin) hudWin.close(); if (gearWin) gearWin.close(); if (panelWin) panelWin.close(); });
   win.on('restore', () => {
     win.setSkipTaskbar(true);
     win.setAlwaysOnTop(true, 'screen-saver');
@@ -108,6 +108,10 @@ function createWindow() {
             await new Promise((r) => setTimeout(r, 500));
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-hud.png', (await hudWin.webContents.capturePage()).toPNG());
           }
+          if (gearWin) {   // dev: o módulo de gear também (offscreen na captura)
+            await new Promise((r) => setTimeout(r, 300));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-gear.png', (await gearWin.webContents.capturePage()).toPNG());
+          }
           if (panelWin) {   // dev: o painel do 2º monitor também
             if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, PANEL_WAIT)); }
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-panel.png', (await panelWin.webContents.capturePage()).toPNG());
@@ -132,6 +136,7 @@ function registerHotkeys() {
         if (action === 'compassNext') { compassStep(1); return; }
         if (action === 'compassPrev') { compassStep(-1); return; }
         if (action === 'togglePanel') { togglePanel(); return; }
+        if (action === 'toggleGear') { config.gear = { ...(config.gear || {}), on: !(config.gear && config.gear.on !== false) }; saveConfig(config); sendGear(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
         if (action === 'toggleHud') { config.hud = { ...(config.hud || {}), on: !(config.hud && config.hud.on !== false) }; saveConfig(config); sendHud(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
         if (action === 'copyRegex') { if (currentRx && currentRx.rx) { clipboard.writeText(currentRx.rx); rxCopiedAt = Date.now(); sendHud(); setTimeout(sendHud, 2600); } return; }
         if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
@@ -255,6 +260,48 @@ function createHud() {
   hudWin.on('closed', () => { hudWin = null; hudReady = false; });
 }
 ipcMain.on('hud:ready', () => { hudReady = true; sendHud(); });
+
+// ---- Módulo de gear sobre o jogo (renderer/gear.js, 2026-12-10): a tabela de gear da build (gear-lib.js) num cartão
+// na borda da tela, no molde do HUD: nunca recebe clique, offscreen na captura de dev. O estado leva, além do retrato
+// do painel, os itens equipados da ficha (vermelho = a peça está atrás da base que já cai) e a classe detectada.
+let gearWin = null;
+let gearReady = false;
+function gearState() {
+  const g = config.gear || {};
+  return { on: g.on !== false, pos: g.pos || 'right', top: g.top == null ? 260 : g.top, size: g.size || 1, opacity: g.opacity == null ? 0.88 : g.opacity, hotkeys: config.hotkeys || {} };
+}
+function gearSnap(s) {
+  if (!s) return null;
+  const f = (s.ficha || {}).data || null;
+  return { ...hudSnap(s), cls: s.cls || null, build: { stages: (s.build || {}).stages || null }, ficha: f ? { equipamento: f.equipamento || [], personagem: f.personagem || null } : null };
+}
+function syncGearWindow() {
+  if (!gearWin || gearWin.isDestroyed()) return;
+  if (gearState().on && !HIDE_INGAME) { if (!gearWin.isVisible()) { gearWin.showInactive(); gearWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  else if (gearWin.isVisible()) gearWin.hide();
+}
+function sendGear() {
+  if (gearWin && !gearWin.isDestroyed() && gearReady) gearWin.webContents.send('gear:state', { gear: gearState(), snap: gearSnap(panelSnap) });
+  syncGearWindow();
+}
+function createGear() {
+  const ref = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const b = COMPASS_SIZE || ref.bounds;
+  gearWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false, transparent: true, backgroundColor: '#00000000', alwaysOnTop: true, skipTaskbar: true,
+    resizable: false, movable: false, focusable: false, hasShadow: false, fullscreenable: false, show: false,
+    title: 'PoE2 Rush Overlay: Gear',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, offscreen: HIDE_INGAME }
+  });
+  gearWin.setIgnoreMouseEvents(true);
+  gearWin.setAlwaysOnTop(true, 'screen-saver');
+  gearWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  gearWin.loadFile(path.join(__dirname, 'renderer', 'gear.html'));
+  gearWin.once('ready-to-show', () => { if (gearWin && gearState().on && !HIDE_INGAME) gearWin.showInactive(); });
+  gearWin.on('closed', () => { gearWin = null; gearReady = false; });
+}
+ipcMain.on('gear:ready', () => { gearReady = true; sendGear(); });
 // A janela da bússola não recebe o mouse, então o main avisa onde o cursor está: a página apaga o trilho ou a
 // seta enquanto o cursor estiver em cima (ex.: inventário aberto por baixo do trilho).
 let compassCursor = '';
@@ -283,6 +330,7 @@ function panelDisplay() {
 }
 function sendPanel() {
   sendHud();
+  sendGear();
   if (!panelWin || panelWin.isDestroyed() || !panelReady || !panelSnap) return;
   panelWin.webContents.send('panel:state', { ...panelSnap, compass: compassState() });
 }
@@ -432,7 +480,7 @@ ipcMain.handle('config:set', (e, patch) => {
   const prevClient = config.clientTxt;
   const prevHk = JSON.stringify(config.hotkeys);
   // os objetos aninhados são mesclados com o que já havia (um patch { panel: { details } } não pode apagar bounds/tab/fontScale)
-  const prev = { hotkeys: config.hotkeys || {}, finder: config.finder || {}, guide: config.guide || {}, compass: config.compass || {}, panel: config.panel || {}, hud: config.hud || {}, bonusDone: config.bonusDone || {} };
+  const prev = { hotkeys: config.hotkeys || {}, finder: config.finder || {}, guide: config.guide || {}, compass: config.compass || {}, panel: config.panel || {}, hud: config.hud || {}, gear: config.gear || {}, bonusDone: config.bonusDone || {} };
   config = { ...config, ...patch };
   for (const k of Object.keys(prev)) if (patch[k]) config[k] = { ...prev[k], ...patch[k] };
   saveConfig(config);
@@ -610,6 +658,7 @@ if (!gotLock && !SCREENSHOT) {
     createWindow();
     createCompass();
     createHud();
+    createGear();
     // o painel é a tela principal (2026-12-05): abre sempre, mesmo que uma config antiga guarde panel.on = false
     createPanel();
     registerHotkeys();

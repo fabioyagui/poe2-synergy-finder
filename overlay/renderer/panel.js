@@ -89,6 +89,29 @@
   const noDot = (t) => String(t || '').replace(/\.$/, '');
   const spTag = (x) => x.sp ? ' <span class="sp">+PONTO</span>' : '';
   const badge = (x) => `<span class="badge k-${x.kind}">${KIND_ICON[x.kind] || '➜'}</span>`;
+  // ---------- gear da build (gear-lib.js): kit lido do gear do guia, da etapa do Finder ou da classe ----------
+  const GL = window.GearLib || null;
+  function gearKit(s) {
+    if (!GL || !s) return null;
+    const g = GUIDES[cfg().buildGuide];
+    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const { here, now } = stagesForStep(s);
+    const stg = here || now;
+    return GL.kit({ guideGear: v && v.gear, stageGear: stg && stg.gear, cls: st.snap.cls });
+  }
+  // frascos e charms que a build pede (guia da variante, etapa do Finder) e o tipo da build (flask-lib.js)
+  function flaskKit(s, k) {
+    if (!window.FlaskLib || !s) return null;
+    const g = GUIDES[cfg().buildGuide];
+    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const { here, now } = stagesForStep(s);
+    const stg = here || now;
+    return window.FlaskLib.kit({ guideFlasks: v && v.flasks, stageGear: stg && stg.gear, kind: k && k.kind });
+  }
+  // selo ⚔ GEAR no passo: troca de base com salto para a build, ou drop garantido do tipo dela (items-notes.js)
+  const gearTag = (x) => { const k = gearKit(cur()); return k && GL.stepHasGear(k, st.steps, st.steps.indexOf(x)) ? ' <span class="sp gear" title="Troca de gear ou drop garantido para esta build nesta zona">⚔ GEAR</span>' : ''; };
+  // a zona inteira (lista de marcos do nav.js): algum passo da rota nesta zona tem gear para a build
+  const zoneGearTag = (area) => { const k = gearKit(cur()); return k && st.steps.some((x, i) => x.area === area && GL.stepHasGear(k, st.steps, i)) ? ' <span class="sp gear" title="Troca de gear ou drop garantido para esta build nesta zona: veja Preparar → Gearing">⚔ GEAR</span>' : ''; };
   function transitArea(s) { const a = st.snap.lastArea; return a && a !== s.area && AREAS[a] ? a : null; }
   function travel(from, to, hint) {
     const A = AREAS[to] || {}, conns = ((AREAS[from] || {}).c || []);
@@ -312,7 +335,7 @@
     while (start < st.steps.length && start < st.idx + 3 && st.steps[start].area === s.area && st.steps[start].kind !== 'town') start++;
     for (let i = start; i < Math.min(st.steps.length, start + 3); i++) {
       const n = st.steps[i];
-      h += `<div class="ref-row click" data-i="${i}" title="${esc((n.notes || []).join('\n'))}"><span>${badge(n)}${esc(shortName(n.zone))}: ${esc(noDot(stepTitle(n)))}${spTag(n)}</span>${n.act !== s.act ? `<span class="z">${esc(n.actName)}</span>` : ''}</div>`;
+      h += `<div class="ref-row click" data-i="${i}" title="${esc((n.notes || []).join('\n'))}"><span>${badge(n)}${esc(shortName(n.zone))}: ${esc(noDot(stepTitle(n)))}${spTag(n)}${gearTag(n)}</span>${n.act !== s.act ? `<span class="z">${esc(n.actName)}</span>` : ''}</div>`;
     }
     box.innerHTML = h || '<div class="line muted">Fim da rota.</div>';
     box.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('click', () => cmd({ a: 'setIdx', i: parseInt(el.dataset.i, 10) })));
@@ -394,10 +417,10 @@
       const curStep = list.includes(s) ? s : list[0];
       list.forEach((x, k) => {
         const i = st.steps.indexOf(x);
-        rows.push(`<div class="q ${x === curStep ? 'cur' : (i >= 0 && i < st.idx ? 'done' : '')}" data-i="${i}"><span class="n">${k + 1}</span>${badge(x)}<span>${esc(noDot(stepTitle(x)))}${spTag(x)}</span></div>`);
+        rows.push(`<div class="q ${x === curStep ? 'cur' : (i >= 0 && i < st.idx ? 'done' : '')}" data-i="${i}"><span class="n">${k + 1}</span>${badge(x)}<span>${esc(noDot(stepTitle(x)))}${spTag(x)}${gearTag(x)}</span></div>`);
       });
       tag = q.away ? `ao chegar em ${esc(shortName(curStep.zone))} · passo ${esc(curStep.id)}` : (list.length > 1 ? `${list.indexOf(curStep) + 1} de ${list.length} em ${zone}` : `passo ${esc(curStep.id)} · ${zone}`);
-      big = `${badge(curStep)}${esc(noDot(stepTitle(curStep)))}${spTag(curStep)} <span class="id">${esc(curStep.id)}</span>`;
+      big = `${badge(curStep)}${esc(noDot(stepTitle(curStep)))}${spTag(curStep)}${gearTag(curStep)} <span class="id">${esc(curStep.id)}</span>`;
       if (curStep.dir !== undefined) sub.push(`<b>${DIR_ARROW[curStep.dir]} ${DIR_WORD[curStep.dir]}</b>`);
       (curStep.notes || []).slice(0, 3).forEach((x) => sub.push(esc(noDot(modeText(x, curStep.act)))));
       keys = `<kbd>${esc(((cfg().hotkeys || {}).next || 'Ctrl+Alt+Right').replace('Right', '→'))}</kbd> próximo passo &nbsp; <kbd>${esc(((cfg().hotkeys || {}).prev || 'Ctrl+Alt+Left').replace('Left', '←'))}</kbd> voltar`;
@@ -406,7 +429,7 @@
       const i = st.steps.indexOf(q.after);
       rows.push(`<div class="q after" data-i="${i}"><span class="n">➜</span><span>depois, ${esc(shortName(q.after.zone))}: ${esc(noDot(stepTitle(q.after)))}</span></div>`);
     }
-    $('nowTag').textContent = tag;
+    $('nowTag').innerHTML = esc(tag) + (q.kind === 'marks' ? zoneGearTag(q.area) : '');
     $('nowBig').innerHTML = big;
     $('nowSub').innerHTML = sub.join(' · ');
     const box = $('queue');
@@ -785,6 +808,23 @@
       if (supOrd.length) {
         c1 += `<div class="gd-ord"><div class="it-line muted small">Ordem para cortar os Uncut Support Gems${act === 1 ? ' (a gem tem 2 encaixes até o Ato 3)' : ''}:</div>${supOrd.map((o, i) => { const okS = F ? hasSup(o.skill || '', o.n) : null; return `<div class="gd-ord-row${cls(okS)}"><span class="ord">${i + 1}</span>${im(o.n, 'si')}<b>${esc(o.n)}</b>${o.skill ? ` <span class="muted">→ ${esc(o.skill)}</span>` : ''}${o.onde ? ` <span class="muted small">· ${esc(o.onde)}</span>` : ''}</div>`; }).join('')}</div>`;
       }
+      // próximos atos (autor, 2026-12-09): as gems e supports que vêm depois, para escolher hoje o que cortar dos Uncut
+      // Support Gems; "novo" = support ou skill que ainda não está no ato atual
+      const later = g.variants.filter((x) => x.act > v.act);
+      if (later.length) {
+        const nowSet = new Set(v.gems.flatMap((x) => [x.n].concat(x.sup)).map((n) => n.toLowerCase()));
+        c1 += `<div class="gd-next"><div class="it-line muted small">Próximos atos (o que cortar depois; <span class="gd-new-tag">novo</span> = ainda não está neste ato):</div>`;
+        later.forEach((w) => {
+          const when = w.etapa ? `L${w.etapa}` : '';
+          c1 += `<div class="gd-next-act"><b>${esc(w.title || 'Ato ' + w.act)}</b>${when && !(w.title || '').includes(when) ? ` <span class="muted small">${when}</span>` : ''}</div>`;
+          w.gems.forEach((x) => {
+            const nw = (n) => !nowSet.has(n.toLowerCase());
+            const sups = x.sup.map((n) => `<span class="gd-sup sm${nw(n) ? ' new' : ''}">${im(n, 'si')}${esc(n)}</span>`).join('');
+            c1 += `<div class="gd-next-gem${nw(x.n) ? ' new' : ''}">${im(x.n, 'si')}<span class="gd-gn">${esc(x.n)}${x.lv ? ` <span class="muted">nível ${x.lv}</span>` : ''}</span>${sups ? `<span class="gd-sups">${sups}</span>` : ''}</div>`;
+          });
+        });
+        c1 += '</div>';
+      }
       c1 += '</div>';
       // árvore: o desenho do plano inteiro (posições do tree.json do PoB, pelo Finder) com o ato atual em dourado e o que o
       // personagem já alocou em verde; embaixo, o que cada nó deste ato dá (notáveis com o texto; pequenos agrupados)
@@ -938,22 +978,30 @@
     let h = '';
     if (a && !a.town) {
       const lv = a.lv;
-      $('itemsTag').textContent = `o que procurar agora · ilvl ${lv}`;
+      $('itemsTag').textContent = `what to look for now · ilvl ${lv}`;
       const chips = ITEMS.summary.map((cat) => {
         const cands = ITEMS.thresholds.filter((t) => t.cat === cat && t.lv <= lv + 2);
         return cands.length ? `<span class="chip"><b>${esc(cat)}</b>${esc(cands[cands.length - 1].t)}</span>` : '';
       }).join('');
       if (chips) h += `<div class="chips">${chips}</div>`;
       const news = away ? [] : ITEMS.thresholds.filter((t) => firstReachIndex(t.lv) === st.steps.indexOf(s));
-      if (news.length) h += `<div class="line"><span class="it-new">NOVO a partir daqui</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
-      if (a.bench) h += `<div class="line">🔨 Banco de craft: <b>${esc(a.bench)}</b></div>`;
-      (ITEMS.zoneNotes[away || s.area] || []).forEach((n) => { h += `<div class="line">💡 ${esc(n)}</div>`; });
+      if (news.length) h += `<div class="line"><span class="it-new">NEW from here</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
+      if (a.bench) h += `<div class="line">🔨 Crafting bench: <b>${esc(a.bench)}</b></div>`;
+      // gear da build: o que passa a cair aqui, a melhor base por slot e a próxima troca (gear-lib.js); notas da zona
+      // filtradas pelo tipo da build (⚔ = vale para esta build)
+      const k = gearKit(s);
+      const equip = (((st.snap.ficha || {}).data || {}).equipamento) || null;
+      if (k && !away) h += GL.sectionHtml(k, st.steps, st.steps.indexOf(s), lv, { lineClass: 'line', equip });
+      const fk = flaskKit(s, k);
+      if (fk && !away) h += `<div class="line gear-sub">FLASKS & CHARMS</div>` + window.FlaskLib.sectionHtml(fk, st.steps, st.steps.indexOf(s), lv, { lineClass: 'line', equip, act: s.act });
+      const notes = GL ? GL.notesFor(away || s.area, k) : (ITEMS.zoneNotes[away || s.area] || []).map((n) => ({ t: n.t || n }));
+      notes.forEach((n) => { h += `<div class="line${n.hit ? ' gear-hit' : ''}">${n.hit ? '⚔' : '💡'} ${esc(n.t)}</div>`; });
       if (ITEMS.craft) h += `<div class="fold"><span>${esc(ITEMS.craft)}</span></div>`;
     } else if (a) {
-      $('itemsTag').textContent = 'cidade';
-      h += '<div class="line muted">Nada cai aqui: venda os raros, não identifique os mágicos. Veja a próxima recompensa e a regex da loja; os atalhos de clique nos NPCs estão em Referência.</div>';
+      $('itemsTag').textContent = 'town';
+      h += '<div class="line muted">Nothing drops here: sell the rares, do not identify the magics. See the next reward and the shop regex; the NPC click shortcuts are under Referência.</div>';
     }
-    $('itemsBody').innerHTML = h || '<div class="line muted">Nada de especial aqui.</div>';
+    $('itemsBody').innerHTML = h || '<div class="line muted">Nothing special here.</div>';
   }
   // A próxima recompensa: as entregas deste passo em destaque (o item do passo em negrito), as seguintes do ato em cinza.
   function renderQuests(s) {
@@ -1362,7 +1410,7 @@
   // Tokens no estilo do poe2.re e do `stages.VENDOR_TOKENS` do Finder, presos ao texto do afixo ("life" acendia todo
   // frasco, "phys" toda arma pela linha base "Physical Damage"), escolhidos pelas categorias de gearing (data/items.js)
   // que já rolam no nível: a busca da loja aceita regex entre aspas; `|` separa alternativas, `\d` é um dígito.
-  const CAT_TOKEN = { Vida: '\\d.+m life', Res: 're res|ld res|ng res', 'Todas res': 'l ele', Bota: 'ent sp', Caos: 'os res', Spirit: 'spirit', Arma: 'to \\d+ ph', '+Skills': 'vel of all', 'Arma +skills': 'vel of all', Luva: 'ck spe' };
+  const CAT_TOKEN = { Life: '\\d.+m life', Res: 're res|ld res|ng res', 'All res': 'l ele', Boots: 'ent sp', Chaos: 'os res', Spirit: 'spirit', Weapon: 'to \\d+ ph', '+Skills': 'vel of all', 'Weapon +skills': 'vel of all', Gloves: 'ck spe' };
   const quoteRx = (toks) => (toks.length ? `"${toks.join('|')}"` : '');
   const GENERIC_RX = quoteRx(['\\d.+m life', 'ent sp', 'l ele', 're res', 'ld res', 'ng res']);
   function levelRegex(lv) {

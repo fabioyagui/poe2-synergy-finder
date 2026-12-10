@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>PoE2 Rush Overlay: Gear</title>
+<style>
+/* Módulo de gear sobre o jogo (2026-12-10): um cartão na borda da tela, que nunca recebe clique (janela igual à do HUD).
+   Desenhado para 1080 de altura; gear.js aplica zoom = altura da tela / 1080 x o tamanho escolhido (config gear.size).
+   Vermelho = a peça equipada está atrás da base que já cai nesta área (ou, sem ficha, a troca chega nesta zona);
+   verde = o que procurar agora (base + afixo); cinza = a peça já serve. Ideia visual para o autor descrever melhor. */
+:root { --text:#e7e4dc; --muted:#9a978d; --gold:#d7b65c; --gold2:#f1d58a; --red:#ff6f66; --red2:#e5534b; --green:#8be08f; --green2:#5fbf6a; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:100%; height:100%; overflow:hidden; background:transparent; font-family:"Segoe UI","Segoe UI Symbol","Noto Sans",Arial,sans-serif; color:var(--text); user-select:none; }
+body.off #card { display:none; }
+#card { position:absolute; top:var(--top, 260px); right:14px; width:390px; background:rgba(14,14,18,0.86); border:1px solid rgba(215,182,92,0.4); border-radius:10px; box-shadow:0 6px 22px rgba(0,0,0,0.5); font-size:13.5px; line-height:19px; overflow:hidden; }
+#card.left { right:auto; left:14px; }
+.hd { display:flex; align-items:baseline; gap:8px; padding:5px 10px 4px; border-bottom:1px solid rgba(215,182,92,0.3); background:rgba(215,182,92,0.08); }
+.hd b { color:var(--gold); font-size:11.5px; letter-spacing:1.6px; text-transform:uppercase; font-weight:700; }
+.hd .z { color:var(--gold2); font-weight:600; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hd .lv { color:var(--muted); font-size:12px; }
+.rw { display:grid; grid-template-columns:10px 84px 1fr; gap:0 8px; align-items:start; padding:4px 10px; border-top:1px solid rgba(255,255,255,0.06); }
+.rw:first-of-type { border-top:0; }
+.sub { padding:5px 10px 2px; color:var(--gold); font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; font-weight:700; border-top:1px solid rgba(215,182,92,0.3); background:rgba(215,182,92,0.05); }
+.rw .dot { width:9px; height:9px; border-radius:50%; margin-top:5px; background:rgba(255,255,255,0.25); }
+.rw.troca .dot { background:var(--red2); box-shadow:0 0 6px rgba(229,83,75,0.7); }
+.rw.procurar .dot { background:var(--green2); box-shadow:0 0 6px rgba(95,191,106,0.6); }
+.rw .sl { color:var(--gold2); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rw .tx { min-width:0; }
+.rw .k { font-size:10.5px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; margin-right:6px; padding:0 4px; border-radius:3px; vertical-align:1px; }
+.rw.troca .k { background:var(--red2); color:#fff; }
+.rw.procurar .k { background:var(--green2); color:#10200f; }
+.rw.ok .k { color:var(--muted); border:1px solid rgba(255,255,255,0.15); }
+.rw.troca .tem { color:var(--red); text-decoration:line-through; text-decoration-color:rgba(255,111,102,0.6); }
+.rw .quer { color:var(--green); font-weight:600; }
+.rw .n { color:var(--muted); font-size:11.5px; white-space:nowrap; }
+.rw .af { display:block; color:#7fd68a; font-size:12px; line-height:16px; opacity:0.9; }
+.rw.ok .tx { color:#b9b5a8; }
+.ft { padding:4px 10px 5px; border-top:1px solid rgba(255,255,255,0.08); font-size:12px; line-height:16px; color:#cfcbbf; }
+.ft.hit { color:var(--gold2); }
+.ft i { font-style:normal; color:var(--muted); }
+.ft kbd { font:10.5px Consolas,monospace; color:var(--text); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 4px; }
+</style>
+</head>
+<body class="off">
+<div id="card"></div>
+<script src="data/classes.js"></script>
+<script src="data/areas.js"></script>
+<script src="data/route.js"></script>
+<script src="data/items-notes.js"></script>
+<script src="data/items.js"></script>
+<script src="data/guides.js"></script>
+<script src="data/tips.js"></script>
+<script src="gear-lib.js"></script>
+<script src="flask-lib.js"></script>
+<script src="gear.js"></script>
+</body>
+</html>

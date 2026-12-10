@@ -132,6 +132,20 @@ def variant(v: dict, b: dict, widgets: dict, icons: dict) -> dict:
         seen.add(p["name"])
         gear.append(p["name"])
         keep(p["name"], p.get("iconURL"))
+    # frascos e charms da variante: base e, quando o guia escreve, os afixos pedidos (o overlay mostra "o guia pede")
+    flasks = []
+    for slot in ("flask1", "flask2", "charm1", "charm2", "charm3"):
+        e = eq.get(slot) or {}
+        it = e.get("commonItem") or e.get("uniqueItem")
+        if not it or not it.get("name"):
+            continue
+        row = {"slot": slot, "n": it["name"]}
+        mods = [d.get("description") for d in it.get("explicitDescriptions") or [] if d.get("description")]
+        if mods:
+            row["mods"] = mods
+        if e.get("uniqueItem"):
+            row["unique"] = True
+        flasks.append(row)
     regex = None
     for cid in v.get("childrenIds") or []:
         d = (widgets.get(cid) or {}).get("data") or {}
@@ -146,7 +160,7 @@ def variant(v: dict, b: dict, widgets: dict, icons: dict) -> dict:
                  "ids": node_ids(mt.get("selectedSlugs")), "ascIds": node_ids(asc.get("selectedSlugs")),
                  "key": [p["name"] for p in plist if p.get("type") == "KEY_STONE"],
                  "asc": [p["name"] for p in asc.get("priorityList") or []], "ascPts": len(asc.get("selectedSlugs") or [])},
-        "gear": gear, "regex": regex,
+        "gear": gear, "regex": regex, "flasks": flasks,
     }
 
 

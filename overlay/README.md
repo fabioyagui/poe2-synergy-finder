@@ -50,6 +50,41 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
 - **Antes de começar** (⚙ e, no primeiro passo, na aba Itens): checklist das configurações do jogo que valem para o rush (transparência do mapa, tecla de dodge roll, alocação rápida de atributo, restrições de gem desligadas, canais de áudio). Nas cidades a aba Itens mostra os atalhos de clique nos NPCs (Ctrl+clique no Hooded One identifica, Alt+clique abre o respec, Alt+clique direito no gambler) e quem é o gambler, o marcial e a caster do ato (`renderer/data/tips.js`).
 - **Itens (📦)**: tiers de bota (velocidade), vida, resistências, +nível de skills, dano de arma, spirit, frascos e charms por nível de área, gerados
   do RePoE (`tools/items.py`). Sem sockets de link: a skill escala por nível de gema e supports.
+- **Gear da build por área** (2026-12-10, `renderer/gear-lib.js`, usado pelas duas janelas): `tools/items.py` também grava em `items.js`
+  as bases lançadas por classe de item (armas, mão secundária, peitoral, elmo, luva, bota) com nível de drop e números (dano médio e
+  APS da arma; armadura, evasão e ES da peça; a skill concedida; bases Runeforged/Runemastered da 0.5 ficam fora). O "kit" da build
+  sai do gear do guia escolhido (`guides.js`), senão do gear da etapa do Finder, senão da arma padrão da classe; a defesa é a mais
+  frequente nas peças do kit. Para cada zona da rota, a seção Gearing mostra **TROCA DE GEAR** (a 1ª zona da rota com nível de área
+  >= nível de drop de uma base que rende >= 12% a mais que a última recomendada na arma, >= 50% na peça: na campanha a peça troca
+  pelo afixo), "cai a partir daqui", a melhor base de cada slot no ilvl atual com a próxima troca (base, nível, zona da rota) e,
+  para varinha/cetro/cajado (sem número de base), o afixo `Arma +skills` que já rola. As notas de zona (`data/items-notes.js`) levam
+  `for: martial | caster | any | <classe de item>`: Red Vale (Refined Arms chests, uma arma marcial de cada tipo) aparece com ⚔ para
+  quem ataca e com "não compensa desviar" para caster. O passo e a zona ganham o selo **⚔ GEAR** quando há troca ou drop do tipo da
+  build. Regra: ilvl do drop = nível da área; nada disso mede a build, é "o que pode cair".
+  A tabela (Slot · Tem/Equipado · Procurar agora · Próxima troca) lê a ficha do personagem quando o Finder a trouxe:
+  **vermelho** = a peça equipada está atrás da base recomendada que já cai (ou, sem ficha, a troca chega nesta zona; arma de
+  outra classe na mão também é vermelho), **verde** = o que procurar agora (base + o afixo que já rola no ilvl), cinza = a
+  peça já serve (ou é unique/base fora da lista: compare à mão).
+- **Módulo de gear sobre o jogo** (`renderer/gear.html|js`, janela própria no molde do HUD: nunca recebe clique, `Ctrl+Alt+G`
+  liga/desliga): a mesma tabela num cartão na borda direita (config `gear`: `pos` right|left, `top` em px de 1080, `size`,
+  `opacity`), com o ponto vermelho/verde/cinza por slot, a nota ⚔ da zona e a legenda. Na captura de dev sai em
+  `<png>-gear.png` (offscreen, como o HUD).
+- **Idioma do módulo de gear** (decisão do autor, 2026-12-10): o cartão Gearing, a tabela de gear, a seção de flasks e o
+  cartão sobre o jogo ficam inteiros em inglês (slots, bases, afixos como o jogo escreve, legendas e explicações);
+  `tools/items.py` gera os limiares em inglês e `items-notes.js` tem as notas em inglês. O resto do overlay segue em
+  português.
+- **Flasks e charms por zona** (`renderer/flask-lib.js`, 2026-12-10): abaixo da tabela de gear, no painel, no overlay e no
+  cartão sobre o jogo. Uma linha para a flask de vida, uma para a de mana e uma por slot de charm (o cinto da ficha diz
+  quantos; sem ficha, 1 e 2 depois de Ancient Vows [VERIFY]). Vermelho = a flask equipada está num tier abaixo do que já
+  cai nesta zona (sem ficha: um tier novo chega aqui), ou falta um charm que o guia da build pede e que já cai; verde =
+  tier certo sem afixo bom, ou o que procurar; cinza = em dia (✓ nos afixos que batem). A linha "TROCA DE FLASK" diz
+  qual tier passa a cair na zona e que o vendedor caster da cidade também vende quando a loja sobe [VERIFY]. Afixos: os
+  que o guia Mobalytics escreve na variante (`variant.flasks`, extraído por `tools/guia.py`) valem como pedido da build;
+  sem pedido, o guia genérico (método, [VERIFY]): vida com quantidade ou parte na hora + carga ao matar; mana por tipo
+  de build (caster: quantidade ou em mana baixa + carga ao matar ou menos cargas por uso; marcial: quantidade + cargas
+  ganhas); charm com duração + carga ao matar. Charms sem pedido: o do chefe do ato (Sapphire para Geonor, Topaz para
+  Jamanra, Ruby para Rudja) e os de ailment na ordem em que caem (Thawing L12, Staunching L18, Antidote L24, Grounding e
+  Dousing L32, Amethyst L40). Cada afixo mostra o tier que rola no ilvl da zona (`ITEMS.flasks.mods`, RePoE).
 - **Mapa do ato (🧭, e no painel)**: com a arte do jogo de fundo e as zonas na posição real quando o ato tem
   `renderer/worldmap/act<N>.jpg` (fora do git) e pinos em `renderer/data/mappins.js`; sem isso, layout automático das
   zonas da rota pelas ligações (`renderer/actmap.js`). O mapa-múndi do PoE 2 é um cenário gerado por tiles, sem
@@ -254,6 +289,6 @@ da skill.
 - `renderer/data/route.js` — **a rota**. `renderer/data/rewards.js` — recompensas permanentes por quest.
 - `renderer/data/bonus.js` — bônus permanentes por área (gerado por `tools/bonus.py`); `renderer/bonus-lib.js` — quais já foram ganhos (painel e HUD).
 - `renderer/hud.html`, `hud.js` — HUD mínimo (uma linha na borda da tela do jogo). `renderer/compass.html`, `compass.js` — bússola.
-- `renderer/data/areas.js`, `classes.js`, `items.js` — gerados (`tools/areas.py`, `tools/classes.py`, `tools/items.py`).
+- `renderer/data/areas.js`, `classes.js`, `items.js` — gerados (`tools/areas.py`, `tools/classes.py`, `tools/items.py`); `renderer/gear-lib.js` cruza as bases de `items.js` com o kit da build (teste em `tests/test_overlay_gear_lib.py` da raiz, roda em node).
 - `renderer/data/items-notes.js` — notas de itens por zona (à mão). `layouts.js`, `maps.js` — vazios por enquanto; `mappins.js` — pinos do mapa do ato, escrito por `tools/mappins/gerar.js`.
 - `renderer/app.js` — lógica do overlay. `renderer/actmap.js` — mapa do ato (pinos do jogo ou layout automático).

@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('overlay', {
   // HUD mínimo (renderer/hud.js): recebe o estado do main
   onHud: (cb) => ipcRenderer.on('hud:state', (_e, st) => cb(st)),
   hudReady: () => ipcRenderer.send('hud:ready'),
+  // módulo de gear sobre o jogo (renderer/gear.js): recebe o estado do main
+  onGear: (cb) => ipcRenderer.on('gear:state', (_e, st) => cb(st)),
+  gearReady: () => ipcRenderer.send('gear:ready'),
   // a regex que a barra do painel mostra (o modo escolhido nela): o HUD mostra a mesma e Ctrl+Alt+R copia
   regexCurrent: (r) => ipcRenderer.send('regex:current', r),
   onClickThrough: (cb) => ipcRenderer.on('click-through', (_e, on) => cb(on)),

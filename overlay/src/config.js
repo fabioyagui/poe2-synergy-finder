@@ -44,6 +44,9 @@ const DEFAULTS = {
   // ato · área · próximo passo · bônus permanente da área · regex da loja (na cidade) · totais dos bônus. Ligado por
   // padrão (só aparece com a rota posicionada); Ctrl+Alt+U liga/desliga. pos: bottom | top; size e opacity do traço.
   hud: { on: true, pos: 'bottom', size: 1.0, opacity: 0.85, regex: true },
+  // módulo de gear sobre o jogo (renderer/gear.js, 2026-12-10): cartão na borda com a tabela da build (vermelho = trocar,
+  // verde = procurar). pos: right | left; top em px de 1080; Ctrl+Alt+G liga/desliga.
+  gear: { on: true, pos: 'right', top: 260, size: 1.0, opacity: 0.88 },
   // bônus permanentes marcados à mão no painel: id de renderer/data/bonus.js -> true (ganho) | false (por ganhar)
   bonusDone: {},
   // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba dos detalhes, tamanho da fonte,
@@ -66,6 +69,8 @@ const DEFAULTS = {
     togglePanel: 'Ctrl+Alt+P',
     // HUD mínimo: ligar/desligar
     toggleHud: 'Ctrl+Alt+U',
+    // módulo de gear sobre o jogo: ligar/desligar
+    toggleGear: 'Ctrl+Alt+G',
     // copiar a regex da loja que o HUD e a barra do painel mostram (o HUD não recebe clique)
     copyRegex: 'Ctrl+Alt+R'
   }
@@ -80,7 +85,7 @@ function loadConfig() {
     const raw = fs.readFileSync(configPath(), 'utf8');
     const saved = JSON.parse(raw);
     const hotkeys = { ...DEFAULTS.hotkeys, ...(saved.hotkeys || {}) };
-    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) }, panel: { ...DEFAULTS.panel, ...(saved.panel || {}) }, hud: { ...DEFAULTS.hud, ...(saved.hud || {}) } };
+    return { ...DEFAULTS, ...saved, hotkeys, finder: { ...DEFAULTS.finder, ...(saved.finder || {}) }, compass: { ...DEFAULTS.compass, ...(saved.compass || {}) }, panel: { ...DEFAULTS.panel, ...(saved.panel || {}) }, hud: { ...DEFAULTS.hud, ...(saved.hud || {}) }, gear: { ...DEFAULTS.gear, ...(saved.gear || {}) } };
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULTS));
   }

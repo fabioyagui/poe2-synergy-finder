@@ -42,10 +42,10 @@ def tiers(mods: dict, stat_id: str, tag: str) -> list:
     return sorted(rows)
 
 
-SLOT = {"amulet": "amuleto", "gloves": "luva", "helmet": "elmo", "focus": "foco", "quiver": "aljava", "wand": "varinha",
-        "staff": "cajado", "sceptre": "cetro", "bow": "arco", "spear": "lança", "crossbow": "besta",
-        "one_hand_weapon": "1 mão", "two_hand_weapon": "2 mãos"}
-KINDS = (("melee", "melee"), ("minion", "minion"), ("projectile", "projétil"), ("spell", "spell"))
+SLOT = {"amulet": "amulet", "gloves": "gloves", "helmet": "helmet", "focus": "focus", "quiver": "quiver", "wand": "wand",
+        "staff": "staff", "sceptre": "sceptre", "bow": "bow", "spear": "spear", "crossbow": "crossbow",
+        "one_hand_weapon": "1H weapon", "two_hand_weapon": "2H weapon"}
+KINDS = (("melee", "Melee"), ("minion", "Minion"), ("projectile", "Projectile"), ("spell", "Spell"))
 WEAPONS = ("wand", "staff", "sceptre", "bow", "spear", "crossbow", "one_hand_weapon", "two_hand_weapon")
 
 
@@ -82,15 +82,115 @@ def skill_tiers(mods: dict) -> list:
                     by_lv.setdefault(lv, []).append(f"{SLOT[t]} +{n} {label}")
     for n, rows in sorted(by_n.items()):
         first = min(r[0] for r in rows)
-        parts = [f"{label} ({', '.join(gear)}{'' if lv == first else f'; nível {lv}'})" for lv, label, gear in rows]
+        parts = [f"{label} ({', '.join(gear)}{'' if lv == first else f'; level {lv}'})" for lv, label, gear in rows]
         th.append({"lv": first, "cat": "+Skills", "t": f"+{n}: " + ", ".join(parts)})
     for lv, parts in sorted(by_lv.items()):
-        th.append({"lv": lv, "cat": "Arma +skills", "t": ", ".join(sorted(parts))})
+        th.append({"lv": lv, "cat": "Weapon +skills", "t": ", ".join(sorted(parts))})
     return th
 
 
 def rng(lo, hi, suf=""):
     return f"{lo}{suf}" if lo == hi else f"{lo}-{hi}{suf}"
+
+
+# Classes de item que a campanha troca: armas (marciais e de caster), mão secundária e as quatro peças de armadura.
+# `kind` diz para que build a classe serve; o painel cruza com o gear do guia ou da etapa do Finder (gearplan.js).
+BASE_CLASSES = {
+    "One Hand Mace": ("1H Mace", "martial"), "Two Hand Mace": ("2H Mace", "martial"), "One Hand Sword": ("1H Sword", "martial"),
+    "Two Hand Sword": ("2H Sword", "martial"), "One Hand Axe": ("1H Axe", "martial"), "Two Hand Axe": ("2H Axe", "martial"),
+    "Spear": ("Spear", "martial"), "Flail": ("Flail", "martial"), "Dagger": ("Dagger", "martial"), "Claw": ("Claw", "martial"),
+    "Warstaff": ("Warstaff", "martial"), "Bow": ("Bow", "martial"), "Crossbow": ("Crossbow", "martial"),
+    "Wand": ("Wand", "caster"), "Sceptre": ("Sceptre", "caster"), "Staff": ("Staff", "caster"), "Focus": ("Focus", "caster"),
+    "Quiver": ("Quiver", "martial"), "Shield": ("Shield", "any"), "Buckler": ("Buckler", "any"),
+    "Body Armour": ("Body Armour", "any"), "Helmet": ("Helmet", "any"), "Gloves": ("Gloves", "any"), "Boots": ("Boots", "any"),
+}
+DEF_TAGS = ("str_armour", "dex_armour", "int_armour", "str_dex_armour", "str_int_armour", "dex_int_armour", "str_dex_int_armour")
+
+
+def skill_name(mid: str) -> str:
+    """'Metadata/Items/Gems/SkillGemDiscipline' -> 'Discipline' (o texto que o jogo mostra fica no RePoE de gems; aqui basta o nome)."""
+    tail = re.sub(r"^(?:SkillGem|Gem)", "", mid.rsplit("/", 1)[-1])
+    tail = re.sub(r"(?:Player|WeaponSkill)$", "", tail)
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", tail)
+
+
+def bases_by_class(bases: dict) -> dict:
+    """{classe: [{n, lv, req, dmg?, aps?, crit?, ar?, ev?, es?, def?, grant?}]} das bases lançadas, por nível de drop.
+    dmg = média do físico da base; aps = ataques por segundo; def = atributo da armadura (str, dex, int, str_dex...)."""
+    out = {}
+    for v in bases.values():
+        cls = v.get("item_class")
+        if cls not in BASE_CLASSES or v.get("release_state") != "released" or v.get("domain") != "item":
+            continue
+        pr = v.get("properties") or {}
+        req = v.get("requirements") or {}
+        row = {"n": v["name"], "lv": int(v.get("drop_level") or 1),
+               "req": {k[0]: int(req.get(k) or 0) for k in ("strength", "dexterity", "intelligence") if req.get(k)}}
+        if "physical_damage_min" in pr:
+            row["dmg"] = round((pr["physical_damage_min"] + pr["physical_damage_max"]) / 2, 1)
+        if pr.get("attack_time"):
+            row["aps"] = round(1000 / pr["attack_time"], 2)
+        if pr.get("critical_strike_chance"):
+            row["crit"] = round(pr["critical_strike_chance"] / 100, 1)
+        for key, short in (("armour", "ar"), ("evasion", "ev"), ("energy_shield", "es")):
+            if isinstance(pr.get(key), dict) and pr[key].get("max"):
+                row[short] = int(pr[key]["max"])
+        tags = v.get("tags") or []
+        d = [t for t in DEF_TAGS if t in tags]
+        if d:
+            row["def"] = d[0].replace("_armour", "")
+        if v.get("skills_granted"):
+            row["grant"] = ", ".join(skill_name(x) for x in v["skills_granted"])
+        # Bases Runeforged/Runemastered vieram com a liga Runes of Aldur (0.5): fora da lista da campanha [VERIFY na 1.0].
+        if row["lv"] > 90 or re.match(r"^Rune(forged|mastered) ", v["name"]):
+            continue
+        rows = out.setdefault(cls, [])
+        if any(r["n"] == row["n"] for r in rows):
+            continue
+        rows.append(row)
+    for cls, rows in out.items():
+        rows.sort(key=lambda r: (r["lv"], r["n"]))
+    return out
+
+
+FLASK_KIND = {"LifeFlask": "life", "ManaFlask": "mana", "UtilityFlask": "charm"}
+
+
+def flask_data(mods: dict, bases: dict) -> dict:
+    """Frascos de vida e mana por tier (nível de drop, recuperação por uso, duração, cargas), charms (nível de drop,
+    duração, cargas por uso) e os afixos de frasco/charm por família: tiers (nível, nome, min, max) e em que
+    tipo nascem (`life`, `mana`, `charm`). Famílias sem peso de spawn (as imunidades de frasco do PoE 1) ficam fora."""
+    out = {"life": [], "mana": [], "charm": [], "mods": {}}
+    seen = set()
+    for v in bases.values():
+        kind = FLASK_KIND.get(v.get("item_class"))
+        if not kind or v.get("release_state") != "released" or (v["drop_level"], v["name"]) in seen:
+            continue
+        seen.add((v["drop_level"], v["name"]))
+        pr = v.get("properties") or {}
+        row = {"n": v["name"], "lv": v["drop_level"], "dur": pr.get("duration"), "ch": pr.get("charges_max"), "use": pr.get("charges_per_use")}
+        if kind == "life":
+            row["rec"] = pr.get("life_per_use")
+        elif kind == "mana":
+            row["rec"] = pr.get("mana_per_use")
+        out[kind].append(row)
+    for kind in ("life", "mana", "charm"):
+        out[kind].sort(key=lambda r: r["lv"])
+    fam = {}
+    for k, v in mods.items():
+        if v.get("domain") != "flask" or v.get("generation_type") not in ("prefix", "suffix") or not v.get("name"):
+            continue
+        tags = {w["tag"] for w in v.get("spawn_weights", []) if w["weight"] > 0}
+        if not tags:
+            continue
+        on = ["life", "mana", "charm"] if "default" in tags else [x for x, t in (("life", "life_flask"), ("mana", "mana_flask"), ("charm", "utility_flask")) if t in tags]
+        f = fam.setdefault(v["type"], {"gen": v["generation_type"], "stat": v["stats"][0]["id"], "on": on, "tiers": set()})
+        s = v["stats"][0]
+        f["tiers"].add((v["required_level"], v["name"], s["min"], s["max"]))
+    for t, f in fam.items():
+        f["tiers"] = [{"lv": lv, "n": n, "lo": lo, "hi": hi} for lv, n, lo, hi in sorted(f["tiers"])]
+        out["mods"][t] = f
+    return out
 
 
 def main() -> int:
@@ -99,25 +199,25 @@ def main() -> int:
     bases = fetch("base_items.min.json", offline)
     th = []
     for lv, name, lo, hi in tiers(mods, "base_movement_velocity_+%", "boots"):
-        th.append({"lv": lv, "cat": "Bota", "t": f"{name}: +{rng(lo, hi, '%')} velocidade"})
+        th.append({"lv": lv, "cat": "Boots", "t": f"{name}: {rng(lo, hi, '%')} increased Movement Speed"})
     for lv, name, lo, hi in tiers(mods, "base_maximum_life", "body_armour"):
-        th.append({"lv": lv, "cat": "Vida", "t": f"{name}: +{rng(lo, hi)} vida"})
+        th.append({"lv": lv, "cat": "Life", "t": f"{name}: +{rng(lo, hi)} to maximum Life"})
     for lv, name, lo, hi in tiers(mods, "base_fire_damage_resistance_%", "ring"):
-        th.append({"lv": lv, "cat": "Res", "t": f"+{rng(lo, hi, '%')} res (fogo/gelo/raio)"})
+        th.append({"lv": lv, "cat": "Res", "t": f"+{rng(lo, hi, '%')} to Fire/Cold/Lightning Resistance"})
     for lv, name, lo, hi in tiers(mods, "base_resist_all_elements_%", "ring"):
-        th.append({"lv": lv, "cat": "Todas res", "t": f"+{rng(lo, hi, '%')} todas res"})
+        th.append({"lv": lv, "cat": "All res", "t": f"+{rng(lo, hi, '%')} to all Elemental Resistances"})
     for lv, name, lo, hi in tiers(mods, "base_chaos_damage_resistance_%", "ring"):
-        th.append({"lv": lv, "cat": "Caos", "t": f"+{rng(lo, hi, '%')} res de caos"})
+        th.append({"lv": lv, "cat": "Chaos", "t": f"+{rng(lo, hi, '%')} to Chaos Resistance"})
     for lv, name, lo, hi in tiers(mods, "base_spirit_from_equipment", "amulet"):
-        th.append({"lv": lv, "cat": "Spirit", "t": f"{name}: +{rng(lo, hi)} spirit (amuleto)"})
+        th.append({"lv": lv, "cat": "Spirit", "t": f"{name}: +{rng(lo, hi)} to Spirit (amulet)"})
     th += skill_tiers(mods)
     for lv, name, lo, hi in tiers(mods, "local_physical_damage_+%", "weapon"):
-        th.append({"lv": lv, "cat": "Arma", "t": f"{name}: +{rng(lo, hi, '%')} dano físico"})
+        th.append({"lv": lv, "cat": "Weapon", "t": f"{name}: {rng(lo, hi, '%')} increased Physical Damage"})
     for lv, name, lo, hi in tiers(mods, "attack_speed_+%", "gloves"):
-        th.append({"lv": lv, "cat": "Luva", "t": f"+{rng(lo, hi, '%')} velocidade de ataque"})
+        th.append({"lv": lv, "cat": "Gloves", "t": f"{rng(lo, hi, '%')} increased Attack Speed"})
     for lv, name, lo, hi in tiers(mods, "critical_strike_chance_+%", "helmet"):
-        th.append({"lv": lv, "cat": "Crítico", "t": f"+{rng(lo, hi, '%')} chance de crítico (elmo, amuleto)"})
-    for cls, cat, label in (("LifeFlask", "Vida flask", ""), ("UtilityFlask", "Charm", "")):
+        th.append({"lv": lv, "cat": "Crit", "t": f"{rng(lo, hi, '%')} increased Critical Hit Chance (helmet, amulet)"})
+    for cls, cat, label in (("LifeFlask", "Life flask", ""), ("UtilityFlask", "Charm", "")):
         seen = set()
         for v in bases.values():
             if v.get("item_class") != cls or v.get("release_state") != "released":
@@ -138,15 +238,18 @@ def main() -> int:
     )
     data = {
         "thresholds": th,
-        "summary": ["Bota", "Vida", "Res", "+Skills", "Arma", "Spirit", "Vida flask", "Charm"],
+        "bases": bases_by_class(bases),
+        "baseClasses": {k: {"label": a, "kind": b} for k, (a, b) in BASE_CLASSES.items()},
+        "flasks": flask_data(mods, bases),
+        "summary": ["Boots", "Life", "Res", "+Skills", "Weapon", "Spirit", "Life flask", "Charm"],
         # regra de craft de campanha (Mirror Tier, "How Top Players Get Fully Geared On League Start", lido em 2026-12-02)
-        "craft": "Transmutation e Augmentation em toda peça que for usar; Regal só com dois mods bons.",
+        "craft": "Transmutation and Augmentation on every piece you will wear; Regal only with two good mods.",
         "zoneNotes": {},
         "rules": [
-            "ilvl do drop = nível da área. Um afixo só rola se o ilvl for maior ou igual ao nível do tier dele.",
-            "Fique abaixo do nível da zona: os drops seguem o ilvl da zona, não o seu nível.",
-            "Sem sockets de link no PoE 2: a skill escala por nível de gema (Uncut Skill Gem) e supports. Olhe bota (velocidade), qualquer raro com vida + res e os slots de charm.",
-            "Runas e Soul Cores entram nos sockets de arma/armadura martial: resistência e vida baratas na campanha.",
+            "Drop ilvl = area level. An affix only rolls if the ilvl is at least the tier's level.",
+            "Stay below the zone level: drops follow the zone ilvl, not your level.",
+            "No link sockets in PoE 2: the skill scales by gem level (Uncut Skill Gem) and supports. Look at boots (speed), any rare with life + res and the charm slots.",
+            "Runes and Soul Cores go into martial weapon/armour sockets: cheap resistance and life in the campaign.",
         ],
     }
     body = "window.ITEMS = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
@@ -156,7 +259,7 @@ def main() -> int:
     cats = {}
     for t in th:
         cats[t["cat"]] = cats.get(t["cat"], 0) + 1
-    print(f"{OUT}: {len(th)} tiers {cats}")
+    print(f"{OUT}: {len(th)} tiers {cats}; bases: " + ", ".join(f"{k} {len(v)}" for k, v in sorted(data["bases"].items())))
     return 0
 
 

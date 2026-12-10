@@ -590,6 +590,25 @@
     }
     return -1;
   }
+  // ---------- gear da build (gear-lib.js): kit lido do gear do guia, da etapa do Finder ou da classe ----------
+  const GL = window.GearLib || null;
+  function gearKit(step) {
+    if (!GL || !step) return null;
+    const g = guideCur();
+    const v = g && (g.variants.find((x) => x.act === Math.min(step.act, 5)) || g.variants[0]);
+    const { here, now } = stagesForStep(step);
+    const stg = here || now;
+    return GL.kit({ guideGear: v && v.gear, stageGear: stg && stg.gear, cls: playerClass() });
+  }
+  function flaskKit(step, k) {
+    if (!window.FlaskLib || !step) return null;
+    const g = guideCur();
+    const v = g && (g.variants.find((x) => x.act === Math.min(step.act, 5)) || g.variants[0]);
+    const { here, now } = stagesForStep(step);
+    const stg = here || now;
+    return window.FlaskLib.kit({ guideFlasks: v && v.flasks, stageGear: stg && stg.gear, kind: k && k.kind });
+  }
+  const gearTag = (x) => { const k = gearKit(cur()); return k && GL.stepHasGear(k, state.steps, state.steps.indexOf(x)) ? ' <span class="sp gear" title="Troca de gear ou drop garantido para esta build nesta zona">⚔ GEAR</span>' : ''; };
   function renderItems(step) {
     const box = $('itemsBox');
     const a = AREAS[step.area];
@@ -604,7 +623,7 @@
     let h = '';
     if (a && !a.town) {
       const lv = a.lv;
-      h += `<div class="it-line"><b>Zona nível ${lv}</b> · drops ilvl ${lv}</div>`;
+      h += `<div class="it-line"><b>Zone level ${lv}</b> · drops ilvl ${lv}</div>`;
       // best possible per summary category
       const best = ITEMS.summary.map((cat) => {
         const cands = ITEMS.thresholds.filter((t) => t.cat === cat && t.lv <= lv + 2);
@@ -615,9 +634,14 @@
       // new unlocks at this step (first zone on the route reaching the tier)
       const idx = state.steps.indexOf(step);
       const news = ITEMS.thresholds.filter((t) => firstReachIndex(t.lv) === idx);
-      if (news.length) h += `<div class="it-line"><span class="it-new">NOVO a partir daqui</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
-      if (a.bench) h += `<div class="it-line">🔨 Banco de craft: <b>${esc(a.bench)}</b></div>`;
-      (ITEMS.zoneNotes[step.area] || []).forEach((n) => { h += `<div class="it-line">💡 ${esc(n)}</div>`; });
+      if (news.length) h += `<div class="it-line"><span class="it-new">NEW from here</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
+      if (a.bench) h += `<div class="it-line">🔨 Crafting bench: <b>${esc(a.bench)}</b></div>`;
+      const k = gearKit(step);
+      if (k) h += GL.sectionHtml(k, state.steps, idx, lv, { equip: ((ficha.data || {}).equipamento) || null });
+      const fk = flaskKit(step, k);
+      if (fk) h += `<div class="it-line gear-sub">FLASKS & CHARMS</div>` + window.FlaskLib.sectionHtml(fk, state.steps, idx, lv, { equip: ((ficha.data || {}).equipamento) || null, act: step.act });
+      const notes = GL ? GL.notesFor(step.area, k) : (ITEMS.zoneNotes[step.area] || []).map((n) => ({ t: n.t || n }));
+      notes.forEach((n) => { h += `<div class="it-line${n.hit ? ' gear-hit' : ''}">${n.hit ? '⚔' : '💡'} ${esc(n.t)}</div>`; });
     }
     // atalhos de NPC nas cidades (data/tips.js): quem é o gambler, o marcial e a caster deste ato, e os cliques
     const T = window.TIPS || {};
@@ -1297,7 +1321,7 @@
     ig.classList.toggle('hidden', !ih);
 
     // Tarefas que ficam para a próxima passada por esta zona (as de agora já estão no título e logo abaixo)
-    const line = (x) => `<li><span class="badge k-${x.kind}">${KIND_ICON[x.kind] || '➜'}</span> ${esc(stepTitle(x))}${x.sp ? ' <span class="sp">+PONTO</span>' : ''}${idTag(x)}</li>`;
+    const line = (x) => `<li><span class="badge k-${x.kind}">${KIND_ICON[x.kind] || '➜'}</span> ${esc(stepTitle(x))}${x.sp ? ' <span class="sp">+PONTO</span>' : ''}${gearTag(x)}${idTag(x)}</li>`;
     $('zoneTodo').innerHTML = later.length ? `<div class="todo-later"><b>Quando voltar aqui</b> (não agora):<ul>${later.map(line).join('')}</ul></div>` : '';
   }
 
@@ -1414,7 +1438,7 @@
     } else { dirEl.innerHTML = ''; dirEl.title = ''; }
     // Fora do modo Rush, passo opcional que o modo mostra é para fazer: o título de corrida dizia "SKIP no rush".
     const title = stepTitle(s);
-    $('curTitle').innerHTML = `<span class="badge k-${s.kind}">${KIND_ICON[s.kind] || '➜'}</span> ` + esc(title) + (s.sp ? ' <span class="sp">+PONTO</span>' : '') + idTag(s);
+    $('curTitle').innerHTML = `<span class="badge k-${s.kind}">${KIND_ICON[s.kind] || '➜'}</span> ` + esc(title) + (s.sp ? ' <span class="sp">+PONTO</span>' : '') + gearTag(s) + idTag(s);
     const ul = $('curNotes');
     ul.innerHTML = '';
     (s.notes || []).forEach((n) => { const li = document.createElement('li'); li.textContent = modeText(n, s.act); ul.appendChild(li); });
@@ -1428,7 +1452,7 @@
       if (n.area !== s.area || n.kind === 'town') break;
       const d = document.createElement('div');
       d.className = 'inline-step';
-      d.innerHTML = `<div class="row"><span class="badge k-${n.kind}">${KIND_ICON[n.kind] || '➜'}</span><span class="t">${esc(stepTitle(n))}${n.sp ? ' <span class="sp">+PONTO</span>' : ''}${idTag(n)}</span></div>` +
+      d.innerHTML = `<div class="row"><span class="badge k-${n.kind}">${KIND_ICON[n.kind] || '➜'}</span><span class="t">${esc(stepTitle(n))}${n.sp ? ' <span class="sp">+PONTO</span>' : ''}${gearTag(n)}${idTag(n)}</span></div>` +
         (n.notes && n.notes.length ? `<ul class="notes">${n.notes.map((x) => `<li>${esc(modeText(x, n.act))}</li>`).join('')}</ul>` : '');
       inline.appendChild(d);
     }
@@ -1567,7 +1591,7 @@
     { const h = state.cfg.hud || {}; $('hudOn').checked = h.on !== false; $('hudPos').value = h.pos || 'bottom'; $('hudSize').value = h.size || 1; $('hudOpacity').value = h.opacity == null ? 0.85 : h.opacity; $('hudRegex').checked = h.regex !== false; }
     $('panelOn').checked = !state.cfg.panel || state.cfg.panel.on !== false;
     const hk = $('hotkeys'); hk.innerHTML = '';
-    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar', copyRegex: 'Copiar a regex da loja (a do HUD e da barra do painel)' };
+    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar', toggleGear: 'Módulo de gear sobre o jogo (tabela trocar/procurar): ligar/desligar', copyRegex: 'Copiar a regex da loja (a do HUD e da barra do painel)' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {
       const l = document.createElement('label');
       l.innerHTML = `${labels[k] || k}<input type="text" data-hk="${k}" value="${esc(v)}">`;
