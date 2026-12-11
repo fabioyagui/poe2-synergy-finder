@@ -139,7 +139,22 @@ PLAIN_RESOURCES = {
     # Overgrown (2026-12-09): o RePoE marca como [Plant|Overgrown]; Thunderstorm produz ("Plants in the area become
     # Overgrown"), Thrashing Vines, Vine Arrow e Briarpatch leem ("50% more damage when Overgrown").
     "overgrown": ("state", r"overgr(?:own|ows?|owing)"),
+    # Custo de skill como recurso (2026-12-11, calibração pela cadeia do Master at Arms: "Attacks gain added Physical
+    # damage equal to 15% of their Life Cost"; Blood Price 1.0; Atalui's Bloodletting). Antes "Life Cost" caía no
+    # reservatório `life` e a cadeia custo -> dano não era lida. Quem produz: converte mana em life ("Mana Costs
+    # Converted to Life Costs", Blood Magic), aumenta o custo ("20% more Life Cost of Skills", Archmage "cost an
+    # additional 4.1% of your maximum Mana"); quem lê: "equal to X% of their Life Cost", "per 20 Life cost", "per 2%
+    # Life spent"; quem consome: reduz o custo ("Mana Cost Efficiency"). "Blood Magic" como linha de item (Mask of the
+    # Sanguimancer, Blood Price 1.0) produz life cost pelo texto da keystone, "Skill Mana Costs Converted to Life Costs".
+    # Regras de verbo em `_COST_RULES`. Em "cost an additional X% of your maximum Mana" a menção termina antes de
+    # "Mana", para o reservatório continuar com a sua aresta.
+    "life cost": ("stat", r"life costs?|life and(?= mana costs?)|life spent|spend\w* life on (?:other )?skills?|(?:which|that) costs? life|"
+                          r"costs? (?:an additional )?\d+(?:\.\d+)?% of (?:your )?maximum(?= life\b)|"
+                          r"(?<!radius of )blood magic"),
+    "mana cost": ("stat", r"mana costs?|mana spent|(?:spend\w* )?mana for skill costs?|"
+                          r"costs? (?:an additional )?\d+(?:\.\d+)?% of (?:your )?maximum(?= mana\b)"),
 }
+COST_RESOURCES = {"life cost", "mana cost"}
 # Quem produz uma Infusion sem elemento (Snap, Siphon Elements: depende do ailment) ou Verisium ("can be used in place
 # of any Elemental Infusions") alimenta as três; quem produz uma de elemento alimenta também a genérica (Firestorm
 # "Can Consume all three types"). Só para PRODUCES; a aresta derivada leva `via`.
@@ -204,7 +219,7 @@ def parse_markup(original: str) -> tuple[str, list[tuple[str, int, int]]]:
 _IRREGULAR = {
     "freeze": r"freez(?:e|es|ed|ing)|frozen", "bleed": r"bleed(?:s|ing)?|bleeds", "ignite": r"ignit(?:e|es|ed|ing)",
     "armour break": r"armour break\w*|(?:fully )?broken armour", "shapeshift": r"shapeshift\w*",
-    "critical hit": r"critical hits?|critical (?:strike|hit) chance", "minion death": r"minions? (?:die|dies|died)",
+    "critical hit": r"critical hits?|critical (?:strike|hit) chance", "electrocute": r"electrocut(?:e|es|ed|ing|ion)", "minion death": r"minions? (?:die|dies|died)",
     "oil": r"oil(?:ed)?(?: ground)?", "energy": r"energy(?! shield)",
 }
 _SKIP_FALLBACK = set(PLAIN_RESOURCES) | {"ally", "hit", "kill", "orb", "plant", "trap", "chain", "block"}
@@ -350,6 +365,41 @@ def axis_of(text: str) -> str:
     return "dano"
 
 
+# Custo (life cost, mana cost): o sentido dos verbos genéricos inverte. "increased Mana Cost" produz custo (mais recurso
+# para quem lê o custo) e "increased Mana Cost Efficiency" consome; "Gain 100% of Mana Cost as Extra Life Cost" lê o custo
+# de mana e produz o de life; "recover 100% of their Mana cost" devolve o custo (UNLOCKS). Primeira regra que casar vence;
+# sem regra, ficam os verbos genéricos ("equal to X% of their Life Cost" e "per 20 Life cost" já são READS lá).
+_COST_RULES = [
+    ("UNLOCKS", [r"\bno {R}", r"no longer has (?:an? |any )?{R}", r"(?:recover|restor|refund)\w*[^.]{0,30}{R}",
+                 r"{R}[^.]{0,20}(?:is|are) (?:recovered|refunded)"]),
+    ("CONVERTS", [r"{R}[^.]{0,30}converted to", r"{R}[^.]{0,20}\binto\b", r"instead of (?:\w+ ){0,2}{R}"]),
+    ("READS", [r"\d+% of (?:\w+ ){0,3}{R}", r"(?:equal to|based on|proportional to)[^.]{0,30}{R}",
+               r"(?:per|for each|for every) [^.]{0,20}{R}", r"{R}(?: \w+){0,2} (?:recently|in the past)"]),
+    ("PRODUCES", [r"(?:converted to|into|as(?: an?)?(?: extra| additional)?) (?:\w+ ){0,2}{R}",
+                  r"gains? (?:an? )?(?:\w+ ){0,3}{R}",
+                  r"(?:increased|more|doubled|additional|added) (?:\w+ ){0,2}{R}(?! efficiency)",
+                  r"{R}(?: \w+){0,3} (?:is|are) (?:doubled|increased)",
+                  r"(?:reduced|less) (?:\w+ ){0,2}{R} efficiency"]),
+    ("CONSUMES", [r"(?:reduced|less|lower) (?:\w+ ){0,2}{R}(?! efficiency)",
+                  r"(?:increased|more) (?:\w+ ){0,2}{R} efficiency",
+                  r"{R}[^.]{0,20}(?:has been |is |are )?reduced"]),
+]
+_COST_COMPILED = [(verb, [re.compile(p.replace("{R}", _TOKEN), re.I) for p in pats]) for verb, pats in _COST_RULES]
+# A menção em si decide: "which cost Life" lê; "Blood Magic" (item) e "cost an additional X% of your maximum" produzem.
+_COST_MENTION = [("READS", re.compile(r"^(?:(?:which|that) costs? life|(?:life|mana) spent|spend\w* life)", re.I)),
+                 ("PRODUCES", re.compile(r"^(?:blood magic|costs? (?:an additional )?\d)", re.I))]
+
+
+def _cost_verbs(window: str, mention: str) -> list[str]:
+    for verb, rx in _COST_MENTION:
+        if rx.search(mention):
+            return [verb]
+    for verb, patterns in _COST_COMPILED:
+        if any(p.search(window) for p in patterns):
+            return [verb]
+    return []
+
+
 def verbs_for(clause: str, start: int, end: int, resource: str) -> list[str]:
     """Verbos de uma menção: até 2 estruturais, senão o primeiro simples."""
     lo, hi = max(0, start - 140), min(len(clause), end + 140)
@@ -378,6 +428,8 @@ def verbs_for(clause: str, start: int, end: int, resource: str) -> list[str]:
         if re.search(r"\b(?:are|is) (?:now )?" + _TOKEN, window, re.I):
             found = ["PRODUCES"]
         found = ["READS" if v == "AMPLIFIES" else v for v in found] or ["READS"]
+    if resource in COST_RESOURCES:
+        found = _cost_verbs(window, clause[start:end]) or found
     found = list(dict.fromkeys(found))
     structural = [v for v in found if v in _STRUCTURAL][:2]
     if structural:
@@ -676,7 +728,8 @@ def edges_for(record: dict) -> list[dict]:
         for family, verb, score, rx in MAGNITUDE:
             if rx.search(clause):
                 edges.append({"resource": family, "verb": verb, "text": clause, "fixed": score})
-        found = mentions(clause, spans, plain_tags=record.get("kind") in ITEM_KINDS)
+        # texto sem marcação [Tag]: item do PoB, ou registro/linha vindo da camada de notas de patch (`camada`)
+        found = mentions(clause, spans, plain_tags=record.get("kind") in ITEM_KINDS or bool(record.get("camada")))
         for resource, s, e in found:
             for verb in verbs_for(clause, s, e, resource) or ["AMBIGUOUS"]:
                 name = f'{resource} ({record["name"]})' if resource in PER_SKILL_RESOURCES else resource

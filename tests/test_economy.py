@@ -89,6 +89,39 @@ class VerbTests(unittest.TestCase):
     def test_cannot_limits(self):
         self.assertIn(("rage", "LIMITS"), self.verbs("Cannot gain [Rage] while using this Skill"))
 
+    def test_life_cost_is_a_resource_read_by_added_damage(self):
+        # Calibração do leitor (2026-12-11): a cadeia "custo de life vira dano físico" do Master at Arms não era lida
+        # porque "Life Cost" caía no reservatório `life`. Textos reais do catálogo 0.5.5 e das notas 1.0.0.
+        karui = self.verbs("Attacks gain added Physical damage equal to 15% of their Life Cost")
+        self.assertIn(("life cost", "READS"), karui)
+        self.assertNotIn(("life", "READS"), karui)
+        self.assertIn(("life cost", "READS"), self.verbs("Supported Skills Gain 2% of Damage as extra Physical Damage per 20 Life cost, up to 40%"))
+        self.assertIn(("life cost", "READS"), self.verbs("Gain 1 Life Flask Charge per 2% Life spent"))
+        self.assertIn(("life cost", "READS"), self.verbs("Spells which cost Life Gain 120% of Damage as Extra Physical Damage"))
+
+    def test_cost_producers_convert_or_raise_the_cost(self):
+        blood_magic = self.verbs("Skill Mana Costs Converted to Life Costs")
+        self.assertIn(("life cost", "PRODUCES"), blood_magic)
+        self.assertIn(("mana cost", "CONVERTS"), blood_magic)
+        self.assertNotIn(("life", "CONVERTS"), blood_magic)
+        self.assertIn(("life cost", "PRODUCES"), self.verbs("Blood Magic"))  # item que concede a keystone (Blood Price 1.0)
+        self.assertNotIn("life cost", {r for r, _v in self.verbs("Passives in radius of Blood Magic can be Allocated without being connected to your tree")})
+        self.assertIn(("life cost", "PRODUCES"), self.verbs("20% more Life Cost of Skills"))
+        self.assertIn(("life cost", "PRODUCES"), self.verbs("Supports any Skill, turning its Mana cost into a Life cost."))
+        covenant = self.verbs("Skills Gain 100% of Mana Cost as Extra Life Cost")
+        self.assertIn(("life cost", "PRODUCES"), covenant)
+        self.assertIn(("mana cost", "READS"), covenant)
+        # Archmage: a menção termina antes de "Mana", e o reservatório continua lido
+        archmage = self.verbs("Non-Channelling Spells cost an additional 4.1% of your maximum Mana")
+        self.assertIn(("mana cost", "PRODUCES"), archmage)
+        self.assertIn("mana", {r for r, _v in archmage})
+        self.assertIn(("mana cost", "CONVERTS"), self.verbs("Gain Infernal Flame instead of spending Mana for Skill costs"))
+
+    def test_cost_efficiency_consumes_the_cost(self):
+        self.assertEqual(self.verbs("20% increased Mana Cost Efficiency"), {("mana cost", "CONSUMES")})
+        self.assertIn(("mana cost", "PRODUCES"), self.verbs("30% reduced Mana Cost Efficiency"))
+        self.assertIn(("mana cost", "UNLOCKS"), self.verbs("Charged Shots with Supported Skills recover 100% of their Mana cost when used"))
+
 
 class MapTests(unittest.TestCase):
     @classmethod
@@ -595,3 +628,17 @@ class UniqueReaderGapTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_layer_record_without_markup_reads_tag_resources():
+    """Registro da camada de notas (sem marcação [Tag]) lê shocked ground, electrocute e shock pelo nome (2026-12-11)."""
+    from src import economy
+    rec = {"kind": "ASCENDANCY_NODE", "name": "The Storm Lord", "tags": [],
+           "lines": ["Lightning damage from Hits Contributes to Electrocution Buildup", "Targets you Electrocute are Shocked"],
+           "originals": ["Lightning damage from Hits Contributes to Electrocution Buildup", "Targets you Electrocute are Shocked"],
+           "camada": {"versao": "1.0.0", "muda": "novo"}}
+    got = {(e["verb"], e["resource"]) for e in economy.edges_for(rec)}
+    assert ("PRODUCES", "shock") in got
+    assert any(r == "electrocute" for _v, r in got)
+    sem = dict(rec); sem.pop("camada")
+    assert not any(r in ("shock", "electrocute") for _v, r in {(e["verb"], e["resource"]) for e in economy.edges_for(sem)})
