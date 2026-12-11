@@ -65,3 +65,28 @@ def greedy_tree(lab: Lab, class_name: str, budget: int, measure, weights: dict, 
         if progress:
             progress(f"{spent}/{budget} -> {order[-1]['nome']} {base}")
     return {"ordem": order, "final": base, "nos": sorted(alloc - start)}
+
+
+def staged_greedy(lab: Lab, class_name: str, stages: list[dict], weights: dict, ascendancy: str | None = None,
+                  progress=None, **greedy_kw) -> dict:
+    """Árvore por etapa: cada etapa otimiza os seus pontos novos com as skills, a gear e a config daquela etapa,
+    partindo da árvore da etapa anterior. Uma árvore otimizada só no nível final gasta os primeiros pontos no que
+    paga lá (ex.: nós de minion antes de a skill de minion existir); o corte por etapa herda esse erro.
+    stages: [{"level", "budget" (pontos de passiva totais até ali), "setup": callable(lab) -> measure,
+              "asc": [nós de ascendência daquela etapa]}], em ordem de nível. `setup` monta a build da etapa
+    (nível, gems, gear, config) sem árvore; a árvore anterior e a ascendência são postas aqui."""
+    order, alloc, por_etapa = [], set(), []
+    for st in stages:
+        measure = st["setup"](lab)
+        lab.set_nodes(class_name, set(lab.allocated()) | alloc | set(st.get("asc") or ()), ascendancy)
+        before = {n["id"] for n in lab.tree_context()["nodes"] if n["allocated"] and not n.get("ascendancy")}
+        spent = len([o for o in order])
+        r = greedy_tree(lab, class_name, max(0, st["budget"] - spent), measure, weights, ascendancy=ascendancy,
+                        progress=progress, **greedy_kw)
+        for o in r["ordem"]:
+            o["ponto"] = len(order) + 1; o["etapa"] = st["level"]; order.append(o)
+        alloc = (before | set(r["nos"])) - set(st.get("asc") or ())
+        por_etapa.append({"nivel": st["level"], "orcamento": st["budget"], "novos": len(r["ordem"]), "final": r["final"]})
+        if progress:
+            progress(f"etapa L{st['level']}: {len(r['ordem'])} pontos novos, {r['final']}")
+    return {"ordem": order, "etapas": por_etapa}

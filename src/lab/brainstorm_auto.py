@@ -118,12 +118,13 @@ class Montagem:
     def __init__(self, lab, state: dict, family: str, cls: str, weapon: str | None, level: int, hyp_mods: str = "",
                  encaixes: int = bs.MAX_SUPPORTS, nos: int = 2, nos_ascendencia: int = 4, min_ganho: float = 3.0,
                  tempo: float = 300, trilha: str = "starter", foco: str = "recursos", progress=None, eco=None,
-                 condicoes=()):
+                 condicoes=(), ascendencia: str | None = None):
         if trilha not in TRILHAS:
             raise ValueError(f"trilha: {' ou '.join(TRILHAS)}")
         if foco not in FOCOS:
             raise ValueError(f"foco: {' ou '.join(FOCOS)}")
         self.trilha, self.foco = trilha, foco
+        self.ascendancy = ascendencia or None  # personagem montado nela; só os nós dela entram como candidatos
         self.lab, self.state, self.family, self.cls, self.weapon, self.level = lab, state, family, cls, weapon, level
         self.skill = (state["nucleo"].get("skills") or [""])[0]
         if not self.skill:
@@ -144,11 +145,13 @@ class Montagem:
         self.declared = [n for n in dict.fromkeys(condicoes or ()) if n in self.cond]
         declared_cfg = {k: v for n in self.declared for k, v in cond_vars(self.cond[n]).items()}
         # config honesta: só o que a skill do núcleo gera, mais o que o autor declarou
-        self.base_config = {**bs.produced_config(self.core), **declared_cfg}
+        metas, rest_cfg = bs.core_setup(state, self.idx)
+        self.base_config = {**bs.produced_config(self.core), **rest_cfg, **declared_cfg}
         self.pair_dead: set = set()
         self._compat_cache: dict = {}
         self.potential: list = []
-        self.run = bs.flow_runner(lab, self.skill, cls, level, weapon, hyp_mods, self.pick, base_config=self.base_config)
+        self.run = bs.flow_runner(lab, self.skill, cls, level, weapon, hyp_mods, self.pick, base_config=self.base_config,
+                                  metas=metas, ascendancy=self.ascendancy)
         self.pool: dict[str, dict] = {}
         self.keywords = {bs.plain(k["nome"]): k["nome"] for k in state["keywords"]}
         self.res: dict[str, str] = {}  # foco recursos: recursos do fluxo, {conceito: rótulo}
@@ -180,6 +183,8 @@ class Montagem:
             asc = item.get("ascendencia") or ""
             if not asc or "DNT" in asc or not item["nome"] or not item["textos"]:
                 return None
+            if self.ascendancy and asc != self.ascendancy:
+                return None  # o personagem tem uma ascendência só: a escolhida pelo autor
             return {"id": item["id"], "nome": item["nome"], "linhas": list(item["textos"]), "lidas": list(item["textos"]),
                     "asc": asc}
         if item["tipo"] in NODE_KINDS and item["textos"] and self.foco == "completo":

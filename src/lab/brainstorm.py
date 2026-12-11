@@ -1645,6 +1645,33 @@ def core_item(idx, skill: str) -> dict | None:
     return next((it for it in idx.items.values() if it["nome"] == skill and it["grupo"] == "SKILL"), None)
 
 
+def core_setup(state: dict, idx=None) -> tuple[list, dict]:
+    """O resto do núcleo além da skill medida: as gemas META das peças (Spell Totem, Cast on ...) entram no grupo antes
+    da skill e a medem por elas; as outras skills do núcleo e as peças com registro não são medidas, mas o que geram liga
+    a config (Orb of Storms gera Lightning Infusion: o Arc mede infundido). Devolve (metas, config)."""
+    idx = idx or index()
+    n = state.get("nucleo") or {}
+    metas, cfg = [], {}
+    for name in list(n.get("skills") or [])[1:] + list(n.get("pecas") or []):
+        it = next((x for x in idx.items.values() if x["nome"] == name and x["grupo"] == "SKILL"), None)
+        if not it:
+            continue
+        if it["tipo"] == "META" and name in (n.get("pecas") or []):
+            metas.append(name)
+        cfg.update(produced_config(it))
+    return metas, cfg
+
+
+def class_for(lab, cls: str, ascendancy: str | None) -> str:
+    """A classe-base da ascendência (Oracle -> Druid); sem ascendência, a classe dada."""
+    if not ascendancy:
+        return cls
+    for name, c in (lab.classes or {}).items():
+        if ascendancy in (c.get("ascendancies") or {}):
+            return name
+    raise ValueError(f"ascendência {ascendancy!r} não existe no PoB instalado")
+
+
 def meter_plan(state: dict, idx=None) -> dict:
     """O que entra na medição: supports vão para o grupo da skill; uniques com slot são equipados (o PoB lê os mods
     locais); nós, joias e augments entram como linhas de mod (Custom Modifiers); o resto fica fora com o motivo."""
@@ -1686,21 +1713,23 @@ def _side(before: dict, after: dict, skip: str) -> dict:
 
 
 def flow_runner(lab, skill: str, cls: str, level: int, weapon: str | None, hyp_mods: str, pick: dict,
-                base_config: dict | None = None):
+                base_config: dict | None = None, metas=(), ascendancy: str | None = None):
     """run(peças) -> stats do PoB. Peça com `slot` é item equipado (um unique de arma toma o lugar da arma branca), com
     `lidas` são linhas de mod (Custom Modifiers), as outras são supports no grupo da skill. A config é a do inimigo
     mais `base_config` (o que a skill do núcleo gera) e o `config` de cada peça medida (o que ela gera). A primeira
-    chamada escolhe a skill ativa e a parte; as outras medem a mesma."""
+    chamada escolhe a skill ativa e a parte; as outras medem a mesma. `metas` (Spell Totem) entram no grupo antes da
+    skill, no nível da gema; `ascendancy` monta o personagem nela (Oracle), sem nós alocados."""
     from src.lab import bench
     from src.lab.engine import gem_level
     glevel = gem_level(level)
+    cls = class_for(lab, cls, ascendancy)
 
     def run(pieces) -> dict:
-        lab.new_build(cls, level, weapon=weapon)
+        lab.new_build(cls, level, ascendancy=ascendancy, weapon=weapon)
         for it in pieces:
             if it.get("slot"):
                 lab.equip(it["slot"], it["texto"])
-        group = lab.group([(skill, glevel, 0)] + [(x["nome"], 1, 0) for x in pieces if not x.get("slot") and "lidas" not in x])
+        group = lab.group([(m, glevel, 0) for m in metas] + [(skill, glevel, 0)] + [(x["nome"], 1, 0) for x in pieces if not x.get("slot") and "lidas" not in x])
         lines = NL.join(x for x in [hyp_mods, *[l for m in pieces if "lidas" in m for l in m["lidas"]]] if x)
         config = {**bench.enemy_config(level), **(base_config or {})}
         for it in pieces:
@@ -1709,7 +1738,8 @@ def flow_runner(lab, skill: str, cls: str, level: int, weapon: str | None, hyp_m
     return run
 
 
-def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, level: int, hyp_mods: str = "") -> dict:
+def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, level: int, hyp_mods: str = "",
+                 ascendancy: str | None = None) -> dict:
     """Base (a skill sozinha), fluxo (a skill com todos os vetores medíveis) e, para cada vetor, o fluxo sem ele:
     a diferença é o que o vetor soma no conjunto."""
     from src.lab import bench, hypothesis
@@ -1727,8 +1757,11 @@ def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, le
     pick = {"k": None}
     pieces = plan["supports"] + plan["itens"] + plan["mods"]
     core = core_item(index(), skill)
-    core_cfg = produced_config(core)
-    run = flow_runner(lab, skill, cls, level, weapon, hyp_mods, pick, base_config=core_cfg)  # a 1ª chamada fixa skill e parte
+    metas, rest_cfg = core_setup(state)
+    core_cfg = {**produced_config(core), **rest_cfg}
+    cls = class_for(lab, cls, ascendancy)
+    run = flow_runner(lab, skill, cls, level, weapon, hyp_mods, pick, base_config=core_cfg, metas=metas,
+                      ascendancy=ascendancy)  # a 1ª chamada fixa skill e parte
     base = run([])
     hit_cfg = {k: v for k, v in hit_ailment_config(core, base).items() if k not in core_cfg}
     if hit_cfg:
@@ -1764,7 +1797,8 @@ def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, le
             warn.append(f"{it['nome']} é {it['base']}: com ela a skill ({family}) pode não ser usável")
     act, prt = pick["k"] or (1, 0)
     return {"data": date.today().isoformat(), "nivel": level, "metrica": metric,
-            "medido_em": f"{_active_name(skill, act)} (skill {act} da gema, parte {prt + 1})",
+            "medido_em": (f"{skill} por {', '.join(metas)} (parte {prt + 1})" if metas else
+                          f"{_active_name(skill, act)} (skill {act} da gema, parte {prt + 1})"),
             "metrica_nome": {"CombinedAvg": "dano por uso: um hit + o dano inteiro dos ailments que ele aplica",
                              "CombinedDPS": "DPS combinado: hit + ailments por segundo"}.get(metric, "dano médio de um hit"),
             "por_uso": per_use, "base": val(base), "fluxo": val(full), "ganho_pct": pct(val(full), val(base)),
@@ -1772,8 +1806,9 @@ def measure_flow(lab, state: dict, family: str, cls: str, weapon: str | None, le
             "efeitos": _side(base, full, metric),
             "por_vetor": sorted(contrib, key=lambda c: -(c["soma_pct"] or 0)), "fora": plan["fora"],
             "descartados": plan["descartados"], "assinatura": plan["assinatura"], "avisos": warn, "config": flow_cfg,
-            "condicoes": f"PoB, {cls} L{level}, arma branca {weapon or 'nenhuma'} (um unique de arma toma o lugar dela), "
-                         f"gem L{glevel} q0, supports L1, sem árvore nem gear; nós, joias e augments como linhas de mod soltas "
+            "condicoes": f"PoB, {cls}{' ' + ascendancy if ascendancy else ''} L{level}"
+                         + (f", {skill} por {', '.join(metas)} (gema L{glevel})" if metas else "") + f", arma branca {weapon or 'nenhuma'} (um unique de arma toma o lugar dela), "
+                         f"gem L{glevel} q0, supports L1, sem árvore nem gear (nós de ascendência só como vetor); nós, joias e augments como linhas de mod soltas "
                          "(sem caminho na árvore); inimigo normal do nível; "
                          + (f"condições ligadas só pelo que o fluxo gera ({', '.join(flow_cfg)}); " if flow_cfg else "sem condições ligadas; ")
                          + "a mesma skill e parte "

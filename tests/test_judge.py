@@ -131,6 +131,12 @@ class TablesAndRecords(unittest.TestCase):
         self.assertEqual(judge.mana_per_second(dot), 30)
         self.assertIsNone(judge.mana_per_second({"ManaCost": 0}))  # minion persistente: sem custo por uso
 
+    def test_mana_of_totem_skill_uses_cast_rate_not_placement(self):
+        # L75 do Oracle Spell Totem Arc: o PoB dava 99 x 3,58 colocações/s = 354,75; o totem lança 1,28 Arc/s
+        st = {"ManaCost": 99, "Speed": 1.28, "TotemPlacementSpeed": 3.58, "ManaPerSecondCost": 354.75, "TotalDPS": 16225}
+        self.assertAlmostEqual(judge.mana_per_second(st), 126.72)
+        self.assertIn("totem", judge.mana_rhythm(st))
+
     def test_anchor_record_is_required_with_two_alternatives_and_track(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(judge.check_anchor(Path(tmp))["ok"])
@@ -153,7 +159,7 @@ class TablesAndRecords(unittest.TestCase):
             self.assertIn("sem justificativa", judge.check_anchor(Path(tmp))["avisos"][0])
             path.write_text(path.read_text(encoding="utf-8").replace("ES e evasão.", "ES e evasão, porque os nós de poison ficam no lado Shadow."), encoding="utf-8")
             res = judge.check_anchor(Path(tmp))
-            self.assertEqual(len(res["avisos"]), 1)
+            self.assertEqual(len(res["avisos"]), 3)  # premissa, portão e lacunas
             self.assertIn("sem a seção Premissa", res["avisos"][0])  # premissa (josiahyeet, 2026-12-08): só avisa
             self.assertTrue(res["ok"])
             path.write_text(path.read_text(encoding="utf-8") + "# Premissa\n- Dano: poison do hit\n- Jogabilidade: 1 botão\n", encoding="utf-8")
@@ -161,7 +167,16 @@ class TablesAndRecords(unittest.TestCase):
                 "# Vetores testados\n", "# Vetores testados\n- Gem Studded (cor): enchimento, cor para a ascendência\n"
                                         "- Added Fire (ignite): atrapalha, quebra a interação\n"), encoding="utf-8")
             res = judge.check_anchor(Path(tmp))
+            self.assertEqual(len(res["avisos"]), 2)  # portão e lacunas (autor, 2026-12-09): só avisam
+            self.assertIn("sem a seção Portão", res["avisos"][0])
+            self.assertTrue(res["ok"])
+            path.write_text(path.read_text(encoding="utf-8") + "# Portão\nIgnite acima de 2 s.\n# Lacunas\n- sem dano base\n", encoding="utf-8")
+            self.assertIn("sem a peça que resolve: sem dano base", judge.check_anchor(Path(tmp))["avisos"][0])
+            path.write_text(path.read_text(encoding="utf-8").replace("- sem dano base", "- sem dano base: Brutus' Lead Sprinkler"), encoding="utf-8")
+            res = judge.check_anchor(Path(tmp))
             self.assertEqual(res["avisos"], [])
+            self.assertEqual(res["lacunas"], 1)
+            self.assertIn("2 s", res["portao"])
             self.assertIn("1 botão", res["premissa"])
             self.assertEqual(res["trilha"], "desbalanceada")
             self.assertEqual(res["vetores"], {"funciona": 1, "nao funciona": 1, "enchimento": 1, "atrapalha": 1})
@@ -170,7 +185,7 @@ class TablesAndRecords(unittest.TestCase):
 
     def test_declared_points(self):
         md = "## L15\n\nPontos: 16 de 18 disponíveis.\n\n## L30 respec - troca\n\nPontos: 35 de 37 disponíveis.\n"
-        self.assertEqual(judge.declared_stages(md), {"L15": {"pontos": 16}, "L30 respec - troca": {"pontos": 35}})
+        self.assertEqual(judge.declared_stages(md), {"L15": {"pontos": 16, "portao": None}, "L30 respec - troca": {"pontos": 35, "portao": None}})
 
 
 class StageRules(unittest.TestCase):
@@ -313,3 +328,20 @@ class RealJudgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FreeAscendancyNode(unittest.TestCase):
+    ASC_TREE = {**TREE, 62386: {"kind": "AscendClassStart", "name": "Master at Arms", "ascendancy": "Master at Arms"},
+                34463: {"kind": "Normal", "name": "Passive Points", "ascendancy": "Master at Arms"},
+                50042: {"kind": "Notable", "name": "Manifold Master", "ascendancy": "Master at Arms"},
+                32805: {"kind": "Notable", "name": "Weapon Mastery: Ruin", "ascendancy": "Master at Arms"}}
+
+    def test_pob_count_decides_the_ascendancy_points(self):
+        # L22: 3 nós de ascendência alocados, mas o PoB conta 2 (a Weapon Mastery do Manifold Master é grátis).
+        xml = build_xml(level=22, config="")
+        facts = {"stats": {**GOOD, "Life": 500}, "tree": self.ASC_TREE, "allocated": [1, 62386, 34463, 50042, 32805], "minion": None}
+        with_count = judge.judge_stage(xml, {**facts, "pontos_ascendencia": 2}, gem_of=gem_of, bases={}, pool_of=lambda b: POOL)
+        self.assertNotIn("ascendência", [f["regra"] for f in with_count["reprovas"]])
+        self.assertEqual(with_count["medidas"]["ascendencia"], "2/2")
+        without = judge.judge_stage(xml, facts, gem_of=gem_of, bases={}, pool_of=lambda b: POOL)
+        self.assertIn("ascendência", [f["regra"] for f in without["reprovas"]])  # sem a medida do PoB, conta os nós

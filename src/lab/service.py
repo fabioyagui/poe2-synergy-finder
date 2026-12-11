@@ -26,7 +26,8 @@ from src.lab.engine import DEFENCE_FIELDS, FIELDS, MINION_FIELDS, Lab, gem_level
 _lock = threading.RLock()
 _session: dict | None = None
 LEVEL_MIN, LEVEL_MAX = 1, 100
-CLASSES = {"Witch", "Ranger", "Warrior", "Sorceress", "Huntress", "Mercenary", "Monk", "Druid"}
+CLASSES = {"Witch", "Ranger", "Warrior", "Sorceress", "Huntress", "Mercenary", "Monk", "Druid",
+           "Duelist", "Shadow"}  # Duelist e Shadow (1.0): só com a camada de árvore 1_0 e o prelúdio do motor (unarmedWeaponData)
 PROJECT = Path(__file__).resolve().parents[2]
 EXPORT_DIR = PROJECT / "builds-teste"
 COMPACT = ["TotalDPS", "CombinedDPS", "AverageDamage", "Speed", "CritChance", "HitChance", "ManaCost", "ProjectileCount",
@@ -490,7 +491,8 @@ def act_stages(p: dict) -> dict:
     params: levels? [15, 30, ...] · gems? (grupos; padrão: os da sessão, sem os concedidos por item/nó) ·
     respecs? [{level, remove, add, skills, gear, motivo}] · gear? {nível: [{slot, text, degrau}]} · config? · name? · trilha? ·
     conjunto2? [níveis] (etapas medidas com o 2º conjunto de armas empunhado: Weapon 1 Swap / Weapon 2 Swap) ·
-    gargalos? {nível: "clear|chefe|velocidade|defesa|sustentação: nota"} (o que segura a build dali em diante; vai para etapas.md)
+    gargalos? {nível: "clear|chefe|velocidade|defesa|sustentação: nota"} (o que segura a build dali em diante; vai para etapas.md) ·
+    portao? {nível: "fecha|não fecha: nota"} (a condição sim/não da interação; "não fecha" = o juiz avisa que a skill final ainda não funciona)
     Grava builds-teste/<nome>/L<nível>.xml, .codigo-pob.txt, etapas.md, o arquivo de loadouts e o juiz.json.
     """
     s = _current()
@@ -666,22 +668,30 @@ def _auto_public(job: dict) -> dict:
     return out
 
 
+def _ascendancy_of(p: dict, state: dict) -> str | None:
+    """Ascendência do medidor: a do pedido (vazia limpa) ou a guardada no quadro."""
+    if "ascendencia" in p:
+        return str(p.get("ascendencia") or "").strip() or None
+    return (state.get("medidor") or {}).get("ascendencia") or None
+
+
 def _measure_both(lab, state: dict, family: str, level: int) -> dict:
+    asc = (state.get("medidor") or {}).get("ascendencia") or None
     """Mede o fluxo; com hipótese de patch ligada, mede também no PoB instalado (hipótese desligada no mesmo motor)
     e devolve os dois números: `pob_instalado` = {base, fluxo, ganho_pct} e `hipotese` = o rótulo."""
     from src.lab import brainstorm as bs, hypothesis
     cls, weapon = data.FAMILY[family][0], data.weapon_for(family, level)
     hyp = hypothesis.active()
     if not hyp:
-        return bs.measure_flow(lab, state, family, cls, weapon, level, "")
+        return bs.measure_flow(lab, state, family, cls, weapon, level, "", asc)
     hypothesis.set_active(None)
     try:
         hypothesis.apply(lab)
-        before = bs.measure_flow(lab, state, family, cls, weapon, level, "")
+        before = bs.measure_flow(lab, state, family, cls, weapon, level, "", asc)
     finally:
         hypothesis.set_active(hyp)
         hypothesis.apply(lab)
-    result = bs.measure_flow(lab, state, family, cls, weapon, level, hypothesis.custom_mods())
+    result = bs.measure_flow(lab, state, family, cls, weapon, level, hypothesis.custom_mods(), asc)
     result["hipotese"] = hypothesis.label()
     result["pob_instalado"] = {"base": before["base"], "fluxo": before["fluxo"], "ganho_pct": before["ganho_pct"],
                                "metrica": before["metrica"]}
@@ -706,11 +716,13 @@ def _auto_worker(nome: str, family: str, level: int, opts: dict):
                               eco=eco, **opts)
             out = auto.apply(eco, nome, result)
             job["progresso"] = {"fase": "medindo o fluxo final"}
-            measured = _measure_both(lab, bs.load(nome), family, level)
+            final = bs.load(nome)
+            final["medidor"] = {**(final.get("medidor") or {}), "ascendencia": opts.get("ascendencia")}
+            measured = _measure_both(lab, final, family, level)
         if hypothesis.active():
             out["montagem"]["hipotese"] = hypothesis.label()
         state = bs.load(nome)
-        state["medidor"] = {"nivel": level, "familia": family}
+        state["medidor"] = {"nivel": level, "familia": family, "ascendencia": opts.get("ascendencia")}
         bs.save(state)
         bs.record_measure(nome, measured)
         job.update(estado="pronto", resultado={"vetores_novos": out["vetores_novos"], "parou": out["montagem"]["parou"],
@@ -723,9 +735,9 @@ def act_brainstorm(p: dict) -> dict:
     """brainstorm {op, ...}: o fluxo antes do lab e do juiz (src/lab/brainstorm.py). Nunca reprova.
     op: listar {} · criar {nome?, skill, interacao?, keywords?, pecas?, por_que?, dano?, premissa?, sugerir?:false, refazer?} ·
     ver {nome, completo?} · opcoes {keyword?|q?, grupo?, skill?, offset?, limite?} · entidade {id, skill?} | {nome da skill} ·
-    editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · medir {nome, nivel?:60} ·
+    editar {nome, ops:[...]} · testar {nome, id, nivel?:30, nivel_support?:1} · medir {nome, nivel?:60, ascendencia?} ·
     montar {nome, foco?:recursos|completo, trilha?:starter|desbalanceada, nivel?:60, encaixes?:5, nos?:2, nos_ascendencia?:4,
-    min_ganho?:3, tempo?:300, condicoes?:[condições declaradas verdadeiras]} (job em segundo plano; foco recursos: só peças que geram, leem ou gastam recursos do fluxo) ·
+    min_ganho?:3, tempo?:300, condicoes?:[condições declaradas verdadeiras], ascendencia?:Oracle (personagem nela, só os nós dela; fica no medidor)} (job em segundo plano; foco recursos: só peças que geram, leem ou gastam recursos do fluxo) ·
     montagem {nome} (progresso e resultado do job) · promover {nome, trilha?} · condicoes {} (todas as condições do jogo) ·
     hit_espalha {so_hit?:true, limite?:40} (hit raro + ailment do hit + peça que espalha o ailment; src/lab/hit_spread.py).
     completo:true devolve o estado inteiro (a página do Finder usa)."""
@@ -797,7 +809,8 @@ def act_brainstorm(p: dict) -> dict:
                 "nos": int(p.get("nos") if p.get("nos") not in (None, "") else 2),
                 "nos_ascendencia": int(p.get("nos_ascendencia") if p.get("nos_ascendencia") not in (None, "") else 4),
                 "min_ganho": float(p.get("min_ganho") or 3), "tempo": max(30.0, min(1800.0, float(p.get("tempo") or 300))),
-                "condicoes": [str(x) for x in (p.get("condicoes") or []) if str(x).strip()]}
+                "condicoes": [str(x) for x in (p.get("condicoes") or []) if str(x).strip()],
+                "ascendencia": _ascendancy_of(p, state)}
         from src.lab import brainstorm_auto as auto
         if opts["trilha"] not in auto.TRILHAS:
             raise ValueError(f"trilha: {' ou '.join(auto.TRILHAS)}")
@@ -820,12 +833,14 @@ def act_brainstorm(p: dict) -> dict:
         skill = (state["nucleo"].get("skills") or [""])[0]
         family, skill = _family_of(skill, p.get("familia") or (state.get("medidor") or {}).get("familia"))
         level = _level(p.get("nivel") or (state.get("medidor") or {}).get("nivel"), 60)
+        asc = _ascendancy_of(p, state)
+        state["medidor"] = {**(state.get("medidor") or {}), "ascendencia": asc}
         _require_engine()
         with _lock:
             with Lab() as lab:
                 result = _measure_both(lab, state, family, level)
         state = bs.load(nome)
-        state["medidor"] = {"nivel": level, "familia": family}
+        state["medidor"] = {"nivel": level, "familia": family, "ascendencia": asc}
         bs.save(state)
         return with_state(bs.record_measure(nome, result), nome)
     if op == "galeria":

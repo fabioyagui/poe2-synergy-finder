@@ -83,7 +83,7 @@ POB_DEFAULT_PENALTY = -60  # ConfigOptions.lua do PoB 2: resistancePenalty defau
 MANA_FLASK_LEVEL = 28  # Atos 1–2: a sustentação vem do frasco de mana (escolha de método do juiz)
 ELEMENTS = ("FireResist", "ColdResist", "LightningResist")
 STAT_FIELDS = ["CombinedDPS", "TotalEHP", "TotalDPS", "TotalDot", "Duration", "Speed", "Life", "EnergyShield", "Mana", "ManaCost",
-               "ManaPerSecondCost", "ManaRegenRecovery", "ManaLeechGainRate", "ManaUnreserved", "EnemyCurseLimit",
+               "ManaPerSecondCost", "TotemPlacementSpeed", "ManaRegenRecovery", "ManaLeechGainRate", "ManaUnreserved", "EnemyCurseLimit",
                "Spirit", "SpiritUnreserved", "Str", "ReqStr", "Dex", "ReqDex", "Int", "ReqInt", *ELEMENTS, "ChaosResist"]
 GEAR_SLOTS = ("Weapon 1", "Weapon 2", "Weapon 1 Swap", "Weapon 2 Swap", "Helmet", "Body Armour", "Gloves", "Boots",
               "Amulet", "Ring 1", "Ring 2", "Belt")
@@ -429,6 +429,27 @@ def check_premise(text: str) -> dict:
     return {"ok": True, "texto": re.sub(r"\s+", " ", body)[:160]}
 
 
+def check_gate(text: str) -> dict:
+    """Seções `Portão` (condição sim/não que a interação precisa cumprir, com o breakpoint) e `Lacunas` (o que o núcleo
+    não faz sozinho, cada uma com a peça que a resolve: "lacuna: peça" ou "lacuna -> peça"). Autor, 2026-12-09, pelo
+    método do josiahyeet: etapa sem o portão fechado não usa a skill final. Só avisa."""
+    warn = []
+    gate = (_section(text, "Portão") or _section(text, "Portao") or "").strip()
+    if not gate:
+        warn.append("sem a seção Portão: a condição sim/não que a interação precisa cumprir (ex.: 10 espíritos "
+                    "sustentados pela mana; ignite acima de 2 s) e o que fazer quando não fecha")
+    gaps = _section(text, "Lacunas") or ""
+    items = re.findall(r"^\s*[-*]\s+(.+)$", gaps, re.M)
+    if not items:
+        warn.append("sem a seção Lacunas: o que o núcleo não faz sozinho, cada item com a peça que resolve")
+    else:
+        loose = [i.strip() for i in items if not re.search(r":\s*\S|->|→", i)]
+        if loose:
+            warn.append("Lacunas sem a peça que resolve: " + "; ".join(loose[:4]))
+    return {"ok": not warn, "avisos": warn, "texto": re.sub(r"\s+", " ", gate)[:160] or None,
+            "lacunas": len(items)}
+
+
 def check_anchor(folder: Path | None) -> dict:
     """`ancora.md` da pasta: seções obrigatórias, ao menos duas alternativas descartadas, vetores testados com estado,
     defesa justificada e a linha Trilha."""
@@ -457,6 +478,8 @@ def check_anchor(folder: Path | None) -> dict:
     premise = check_premise(text)
     if not premise["ok"]:
         warn.append(f"{ANCHOR_FILE}: {premise['motivo']}{hint} (não reprova)")
+    gate = check_gate(text)
+    warn += [f"{ANCHOR_FILE}: {w} (não reprova)" for w in gate["avisos"]]
     m = _TRILHA_LINE.search(text)
     if not m:
         return {"ok": False, "motivo": f"{ANCHOR_FILE} sem a linha 'Trilha: campanha | starter | desbalanceada' "
@@ -465,7 +488,7 @@ def check_anchor(folder: Path | None) -> dict:
     return {"ok": True, "motivo": f"{ANCHOR_FILE} com {n_alt} alternativas, vetores testados ({estados}), "
                                   + ("defesa justificada, " if defense["ok"] else "defesa pendente, ") + f"trilha {m.group(1).casefold()}",
             "trilha": m.group(1).casefold(), "vetores": vectors["estados"], "defesa": defense.get("texto"),
-            "premissa": premise.get("texto"), "avisos": warn}
+            "premissa": premise.get("texto"), "portao": gate["texto"], "lacunas": gate["lacunas"], "avisos": warn}
 
 
 # ---------- etapas.md ----------
@@ -474,7 +497,9 @@ def declared_stages(md: str) -> dict:
     out = {}
     for title, body in re.findall(r"^## (L\d+[^\n]*)\n(.*?)(?=^## |\Z)", md, re.M | re.S):
         pts = re.search(r"Pontos: (\d+) de (\d+)", body)
-        out[title.strip()] = {"pontos": int(pts.group(1)) if pts else None}
+        gate = re.search(r"^Portão: (fecha|não fecha)\b(?: \((.*?)\))?", body, re.M)
+        out[title.strip()] = {"pontos": int(pts.group(1)) if pts else None,
+                              "portao": {"estado": gate.group(1), "nota": (gate.group(2) or "").strip()} if gate else None}
     return out
 
 
@@ -518,6 +543,10 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
     asc = [n for n in allocated if (tree.get(n) or {}).get("ascendancy") and kind(n) not in stages.FIXED_KINDS]
     used = [n for n in allocated if not (tree.get(n) or {}).get("ascendancy") and kind(n) not in stages.FIXED_KINDS]
     asc_budget = ascendancy_points(level)
+    # Pontos de ascendência pelo PoB (CountAllocNodes) quando medidos: um nó grátis (Weapon Mastery do Manifold Master,
+    # 1.0) está alocado mas não custa ponto. Sem medida, conta os nós.
+    asc_spent = facts.get("pontos_ascendencia")
+    asc_spent = len(asc) if asc_spent is None else int(asc_spent)
     # Árvore não reprova (decisão do autor, 2026-12-07): a árvore vem por último, depois das interações; o juiz avisa.
     if len(used) > budget:
         avisos.append(f"árvore: {len(used)} pontos de passiva; a etapa L{level} tem {budget} "
@@ -525,13 +554,17 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
                       "antes de jogar (não reprova: a árvore vem por último)")
     elif budget - len(used) > 2:
         avisos.append(f"{budget - len(used)} pontos de passiva sem uso")
-    if len(asc) > asc_budget:
-        nxt = next((f"{n} (nível {lvl})" for lvl, pts, n in ASCENSIONS if pts >= len(asc)), "4ª ascensão")
-        fails.append(_fail("ascendência", f"{len(asc)} pontos de ascendência no L{level}; o orçamento é {asc_budget} "
+    if asc_spent > asc_budget:
+        nxt = next((f"{n} (nível {lvl})" for lvl, pts, n in ASCENSIONS if pts >= asc_spent), "4ª ascensão")
+        fails.append(_fail("ascendência", f"{asc_spent} pontos de ascendência no L{level}; o orçamento é {asc_budget} "
                                           f"(precisa da {nxt}; tabela ASCENSIONS, [VERIFY in game])"))
     if declared and declared.get("pontos") is not None and declared["pontos"] > len(used):
         avisos.append(f"árvore: etapas.md declara {declared['pontos']} pontos, o PoB alocou {len(used)}: "
                       "nós planejados foram descartados")
+    gate = (declared or {}).get("portao")
+    if gate and gate["estado"] == "não fecha":  # autor, 2026-12-09: sem o portão a skill final ainda não funciona
+        avisos.append(f"portão não fecha no L{level}" + (f" ({gate['nota']})" if gate.get("nota") else "")
+                      + ": a skill final ainda não funciona aqui; suba com outra skill até o portão fechar")
 
     # Soquetes de joia.
     for n in allocated:
@@ -724,7 +757,7 @@ def judge_stage(xml: str, facts: dict, declared: dict | None = None, pool_of=Non
             "medidas": {"DPS": round(dps, 1), "DPS_fonte": fonte, "TotalEHP": round(ehp, 1), "Life": st.get("Life"),
                         "EnergyShield": st.get("EnergyShield"), "Spirit": st.get("Spirit"), "SpiritUnreserved": st.get("SpiritUnreserved"),
                         "ManaPorSegundoRitmo": round(cost, 2) if cost is not None else None, "ManaRegen+Leech": round(regen, 2),
-                        "pontos": f"{len(used)}/{budget}", "ascendencia": f"{len(asc)}/{asc_budget}",
+                        "pontos": f"{len(used)}/{budget}", "ascendencia": f"{asc_spent}/{asc_budget}",
                         "maldicoes": f"{len(curses)}/{limit if limit is not None else '?'}",
                         "resistencias": [st.get(e) for e in ELEMENTS], "atributos": [st.get(a) for a in ("Str", "Dex", "Int")]},
             "nota": round(nota, 1)}
@@ -738,6 +771,10 @@ def mana_per_second(st: dict) -> float | None:
         return None
     if _dot_only(st) and isinstance(duration, (int, float)) and duration > 0 and isinstance(speed, (int, float)):
         return cost * min(speed, 1 / duration)
+    if st.get("TotemPlacementSpeed") and isinstance(speed, (int, float)) and speed > 0:
+        # Totem: o ManaPerSecondCost do PoB 0.5 multiplica o custo pela colocação do totem. Na 1.0 o jogador paga cada
+        # uso do totem (notas c683 l.904): custo x ritmo de uso de UM totem (mais totens multiplicam).
+        return cost * speed
     return st.get("ManaPerSecondCost")
 
 
@@ -747,6 +784,8 @@ def _dot_only(st: dict) -> bool:
 
 def mana_rhythm(st: dict) -> str:
     speed, duration = st.get("Speed") or 0, st.get("Duration") or 0
+    if st.get("TotemPlacementSpeed") and speed > 0 and not _dot_only(st):
+        return "por uso de um totem (na 1.0 o jogador paga cada uso; cada totem a mais soma)"
     if _dot_only(st) and duration > 0 and speed > 1 / duration:
         return f"um recast por duração de {duration:.2f} s; conjurando sem parar seriam {st.get('ManaPerSecondCost', 0):.1f}/s"
     return "conjurando sem parar"
@@ -780,7 +819,9 @@ def measure(lab, xml: str) -> dict:
             for n in ctx["nodes"]}
     raw = lab.stats(STAT_FIELDS, minion=True)
     minion = raw.pop("minion", None)
-    return {"stats": raw, "minion": minion, "tree": tree, "allocated": [n["id"] for n in ctx["nodes"] if n["allocated"]]}
+    counts = ctx.get("counts") or {}
+    return {"stats": raw, "minion": minion, "tree": tree, "allocated": [n["id"] for n in ctx["nodes"] if n["allocated"]],
+            "pontos_ascendencia": counts.get("ascendancy") if counts.get("known") else None}
 
 
 def stage_files(folder: Path) -> list[Path]:

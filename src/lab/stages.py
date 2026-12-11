@@ -124,6 +124,35 @@ def stage_filename(level: int, motivo: str | None = None) -> str:
     return f"L{level} respec - {safe_name(motivo) or 'respec'}.xml"
 
 
+
+def ascendancy_costs(lab, cls: str, asc: str | None, fixed: set, ordem: list[int]) -> dict[int, int]:
+    """Quanto cada nó de ascendência custa para o PoB, alocando-os na ordem (CountAllocNodes). Um nó que o PoB não
+    conta (Weapon Mastery grátis do Manifold Master, 1.0) custa 0 e não entra no corte por pontos de ascensão."""
+    costs, before, current = {}, 0, set(fixed)
+    for nid in ordem:
+        current.add(nid)
+        try:
+            lab.set_nodes(cls, current, asc)
+            now = int((lab.tree_context().get("counts") or {}).get("ascendancy") or 0)
+        except Exception:
+            now = before + 1
+        costs[nid] = max(0, now - before)
+        before = now
+    return costs
+
+
+def ascendancy_cut(ordem: list[int], costs: dict[int, int], budget: int) -> list[int]:
+    """Os nós de ascendência da ordem que cabem em `budget` pontos (custo acumulado; nós de custo 0 vêm de graça)."""
+    out, spent = [], 0
+    for nid in ordem:
+        cost = costs.get(nid, 1)
+        if spent + cost > budget:
+            break
+        out.append(nid)
+        spent += cost
+    return out
+
+
 def nodes_for(base, ordem, budget: int) -> list[int]:
     """Nós de uma etapa: os sem ordem conhecida primeiro, depois a ordem de alocação; corta no orçamento."""
     seen, out = set(), []
@@ -403,6 +432,10 @@ def render_md(name: str, class_name: str, ascendancy: str, stages: list[dict], n
             g = s["gargalo"]
             lines += [f"Gargalo: {g['tipo']}" + (f" ({g['nota']})" if g.get("nota") else "")
                       + ". O próximo upgrade mira nele.", ""]
+        if s.get("portao"):
+            g = s["portao"]
+            lines += [f"Portão: {g['estado']}" + (f" ({g['nota']})" if g.get("nota") else "")
+                      + (". A skill final ainda não funciona aqui." if g["estado"] == "não fecha" else "."), ""]
         lines += ["Gems:", ""]
         for i, group in enumerate(s["gems"], 1):
             parts = [f"{g['name']} {g['level']}" + (f"/{g['quality']}q" if g.get("quality") else "")
@@ -580,6 +613,33 @@ def bottleneck_at(plan: dict[int, dict], level: int) -> dict | None:
     return plan[max(keys)] if keys else None
 
 
+# Portão (autor, 2026-12-09, método do josiahyeet): a condição sim/não que a interação precisa cumprir. Etapa em que
+# ele não fecha não usa a skill final; o juiz avisa ("Portão: não fecha" no etapas.md).
+GATE_STATES = ("fecha", "não fecha")
+
+
+def parse_gates(raw) -> dict[int, dict]:
+    """portao do pedido -> {nível: {estado, nota}}. Aceita {"15": "não fecha: sem Raging Spirits"} ou
+    {"20": {"estado": "fecha", "nota": "..."}}; cada um vale do seu nível em diante."""
+    if raw in (None, "", {}, []):
+        return {}
+    if not isinstance(raw, dict):
+        raise ValueError('portao deve ser {nível: "fecha|não fecha: nota"}')
+    out = {}
+    for k, v in raw.items():
+        if not str(k).isdigit() or not 1 <= int(k) <= 100:
+            raise ValueError(f"portao: nível inválido {k!r}")
+        if isinstance(v, dict):
+            estado, nota = str(v.get("estado") or ""), str(v.get("nota") or "")
+        else:
+            estado, _, nota = str(v or "").partition(":")
+        estado = estado.strip().casefold().replace("nao ", "não ")
+        if estado not in GATE_STATES:
+            raise ValueError(f"portao[{k}]: estado {estado!r} desconhecido; use fecha ou não fecha")
+        out[int(k)] = {"estado": estado, "nota": nota.strip()}
+    return out
+
+
 def config_at(plan: dict[int, dict], level: int) -> dict:
     """Inputs vigentes numa etapa: todos os blocos de nível <= level, o mais recente por chave."""
     merged = {}
@@ -626,6 +686,21 @@ def second_weapon_set(xml: str, on: bool = True) -> str:
     if 'useSecondWeaponSet="' in xml:
         return re.sub(r'useSecondWeaponSet="[^"]*"', f'useSecondWeaponSet="{value}"', xml)
     return re.sub(r"<Items\b", f'<Items useSecondWeaponSet="{value}"', xml, count=1)
+
+
+def best_active(lab, group: int, tries: int = 3) -> int:
+    """Skill ativa do grupo com mais TotalDPS (1 se nenhuma der dano). Grupo com meta gem (Spell Totem + Arc): a skill
+    que o totem lança é a 2ª ativa; a 1ª é o próprio totem."""
+    best, best_dps = 1, 0.0
+    for act in range(1, tries + 1):
+        try:
+            lab.select(group, active=act)
+            dps = float(lab.stats(["TotalDPS"]).get("TotalDPS") or 0)
+        except Exception:
+            continue
+        if dps > best_dps:
+            best, best_dps = act, dps
+    return best
 
 
 def active_only(xml: str) -> str:
@@ -805,6 +880,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
     fixed = {n for n in allocated if by_id[n].get("kind") in FIXED_KINDS}
     asc_all = [n for n in allocated if by_id[n].get("ascendancy") and n not in fixed]
     asc_ordem = [n for n in session.get("ordem") or [] if n in asc_all] + sorted(n for n in asc_all if n not in (session.get("ordem") or []))
+    asc_cost = ascendancy_costs(lab, cls, asc, fixed, asc_ordem)  # nós grátis (Weapon Mastery do Manifold Master) custam 0
     ordem = [n for n in session.get("ordem") or [] if n in by_id and n not in fixed and n not in asc_all]
     base_nodes = sorted(n for n in allocated if n not in fixed and n not in ordem and n not in asc_all)
     respecs = parse_respecs(params.get("respecs"), by_id)
@@ -816,6 +892,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
     sobra = parse_attributes(params.get("atributos"))  # atributo dos nós "+5" que sobram depois dos requisitos
     set2_levels = parse_levels(params.get("conjunto2"))  # etapas medidas com o 2º conjunto de armas
     bottlenecks = parse_bottlenecks(params.get("gargalos"))  # o que segura a build em cada etapa
+    gates = parse_gates(params.get("portao"))  # a interação existe nesta etapa?
     name = safe_name(params.get("name") or session["name"]) or "lab"
     folder = Path(out_dir) / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -834,7 +911,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
         budget = passive_points(level, acts)
         planned = nodes_for(base_nodes, ordem, 10 ** 6)
         nodes = nodes_for(base_nodes, ordem, budget)
-        asc_nodes = asc_ordem[:judge.ascendancy_points(level)]
+        asc_nodes = ascendancy_cut(asc_ordem, asc_cost, judge.ascendancy_points(level))
         lab.set_nodes(cls, set(nodes) | fixed | set(asc_nodes), asc)
         # Pontos pelo que o PoB alocou de fato: nó desconectado da raiz depois do corte também é descartado.
         real = lab.allocated()
@@ -870,10 +947,11 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
             wanted = int(selected.get("group") or 1)
             group = new_index.get(wanted) or min(new_index.values())
             part = selected.get("part") if wanted in new_index else None
+            active = best_active(lab, group) if selected.get("active") == "melhor" else int(selected.get("active") or 1)
             if part:
-                lab.select_part(group, int(part))
+                lab.select_part(group, int(part), active=active)
             else:
-                lab.select(group)
+                lab.select(group, active=active)
         stage_items = items
         if gear_plan:
             degraus = {}
@@ -916,6 +994,7 @@ def run(session: dict, params: dict, out_dir: Path, compact, pob_code) -> dict:
         current = set(nodes) | set(asc_nodes)
         return {"arquivo": filename, "level": level, "respec": motivo, "config": config, "atributos": atributos,
                 "regex_vendedor": regex, "conjunto": conjunto, "gargalo": bottleneck_at(bottlenecks, level),
+                "portao": bottleneck_at(gates, level),
                 "pontos": {"disponiveis": budget, "usados": len(nodes), "cortados": max(0, len(planned) - len(nodes)),
                            "ascendencia": len(asc_nodes)},
                 "gems": plan, "nos_novos": names(sorted(current - previous_nodes)),

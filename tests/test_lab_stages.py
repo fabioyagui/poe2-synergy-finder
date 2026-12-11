@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from src import pob_engine
-from src.lab import stages
+from src.lab import judge, stages
 
 try:
     POB_SKIP = "" if pob_engine.setup_status()["ready"] else "Motor PoB não configurado nesta máquina"
@@ -55,6 +55,17 @@ def _gem_level(xml: str, name: str) -> int:
 
 
 class PureTests(unittest.TestCase):
+    def test_best_active_picks_the_skill_the_totem_casts(self):
+        class FakeLab:
+            act = 1
+            def select(self, group, active=1):
+                if active > 2:
+                    raise ValueError("no such skill")
+                self.act = active
+            def stats(self, fields):
+                return {"TotalDPS": {1: 0, 2: 731.0}[self.act]}  # 1 = Spell Totem, 2 = Arc lançado pelo totem
+        self.assertEqual(stages.best_active(FakeLab(), 1), 2)
+
     def test_stage_filenames(self):
         self.assertEqual(stages.stage_filename(15), "L15.xml")
         self.assertEqual(stages.stage_filename(60, "troca de skill"), "L60 respec - troca de skill.xml")
@@ -231,6 +242,17 @@ class PureTests(unittest.TestCase):
         self.assertIn("## Aproximações", md)
         md = stages.render_md("Teste", "Huntress", "", [{**plain, "gargalo": {"tipo": "clear", "nota": "pouca área"}}])
         self.assertIn("Gargalo: clear (pouca área). O próximo upgrade mira nele.", md)
+        md = stages.render_md("Teste", "Huntress", "", [{**plain, "portao": {"estado": "não fecha", "nota": "sem espíritos"}}])
+        self.assertIn("Portão: não fecha (sem espíritos). A skill final ainda não funciona aqui.", md)
+        self.assertEqual(judge.declared_stages(md)["L60"]["portao"], {"estado": "não fecha", "nota": "sem espíritos"})
+
+    def test_parse_gates(self):
+        g = stages.parse_gates({"15": "nao fecha: sem Raging Spirits", "20": {"estado": "fecha"}})
+        self.assertEqual(g, {15: {"estado": "não fecha", "nota": "sem Raging Spirits"}, 20: {"estado": "fecha", "nota": ""}})
+        self.assertEqual(stages.bottleneck_at(g, 19)["estado"], "não fecha")
+        self.assertEqual(stages.bottleneck_at(g, 30)["estado"], "fecha")
+        with self.assertRaises(ValueError):
+            stages.parse_gates({"15": "talvez"})
 
 
 class LoadoutTests(unittest.TestCase):
@@ -383,3 +405,24 @@ class SecondWeaponSetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AscendancyCutTests(unittest.TestCase):
+    def test_free_mastery_does_not_consume_an_ascension_point(self):
+        # Manifold Master (1.0): Passive Points (1) -> Manifold Master (1) -> Weapon Mastery: Ruin (grátis, 0 no PoB).
+        ordem = [34463, 50042, 32805, 45394, 30726]
+        costs = {34463: 1, 50042: 1, 32805: 0, 45394: 1, 30726: 1}
+        self.assertEqual(stages.ascendancy_cut(ordem, costs, 2), [34463, 50042, 32805])
+        self.assertEqual(stages.ascendancy_cut(ordem, costs, 4), ordem)
+        self.assertEqual(stages.ascendancy_cut(ordem, costs, 0), [])
+
+    def test_ascendancy_costs_read_the_pob_count(self):
+        class FakeLab:
+            def __init__(self):
+                self.counts = iter([1, 2, 2, 3])
+            def set_nodes(self, cls, nodes, asc):
+                pass
+            def tree_context(self):
+                return {"counts": {"ascendancy": next(self.counts), "known": True}}
+        costs = stages.ascendancy_costs(FakeLab(), "Duelist", "Master at Arms", {62386}, [34463, 50042, 32805, 45394])
+        self.assertEqual(costs, {34463: 1, 50042: 1, 32805: 0, 45394: 1})

@@ -1,3 +1,4 @@
+import types
 """Brainstorm (src/lab/brainstorm): estados, edição do fluxo, promoção para a ancora.md e o explorador por conceito.
 
 Tudo com catálogo e mapa falsos numa pasta temporária: não depende do banco importado nem do PoB.
@@ -321,7 +322,7 @@ class BrainstormTest(unittest.TestCase):
     # ---------- montar sozinho ----------
     def _fake_flow(self):
         """PoB falso: Multishot dá +50% sempre; Lasting Toxins (nó de poison) só soma depois que a Splinter aplica veneno."""
-        def flow_runner(lab, skill, cls, level, weapon, hyp, pick, base_config=None):
+        def flow_runner(lab, skill, cls, level, weapon, hyp, pick, base_config=None, **_kw):
             def run(pieces):
                 names = {x["nome"] for x in pieces}
                 v = 100.0 * (1.5 if "Multishot II" in names else 1)
@@ -412,6 +413,27 @@ class BrainstormTest(unittest.TestCase):
                                                        "texto": "The Orb leaves behind a Lightning Infusion Remnant when it expires"}]}
         self.assertTrue(bs.produced_config(orb).get("arcLightningInfused"))
 
+    def test_core_setup_puts_meta_in_group_and_core_skills_turn_on_config(self):
+        """Spell Totem nas peças do núcleo entra no grupo antes da skill; o Orb of Storms do núcleo não é medido, mas a
+        Lightning Infusion que ele gera liga o Arc infundido."""
+        orb_map = [{"verbo": "PRODUCES", "recurso": "lightning infusion", "conceito": "LIGHTNINGINFUSION",
+                    "texto": "The Orb leaves behind a Lightning Infusion Remnant when it expires"}]
+        items = {"t": {"nome": "Spell Totem", "grupo": "SKILL", "tipo": "META", "textos": [], "relacoes": [], "mapa": []},
+                 "o": {"nome": "Orb of Storms", "grupo": "SKILL", "tipo": "SKILL", "textos": [], "relacoes": [], "mapa": orb_map}}
+        idx = types.SimpleNamespace(items=items)
+        state = {"nucleo": {"skills": ["Arc", "Orb of Storms"], "pecas": ["Spell Totem", "peça sem registro"]}}
+        metas, cfg = bs.core_setup(state, idx)
+        self.assertEqual(metas, ["Spell Totem"])
+        self.assertTrue(cfg.get("arcLightningInfused"))
+        self.assertEqual(bs.core_setup({"nucleo": {"skills": ["Arc"], "pecas": []}}, idx), ([], {}))
+
+    def test_class_for_resolves_ascendancy_base_class(self):
+        lab = types.SimpleNamespace(classes={"Druid": {"ascendancies": {"Oracle": 1}}, "Witch": {"ascendancies": {"Lich": 1}}})
+        self.assertEqual(bs.class_for(lab, "Sorceress", "Oracle"), "Druid")
+        self.assertEqual(bs.class_for(lab, "Sorceress", None), "Sorceress")
+        with self.assertRaises(ValueError):
+            bs.class_for(lab, "Druid", "Nada")
+
     def test_auto_resources_follow_the_economy_and_reward_synergy(self):
         """Foco recursos: Caltrops gera maim; o nó de ascendência lê maim e gera poison; o support gasta poison e só vale
         com o nó. Multishot (sem recurso) e o notável ficam de fora."""
@@ -435,7 +457,7 @@ class BrainstormTest(unittest.TestCase):
 
         seen = {}
 
-        def flow_runner(lab, skill, cls, level, weapon, hyp, pick, base_config=None):
+        def flow_runner(lab, skill, cls, level, weapon, hyp, pick, base_config=None, **_kw):
             seen["base"] = base_config
 
             def run(pieces):
