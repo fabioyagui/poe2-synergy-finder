@@ -44,6 +44,13 @@ BUN_FILES = ("bun_extract_file.exe", "libbun.dll", "libooz.dll")
 BUN_DIR = pob_engine.USER_ENGINE_DIR / "tools" / f"bun-{BUN_VERSION}"
 POB_RAW = "https://raw.githubusercontent.com/PathOfBuildingCommunity/PathOfBuilding-PoE2"
 SPEC_REF = "dev"
+# Export da GGG desde a 1.0.0 (commit 73854d1d34, 2026-12-11): sem a lista global `edges` e sem `node.edges`; o arco
+# de cada ligação curva vem em `node.connections`. O passivetree_ggg.lua do PoB 0.23.1/0.24.0 ainda lê `edges`, então a
+# camada usa o script adaptado do PR 2699 do PoB (NavroO/PathOfBuilding-PoE2@884a3193, "Add 1.0 passive tree") para
+# esse formato e o do PoB instalado para o antigo (a base 0_5). Troque quando o PR entrar no dev.
+TREE_SCRIPT_RAW = ("https://raw.githubusercontent.com/NavroO/PathOfBuilding-PoE2/"
+                   "884a319380fa0f976135976aeebf2b664d4ea7fa/src/Export/Scripts/passivetree_ggg.lua")
+TREE_SCRIPT_NAME = "passivetree_ggg-884a3193.lua"
 # Scripts do Export do PoB que geram Data/. statdesc vai primeiro (o "Run All" do PoB faz o mesmo). Ficam de fora
 # passivetree/passivetree_ggg (árvore: build_tree) e assets (imagens; pede ferramentas de DDS).
 DATA_SCRIPTS = ("statdesc", "enums", "bases", "mods", "skills", "minions", "miscdata", "essence", "soulcores", "costs",
@@ -125,9 +132,38 @@ def ggg_tree_commits(limit: int = 10) -> list[dict]:
             for c in data]
 
 
+def export_format(work: Path) -> str:
+    """`edges` (até a 0.5.5: lista global de arestas) ou `connections` (1.0.0+: arcos em `node.connections`)."""
+    with (work / "TreeData" / "data.json").open("rb") as f:
+        head = f.read(4096)
+    # As chaves do topo vêm em ordem alfabética no export: `"edges":` aparece logo depois de `"classes"`.
+    return "edges" if re.search(rb'"edges"\s*:', head) else "connections"
+
+
+def tree_script(work: Path, root: Path | None = None) -> Path | None:
+    """Script passivetree_ggg.lua que entende o export em `work`: o do PoB instalado para o formato `edges`; para o
+    formato `connections`, o do PoB instalado se ele já lê `node.connections`, senão o adaptado (TREE_SCRIPT_RAW),
+    baixado uma vez para SOURCE_DIR/scripts/. None = usar o do PoB instalado."""
+    if export_format(work) == "edges":
+        return None
+    root = root or pob_root()
+    installed = root / "src" / "Export" / "Scripts" / "passivetree_ggg.lua"
+    if "node.connections" in installed.read_text(encoding="utf-8", errors="replace"):
+        return None
+    target = SOURCE_DIR / "scripts" / TREE_SCRIPT_NAME
+    if not target.is_file():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(_get(TREE_SCRIPT_RAW))
+    return target
+
+
 def export_tree(work: Path, version: str, root: Path | None = None) -> Path:
     (work / "TreeData" / version).mkdir(parents=True, exist_ok=True)  # o script do PoB não cria a pasta
-    report = run_tool("export", work, version, root=root)
+    script = tree_script(work, root)
+    args = ["export", work, version]
+    if script is not None:
+        args += ["1332", script]  # distância fixa das ascendências (Ascendancy.dat distanceTree, igual para todas na 0.5)
+    report = run_tool(*args, root=root)
     return Path(report["arquivo"])
 
 
@@ -413,12 +449,135 @@ do
     end
     return raw_open(p, mode, ...)
   end
+  -- Modules/Data.lua do PoB 0.23.1 só tem dados de desarmado (unarmedWeaponData) das 8 classes da 0.5; a árvore 1_0
+  -- da camada traz Duelist (classId 3) e Shadow (4), e CalcSetup faz copyTable(nil) sem eles. Copia do Mercenary (9)
+  -- e do Monk (10) quando faltam. [VERIFY: dano desarmado real das duas classes na 1.0]
+  local UNARMED_LIKE = {{ [3] = 9, [4] = 10 }}
+  local function patch_data()
+    local u = type(data) == "table" and data.unarmedWeaponData
+    if type(u) ~= "table" then return end
+    for new, like in pairs(UNARMED_LIKE) do
+      if u[new] == nil and type(u[like]) == "table" then
+        local copy = {{}}
+        for k, v in pairs(u[like]) do copy[k] = v end
+        u[new] = copy
+      end
+    end
+  end
   loadfile = function(p, ...)
     local c = layered(p)
-    return raw_loadfile(c or p, ...)
+    local fn, err = raw_loadfile(c or p, ...)
+    if fn and type(p) == "string" and p:gsub("\\\\", "/"):match("Modules/Data%.?l?u?a?$") then
+      return function(...)
+        local r = {{ fn(...) }}
+        patch_data()
+        return unpack(r)
+      end
+    end
+    return fn, err
   end
 end
 """
+
+
+# ---------- instalar a árvore da camada num PoB de verdade (o do autor, o do Deck) ----------
+POB_INSTALL_BACKUP = "_backup-finder"
+POB_INSTALL_NOTE = "-- PoE2 Synergy Finder: versão instalada da camada pob-layer (pacote TreeData); backup em TreeData/" + POB_INSTALL_BACKUP
+# O export da GGG traz os sprites em .webp; os anéis de órbita (*orbit*.png) vêm da versão base do PoB instalado.
+PACKAGE_FILES = ("tree.lua", "tree.json")
+
+
+def find_pob_install() -> Path | None:
+    """Pasta do PoB 2 instalado do usuário (a do atalho, não o motor do Finder)."""
+    for env, rel in (("APPDATA", "Path of Building Community (PoE2)"), ("LOCALAPPDATA", r"Programs\Path of Building Community (PoE2)")):
+        base = os.environ.get(env)
+        if base and (Path(base) / rel / "GameVersions.lua").is_file():
+            return Path(base) / rel
+    return None
+
+
+def pack_tree(version: str, dest: Path, layer: Path | None = None) -> Path:
+    """Zipa tree.lua, tree.json e os .webp de TreeData/<version> da camada (sem os anéis de órbita, que o PoB já tem)."""
+    import zipfile
+    src = (layer or LAYER_DIR) / "TreeData" / version
+    if not (src / "tree.lua").is_file():
+        raise LayerError(f"a camada não tem TreeData/{version}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(src.iterdir()):
+            if f.name in PACKAGE_FILES or f.suffix == ".webp":
+                z.write(f, f.name)
+    return dest
+
+
+def install_tree(version: str, pob: Path | None = None, source: Path | None = None, base_version: str = "0_5",
+                 layer: Path | None = None) -> dict:
+    """Copia TreeData/<version> para dentro do PoB instalado (de `source`: pasta ou .zip; padrão: a camada), traz os
+    anéis de órbita de TreeData/<base_version> do próprio PoB e registra a versão no GameVersions.lua dele (backup em
+    TreeData/_backup-finder/). Uma atualização do PoB reescreve o GameVersions.lua: rode de novo depois dela."""
+    import zipfile
+    if not re.fullmatch(r"\d+_\d+[\w]*", version):
+        raise LayerError(f"versão inválida: {version!r}")
+    pob = pob or find_pob_install()
+    if not pob or not (pob / "GameVersions.lua").is_file():
+        raise LayerError("PoB 2 instalado não encontrado: passe --pob <pasta com GameVersions.lua>.")
+    source = source or (layer or LAYER_DIR) / "TreeData" / version
+    target = pob / "TreeData" / version
+    backup = pob / "TreeData" / POB_INSTALL_BACKUP
+    backup.mkdir(parents=True, exist_ok=True)
+    gv = pob / "GameVersions.lua"
+    if not (backup / "GameVersions.lua").is_file() or POB_INSTALL_NOTE not in gv.read_text(encoding="utf-8"):
+        shutil.copy2(gv, backup / "GameVersions.lua")
+    if target.exists():
+        shutil.rmtree(target)
+    target.mkdir(parents=True)
+    if source.is_file() and source.suffix == ".zip":
+        with zipfile.ZipFile(source) as z:
+            names = [n for n in z.namelist() if "/" not in n and "\\" not in n and (n in PACKAGE_FILES or n.endswith(".webp"))]
+            for n in names:
+                (target / n).write_bytes(z.read(n))
+    elif (source / "tree.lua").is_file():
+        for f in source.iterdir():
+            if f.name in PACKAGE_FILES or f.suffix == ".webp":
+                shutil.copy2(f, target / f.name)
+    else:
+        raise LayerError(f"fonte sem tree.lua: {source}")
+    base = pob / "TreeData" / base_version
+    orbits = 0
+    if base.is_dir():
+        for f in base.glob("*orbit*.png"):
+            shutil.copy2(f, target / f.name)
+            orbits += 1
+    text = gv.read_text(encoding="utf-8")
+    if f'"{version}"' not in text:
+        num = float(version.replace("_", ".")) if re.fullmatch(r"\d+_\d+", version) else 99.0
+        text = text.rstrip() + "\n\n" + POB_INSTALL_NOTE + "\n" + f'table.insert(treeVersionList, "{version}")\n' \
+            + f'treeVersions["{version}"] = {{ display = "{version} (GGG preview)", num = {num} }}\n' \
+            + "latestTreeVersion = treeVersionList[#treeVersionList]\n"
+        gv.write_text(text, encoding="utf-8")
+    (backup / "COMO-RESTAURAR.txt").write_text(
+        f"Apagar a pasta TreeData/{version} e copiar GameVersions.lua desta pasta por cima de {gv}\n"
+        f"(ou: python -m src.pob_layer uninstall-tree {version} --pob \"{pob}\").\n", encoding="utf-8")
+    return {"pob": str(pob), "versao": version, "fonte": str(source), "arquivos": len(list(target.iterdir())),
+            "orbitas_copiadas": orbits, "backup": str(backup)}
+
+
+def uninstall_tree(version: str, pob: Path | None = None) -> dict:
+    pob = pob or find_pob_install()
+    if not pob:
+        raise LayerError("PoB 2 instalado não encontrado: passe --pob.")
+    target = pob / "TreeData" / version
+    if target.exists():
+        shutil.rmtree(target)
+    backup = pob / "TreeData" / POB_INSTALL_BACKUP / "GameVersions.lua"
+    gv = pob / "GameVersions.lua"
+    text = gv.read_text(encoding="utf-8")
+    if POB_INSTALL_NOTE in text:
+        text = text.split(POB_INSTALL_NOTE)[0].rstrip() + "\n"
+        gv.write_text(text, encoding="utf-8")
+    elif backup.is_file():
+        shutil.copy2(backup, gv)
+    return {"pob": str(pob), "versao": version, "removida": True}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -439,6 +598,17 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="versões na camada")
     r = sub.add_parser("remove", help="tira uma versão da camada")
     r.add_argument("versao")
+    pk = sub.add_parser("pack-tree", help="zipa TreeData/<versão> da camada (tree.lua, tree.json, .webp) para levar a outro PC")
+    pk.add_argument("versao")
+    pk.add_argument("--saida", help="arquivo .zip (padrão: pob-layer-pacotes/TreeData-<versão>.zip no projeto)")
+    it = sub.add_parser("install-tree", help="instala TreeData/<versão> no PoB 2 do usuário e registra no GameVersions.lua dele")
+    it.add_argument("versao")
+    it.add_argument("--pob", help="pasta do PoB 2 instalado (padrão: %%APPDATA%%/Path of Building Community (PoE2))")
+    it.add_argument("--fonte", help="pasta ou .zip de onde copiar (padrão: a camada; no Deck, o zip do pack-tree)")
+    it.add_argument("--base", default="0_5", help="versão do PoB de onde copiar os anéis de órbita (padrão 0_5)")
+    ut = sub.add_parser("uninstall-tree", help="tira a versão instalada do PoB 2 do usuário e restaura o GameVersions.lua")
+    ut.add_argument("versao")
+    ut.add_argument("--pob")
     a = ap.parse_args(argv)
     if a.cmd == "tree":
         out = build_tree(a.versao, a.ref, a.base, a.base_ref)
@@ -450,6 +620,13 @@ def main(argv: list[str] | None = None) -> int:
         out = ggg_tree_commits()
     elif a.cmd == "remove":
         out = remove_version(a.versao)
+    elif a.cmd == "pack-tree":
+        dest = Path(a.saida) if a.saida else Path(__file__).resolve().parents[1] / "pob-layer-pacotes" / f"TreeData-{a.versao}.zip"
+        out = {"zip": str(pack_tree(a.versao, dest)), "bytes": dest.stat().st_size}
+    elif a.cmd == "install-tree":
+        out = install_tree(a.versao, Path(a.pob) if a.pob else None, Path(a.fonte) if a.fonte else None, a.base)
+    elif a.cmd == "uninstall-tree":
+        out = uninstall_tree(a.versao, Path(a.pob) if a.pob else None)
     else:
         out = status()
     print(json.dumps(out, indent=2, ensure_ascii=False))

@@ -1,6 +1,9 @@
 -- PoE2 Synergy Finder: árvore de passivas a partir do export oficial da GGG, antes do PoB novo sair.
 -- Roda fora do motor (luajit solto, com o runtime do PoB no cpath). Comandos:
---   export  <pob_root> <work_root> <versão> [distância_asc]  roda Export/Scripts/passivetree_ggg.lua do próprio PoB;
+--   export  <pob_root> <work_root> <versão> [distância_asc] [script]
+--                                                            roda Export/Scripts/passivetree_ggg.lua do próprio PoB
+--                                                            (ou o `script` dado: o export da 1.0 não tem mais `edges`
+--                                                            e pede o script adaptado do PoB dev);
 --                                                            lê <work_root>/TreeData/{data.json,assets} e grava
 --                                                            <work_root>/TreeData/<versão>/tree.lua
 --   delta   <pob_root> <ggg_antigo.lua> <pob_antigo.lua> <saída.lua>
@@ -70,7 +73,8 @@ if cmd == "export" then
   function GetWorkDir() return work .. "/Export" end
   -- Ascendancy.dat só dá distanceTree, que posiciona o desenho da ascendência; sem os arquivos do jogo, distância fixa.
   function dat() return { GetRow = function() return { distanceTree = distance } end } end
-  local src = assert(io.open(pob .. "/src/Export/Scripts/passivetree_ggg.lua", "r")):read("*a")
+  local script = (arg[6] and arg[6] ~= "") and arg[6] or (pob .. "/src/Export/Scripts/passivetree_ggg.lua")
+  local src = assert(io.open(script, "r")):read("*a")
   local n
   src, n = src:gsub('local version = "[%w_]+"', 'local version = "' .. version .. '"', 1)
   assert(n == 1, "passivetree_ggg.lua mudou: não achei a linha da versão")

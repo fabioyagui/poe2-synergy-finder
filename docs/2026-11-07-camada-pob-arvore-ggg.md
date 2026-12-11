@@ -87,3 +87,48 @@ Limites:
   mão. Uma gem nova da 1.0 sai com os números do cliente, mas sem o tratamento especial que o PoB ainda não
   escreveu.
 - **Dia do patch:** é preciso o cliente atualizado (o Steam baixa no lançamento) e rodar `data` de novo.
+
+## Export 1.0.0 sem `edges` (2026-12-11)
+
+O commit `73854d1d34` ("1.0.0 preview", 2026-12-11 00:09 UTC) mudou o formato do export: saíram a lista global `edges` e
+o `node.edges`; o arco de cada ligação curva agora vem em `node.connections` (`{to, orbit, orbitX, orbitY}`), e as
+ligações retas são só o `out`. O `passivetree_ggg.lua` do PoB 0.23.1 (e do 0.24.0) ainda lê `edges`, e o vigia falhou
+em `passivetree_ggg.lua:362: attempt to get length of field 'edges'`.
+
+- `pob_layer.export_format(work)` lê o `data.json` e diz `edges` (até a 0.5.5) ou `connections` (1.0.0+).
+- `pob_layer.tree_script(work)` escolhe o script: o do PoB instalado para o formato antigo (a base 0_5 continua sendo
+  exportada com ele) ou, quando o instalado ainda não lê `node.connections`, o script adaptado do PR 2699 do PoB
+  (`NavroO/PathOfBuilding-PoE2@884a3193`, "Add 1.0 passive tree"), baixado uma vez para `pob-layer-src/scripts/`.
+  Quando o PR entrar no `dev` e o PoB instalado for atualizado, o instalado volta a ser usado sozinho.
+- `synergy_layer_tree.lua export` aceita o script como 6º argumento; a distância das ascendências passa a 1332
+  (o `distanceTree` do Ascendancy.dat, igual para todas na 0.5), o valor que o PR usa.
+
+Resultado da primeira montagem (`tree --versao 1_0 --ref 73854d1d34 --base 0_5 --base-ref bd87e6512c`): 5422 nós,
+10 classes, 26 ascendências (Assassin, Infiltrator, Knight e Master at Arms incluídos), 38 keystones, 1326 notables;
+902 das 913 correções do PoB sobre a 0_5 reaplicadas, 0 conflitos, 21 nós da 0_5 que a 1.0 não tem mais. Uma build
+nova no lab já abre em `treeVersion 1_0`. Limites herdados do PR: 15,8% das linhas de stat o parser do PoB 0.23.1 não
+entende (mecânicas novas: Infusions, Surpassing, Boosted, Ambush...), e os nós de estilo do Master at Arms
+(19007/19993/20051) não estão no export, então os notables que dependem deles alocam sem escolher o estilo.
+
+### Duelist e Shadow no cálculo (mesmo dia)
+
+Com a árvore 1_0, `set_tree` para Duelist (classId 3) ou Shadow (4) quebrava em `Modules/Common.lua:423: bad argument
+#1 to 'pairs'`: o `CalcSetup.lua` faz `copyTable(data.unarmedWeaponData[classId])` e o `Modules/Data.lua` do PoB
+0.23.1 (e do `dev` em 2026-12-11) só tem o desarmado das 8 classes da 0.5. `Modules/` não é prefixo da camada, então o
+prelúdio (`pob_layer.lua_prelude`) embrulha o `loadfile` de `Modules/Data.lua` e, depois de rodar o módulo, copia o
+desarmado do Mercenary (9) para o Duelist e o do Monk (10) para o Shadow quando faltam [VERIFY: dano desarmado real das
+duas classes]. Conferido no lab: Duelist Master at Arms L70 abre, e alocar o caminho do início da ascendência até Karui
+Artefacts (Armour and Evasion, Formative Years, Attack Damage, Traditions of Combat) sobe a vida de 943 para 1153 (os
++200 do nó); a linha "Attacks gain added Physical damage equal to 15% of their Life Cost" fica entre as que o parser do
+PoB 0.23.1 não lê.
+
+### Ver a árvore no PoB 2 do usuário (mesmo dia)
+
+A camada só vale para o motor do Finder. Para desenhar a árvore no PoB 2 instalado (o do atalho, em
+`%APPDATA%\Path of Building Community (PoE2)`), `python -m src.pob_layer install-tree 1_0` copia `tree.lua`, `tree.json` e
+os sprites `.webp` para `TreeData/1_0` do PoB, traz os anéis de órbita (`*orbit*.png`) de `TreeData/0_5` dele e acrescenta
+a versão ao `GameVersions.lua` (backup e `COMO-RESTAURAR.txt` em `TreeData/_backup-finder/`); `uninstall-tree 1_0`
+desfaz. Uma atualização do PoB reescreve o `GameVersions.lua`: rodar `install-tree` de novo depois dela. Para outro PC
+sem o motor (o Deck), `pack-tree 1_0` zipa a versão em `pob-layer-pacotes/TreeData-1_0.zip` (7 MB, rastreado no git) e
+lá `install-tree 1_0 --fonte pob-layer-pacotes/TreeData-1_0.zip`. Conferido em 2026-12-11 no PoB 0.23.1: a aba Tree abre
+em `1_0 (GGG preview)` com 0/123 pontos e as 26 ascendências no anel.
