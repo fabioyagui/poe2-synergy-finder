@@ -249,6 +249,12 @@
   }
 
   document.addEventListener('farm:tab', e => show(e.detail));
+  // A página Mecânicas (conhecimento.js) abre o registro de uma mecânica aqui: `farm:mech` com o id do catálogo.
+  document.addEventListener('farm:mech', async e => {
+    openMech = e.detail || null;
+    try { await load(); renderMechs(); } catch (err) { el('fmMechs').innerHTML = `<p class="data-error">${h(err.message)}</p>`; }
+    document.querySelector(`[data-mech-card="${openMech}"]`)?.scrollIntoView({block: 'start', behavior: 'smooth'});
+  });
   document.addEventListener('DOMContentLoaded', () => {
     if (!el('fmMechs')) return;
     el('fmMasters').addEventListener('click', e => {

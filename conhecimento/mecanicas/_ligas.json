@@ -1,0 +1,29 @@
+{
+ "atual": {
+  "nome": "Conquerors of Wraeclast",
+  "versao": "1.0.0",
+  "inicio": "2026-12-11",
+  "mecanica": "conquerors-of-wraeclast",
+  "notas": "c683"
+ },
+ "historico": [
+  {
+   "nome": "Runes of Aldur",
+   "versao": "0.5.0",
+   "inicio": "2026-05-30",
+   "fim": "2026-09-05",
+   "mecanica": "runes-of-aldur",
+   "destino": "removida",
+   "notas": "3932540"
+  },
+  {
+   "nome": "Forbidden Rites",
+   "versao": "0.5.5",
+   "inicio": "2026-09-05",
+   "fim": "2026-12-11",
+   "mecanica": "forbidden-rites-wildwood",
+   "destino": "pendente",
+   "notas": "4000864"
+  }
+ ]
+}

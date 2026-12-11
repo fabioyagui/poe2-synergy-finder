@@ -233,7 +233,8 @@ def make_handler(application):
                         '/workbench.css':('workbench.css','text/css; charset=utf-8'),
                         '/farm.js':('farm.js','application/javascript; charset=utf-8'),'/farm.css':('farm.css','text/css; charset=utf-8'),
                         '/farm-atlas.js':('farm-atlas.js','application/javascript; charset=utf-8'),'/farm-atlas.css':('farm-atlas.css','text/css; charset=utf-8'),
-                        '/brainstorm.js':('brainstorm.js','application/javascript; charset=utf-8'),'/brainstorm.css':('brainstorm.css','text/css; charset=utf-8')}
+                        '/brainstorm.js':('brainstorm.js','application/javascript; charset=utf-8'),'/brainstorm.css':('brainstorm.css','text/css; charset=utf-8'),
+                        '/conhecimento.js':('conhecimento.js','application/javascript; charset=utf-8'),'/conhecimento.css':('conhecimento.css','text/css; charset=utf-8')}
                 if p.path.startswith('/game-art/') and p.path.endswith('.png'):
                     from src.farm import gamedata as farm_gamedata
                     f=farm_gamedata.art_file(p.path[len('/game-art/'):-4])
@@ -272,6 +273,10 @@ def make_handler(application):
                 if path.startswith('/api/farm/'):
                     from src.farm import service as farm_service
                     return self.json(farm_service.handle(path[len('/api/farm/'):],body))
+                if path.startswith('/api/conhecimento/'):
+                    # Fichas das mecânicas de liga (conhecimento/mecanicas/*.md, src/conhecimento.py); notas do autor em private/.
+                    from src import conhecimento
+                    return self.json(conhecimento.handle(path[len('/api/conhecimento/'):],body))
                 if path=='/api/import':return self.json(application.jobs.start(body.get('kind'),body.get('folder','')),202)
                 if path=='/api/workbench/visual':return self.json(workbench.visual_context())
                 if path=='/api/workbench/calcs':return self.json(workbench.calcs(body))

@@ -88,12 +88,13 @@ async function importPob(){
 
 
 function setAppMode(mode){
-  const buildMode=mode==='build',libraryMode=mode==='library',farmMode=mode==='farm',brainstormMode=mode==='brainstorm';
+  const buildMode=mode==='build',libraryMode=mode==='library',farmMode=mode==='farm',brainstormMode=mode==='brainstorm',kbMode=mode==='conhecimento';
   $('buildWorkspace').hidden=!buildMode;
   $('buildLibraryWorkspace').hidden=!libraryMode;
   $('farmWorkspace').hidden=!farmMode;
   $('brainstormWorkspace').hidden=!brainstormMode;
-  if(buildMode||libraryMode||farmMode||brainstormMode){
+  $('conhecimentoWorkspace').hidden=!kbMode;
+  if(buildMode||libraryMode||farmMode||brainstormMode||kbMode){
     $('welcome').hidden=true;$('workspace').hidden=true;
   }else{
     $('welcome').hidden=!!status?.entities;$('workspace').hidden=!status?.entities;
@@ -973,7 +974,7 @@ function rawNotice(e){return e.availability==='released'?'':`<div class="availab
 async function refreshStatus(){
   status=await api('/api/status');await refreshCurrentPob();$('appVersion').textContent='v'+status.app_version;
   $('dataLabel').textContent=status.entities?`${fmt(status.entities)} entidades · v${status.app_version}`:'Nenhuma base importada';
-  const nonFinder=!$('buildWorkspace').hidden||!$('buildLibraryWorkspace').hidden||!$('farmWorkspace').hidden||!$('brainstormWorkspace').hidden;
+  const nonFinder=!$('buildWorkspace').hidden||!$('buildLibraryWorkspace').hidden||!$('farmWorkspace').hidden||!$('brainstormWorkspace').hidden||!$('conhecimentoWorkspace').hidden;
   $('welcome').hidden=nonFinder||status.entities>0;$('workspace').hidden=nonFinder||!status.entities;
   $('sourceSummary').textContent=`${fmt(status.counts.SKILL)} skills · ${fmt(status.counts.META)} meta · ${fmt(status.counts.SUPPORT)} supports · ${fmt(status.tree_import?.diagnostics?.nodes)} nós da árvore`;
   renderAscendancies();

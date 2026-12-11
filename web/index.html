@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PoE2 · Synergy Finder</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><link rel="stylesheet" href="/tree-sim.css"><script src="/tree-sim.js" defer></script><script src="/workbench.js" defer></script>
-<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/farm.css"><script src="/farm.js" defer></script><link rel="stylesheet" href="/farm-atlas.css"><script src="/farm-atlas.js" defer></script><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script>
+<link rel="stylesheet" href="/workbench.css"><link rel="stylesheet" href="/farm.css"><script src="/farm.js" defer></script><link rel="stylesheet" href="/farm-atlas.css"><script src="/farm-atlas.js" defer></script><link rel="stylesheet" href="/brainstorm.css"><script src="/brainstorm.js" defer></script><link rel="stylesheet" href="/conhecimento.css"><script src="/conhecimento.js" defer></script>
 <link rel="stylesheet" href="/vendor/xterm.css"><link rel="stylesheet" href="/terminal.css"><script src="/vendor/xterm.js" defer></script><script src="/vendor/addon-fit.js" defer></script><script src="/terminal.js" defer></script>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><div class="brandmark" aria-hidden="true">◇</div><div><strong>POE2 <span>SYNERGY FINDER</span></strong><small>DADOS + POB · <span id="appVersion">0.19.5</span></small></div></div>
-  <div class="top-actions"><span class="connection" id="dataLabel">Lendo base local…</span><button id="openBuildLibrary" class="secondary">Builds</button><button id="openCurrentBuild" class="secondary build-button" hidden>Build atual</button><button id="openBrainstorm" class="secondary" title="Fluxo da build antes do lab e do juiz: núcleo, keywords, vetores, defesa">Brainstorm</button><button id="openFarm" class="secondary">Farm</button><button id="openPob" class="secondary">Importar PoB</button><button id="openCodex" class="secondary">Codex MCP</button><button id="openTerminal" class="secondary">Terminal</button><button id="openData" class="secondary">Base de dados</button></div>
+  <div class="top-actions"><span class="connection" id="dataLabel">Lendo base local…</span><button id="openBuildLibrary" class="secondary">Builds</button><button id="openCurrentBuild" class="secondary build-button" hidden>Build atual</button><button id="openBrainstorm" class="secondary" title="Fluxo da build antes do lab e do juiz: núcleo, keywords, vetores, defesa">Brainstorm</button><button id="openFarm" class="secondary">Farm</button><button id="openConhecimento" class="secondary" title="Fichas das mecânicas de liga: o que é, como entrar, setup, como rodar, o que cai, dicas e fontes">Mecânicas</button><button id="openPob" class="secondary">Importar PoB</button><button id="openCodex" class="secondary">Codex MCP</button><button id="openTerminal" class="secondary">Terminal</button><button id="openData" class="secondary">Base de dados</button></div>
 </header>
 <div id="toast" role="status" hidden></div>
 <section id="jobPanel" class="job-panel" hidden aria-live="polite">
@@ -164,6 +164,20 @@
   </div>
 </section>
 
+<section id="conhecimentoWorkspace" class="kb-workspace" hidden>
+  <div class="build-page-head">
+    <div><span class="eyebrow">MECÂNICAS</span><h1>Mecânicas de liga</h1><p class="muted">Uma ficha por mecânica do Path of Exile 2: o que é, como entrar, setup, como rodar, o que cai, dicas e as fontes com data. Texto editável aqui e à mão em <code>conhecimento/mecanicas/</code>; o que ainda não foi confirmado no jogo leva [VERIFY]. As suas observações ficam em <code>private/</code>, fora do git.</p></div>
+    <div class="build-page-actions"><button id="kbBack" class="secondary">← Voltar ao Finder</button></div>
+  </div>
+  <div id="kbLeague" class="kb-league"></div>
+  <div class="kb-body">
+    <aside class="kb-side">
+      <div class="kb-side-tools"><input id="kbSearch" placeholder="Filtrar mecânicas…" aria-label="Filtrar mecânicas"></div>
+      <div id="kbList" class="kb-list"><p class="muted">Lendo as fichas…</p></div>
+    </aside>
+    <div id="kbSheet" class="kb-sheet"><div class="empty-results">Escolha uma mecânica na lista.</div></div>
+  </div>
+</section>
 <section id="brainstormWorkspace" class="bs-workspace" hidden>
   <div class="build-page-head">
     <div><span class="eyebrow">ANTES DO LAB E DO JUIZ</span><h1>Brainstorm</h1><p class="muted">Monte o fluxo da build como uma cadeia de escolhas: a interação do núcleo, as keywords da skill, os vetores de escala de cada keyword, o que foi validado e, por último, a defesa. Cada clique abre todas as opções da base com as tags e a semântica; nada aqui reprova.</p></div>
