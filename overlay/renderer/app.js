@@ -109,7 +109,11 @@
     // forward search
     const forwardLimit = isTown ? Math.min(n, state.idx + 8) : n;
     for (let i = state.idx; i < forwardLimit; i++) {
-      if (stepMatches(state.steps[i], ev)) return i;
+      const s = state.steps[i];
+      if (stepMatches(s, ev)) return i;
+      // Ida à cidade no meio do caminho (vender, portal): não pula uma zona obrigatória ainda não visitada.
+      // Caso de origem: Ato 4, de Shrike Island a Kingsmarch pulava Abandoned Prison e Solitary Confinement (a4-09).
+      if (isTown && !TOWNS.has(s.area) && s.req === 'req' && !state.visited.has(s.area)) return -1;
     }
     if (isTown) return -1;
     // backward: only the immediately previous step (re-entering a zone you just left).
@@ -637,7 +641,7 @@
       if (news.length) h += `<div class="it-line"><span class="it-new">NEW from here</span> ${news.map((t) => esc(t.cat + ': ' + t.t)).join(' · ')}</div>`;
       if (a.bench) h += `<div class="it-line">🔨 Crafting bench: <b>${esc(a.bench)}</b></div>`;
       const k = gearKit(step);
-      if (k) h += GL.sectionHtml(k, state.steps, idx, lv, { equip: ((ficha.data || {}).equipamento) || null });
+      if (k) h += GL.sectionHtml(k, state.steps, idx, lv, { equip: ((ficha.data || {}).equipamento) || null, physOnly: /bleed|blood/i.test((guideCur() || {}).name || '') });
       const fk = flaskKit(step, k);
       if (fk) h += `<div class="it-line gear-sub">FLASKS & CHARMS</div>` + window.FlaskLib.sectionHtml(fk, state.steps, idx, lv, { equip: ((ficha.data || {}).equipamento) || null, act: step.act });
       const notes = GL ? GL.notesFor(step.area, k) : (ITEMS.zoneNotes[step.area] || []).map((n) => ({ t: n.t || n }));
@@ -1083,6 +1087,31 @@
   // Guia do Mobalytics por link (2026-12-05): o main lê a página numa janela escondida, o Finder grava o guia (guides.js) e
   // gera a build por etapas; depois o painel segue a build nova e as janelas recarregam para ver o guia.
   let importingGuide = false;
+  async function removeGuide(slug) {
+    if (importingGuide || !slug) return;
+    importingGuide = true;
+    try {
+      const r = await window.overlay.finderPost('/api/guide/remove', { slug });
+      if (!r || r.ok === false || r.error) { showToast('Remover guia: ' + ((r && (r.erro || r.error)) || 'o Finder não respondeu (ele precisa estar aberto)')); return; }
+      if (state.cfg.buildGuide === slug) await window.overlay.setConfig({ buildGuide: null });
+      showToast('Guia removido. Recarregando…');
+      setTimeout(() => window.overlay.reloadAll(), 800);
+    } finally { importingGuide = false; syncPanel(); }
+  }
+  // atualizar = ler de novo no site e regenerar só o guia do overlay (sem refazer a build por etapas no PoB)
+  async function updateGuide(url) {
+    if (importingGuide || !url) return;
+    importingGuide = true;
+    showToast('Lendo o guia no Mobalytics…');
+    try {
+      const f = await window.overlay.guideFetch(url);
+      if (!f || f.ok === false) { showToast('Guia: ' + ((f && f.erro) || 'não li a página')); return; }
+      const r = await window.overlay.finderPost('/api/guide/import', { url: f.url, doc: f.doc, stages: false });
+      if (!r || r.ok === false || r.error) { showToast('Guia: ' + ((r && (r.erro || r.error)) || 'o Finder não respondeu (ele precisa estar aberto)')); return; }
+      showToast(`Guia ${r.nome} atualizado: ${(r.variantes || []).length} variantes. Recarregando…`);
+      setTimeout(() => window.overlay.reloadAll(), 800);
+    } finally { importingGuide = false; syncPanel(); }
+  }
   async function importGuide(url) {
     if (importingGuide) return;
     importingGuide = true;
@@ -1591,7 +1620,7 @@
     { const h = state.cfg.hud || {}; $('hudOn').checked = h.on !== false; $('hudPos').value = h.pos || 'bottom'; $('hudSize').value = h.size || 1; $('hudOpacity').value = h.opacity == null ? 0.85 : h.opacity; $('hudRegex').checked = h.regex !== false; }
     $('panelOn').checked = !state.cfg.panel || state.cfg.panel.on !== false;
     const hk = $('hotkeys'); hk.innerHTML = '';
-    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar', toggleGear: 'Módulo de gear sobre o jogo (tabela trocar/procurar): ligar/desligar', copyRegex: 'Copiar a regex da loja (a do HUD e da barra do painel)' };
+    const labels = { next: 'Próximo passo', prev: 'Passo anterior', toggleVisible: 'Mostrar/ocultar', toggleAll: 'Esconder/mostrar tudo sobre o jogo', toggleRot: 'Cartão da rotação sobre o jogo', toggleFiltro: 'Faixa das cores do filtro sobre o jogo: ligar/desligar', toggleFiltroDetalhe: 'Faixa do filtro: fixar/soltar a tabela de cores', toggleFiltroHover: 'Faixa do filtro: ativo (o mouse abre a tabela) / bloqueado', toggleClickThrough: 'Travar (clique atravessa)', toggleCompact: 'Compacto', resetTimer: 'Zerar/iniciar timer', settings: 'Configurações', compassNext: 'Bússola: achei o marco', compassPrev: 'Bússola: voltar um marco', toggleCompass: 'Bússola: ligar/desligar', togglePanel: 'Painel no 2º monitor: abrir/fechar', toggleHud: 'HUD mínimo (linha na borda da tela): ligar/desligar', toggleGear: 'Módulo de gear sobre o jogo (tabela trocar/procurar): ligar/desligar', copyRegex: 'Copiar a regex da loja (a do HUD e da barra do painel)' };
     Object.entries(state.cfg.hotkeys).forEach(([k, v]) => {
       const l = document.createElement('label');
       l.innerHTML = `${labels[k] || k}<input type="text" data-hk="${k}" value="${esc(v)}">`;
@@ -1726,6 +1755,8 @@
       else if (c.a === 'genStages') generateStages(c.path || null);
       else if (c.a === 'itemPreview') previewItem(c.text || null);
       else if (c.a === 'guideImport') importGuide(c.url);
+      else if (c.a === 'guideRemove') removeGuide(c.slug);
+      else if (c.a === 'guideUpdate') updateGuide(c.url);
       else if (c.a === 'itemPreviewClear') { itemPreview.data = null; itemPreview.error = null; itemPreview.text = null; syncPanel(); }
       else if (c.a === 'stages') loadStages();
       else if (c.a === 'regex') loadRegexBuilds();

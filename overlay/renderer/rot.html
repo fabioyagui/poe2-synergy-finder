@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>PoE2 Rush Overlay: Rotação</title>
+<style>
+/* Cartão da rotação sobre o jogo (2026-12-12): a ordem dos botões da build, do guia (`rot` em guides.js, vindo de
+   `rotacao` no passos.json). Janela igual à do gear: nunca recebe clique. Desenhado para 1080 de altura; rot.js
+   aplica zoom = altura da tela / 1080 x o tamanho (config rot.size). Vermelho = o ponto em que a sequência quebra. */
+:root { --text:#e7e4dc; --muted:#9a978d; --gold:#d7b65c; --gold2:#f1d58a; --red:#ff6f66; --red2:#e5534b; --blood:#e0605a; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:100%; height:100%; overflow:hidden; background:transparent; font-family:"Segoe UI","Segoe UI Symbol","Noto Sans",Arial,sans-serif; color:var(--text); user-select:none; }
+body.off #card { display:none; }
+#card { position:absolute; top:var(--top, 300px); left:14px; width:300px; background:rgba(14,14,18,0.86); border:1px solid rgba(215,182,92,0.4); border-radius:10px; box-shadow:0 6px 22px rgba(0,0,0,0.5); font-size:13.5px; line-height:18px; overflow:hidden; }
+#card.right { left:auto; right:14px; }
+.hd { display:flex; align-items:baseline; gap:8px; padding:5px 10px 4px; border-bottom:1px solid rgba(215,182,92,0.3); background:rgba(215,182,92,0.08); }
+.hd b { color:var(--gold); font-size:11.5px; letter-spacing:1.6px; text-transform:uppercase; font-weight:700; }
+.hd span { color:var(--gold2); font-weight:600; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st { display:grid; grid-template-columns:20px 1fr; gap:0 8px; align-items:start; padding:4px 10px; border-top:1px solid rgba(255,255,255,0.06); }
+.st:first-of-type { border-top:0; }
+.st .i { width:20px; height:20px; border-radius:50%; border:1px solid rgba(215,182,92,0.55); color:var(--gold2); font-size:11.5px; font-weight:700; line-height:18px; text-align:center; font-variant-numeric:tabular-nums; }
+.st .s { color:var(--text); font-weight:600; font-size:14.5px; }
+.st .n { display:block; color:var(--muted); font-size:12px; line-height:15px; }
+.st.fim .i { background:var(--gold); border-color:var(--gold); color:#17130a; }
+.st.fim .s { color:var(--gold2); }
+.gap { padding:3px 10px 3px 38px; border-top:1px solid rgba(229,83,75,0.45); border-bottom:1px solid rgba(229,83,75,0.45); background:rgba(229,83,75,0.14); color:var(--red); font-size:11.5px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; }
+.alt { padding:4px 10px 5px; border-top:1px solid rgba(215,182,92,0.3); font-size:12px; line-height:16px; color:#cfcbbf; }
+.alt b { color:var(--gold); font-size:10.5px; letter-spacing:1.2px; text-transform:uppercase; margin-right:6px; }
+.ft { padding:4px 10px 5px; border-top:1px solid rgba(255,255,255,0.08); font-size:11.5px; line-height:15px; color:var(--muted); }
+.ft kbd { font:10.5px Consolas,monospace; color:var(--text); border:1px solid rgba(255,255,255,0.2); border-radius:4px; padding:0 4px; }
+</style>
+</head>
+<body class="off">
+<div id="card"></div>
+<script src="data/guides.js"></script>
+<script src="rot.js"></script>
+</body>
+</html>

@@ -22,6 +22,13 @@ contextBridge.exposeInMainWorld('overlay', {
   // módulo de gear sobre o jogo (renderer/gear.js): recebe o estado do main
   onGear: (cb) => ipcRenderer.on('gear:state', (_e, st) => cb(st)),
   gearReady: () => ipcRenderer.send('gear:ready'),
+  // cartão da rotação sobre o jogo (renderer/rot.js): recebe o estado do main
+  onRot: (cb) => ipcRenderer.on('rot:state', (_e, st) => cb(st)),
+  rotReady: () => ipcRenderer.send('rot:ready'),
+  // faixa das cores do filtro sobre o jogo (renderer/filtro.js): recebe o estado do main
+  onFiltro: (cb) => ipcRenderer.on('filtro:state', (_e, st) => cb(st)),
+  onFiltroCursor: (cb) => ipcRenderer.on('filtro:cursor', (_e, pt) => cb(pt)),
+  filtroReady: () => ipcRenderer.send('filtro:ready'),
   // a regex que a barra do painel mostra (o modo escolhido nela): o HUD mostra a mesma e Ctrl+Alt+R copia
   regexCurrent: (r) => ipcRenderer.send('regex:current', r),
   onClickThrough: (cb) => ipcRenderer.on('click-through', (_e, on) => cb(on)),

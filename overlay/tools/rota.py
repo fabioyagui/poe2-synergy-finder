@@ -82,6 +82,15 @@ def main() -> int:
                             r["r"].append(rec)
                         st["quests"] = [qid]
                         st["reward"] = rec   # o que esta entrega dá (rewards.js guarda a união de todas as entregas da quest)
+                elif rec and rec.lower() != "none":
+                    # passo sem quest (baú, altar, raro de zona): a recompensa sumia; entra com o começo do título como nome
+                    nome = re.split(r"[:(]", p["title"])[0].strip()[:48] or areas[aid]["n"]
+                    qid = "%sx-%s" % (prefix, slug(nome))
+                    r = rewards.setdefault(qid, {"n": nome, "act": act, "r": []})
+                    if rec not in r["r"]:
+                        r["r"].append(rec)
+                    st["quests"] = [qid]
+                    st["reward"] = rec
                 st["title"] = p["title"]
                 if p.get("boss"):
                     st["boss"] = p["boss"]

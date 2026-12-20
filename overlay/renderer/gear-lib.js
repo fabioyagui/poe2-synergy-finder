@@ -175,7 +175,7 @@
       const next = tl.find((r) => r.rec && r.lv > lv) || null;
       const at = next ? firstReach(steps, next.lv) : -1;
       const it = equippedFor(equip, cls, k);
-      const have = it ? bases(classOfBase(it.base) || cls).find((r) => r.n.toLowerCase() === String(it.base || '').toLowerCase()) || null : null;
+      const have = it ? (baseRow(it.base) || {}).row || null : null;   // item mágico traz prefixo e sufixo no nome: a base é a mais longa contida
       const factor = ARMOUR.has(cls) ? JUMP_ARMOUR : JUMP;
       let state = 'procurar', why = '';
       if (it && have && rec) {
@@ -214,6 +214,81 @@
     h += `<div class="${cl} muted small">kit: ${k.classes.map(label).join(', ')}${k.def.length ? ' · defence ' + k.def.map((d) => DEF_LABEL[d] || d).join('/') : ''} · ${esc(src)}${sem ? ' · no character sheet: red = the swap lands in ' + esc(zoneOf(steps[idx])) : ' · red = the equipped piece is behind a base that already drops'}. A base drops in areas of level >= its drop level (RePoE); the affix is a separate roll.</div>`;
     return h;
   }
+  /* ---------- De onde vem o próximo ganho de dano (2026-12-12) ----------
+     Conta só o lado da arma, com o que a ficha traz: base (ITEMS.bases) + afixos locais da arma + "Adds # to # ... Damage to
+     Attacks" das outras peças. Não é o PoB: sem skill, árvore nem supports. Serve para ordenar "o que trocar primeiro".
+     opts.physOnly: a build só lê o hit físico (bleed): dano elemental fica fora da conta e vira aviso. */
+  function baseRow(name) {
+    const n = String(name || '').toLowerCase(); let hit = null;
+    Object.entries(items().bases || {}).forEach(([cls, rows]) => rows.forEach((r) => { const b = r.n.toLowerCase(); if ((n === b || n.includes(b)) && (!hit || b.length > hit.row.n.length)) hit = { cls, row: r }; }));
+    return hit;
+  }
+  const modsOf = (it) => [].concat(it.implicitos || [], it.explicitos || [], it.mods_runa || [], it.encantos || []);
+  function weaponEst(row, it, physOnly) {
+    let flat = 0, inc = 0, ele = 0, as = 0;
+    modsOf(it || {}).forEach((m) => {
+      let x;
+      if ((x = /^Adds (\d+) to (\d+) Physical Damage$/i.exec(m))) flat += (+x[1] + +x[2]) / 2;
+      else if ((x = /^Adds (\d+) to (\d+) (Fire|Cold|Lightning|Chaos) Damage$/i.exec(m))) ele += (+x[1] + +x[2]) / 2;
+      else if ((x = /^(\d+)% increased Physical Damage/i.exec(m))) inc += +x[1];
+      else if ((x = /^(\d+)% increased Attack Speed/i.exec(m))) as += +x[1];
+    });
+    const phys = (row.dmg + flat) * (1 + inc / 100);
+    return { phys, ele, flat, inc, hit: phys + (physOnly ? 0 : ele), aps: row.aps * (1 + as / 100) };
+  }
+  function damageTips(k, steps, idx, lv, equip, opts) {
+    const o = opts || {}; const eq = (equip || []).filter((it) => it.tipo === 'gear');
+    const wc = k && k.classes.find((c) => MARTIAL.has(c) && c !== 'Quiver');
+    if (!wc || !eq.length) return [];
+    const tips = []; const pct = (g) => `+${Math.round(g * 100)}%`;
+    const w = eq.find((it) => it.slot === 'Weapon');
+    const off = eq.find((it) => it.slot === 'Offhand' && (baseRow(it.base) || {}).cls && MARTIAL.has(baseRow(it.base).cls));
+    const tl = timeline(k, wc); const recs = tl.filter((r) => r.rec && r.lv <= lv); const rec = recs[recs.length - 1] || null;
+    const next = tl.find((r) => r.rec && r.lv > lv) || null;
+    const affRow = (items().thresholds || []).filter((t) => t.cat === 'Weapon' && t.lv <= lv + 2).pop();
+    const affLow = affRow ? +((/(\d+)-\d+% increased Physical/.exec(affRow.t) || [])[1] || 0) : 0;
+    // "Adds # to # X Damage to Attacks" fora da arma: soma no hit de todo ataque
+    const FLAT_SLOTS = { Gloves: 'Gloves', Ring: 'Ring 1', Ring2: 'Ring 2' };
+    let gflat = 0, gele = 0; const withFlat = [], perSlot = [];
+    eq.forEach((it) => { if (/^(Weapon|Offhand)[23]?$/.test(it.slot || '')) return; let s = 0;
+      modsOf(it).forEach((m) => { const x = /^Adds (\d+) to (\d+) (Physical|Fire|Cold|Lightning|Chaos) Damage to Attacks$/i.exec(m); if (!x) return; const v = (+x[1] + +x[2]) / 2; if (/physical/i.test(x[3])) { gflat += v; s += v; } else gele += v; });
+      if (s && FLAT_SLOTS[it.slot]) { withFlat.push(it.slot); perSlot.push(s); } });
+    const extra = gflat + (o.physOnly ? 0 : gele);
+    const hw = w ? baseRow(w.base) : null;
+    if (!w) tips.push({ gain: 9, t: `No weapon in the main hand on the character sheet${rec ? `: look for <b>${esc(rec.n)}</b> (${esc(fmt(rec))})` : ''}.` });
+    else if (!hw || !hw.row.dmg) tips.push({ gain: 0, t: `<b>${esc(w.base)}</b>: base not in the data, no estimate. Compare its tooltip with ${rec ? `<b>${esc(rec.n)}</b> (${esc(fmt(rec))})` : 'the bases in the table'}.` });
+    else {
+      const cur = weaponEst(hw.row, w, o.physOnly); const curDps = (cur.hit + extra) * cur.aps;
+      const other = hw.cls !== wc ? ` The guide uses <b>${esc(label(wc))}</b>; you hold a ${esc(label(hw.cls))}${off ? ' (main hand only, off hand not counted)' : ''}.` : '';
+      if (rec && rec.n !== hw.row.n) {
+        const white = (rec.dmg + extra) * rec.aps / curDps - 1;
+        const magic = affLow ? (rec.dmg * (1 + affLow / 100) + extra) * rec.aps / curDps - 1 : white;
+        const at = firstReach(steps, rec.lv); const where = at >= 0 ? ` Drops since ${esc(zoneOf(steps[at]))} ${zoneLv(steps[at])}.` : '';
+        if (white >= 0.08) tips.push({ gain: white, t: `Weapon: a <b>white ${esc(rec.n)}</b> (${esc(fmt(rec))}) already beats your ${esc(hw.row.n)}${magic > white ? `; with ${affLow}%+ Physical Damage on it, ${pct(magic)}` : ''}.${where}${other}` });
+        else if (magic >= 0.08) tips.push({ gain: magic, t: `Weapon: <b>${esc(rec.n)}</b> only wins with an affix: ${affLow}%+ increased Physical Damage on it (a white one is ${white >= 0 ? 'about equal' : Math.round(-white * 100) + '% behind'} your ${esc(hw.row.n)}).${where}${other}` });
+        else tips.push({ gain: 0, t: `Weapon holds: your ${esc(hw.row.n)} with its affixes is ahead of ${esc(rec.n)}${next ? `. Next base worth it: ${esc(next.n)} (L${next.lv})` : ''}.${other}` });
+      } else if (next) tips.push({ gain: 0, t: `Weapon base is the recommended one. Next: ${esc(next.n)} at L${next.lv}.` });
+      if (!cur.inc && affLow) { const g = ((hw.row.dmg + cur.flat) * (1 + affLow / 100) + (o.physOnly ? 0 : cur.ele) + extra) / (cur.hit + extra) - 1;
+        tips.push({ gain: g, t: `Your weapon has no <b>% increased Physical Damage</b>: ${esc(affRow.t)} on this same base.${w.raridade === 'Normal' ? ' It is white: Orb of Transmutation + Augmentation.' : ''}` }); }
+      if ((w.encaixes || 0) > (w.runas || []).length) tips.push({ gain: 0.01, t: `Empty rune socket on the weapon: a rune with increased Physical Damage (Iron Rune in 0.5; check the 1.0 name).` });
+      if (o.physOnly && cur.ele) tips.push({ gain: 0, t: `The elemental damage added on your weapon (${cur.ele.toFixed(1)} avg) does not feed Bleeding: bleed reads the physical hit. Do not pay for it.` });
+      // flat físico em luva e anéis: quanto do hit ele é hoje e quanto rende mais uma peça
+      const missing = Object.keys(FLAT_SLOTS).filter((s) => !withFlat.includes(s));
+      const one = perSlot.length ? perSlot.reduce((a, b) => a + b, 0) / perSlot.length : 0;
+      if (missing.length && one) { const g = one / (cur.hit + extra);
+        if (g >= 0.04) tips.push({ gain: g, t: `<b>Adds Physical Damage to Attacks</b> is ${Math.round(gflat / (cur.hit + extra) * 100)}% of your hit now (${withFlat.length} of 3 slots). Missing on: <b>${missing.map((s) => FLAT_SLOTS[s]).join(', ')}</b>; each piece like yours (~${one.toFixed(1)} avg) adds about this much. It fades as the weapon grows.` }); }
+      else if (!perSlot.length && lv <= 33) tips.push({ gain: 2.5 / (cur.hit + extra), t: `No <b>Adds Physical Damage to Attacks</b> on gloves or rings: early on each one is a visible part of the hit (Iron Ring has it as implicit).` });
+    }
+    return tips.sort((a, b) => b.gain - a.gain).slice(0, 4);
+  }
+  function damageHtml(k, steps, idx, lv, equip, opts) {
+    const o = opts || {}; const cl = o.lineClass || 'it-line';
+    const tips = damageTips(k, steps, idx, lv, equip, o);
+    if (!tips.length) return '';
+    return `<div class="${cl} gear-sub">DAMAGE: WHERE THE NEXT GAIN IS</div>` +
+      tips.map((t) => `<div class="${cl}">${t.gain >= 0.04 && t.gain < 9 ? `<span class="it-new gear">~+${Math.round(t.gain * 100)}%</span> ` : '· '}${t.t}</div>`).join('') +
+      `<div class="${cl} muted small">Weapon-side estimate from the character sheet (base + weapon affixes + flat damage on other pieces${o.physOnly ? '; physical only, the build is bleed' : ''}). Not PoB: no skill, tree or supports.</div>`;
+  }
   /* Seção inteira: o que passa a cair aqui (troca com salto em destaque) e a tabela. */
   function sectionHtml(k, steps, idx, lv, opts) {
     const o = opts || {}; const cl = o.lineClass || 'it-line';
@@ -223,8 +298,9 @@
     const swaps = news.filter((r) => r.jump), rest = news.filter((r) => !r.jump);
     if (swaps.length) h += `<div class="${cl} gear-swap"><span class="it-new gear">GEAR SWAP</span> ${swaps.length} ${swaps.length === 1 ? 'slot swaps' : 'slots swap'} in <b>${esc(zoneOf(steps[idx]))}</b> (ilvl ${lv}; red in the table)</div>`;
     if (rest.length) h += `<div class="${cl} muted small">drops from here: ${rest.map((r) => `${esc(r.n)} (${esc(label(r.cls))}${fmt(r) ? ', ' + esc(fmt(r)) : ''})`).join(' · ')}</div>`;
+    h += damageHtml(k, steps, idx, lv, o.equip, o);
     h += tableHtml(k, steps, idx, lv, o.equip, o);
     return h;
   }
-  window.GearLib = { kit, timeline, newsAt, swapsAt, bestNow, notesFor, stepHasGear, sectionHtml, table, tableHtml, affixFor, equippedFor, classOfBase, firstReach, score, fmt, label, MARTIAL, CASTER, ARMOUR, JUMP, JUMP_ARMOUR };
+  window.GearLib = { kit, timeline, newsAt, swapsAt, bestNow, notesFor, stepHasGear, sectionHtml, damageTips, damageHtml, baseRow, table, tableHtml, affixFor, equippedFor, classOfBase, firstReach, score, fmt, label, MARTIAL, CASTER, ARMOUR, JUMP, JUMP_ARMOUR };
 })();

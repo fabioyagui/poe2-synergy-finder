@@ -23,6 +23,7 @@ window.TIPS = {
     { k: 'Alt+clique no Hooded One', t: 'abre a árvore já em modo de respec; Ctrl+clique no nó desaloca sem confirmar' },
     { k: 'Ctrl+clique num nó', t: 'aloca sem confirmar (também ao cortar gem)' },
     { k: 'Ctrl+Shift+clique esq./dir. num nó', t: 'ponto de conjunto de armas 1 / 2' },
+    { k: 'Clique dir. nos numerais I/II do item', t: 'trava a mesma arma nos dois conjuntos (com a outra mão vazia; aparece a sombra da arma). Depois ligue cada skill a um conjunto só (Palsteron, 12/2026)' },
     { k: 'Alt+clique direito no gambler', t: 'abre o gamble' },
     { k: 'Ctrl ou Alt+clique no vendedor marcial', t: 'compra e venda direto' },
     { k: 'Ctrl+clique na vendedora caster', t: 'venda (desencantar); Alt+clique: compra e venda' },

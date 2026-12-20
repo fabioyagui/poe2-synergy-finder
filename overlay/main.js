@@ -31,6 +31,10 @@ const PANEL_WAIT = parseInt(flag('panelwait') || '700', 10);   // dev: ms entre 
 // dev: na captura, as janelas de dentro do jogo (overlay, bússola, guia) ficam fechadas, a menos que se peça --overlayshot
 // (pedido do autor, 2026-12-05: o painel é a tela principal; a overlay não deve aparecer nem nos testes)
 const HIDE_INGAME = !!SCREENSHOT && !flag('overlayshot');
+// Ctrl+Alt+Z (toggleAll): esconde tudo o que fica sobre o jogo (overlay, guia, bússola, HUD, gear) sem mexer no que
+// cada peça tem ligado; apertar de novo devolve cada uma como estava. Vale só nesta sessão: reabrir o programa mostra tudo.
+let ingameHidden = false;
+const inGameOff = () => HIDE_INGAME || ingameHidden;
 const COMPASS_MARKS = parseInt(flag('compassidx') || '0', 10);   // dev: marco inicial da bússola no screenshot
 const COMPASS_CURSOR = (() => { const m = /^(\d+),(\d+)$/.exec(flag('compasscursor') || ''); return m ? { x: +m[1], y: +m[2] } : null; })();   // dev: cursor fixo no screenshot
 const COMPASS_SIZE = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : null;   // dev: JS to run in the page before the screenshot
@@ -77,7 +81,7 @@ function createWindow() {
   const saveBounds = () => { if (!win) return; config.bounds = win.getBounds(); saveConfig(config); };
   win.on('moved', saveBounds);
   win.on('resized', saveBounds);
-  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (hudWin) hudWin.close(); if (gearWin) gearWin.close(); if (panelWin) panelWin.close(); });
+  win.on('closed', () => { win = null; guideClose(); if (compassWin) compassWin.close(); if (hudWin) hudWin.close(); if (gearWin) gearWin.close(); if (rotWin) rotWin.close(); if (filtroWin) filtroWin.close(); if (panelWin) panelWin.close(); });
   win.on('restore', () => {
     win.setSkipTaskbar(true);
     win.setAlwaysOnTop(true, 'screen-saver');
@@ -112,6 +116,14 @@ function createWindow() {
             await new Promise((r) => setTimeout(r, 300));
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-gear.png', (await gearWin.webContents.capturePage()).toPNG());
           }
+          if (rotWin) {   // dev: o cartão da rotação também (offscreen na captura)
+            await new Promise((r) => setTimeout(r, 300));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-rot.png', (await rotWin.webContents.capturePage()).toPNG());
+          }
+          if (filtroWin) {   // dev: a faixa das cores do filtro também (offscreen na captura)
+            await new Promise((r) => setTimeout(r, 300));
+            fs.writeFileSync(out.replace(/\.png$/i, '') + '-filtro.png', (await filtroWin.webContents.capturePage()).toPNG());
+          }
           if (panelWin) {   // dev: o painel do 2º monitor também
             if (PANEL_EXEC) { await panelWin.webContents.executeJavaScript(PANEL_EXEC); await new Promise((r) => setTimeout(r, PANEL_WAIT)); }
             fs.writeFileSync(out.replace(/\.png$/i, '') + '-panel.png', (await panelWin.webContents.capturePage()).toPNG());
@@ -132,11 +144,16 @@ function registerHotkeys() {
     try {
       globalShortcut.register(accel, () => {
         if (action === 'toggleVisible') { toggleVisible(); return; }
+        if (action === 'toggleAll') { toggleAll(); return; }
         if (action === 'toggleClickThrough') { setClickThrough(!clickThrough); return; }
         if (action === 'compassNext') { compassStep(1); return; }
         if (action === 'compassPrev') { compassStep(-1); return; }
         if (action === 'togglePanel') { togglePanel(); return; }
         if (action === 'toggleGear') { config.gear = { ...(config.gear || {}), on: !(config.gear && config.gear.on !== false) }; saveConfig(config); sendGear(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
+        if (action === 'toggleRot') { config.rot = { ...(config.rot || {}), on: !(config.rot && config.rot.on !== false) }; saveConfig(config); sendRot(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
+        if (action === 'toggleFiltro') { config.filtro = { ...(config.filtro || {}), on: !(config.filtro && config.filtro.on !== false) }; saveConfig(config); sendFiltro(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
+        if (action === 'toggleFiltroHover') { toggleFiltroHover(); return; }
+        if (action === 'toggleFiltroDetalhe') { const f = config.filtro || {}; config.filtro = { ...f, on: true, detalhe: !(f.on !== false && f.detalhe) }; saveConfig(config); sendFiltro(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
         if (action === 'toggleHud') { config.hud = { ...(config.hud || {}), on: !(config.hud && config.hud.on !== false) }; saveConfig(config); sendHud(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
         if (action === 'copyRegex') { if (currentRx && currentRx.rx) { clipboard.writeText(currentRx.rx); rxCopiedAt = Date.now(); sendHud(); setTimeout(sendHud, 2600); } return; }
         if (action === 'toggleCompass') { config.compass = { ...(config.compass || {}), on: !(config.compass && config.compass.on !== false) }; saveConfig(config); sendCompass(); return; }
@@ -149,9 +166,20 @@ function registerHotkeys() {
 
 function toggleVisible() {
   if (!win) return;
+  if (ingameHidden) { config.overlayShown = true; saveConfig(config); toggleAll(); return; }
   if (win.isVisible()) { win.hide(); if (guideWin) guideWin.hide(); if (compassWin) compassWin.hide(); }
   else { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); if (guideWin) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } if (compassWin) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
   config.overlayShown = win.isVisible(); saveConfig(config);
+}
+
+function toggleAll() {
+  ingameHidden = !ingameHidden;
+  const shown = !ingameHidden && config.overlayShown !== false && !HIDE_INGAME;
+  if (win && !win.isDestroyed()) {
+    if (shown) { win.show(); win.setAlwaysOnTop(true, 'screen-saver'); } else win.hide();
+    if (guideWin && !guideWin.isDestroyed()) { if (shown) { guideWin.show(); guideWin.setAlwaysOnTop(true, 'screen-saver'); } else guideWin.hide(); }
+  }
+  syncCompassWindow(); syncHudWindow(); syncGearWindow(); syncRotWindow(); syncFiltroWindow();
 }
 
 function setClickThrough(on) {
@@ -179,7 +207,7 @@ function compassState() {
 // a janela da bússola só existe na tela do jogo quando a bússola está ligada (Ctrl+Alt+B, ⚙); desligada, nem transparente fica
 function syncCompassWindow() {
   if (!compassWin || compassWin.isDestroyed()) return;
-  if (compassState().on && !HIDE_INGAME) { if (!compassWin.isVisible()) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  if (compassState().on && !inGameOff()) { if (!compassWin.isVisible()) { compassWin.showInactive(); compassWin.setAlwaysOnTop(true, 'screen-saver'); } }
   else if (compassWin.isVisible()) compassWin.hide();
 }
 function sendCompass() { if (compassWin && !compassWin.isDestroyed() && compassReady) compassWin.webContents.send('compass:state', compassState()); syncCompassWindow(); sendPanel(); }
@@ -207,7 +235,7 @@ function createCompass() {
   compassWin.setAlwaysOnTop(true, 'screen-saver');
   compassWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   compassWin.loadFile(path.join(__dirname, 'renderer', 'compass.html'));
-  compassWin.once('ready-to-show', () => { if (compassWin && compassState().on && !HIDE_INGAME) compassWin.showInactive(); });
+  compassWin.once('ready-to-show', () => { if (compassWin && compassState().on && !inGameOff()) compassWin.showInactive(); });
   compassWin.on('closed', () => { compassWin = null; compassReady = false; });
 }
 ipcMain.on('compass:ready', () => { compassReady = true; sendCompass(); });
@@ -230,7 +258,7 @@ function hudSnap(s) {
 }
 function syncHudWindow() {
   if (!hudWin || hudWin.isDestroyed()) return;
-  if (hudState().on && !HIDE_INGAME) { if (!hudWin.isVisible()) { hudWin.showInactive(); hudWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  if (hudState().on && !inGameOff()) { if (!hudWin.isVisible()) { hudWin.showInactive(); hudWin.setAlwaysOnTop(true, 'screen-saver'); } }
   else if (hudWin.isVisible()) hudWin.hide();
 }
 // a regex da barra do painel (o modo escolhido lá): uma só fonte para o painel, o HUD e o Ctrl+Alt+R (2026-12-07)
@@ -256,7 +284,7 @@ function createHud() {
   hudWin.setAlwaysOnTop(true, 'screen-saver');
   hudWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   hudWin.loadFile(path.join(__dirname, 'renderer', 'hud.html'));
-  hudWin.once('ready-to-show', () => { if (hudWin && hudState().on && !HIDE_INGAME) hudWin.showInactive(); });
+  hudWin.once('ready-to-show', () => { if (hudWin && hudState().on && !inGameOff()) hudWin.showInactive(); });
   hudWin.on('closed', () => { hudWin = null; hudReady = false; });
 }
 ipcMain.on('hud:ready', () => { hudReady = true; sendHud(); });
@@ -277,7 +305,7 @@ function gearSnap(s) {
 }
 function syncGearWindow() {
   if (!gearWin || gearWin.isDestroyed()) return;
-  if (gearState().on && !HIDE_INGAME) { if (!gearWin.isVisible()) { gearWin.showInactive(); gearWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  if (gearState().on && !inGameOff()) { if (!gearWin.isVisible()) { gearWin.showInactive(); gearWin.setAlwaysOnTop(true, 'screen-saver'); } }
   else if (gearWin.isVisible()) gearWin.hide();
 }
 function sendGear() {
@@ -298,10 +326,96 @@ function createGear() {
   gearWin.setAlwaysOnTop(true, 'screen-saver');
   gearWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   gearWin.loadFile(path.join(__dirname, 'renderer', 'gear.html'));
-  gearWin.once('ready-to-show', () => { if (gearWin && gearState().on && !HIDE_INGAME) gearWin.showInactive(); });
+  gearWin.once('ready-to-show', () => { if (gearWin && gearState().on && !inGameOff()) gearWin.showInactive(); });
   gearWin.on('closed', () => { gearWin = null; gearReady = false; });
 }
 ipcMain.on('gear:ready', () => { gearReady = true; sendGear(); });
+// ---- Cartão da rotação sobre o jogo (renderer/rot.js, 2026-12-12): a ordem dos botões do guia de build escolhido
+// (`rot` em guides.js). Mesmo molde do gear: nunca recebe clique, offscreen na captura de dev. Ctrl+Alt+Y liga/desliga.
+let rotWin = null;
+let rotReady = false;
+function rotState() {
+  const r = config.rot || {};
+  return { on: r.on !== false, pos: r.pos || 'left', top: r.top == null ? 300 : r.top, size: r.size || 1, opacity: r.opacity == null ? 0.88 : r.opacity, hotkeys: config.hotkeys || {} };
+}
+function syncRotWindow() {
+  if (!rotWin || rotWin.isDestroyed()) return;
+  if (rotState().on && !inGameOff()) { if (!rotWin.isVisible()) { rotWin.showInactive(); rotWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  else if (rotWin.isVisible()) rotWin.hide();
+}
+function sendRot() {
+  if (rotWin && !rotWin.isDestroyed() && rotReady) rotWin.webContents.send('rot:state', { rot: rotState(), guide: config.buildGuide || null });
+  syncRotWindow();
+}
+function createRot() {
+  const ref = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const b = COMPASS_SIZE || ref.bounds;
+  rotWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false, transparent: true, backgroundColor: '#00000000', alwaysOnTop: true, skipTaskbar: true,
+    resizable: false, movable: false, focusable: false, hasShadow: false, fullscreenable: false, show: false,
+    title: 'PoE2 Rush Overlay: Rotação',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, offscreen: HIDE_INGAME }
+  });
+  rotWin.setIgnoreMouseEvents(true);
+  rotWin.setAlwaysOnTop(true, 'screen-saver');
+  rotWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  rotWin.loadFile(path.join(__dirname, 'renderer', 'rot.html'));
+  rotWin.once('ready-to-show', () => { if (rotWin && rotState().on && !inGameOff()) rotWin.showInactive(); });
+  rotWin.on('closed', () => { rotWin = null; rotReady = false; });
+}
+ipcMain.on('rot:ready', () => { rotReady = true; sendRot(); });
+// ---- Faixa das cores do filtro sobre o jogo (renderer/filtro.js, 2026-12-20, pedido do autor): cola de uma linha no
+// espaço livre do rodapé (entre os flasks e a barra de skills) com a escala do filtro Fubearly-escala: azul = vale
+// pouco, vermelho = vale mais. Mesmo molde do gear: nunca recebe clique, offscreen na captura. Ctrl+Alt+F liga/desliga.
+let filtroWin = null;
+let filtroReady = false;
+let filtroAjuste = !!flag('filtroaj');   // janela de ajuste do painel aberta: a faixa aparece com moldura e medidas, mesmo desligada
+function filtroState() {
+  const f = config.filtro || {};
+  return { on: f.on !== false || filtroAjuste, ajuste: filtroAjuste, hover: f.hover !== false, detalhe: !!f.detalhe || !!flag('filtrodet'), bottom: f.bottom == null ? 21 : f.bottom, center: f.center == null ? 0.5172 : f.center, width: f.width || 820, size: f.size || 1, opacity: f.opacity == null ? 0.92 : f.opacity, hotkeys: config.hotkeys || {} };
+}
+function syncFiltroWindow() {
+  if (!filtroWin || filtroWin.isDestroyed()) return;
+  if (filtroState().on && !inGameOff()) { if (!filtroWin.isVisible()) { filtroWin.showInactive(); filtroWin.setAlwaysOnTop(true, 'screen-saver'); } }
+  else if (filtroWin.isVisible()) filtroWin.hide();
+}
+function sendFiltro() {
+  if (filtroWin && !filtroWin.isDestroyed() && filtroReady) filtroWin.webContents.send('filtro:state', { filtro: filtroState() });
+  syncFiltroWindow();
+}
+function createFiltro() {
+  const ref = (win && !win.isDestroyed()) ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const b = COMPASS_SIZE || ref.bounds;
+  filtroWin = new BrowserWindow({
+    x: b.x, y: b.y, width: b.width, height: b.height,
+    frame: false, transparent: true, backgroundColor: '#00000000', alwaysOnTop: true, skipTaskbar: true,
+    resizable: false, movable: false, focusable: false, hasShadow: false, fullscreenable: false, show: false,
+    title: 'PoE2 Rush Overlay: Filtro',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, offscreen: HIDE_INGAME }
+  });
+  filtroWin.setIgnoreMouseEvents(true);
+  filtroWin.setAlwaysOnTop(true, 'screen-saver');
+  filtroWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  filtroWin.loadFile(path.join(__dirname, 'renderer', 'filtro.html'));
+  filtroWin.once('ready-to-show', () => { if (filtroWin && filtroState().on && !inGameOff()) filtroWin.showInactive(); });
+  filtroWin.on('closed', () => { filtroWin = null; filtroReady = false; });
+}
+ipcMain.on('filtro:ready', () => { filtroReady = true; sendFiltro(); });
+// modo ativo da faixa (filtro.hover): a janela não recebe o mouse, então o main avisa onde o cursor está e a página
+// abre a tabela quando ele passa por cima. Bloqueado (hover: false) não manda nada.
+let filtroCursor = '';
+setInterval(() => {
+  if (!filtroWin || filtroWin.isDestroyed() || !filtroReady || !(filtroWin.isVisible() || HIDE_INGAME)) return;
+  const st = filtroState(); if (!st.on || !st.hover) return;
+  const b = filtroWin.getBounds();
+  const p = COMPASS_CURSOR || screen.getCursorScreenPoint();
+  const key = (p.x - b.x) + ',' + (p.y - b.y);
+  if (key === filtroCursor) return;
+  filtroCursor = key;
+  filtroWin.webContents.send('filtro:cursor', { x: p.x - b.x, y: p.y - b.y });
+}, 100);
+function toggleFiltroHover() { const f = config.filtro || {}; config.filtro = { ...f, hover: f.hover === false }; filtroCursor = ''; saveConfig(config); sendFiltro(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); }
 // A janela da bússola não recebe o mouse, então o main avisa onde o cursor está: a página apaga o trilho ou a
 // seta enquanto o cursor estiver em cima (ex.: inventário aberto por baixo do trilho).
 let compassCursor = '';
@@ -331,6 +445,8 @@ function panelDisplay() {
 function sendPanel() {
   sendHud();
   sendGear();
+  sendRot();
+  sendFiltro();
   if (!panelWin || panelWin.isDestroyed() || !panelReady || !panelSnap) return;
   panelWin.webContents.send('panel:state', { ...panelSnap, compass: compassState() });
 }
@@ -367,6 +483,27 @@ ipcMain.on('panel:cmd', (_e, cmd) => {
   // a fila da zona (painel v2) mexe no marco da bússola, que vive aqui; o resto vai para a principal
   if (cmd && cmd.a === 'compassSet') { if (compass.area) { compass.idx[compass.area] = Math.max(0, Math.min(cmd.i | 0, NAV_LEN[compass.area] || 0)); sendCompass(); } return; }
   if (cmd && cmd.a === 'compassStep') { compassStep(cmd.d === -1 ? -1 : 1); return; }
+  // botões "no jogo" do painel: ligam e desligam as janelas sobre o jogo (o mesmo que os atalhos Ctrl+Alt+U/G/Y/B)
+  // ajuste da faixa do filtro pelo painel (números e setas, no molde do "Calibrar a janela" do overlay de trade):
+  // filtroSet muda na hora e só grava no arquivo quando o botão é solto (save); filtroReset volta ao padrão
+  if (cmd && cmd.a === 'filtroAjuste') { filtroAjuste = !!cmd.on; sendFiltro(); return; }
+  if (cmd && cmd.a === 'filtroSet' && cmd.v && typeof cmd.v === 'object') {
+    const lim = { center: [0, 1], bottom: [0, 1000], width: [300, 1900], size: [0.5, 2], opacity: [0.2, 1] };
+    const f = { ...(config.filtro || {}) };
+    for (const [k, [lo, hi]] of Object.entries(lim)) { const n = Number(cmd.v[k]); if (cmd.v[k] != null && Number.isFinite(n)) f[k] = Math.max(lo, Math.min(hi, n)); }
+    config.filtro = f; if (cmd.save !== false) saveConfig(config); sendFiltro();
+    if (cmd.save !== false && win && !win.isDestroyed()) win.webContents.send('config:changed', config);
+    return;
+  }
+  if (cmd && cmd.a === 'filtroReset') { const f = { ...(config.filtro || {}) }; for (const k of ['center', 'bottom', 'width', 'size', 'opacity']) delete f[k]; config.filtro = f; saveConfig(config); sendFiltro(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
+  if (cmd && cmd.a === 'filtroHover') { toggleFiltroHover(); return; }
+  if (cmd && cmd.a === 'filtroDetalhe') { const f = config.filtro || {}; config.filtro = { ...f, on: true, detalhe: !(f.on !== false && f.detalhe) }; saveConfig(config); sendFiltro(); if (win && !win.isDestroyed()) win.webContents.send('config:changed', config); return; }
+  if (cmd && cmd.a === 'toggleWin' && ['hud', 'gear', 'rot', 'compass', 'filtro'].includes(cmd.w)) {
+    config[cmd.w] = { ...(config[cmd.w] || {}), on: !(config[cmd.w] && config[cmd.w].on !== false) };
+    saveConfig(config); sendHud(); sendGear(); sendRot(); sendFiltro(); sendCompass();
+    if (win && !win.isDestroyed()) win.webContents.send('config:changed', config);
+    return;
+  }
   if (win && !win.isDestroyed()) win.webContents.send('panel:cmd', cmd);
 });
 ipcMain.handle('panel:toggle', (_e, force) => togglePanel(force));
@@ -659,6 +796,8 @@ if (!gotLock && !SCREENSHOT) {
     createCompass();
     createHud();
     createGear();
+    createRot();
+    createFiltro();
     // o painel é a tela principal (2026-12-05): abre sempre, mesmo que uma config antiga guarde panel.on = false
     createPanel();
     registerHotkeys();

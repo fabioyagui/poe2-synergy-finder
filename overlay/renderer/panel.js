@@ -748,8 +748,30 @@
     if (fullTree.data) mountTreeCanvases(m); else { wrap.insertAdjacentHTML('beforeend', '<div class="it-line muted">lendo a árvore inteira do PoB… reabra em instantes</div>'); loadFullTree(); }
     m.classList.remove('hidden');
   }
+  // Lista de guias na aba Build: qual está em uso, atualizar pelo site (só os do Mobalytics) e remover (dois cliques).
+  function renderGuidesList() {
+    document.querySelectorAll('[data-win]').forEach((b) => { const c = cfg()[b.dataset.win]; b.classList.toggle('on', !(c && c.on === false)); });
+    document.querySelectorAll('[data-filtro-detalhe]').forEach((b) => { const c = cfg().filtro || {}; b.classList.toggle('on', c.on !== false && !!c.detalhe); });
+    document.querySelectorAll('[data-filtro-hover]').forEach((b) => { const c = cfg().filtro || {}; b.classList.toggle('on', c.hover !== false); b.textContent = c.hover !== false ? 'ativo' : 'bloqueado'; });
+    const box = $('guidesList'); if (!box) return;
+    const curKey = cfg().buildGuide, keys = Object.keys(GUIDES);
+    $('guidesTag').textContent = keys.length + ' guia(s)';
+    box.innerHTML = keys.map((k) => { const g = GUIDES[k], site = /^https:\/\/mobalytics\.gg\//.test(g.url || '');
+      return `<div class="gl-row${k === curKey ? ' on' : ''}"><span class="gl-name" title="${esc(g.name)}">${esc(g.name)} <span class="muted">${esc([g.asc || g.cls, g.author, g.updated].filter(Boolean).join(' · '))}</span></span>`
+        + (k === curKey ? '<span class="tag">em uso</span>' : `<button class="lnk" data-gl="use" data-k="${esc(k)}">seguir</button>`)
+        + (site ? `<button class="lnk" data-gl="upd" data-k="${esc(k)}" title="Lê o guia de novo no Mobalytics e regenera o guia do overlay (uns 20 s; não refaz a build por etapas)">atualizar</button>` : '')
+        + `<button class="lnk danger" data-gl="del" data-k="${esc(k)}" title="Tira o guia do overlay. As fontes vão para tools/cache/guias/_removidos">${st.glDel === k ? 'confirmar?' : 'remover'}</button></div>`; }).join('') || '<div class="it-line muted">Nenhum guia. Cole um link do Mobalytics acima.</div>';
+    box.querySelectorAll('button[data-gl]').forEach((el) => el.addEventListener('click', () => {
+      const k = el.dataset.k, g = GUIDES[k] || {};
+      if (el.dataset.gl === 'use') { cmd({ a: 'setGuide', key: k }); showToast('Guia: ' + g.name); }
+      else if (el.dataset.gl === 'upd') { cmd({ a: 'guideUpdate', url: g.url }); showToast('Atualizando o guia… (o painel recarrega no fim)'); }
+      else if (st.glDel !== k) { st.glDel = k; renderGuidesList(); }
+      else { st.glDel = null; cmd({ a: 'guideRemove', slug: k }); showToast('Removendo o guia…'); }
+    }));
+  }
   function renderGuia(s) {
     st.lastS = s;
+    renderGuidesList();
     const bodies = [$('guiaBody'), $('guideBody')];
     const g = GUIDES[cfg().buildGuide];
     $('guideFold').textContent = st.guideOpen === false ? 'mostrar ▸' : 'esconder ▾';
@@ -991,7 +1013,7 @@
       // filtradas pelo tipo da build (⚔ = vale para esta build)
       const k = gearKit(s);
       const equip = (((st.snap.ficha || {}).data || {}).equipamento) || null;
-      if (k && !away) h += GL.sectionHtml(k, st.steps, st.steps.indexOf(s), lv, { lineClass: 'line', equip });
+      if (k && !away) h += GL.sectionHtml(k, st.steps, st.steps.indexOf(s), lv, { lineClass: 'line', equip, physOnly: /bleed|blood/i.test((GUIDES[cfg().buildGuide] || {}).name || '') });
       const fk = flaskKit(s, k);
       if (fk && !away) h += `<div class="line gear-sub">FLASKS & CHARMS</div>` + window.FlaskLib.sectionHtml(fk, st.steps, st.steps.indexOf(s), lv, { lineClass: 'line', equip, act: s.act });
       const notes = GL ? GL.notesFor(away || s.area, k) : (ITEMS.zoneNotes[away || s.area] || []).map((n) => ({ t: n.t || n }));
@@ -1132,8 +1154,9 @@
   function renderDoll(f) {
     const items = f.equipamento || [];
     const byKey = {};
-    const set2 = st.weaponSet === 2;   // conjunto II (X no jogo): a arma e a mão 2 ocupam os mesmos lugares da grade
-    items.forEach((it) => { let k = dollKey(it); if (set2 && (k === 'Weapon' || k === 'Offhand')) return; if (set2 && (k === 'Weapon2' || k === 'Offhand2')) k = k.slice(0, -1); if (DOLL[k]) byKey[k] = it; });
+    // conjuntos II e III (o III vem do Manifold Master): a arma e a mão 2 ocupam os mesmos lugares da grade
+    const ws = st.weaponSet;
+    items.forEach((it) => { let k = dollKey(it); const m = /^(Weapon|Offhand)([23])?$/.exec(k); if (m) { if (Number(m[2] || 1) !== ws) return; k = m[1]; } if (DOLL[k]) byKey[k] = it; });
     const weapon = byKey.Weapon;
     const twoHanded = weapon && TWO_HANDED.test(weapon.base || '');
     const charms = items.filter((it) => it.tipo === 'charm').length;
@@ -1152,15 +1175,19 @@
       } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {   // o jogo desenha três charms; os que o cinto não libera ficam apagados
         h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
       } else {
-        const lbl = set2 && (k === 'Weapon' || k === 'Offhand') ? SLOT_PT[k] + ' II' : SLOT_PT[k];
+        const lbl = ws > 1 && (k === 'Weapon' || k === 'Offhand') ? SLOT_PT[k] + (ws === 3 ? ' III' : ' II') : SLOT_PT[k];
         h += `<div class="slot empty${w < 100 && hh < 100 ? ' one' : ''}" style="${style}" title="Slot vazio (${lbl}): qualquer item já ajuda (vida e resistência)"><span>${lbl}</span></div>`;
       }
     }
-    const swap = items.filter((it) => it.slot === 'Weapon2' || it.slot === 'Offhand2');
+    const inSet = (n) => items.filter((it) => { const m = /^(Weapon|Offhand)([23])?$/.exec(it.slot || ''); return m && Number(m[2] || 1) === n; });
+    const swap = inSet(2);
+    const sets = inSet(3).length ? [1, 2, 3] : [1, 2];
+    if (!sets.includes(st.weaponSet)) st.weaponSet = 1;
+    const RN = ['', 'I', 'II', 'III'];
     const jewels = items.filter((it) => it.tipo === 'jewel');
     const mini = (it) => `<span class="mini ${rar(it)}" title="${esc(itemTitle(it))}">${it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : ''}${esc(it.nome || it.base)}</span>`;
     let extra = '';
-    $('wset').innerHTML = [1, 2].map((n) => `<button data-ws="${n}" class="${st.weaponSet === n ? 'on' : ''}${n === 2 && !swap.length ? ' none' : ''}" title="${n === 2 && !swap.length ? 'conjunto II vazio' : 'ver o conjunto ' + (n === 1 ? 'I' : 'II')}">${n === 1 ? 'I' : 'II'}</button>`).join('');
+    $('wset').innerHTML = sets.map((n) => { const vazio = !inSet(n).length; return `<button data-ws="${n}" class="${st.weaponSet === n ? 'on' : ''}${vazio ? ' none' : ''}" title="${vazio ? 'conjunto ' + RN[n] + ' vazio' : 'ver o conjunto ' + RN[n]}">${RN[n]}</button>`; }).join('');
     if (jewels.length) extra += `<span>joias na árvore (${jewels.length}):</span>${jewels.map(mini).join('')}`;
     return `<div class="doll"><img class="bg" src="img/inventario.webp" alt="" draggable="false">${h}</div>${extra ? `<div class="doll-extra">${extra}</div>` : ''}`;
   }
@@ -1499,31 +1526,44 @@
     document.documentElement.style.fontSize = `${Math.round(15 * (p.fontScale || 1))}px`;
   }
 
-  // ---------- DINHEIRO AGORA: trade da campanha por ato (data/trade.js) ----------
+  // ---------- FAIXAS POR ATO: "Dinheiro agora" (data/trade.js) e "Liga" (data/league.js) ----------
   // Faixa larga entre a trilha do ato e as colunas: aparece a partir do ato de cada item e fica até ser marcada feita.
-  const TRADE = window.TRADE || [];
-  const TRADE_KEY = 'poe2rush.tradeDone';
-  const TRADE_ICON = { guardar: '🔒', vender: '💰', virar: '⇄' };
-  const tradeDone = () => { try { return new Set(JSON.parse(localStorage.getItem(TRADE_KEY) || '[]')); } catch (_) { return new Set(); } };
-  function renderTrade(s) {
-    const box = $('tradeBanner');
-    const done = tradeDone();
+  // Clique num item abre o passo a passo (`como`) e o porquê; ✓ marca feito (localStorage); ↺ mostra de novo.
+  const BANDS = [
+    { box: 'tradeBanner', data: window.TRADE || [], key: 'poe2rush.tradeDone', title: 'Dinheiro agora', open: 'tradeOpen',
+      icons: { guardar: '🔒', vender: '💰', virar: '⇄' } },
+    { box: 'leagueBanner', data: window.LEAGUE || [], key: 'poe2rush.leagueDone', title: 'Liga', open: 'leagueOpen',
+      icons: { liga: '⚑', reforja: '⚒', batalha: '⚔' } },
+  ];
+  const bandDone = (b) => { try { return new Set(JSON.parse(localStorage.getItem(b.key) || '[]')); } catch (_) { return new Set(); } };
+  function renderBand(b, s) {
+    const box = $(b.box);
+    if (!box) return;
+    const done = bandDone(b);
     const act = s.act || 1;
-    const open = TRADE.filter((x) => x.desde <= act && !done.has(x.id));
+    const open = b.data.filter((x) => x.desde <= act && (x.ate == null || act <= x.ate) && !done.has(x.id));
     box.classList.toggle('hidden', !open.length);
     if (!open.length) { box.innerHTML = ''; return; }
     // o item do ato atual primeiro: é o que acabou de abrir
-    open.sort((a, b) => b.desde - a.desde);
-    box.innerHTML = `<span class="tb-k">Dinheiro agora</span>` + open.map((x) =>
-      `<span class="tb-it${x.desde === act ? ' novo' : ''}" title="${esc(x.why)}"><i>${TRADE_ICON[x.tipo] || '•'}</i>${esc(x.t)}` +
-      `<button class="tb-ok" data-trade="${esc(x.id)}" title="Feito: some da faixa (volta com ↺ no fim)">✓</button></span>`).join('') +
-      (done.size ? `<button class="tb-reset lnk" title="Mostrar de novo os itens marcados feitos">↺ ${done.size}</button>` : '');
-    box.querySelectorAll('[data-trade]').forEach((b) => b.addEventListener('click', () => {
-      const d = tradeDone(); d.add(b.dataset.trade); localStorage.setItem(TRADE_KEY, JSON.stringify([...d])); renderTrade(s);
+    open.sort((x, y) => y.desde - x.desde);
+    box.innerHTML = `<span class="tb-k">${esc(b.title)}</span>` + open.map((x) =>
+      `<span class="tb-it${x.desde === act ? ' novo' : ''}${st[b.open] === x.id ? ' open' : ''}" data-tb="${esc(x.id)}" title="Clique: como fazer"><i>${b.icons[x.tipo] || '•'}</i>${esc(x.t)}` +
+      `<button class="tb-ok" data-done="${esc(x.id)}" title="Feito: some da faixa (volta com ↺ no fim)">✓</button></span>`).join('') +
+      (done.size ? `<button class="tb-reset lnk" title="Mostrar de novo os itens marcados feitos">↺ ${done.size}</button>` : '') +
+      `<span class="tb-hint muted">clique num item = como fazer · ✓ = feito</span>`;
+    const sel = open.find((x) => x.id === st[b.open]);
+    if (sel) box.innerHTML += `<div class="tb-how"><b>${esc(sel.t)}</b>${(sel.como || []).length ? `<ol>${sel.como.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}<div class="muted">Por quê: ${esc(sel.why)}</div></div>`;
+    box.querySelectorAll('[data-tb]').forEach((el) => el.addEventListener('click', (e) => {
+      if (e.target.closest('.tb-ok')) return;
+      st[b.open] = st[b.open] === el.dataset.tb ? null : el.dataset.tb; renderBand(b, s);
+    }));
+    box.querySelectorAll('[data-done]').forEach((el) => el.addEventListener('click', () => {
+      const d = bandDone(b); d.add(el.dataset.done); localStorage.setItem(b.key, JSON.stringify([...d])); renderBand(b, s);
     }));
     const r = box.querySelector('.tb-reset');
-    if (r) r.addEventListener('click', () => { localStorage.removeItem(TRADE_KEY); renderTrade(s); });
+    if (r) r.addEventListener('click', () => { localStorage.removeItem(b.key); renderBand(b, s); });
   }
+  function renderTrade(s) { BANDS.forEach((b) => renderBand(b, s)); }
 
   function render() {
     if (!st.snap) return;
@@ -1559,6 +1599,39 @@
     window.overlay.getConfig().then((c) => { hudCfg = (c && c.hud) || {}; showHudPos(); }).catch(() => {});
     const hudPos = () => { const h = hudCfg || cfg().hud || {}; return { shift: h.shift == null ? HUD_PAD.shift : h.shift, lift: h.lift == null ? HUD_PAD.lift : h.lift }; };
     const showHudPos = () => { const p = hudPos(); $('hudPosVal').textContent = `${p.shift >= 0 ? '+' : ''}${p.shift},${p.lift}`; };
+    document.querySelectorAll('[data-win]').forEach((b) => b.addEventListener('click', () => { cmd({ a: 'toggleWin', w: b.dataset.win }); }));
+    document.querySelectorAll('[data-filtro-detalhe]').forEach((b) => b.addEventListener('click', () => { cmd({ a: 'filtroDetalhe' }); }));
+    document.querySelectorAll('[data-filtro-hover]').forEach((b) => b.addEventListener('click', () => { cmd({ a: 'filtroHover' }); }));
+    // ---- ajuste da faixa do filtro (botão "ajustar"): números, − e + (segurar repete: 1, depois 5, depois 20) e setas
+    {
+      const box = $('filtroAj');
+      const DEF = { x: 993, y: 21, w: 820, s: 100, o: 92 };
+      const LIM = { x: [0, 1920], y: [0, 1000], w: [300, 1900], s: [50, 200], o: [20, 100] };
+      const read = () => { const f = cfg().filtro || {}; return { x: f.center == null ? DEF.x : Math.round(f.center * 1920), y: f.bottom == null ? DEF.y : f.bottom, w: f.width || DEF.w, s: Math.round((f.size || 1) * 100), o: Math.round((f.opacity == null ? 0.92 : f.opacity) * 100) }; };
+      let cur = read();
+      const fill = () => box.querySelectorAll('[data-faj]').forEach((i) => { if (document.activeElement !== i) i.value = cur[i.dataset.faj]; });
+      const push = (save) => cmd({ a: 'filtroSet', save, v: { center: cur.x / 1920, bottom: cur.y, width: cur.w, size: cur.s / 100, opacity: cur.o / 100 } });
+      const set = (k, v, save) => { cur[k] = Math.max(LIM[k][0], Math.min(LIM[k][1], Math.round(v))); fill(); push(save); };
+      const open = (on) => { box.hidden = !on; cmd({ a: 'filtroAjuste', on }); if (on) { cur = read(); fill(); box.focus(); } };
+      $('btnFiltroAj').addEventListener('click', () => open(box.hidden));
+      $('fajClose').addEventListener('click', () => open(false));
+      $('fajReset').addEventListener('click', () => { cur = { ...DEF }; fill(); cmd({ a: 'filtroReset' }); });
+      box.querySelectorAll('[data-faj]').forEach((i) => i.addEventListener('change', () => { const n = Number(i.value); if (Number.isFinite(n)) set(i.dataset.faj, n, true); }));
+      const hold = { job: null, n: 0 };
+      const release = () => { if (hold.job != null) { clearTimeout(hold.job); hold.job = null; push(true); } };
+      box.querySelectorAll('[data-fajb]').forEach((b) => {
+        const [k, d] = b.dataset.fajb.split(':');
+        b.addEventListener('mousedown', () => { hold.n = 0; const tick = () => { const n = hold.n++; set(k, cur[k] + Number(d) * (n < 15 ? 1 : n < 40 ? 5 : 20), false); hold.job = setTimeout(tick, n === 0 ? 400 : 50); }; tick(); });
+        b.addEventListener('mouseup', release); b.addEventListener('mouseleave', release);
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return;   // no campo, ↑↓ mudam o número
+        const mv = { ArrowLeft: ['x', -1], ArrowRight: ['x', 1], ArrowUp: ['y', 1], ArrowDown: ['y', -1] }[e.key];
+        if (e.key === 'Escape') { open(false); return; }
+        if (!mv || e.target.tagName === 'INPUT') return;
+        e.preventDefault(); set(mv[0], cur[mv[0]] + mv[1] * (e.shiftKey ? 10 : 1), true);
+      });
+    }
     document.querySelectorAll('[data-hud]').forEach((b) => b.addEventListener('click', () => {
       const [k, d] = b.dataset.hud.split(':');
       const p = hudPos();

@@ -1,0 +1,289 @@
+{
+ "_": "Passos da variante Blood Stance do Duelist Master at Arms (2026-12-11). Linha de base: guia do Ronarray no Mobalytics (Trinity Cyclone / Worldcutter); a cadeia de blood vem do mapa de economia do Finder (camada das notas 1.0). area = id da zona (areas.js); lvl = nível em que o passo vale; se = o que precisa cair antes.",
+ "aviso": "Nada medido: o PoB 0.23.1 não tem sword, Cyclone nem stances. Textos das skills de sword são reconstruídos de vídeo e das notas 1.0 [VERIFY no jogo]. A árvore é de bleed e two-hand, escolhida pelo texto dos nós da árvore 1.0 em 2026-12-12 (o PoB confirmou que os 88 nós ligam; o dano não foi medido). Ordem: Heavy Weaponry (Ato 1), Hard to Kill, Bloodletting, Staggering Wounds, Overwhelm (Ato 2), Fortifying Blood, Crimson Assault, Cruel Methods, Bleeding Out (Ato 3), Coagulation, Voracious, Singular Purpose (Ato 4). Crimson Assault (bleed de 1 s, 50% more, sempre Aggravated) é aposta para Cyclone: [VERIFY no jogo], se o bleed sumir entre os hits, tire. Estado da build: pendente. Atualização 2026-12-12 (guia do Ronarray revisto, textos do poe2db): a entrada em Blood Stance por parry ou Frenzy saiu do plano principal. Hiltless (unique) deixa o personagem sempre Blood-Soaked: skills com efeito de Blood Stance agem como se estivessem nela. Sem Hiltless, 2 Greentusk no set 3 com Engage. Nada disso foi medido nem visto no jogo por nós: [VERIFY].",
+ "atos": {
+  "1": {
+   "jogar": "Charged Slash é o dano do ato; segure Bloodied Blade para o Ready Stance e bata com Charged Slash. O portão de blood NÃO fecha aqui: sem Frenzy Charge nem Perforate não há Blood Stance. Arma: two-hand sword com o maior dano físico (Corroded Longsword -> Iron Greatsword no L6 -> Blessed Claymore no L11). Weapon set 2: guarde um Glass Shank (adaga sem requisito) para o Shroud mais tarde.",
+   "supports": [
+    [
+     "Rage I",
+     "Bloodied Blade",
+     "primeira Uncut Support do ato (prioridade do guia)"
+    ],
+    [
+     "Rapid Attacks I",
+     "Charged Slash",
+     "segunda Uncut Support"
+    ],
+    [
+     "Elemental Armament I",
+     "Charged Slash",
+     "terceira Uncut Support"
+    ]
+   ],
+   "passos": [
+    {
+     "area": "G1_1",
+     "t": "Guarde a primeira two-hand sword que cair (Corroded Longsword). Sword de uma mão só se não cair two-hand"
+    },
+    {
+     "area": "G1_town",
+     "t": "Skill gems do Renly: Charged Slash e Bloodied Blade (tier 1). Regex da aba Guia no vendedor a cada nível: dano físico e attack speed na sword"
+    },
+    {
+     "area": "G1_6",
+     "t": "TROCA DE ARMA: Iron Greatsword cai a partir daqui (nível 6). Olhe o chão e o vendedor ao voltar à cidade"
+    },
+    {
+     "area": "G1_12",
+     "t": "TROCA DE ARMA: Blessed Claymore cai a partir daqui (nível 11)"
+    },
+    {
+     "lvl": 5,
+     "t": "Árvore: Remorseless, Hard to Kill e Fortifying Blood (vida e leech; vale para blood e para lightning)"
+    },
+    {
+     "area": "G1_15",
+     "t": "Conde Geonor dá +30 Spirit: Herald of Ash (clear). Herald of Blood só depois de Blood of the Arena (2ª ascensão)"
+    }
+   ]
+  },
+  "2": {
+   "jogar": "L16: Perforate (tier 5) é a primeira fonte de bleed: Perforate no alvo, segure Bloodied Blade e veja se entra Blood Stance (TESTE 1 do portão). L22: Cyclone com Rage I e Burgeon I. Em Blood Stance o Cyclone solta ondas de sangue que aplicam Bleeding. 1ª ascensão: Manifold Master com Weapon Mastery: Determination no set 1 (30% more físico a cada 6 s, leech). O set 3 abre aqui.",
+   "supports": [
+    [
+     "Rage I",
+     "Cyclone",
+     "sai do Bloodied Blade no L22"
+    ],
+    [
+     "Burgeon I",
+     "Cyclone",
+     "Uncut Support do Ato 2"
+    ],
+    [
+     "Deep Cuts I",
+     "Perforate",
+     "75% more magnitude de bleed; fica na skill que aplica o bleed"
+    ],
+    [
+     "Rapid Attacks I",
+     "Bloodied Blade",
+     "sai do Charged Slash"
+    ]
+   ],
+   "passos": [
+    {
+     "area": "G2_1",
+     "t": "TROCA DE ARMA: Broad Greatsword cai a partir daqui (nível 16). Chefe hiena: skill gem nível 5 garantida, corte Perforate"
+    },
+    {
+     "area": "G2_1",
+     "t": "TESTE 1 (portão): Perforate num raro, depois segure Bloodied Blade. Entrou Blood Stance? Se só der Ready Stance, a stance espera o Blood Rage (L32)"
+    },
+    {
+     "lvl": 22,
+     "area": "G2_13",
+     "t": "Trial of the Sekhemas: Manifold Master e Weapon Mastery: Determination no set 1. TROCA DE ARMA: Rippled Greatsword cai a partir do nível 22"
+    },
+    {
+     "lvl": 22,
+     "se": "skill gem nível 7",
+     "t": "Corte Cyclone: Rage I e Burgeon I. Charged Slash sai"
+    },
+    {
+     "lvl": 22,
+     "t": "TESTE 2: com Catalysing Elements em mãos, tente encaixar no Cyclone. Se a gem recusar, a hipótese elemental morre aqui"
+    },
+    {
+     "area": "G2_8",
+     "t": "TROCA DE ARMA: Arced Longsword cai a partir daqui (nível 28)"
+    },
+    {
+     "lvl": 30,
+     "t": "Vida da etapa no PoB: 868 no L30 (medida com escudo; two-hand perde a vida e o bloqueio do Targe). Se morrer em chefe, suba um afixo de vida antes de mexer na árvore"
+    }
+   ]
+  },
+  "3": {
+   "jogar": "Blood Stance sem parry: o plano principal é a Hiltless (two-hand sword única, nível 27: 'You are Blood-Soaked'; skills com efeito de Blood Stance consomem Blood-Soaked e agem como se você estivesse nela). Com ela o Cyclone sai com as ondas de sangue sem Bloodied Blade; cada ataque custa 8% da vida máxima, então leech e flask em dia. Sem Hiltless: 2 Greentusk no weapon set 3 e Engage só no set 3 (aplica Parried, conta como consumir e dá Frenzy Charge); depois Bloodied Blade e Cyclone no set 1. Clones: Cyclone enche o Rage, Blood Rage vira Frenzy, Echoing Strikes, Cyclone. L38: Formative Years e Blood of the Arena; Herald of Blood entra no lugar do Herald of Ash. L45: Worldcutter com Echoing Strikes é o hit grande em chefe. Bloodlust NÃO vai na skill que aplica o bleed. Se o Cyclone não der dano, o guia de base manda voltar para Bloodied Blade + Charged Slash até o fim da campanha.",
+   "supports": [
+    [
+     "Close Combat I",
+     "Cyclone",
+     "3º encaixe (Lesser Jeweller's Orb do Ato 3)"
+    ],
+    [
+     "Defensive Stance",
+     "Bloodied Blade",
+     "Guard ao entrar em Ready Stance (tier 2); só se ainda usar Bloodied Blade"
+    ],
+    [
+     "Ancestral Advantage",
+     "Engage",
+     "só na versão Greentusk: o próximo Strike sai Ancestrally Boosted (tier 3)"
+    ],
+    [
+     "Heavy Swing",
+     "Worldcutter",
+     "L45"
+    ],
+    [
+     "Burgeon I",
+     "Worldcutter",
+     "segunda cópia, outra Uncut Support"
+    ],
+    [
+     "Magnified Area I",
+     "Herald of Blood",
+     "depois da 2ª ascensão"
+    ]
+   ],
+   "passos": [
+    {
+     "area": "G3_1",
+     "t": "TROCA DE ARMA: Stone Greatsword cai a partir daqui (nível 33). Obsidian Greatsword no nível 36 é troca pequena"
+    },
+    {
+     "lvl": 32,
+     "se": "skill gem nível 9",
+     "t": "Corte Blood Rage (Frenzy). Clones: Cyclone para Rage -> Blood Rage -> Echoing Strikes (quando tiver) -> Cyclone. Bloodied Blade só entra se não houver Hiltless nem Greentusk"
+    },
+    {
+     "lvl": 33,
+     "se": "Lesser Jeweller's Orb",
+     "t": "3º encaixe no Cyclone: Close Combat I"
+    },
+    {
+     "lvl": 33,
+     "t": "TESTE 3: Blade Plunge em Blood Stance e Cyclone por cima. O dano do Cyclone sobe ao consumir a pool of Blood? E o chão some?"
+    },
+    {
+     "lvl": 33,
+     "t": "COMPRA (trade): Hiltless, two-hand sword única (nível 27, 33 Str, 24 Dex; 68–83 a 125–152 físico com qualidade). Você fica Blood-Soaked: o Cyclone age como em Blood Stance sem parry nem Frenzy. Custa 8% da vida por ataque. TESTE: o Cyclone solta as ondas de sangue o tempo todo ou só no primeiro uso?"
+    },
+    {
+     "lvl": 33,
+     "t": "Sem Hiltless: 2 Greentusk (one-hand sword única, nível 10) no weapon set 3; Engage ligado só ao set 3, o resto só ao set 1. Engage -> Bloodied Blade -> Cyclone. O Engage também dá Frenzy Charge a cada acerto"
+    },
+    {
+     "lvl": 33,
+     "t": "Crimson Assault: no jogo o bleed deixou de aparecer na barra depois dele (duração de 1 s). Com Hiltless ou Engage teste de novo em chefe; se o bleed cair entre os hits, tire"
+    },
+    {
+     "lvl": 36,
+     "se": "skill gem nível 9",
+     "t": "Opcional no set 3 com 2 swords: Gladiator's Prowess (tier 9, exige Dual Swords). Com Frenzy Charge entra em Blood e Sand Stance de uma vez"
+    },
+    {
+     "area": "G3_10",
+     "lvl": 38,
+     "t": "Trial of Chaos, 2ª ascensão: Formative Years e Blood of the Arena. Troque Herald of Ash por Herald of Blood"
+    },
+    {
+     "lvl": 40,
+     "t": "Árvore do Ato 3: Fortifying Blood, Crimson Assault (keystone: teste em chefe se o bleed de 1 s se mantém com Cyclone), Cruel Methods, Bleeding Out. Sanguinic Corruption, Rivers of Blood e Blood Magic ficam fora do plano até o teste do Blood Ground"
+    },
+    {
+     "lvl": 45,
+     "se": "skill gem nível 11",
+     "t": "Corte Worldcutter (Burgeon I, Heavy Swing) e Echoing Strikes. Chefe: Cyclone -> Blood Rage -> Echoing Strikes -> Worldcutter com channel inteiro"
+    },
+    {
+     "area": "G3_17",
+     "t": "TROCA DE ARMA: Keen Greatsword cai a partir daqui (nível 45)"
+    }
+   ]
+  },
+  "4": {
+   "jogar": "Ato 4 e Interlúdios: todas as peças com 2 afixos (vida e uma resistência). Haemorrhage rompe o bleed (dá o dano restante de uma vez): use depois do Worldcutter em chefe; Bloodlust cabe no Haemorrhage. 3ª ascensão (L60): Traditions of Combat a caminho de Karui Artefacts (15% do custo de vida como físico), com Blood Magic na árvore. Set 3: skill de debuff (Armour Break ou curse) com a mastery dela, não outra arma de dano.",
+   "supports": [
+    [
+     "Bloodlust",
+     "Haemorrhage",
+     "30% more físico melee contra quem sangra; a skill deixa de aplicar bleed"
+    ],
+    [
+     "Ancestral Call I",
+     "Cyclone",
+     "tier 4 (Uncut Support nível 4): Ancestrally Boosted a cada 5 s; entra no lugar do Close Combat I"
+    ],
+    [
+     "Rage II",
+     "Cyclone",
+     "Uncut Support nível 4 do Ato 4"
+    ],
+    [
+     "Charge Profusion I",
+     "Blood Rage",
+     "se sobrar"
+    ],
+    [
+     "Tireless",
+     "Intimidate",
+     "warcry: o Cyclone guarda o bônus"
+    ]
+   ],
+   "passos": [
+    {
+     "lvl": 46,
+     "t": "Gear com 2 afixos por peça: vida e uma resistência. Anéis com dano físico em ataques e vida"
+    },
+    {
+     "area": "G4_8a",
+     "t": "TROCA DE ARMA: Flanged Greatblade cai a partir daqui (nível 52). Ancient Greatblade (49) e Regalia Longsword (54) são equivalentes: fique com o maior dano físico"
+    },
+    {
+     "lvl": 50,
+     "t": "TESTE 4 (decide a build): Sanguinic Corruption com o Blood Ground parado embaixo de um chefe. O Blood Fever (2% da vida por segundo) aparece no chefe? Se sim, o chão fica e o Cyclone gira fora dele"
+    },
+    {
+     "area": "G4_4_3",
+     "lvl": 60,
+     "t": "Trial of the Ancestors, 3ª ascensão: Traditions of Combat (caminho do Karui Artefacts). Pegue Blood Magic na árvore antes"
+    },
+    {
+     "lvl": 65,
+     "t": "TROCA DE ARMA: Ultra Greatsword (nível 65). Mapas cobram resistência 75"
+    }
+   ]
+  }
+ },
+ "rotacao": {
+  "titulo": "Chefe · Hiltless + clones",
+  "passos": [
+   {
+    "s": "Cyclone",
+    "n": "Blood-Soaked: já sai com sangue; enche o Rage"
+   },
+   {
+    "s": "Blood Rage",
+    "n": "Rage vira Frenzy Charges"
+   },
+   {
+    "s": "Echoing Strikes",
+    "n": "gasta as Frenzy, arma os clones"
+   },
+   {
+    "s": "Cyclone",
+    "n": "clones + sangue",
+    "aviso": "não ataque com outra skill antes: os clones saem no próximo Strike"
+   }
+  ],
+  "alternativas": [
+   {
+    "quando": "Sem Hiltless (2 Greentusk no set 3)",
+    "t": "Engage (Parried + Frenzy) -> Bloodied Blade segurado (Blood Stance) -> Cyclone na hora."
+   },
+   {
+    "quando": "Sem nenhum dos dois",
+    "t": "Cyclone -> Blood Rage -> Bloodied Blade (1 Frenzy, stance) -> Echoing Strikes -> Cyclone, sem pausa."
+   },
+   {
+    "quando": "Pacotes",
+    "t": "só Cyclone."
+   }
+  ],
+  "nota": "Repita do 1. Em teste no jogo."
+ }
+}

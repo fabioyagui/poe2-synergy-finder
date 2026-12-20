@@ -29,7 +29,9 @@ Ou dê dois cliques em `START.vbs` (sem janela de console) / `START.bat`.
    personagem atual em The Riverbank), descobre em que zona você está e recupera o timer e os splits por ato.
 3. Jogue. Ao entrar em cada zona, o overlay pula para o passo certo. Em town, ele mostra o que entregar.
 4. Pular ou voltar à mão: **Ctrl+Alt+→ / ←**. **Ctrl+Alt+L** trava (cliques atravessam), **Ctrl+Alt+H** oculta,
-   **Ctrl+Alt+K** compacto, **Ctrl+Alt+T** zera o timer, **Ctrl+Alt+O** configurações.
+   **Ctrl+Alt+K** compacto, **Ctrl+Alt+T** zera o timer, **Ctrl+Alt+O** configurações. **Ctrl+Alt+Z** esconde tudo o
+   que fica sobre o jogo de uma vez (overlay, guia, bússola, HUD, gear) e, apertado de novo, devolve cada peça como
+   estava; não muda o que cada uma tem ligado e vale só até fechar o programa (2026-12-12).
 
 ## O que muda em relação ao PoE 1
 
@@ -292,3 +294,15 @@ da skill.
 - `renderer/data/areas.js`, `classes.js`, `items.js` — gerados (`tools/areas.py`, `tools/classes.py`, `tools/items.py`); `renderer/gear-lib.js` cruza as bases de `items.js` com o kit da build (teste em `tests/test_overlay_gear_lib.py` da raiz, roda em node).
 - `renderer/data/items-notes.js` — notas de itens por zona (à mão). `layouts.js`, `maps.js` — vazios por enquanto; `mappins.js` — pinos do mapa do ato, escrito por `tools/mappins/gerar.js`.
 - `renderer/app.js` — lógica do overlay. `renderer/actmap.js` — mapa do ato (pinos do jogo ou layout automático).
+
+## Faixa das cores do filtro (2026-12-20)
+
+Cola de uma linha no rodapé da tela do jogo (`renderer/filtro.html`, `filtro.js`), no espaço livre entre os flasks e a barra de skills: as 5 cores do filtro `Fubearly-escala`, de azul (vale pouco) a vermelho em fundo branco (pegue sempre). Nunca recebe clique. Liga e desliga por `Ctrl+Alt+F` ou pelo botão **filtro** do grupo "no jogo" do painel (aceso = ligada). Posição em `config.filtro`: `bottom` e `width` em px de 1080, `center` = fração da largura da tela. Ocupa o mesmo lugar do HUD de uma linha: na campanha, com o HUD aparecendo, desligue um dos dois. Dev: `--screenshot` grava `<png>-filtro.png`.
+
+Ctrl+Alt+D ou o botão **lista** do painel abre, em cima da faixa, a lista completa do que cai em cada cor (config.filtro.detalhe). Dev: --filtrodet abre o detalhe na captura.
+
+O botão **ajustar** do painel abre a janela de ajuste da faixa (no molde do "Calibrar a janela" do overlay de trade): X, Y, largura, tamanho e opacidade com número, − e + (segurar repete: 1, 5, 20) e as setas do teclado (Shift = 10). Enquanto está aberta, a faixa aparece no jogo com moldura azul e as medidas. Dev: `--filtroaj` mostra a moldura na captura.
+
+Desde a mesma data a lista virou uma tabela família x cor (currency, não identificado, base de craft, unique, gemas, waystone, tablets, joias, runas, gold). Dois modos (config.filtro.hover, botão **ativo/bloqueado** do painel, Ctrl+Alt+M): ativo = passar o mouse na faixa abre a tabela (o main manda o cursor por iltro:cursor, a janela continua sem receber clique); bloqueado = o mouse não abre nada. Ctrl+Alt+D (botão **lista**) fixa a tabela aberta. Dev: --compasscursor=x,y põe o cursor na captura.
+
+Versão final do dia: a faixa e o painel usam as cores reais das etiquetas do filtro Fubearly-gold100 (cores por família), não a escala azul -> vermelho. A faixa tem uma caixa por família (topo, currency, Tier N, craft, unique, gemas, waystone, tablets); o painel é o manual: uma seção por família, cada linha com a etiqueta nas cores do filtro e o que significa.

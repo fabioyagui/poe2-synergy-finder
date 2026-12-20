@@ -1,0 +1,227 @@
+{
+ "_": "Passos da build Duelist Master at Arms (builds-teste/duelist-master-at-arms-starter: ancora.md e etapas.md), presos à rota do overlay. area = id da zona (areas.js); lvl = nível em que o passo vale; se = o que precisa cair antes. Fontes das gemas por zona: as mesmas do guia do shieldwall (0.5) [VERIFY na 1.0].",
+ "aviso": "Build montada no lab do Finder (PoB 0.23.1, árvore 1_0 do export da GGG). As skills de sword (Charged Slash, Cyclone, Blade Conduit, Blood Rage, Worldcutter) não existem nesse PoB: o dano não foi medido; só vida, EHP e resistência por etapa. Textos das skills vêm de legenda de vídeo (P4wnyhof, FGKorbyn21). Nomes dos supports são do catálogo 0.5 [VERIFY na 1.0]. Nada conferido no jogo; o estado da build é pendente.",
+ "atos": {
+  "1": {
+   "jogar": "Charged Slash é o dano do ato (giro com projéteis de lightning e shock). Segure Bloodied Blade para o ready stance e bata com Charged Slash; em chefe, shock com Charged Slash e o ataque básico do ready stance. 2 encaixes por gem até o Jeweller's do Ato 3. Gear: sword de uma mão com lightning plano, escudo híbrido (Targe), vida nas peças de armadura (3 peças com afixo no Ato 1). Resistência não conta na campanha.",
+   "supports": [
+    [
+     "Innervate",
+     "Charged Slash",
+     "Mud Burrow, missão do Devourer"
+    ],
+    [
+     "Chain I",
+     "Charged Slash",
+     "cabana da Areagne, Grelwood"
+    ],
+    [
+     "Thrill of the Kill",
+     "Bloodied Blade",
+     "Rotten Druid, Grim Tangle"
+    ],
+    [
+     "Rapid Attacks I",
+     "Bloodied Blade",
+     "baú da Tomb of the Consort"
+    ],
+    [
+     "Magnified Area I",
+     "Herald of Thunder",
+     "Dryadic Ritual, Hunting Grounds (Herald só depois do Spirit do Conde)"
+    ]
+   ],
+   "passos": [
+    {
+     "area": "G1_1",
+     "t": "Mate o Miller com o ataque básico; guarde a primeira sword que cair"
+    },
+    {
+     "area": "G1_town",
+     "t": "Skill gem do Renly: corte Charged Slash (tier 1). É a skill que sobe de nível primeiro"
+    },
+    {
+     "area": "G1_town",
+     "t": "Segunda gem tier 1: Bloodied Blade (segurar = ready stance). A cada nível, olhe o vendedor com a regex da aba Guia"
+    },
+    {
+     "area": "G1_3",
+     "t": "Uncut Support do Devourer: Innervate no Charged Slash"
+    },
+    {
+     "area": "G1_4",
+     "t": "Uncut Support da cabana da Areagne: Chain I no Charged Slash"
+    },
+    {
+     "area": "G1_6",
+     "t": "Uncut Support do Rotten Druid: Thrill of the Kill no Bloodied Blade"
+    },
+    {
+     "area": "G1_9",
+     "t": "Uncut Support do baú: Rapid Attacks I no Bloodied Blade"
+    },
+    {
+     "lvl": 5,
+     "t": "Árvore: Remorseless primeiro (5 passos), depois Hard to Kill e Fortifying Blood (vida e leech, no caminho dos nós de lightning)"
+    },
+    {
+     "area": "G1_12",
+     "t": "Spirit gem do King in the Mists: guarde para o Herald of Thunder (precisa dos 30 de Spirit do Conde)"
+    },
+    {
+     "area": "G1_13_2",
+     "t": "Uncut Support do Executioner: guarde; vai para o Cyclone no L22"
+    },
+    {
+     "area": "G1_15",
+     "t": "Conde Geonor dá +30 Spirit: corte Herald of Thunder (tier 4) com Magnified Area I. Chegue no L15 com a vida da etapa (342 no PoB, gear de 3 afixos)"
+    }
+   ]
+  },
+  "2": {
+   "jogar": "L22: Cyclone entra junto com a 1ª ascensão (Manifold Master + Weapon Mastery: Ruin, splash em todo strike). Cyclone é channel: leech de Fortifying Blood e Voracious paga a vida; mana pelo flask. Charged Slash fica para o shock e para chefe fora do alcance. Blade Plunge ou Rending Dash para andar. Gear: 5 peças com 1 afixo (vida; lightning na sword).",
+   "supports": [
+    [
+     "Innervate",
+     "Cyclone",
+     "sai do Charged Slash no L22"
+    ],
+    [
+     "Rapid Attacks I",
+     "Cyclone",
+     "Uncut Support do Ato 2 (5 garantidos)"
+    ],
+    [
+     "Chain I",
+     "Charged Slash",
+     "continua"
+    ],
+    [
+     "Thrill of the Kill",
+     "Charged Slash",
+     "sai do Bloodied Blade"
+    ]
+   ],
+   "passos": [
+    {
+     "area": "G2_1",
+     "t": "Chefe hiena: skill gem nível 5 garantida. Corte Blade Plunge ou Rending Dash (mobilidade, tier 5)"
+    },
+    {
+     "area": "G2_2",
+     "t": "Mate a Balbala para a Barya da ascensão (ou os dois abutres em Deshar)"
+    },
+    {
+     "lvl": 22,
+     "area": "G2_13",
+     "t": "Trial of the Sekhemas, 1ª ascensão: Manifold Master (Passive Points) e a Weapon Mastery grátis Ruin no set 1. O 2º weapon set ganha a mastery dele depois"
+    },
+    {
+     "lvl": 22,
+     "se": "skill gem nível 7",
+     "t": "Corte Cyclone. Innervate vai do Charged Slash para o Cyclone; Thrill of the Kill vai para o Charged Slash; Bloodied Blade sai"
+    },
+    {
+     "lvl": 22,
+     "t": "Árvore: Voracious (leech) antes dos nós de lightning; os 4 nós pequenos de Lightning Damage e Spreading Shocks até o L36"
+    },
+    {
+     "lvl": 30,
+     "t": "Vida da etapa no PoB: 868 no L30. Se morrer em chefe com isso, suba um afixo de vida dentro do degrau 2 antes de mexer na árvore"
+    },
+    {
+     "area": "G2_12",
+     "t": "Dreadnought: chegue no L30 com Unbending no caminho; a penalidade de resistência passa a −20 no Ato 3 e a campanha não cobra"
+    }
+   ]
+  },
+  "3": {
+   "jogar": "L32–36: Blade Conduit (deixa shocked ground; o Cyclone consome ground elemental, +50% lightning pelo texto) e Blood Rage (consome rage, dá Frenzy). Echoing Strikes em chefe. Lesser Jeweller's Orb do ato: 3º encaixe no Cyclone com Electrocute (gema bruta nível 2 de Utzaal). Gear: todas as peças com 1 afixo de vida. Worldcutter (tier 11) no L45 para chefe.",
+   "supports": [
+    [
+     "Electrocute",
+     "Cyclone",
+     "Uncut Support nível 2 de Utzaal, no 3º encaixe (Lesser Jeweller's Orb do Ato 3)"
+    ],
+    [
+     "Magnified Area I",
+     "Blade Conduit",
+     "sai do Herald"
+    ],
+    [
+     "Shock Conduction",
+     "Herald of Thunder",
+     "Uncut nível 2 se sobrar; senão fica sem"
+    ]
+   ],
+   "passos": [
+    {
+     "lvl": 33,
+     "se": "Lesser Jeweller's Orb",
+     "t": "Use no Cyclone: 3º encaixe para o Electrocute (gema bruta nível 2 de Utzaal). Guarde os próximos"
+    },
+    {
+     "lvl": 32,
+     "se": "skill gem nível 9",
+     "t": "Corte Blade Conduit (shocked ground para o Cyclone). A segunda gem nível 9 vira Blood Rage; a terceira, Echoing Strikes"
+    },
+    {
+     "lvl": 36,
+     "t": "Árvore: Spreading Shocks e os nós de Lightning Damage fecham no L36; Thunderstruck no L45"
+    },
+    {
+     "area": "G3_10",
+     "lvl": 38,
+     "t": "Trial of Chaos, 2ª ascensão: Formative Years e Blood of the Arena (leech acima do máximo; sustentação do Cyclone)"
+    },
+    {
+     "area": "G3_14",
+     "t": "Utzaal: Uncut Support nível 2 garantida. Corte Electrocute para o Cyclone"
+    },
+    {
+     "lvl": 45,
+     "se": "skill gem nível 11",
+     "t": "Corte Worldcutter (chefe) com Echoing Strikes ou Thrill of the Kill"
+    },
+    {
+     "area": "G3_17",
+     "t": "Black Chambers: chegue no L45 com a vida da etapa (1664 no PoB). A resistência está em 6/6/20 e não conta ainda"
+    }
+   ]
+  },
+  "4": {
+   "jogar": "Ato 4 e Interlúdios: todas as peças com 2 afixos (vida + uma resistência). As 2 gemas brutas nível 4 do ato: Lightning Exposure no Blade Conduit e Life Leech I no Cyclone. Árvore: Thunderstruck, depois o bloco de electrocute (Coursing Energy, Electrocuting Exposure) chega no L60 junto com Lessons in War. L60: 3ª ascensão, Lessons in War com Conduit of the Stormy Seas: o portão da build (Cyclone girando no raio do Conduit dispara Brinerot Arc [VERIFY no jogo]). Até o L60 a skill final não funciona; suba com Cyclone sem o Conduit.",
+   "supports": [
+    [
+     "Lightning Exposure",
+     "Blade Conduit",
+     "Uncut Support nível 4 do Ato 4"
+    ],
+    [
+     "Life Leech I",
+     "Cyclone",
+     "Uncut Support nível 4 do Ato 4 (ou nível 2 se sobrar)"
+    ]
+   ],
+   "passos": [
+    {
+     "lvl": 46,
+     "t": "Gear com 2 afixos por peça: vida e uma resistência. Anéis Two-Stone e Topaz; amuleto Bloodstone"
+    },
+    {
+     "area": "G4_4_3",
+     "lvl": 60,
+     "t": "Trial of the Ancestors, 3ª ascensão: Lessons in War, escolha Conduit of the Stormy Seas e Lightning Strikes. Teste 2 da âncora: conte os Brinerot Arcs do Cyclone dentro do raio em 3 s"
+    },
+    {
+     "lvl": 60,
+     "t": "Vida da etapa no PoB: 2391; resistência 75/75/75 com o gear de 2 afixos. Mapas (L65) cobram 75: Fire e Cold ficaram em 65 no L65, falta um afixo"
+    },
+    {
+     "lvl": 75,
+     "t": "4ª ascensão: The Storm Lord (lightning dos hits vira Electrocute; electrocutado fica Shocked). Sobra 1 ponto de ascensão. A desbalanceada (H6, Karui) troca Lessons in War por Traditions of Combat numa prova nova"
+    }
+   ]
+  }
+ }
+}

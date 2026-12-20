@@ -19,6 +19,9 @@ OUT = os.path.join(ROOT, "renderer", "data", "classes.js")
 BASE = "https://repoe-fork.github.io/poe2/"
 
 
+EXTRA = {"Knight": "Duelist", "Master at Arms": "Duelist", "Assassin": "Shadow", "Infiltrator": "Shadow"}
+
+
 def fetch(name: str, offline: bool) -> object:
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, name)
@@ -43,7 +46,11 @@ def main() -> int:
         cls = c[1] if isinstance(c, list) and len(c) > 1 else None
         if cls:
             asc_of[name] = cls
+    # 1.0 (2026-12-11): o RePoE ainda não publicou Duelist e Shadow. Vêm das notas da 1.0 até lá; o RePoE vence.
+    for name, cls in EXTRA.items():
+        asc_of.setdefault(name, cls)
     classes = [c for c in order if c in asc_of.values()]
+    classes += [c for c in dict.fromkeys(asc_of.values()) if c not in classes]
     out = {"classes": classes, "ascendancyOf": dict(sorted(asc_of.items()))}
     header = (f"/* Gerado por tools/classes.py em {date.today().isoformat()} do RePoE PoE 2 (ascendancies + characters).\n"
               " * classes = as que têm ascendência em uso; ascendancyOf = ascendência -> classe (o log mostra a ascendência\n"

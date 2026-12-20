@@ -47,6 +47,12 @@ const DEFAULTS = {
   // módulo de gear sobre o jogo (renderer/gear.js, 2026-12-10): cartão na borda com a tabela da build (vermelho = trocar,
   // verde = procurar). pos: right | left; top em px de 1080; Ctrl+Alt+G liga/desliga.
   gear: { on: true, pos: 'right', top: 260, size: 1.0, opacity: 0.88 },
+  // cartão da rotação sobre o jogo (renderer/rot.js, 2026-12-12): a ordem dos botões do guia; só aparece se o guia tem `rot`
+  rot: { on: true, pos: 'left', top: 300, size: 1.0, opacity: 0.88 },
+  // faixa das cores do filtro sobre o jogo (renderer/filtro.js, 2026-12-20): cola da escala azul -> vermelho no rodapé.
+  // bottom e width em px de 1080; center = fração da largura da tela onde fica o meio da faixa; Ctrl+Alt+F liga/desliga.
+  // hover: true = modo ativo (passar o mouse na faixa abre a tabela família x cor); false = bloqueado
+  filtro: { on: true, hover: true, detalhe: false, bottom: 21, center: 0.5172, width: 820, size: 1.0, opacity: 0.92 },
   // bônus permanentes marcados à mão no painel: id de renderer/data/bonus.js -> true (ganho) | false (por ganhar)
   bonusDone: {},
   // Painel do 2º monitor (renderer/panel.html): ligado, posição/tamanho salvos, aba dos detalhes, tamanho da fonte,
@@ -56,6 +62,8 @@ const DEFAULTS = {
     next: 'Ctrl+Alt+Right',
     prev: 'Ctrl+Alt+Left',
     toggleVisible: 'Ctrl+Alt+H',
+    // esconder/mostrar tudo o que fica sobre o jogo de uma vez (overlay, guia, bússola, HUD, gear)
+    toggleAll: 'Ctrl+Alt+Z',
     toggleClickThrough: 'Ctrl+Alt+L',
     // Ctrl+Alt+C e a copia avancada de item do jogo: o atalho global a roubava do PoE 2.
     toggleCompact: 'Ctrl+Alt+K',
@@ -71,6 +79,14 @@ const DEFAULTS = {
     toggleHud: 'Ctrl+Alt+U',
     // módulo de gear sobre o jogo: ligar/desligar
     toggleGear: 'Ctrl+Alt+G',
+    // cartão da rotação sobre o jogo: ligar/desligar
+    toggleRot: 'Ctrl+Alt+Y',
+    // faixa das cores do filtro sobre o jogo: ligar/desligar
+    toggleFiltro: 'Ctrl+Alt+F',
+    // faixa do filtro: abrir/fechar a lista completa do que cai em cada cor
+    toggleFiltroDetalhe: 'Ctrl+Alt+D',
+    // faixa do filtro: modo ativo (o mouse abre a tabela) / bloqueado
+    toggleFiltroHover: 'Ctrl+Alt+M',
     // copiar a regex da loja que o HUD e a barra do painel mostram (o HUD não recebe clique)
     copyRegex: 'Ctrl+Alt+R'
   }

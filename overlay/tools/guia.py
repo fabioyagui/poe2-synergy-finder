@@ -14,6 +14,8 @@ recompensas de escolha. O texto do autor não é copiado: o que fazer e onde fic
 Sem o bruto no cache, o guia já gerado em guides.js é mantido como está.
 
 Uso (na raiz do overlay):  python -I tools/guia.py
+                           python -I tools/guia.py --remover <slug>   tira o guia de guides.js e move as fontes dele para
+                                                                      tools/cache/guias/_removidos/ (dá para trazer de volta)
 """
 import glob
 import io
@@ -218,9 +220,32 @@ def load_old() -> dict:
     return json.loads(m.group(1)) if m else {}
 
 
+def remove(slug: str, guides: dict) -> list:
+    """Tira o guia: sai de `guides` e as fontes dele vão para a pasta _removidos (nada é apagado)."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", slug or ""):
+        raise ValueError("slug inválido: %r" % slug)
+    moved, bin_dir = [], os.path.join(RAW, "_removidos")
+    for src in (os.path.join(RAW, slug + ".json"), os.path.join(RAW, slug + ".json.log"),
+                os.path.join(STEPS, slug + ".guia.json"), os.path.join(STEPS, slug + ".passos.json")):
+        if os.path.exists(src):
+            os.makedirs(bin_dir, exist_ok=True)
+            os.replace(src, os.path.join(bin_dir, os.path.basename(src)))
+            moved.append(os.path.basename(src))
+    if guides.pop(slug, None) is None and not moved:
+        raise ValueError("guia não encontrado: " + slug)
+    return moved
+
+
 def main() -> int:
     areas = set(re.findall(r'"([A-Za-z0-9_]+)":\{"n":', io.open(AREAS_JS, encoding="utf8").read()))
     guides, errs = load_old(), []
+    if "--remover" in sys.argv:
+        try:
+            slug = sys.argv[sys.argv.index("--remover") + 1]
+            print("removido %s: %s" % (slug, ", ".join(remove(slug, guides)) or "só a entrada em guides.js"))
+        except (IndexError, ValueError) as e:
+            print("erro: %s" % (e if isinstance(e, ValueError) else "uso: --remover <slug>"))
+            return 2
     for p in sorted(glob.glob(os.path.join(RAW, "*.json"))):
         slug = os.path.splitext(os.path.basename(p))[0]
         guides[slug] = convert(slug, json.load(io.open(p, encoding="utf8")))
@@ -229,7 +254,7 @@ def main() -> int:
         guides[slug] = json.load(io.open(p, encoding="utf8"))
     fill_icons(guides)
     for slug, g in guides.items():
-        for k in ("steps", "play", "warn", "supOrd"):
+        for k in ("steps", "play", "warn", "supOrd", "rot"):
             g.pop(k, None)
         sp = os.path.join(STEPS, slug + ".passos.json")
         if not os.path.exists(sp):
@@ -249,6 +274,8 @@ def main() -> int:
             g["steps"][act] = rows
         if st.get("aviso"):
             g["warn"] = st["aviso"]
+        if st.get("rotacao"):   # ordem dos botões para o cartão da rotação (renderer/rot.js)
+            g["rot"] = st["rotacao"]
     if errs:
         print("\n".join(errs))
         return 1

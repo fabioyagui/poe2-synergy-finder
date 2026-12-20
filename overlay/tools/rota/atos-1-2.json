@@ -1038,7 +1038,8 @@
      "title": "Dois retangulos com 2 pontes. Tile do boss parece uma coroa, apos ponte em V/longa (voltado NE). Mate Azarian, fale com a Water Goddess, use os Everburning Cinders. Portal.",
      "notes": [
       "Cruzou ponte de S para N subindo = boss no ponto mais ao norte; de N para S descendo = boss virado a leste.",
-      "Heart of Keth (arena/sala da Water Goddess) e sub-area sem id proprio na lista."
+      "Heart of Keth (arena/sala da Water Goddess) e sub-area sem id proprio na lista.",
+      "Faca a mecanica da liga nesta zona: da um Lesser Jeweller's Orb (3o encaixe de support), segundo Palsteron e GuyThatDies (12/2026) [VERIFY 1.0]."
      ],
      "boss": "Azarian, the Forsaken Son",
      "lvl": 23,
@@ -1397,7 +1398,9 @@
   "Spirit: so depois do Gembloom Skull (Freythorn, +30) da para ligar Spirit gems; a conta de Spirit tem de fechar.",
   "Charms por boss: Sapphire para Count Geonor (raios de gelo), Topaz para Jamanra (raio); Fire Res para Rudja.",
   "Penalidade de resistencia: 0 no Ato 1, -10 a partir do Ato 2 (nivel 16); a campanha nao cobra resistencia ate os mapas.",
-  "Nao identifique itens magicos (Wisdom custa mais que o ganho de venda); venda raros.",
+  "Antes do Hooded One nao gaste Scroll of Wisdom em item magico. Depois da quest Mysterious Shade (Ato 1), Ctrl+clique no Hooded One identifica tudo de graca: identifique antes de vender, item identificado vende por mais gold (Palsteron, 12/2026).",
+  "Trocar de ascendencia: refaca um trial do nivel mais alto que ja completou e escolha outra no fim (Palsteron, 12/2026). A classe nao troca.",
+  "1.0: o Hooded One recorta support gems em Uncut por gold; testar um support na campanha ficou barato (notas da 1.0 e Palsteron) [VERIFY o custo].",
   "Red Vale: abra todos os Refined Arms chests (garantem uma arma marcial de cada tipo).",
   "Pistas ambientais: rio -> Red Vale; raizes brilhantes -> Tree of Souls; cogumelos laranja -> Grim Tangle; placa -> Ogham Farmlands; gafanhotos/escuridao -> proximo Ritual ou Freythorn; rastro de sangue -> Crowbell; selos amarelos -> Balbala.",
   "Trial of the Sekhemas (Ato 2, 1 andar) pode esperar ate nivel ~22 e Elemental Offering; os pontos 3-4 vem da Djinn Barya (Twins em Deshar) ou do Inscribed Ultimatum (Ato 3).",

@@ -1,0 +1,821 @@
+{
+ "name": "Duelist Master at Arms: Cyclone Blood Stance (bleed, two-hand sword)",
+ "author": "Finder (lab)",
+ "url": "",
+ "updated": "2026-12-12",
+ "cls": "Duelist",
+ "asc": "Master at Arms",
+ "variants": [
+  {
+   "title": "Ato 1 · etapa L15",
+   "act": 1,
+   "etapa": 15,
+   "gems": [
+    {
+     "n": "Charged Slash",
+     "sup": [
+      "Rapid Attacks I",
+      "Elemental Armament I"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Bloodied Blade",
+     "sup": [
+      "Rage I"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [],
+     "lv": 4
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 18,
+    "ord": [
+     "Guts and Glory",
+     "Effortless Grace",
+     "Armed to the Teeth",
+     "Heavy Weaponry"
+    ],
+    "ids": [
+     2455,
+     8092,
+     13081,
+     38779,
+     44605,
+     44836,
+     48588,
+     59028,
+     59915,
+     41210,
+     43578,
+     49657,
+     58109,
+     17686,
+     43575,
+     41512,
+     63526,
+     28370
+    ],
+    "ascIds": [],
+    "key": [],
+    "asc": [],
+    "ascPts": 0
+   },
+   "gear": [
+    "Blessed Claymore",
+    "Rogue Armour",
+    "Guarded Helm",
+    "Ringmail Gauntlets",
+    "Mail Sabatons",
+    "Crimson Amulet",
+    "Two-Stone Ring",
+    "Iron Ring",
+    "Rawhide Belt"
+   ],
+   "regex": "\"blessed claymore|[ia].*ph.*da|ck spe|\\d.+m life|crimson amulet|guarded helm|rogue armour|ringmail gauntlets|mail sabatons|two-stone ring|rawhide belt|iron ring\""
+  },
+  {
+   "title": "Ato 2 · etapa L30",
+   "act": 2,
+   "etapa": 30,
+   "gems": [
+    {
+     "n": "Cyclone",
+     "sup": [
+      "Rage I",
+      "Burgeon I"
+     ],
+     "lv": 8
+    },
+    {
+     "n": "Perforate",
+     "sup": [
+      "Deep Cuts I"
+     ],
+     "lv": 8
+    },
+    {
+     "n": "Bloodied Blade",
+     "sup": [
+      "Rapid Attacks I"
+     ],
+     "lv": 8
+    },
+    {
+     "n": "Herald of Ash",
+     "sup": [],
+     "lv": 8
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 37,
+    "ord": [
+     "Guts and Glory",
+     "Effortless Grace",
+     "Armed to the Teeth",
+     "Heavy Weaponry",
+     "Hard to Kill",
+     "Bloodletting",
+     "Staggering Wounds",
+     "Overwhelm"
+    ],
+    "ids": [
+     2455,
+     8092,
+     13081,
+     38779,
+     44605,
+     44836,
+     48588,
+     59028,
+     59915,
+     41210,
+     43578,
+     49657,
+     58109,
+     17686,
+     43575,
+     41512,
+     63526,
+     28370,
+     11916,
+     50609,
+     7628,
+     41646,
+     55231,
+     9857,
+     54990,
+     14340,
+     26786,
+     18882,
+     29941,
+     28268,
+     61104,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513
+    ],
+    "ascIds": [
+     50042,
+     32805,
+     34463
+    ],
+    "key": [],
+    "asc": [
+     "Manifold Master",
+     "Weapon Mastery: Determination",
+     "Passive Points"
+    ],
+    "ascPts": 2
+   },
+   "gear": [
+    "Arced Longsword",
+    "Cloaked Mail",
+    "Cowled Helm",
+    "Layered Gauntlets",
+    "Braced Sabatons",
+    "Bloodstone Amulet",
+    "Two-Stone Ring",
+    "Topaz Ring",
+    "Plate Belt"
+   ],
+   "regex": "\"arced longsword|[ia].*ph.*da|ck spe|\\d.+m life|bloodstone amulet|cowled helm|cloaked mail|layered gauntlets|braced sabatons|two-stone ring|plate belt|topaz ring\""
+  },
+  {
+   "title": "Ato 3 · etapa L45",
+   "act": 3,
+   "etapa": 45,
+   "gems": [
+    {
+     "n": "Cyclone",
+     "sup": [
+      "Rage I",
+      "Burgeon I",
+      "Close Combat I"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Worldcutter",
+     "sup": [
+      "Burgeon I",
+      "Heavy Swing"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Bloodied Blade",
+     "sup": [
+      "Rapid Attacks I",
+      "Defensive Stance"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Blood Rage",
+     "sup": [
+      "Charge Profusion I"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Echoing Strikes",
+     "sup": [],
+     "lv": 11
+    },
+    {
+     "n": "Blade Plunge",
+     "sup": [
+      "Deep Cuts I"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Herald of Blood",
+     "sup": [
+      "Magnified Area I"
+     ],
+     "lv": 11
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 56,
+    "ord": [
+     "Guts and Glory",
+     "Effortless Grace",
+     "Armed to the Teeth",
+     "Heavy Weaponry",
+     "Hard to Kill",
+     "Bloodletting",
+     "Staggering Wounds",
+     "Overwhelm",
+     "Fortifying Blood",
+     "Crimson Assault",
+     "Cruel Methods",
+     "Bleeding Out"
+    ],
+    "ids": [
+     2455,
+     8092,
+     13081,
+     38779,
+     44605,
+     44836,
+     48588,
+     59028,
+     59915,
+     41210,
+     43578,
+     49657,
+     58109,
+     17686,
+     43575,
+     41512,
+     63526,
+     28370,
+     11916,
+     50609,
+     7628,
+     41646,
+     55231,
+     9857,
+     54990,
+     14340,
+     26786,
+     18882,
+     29941,
+     28268,
+     61104,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513,
+     26520,
+     37190,
+     35855,
+     42250,
+     16484,
+     18923,
+     9085,
+     14091,
+     23993,
+     42981,
+     48635,
+     21755,
+     56608,
+     54282,
+     52125,
+     21721,
+     55066,
+     19796,
+     18308
+    ],
+    "ascIds": [],
+    "key": [
+     "Crimson Assault"
+    ],
+    "asc": [
+     "Manifold Master",
+     "Weapon Mastery: Determination",
+     "Passive Points",
+     "Formative Years",
+     "Blood of the Arena"
+    ],
+    "ascPts": 4
+   },
+   "gear": [
+    "Keen Greatsword",
+    "Knight Armour",
+    "Closed Helm",
+    "Plate Gauntlets",
+    "Covered Sabatons",
+    "Bloodstone Amulet",
+    "Two-Stone Ring",
+    "Topaz Ring",
+    "Plate Belt"
+   ],
+   "regex": "\"keen greatsword|[ia].*ph.*da|ck spe|\\d.+m life|bloodstone amulet|closed helm|knight armour|plate gauntlets|covered sabatons|two-stone ring|plate belt|topaz ring\""
+  },
+  {
+   "title": "Ato 4 · etapa L60",
+   "act": 4,
+   "etapa": 60,
+   "gems": [
+    {
+     "n": "Cyclone",
+     "sup": [
+      "Rage II",
+      "Burgeon I",
+      "Ancestral Call I"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Worldcutter",
+     "sup": [
+      "Burgeon I",
+      "Heavy Swing"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Haemorrhage",
+     "sup": [
+      "Bloodlust"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Bloodied Blade",
+     "sup": [
+      "Rapid Attacks I",
+      "Defensive Stance"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Blood Rage",
+     "sup": [
+      "Charge Profusion I"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Echoing Strikes",
+     "sup": [],
+     "lv": 14
+    },
+    {
+     "n": "Blade Plunge",
+     "sup": [
+      "Deep Cuts I"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Intimidate",
+     "sup": [
+      "Tireless"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Herald of Blood",
+     "sup": [
+      "Magnified Area I"
+     ],
+     "lv": 14
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 75,
+    "ord": [
+     "Guts and Glory",
+     "Effortless Grace",
+     "Armed to the Teeth",
+     "Heavy Weaponry",
+     "Hard to Kill",
+     "Bloodletting",
+     "Staggering Wounds",
+     "Overwhelm",
+     "Fortifying Blood",
+     "Crimson Assault",
+     "Cruel Methods",
+     "Bleeding Out",
+     "Coagulation",
+     "Voracious",
+     "Singular Purpose"
+    ],
+    "ids": [
+     2455,
+     8092,
+     13081,
+     38779,
+     44605,
+     44836,
+     48588,
+     59028,
+     59915,
+     41210,
+     43578,
+     49657,
+     58109,
+     17686,
+     43575,
+     41512,
+     63526,
+     28370,
+     11916,
+     50609,
+     7628,
+     41646,
+     55231,
+     9857,
+     54990,
+     14340,
+     26786,
+     18882,
+     29941,
+     28268,
+     61104,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513,
+     26520,
+     37190,
+     35855,
+     42250,
+     16484,
+     18923,
+     9085,
+     14091,
+     23993,
+     42981,
+     48635,
+     21755,
+     56608,
+     54282,
+     52125,
+     21721,
+     55066,
+     19796,
+     18308,
+     19129,
+     9290,
+     48670,
+     51299,
+     44419,
+     29788,
+     46060,
+     13241,
+     51921,
+     36629,
+     16725,
+     34210,
+     64939,
+     30123,
+     26092,
+     52392,
+     39570,
+     56330,
+     33391
+    ],
+    "ascIds": [],
+    "key": [
+     "Crimson Assault"
+    ],
+    "asc": [
+     "Manifold Master",
+     "Weapon Mastery: Determination",
+     "Passive Points",
+     "Formative Years",
+     "Blood of the Arena",
+     "Traditions of Combat"
+    ],
+    "ascPts": 6
+   },
+   "gear": [
+    "Regalia Longsword",
+    "Trailblazer Armour",
+    "Cassis Helm",
+    "Zealot Gauntlets",
+    "Bastion Sabatons",
+    "Bloodstone Amulet",
+    "Two-Stone Ring",
+    "Topaz Ring",
+    "Heavy Belt"
+   ],
+   "regex": "\"regalia longsword|[ia].*ph.*da|ck spe|\\d.+m life|ld res|re res|ng res|bloodstone amulet|cassis helm|trailblazer armour|zealot gauntlets|bastion sabatons|two-stone ring|heavy belt|topaz ring\""
+  },
+  {
+   "title": "Interlúdio · etapa L65",
+   "act": 5,
+   "etapa": 65,
+   "gems": [
+    {
+     "n": "Cyclone",
+     "sup": [
+      "Rage II",
+      "Burgeon I",
+      "Ancestral Call I"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Worldcutter",
+     "sup": [
+      "Burgeon I",
+      "Heavy Swing"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Haemorrhage",
+     "sup": [
+      "Bloodlust"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Bloodied Blade",
+     "sup": [
+      "Rapid Attacks I",
+      "Defensive Stance"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Blood Rage",
+     "sup": [
+      "Charge Profusion I"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Echoing Strikes",
+     "sup": [],
+     "lv": 15
+    },
+    {
+     "n": "Blade Plunge",
+     "sup": [
+      "Deep Cuts I"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Intimidate",
+     "sup": [
+      "Tireless"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Herald of Blood",
+     "sup": [
+      "Magnified Area I"
+     ],
+     "lv": 15
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 88,
+    "ord": [
+     "Guts and Glory",
+     "Effortless Grace",
+     "Armed to the Teeth",
+     "Heavy Weaponry",
+     "Hard to Kill",
+     "Bloodletting",
+     "Staggering Wounds",
+     "Overwhelm",
+     "Fortifying Blood",
+     "Crimson Assault",
+     "Cruel Methods",
+     "Bleeding Out",
+     "Coagulation",
+     "Voracious",
+     "Singular Purpose",
+     "Perfectly Placed Knife",
+     "Brutal",
+     "Non Lethal",
+     "Unbending"
+    ],
+    "ids": [
+     2455,
+     8092,
+     13081,
+     38779,
+     44605,
+     44836,
+     48588,
+     59028,
+     59915,
+     41210,
+     43578,
+     49657,
+     58109,
+     17686,
+     43575,
+     41512,
+     63526,
+     28370,
+     11916,
+     50609,
+     7628,
+     41646,
+     55231,
+     9857,
+     54990,
+     14340,
+     26786,
+     18882,
+     29941,
+     28268,
+     61104,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513,
+     26520,
+     37190,
+     35855,
+     42250,
+     16484,
+     18923,
+     9085,
+     14091,
+     23993,
+     42981,
+     48635,
+     21755,
+     56608,
+     54282,
+     52125,
+     21721,
+     55066,
+     19796,
+     18308,
+     19129,
+     9290,
+     48670,
+     51299,
+     44419,
+     29788,
+     46060,
+     13241,
+     51921,
+     36629,
+     16725,
+     34210,
+     64939,
+     30123,
+     26092,
+     52392,
+     39570,
+     56330,
+     33391,
+     49661,
+     27373,
+     22928,
+     38323,
+     5710,
+     36630,
+     54811,
+     57703,
+     16845,
+     52298,
+     52126,
+     21885,
+     1352
+    ],
+    "ascIds": [],
+    "key": [
+     "Crimson Assault"
+    ],
+    "asc": [
+     "Manifold Master",
+     "Weapon Mastery: Determination",
+     "Passive Points",
+     "Formative Years",
+     "Blood of the Arena",
+     "Traditions of Combat"
+    ],
+    "ascPts": 6
+   },
+   "gear": [
+    "Ultra Greatsword",
+    "Heroic Armour",
+    "Gallant Helm",
+    "Ornate Gauntlets",
+    "Bold Sabatons",
+    "Bloodstone Amulet",
+    "Two-Stone Ring",
+    "Topaz Ring",
+    "Heavy Belt"
+   ],
+   "regex": "\"ultra greatsword|[ia].*ph.*da|ck spe|\\d.+m life|ld res|re res|ng res|bloodstone amulet|gallant helm|heroic armour|ornate gauntlets|bold sabatons|two-stone ring|heavy belt|topaz ring\""
+  }
+ ],
+ "picks": [],
+ "img": {
+  "cls": "https://cdn.mobalytics.gg/assets/poe-2/images/game/classes/icon/duelist.jpg",
+  "asc": "https://cdn.mobalytics.gg/assets/poe-2/images/game/ascendancies/icon/poe-2-master-at-arms.jpg"
+ },
+ "icons": {
+  "Herald of Thunder": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DArt/SkillIcons/HeraldOfThunderSkill.webp",
+  "Vampiric Blade": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword03.webp",
+  "Pelage Targe": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Shield02.webp",
+  "Rogue Armour": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex02.webp",
+  "Guarded Helm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex02.webp",
+  "Ringmail Gauntlets": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex01.webp",
+  "Mail Sabatons": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex01.webp",
+  "Crimson Amulet": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Amulets/Basetypes/CrimsonAmulet.webp",
+  "Two-Stone Ring": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Rings/Basetypes/IronRing.webp",
+  "Iron Ring": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Rings/Basetypes/IronRing.webp",
+  "Rawhide Belt": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Belts/Basetypes/Belt01.webp",
+  "Sickle Sword": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword06.webp",
+  "Crescent Targe": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Shield04.webp",
+  "Cloaked Mail": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex04.webp",
+  "Cowled Helm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex04.webp",
+  "Layered Gauntlets": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex02.webp",
+  "Braced Sabatons": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex02.webp",
+  "Bloodstone Amulet": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Amulets/Basetypes/BloodstoneAmulet.webp",
+  "Topaz Ring": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Rings/Basetypes/TopazRing.webp",
+  "Plate Belt": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Belts/Basetypes/Belt05.webp",
+  "Cutlass": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword09.webp",
+  "Ironwood Targe": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Shield01.webp",
+  "Knight Armour": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex07.webp",
+  "Closed Helm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex06.webp",
+  "Plate Gauntlets": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex04.webp",
+  "Covered Sabatons": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.webp",
+  "Commander Sword": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword12.webp",
+  "Stone Targe": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Shield05.webp",
+  "Trailblazer Armour": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex05.webp",
+  "Cassis Helm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex05.webp",
+  "Zealot Gauntlets": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex03.webp",
+  "Bastion Sabatons": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex03.webp",
+  "Heavy Belt": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Belts/Basetypes/Belt09.webp",
+  "Dark Blade": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Weapons/OneHandWeapons/OneHandSwords/Basetypes/1HSword13.webp",
+  "Grand Targe": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Offhand/Shields/Shield11.webp",
+  "Heroic Armour": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex11.webp",
+  "Gallant Helm": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex08.webp",
+  "Ornate Gauntlets": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex01.webp",
+  "Bold Sabatons": "https://cdn.mobalytics.gg/assets/poe-2/images/game/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex06.webp"
+ },
+ "fonte": {
+  "tipo": "etapas",
+  "pasta": "builds-teste/duelist-master-at-arms-starter",
+  "etapas": [
+   15,
+   22,
+   30,
+   36,
+   45,
+   60,
+   65,
+   75
+  ],
+  "nota": "derivado da starter lightning em 2026-12-11; árvore do Ato 3+ pendente do lab"
+ },
+ "nota_arvore": "Árvore de bleed e two-hand escolhida pelo texto dos nós da árvore 1.0 (2026-12-12); dano pendente de teste no jogo. Crimson Assault [VERIFY]."
+}

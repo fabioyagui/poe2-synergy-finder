@@ -607,7 +607,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .rx-modes button.on { background: var(--gold); border-color: var(--gold); color: #1b1608; }
 
 /* posição do HUD (barra de cima): botões pequenos lado a lado */
-.hudpos { display: inline-flex; align-items: center; gap: 3px; font-size: 0.78rem; color: var(--muted); -webkit-app-region: no-drag; }
+.hudpos { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; font-size: 0.78rem; color: var(--muted); -webkit-app-region: no-drag; }
 .hudpos button.icon.small { padding: 0 6px; }
 .hudpos #hudPosVal { min-width: 4.5ch; font-variant-numeric: tabular-nums; font-size: 0.72rem; }
 
@@ -647,3 +647,34 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gd-sup.sm .si { width: 18px; height: 18px; }
 .gd-sup.new { border-color: rgba(120,210,120,0.7); background: rgba(120,210,120,0.12); color: #c9f5c9; }
 .gd-new-tag { color: #9be39b; border: 1px solid rgba(120,210,120,0.7); border-radius: 4px; padding: 0 4px; }
+
+/* lista de guias (aba Build): seguir, atualizar pelo site, remover */
+.gl { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.gl-row { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,0.22); }
+.gl-row.on { border-color: var(--gold2); }
+.gl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
+.gl-name .muted { font-size: 0.76rem; }
+.gl-row button.lnk.danger { color: var(--red); }
+
+.wins button.icon.small { opacity: 0.55; }
+.wins button.icon.small.on { opacity: 1; color: var(--gold2); border-color: var(--gold2); }
+
+/* Dinheiro agora: o passo a passo que abre ao clicar num item */
+.trade-banner .tb-it { cursor: pointer; }
+.trade-banner .tb-it.open { outline: 2px solid var(--gold2); }
+.trade-banner .tb-hint { font-size: 0.72rem; }
+.trade-banner .tb-how { flex-basis: 100%; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 0.86rem; line-height: 1.45; }
+.trade-banner .tb-how ol { margin: 4px 0 6px 20px; padding: 0; }
+.trade-banner .tb-how .muted { font-size: 0.78rem; }
+
+/* ---- Ajuste da faixa do filtro (2026-12-20): janela flutuante com números, − e + (segurar repete) e setas do teclado,
+   no molde do "Calibrar a janela" do overlay de trade ---- */
+.faj { position: fixed; top: 46px; right: 150px; z-index: 60; width: 330px; padding: 12px 14px; background: var(--bg2, #1b1815); border: 1px solid var(--gold, #d7b65c); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); -webkit-app-region: no-drag; outline: none; }
+.faj-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.faj-h b { color: var(--gold2, #f1d58a); }
+.faj-t { font-size: 0.78rem; color: var(--muted); margin: 0 0 10px; line-height: 1.35; }
+.faj-g { display: grid; grid-template-columns: 1fr 78px 30px 30px; gap: 6px 6px; align-items: center; }
+.faj-g label { font-size: 0.85rem; }
+.faj-g input { width: 100%; padding: 4px 6px; background: var(--bg, #12100e); color: var(--fg, #e7e4dc); border: 1px solid var(--line, #2e2924); border-radius: 4px; font-variant-numeric: tabular-nums; text-align: right; }
+.faj-g button.icon { padding: 2px 0; font-size: 1rem; }
+.faj-f { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 0.75rem; }
