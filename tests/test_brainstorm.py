@@ -74,9 +74,19 @@ class BrainstormTest(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
         self.eco = FakeEco()
+        self.catalog = FakeCatalog()
+
+        def entities(ids):
+            return {e["id"]: e for e in self.catalog.ordered if e["id"] in ids}
+
+        # resource_config also consults the economy and PoB conditions.
+        for patch in (mock.patch.object(bs, "_entities", side_effect=entities),
+                      mock.patch("src.economy.current_map", return_value=self.eco),
+                      mock.patch("src.lab.conditions.pob_conditions", return_value=[])):
+            patch.start()
+            self.addCleanup(patch.stop)
         bs.set_catalog_provider(lambda: self.catalog)
         self.addCleanup(bs.set_catalog_provider, None)
-        self.catalog = FakeCatalog()
         bs._index_cache.clear()
         self.addCleanup(bs._index_cache.clear)
         # dados de gema e de skill do RePoE falsos: nada de rede nem de snapshot local

@@ -9,10 +9,14 @@ from src import pob_engine
 def make_bridge(root: Path) -> Path:
     bridge = root / "pob-api"
     (bridge / "API").mkdir(parents=True)
+    modules = {
+        "API/BuildOps.lua": "local M = {}\nreturn M\n",
+        "API/Handlers.lua": "local handlers = {}\nhandlers.get_items = function(params) end\nreturn handlers\n",
+    }
     for rel in ("bootstrap.lua", "HeadlessWrapper.lua", "API/Server.lua", "API/Handlers.lua", "API/BuildOps.lua"):
         p = bridge / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text("-- test", encoding="utf-8")
+        p.write_text(modules.get(rel, "-- test"), encoding="utf-8")
     return bridge
 
 
@@ -57,7 +61,8 @@ class PortabilityV194Tests(unittest.TestCase):
 
             self.assertNotEqual(out, overlay)
             self.assertEqual(out.parent, overlay.parent)
-            self.assertTrue((out / "API" / "BuildOps.lua").is_file())
+            for module in ("BuildOps.lua", "Handlers.lua"):
+                self.assertIn("import_character", (out / "API" / module).read_text(encoding="utf-8"))
             real_rmtree(out, ignore_errors=True)
             real_rmtree(overlay, ignore_errors=True)
 
