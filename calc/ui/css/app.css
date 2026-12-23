@@ -869,3 +869,16 @@ button.g-socket:hover { border-color: var(--gold-hi); background: radial-gradien
 @media (max-width: 1239px) { .gear { grid-template-columns: minmax(0, 1fr) 360px; } .g-numbers { grid-column: 1 / -1; position: static; max-height: none; border-left: 0; border-top: 1px solid var(--line); } .g-numbers dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 20px; } }
 @media (max-width: 860px) { .gear { --u: 38px; grid-template-columns: minmax(0, 1fr); } .g-doll { gap: 6px; padding: 14px 4px; } .g-side { position: static; max-height: none; min-height: 0; border-left: 0; border-top: 1px solid var(--line); } .g-stage, .g-side, .g-numbers { padding: 16px; } }
 .g-squire .g-row { margin-bottom: 8px; align-items: flex-end; }
+.g-fair { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.g-trial { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; height: min(60vh, 620px); overflow: auto; align-items: start; }
+.g-trial > p { grid-column: 1 / -1; }
+.g-trial-item > * + *, .g-trial-cards > * + * { margin-top: 10px; }
+.g-trial h3 { font: 600 17px/1.2 var(--serif); }
+.g-changes li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(110px, auto); gap: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
+.g-changes b { text-align: right; }
+@media (max-width: 860px) { .g-trial { grid-template-columns: minmax(0, 1fr); } }
+
+/* A árvore é sempre escura, nos dois temas: a arte do jogo foi feita para fundo escuro. */
+.tree-canvas { --gold: #e6bd6a; --gold-hi: #f8e2a8; --muted: #9aaac0; --int: #79b7fb; --str: #f08085; --dex: #74cba1; --down: #f08085; --tree-bg: #05070c; --tree-edge: #5d7399; --tree-node: #131c29; --tree-node-line: #53678a; --tree-notable: #d5cbb0; --tree-socket: #5fd3c6; }
+.tree-stage { background: radial-gradient(circle at 50% 45%, #131310, #070706 75%); }
+.tree-tools button:not(:disabled), .tree-legend { background: color-mix(in srgb, var(--panel) 95%, transparent); }

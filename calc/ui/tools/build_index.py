@@ -73,6 +73,11 @@ def tree_index(gamedata, finder_root):
     angles = tree["constants"]["orbitAnglesByOrbit"]
     groups = tree["groups"]
 
+    # As ascendências ficam fora da árvore no arquivo; aqui, como no jogo, vão para o círculo do centro.
+    asc_at = {a["name"]: (a["background"]["x"], a["background"]["y"])
+              for c in tree["classes"] for a in c["ascendancies"] if a.get("background")}
+    icons, patterns, frames = {}, {}, []
+
     pos, nodes, asc_names = {}, [], []
     raw = {int(k): v for k, v in tree["nodes"].items() if k != "root"}
     starts, asc_starts = {}, {}
@@ -80,8 +85,10 @@ def tree_index(gamedata, finder_root):
         g = groups[n["group"] - 1] if isinstance(groups, list) else groups[str(n["group"])]
         angle = angles[n["orbit"]][n["orbitIndex"]]
         r = radii[n["orbit"]]
-        x, y = g["x"] + math.sin(angle) * r, g["y"] - math.cos(angle) * r
-        pos[nid] = (x, y, angle, n["group"], n["orbit"], g["x"], g["y"])
+        ox, oy = asc_at.get(n.get("ascendancyName"), (0, 0))
+        gx, gy = g["x"] - ox, g["y"] - oy
+        x, y = gx + math.sin(angle) * r, gy - math.cos(angle) * r
+        pos[nid] = (x, y, angle, n["group"], n["orbit"], gx, gy)
         p = passives.get(nid)
         if n.get("classesStart"):
             kind = "start"
@@ -99,6 +106,18 @@ def tree_index(gamedata, finder_root):
         else:
             kind = "small"
         row = {"i": nid, "x": round(x), "y": round(y), "k": kind, "n": n.get("name") or ""}
+        if n.get("icon") and kind not in ("image", "start", "ascstart", "socket"):
+            row["c"] = icons.setdefault(n["icon"], len(icons))
+        own = n.get("nodeOverlay") or {}
+        if "/" in own.get("alloc", ""):  # moldura própria: recompensa de missão, notable de anoint, socket da Voices
+            states = [own.get("unalloc"), own.get("path"), own["alloc"]]
+            if states not in frames:
+                frames.append(states)
+            row["f"] = frames.index(states)
+        if n.get("isQuestReward"):
+            row["q"] = 1
+        if n.get("activeEffectImage"):
+            row["e"] = patterns.setdefault(n["activeEffectImage"], len(patterns))
         if n.get("stats"):
             row["s"] = n["stats"]
         if n.get("ascendancyName"):
@@ -110,7 +129,7 @@ def tree_index(gamedata, finder_root):
             row["o"] = list((p.get("options") or {}).keys())
         elif isinstance(opts, dict) and opts:
             # nó que troca por classe ou ascendência (isSwitchable): nome e texto de cada troca
-            row["alt"] = {k: {kk: v[kk] for kk in ("name", "stats") if kk in v} for k, v in opts.items()}
+            row["alt"] = {k: {kk: v[kk] for kk in ("name", "stats", "icon") if kk in v} for k, v in opts.items()}
         if n.get("isFreeAllocate"):
             row["free"] = 1
         nodes.append(row)
@@ -152,6 +171,7 @@ def tree_index(gamedata, finder_root):
         "source": {"file": f"TreeData/{TREE_VERSION}/tree.json", "pob": pathlib.Path(cfg["pob_src_path"]).parent.name},
         "bounds": [round(tree["min_x"]), round(tree["min_y"]), round(tree["max_x"]), round(tree["max_y"])],
         "ascendancies": asc_names, "starts": starts, "asc_starts": asc_starts,
+        "icons": list(icons), "patterns": list(patterns), "frames": frames,
         "nodes": nodes, "edges": edges, "links": links,
     }
 

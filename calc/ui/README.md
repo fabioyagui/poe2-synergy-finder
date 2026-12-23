@@ -96,3 +96,13 @@ nó em destaque, `Ctrl+Z` desfaz e `Ctrl+Y` (ou `Ctrl+Shift+Z`) refaz.
 texto na build. O catálogo vem de `data/index/gear.json` (`tools/build_index.py`), com a arte de
 `tools/items/item_art.json` (refazer com `python tools/items/build_art.py` quando sair patch). As imagens são pedidas a
 image.ggpk.exposed; sem internet aparece o nome do item. "Ordenar por ganho" recalcula a build com cada opção.
+
+"Testar item do market" (ou Ctrl+V na tela) lê o texto copiado do jogo ou do site de trade, com ou sem as faixas dos
+modificadores, calcula a build com o item em cada slot onde ele cabe e mostra a diferença. A build só muda em "Usar aqui".
+
+## Arte da árvore
+
+`tools/build_tree_art.py` lê as texturas de `TreeData/1_0` do PoB instalado e monta `ui/art/` (folhas .webp e `art.json`);
+`js/tree-art.js` desenha com elas, nos tamanhos que o PoB usa. A arte é da Grinding Gear Games: a pasta fica fora do git e
+cada máquina gera a sua (Python 3.14 e Pillow). Sem ela, a árvore usa formas simples. A ascendência da build aparece no
+centro, como no jogo.

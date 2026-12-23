@@ -1,5 +1,5 @@
 // A árvore de passivas, desenhada em canvas a partir do índice gerado no build (ui/data/index/tree.json:
-// posições pela geometria de órbita do PoB, ligações e texto de cada nó). Sem as artes do jogo: círculos por tipo.
+// posições pela geometria de órbita do PoB, ligações e texto de cada nó) com a arte do jogo (tree-art.js); de longe, ou sem a arte, círculos por tipo.
 // Passar o mouse num nó mostra o texto e o que alocar (ou tirar) aquele nó muda nos campos principais: o motor
 // recalcula a build inteira para responder (Engine.preview).
 import { h, fill, num, signed } from './dom.js';
@@ -8,9 +8,18 @@ import * as engineHost from './engine.js';
 import { TREE_FIELDS, TREE_MINION_FIELDS, allRows, MINION_ROWS, SQUIRE_ROWS } from './main-fields.js';
 import { fmt } from './summary.js';
 import { label as words } from './groups.js';
+import * as art from './tree-art.js';
 
 const RADIUS = { small: 32, attribute: 28, notable: 50, keystone: 62, socket: 42, start: 84, ascstart: 44 };
 const MIN_PX = { small: 2.6, attribute: 2.3, notable: 4.2, keystone: 5.2, socket: 3.6, start: 6, ascstart: 3.6 };
+/** Com a arte: raio visível da moldura; largura do ícone e da moldura em unidades da árvore (GetNodeTargetSize do PoB). */
+const ART_RADIUS = { small: 52, attribute: 52, notable: 76, keystone: 114, socket: 72, start: 84, ascstart: 50 };
+const ART_SIZE = { small: [74, 108], attribute: [74, 108], notable: [108, 160], keystone: [164, 240] };
+const ASC_SIZE = { small: [74, 160], notable: [108, 200] };
+const FRAME = { small: ['PSSkillFrame', 'PSSkillFrameHighlighted', 'PSSkillFrameActive'], notable: ['NotableFrameUnallocated', 'NotableFrameCanAllocate', 'NotableFrameAllocated'], keystone: ['KeystoneFrameUnallocated', 'KeystoneFrameCanAllocate', 'KeystoneFrameAllocated'], socket: ['JewelFrameUnallocated', 'JewelFrameCanAllocate', 'JewelFrameAllocated'] };
+const ASC_STATE = ['Normal', 'CanAllocate', 'Allocated'];
+const ATTR_ICON = { Str: 'plusstrength', Dex: 'plusdexterity', Int: 'plusintelligence' };
+const FAR = 0.045; // abaixo disto um ícone teria uns 3 px: círculos simples
 const KIND_NAMES = { small: 'Passiva', attribute: '+5 to any Attribute', notable: 'Notable', keystone: 'Keystone', socket: 'Jewel Socket', start: 'Início da classe', ascstart: 'Início da ascendência' };
 const ATTR_NAMES = { Str: 'Strength', Dex: 'Dexterity', Int: 'Intelligence' };
 
@@ -439,7 +448,43 @@ function click(n) {
 // ---------- desenho ----------
 
 const toScreen = (n) => ({ x: (n.x - view.cx) * view.s + canvas.clientWidth / 2, y: (n.y - view.cy) * view.s + canvas.clientHeight / 2 });
-const radiusPx = (n) => Math.max(RADIUS[n.k] * view.s, (MIN_PX[n.k] || 1.5) * (view.s < 0.05 ? 0.62 : 1));
+const pictured = () => art.ready() && view.s >= FAR;
+const radiusPx = (n) => Math.max((pictured() ? ART_RADIUS : RADIUS)[n.k] * view.s, (MIN_PX[n.k] || 1.5) * (pictured() ? 1.4 : view.s < 0.05 ? 0.62 : 1));
+
+/** A joia de um socket alocado: o nome do unique ou da base, se houver arte. */
+function jewelArt(id) {
+  const item = state.build.items.find((i) => i.slot === `Jewel ${id}`);
+  if (!item || !item.text) return null;
+  return item.text.split('\n').slice(0, 8).map((l) => l.trim()).find((l) => l && art.hasFrame(l)) || null;
+}
+
+/** Um nó com a arte do jogo. `level`: 0 apagado, 1 no caminho que o clique alocaria, 2 alocado. */
+function drawPicture(n, x, y, level, dpr) {
+  const k = radiusPx(n) / ART_RADIUS[n.k]; // px por unidade, já com o tamanho mínimo na tela
+  if (n.k === 'ascstart') { art.frame(ctx, 'AscendancyMiddle', x, y, 100 * k, dpr); return; }
+  const special = n.f === undefined ? null : tree.frames[n.f][level];
+  if (n.k === 'socket') {
+    art.frame(ctx, special || FRAME.socket[level], x, y, 152 * k, dpr);
+    const jewel = level === 2 && jewelArt(n.i);
+    if (jewel) art.frame(ctx, jewel, x, y, 152 * k, dpr);
+    return;
+  }
+  const asc = ascOf(n);
+  const alt = n.alt && (n.alt[state.build.ascendancy] || n.alt[state.build.class]);
+  let path = (alt && alt.icon) || tree.icons[n.c];
+  const chosen = level === 2 && n.k === 'attribute' && ATTR_ICON[state.build.attribute_choices[n.i]];
+  if (chosen) path = `Art/2DArt/SkillIcons/passives/${chosen}.dds`;
+  const [inner, outer] = (asc && ASC_SIZE[n.k]) || ART_SIZE[n.k];
+  if (n.q) { // recompensa de missão: a moldura é um disco, fica embaixo do ícone
+    art.frame(ctx, special, x, y, 160 * k, dpr);
+    art.icon(ctx, path, level > 0, x, y, 144 * k, dpr);
+    return;
+  }
+  if (path) art.icon(ctx, path, level > 0, x, y, inner * k, dpr);
+  const size = n.k === 'notable' ? 'Large' : 'Small';
+  const own = asc && [state.build.ascendancy, asc].map((a) => `${a}Frame${size}${ASC_STATE[level]}`).find(art.hasFrame);
+  art.frame(ctx, own || special || (FRAME[n.k] || FRAME.small)[level], x, y, outer * k, dpr);
+}
 
 function schedule() {
   if (frame || !canvas) return;
@@ -455,7 +500,7 @@ function paint() {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(hgt * dpr);
   }
-  const css = getComputedStyle(document.documentElement);
+  const css = getComputedStyle(canvas); // a árvore é sempre escura, como no jogo
   const c = (name) => css.getPropertyValue(name).trim();
   const col = { bg: c('--bg'), panel: c('--panel'), line: c('--line-strong'), faint: c('--line'), text: c('--text'), muted: c('--muted'), gold: c('--gold'), int: c('--int'), str: c('--str'), dex: c('--dex') };
   const have = allocated();
@@ -471,6 +516,26 @@ function paint() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, hgt);
   ctx.lineCap = 'round';
+
+  const pics = pictured();
+  const st = byId.get(startId());
+  const dim = searching ? 0.4 : 1;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.globalAlpha = dim;
+  art.center(ctx, [state.build.ascendancy, state.build.class], st ? Math.PI / 2 + Math.atan2(st.y, st.x) : null, X(0), Y(0), s, dpr);
+  const route = new Set(hover && visible(hover) && !have.has(hover.i) && hover.k !== 'start' && hover.k !== 'ascstart' ? pathTo(hover) : []);
+  if (art.ready()) {
+    // desenhos de fundo dos grupos e dos notables: acesos só com o notable alocado
+    const reach = 380 * s;
+    for (const n of tree.nodes) {
+      if (n.e === undefined || (n.a !== undefined && !visible(n))) continue;
+      const x = X(n.x);
+      const y = Y(n.y);
+      if (x < -reach || x > w + reach || y < -reach || y > hgt + reach) continue;
+      ctx.globalAlpha = dim * (have.has(n.i) || route.has(n.i) ? 1 : 0.15);
+      art.pattern(ctx, tree.patterns[n.e], x, y, reach * 2, dpr);
+    }
+  }
 
   // ligações: primeiro as apagadas, depois as entre dois nós alocados
   const edgePath = (onlyOn) => {
@@ -500,18 +565,28 @@ function paint() {
   ctx.lineJoin = 'round';
   ctx.globalAlpha = searching ? 0.4 : 1;
   edgePath(false);
-  ctx.strokeStyle = col.edge;
   const far = s < 0.05; // árvore inteira na tela: traço mais leve para não empastar
-  ctx.lineWidth = Math.min(7, Math.max(far ? 1.8 : 3.2, 20 * s));
+  const thin = Math.min(pics ? 16 : 7, Math.max(far ? 1.8 : 3.2, 22 * s));
+  // com a arte: trilho de metal, borda clara e miolo escuro, como a textura do jogo
+  ctx.strokeStyle = art.ready() ? '#8b7f62' : col.edge;
+  ctx.lineWidth = thin;
   ctx.stroke();
+  if (pics && thin >= 3) {
+    ctx.strokeStyle = '#17120a';
+    ctx.lineWidth = thin * 0.62;
+    ctx.stroke();
+    ctx.strokeStyle = '#3d2e14';
+    ctx.lineWidth = thin * 0.24;
+    ctx.stroke();
+  }
   // caminho alocado: halo largo, traço de ouro e um fio claro por cima
   edgePath(true);
   ctx.globalAlpha = 0.22;
   ctx.strokeStyle = col.gold;
-  ctx.lineWidth = Math.min(28, Math.max(far ? 7 : 12, 60 * s));
+  ctx.lineWidth = Math.min(28, Math.max(far ? 7 : pics ? 9 : 12, 60 * s));
   ctx.stroke();
   ctx.globalAlpha = 1;
-  ctx.lineWidth = Math.min(12, Math.max(far ? 3 : 5.5, 32 * s));
+  ctx.lineWidth = Math.min(pics ? 18 : 12, Math.max(far ? 3 : pics ? 4 : 5.5, 32 * s));
   ctx.stroke();
   ctx.globalAlpha = 0.75;
   ctx.strokeStyle = col.hi;
@@ -540,12 +615,14 @@ function paint() {
     const r = radiusPx(n);
     const on = have.has(n.i);
     const hit = matches.has(n.i);
+    if (art.ready() && n.k === 'start') continue; // o anel do centro já mostra o início da classe
     const minor = n.k === 'small' || n.k === 'attribute';
     const mine = n.k === 'start' ? n.i === startId() : n.k === 'ascstart';
     const lit = on || mine;
     const base = on && n.k === 'attribute' ? ({ Str: col.str, Dex: col.dex, Int: col.int }[state.build.attribute_choices[n.i]] || col.muted) : col.gold;
     ctx.globalAlpha = searching && !hit && !on ? 0.28 : 1;
-    if (lit && r >= 2.5) {
+    if (pics) drawPicture(n, x, y, on || n === hover ? 2 : route.has(n.i) ? 1 : 0, dpr);
+    if (!pics && lit && r >= 2.5) {
       // halo
       const a = ctx.globalAlpha;
       ctx.globalAlpha = a * 0.2;
@@ -555,15 +632,15 @@ function paint() {
       ctx.fill();
       ctx.globalAlpha = a;
     }
-    if (n.k === 'keystone' && r >= 6) {
+    if (!pics && n.k === 'keystone' && r >= 6) {
       // moldura externa do keystone
       shape(n, x, y, r * 1.32);
       ctx.strokeStyle = lit ? col.gold : col.nodeLine;
       ctx.lineWidth = Math.max(1, 3 * s);
       ctx.stroke();
     }
-    shape(n, x, y, r);
-    if (lit) {
+    if (!pics) shape(n, x, y, r);
+    if (pics) { /* já desenhado */ } else if (lit) {
       if (r >= 6) {
         const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.25);
         g.addColorStop(0, base === col.gold ? col.hi : '#fff');
@@ -576,11 +653,11 @@ function paint() {
     } else {
       ctx.fillStyle = col.node;
     }
-    ctx.fill();
+    if (!pics) ctx.fill();
     ctx.lineWidth = Math.min(5, minor ? Math.max(far ? 1.2 : 1.8, 9 * s) : Math.max(far ? 1.6 : 2.4, 14 * s));
     ctx.strokeStyle = lit ? col.hi : n.k === 'socket' ? col.socket : minor ? col.nodeLine : col.notable;
-    ctx.stroke();
-    if (!lit && !minor && r >= 5 && n.k !== 'start') {
+    if (!pics) ctx.stroke();
+    if (!pics && !lit && !minor && r >= 5 && n.k !== 'start') {
       // miolo do notable, keystone e socket apagados
       shape(n, x, y, r * 0.36);
       ctx.fillStyle = n.k === 'socket' ? col.socket : col.notable;
@@ -606,15 +683,15 @@ function paint() {
       ctx.lineWidth = 2.4;
       ctx.stroke();
     }
-    if ((n.k === 'notable' || n.k === 'keystone') && s >= 0.2) labels.push([n, x, y + r * (n.k === 'keystone' ? 1.35 : 1)]);
+    if ((n.k === 'notable' || n.k === 'keystone') && s >= 0.2) labels.push([n, x, y + r * (n.k === 'keystone' && !pics ? 1.35 : 1)]);
     if (n.k === 'start' && s >= 0.04) labels.push([n, x, y + r]);
   }
   ctx.globalAlpha = 1;
 
-  if (hover && visible(hover) && !have.has(hover.i) && hover.k !== 'start' && hover.k !== 'ascstart') {
+  if (!pics && route.size) {
     // o caminho que o clique alocaria
     ctx.beginPath();
-    for (const id of pathTo(hover)) {
+    for (const id of route) {
       const n = byId.get(id);
       const p = toScreen(n);
       ctx.moveTo(p.x + radiusPx(n) + 3, p.y);
@@ -1031,6 +1108,7 @@ export async function showTree(el) {
   }
   // A prévia de um nó precisa dos dados da árvore no motor, mesmo com a build ainda sem nós.
   engineHost.need('passives');
+  art.start(schedule);
   hooks.changed();
   refresh();
 }

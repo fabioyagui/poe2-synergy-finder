@@ -37,6 +37,8 @@ report=false
 if [ -f "$calc/oracle/report.json" ]; then cp "$calc/oracle/report.json" "$ui/data/report.json"; report=true; fi
 # Índices enxutos (busca de gems e árvore desenhada): ui/tools/build_index.py.
 python "$ui/tools/build_index.py" "$calc/gamedata/$version" "$ui/data/index"
+# Arte da árvore (texturas do PoB instalado, fora do git). Sem ela a árvore aparece com formas simples.
+python "$ui/tools/build_tree_art.py" "$ui/art" || echo "arte da árvore não gerada: a árvore usa as formas simples"
 index=""
 for f in "$ui/data/index"/*.json; do [ -f "$f" ] && index="$index${index:+,}\"$(basename "$f" .json)\""; done
 printf '{"version":"%s","files":[%s],"report":%s,"index":[%s]}\n' "$version" "$files" "$report" "$index" > "$ui/data/manifest.json"
