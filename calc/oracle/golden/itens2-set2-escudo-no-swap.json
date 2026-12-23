@@ -1,0 +1,65 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60,
+   "useSecondWeaponSet": true
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Weapon 1 Swap",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Weapon 2 Swap",
+    "text": "Rarity: Normal\nStone Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 143,
+  "AverageDamage": 3.7000425,
+  "BlockChance": 26,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "HitChance": 86,
+  "Int": 7,
+  "Life": 766,
+  "LightningResist": -60,
+  "Mana": 284,
+  "ManaCost": 21,
+  "Speed": 0.87745839636914,
+  "Spirit": 0,
+  "Str": 15,
+  "TotalDPS": 3.2466333585477
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

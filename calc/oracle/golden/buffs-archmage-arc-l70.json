@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "+200 to Spirit",
+   "enemyIsBoss": "None"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 200
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Archmage",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 94.285,
+  "AverageHit": 94.285,
+  "CritChance": 9,
+  "LifeReserved": 0,
+  "LifeUnreserved": 870,
+  "LifeUnreservedPercent": 100,
+  "Mana": 340,
+  "ManaReserved": 0,
+  "ManaUnreserved": 340,
+  "ManaUnreservedPercent": 100,
+  "Speed": 0.90909090909091,
+  "Spirit": 200,
+  "SpiritReserved": 100,
+  "SpiritUnreserved": 100,
+  "TotalDPS": 85.713636363636
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

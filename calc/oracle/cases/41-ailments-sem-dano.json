@@ -1,0 +1,504 @@
+[
+ {
+  "name": "ail-shock-arc-normal40",
+  "nota": "Arc nível 10 sem supports; inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "ShockChanceOnHit",
+   "ShockChanceOnCrit",
+   "ShockChance",
+   "ShockDuration",
+   "ShockEffectMod",
+   "ShockLightningMin",
+   "ShockLightningMax",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-shock-arc-pinnacle",
+  "nota": "Arc nível 15 sem supports; config vazia (Pinnacle nível 82, 50% de resistência): a chance de Shock usa o dano mitigado",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {}
+  },
+  "fields": [
+   "ShockChanceOnHit",
+   "ShockChanceOnCrit",
+   "ShockChance",
+   "ShockDuration",
+   "ShockEffectMod",
+   "ShockLightningMin",
+   "ShockLightningMax",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-shock-arc-lasting-amplification",
+  "nota": "Arc nível 12 com Lasting Shock e Amplification; inimigo normal nível 50",
+  "build": {
+   "class": "Sorceress",
+   "level": 50,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Lasting Shock",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Amplification",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  "fields": [
+   "ShockChanceOnHit",
+   "ShockChanceOnCrit",
+   "ShockChance",
+   "ShockDuration",
+   "ShockEffectMod",
+   "ShockLightningMin",
+   "ShockLightningMax",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-electrocute-arc",
+  "nota": "Arc nível 12 com Electrocute; inimigo normal nível 50",
+  "build": {
+   "class": "Sorceress",
+   "level": 50,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Electrocute",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  "fields": [
+   "ShockChanceOnHit",
+   "ShockChanceOnCrit",
+   "ShockChance",
+   "ShockDuration",
+   "ShockEffectMod",
+   "ShockLightningMin",
+   "ShockLightningMax",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-chill-frostbolt-normal40",
+  "nota": "Frostbolt nível 10 sem supports; inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Frostbolt",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "ChillChanceOnHit",
+   "ChillChance",
+   "ChillDuration",
+   "ChillEffectMod",
+   "chillMinimumThreshold",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-chill-icenova-freeze",
+  "nota": "Ice Nova nível 12 com Freeze e Deep Freeze; inimigo normal nível 50",
+  "build": {
+   "class": "Sorceress",
+   "level": 50,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Freeze",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Deep Freeze",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  "fields": [
+   "ChillChanceOnHit",
+   "ChillChance",
+   "ChillDuration",
+   "ChillEffectMod",
+   "chillMinimumThreshold",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-chill-frostbolt-pinnacle",
+  "nota": "Frostbolt nível 15 sem supports; config vazia (Pinnacle nível 82)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Frostbolt",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {}
+  },
+  "fields": [
+   "ChillChanceOnHit",
+   "chillMinimumThreshold",
+   "FreezeBuildupAvg",
+   "ElectrocuteBuildupAvg",
+   "HeavyStunBuildupAvg",
+   "PinBuildupAvg",
+   "FreezeDurationMod",
+   "EnemyStunDuration",
+   "EnemyStunThresholdMod",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-stun-boneshatter-brink",
+  "nota": "Boneshatter nível 10 com Brink I, Felled Greatclub branco 20%; inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Brink I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold",
+   "FreezeDurationMod"
+  ]
+ },
+ {
+  "name": "ail-chill-icestrike-monk",
+  "nota": "Ice Strike nível 9, Gothic Quarterstaff branco 20% (ataque: campos combinados das mãos); inimigo normal nível 35",
+  "build": {
+   "class": "Monk",
+   "level": 35,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Strike",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 35
+   }
+  },
+  "fields": [
+   "ChillDuration",
+   "ChillEffectMod",
+   "FreezeBuildupAvg",
+   "FreezeDurationMod",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-shock-lightningarrow",
+  "nota": "Lightning Arrow nível 9, Crude Bow branco 20% (ataque); inimigo normal nível 35",
+  "build": {
+   "class": "Ranger",
+   "level": 35,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 35
+   }
+  },
+  "fields": [
+   "ShockChance",
+   "ShockDuration",
+   "ShockEffectMod",
+   "FreezeDurationMod",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ }
+]

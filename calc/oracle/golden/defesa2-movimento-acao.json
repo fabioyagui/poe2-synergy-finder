@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "10% reduced Action Speed\n15% increased Movement Speed",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nPatchwork Vest\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ActionSpeed",
+    "value": -10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "MovementSpeed",
+    "value": 15
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 0.9,
+  "Armour": 0,
+  "EffectiveMovementSpeedMod": 1.004,
+  "EnergyShield": 0,
+  "EvadeChance": 16,
+  "Evasion": 391,
+  "Gear:Armour": 0,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 384,
+  "Life": 570,
+  "Mana": 224,
+  "MovementSpeedMod": 1.116,
+  "PhysicalDamageReduction": 0,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

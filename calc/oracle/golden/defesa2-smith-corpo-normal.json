@@ -1,0 +1,55 @@
+{
+ "build": {
+  "ascendancy": "Smith of Kitava",
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 75
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nCorroded Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 75,
+  "passives": [
+   5852,
+   9988,
+   9997,
+   13772,
+   14960,
+   57959,
+   60913,
+   61039,
+   64962
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 1706,
+  "EffectiveMovementSpeedMod": 0.95,
+  "EnergyShield": 0,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "FireResist": 23,
+  "Gear:Armour": 706,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 0,
+  "Life": 1088,
+  "LifeDegen": 0,
+  "LifeRegenRecovery": 0,
+  "Mana": 344,
+  "MovementSpeedMod": 0.95,
+  "PhysicalDamageReduction": 70,
+  "Str": 15,
+  "StunThreshold": 1088,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

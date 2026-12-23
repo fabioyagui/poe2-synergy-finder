@@ -1,0 +1,161 @@
+[
+ {
+  "name": "silencio-mod-sem-leitor-aparece",
+  "build": {
+   "class": "Monk",
+   "level": 10,
+   "mods": [
+    {
+     "stat": "StatQueNinguemLe",
+     "kind": "inc",
+     "value": 25,
+     "source": "Teste:1"
+    },
+    {
+     "stat": "StatQueNinguemLe",
+     "kind": "inc",
+     "value": 5,
+     "source": "Teste:2"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40,
+     "source": "Teste:1"
+    }
+   ],
+   "config": {
+    "customMods": "+40 to maximum Life"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana"
+  ],
+  "unmodelled_tem": [
+   "lido e não usado: StatQueNinguemLe (2 mod., de Teste:1, Teste:2)"
+  ],
+  "unmodelled_nao_tem": [
+   "lido e não usado: Life"
+  ],
+  "nota": "Registro de leitura: modificador cujo stat nenhum módulo consulta vira uma linha em unmodelled, agrupada por stat. O PoB não conhece o stat: só Life e Mana são comparados (o +40 de Life entra por customMods no PoB)."
+ },
+ {
+  "name": "silencio-condicao-falsa-nao-e-silencio",
+  "build": {
+   "class": "Monk",
+   "level": 10,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "inc",
+     "value": 50,
+     "source": "Teste:1",
+     "when": [
+      {
+       "flag": "CondicaoDesligada"
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Life"
+  ],
+  "unmodelled_nao_tem": [
+   "lido e não usado"
+  ],
+  "nota": "Um modificador cuja condição não valeu não é 'não usado': o stat (Life) foi consultado."
+ },
+ {
+  "name": "silencio-alvo-sem-entrega",
+  "build": {
+   "class": "Monk",
+   "level": 10,
+   "mods": [
+    {
+     "stat": "StatDoInimigo",
+     "kind": "inc",
+     "value": 10,
+     "source": "Teste:1",
+     "target": "enemy"
+    },
+    {
+     "stat": "Life",
+     "kind": "inc",
+     "value": 10,
+     "source": "Teste:2",
+     "target": "minion"
+    }
+   ]
+  },
+  "fields": [
+   "Life"
+  ],
+  "unmodelled_tem": [
+   "lido e não usado [inimigo]: StatDoInimigo (1 mod., de Teste:1)"
+  ],
+  "unmodelled_nao_tem": [
+   "Teste:2"
+  ],
+  "nota": "Modificador com target só conta como usado se alguém o entregou. Para o inimigo quem entrega é `buffs` (applyEnemyModifiers do PoB, parte Defesa 2, 2026-12-23): o modificador passa a ser do inimigo e aparece no registro dele, porque ninguém lê o stat. Para minions, sem minion na build não há para quem valer: não aparece."
+ },
+ {
+  "name": "silencio-flag-condition-liga-a-condicao",
+  "build": {
+   "class": "Monk",
+   "level": 10,
+   "mods": [
+    {
+     "stat": "Condition:LigadaPorFlag",
+     "kind": "flag",
+     "value": 1,
+     "source": "Teste:1"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 100,
+     "source": "Teste:2",
+     "when": [
+      {
+       "flag": "LigadaPorFlag"
+      }
+     ]
+    },
+    {
+     "stat": "Condition:SoSeOutra",
+     "kind": "flag",
+     "value": 1,
+     "source": "Teste:3",
+     "when": [
+      {
+       "flag": "Desligada"
+      }
+     ]
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 1000,
+     "source": "Teste:4",
+     "when": [
+      {
+       "flag": "SoSeOutra"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+100 to maximum Life"
+   }
+  },
+  "fields": [
+   "Life"
+  ],
+  "unmodelled_nao_tem": [
+   "lido e não usado"
+  ],
+  "nota": "Flag Condition:<X> liga a condição <X> (ModDB:GetCondition do PoB); com condição própria falsa não liga. No PoB o mesmo efeito entra como +100 to maximum Life por customMods (o +1000 não vale)."
+ }
+]

@@ -1,0 +1,55 @@
+[
+ {
+  "name": "defesa2-critico-do-inimigo",
+  "nota": "'Hits against you have 65% reduced Critical Damage Bonus': CritMultiplier INC no inimigo, lido com a flag Hit",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "CritMultiplier",
+     "kind": "inc",
+     "value": -65,
+     "source": "Custom",
+     "target": "enemy",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "Hits against you have 65% reduced Critical Damage Bonus"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "EnemyCritEffect",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken"
+  ]
+ }
+]

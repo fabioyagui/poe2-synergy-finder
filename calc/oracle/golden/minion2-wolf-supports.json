@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     },
+     {
+      "level": 1,
+      "name": "Hulking Minions"
+     },
+     {
+      "level": 1,
+      "name": "Minion Mastery"
+     },
+     {
+      "level": 1,
+      "name": "Heavy Swing"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 237,
+  "AverageDamage": 36.153198118006,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "EnergyShield": 0,
+  "Evasion": 80,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Life": 2288,
+  "LightningResist": 0,
+  "Speed": 1.125,
+  "TotalDPS": 40.672347882757
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

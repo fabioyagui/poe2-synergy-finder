@@ -1,0 +1,54 @@
+{
+ "entraram": {
+  "add_%_base_armour_on_equipment_to_stun_threshold": "Gain additional Stun Threshold equal to 30% of Item Armour on Equipped Armour Items",
+  "add_%_maximum_energy_shield_to_ailment_threshold": "Add 8% of maximum Energy Shield to your Ailment Threshold",
+  "add_%_maximum_energy_shield_to_stun_threshold": "Add 8% of maximum Energy Shield to your Stun Threshold",
+  "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final": "50% more Armour from Equipped Body Armour",
+  "body_armour_+%": "60% increased Armour from Equipped Body Armour",
+  "body_armour_evasion_rating_+%": "100% increased Evasion Rating from Equipped Body Armour",
+  "body_armour_grants_armour_%_applies_to_fire_cold_lightning_damage": "Body Armour grants +50% of Armour also applies to Elemental Damage",
+  "body_armour_grants_base_armour_applies_to_chaos_damage": "Body Armour grants +100% of Armour also applies to Chaos Damage",
+  "body_armour_grants_spirit_+%": "Body Armour grants 30% increased Spirit",
+  "body_armour_grants_thorns_damage_+%": "Body Armour grants 100% increased Thorns damage",
+  "body_armour_grants_unaffected_by_damaging_ailments": "Body Armour grants Unaffected by Damaging Ailments",
+  "body_armour_grants_x_base_fire_damage_resistance_%": "Body Armour grants +75% to Fire Resistance",
+  "body_armour_grants_x_base_self_critical_strike_multiplier_-%": "Body Armour grants Hits against you have 100% reduced Critical Damage Bonus",
+  "body_armour_grants_x_life_regeneration_rate_per_minute_%": "Body Armour grants regenerate 3% of maximum Life per second",
+  "body_armour_grants_x_maximum_life_+%": "Body Armour grants 15% increased maximum Life",
+  "body_armour_grants_x_physical_damage_taken_%_as_fire": "Body Armour grants 25% of Physical Damage from Hits taken as Fire Damage",
+  "body_armour_grants_x_strength_+%": "Body Armour grants 20% increased Strength",
+  "double_evasion_rating_from_gloves_helmets_boots": "Evasion Rating from Equipped Helmet, Gloves and Boots is doubled",
+  "energy_shield_from_focus_+%": "40% increased Energy Shield from Equipped Focus",
+  "energy_shield_from_helmet_+%": "70% increased Energy Shield from Equipped Helmet",
+  "evasion_rating_%_to_gain_as_ailment_threshold": "Gain 100% of Evasion Rating as extra Ailment Threshold",
+  "halve_evasion_rating_from_body": "Evasion Rating from Equipped Body Armour is halved",
+  "maximum_energy_shield_from_body_armour_+%": "60% increased Energy Shield from Equipped Body Armour",
+  "shield_armour_evasion_energy_shield_+%": "15% increased Armour, Evasion and Energy Shield from Equipped Shield"
+ },
+ "fonte": {
+  "arquivos": [
+   "Data/ModCache.lua",
+   "gamedata/1.0/passives.json"
+  ],
+  "pob": "PathOfBuilding-PoE2-0.27.0"
+ },
+ "fora": {
+  "2% chance to Recover all Life when you Kill an Enemy": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Add 15% of maximum Energy Shield to your Freeze Threshold": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Add 50% of maximum Energy Shield to your Freeze Threshold": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Attacks gain added Physical damage equal to 15% of their Life Cost": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Attacks using your Weapons have Added Physical Damage equal to 25% of the Accuracy Rating on the Weapon": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Gain Armour equal to 150% of total Strength Requirements of Equipped Boots, Gloves and Helmet": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Gain Physical Thorns damage equal to 10% of Item Armour on Equipped Body Armour": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Gain Physical Thorns damage equal to 8% of maximum Life while Shapeshifted": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Gain additional maximum Life equal to 100% of the Item Energy Shield on Equipped Body Armour": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Minions gain 15% of their maximum Life as Extra maximum Energy Shield": "tag PercentStat",
+  "Recover 1% of maximum Life on Kill": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Recover 1% of maximum Mana on Kill": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Recover 2% of maximum Life on Kill": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Recover 2% of maximum Mana on Kill": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Recover 3% of maximum Life on Kill": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Recover 3% of maximum Life on Kill if you have used a Life Flask in the past 8 seconds": "PercentStat fora dos limiares e saídas que calc-defence lê",
+  "Regenerate Mana equal to 6% of maximum Life per second": "PercentStat fora dos limiares e saídas que calc-defence lê"
+ }
+}

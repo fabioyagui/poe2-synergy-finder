@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "+200 to Spirit",
+   "windDancerStacks": 3
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 200
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Wind Dancer",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "LifeReserved": 0,
+  "LifeUnreserved": 750,
+  "LifeUnreservedPercent": 100,
+  "ManaReserved": 0,
+  "ManaUnreserved": 284,
+  "ManaUnreservedPercent": 100,
+  "Spirit": 200,
+  "SpiritReserved": 30,
+  "SpiritUnreserved": 170
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

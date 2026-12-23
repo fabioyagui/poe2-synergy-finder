@@ -1,0 +1,54 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Controlled Destruction",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rapid Casting I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Considered Casting",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 135.5,
+  "AverageHit": 135.5,
+  "CritChance": 0,
+  "CritMultiplier": 0,
+  "HitChance": 100,
+  "LightningMax": 257,
+  "LightningMin": 14,
+  "ManaCost": 32,
+  "Speed": 0.89090909090909,
+  "TotalDPS": 120.71818181818
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

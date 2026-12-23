@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "items": [
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nWhorl Focus\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 56,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 15,
+  "Life": 750,
+  "LightningResist": -60,
+  "Mana": 300,
+  "Spirit": 0,
+  "Str": 7,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

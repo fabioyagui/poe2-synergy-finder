@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Monk",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Rare\nNight Shroud\nClandestine Jacket\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n80% increased Evasion and Energy Shield\n+45 to Evasion Rating\n+30 to maximum Energy Shield\n+110 to maximum Life\n+35 to Spirit\n+33% to Lightning Resistance\n+170 to Stun Threshold\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 11,
+  "EnergyShield": 205,
+  "Evasion": 553,
+  "FireResist": -60,
+  "Int": 11,
+  "Life": 980,
+  "LightningResist": -27,
+  "Mana": 332,
+  "Spirit": 35,
+  "Str": 7,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

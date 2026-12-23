@@ -1,0 +1,47 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Purity of Fire"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "FireResist": -25,
+  "Spirit": 300,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 300
+ },
+ "minion": {
+  "ColdResist": 0,
+  "FireResist": 35,
+  "Life": 1246
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

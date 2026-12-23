@@ -1,0 +1,30 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +12% (augmented)\n--------\nItem Level: 80\n--------\nMirrored\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 468,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 766,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

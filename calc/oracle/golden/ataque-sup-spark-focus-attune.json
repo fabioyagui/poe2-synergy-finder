@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Elemental Focus",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Fire Attunement",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 22.89,
+  "AverageHit": 22.89,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "FireMax": 13.3,
+  "FireMin": 0.7,
+  "HitChance": 100,
+  "LightningMax": 26.6,
+  "LightningMin": 1.4,
+  "ManaCost": 19,
+  "Speed": 1.4285714285714,
+  "TotalDPS": 32.7
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

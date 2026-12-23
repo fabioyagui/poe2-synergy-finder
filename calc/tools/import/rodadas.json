@@ -1,0 +1,158 @@
+[
+ {
+  "quando": "2026-12-23T21:11",
+  "pob": "PathOfBuilding-PoE2-0.27.0",
+  "casos": 31,
+  "ok": 1025,
+  "difere": 144,
+  "falta": 91,
+  "sem gabarito": 8,
+  "causas": [
+   [
+    "árvore de passivas (e joias)",
+    48,
+    19
+   ],
+   [
+    "skill principal de totem, trap, mine, minion ou hit simulado: dano do jogador não calculado",
+    32,
+    4
+   ],
+   [
+    "campo que nenhum módulo escreve: EffectiveMovementSpeedMod",
+    31,
+    31
+   ],
+   [
+    "mais de uma parte fecha sozinha: árvore de passivas | itens que não são arma",
+    29,
+    8
+   ],
+   [
+    "persiste só com arma + skill principal (cálculo de base da skill, da arma ou do personagem)",
+    29,
+    11
+   ],
+   [
+    "skill principal de gatilho, canalizada ou warcry: velocidade e dano não calculados",
+    24,
+    3
+   ],
+   [
+    "mais de uma parte fecha sozinha: outros grupos de skill | árvore de passivas",
+    16,
+    5
+   ],
+   [
+    "só fecha com tudo retirado (causas em mais de uma parte ao mesmo tempo)",
+    14,
+    6
+   ],
+   [
+    "supports do grupo principal",
+    8,
+    3
+   ],
+   [
+    "custo da skill não escrito (Mana paga com Life/Energy Shield, ou recurso que não é Mana nem Life)",
+    3,
+    3
+   ]
+  ],
+  "nota": "primeira rodada completa"
+ },
+ {
+  "quando": "2026-12-23T21:16",
+  "pob": "PathOfBuilding-PoE2-0.27.0",
+  "casos": 31,
+  "ok": 1025,
+  "difere": 144,
+  "falta": 91,
+  "sem gabarito": 8,
+  "causas": [
+   [
+    "árvore de passivas (e joias)",
+    48,
+    19
+   ],
+   [
+    "skill principal de totem, trap, mine, minion ou hit simulado: dano do jogador não calculado",
+    32,
+    4
+   ],
+   [
+    "campo que nenhum módulo escreve: EffectiveMovementSpeedMod",
+    31,
+    31
+   ],
+   [
+    "interação árvore de passivas × itens que não são arma (retirar qualquer uma fecha: uma parte modifica o que a outra dá)",
+    29,
+    8
+   ],
+   [
+    "persiste só com arma + skill principal (cálculo de base da skill, da arma ou do personagem)",
+    29,
+    11
+   ],
+   [
+    "skill principal de gatilho, canalizada ou warcry: velocidade e dano não calculados",
+    24,
+    3
+   ],
+   [
+    "interação outros grupos de skill × árvore de passivas (retirar qualquer uma fecha: uma parte modifica o que a outra dá)",
+    16,
+    5
+   ],
+   [
+    "só fecha com tudo retirado (causas em mais de uma parte ao mesmo tempo)",
+    14,
+    6
+   ],
+   [
+    "supports do grupo principal",
+    8,
+    3
+   ],
+   [
+    "custo da skill não escrito (Mana paga com Life/Energy Shield, ou recurso que não é Mana nem Life)",
+    3,
+    3
+   ]
+  ],
+  "nota": "rodada final, depois das entregas das outras partes no meio do caminho"
+ },
+ {
+  "quando": "2026-12-23T22:21",
+  "pob": "PathOfBuilding-PoE2-0.27.0",
+  "casos": 31,
+  "ok": 1226,
+  "difere": 31,
+  "falta": 3,
+  "sem gabarito": 8,
+  "causas": [
+   [
+    "árvore de passivas (e joias)",
+    21,
+    5
+   ],
+   [
+    "só fecha com tudo retirado (causas em mais de uma parte ao mesmo tempo)",
+    6,
+    2
+   ],
+   [
+    "supports do grupo principal",
+    4,
+    2
+   ],
+   [
+    "custo da skill não escrito (Mana paga com Life/Energy Shield, ou recurso que não é Mana nem Life)",
+    3,
+    3
+   ]
+  ],
+  "nota": ""
+ }
+]

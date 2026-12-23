@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Spell Totem",
+      "quality": 0
+     },
+     {
+      "level": 8,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActiveTotemLimit": 1,
+  "AverageDamage": 0,
+  "CombinedAvg": 0,
+  "CombinedDPS": 0,
+  "CritChance": 0,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LifeCost": 0,
+  "LifePerSecondCost": 0,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "Speed": 2,
+  "TotalDPS": 0,
+  "TotalDotDPS": 0,
+  "TotemActionSpeed": 1,
+  "TotemPlacementSpeed": 1.6666666666667,
+  "TotemPlacementTime": 0.6,
+  "TotemsSummoned": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

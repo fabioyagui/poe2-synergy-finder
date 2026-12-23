@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 70,
+   "enemyLightningResist": -25
+  },
+  "level": 70,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 216.6375,
+  "AverageHit": 216.6375,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LightningEffMult": 1.25,
+  "LightningMax": 377.5,
+  "LightningMin": 20,
+  "ManaCost": 49,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 196.94318181818
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

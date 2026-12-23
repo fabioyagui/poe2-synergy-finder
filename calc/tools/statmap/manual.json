@@ -1,0 +1,4 @@
+{
+ "_nota": "Regras escritas à mão para o que o ModCache do PoB não dá. Cada regra: chave do statmap (stat id do jogo, ou texto:<linha normalizada>) -> {\"motivo\": \"...\", \"entries\": [{stat, kind, mult, when, per, target}]}. Entram no statmap com origem manual e vencem a regra gerada. Vazio em 2026-12-23: nenhuma regra à mão foi necessária para os casos 10-arvore.",
+ "statmap": {}
+}

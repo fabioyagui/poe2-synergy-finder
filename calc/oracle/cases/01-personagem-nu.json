@@ -1,0 +1,452 @@
+[
+ {
+  "name": "nu-witch-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Witch",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-witch-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Witch",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-witch-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Witch",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-ranger-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Ranger",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-ranger-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Ranger",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-ranger-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Ranger",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-duelist-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Duelist",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-duelist-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Duelist",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-duelist-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Duelist",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-shadow-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Shadow",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-shadow-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Shadow",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-shadow-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Shadow",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-warrior-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Warrior",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-warrior-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Warrior",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-warrior-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Warrior",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-sorceress-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Sorceress",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-sorceress-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Sorceress",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-sorceress-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Sorceress",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-huntress-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Huntress",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-huntress-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Huntress",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-huntress-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Huntress",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-mercenary-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Mercenary",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-mercenary-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Mercenary",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-mercenary-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Mercenary",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-monk-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Monk",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-monk-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Monk",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-monk-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Monk",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-druid-l1",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Druid",
+   "level": 1
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-druid-l14",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Druid",
+   "level": 14
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ },
+ {
+  "name": "nu-druid-l80",
+  "nota": "personagem sem árvore, itens nem skills",
+  "build": {
+   "class": "Druid",
+   "level": 80
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ]
+ }
+]

@@ -1,0 +1,27 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Raging Spirits"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActiveMinionLimit": 10
+ },
+ "minion": {
+  "Life": 166,
+  "PackCount": null,
+  "PackTotalDPS": null,
+  "PackTotalLife": null,
+  "TotalDPS": 14.88375
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

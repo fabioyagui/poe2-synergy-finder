@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {},
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Fireball",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 76.460416666667,
+  "CombinedDPS": 76.725025259154,
+  "EnemyAilmentThreshold": 71303,
+  "IgniteChance": 0.34314591718909,
+  "IgniteChanceOnCrit": 0.38788316527121,
+  "IgniteChanceOnHit": 0.33977859744097,
+  "IgniteChancePerHit": 0.34314591718909,
+  "IgniteDPS": 0.26460859248754,
+  "IgniteDamage": 1.3230429624377,
+  "IgniteDuration": 5,
+  "IgniteEffMult": 0.5,
+  "IgniteFireMax": 206,
+  "IgniteFireMin": 137,
+  "IgniteMagnitudeEffect": 1,
+  "IgniteRollAverage": 50,
+  "IgniteStackPotential": 0.014297746549545,
+  "IgniteStacksMax": 1,
+  "IgniteUnmitigatedDamage": 185.07013785047,
+  "TotalDPS": 76.460416666667,
+  "TotalDotDPS": 0.26460859248754,
+  "WithIgniteDPS": 76.725025259154
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,15 @@
+{
+ "build": {
+  "class": "Huntress",
+  "level": 1
+ },
+ "fields": {
+  "Dex": 15,
+  "Int": 7,
+  "Life": 42,
+  "Mana": 48,
+  "Str": 7
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

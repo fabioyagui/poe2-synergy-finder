@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 15
+  },
+  "items": [],
+  "level": 15,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Essence Drain",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "SupportUnleashPlayer",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 21.4,
+  "CombinedAvg": 26.75,
+  "CombinedDPS": 26.75,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "DpsMultiplier": 1,
+  "HitChance": 100,
+  "LifeCost": 0,
+  "LifePerSecondCost": 0,
+  "ManaCost": 10,
+  "ManaPerSecondCost": 12.5,
+  "Speed": 1.25,
+  "TotalDPS": 26.75,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

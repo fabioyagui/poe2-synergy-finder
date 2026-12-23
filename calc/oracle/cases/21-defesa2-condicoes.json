@@ -1,0 +1,322 @@
+[
+ {
+  "name": "defesa2-hit-recently-spell",
+  "nota": "skill principal com hit liga HitRecently, HitSpellRecently e CastSpellRecently",
+  "build": {
+   "class": "Sorceress",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "HitRecently"
+      }
+     ]
+    },
+    {
+     "stat": "Evasion",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "CastSpellRecently"
+      }
+     ]
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "AttackedRecently"
+      }
+     ]
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "30% increased maximum Energy Shield if you have Hit an Enemy Recently\n40% increased Evasion Rating if you've Cast a Spell Recently\n+200 to Armour if you've Attacked Recently"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-attacked-recently",
+  "nota": "ataque como skill principal liga AttackedRecently e HitRecently",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nSlim Mace\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "HitRecently"
+      }
+     ]
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "AttackedRecently"
+      }
+     ]
+    },
+    {
+     "stat": "Evasion",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "CastSpellRecently"
+      }
+     ]
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "30% increased Armour if you have Hit an Enemy Recently\n+200 to Armour if you've Attacked Recently\n40% increased Evasion Rating if you've Cast a Spell Recently"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-companion-in-presence",
+  "nota": "skill que cria companion liga HaveCompanion; companionInPresence vale por padrão",
+  "build": {
+   "class": "Ranger",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nRing Mail\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "CompanionInPresence"
+      }
+     ]
+    },
+    {
+     "stat": "Evasion",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "CompanionInPresence"
+      }
+     ]
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "50% increased Armour while your Companion is in your Presence\n50% increased Evasion Rating while your Companion is in your Presence"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-sem-companion",
+  "nota": "sem skill de companion a linha não vale",
+  "build": {
+   "class": "Ranger",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nRing Mail\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "CompanionInPresence"
+      }
+     ]
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "50% increased Armour while your Companion is in your Presence"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ }
+]

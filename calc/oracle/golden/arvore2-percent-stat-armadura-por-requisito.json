@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nSoldier Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Boots",
+    "text": "Rarity: Normal\nIron Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "passives": [
+   10362,
+   10830,
+   16725,
+   16845,
+   21387,
+   23570,
+   36629,
+   38646,
+   41031,
+   44659,
+   53719,
+   54232,
+   54811,
+   57703,
+   59589,
+   59777,
+   63114
+  ]
+ },
+ "fields": {
+  "Armour": 318,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,39 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 33
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 33,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 9,
+      "name": "Infernal Cry",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedDPS": 0,
+  "ManaCost": 42,
+  "Speed": 0.12470382840753,
+  "WarcryCastTime": 0.8
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

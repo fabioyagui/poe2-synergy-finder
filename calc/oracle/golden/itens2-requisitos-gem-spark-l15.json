@@ -1,0 +1,33 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Dex": 7,
+  "Int": 15,
+  "ReqInt": 113,
+  "Str": 7
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

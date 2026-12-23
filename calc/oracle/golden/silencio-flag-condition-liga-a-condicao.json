@@ -1,0 +1,55 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "+100 to maximum Life"
+  },
+  "level": 10,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Teste:1",
+    "stat": "Condition:LigadaPorFlag",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Teste:2",
+    "stat": "Life",
+    "value": 100,
+    "when": [
+     {
+      "flag": "LigadaPorFlag"
+     }
+    ]
+   },
+   {
+    "kind": "flag",
+    "source": "Teste:3",
+    "stat": "Condition:SoSeOutra",
+    "value": 1,
+    "when": [
+     {
+      "flag": "Desligada"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Teste:4",
+    "stat": "Life",
+    "value": 1000,
+    "when": [
+     {
+      "flag": "SoSeOutra"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 250
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

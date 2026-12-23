@@ -1,0 +1,27 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 9,
+      "name": "Cackling Companions"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActiveMinionLimit": 7
+ },
+ "minion": {
+  "Life": 849,
+  "PackCount": null,
+  "PackTotalDPS": null,
+  "PackTotalLife": null,
+  "TotalDPS": 8.505
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

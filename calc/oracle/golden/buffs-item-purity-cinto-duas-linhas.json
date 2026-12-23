@@ -1,0 +1,40 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "items": [
+   {
+    "slot": "Belt",
+    "text": "Rarity: RARE\nOblivion Cord\nPlate Belt\nItem Level: 79\nImplicits: 0\nGrants Skill: Level 18 Purity of Lightning\n+60 to maximum Life\nGrants Skill: Purity of Lightning\n"
+   }
+  ],
+  "level": 90,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "FireResist": -60,
+  "LifeReserved": 0,
+  "LifeUnreserved": 1170,
+  "LifeUnreservedPercent": 100,
+  "LightningResist": -38,
+  "ManaReserved": 0,
+  "ManaUnreserved": 420,
+  "ManaUnreservedPercent": 100,
+  "Spirit": 0,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

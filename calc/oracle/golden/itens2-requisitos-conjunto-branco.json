@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nStone Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Normal\nVaal Gloves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Boots",
+    "text": "Rarity: Normal\nSandsworn Sandals\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nFierce Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Dex": 7,
+  "Int": 7,
+  "ReqInt": 101,
+  "ReqStr": 86,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

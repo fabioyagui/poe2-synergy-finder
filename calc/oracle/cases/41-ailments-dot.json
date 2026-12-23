@@ -1,0 +1,305 @@
+[
+ {
+  "name": "ail-dot-contagion-normal40",
+  "nota": "Contagion nível 10 sem supports (sem hit); inimigo normal nível 40",
+  "build": {
+   "class": "Witch",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Contagion",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "TotalDot",
+   "TotalDotInstance",
+   "TotalDotDPS",
+   "WithDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotalDPS",
+   "Speed",
+   "Duration",
+   "DurationMod",
+   "ChaosDot",
+   "ChaosDotEffMult"
+  ]
+ },
+ {
+  "name": "ail-dot-contagion-pinnacle",
+  "nota": "Contagion nível 15 sem supports; config vazia (Pinnacle nível 82)",
+  "build": {
+   "class": "Witch",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Contagion",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {}
+  },
+  "fields": [
+   "TotalDot",
+   "TotalDotInstance",
+   "TotalDotDPS",
+   "WithDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotalDPS",
+   "Speed",
+   "Duration",
+   "DurationMod",
+   "ChaosDot",
+   "ChaosDotEffMult"
+  ]
+ },
+ {
+  "name": "ail-dot-contagion-chaosres",
+  "nota": "Contagion nível 10; inimigo normal nível 40 com 40% de resistência a Chaos",
+  "build": {
+   "class": "Witch",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Contagion",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40,
+    "enemyChaosResist": 40
+   }
+  },
+  "fields": [
+   "TotalDot",
+   "TotalDotInstance",
+   "TotalDotDPS",
+   "WithDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotalDPS",
+   "Speed",
+   "Duration",
+   "DurationMod",
+   "ChaosDot",
+   "ChaosDotEffMult"
+  ]
+ },
+ {
+  "name": "ail-cull-killingpalm-boss",
+  "nota": "Killing Palm nível 10 (Culling Strike), Gothic Quarterstaff branco 20%; chefe (Boss) nível 40: limiar de inimigo Unique",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Killing Palm",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold",
+   "CullPercent",
+   "CullMultiplier",
+   "CullingDPS"
+  ]
+ },
+ {
+  "name": "ail-dot-tornado",
+  "nota": "Tornado nível 10 sem supports; inimigo normal nível 40",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Tornado",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "TotalDot",
+   "TotalDotInstance",
+   "TotalDotDPS",
+   "WithDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotalDPS",
+   "Speed",
+   "Duration",
+   "DurationMod",
+   "PhysicalDot",
+   "PhysicalDotEffMult"
+  ]
+ },
+ {
+  "name": "ail-dot-essencedrain-hit",
+  "nota": "Essence Drain nível 10 (statSet 1: hit de Chaos, sem dano ao longo do tempo); inimigo normal nível 40",
+  "build": {
+   "class": "Witch",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Essence Drain",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "TotalDot",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "WithPoisonDPS",
+   "WithBleedDPS",
+   "WithIgniteDPS"
+  ]
+ },
+ {
+  "name": "ail-dot-contagion-supports",
+  "nota": "Contagion nível 12 com Acute Affliction e Chaos Attunement (o que servir); inimigo normal nível 50",
+  "build": {
+   "class": "Witch",
+   "level": 50,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Contagion",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Acute Affliction",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Considered Casting",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  "fields": [
+   "TotalDot",
+   "TotalDotInstance",
+   "TotalDotDPS",
+   "WithDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotalDPS",
+   "Speed",
+   "Duration",
+   "DurationMod",
+   "ChaosDot"
+  ]
+ }
+]

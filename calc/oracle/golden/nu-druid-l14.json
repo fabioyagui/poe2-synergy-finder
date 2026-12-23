@@ -1,0 +1,15 @@
+{
+ "build": {
+  "class": "Druid",
+  "level": 14
+ },
+ "fields": {
+  "Dex": 7,
+  "Int": 11,
+  "Life": 206,
+  "Mana": 108,
+  "Str": 11
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

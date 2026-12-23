@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Rolling Magma",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,975 @@
+{
+ "quando": "2026-12-23T22:21",
+ "casos": {
+  "real-infernalist-ed-l15": {
+   "outros": {
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 136.27625,
+     "motor": 112.625
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 136.27625,
+     "motor": 112.625
+    }
+   },
+   "supports": {
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 93.5715,
+     "motor": 93.57149999999999
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 93.5715,
+     "motor": 93.57149999999999
+    }
+   },
+   "arvore": {
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 49.2,
+     "motor": 40.0
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 49.2,
+     "motor": 40.0
+    }
+   },
+   "itens": {
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 136.27625,
+     "motor": 112.625
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 136.27625,
+     "motor": 112.625
+    }
+   },
+   "minimo": {
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 32.76875,
+     "motor": 32.76875
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 32.76875,
+     "motor": 32.76875
+    }
+   }
+  },
+  "real-infernalist-ed-l45": {
+   "outros": {
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 855.614375,
+     "motor": 1086.6562499999998
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 855.614375,
+     "motor": 1086.6562499999998
+    }
+   },
+   "supports": {
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 816.771125,
+     "motor": 816.771125
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 816.771125,
+     "motor": 816.771125
+    }
+   },
+   "arvore": {
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 172.5,
+     "motor": 217.75
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 172.5,
+     "motor": 217.75
+    }
+   },
+   "itens": {
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 1227.9215625,
+     "motor": 1086.6562499999998
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 1227.9215625,
+     "motor": 1086.6562499999998
+    }
+   },
+   "minimo": {
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 102.9875,
+     "motor": 102.9875
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 102.9875,
+     "motor": 102.9875
+    }
+   }
+  },
+  "real-infernalist-ed-l75": {
+   "outros": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 2621,
+     "motor": 3064.0
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 6589.84925,
+     "motor": 7698.299999999999
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 6589.84925,
+     "motor": 7698.299999999999
+    },
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 103,
+     "motor": null
+    }
+   },
+   "supports": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 1976.29,
+     "motor": 1776.735
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 4965.428625,
+     "motor": 4464.046687499999
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 4965.428625,
+     "motor": 4464.046687499999
+    },
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 57,
+     "motor": null
+    }
+   },
+   "arvore": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 1042.5,
+     "motor": 1355.0
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 1602.84375,
+     "motor": 2083.3125
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 1602.84375,
+     "motor": 2083.3125
+    },
+    "ManaCost": {
+     "estado": "ok",
+     "pob": 113,
+     "motor": 113.0
+    }
+   },
+   "itens": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 3406.5,
+     "motor": 3064.0
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 9500.3026875,
+     "motor": 7698.299999999999
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 9500.3026875,
+     "motor": 7698.299999999999
+    },
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 103,
+     "motor": null
+    }
+   },
+   "minimo": {
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 595.455,
+     "motor": 595.4549999999999
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 744.31875,
+     "motor": 744.3187499999999
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 744.31875,
+     "motor": 744.3187499999999
+    },
+    "ManaCost": {
+     "estado": "ok",
+     "pob": 63,
+     "motor": 63.0
+    }
+   }
+  },
+  "real-oracle-plant-l45": {
+   "outros": {
+    "CritChance": {
+     "estado": "difere",
+     "pob": 100,
+     "motor": 11.2
+    },
+    "CritMultiplier": {
+     "estado": "difere",
+     "pob": 1.2,
+     "motor": 2.25
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 263.06202849958,
+     "motor": 248.38508432130482
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 292.29114277731,
+     "motor": 275.98342702367205
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 292.30575873555,
+     "motor": 275.99679537285175
+    }
+   },
+   "supports": {
+    "CritChance": {
+     "estado": "difere",
+     "pob": 100,
+     "motor": 11.2
+    },
+    "CritMultiplier": {
+     "estado": "difere",
+     "pob": 1.2,
+     "motor": 2.25
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 263.06202849958,
+     "motor": 248.38508432130482
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 292.29114277731,
+     "motor": 275.98342702367205
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 292.30813807759,
+     "motor": 275.9989716157415
+    }
+   },
+   "arvore": {
+    "CritChance": {
+     "estado": "ok",
+     "pob": 10,
+     "motor": 10.0
+    },
+    "CritMultiplier": {
+     "estado": "ok",
+     "pob": 2,
+     "motor": 2.0
+    },
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 19.614589442815,
+     "motor": 19.614589442815248
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 21.793988269795,
+     "motor": 21.79398826979472
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 21.793988269795,
+     "motor": 21.79398826979472
+    }
+   },
+   "itens": {
+    "CritChance": {
+     "estado": "difere",
+     "pob": 100,
+     "motor": 11.2
+    },
+    "CritMultiplier": {
+     "estado": "difere",
+     "pob": 1.2,
+     "motor": 2.25
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 263.06202849958,
+     "motor": 248.38508432130482
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 292.29114277731,
+     "motor": 275.98342702367205
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 292.30813807759,
+     "motor": 275.9989716157415
+    }
+   },
+   "minimo": {
+    "CritChance": {
+     "estado": "ok",
+     "pob": 10,
+     "motor": 10.0
+    },
+    "CritMultiplier": {
+     "estado": "ok",
+     "pob": 2,
+     "motor": 2.0
+    },
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 19.614589442815,
+     "motor": 19.614589442815248
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 21.793988269795,
+     "motor": 21.79398826979472
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 21.793988269795,
+     "motor": 21.79398826979472
+    }
+   }
+  },
+  "real-oracle-plant-l90": {
+   "outros": {
+    "CritChance": {
+     "estado": "difere",
+     "pob": 100,
+     "motor": 11.2
+    },
+    "CritMultiplier": {
+     "estado": "difere",
+     "pob": 1.2,
+     "motor": 2.25
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 21863.370214099,
+     "motor": 20741.500643799933
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 20648.738535538,
+     "motor": 19589.195052477713
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 1.1659601585654,
+     "motor": 1.0689325549289082
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 20649.904495696,
+     "motor": 19590.26398503264
+    }
+   },
+   "supports": {
+    "CritChance": {
+     "estado": "difere",
+     "pob": 100,
+     "motor": 11.2
+    },
+    "CritMultiplier": {
+     "estado": "difere",
+     "pob": 1.2,
+     "motor": 2.25
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 16040.453887789,
+     "motor": 15210.723052578274
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 17822.726541988,
+     "motor": 16900.803391753638
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 0.88236397513975,
+     "motor": 0.807045937699301
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 17823.608905963,
+     "motor": 16901.610437691335
+    }
+   },
+   "arvore": {
+    "CritChance": {
+     "estado": "ok",
+     "pob": 10,
+     "motor": 10.0
+    },
+    "CritMultiplier": {
+     "estado": "ok",
+     "pob": 2,
+     "motor": 2.0
+    },
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 2259.8643761648,
+     "motor": 2259.864376164789
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 2134.3163552667,
+     "motor": 2134.316355266745
+    },
+    "TotalDotDPS": {
+     "estado": "ok",
+     "pob": 0,
+     "motor": 0.0
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 2134.3163552667,
+     "motor": 2134.316355266745
+    }
+   },
+   "itens": {
+    "CritChance": {
+     "estado": "difere",
+     "pob": 100,
+     "motor": 11.2
+    },
+    "CritMultiplier": {
+     "estado": "difere",
+     "pob": 1.2,
+     "motor": 2.25
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 21863.370214099,
+     "motor": 20741.500643799933
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 20648.738535538,
+     "motor": 19589.195052477713
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 1.1659601585654,
+     "motor": 1.0689325549289082
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 20649.904495696,
+     "motor": 19590.26398503264
+    }
+   },
+   "minimo": {
+    "CritChance": {
+     "estado": "ok",
+     "pob": 10,
+     "motor": 10.0
+    },
+    "CritMultiplier": {
+     "estado": "ok",
+     "pob": 2,
+     "motor": 2.0
+    },
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 1573.2060275239,
+     "motor": 1573.2060275238646
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 1748.0066972487,
+     "motor": 1748.0066972487384
+    },
+    "TotalDotDPS": {
+     "estado": "ok",
+     "pob": 0,
+     "motor": 0.0
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 1748.0066972487,
+     "motor": 1748.0066972487384
+    }
+   }
+  },
+  "real-oracle-werewolf-l73": {
+   "outros": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 1144.2441625934,
+     "motor": 1076.3761015372008
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 788.04694393483,
+     "motor": 741.3058550531686
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 1.1538523397085,
+     "motor": 1.0298768738871247
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 789.20079627454,
+     "motor": 742.3357319270557
+    }
+   },
+   "supports": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 2629.4674729507,
+     "motor": 1866.3372967372009
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 1306.2431559616,
+     "motor": 927.1422239131647
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 0.84571623446496,
+     "motor": 0.4491072884979849
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 1307.0888721961,
+     "motor": 927.5913312016627
+    }
+   },
+   "arvore": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 341.86718637838,
+     "motor": 251.58093621718785
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 235.44572064627,
+     "motor": 173.26510758759494
+    },
+    "TotalDotDPS": {
+     "estado": "ok",
+     "pob": 0,
+     "motor": 0.0
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 235.44572064627,
+     "motor": 173.26510758759494
+    }
+   },
+   "itens": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 2974.9880665507,
+     "motor": 2117.034569537201
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 2048.8898529964,
+     "motor": 1458.0127889374662
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 2.5285535880627,
+     "motor": 1.3388399360532621
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 2051.4184065844,
+     "motor": 1459.3516288735195
+    }
+   },
+   "minimo": {
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 74.381513817188,
+     "motor": 74.38151381718778
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 36.950578150615,
+     "motor": 36.95057815061489
+    },
+    "TotalDotDPS": {
+     "estado": "ok",
+     "pob": 0,
+     "motor": 0.0
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 36.950578150615,
+     "motor": 36.95057815061489
+    }
+   }
+  },
+  "real-shaman-volcano-l75": {
+   "outros": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 5653.125,
+     "motor": 4671.0
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 10882.265625,
+     "motor": 8991.675
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 5653.125,
+     "motor": 4671.0
+    }
+   },
+   "supports": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 2953.8,
+     "motor": 2441.475
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 5686.065,
+     "motor": 4699.839375
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 2953.8,
+     "motor": 2441.475
+    }
+   },
+   "arvore": {
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 1003.86,
+     "motor": 1003.86
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 1254.825,
+     "motor": 1254.825
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 1003.86,
+     "motor": 1003.86
+    }
+   },
+   "itens": {
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 5653.125,
+     "motor": 4671.0
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 10882.265625,
+     "motor": 8991.675
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 5653.125,
+     "motor": 4671.0
+    }
+   },
+   "minimo": {
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 494.1,
+     "motor": 494.1
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 617.625,
+     "motor": 617.625
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 494.1,
+     "motor": 494.1
+    }
+   }
+  },
+  "real-smith-shieldwall-l33": {
+   "outros": {
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 32,
+     "motor": null
+    }
+   },
+   "supports": {
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 32,
+     "motor": null
+    }
+   },
+   "arvore": {
+    "ManaCost": {
+     "estado": "ok",
+     "pob": 35,
+     "motor": 35.0
+    }
+   },
+   "itens": {
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 32,
+     "motor": null
+    }
+   },
+   "minimo": {
+    "ManaCost": {
+     "estado": "ok",
+     "pob": 35,
+     "motor": 35.0
+    }
+   }
+  },
+  "real-smith-shieldwall-l75": {
+   "outros": {
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 75,
+     "motor": null
+    }
+   },
+   "supports": {
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 86,
+     "motor": null
+    }
+   },
+   "arvore": {
+    "ManaCost": {
+     "estado": "ok",
+     "pob": 80,
+     "motor": 80.0
+    }
+   },
+   "itens": {
+    "ManaCost": {
+     "estado": "falta",
+     "pob": 75,
+     "motor": null
+    }
+   },
+   "minimo": {
+    "ManaCost": {
+     "estado": "ok",
+     "pob": 92,
+     "motor": 92.0
+    }
+   }
+  },
+  "real-gemling-molten-blast-l80": {
+   "outros": {
+    "HitChance": {
+     "estado": "difere",
+     "pob": 94,
+     "motor": 91.0
+    },
+    "CritChance": {
+     "estado": "difere",
+     "pob": 4.7,
+     "motor": 4.55
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 85.62366,
+     "motor": 82.772235
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 86.176070709677,
+     "motor": 83.30624941935483
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 1.0938622371028,
+     "motor": 1.0222445301543828
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 87.26993294678,
+     "motor": 84.32849394950921
+    }
+   },
+   "supports": {
+    "HitChance": {
+     "estado": "difere",
+     "pob": 94,
+     "motor": 91.0
+    },
+    "CritChance": {
+     "estado": "difere",
+     "pob": 4.7,
+     "motor": 4.55
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 85.62366,
+     "motor": 82.772235
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 86.176070709677,
+     "motor": 83.30624941935483
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 1.0938622371028,
+     "motor": 1.0222445301543828
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 87.26993294678,
+     "motor": 84.32849394950921
+    }
+   },
+   "arvore": {
+    "HitChance": {
+     "estado": "ok",
+     "pob": 83,
+     "motor": 83.0
+    },
+    "CritChance": {
+     "estado": "ok",
+     "pob": 4.15,
+     "motor": 4.15
+    },
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 30.6877975,
+     "motor": 30.687797500000002
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 29.697868548387,
+     "motor": 29.697868548387095
+    },
+    "TotalDotDPS": {
+     "estado": "ok",
+     "pob": 0.12994898849281,
+     "motor": 0.1299489884928079
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 29.82781753688,
+     "motor": 29.827817536879902
+    }
+   },
+   "itens": {
+    "HitChance": {
+     "estado": "difere",
+     "pob": 94,
+     "motor": 91.0
+    },
+    "CritChance": {
+     "estado": "difere",
+     "pob": 4.7,
+     "motor": 4.55
+    },
+    "AverageDamage": {
+     "estado": "difere",
+     "pob": 85.62366,
+     "motor": 82.772235
+    },
+    "TotalDPS": {
+     "estado": "difere",
+     "pob": 86.176070709677,
+     "motor": 83.30624941935483
+    },
+    "TotalDotDPS": {
+     "estado": "difere",
+     "pob": 1.0938622371028,
+     "motor": 1.0222445301543828
+    },
+    "CombinedDPS": {
+     "estado": "difere",
+     "pob": 87.26993294678,
+     "motor": 84.32849394950921
+    }
+   },
+   "minimo": {
+    "HitChance": {
+     "estado": "ok",
+     "pob": 83,
+     "motor": 83.0
+    },
+    "CritChance": {
+     "estado": "ok",
+     "pob": 4.15,
+     "motor": 4.15
+    },
+    "AverageDamage": {
+     "estado": "ok",
+     "pob": 30.6877975,
+     "motor": 30.687797500000002
+    },
+    "TotalDPS": {
+     "estado": "ok",
+     "pob": 29.697868548387,
+     "motor": 29.697868548387095
+    },
+    "TotalDotDPS": {
+     "estado": "ok",
+     "pob": 0.12994898849281,
+     "motor": 0.1299489884928079
+    },
+    "CombinedDPS": {
+     "estado": "ok",
+     "pob": 29.82781753688,
+     "motor": 29.827817536879902
+    }
+   }
+  }
+ }
+}

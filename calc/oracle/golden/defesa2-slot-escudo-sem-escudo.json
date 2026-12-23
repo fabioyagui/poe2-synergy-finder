@@ -1,0 +1,69 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "50% increased Energy Shield from Equipped Shield\n40% increased Energy Shield from Equipped Focus",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nWreath Focus\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "EnergyShield",
+    "value": 50,
+    "when": [
+     {
+      "flag": "SlotName:Weapon 2"
+     },
+     {
+      "flag": "UsingShield"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "EnergyShield",
+    "value": 40,
+    "when": [
+     {
+      "flag": "SlotName:Weapon 2"
+     },
+     {
+      "flag": "UsingFocus"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 0,
+  "EffectiveMovementSpeedMod": 0.97,
+  "EnergyShield": 194,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "Gear:Armour": 0,
+  "Gear:EnergyShield": 174,
+  "Gear:Evasion": 0,
+  "Life": 570,
+  "Mana": 240,
+  "MovementSpeedMod": 0.97,
+  "PhysicalDamageReduction": 0,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

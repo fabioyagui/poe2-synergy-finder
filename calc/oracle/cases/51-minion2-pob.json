@@ -1,0 +1,1028 @@
+[
+ {
+  "name": "minion2-wolf-supports",
+  "nota": "Wolf Pack 15 + Hulking Minions (Gigantic: 20% more Life e Damage, doActorMisc) + Minion Mastery (+1 nível da gem, SupportedGemProperty) + Heavy Swing (support de ataque aceito pelos tipos do minion, createMinionSkills)",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      },
+      {
+       "name": "Hulking Minions",
+       "level": 1
+      },
+      {
+       "name": "Minion Mastery",
+       "level": 1
+      },
+      {
+       "name": "Heavy Swing",
+       "level": 1
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "EnergyShield",
+   "Armour",
+   "Evasion",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-wolf-skill-2",
+  "nota": "Wolf Pack 15 com a segunda skill do lobo escolhida (skillMinionSkill = 2, WolfLeapAttackMinion): os campos do minion são os da skill escolhida, como minion.mainSkill do PoB",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 2
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-storm-mage-skill-2",
+  "nota": "Skeletal Storm Mage 16 com a segunda skill (DeathStormSkeletonStormMageMinion) escolhida",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Storm Mage",
+       "level": 16
+      }
+     ]
+    }
+   ],
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 2
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-brute-skill-2",
+  "nota": "Skeletal Brute 18 com a segunda skill (BoneshatterBruteMinion) escolhida",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Brute",
+       "level": 18
+      }
+     ]
+    }
+   ],
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 2
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-wolf-main-hand",
+  "nota": "Companions gain added Attack damage equal to 60% of your main hand Weapon's damage (CalcOffence.lua, GainMainHandDmgFromParent): dano da Blackfire Crossbow do dono, arredondado para cima por tipo",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 13
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "GainMainHandDmgFromParent",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom",
+     "target": "minion",
+     "when": [
+      {
+       "flag": "SummonSkillType:CreatesCompanion"
+      }
+     ]
+    },
+    {
+     "stat": "Multiplier:MainHandDamageToAllies",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Companions gain added Attack damage equal to 60% of your main hand Weapon's damage"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nBlackfire Crossbow\nQuality: 20"
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-wolf-ailments",
+  "nota": "Wolf Pack 15 com chance de Poison e Bleed, ganho como Chaos e como Fire: os campos de ailment de calc_skill saem para o minion",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PoisonChance",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom",
+     "target": "minion"
+    },
+    {
+     "stat": "BleedChance",
+     "kind": "base",
+     "value": 40,
+     "source": "Custom",
+     "target": "minion"
+    },
+    {
+     "stat": "PhysicalDamageAsChaos",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "target": "minion"
+    },
+    {
+     "stat": "DamageGainAsFire",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom",
+     "target": "minion"
+    }
+   ],
+   "config": {
+    "customMods": "Minions have 60% chance to Poison Enemies on Hit\nMinions have 40% chance to cause Bleeding on Hit\nMinions Gain 10% of Physical Damage as Chaos Damage\nMinions gain 30% of Damage as Extra Fire Damage"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "BleedChance",
+   "BleedDPS",
+   "PoisonChance",
+   "PoisonDPS",
+   "IgniteChance",
+   "IgniteDPS",
+   "TotalDot",
+   "TotalDotDPS",
+   "WithBleedDPS",
+   "WithPoisonDPS",
+   "WithIgniteDPS",
+   "CombinedDPS",
+   "CombinedAvg"
+  ]
+ },
+ {
+  "name": "minion2-aura-no-minion",
+  "nota": "Purity of Fire 14 do dono chega ao Skeletal Warrior (aura do dono no minion, CalcPerform.lua)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Fire",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "FireResist"
+  ],
+  "minion_fields": [
+   "FireResist",
+   "ColdResist",
+   "Life"
+  ]
+ },
+ {
+  "name": "minion2-aura-efeito-no-minion",
+  "nota": "50% increased effect of Non-Curse Auras from your Skills on your Minions: AuraEffectOnSelf do minion escala a aura do dono nele (env.minion.modDB:Sum(INC, skillCfg, BuffEffectOnSelf, AuraEffectOnSelf))",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Fire",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "AuraEffectOnSelf",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "target": "minion",
+     "when": [
+      {
+       "skill_type": "Aura"
+      },
+      {
+       "not": {
+        "skill_type": "AppliesCurse"
+       }
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\n50% increased effect of Non-Curse Auras from your Skills on your Minions"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "FireResist"
+  ],
+  "minion_fields": [
+   "FireResist",
+   "ColdResist",
+   "Life"
+  ]
+ },
+ {
+  "name": "minion2-presenca-aliados",
+  "nota": "Allies in your Presence deal 30% increased Damage (ExtraAura do dono no minion)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom",
+     "target": "minion"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nAllies in your Presence deal 30% increased Damage"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-pain-offering",
+  "nota": "Pain Offering 14 (buffMinions) no Skeletal Warrior",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Pain Offering",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-spectre-escolhido",
+  "nota": "Spectre gem 14 com dois espectros na biblioteca e o segundo (Antlion Charger) escolhido: tabela monster_damage, hiddenDamageFixup, reserva = spectreReservation do monstro (doActorLifeManaSpiritReservation)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spectre: {0}",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "spectres": [
+    "Metadata/Monsters/AscendancyBatMonster/AscendancyBat",
+    "Metadata/Monsters/ArmadilloDemon/ArmadilloDemon"
+   ],
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "minion": "Metadata/Monsters/ArmadilloDemon/ArmadilloDemon",
+     "skill": 1
+    }
+   ]
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved"
+  ],
+  "minion_fields": [
+   "Life",
+   "EnergyShield",
+   "Armour",
+   "Evasion",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-companion-fera",
+  "nota": "Companion gem 14 (Tame Beast) com a primeira fera da biblioteca: resistências de fera, reserva em % = companionReservation do monstro",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Companion: {0}",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "beasts": [
+    "Metadata/Monsters/ArmadilloDemon/ArmadilloDemon",
+    "Metadata/Monsters/AscendancyBatMonster/AscendancyBat"
+   ]
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved"
+  ],
+  "minion_fields": [
+   "Life",
+   "EnergyShield",
+   "Armour",
+   "Evasion",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-warrior-3-gems",
+  "nota": "Skeletal Warrior 14 com 3 cópias ativas da gem (count 3): reserva MultipleReservation × (cópias − MinionFreeSpiritCount)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "count": 3
+    }
+   ]
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved"
+  ],
+  "minion_fields": [
+   "Life"
+  ]
+ },
+ {
+  "name": "minion2-stun-inerentes",
+  "nota": "Wolf Pack 15: inerentes de Heavy Stun do minion (initMinionModDB: PhysicalHeavyStunBuildup more 100, EnemyHeavyStunBuildup more 33 em Melee)",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "HeavyStunBuildupAvg",
+   "AverageDamage"
+  ]
+ },
+ {
+  "name": "minion2-vida-como-es",
+  "nota": "Fleshcrafting (nó 21164): Minions gain 15% of their maximum Life as Extra maximum Energy Shield (PercentStat: ceil(Life × 15%))",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "base",
+     "value": 15,
+     "source": "Custom",
+     "target": "minion",
+     "scale": {
+      "percent_of": {
+       "stats": [
+        "Life"
+       ],
+       "percent": 1.0
+      }
+     }
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nMinions gain 15% of their maximum Life as Extra maximum Energy Shield"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "EnergyShield"
+  ]
+ },
+ {
+  "name": "minion2-storm-mage-qualidade-es",
+  "nota": "Skeletal Storm Mage 16 com 20% de qualidade: minion_maximum_life_%_to_gain_as_maximum_energy_shield (stat de qualidade, 1% por 1%): ceil(Life × 20%) de Energy Shield",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Storm Mage",
+       "level": 16,
+       "quality": 20
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "EnergyShield"
+  ]
+ },
+ {
+  "name": "minion2-swarm-ailments-no-alvo",
+  "nota": "Azmerian Swarms 10 contra inimigo Chilled e Ignited: minion_damage_+%_final_per_different_elemental_ailment_on_target (um Damage more por ailment elemental no alvo, 2 valem)",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Azmerian Swarms",
+       "level": 10
+      }
+     ]
+    }
+   ],
+   "config": {
+    "conditionEnemyChilled": true,
+    "conditionEnemyIgnited": true
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-swarm-sem-ailment",
+  "nota": "Azmerian Swarms 10 sem ailment no alvo: nenhum dos cinco Damage more vale",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Azmerian Swarms",
+       "level": 10
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-idolos-do-dono",
+  "nota": "Companions deal 10% increased damage per Idol in your Equipment (nó Idolatry; tag Multiplier IdolsInEquipment com actor = player): dois Idols (Hawk Idol, Rabbit Idol) no peito do dono, contados por calc-items como CalcSetup.lua",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom",
+     "target": "minion",
+     "when": [
+      {
+       "flag": "SummonSkillType:CreatesCompanion"
+      }
+     ],
+     "per": {
+      "stat": "Owner:Multiplier:IdolsInEquipment",
+      "div": 1
+     }
+    }
+   ],
+   "config": {
+    "customMods": "Companions deal 10% increased damage per Idol in your Equipment"
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nGale Shell\nTrailblazer Armour\nItem Level: 80\nSockets: S S\nRune: Hawk Idol\nRune: Rabbit Idol\nImplicits: 2\n{enchant}{rune}10% increased Deflection Rating\n{enchant}{rune}12% increased Rarity of Items found\n+75 to maximum Life\n"
+    }
+   ]
+  },
+  "fields": [
+   "Life"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion2-quantidade-cackling",
+  "nota": "Cackling Companions 9: quantidade = output.ActiveMinionLimit do PoB (CalcOffence.lua), conferida no campo do jogador; Life e TotalDPS por minion conferidos no PoB. O PoB não tem total do bando: esperado PackCount = 7 (o ActiveMinionLimit do PoB), PackTotalLife = 7 × 849 e PackTotalDPS = 7 × 8.505",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Cackling Companions",
+       "level": 9
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "ActiveMinionLimit"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "PackCount",
+   "PackTotalLife",
+   "PackTotalDPS"
+  ],
+  "esperado": {
+   "minion.PackCount": 7,
+   "minion.PackTotalLife": 5943,
+   "minion.PackTotalDPS": 59.535000000000004
+  }
+ },
+ {
+  "name": "minion2-quantidade-raging-spirits",
+  "nota": "Raging Spirits 8: quantidade = output.ActiveMinionLimit do PoB (CalcOffence.lua), conferida no campo do jogador; Life e TotalDPS por minion conferidos no PoB. O PoB não tem total do bando: esperado PackCount = 10 (o ActiveMinionLimit do PoB), PackTotalLife = 10 × 166 e PackTotalDPS = 10 × 14.8837",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Raging Spirits",
+       "level": 8
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "ActiveMinionLimit"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "PackCount",
+   "PackTotalLife",
+   "PackTotalDPS"
+  ],
+  "esperado": {
+   "minion.PackCount": 10,
+   "minion.PackTotalLife": 1660,
+   "minion.PackTotalDPS": 148.83749999999998
+  }
+ },
+ {
+  "name": "minion2-quantidade-zombie",
+  "nota": "Raise Zombie 12: quantidade = output.ActiveMinionLimit do PoB (CalcOffence.lua)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Raise Zombie",
+       "level": 12
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "ActiveMinionLimit"
+  ],
+  "minion_fields": [
+   "Life"
+  ]
+ },
+ {
+  "name": "minion2-quantidade-unearth",
+  "nota": "Unearth 10: quantidade = output.ActiveMinionLimit do PoB (CalcOffence.lua)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Unearth",
+       "level": 10
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "ActiveMinionLimit"
+  ],
+  "minion_fields": [
+   "Life"
+  ]
+ },
+ {
+  "name": "minion2-quantidade-wolf-pack",
+  "nota": "Wolf Pack 15: o PoB 0.27.0 não lê skill_wolf_pack_size (mostra ActiveMinionLimit 0); esperado = valor do stat da gem no nível 15 em gamedata/skills.json (5), texto do jogo 'Summons {0} Wolves' (Data/StatDescriptions). Life (1728) e TotalDPS (24.28125) por lobo conferidos no PoB; PackTotalLife = 5 × 1728, PackTotalDPS = 5 × 24.28125",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "ActiveMinionLimit"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "PackCount",
+   "PackTotalLife",
+   "PackTotalDPS"
+  ],
+  "esperado": {
+   "ActiveMinionLimit": 5,
+   "minion.PackCount": 5,
+   "minion.PackTotalLife": 8640,
+   "minion.PackTotalDPS": 121.40625
+  }
+ }
+]

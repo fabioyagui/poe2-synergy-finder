@@ -1,0 +1,26 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 13,
+      "name": "Wolf Pack",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 14.56875,
+  "Speed": 1.25,
+  "TotalDPS": 18.2109375
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

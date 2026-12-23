@@ -1,0 +1,292 @@
+[
+ {
+  "name": "ataque-spark-l5-sorc20",
+  "nota": "Spark nível 5, sem supports, sem árvore nem itens; inimigo normal (enemyIsBoss None) nível 20, sem resistência",
+  "build": {
+   "class": "Sorceress",
+   "level": 20,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 20,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "LightningMin",
+   "LightningMax",
+   "LightningHitAverage",
+   "LightningCritAverage",
+   "CritEffect",
+   "Accuracy"
+  ]
+ },
+ {
+  "name": "ataque-spark-l12-q20-sorc45-boss",
+  "nota": "Spark nível 12 qualidade 20, sem supports; inimigo Boss nível 45 (30% de resistência elemental)",
+  "build": {
+   "class": "Sorceress",
+   "level": 45,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 12,
+       "quality": 20
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "Boss"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "LightningMin",
+   "LightningMax",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "ataque-fireball-l8-p1-sorc30",
+  "nota": "Fireball nível 8, statSet 1 (Projectile), sem supports; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 30,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "FireMin",
+   "FireMax"
+  ]
+ },
+ {
+  "name": "ataque-fireball-l8-p2-sorc30",
+  "nota": "Fireball nível 8, statSet 2 (Explosion), sem supports; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 30,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "FireMin",
+   "FireMax"
+  ]
+ },
+ {
+  "name": "ataque-icenova-l10-sorc40-res",
+  "nota": "Ice Nova nível 10, statSet 1, sem supports; inimigo normal nível 40 com 40% de resistência a cold na config",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "enemyColdResist": 40
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "ColdMin",
+   "ColdMax",
+   "ColdEffMult"
+  ]
+ },
+ {
+  "name": "ataque-spark-mods-sorc50",
+  "nota": "Spark nível 14 com modificadores por customMods (spell damage, lightning damage, cast speed, crit chance, crit bonus, more damage); inimigo normal nível 50",
+  "build": {
+   "class": "Sorceress",
+   "level": 50,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 50,
+    "enemyIsBoss": "None",
+    "customMods": "40% increased Spell Damage\n25% increased Lightning Damage\n20% increased Cast Speed\n60% increased Critical Hit Chance\n+35% to Critical Damage Bonus\n15% more Damage"
+   },
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 40,
+     "when": [
+      {
+       "mod_flag": "Spell"
+      }
+     ],
+     "source": "Custom"
+    },
+    {
+     "stat": "LightningDamage",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "Speed",
+     "kind": "inc",
+     "value": 20,
+     "when": [
+      {
+       "mod_flag": "Cast"
+      }
+     ],
+     "source": "Custom"
+    },
+    {
+     "stat": "CritChance",
+     "kind": "inc",
+     "value": 60,
+     "source": "Custom"
+    },
+    {
+     "stat": "CritMultiplier",
+     "kind": "base",
+     "value": 35,
+     "source": "Custom"
+    },
+    {
+     "stat": "Damage",
+     "kind": "more",
+     "value": 15,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "LightningMin",
+   "LightningMax"
+  ]
+ }
+]

@@ -1,0 +1,47 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Pain Offering"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 24.54375,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1.26,
+  "TotalDPS": 30.925125
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

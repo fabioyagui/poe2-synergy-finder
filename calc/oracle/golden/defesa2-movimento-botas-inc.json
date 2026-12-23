@@ -1,0 +1,38 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Boots",
+    "text": "Rarity: Magic\nPlated Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n20% increased Movement Speed\n"
+   }
+  ],
+  "level": 45
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 635,
+  "EffectiveMovementSpeedMod": 1.14,
+  "EnergyShield": 0,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "Gear:Armour": 635,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 0,
+  "Life": 586,
+  "Mana": 224,
+  "MovementSpeedMod": 1.14,
+  "PhysicalDamageReduction": 63,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

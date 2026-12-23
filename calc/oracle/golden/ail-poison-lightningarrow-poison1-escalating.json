@@ -1,0 +1,69 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Lightning Arrow",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Poison I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Escalating Poison",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 11.568328125,
+  "CombinedAvg": 13.88199375,
+  "CombinedDPS": 14.64624975,
+  "CritChance": 4.75,
+  "EnemyAilmentThreshold": 1568,
+  "HeavyStunBuildupAvg": 0.30836003932823,
+  "HitChance": 95,
+  "PoisonChance": 40,
+  "PoisonChancePerHit": 40,
+  "PoisonDPS": 0.764256,
+  "PoisonDPSUnmitigated": 0.764256,
+  "PoisonDamage": 2.4456192,
+  "PoisonDuration": 3.2,
+  "PoisonEffMult": 1,
+  "PoisonMagnitudeEffect": 1,
+  "PoisonRollAverage": 50,
+  "PoisonStackPotential": 0.7296,
+  "PoisonStacksMax": 2,
+  "PoisonUnmitigatedDamage": 1.676,
+  "Speed": 1.2,
+  "TotalDPS": 13.88199375,
+  "TotalDotDPS": 0.764256,
+  "TotalPoisonDPS": 0.764256,
+  "WithPoisonDPS": 14.64624975
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

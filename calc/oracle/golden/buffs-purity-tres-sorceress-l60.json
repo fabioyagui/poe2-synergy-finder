@@ -1,0 +1,70 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Purity of Fire",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Purity of Ice",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Purity of Lightning",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 41.965,
+  "AverageHit": 41.965,
+  "ChaosResist": 0,
+  "ColdResist": -29,
+  "CritChance": 9,
+  "FireMaximumHitTaken": 581,
+  "FireResist": -29,
+  "LifeReserved": 0,
+  "LifeUnreserved": 750,
+  "LifeUnreservedPercent": 100,
+  "LightningMaximumHitTaken": 581,
+  "LightningResist": -29,
+  "ManaReserved": 0,
+  "ManaUnreserved": 300,
+  "ManaUnreservedPercent": 100,
+  "PhysicalMaximumHitTaken": 750,
+  "Speed": 0.90909090909091,
+  "Spirit": 0,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 0,
+  "TotalDPS": 38.15,
+  "TotalEHP": 616.93197857564
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

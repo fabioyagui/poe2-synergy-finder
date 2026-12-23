@@ -1,0 +1,60 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Jewel 15484",
+    "text": "Rarity: Rare\nTeste Joia\nRuby\n--------\nItem Level: 80\n--------\n12% increased Melee Damage\n10% increased Global Physical Damage\n3% increased Attack Speed\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   3936,
+   13397,
+   1207,
+   38323,
+   22928,
+   27373,
+   53405,
+   16090,
+   50302,
+   63470,
+   9908,
+   15484
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 10.00638059322,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "HitChance": 86,
+  "ManaCost": 17,
+  "Speed": 0.8025974025974,
+  "TotalDPS": 8.0310950735197
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

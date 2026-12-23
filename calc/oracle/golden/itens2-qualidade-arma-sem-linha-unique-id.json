@@ -1,0 +1,42 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nItem Level: 80\nUnique ID: calc-qualidade-do-texto\n"
+   }
+  ],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 11.803337135915,
+  "CritChance": 4.65,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "ManaCost": 21,
+  "Speed": 0.77922077922078,
+  "TotalDPS": 9.1974055604529
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

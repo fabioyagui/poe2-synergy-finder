@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nMakeshift Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Plasma Blast",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 147.70609245123,
+  "CombinedAvg": 43.125866409118,
+  "CombinedDPS": 43.125866409118,
+  "CritChance": 4.65,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 0.29197080291971,
+  "TotalDPS": 43.125866409118,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

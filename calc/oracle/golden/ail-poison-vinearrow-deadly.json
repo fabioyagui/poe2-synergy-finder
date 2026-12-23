@@ -1,0 +1,68 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Vine Arrow",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Poison I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Deadly Poison I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 2.2804587165552,
+  "CombinedAvg": 2.7365504598662,
+  "CombinedDPS": 6.3757085557744,
+  "CritChance": 4.75,
+  "EnemyAilmentThreshold": 1568,
+  "HeavyStunBuildupAvg": 0.088793371079619,
+  "HitChance": 95,
+  "PoisonChance": 40,
+  "PoisonChancePerHit": 40,
+  "PoisonDPS": 3.6391580959082,
+  "PoisonDPSUnmitigated": 3.6391580959082,
+  "PoisonDamage": 14.556632383633,
+  "PoisonDuration": 4,
+  "PoisonEffMult": 1,
+  "PoisonMagnitudeEffect": 1.75,
+  "PoisonRollAverage": 64.589235127479,
+  "PoisonStackPotential": 1.824,
+  "PoisonStacksMax": 1,
+  "PoisonUnmitigatedDamage": 13.1985,
+  "Speed": 1.2,
+  "TotalDPS": 2.7365504598662,
+  "TotalDotDPS": 3.6391580959082,
+  "WithPoisonDPS": 6.3757085557744
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

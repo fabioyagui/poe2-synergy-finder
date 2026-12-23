@@ -1,0 +1,22 @@
+{
+ "build": {
+  "ascendancy": "Gemling Legionnaire",
+  "class": "Mercenary",
+  "level": 80,
+  "passives": [
+   1442,
+   36822,
+   53108,
+   58591
+  ]
+ },
+ "fields": {
+  "Dex": 9,
+  "Int": 6,
+  "Life": 1012,
+  "Mana": 374,
+  "Str": 9
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

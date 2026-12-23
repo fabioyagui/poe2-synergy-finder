@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Belt",
+    "text": "Rarity: RARE\nOblivion Cord\nPlate Belt\nCharm Slots: 2\nUnique ID: 442a6e63ecf18a2c950620b3f9b43c9b1da8f3991a3f3dd08ac4e10b3234e363\nItem Level: 83\nLevelReq: 24\nImplicits: 3\n+146 to Armour\nHas 2 Charm Slots\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Grants Skill: Purity of Lightning\n{fractured}24 to 39 Physical Thorns damage\n+241 to Armour\n+172 to maximum Life\n+30 to Strength\n+39% to Cold Resistance\n"
+   }
+  ],
+  "level": 90
+ },
+ "fields": {
+  "Armour": 387,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -21,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1358,
+  "LightningResist": -38,
+  "Mana": 404,
+  "Spirit": 0,
+  "Str": 45,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,711 @@
+{
+ "active_skill_minion_attack_speed_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Speed",
+   "target": "minion",
+   "when": [
+    {
+     "mod_flag": "Attack"
+    }
+   ]
+  }
+ ],
+ "active_skill_minion_bleeding_damage_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "keyword": "Bleed"
+    }
+   ]
+  }
+ ],
+ "active_skill_minion_damage_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion"
+  }
+ ],
+ "active_skill_minion_energy_shield_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "EnergyShield",
+   "target": "minion"
+  }
+ ],
+ "active_skill_minion_hit_damage_stun_multiplier_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "EnemyHeavyStunBuildup",
+   "target": "minion"
+  }
+ ],
+ "active_skill_minion_life_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Life",
+   "target": "minion"
+  }
+ ],
+ "active_skill_minion_movement_velocity_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "MovementSpeed",
+   "target": "minion"
+  }
+ ],
+ "active_skill_minion_physical_damage_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "PhysicalDamage",
+   "target": "minion"
+  }
+ ],
+ "base_number_of_living_lightning_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ActiveLivingLightningLimit"
+  }
+ ],
+ "base_number_of_raging_spirits_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ActiveRagingSpiritLimit"
+  }
+ ],
+ "base_number_of_skeletal_constructs_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ActiveUnearthBoneConstructLimit"
+  }
+ ],
+ "base_number_of_skeletons_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ActiveSkeletonLimit"
+  }
+ ],
+ "base_number_of_spectres_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ActiveSpectreLimit"
+  }
+ ],
+ "base_number_of_wardbound_minions_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "WardboundLimit"
+  }
+ ],
+ "base_number_of_zombies_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ActiveZombieLimit"
+  }
+ ],
+ "companion_%_damage_as_chaos": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "DamageGainAsChaos",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_%_damage_as_cold": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "DamageGainAsCold",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_area_of_effect_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "AreaOfEffect",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_attack_speed_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "Speed",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    },
+    {
+     "mod_flag": "Attack"
+    }
+   ]
+  }
+ ],
+ "companion_chance_to_poison_on_hit_%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "PoisonChance",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_chaos_resistance_%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "ChaosResist",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_damage_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_damage_+%_per_socketed_idol": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "per": {
+    "div": 1,
+    "stat": "Owner:Multiplier:IdolsInEquipment"
+   },
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_damage_+%_vs_immobilised_enemies": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    },
+    {
+     "enemy_flag": "Immobilised"
+    }
+   ]
+  }
+ ],
+ "companion_elemental_resistance_%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "ElementalResist",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_maximum_life_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "Life",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_movement_speed_%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "MovementSpeed",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  }
+ ],
+ "companion_onslaught_on_kill_%": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "Condition:Onslaught",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    },
+    {
+     "flag": "KilledRecently"
+    }
+   ]
+  }
+ ],
+ "companions_are_gigantic": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Gigantic",
+   "target": "minion"
+  }
+ ],
+ "golem_cooldown_recovery_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "CooldownRecovery",
+   "target": "minion"
+  }
+ ],
+ "max_azmerian_swarms": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "AzmerianSwarmLimit"
+  }
+ ],
+ "maximum_corpse_beetles_allowed": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "BeetleLimit"
+  }
+ ],
+ "minion_accuracy_rating_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Accuracy",
+   "target": "minion"
+  }
+ ],
+ "minion_ailment_damage_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "keyword": "Ailment"
+    }
+   ]
+  }
+ ],
+ "minion_always_crit": [
+  {
+   "kind": "override",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "CritChance",
+   "target": "minion"
+  }
+ ],
+ "minion_base_physical_damage_%_to_convert_to_lightning": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "PhysicalDamageConvertToLightning",
+   "target": "minion"
+  }
+ ],
+ "minion_block_%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "BlockChance",
+   "target": "minion"
+  }
+ ],
+ "minion_chance_to_deal_double_damage_%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "DoubleDamageChance",
+   "target": "minion"
+  }
+ ],
+ "minion_critical_strike_chance_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "CritChance",
+   "target": "minion"
+  }
+ ],
+ "minion_damage_+%_final_per_different_elemental_ailment_on_target": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "enemy_flag": "Electrocuted"
+    }
+   ]
+  },
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "enemy_flag": "Frozen"
+    }
+   ]
+  },
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "enemy_flag": "Chilled"
+    }
+   ]
+  },
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "enemy_flag": "Ignited"
+    }
+   ]
+  },
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "enemy_flag": "Shocked"
+    }
+   ]
+  }
+ ],
+ "minion_damage_+%_on_full_life": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "FullLife"
+    }
+   ]
+  }
+ ],
+ "minion_damage_+%_per_rage": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "per": {
+    "div": 1,
+    "stat": "Owner:Multiplier:RageEffect"
+   },
+   "stat": "Damage",
+   "target": "minion"
+  }
+ ],
+ "minion_damage_taken_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "DamageTaken",
+   "target": "minion"
+  }
+ ],
+ "minion_gain_unholy_might_for_X_ms_on_command": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Condition:UnholyMight",
+   "target": "minion"
+  }
+ ],
+ "minion_life_leech_from_elemental_damage_permyriad": [
+  {
+   "kind": "base",
+   "mult": 0.01,
+   "origem": "skill",
+   "stat": "FireDamageLeech",
+   "target": "minion"
+  },
+  {
+   "kind": "base",
+   "mult": 0.01,
+   "origem": "skill",
+   "stat": "LightningDamageLeech",
+   "target": "minion"
+  },
+  {
+   "kind": "base",
+   "mult": 0.01,
+   "origem": "skill",
+   "stat": "ColdDamageLeech",
+   "target": "minion"
+  }
+ ],
+ "minion_maximum_life_%_to_gain_as_maximum_energy_shield": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "scale": {
+    "percent_of": {
+     "percent": 1.0,
+     "stats": [
+      "Life"
+     ]
+    }
+   },
+   "stat": "EnergyShield",
+   "target": "minion"
+  }
+ ],
+ "minion_melee_damage_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "mod_flag": "Melee"
+    }
+   ]
+  }
+ ],
+ "minion_skill_physical_damage_%_to_convert_to_fire": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "SkillPhysicalDamageConvertToFire",
+   "target": "minion"
+  }
+ ],
+ "minions_cannot_be_damaged": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "DamageTaken",
+   "target": "minion"
+  }
+ ],
+ "minions_deal_no_damage": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion"
+  }
+ ],
+ "skill_hyena_cackle_size": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "HyenaLimit"
+  }
+ ],
+ "skill_wolf_pack_size": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "manual",
+   "stat": "WolfLimit"
+  }
+ ],
+ "summon_cold_resistance_+": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "ColdResist",
+   "target": "minion"
+  }
+ ],
+ "summon_fire_resistance_+": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "FireResist",
+   "target": "minion"
+  }
+ ],
+ "summon_lightning_resistance_+": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "LightningResist",
+   "target": "minion"
+  }
+ ],
+ "support_command_skill_damage_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Damage",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "CommandableSkill"
+    }
+   ]
+  }
+ ],
+ "support_minion_damage_minion_life_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "skill",
+   "stat": "Life",
+   "target": "minion"
+  }
+ ],
+ "weapon_damage_%_granted_to_companions": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "GainMainHandDmgFromParent",
+   "target": "minion",
+   "when": [
+    {
+     "flag": "SummonSkillType:CreatesCompanion"
+    }
+   ]
+  },
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "companheiro",
+   "stat": "Multiplier:MainHandDamageToAllies"
+  }
+ ]
+}

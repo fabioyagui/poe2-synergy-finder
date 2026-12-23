@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Fireball",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Concentrated Area",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 88.275,
+  "AverageHit": 88.275,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "FireMax": 99,
+  "FireMin": 66,
+  "HitChance": 100,
+  "ManaCost": 35,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 73.5625
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Ember Fusillade",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 154.48125,
+  "CombinedDPS": 167.42411676078,
+  "EnemyAilmentThreshold": 3426,
+  "IgniteChance": 10.315753816609,
+  "IgniteChanceOnCrit": 10.754378283713,
+  "IgniteChanceOnHit": 10.272767075306,
+  "IgniteChancePerHit": 10.306479859895,
+  "IgniteDPS": 12.942866760775,
+  "IgniteDamage": 64.714333803877,
+  "IgniteDuration": 5,
+  "IgniteEffMult": 0.7,
+  "IgniteFireMax": 99,
+  "IgniteFireMin": 66,
+  "IgniteMagnitudeEffect": 1,
+  "IgniteRollAverage": 56.299626901368,
+  "IgniteStackPotential": 1.2883099824869,
+  "IgniteStacksMax": 1,
+  "IgniteUnmitigatedDamage": 88.525969626168,
+  "TotalDPS": 154.48125,
+  "TotalDotDPS": 12.942866760775,
+  "WithIgniteDPS": 167.42411676078
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

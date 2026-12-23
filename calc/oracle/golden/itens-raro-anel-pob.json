@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -44,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": 1,
+  "Int": 7,
+  "Life": 1051,
+  "LightningResist": -60,
+  "Mana": 382,
+  "Spirit": 0,
+  "Str": 46,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor de builds · PoE 2</title>
+<link rel="stylesheet" href="css/app.css">
+<script>
+  // Tema antes da primeira pintura, para não piscar.
+  try { const t = localStorage.getItem('calc-ui:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<a class="skip" href="#results">Ir para o resultado</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">◆</span>
+    <div>
+      <strong>Motor de builds</strong>
+      <small id="dataVersion">Path of Exile 2</small>
+    </div>
+  </div>
+  <nav class="views" aria-label="Vistas">
+    <button type="button" data-view="calc" aria-current="page">Calculadora</button>
+    <button type="button" data-view="tree" id="treeTab" hidden>Árvore</button>
+    <button type="button" data-view="gabarito">Gabarito</button>
+  </nav>
+  <div class="top-status">
+    <a class="chip chip-warn" id="unmodelledChip" href="#unmodelled" hidden></a>
+    <span class="chip" id="timing" title="Média de vários cálculos seguidos no navegador; não conta ler nem escrever JSON.">motor carregando</span>
+    <button type="button" class="ghost" id="themeToggle" title="Trocar o tema"></button>
+  </div>
+</header>
+
+<main id="viewCalc" class="calc">
+  <section class="pane build" aria-labelledby="buildTitle">
+    <div class="build-head">
+      <h2 id="buildTitle" class="eyebrow">Build</h2>
+      <div class="actions">
+        <button type="button" id="importPob" class="primary">Importar do PoB</button>
+        <button type="button" id="exportPob" title="Leva a build para o Path of Building: código de importação ou XML">Exportar</button>
+        <button type="button" id="newBuild" class="ghost" title="Começa uma build vazia">Nova</button>
+      </div>
+    </div>
+    <p id="buildStatus" class="hint" role="status" aria-live="polite"></p>
+    <details id="importWarnings" class="warn-box" hidden></details>
+
+    <details class="block" id="secChar" open>
+      <summary><h3>Personagem</h3><span class="sum" id="sumChar"></span></summary>
+      <div class="field-row">
+        <label class="field">
+          <span>Classe</span>
+          <select id="classSelect"></select>
+        </label>
+        <label class="field">
+          <span>Ascendência</span>
+          <select id="ascSelect"></select>
+        </label>
+      </div>
+      <div class="field">
+        <label for="levelInput">Nível</label>
+        <div class="level-row">
+          <input id="levelInput" type="number" min="1" max="100" step="1" inputmode="numeric">
+          <input id="levelRange" type="range" min="1" max="100" step="1" aria-label="Nível">
+        </div>
+      </div>
+      <div class="tree-row" id="treeRow" hidden>
+        <span id="treeCount"></span>
+        <button type="button" id="openTree">Abrir a árvore</button>
+      </div>
+    </details>
+
+    <details class="block" id="secSkills" open>
+      <summary><h3>Skills</h3><span class="sum" id="sumSkills"></span></summary>
+      <div id="skillsEditor" class="skills"></div>
+    </details>
+
+    <details class="block" id="secItems">
+      <summary><h3>Itens</h3><span class="sum" id="sumItems"></span></summary>
+      <div id="itemsEditor"></div>
+    </details>
+
+    <details class="block" id="secCompanions">
+      <summary><h3>Companions</h3><span class="sum" id="sumCompanions"></span></summary>
+      <p class="hint">Companion com equipamento e skills próprios (Summon Squire). Cada um é calculado como um ator à parte.</p>
+      <div id="companionsEditor"></div>
+    </details>
+
+    <details class="block" id="secConfig">
+      <summary><h3>Config</h3><span class="sum" id="sumConfig"></span></summary>
+      <div id="configEditor" class="config"></div>
+    </details>
+
+    <details class="block" id="secMods">
+      <summary><h3>Modificadores diretos</h3><span class="sum" id="sumMods"></span></summary>
+      <p class="hint">Entram direto no jogador (<code>build.mods</code>), para testar "e se".</p>
+      <div id="modList" class="mod-list"></div>
+      <button type="button" id="addMod">Adicionar modificador</button>
+      <datalist id="statNames"></datalist>
+    </details>
+
+    <details class="block" id="secFile">
+      <summary><h3>build.json</h3></summary>
+      <div class="actions">
+        <button type="button" id="openFile">Abrir arquivo</button>
+        <button type="button" id="pasteJson">Colar ou editar</button>
+        <button type="button" id="downloadJson">Baixar</button>
+      </div>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    </details>
+  </section>
+
+  <section class="pane results" id="results" aria-labelledby="resultsTitle" tabindex="-1">
+    <div class="results-head">
+      <h2 id="resultsTitle" class="eyebrow">Resultado</h2>
+      <div class="seg" role="tablist" aria-label="O que mostrar">
+        <button type="button" role="tab" id="tabMain" data-result="main" aria-selected="true">Principais</button>
+        <button type="button" role="tab" id="tabAll" data-result="all" aria-selected="false">Todos os campos</button>
+        <button type="button" role="tab" id="tabCompare" data-result="compare" aria-selected="false">Comparar</button>
+      </div>
+      <label class="filter" id="filterBox" hidden>
+        <span class="sr-only">Filtrar campos</span>
+        <input id="filterInput" type="search" placeholder="Filtrar campos ( / )" autocomplete="off">
+      </label>
+      <div class="compare" id="compareBar"></div>
+    </div>
+    <div id="dataProblems"></div>
+    <div id="calcError" class="banner banner-error" role="alert" hidden></div>
+    <div id="summary" class="summary"></div>
+    <div id="actors" aria-live="off" hidden></div>
+    <div id="compareView" class="compare-view" hidden></div>
+    <section id="unmodelled" class="unmodelled" aria-labelledby="unmodelledTitle" hidden tabindex="-1"></section>
+  </section>
+
+  <aside class="pane detail" id="detail" aria-labelledby="detailTitle"></aside>
+</main>
+
+<main id="viewTree" class="tree" hidden></main>
+
+<main id="viewGabarito" class="gabarito" hidden></main>
+
+<dialog id="jsonDialog" aria-labelledby="jsonDialogTitle">
+  <form method="dialog" class="dialog-form">
+    <h2 id="jsonDialogTitle">build.json</h2>
+    <p class="hint">Cole uma build inteira ou edite a atual. É o formato do motor (<code>calc/CONTRATO.md</code>); para uma build do PoB use "Importar do PoB".</p>
+    <textarea id="jsonText" spellcheck="false" rows="18" aria-label="build.json"></textarea>
+    <p id="jsonError" class="error-text" role="alert"></p>
+    <div class="actions end">
+      <button type="button" id="jsonCancel">Cancelar</button>
+      <button type="button" id="jsonApply" class="primary">Usar esta build</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="importDialog" aria-labelledby="importDialogTitle">
+  <form method="dialog" class="dialog-form">
+    <h2 id="importDialogTitle">Importar do PoB</h2>
+    <p class="hint">Cole o código de importação (no PoB: Import/Export Build → Generate → Copy) ou o XML da build. Vale o loadout ativo: árvore, itens, skills e config.</p>
+    <textarea id="importText" spellcheck="false" rows="9" aria-label="Código de importação ou XML do PoB" placeholder="eNrtfVlz4ziy5n… ou &lt;PathOfBuilding2&gt;…"></textarea>
+    <p id="importError" class="error-text" role="alert"></p>
+    <div class="actions end">
+      <button type="button" id="importFile">Abrir um arquivo .xml</button>
+      <span class="spacer"></span>
+      <button type="button" id="importCancel">Cancelar</button>
+      <button type="button" id="importApply" class="primary">Importar</button>
+    </div>
+    <input type="file" id="importFileInput" accept=".xml,text/xml,.txt" hidden>
+  </form>
+</dialog>
+
+<dialog id="exportDialog" aria-labelledby="exportDialogTitle">
+  <form method="dialog" class="dialog-form">
+    <h2 id="exportDialogTitle">Exportar para o PoB</h2>
+    <p class="hint">A build vai como um loadout só: árvore, itens (com joias, frascos e charms), skills e config. O que a build do motor não guarda não volta: outros loadouts (Specs, ItemSets, SkillSets, ConfigSets), notas e itens fora do conjunto equipado.</p>
+    <textarea id="exportCode" spellcheck="false" rows="6" readonly aria-label="Código de importação do PoB"></textarea>
+    <p id="exportSize" class="hint"></p>
+    <div id="exportWarnings" class="export-warnings"></div>
+    <p id="exportStatus" class="hint" role="status" aria-live="polite"></p>
+    <div class="actions end">
+      <button type="button" id="exportDownload">Baixar XML</button>
+      <span class="spacer"></span>
+      <button type="button" id="exportClose">Fechar</button>
+      <button type="button" id="exportCopy" class="primary">Exportar código</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="itemDialog" class="wide" aria-labelledby="itemDialogTitle">
+  <form method="dialog" class="dialog-form">
+    <h2 id="itemDialogTitle">Item</h2>
+    <p id="itemSlotNote" class="banner" hidden></p>
+    <div class="item-edit">
+      <label class="field">
+        <span>Texto do item (do jogo com Ctrl+C, ou do PoB)</span>
+        <textarea id="itemText" spellcheck="false" rows="20" aria-label="Texto do item"></textarea>
+      </label>
+      <div class="field">
+        <span>Como o motor leu</span>
+        <div id="itemReading" class="item-reading" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="actions end">
+      <button type="button" id="itemCancel">Cancelar</button>
+      <button type="button" id="itemApply" class="primary">Usar neste slot</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

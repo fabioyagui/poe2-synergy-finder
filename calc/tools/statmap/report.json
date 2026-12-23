@@ -1,0 +1,281 @@
+{
+ "fontes": {
+  "mods": "PoB PathOfBuilding-PoE2-0.27.0 Data/ModCache.lua",
+  "stat_ids": "RePoE 1.0.0.5.3 passive_skill_trees/Default.min.json + stat_translations",
+  "texto": "PoB PathOfBuilding-PoE2-0.27.0 TreeData/1_0/tree.json"
+ },
+ "handlers_de_traducao_desconhecidos": [],
+ "linhas_nao_modeladas_mais_frequentes": [
+  [
+   "Companions deal #% increased Damage",
+   19
+  ],
+  [
+   "Add #% of maximum Energy Shield to your Stun Threshold",
+   18
+  ],
+  [
+   "Companions have #% increased maximum Life",
+   15
+  ],
+  [
+   "#% increased Damage with Ambushing Skills",
+   14
+  ],
+  [
+   "Add #% of maximum Energy Shield to your Ailment Threshold",
+   14
+  ],
+  [
+   "#% increased speed of Recoup Effects",
+   13
+  ],
+  [
+   "Debuffs you inflict have #% increased Slow Magnitude",
+   13
+  ],
+  [
+   "Remnants can be collected from #% further away",
+   12
+  ],
+  [
+   "#% increased Glory generation",
+   12
+  ],
+  [
+   "#% increased Armour, Evasion and Energy Shield from Equipped Shield",
+   11
+  ],
+  [
+   "#% increased Pin Duration",
+   11
+  ],
+  [
+   "Shades have #% increased maximum Life",
+   11
+  ],
+  [
+   "#% increased Impale Magnitude",
+   10
+  ],
+  [
+   "#% increased Archon Buff duration",
+   10
+  ],
+  [
+   "#% Surpassing Chance to create an additional Fissure",
+   9
+  ],
+  [
+   "#% increased Magnitude of Daze",
+   9
+  ],
+  [
+   "#% increased effect of Archon Buffs on you",
+   9
+  ],
+  [
+   "#% Surpassing chance to extract an additional Impale",
+   8
+  ],
+  [
+   "#% increased Elemental Infusion duration",
+   8
+  ],
+  [
+   "#% Chance to build an additional Combo on Hit",
+   7
+  ],
+  [
+   "#% increased Shade duration",
+   7
+  ],
+  [
+   "#% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill",
+   7
+  ],
+  [
+   "Fragment Skills have #% increased Freeze Buildup",
+   6
+  ],
+  [
+   "+#% Surpassing chance to Pierce a target",
+   6
+  ],
+  [
+   "#% increased Parry Hit Area of Effect",
+   6
+  ],
+  [
+   "Allies in your Presence deal #% increased Damage",
+   6
+  ],
+  [
+   "#% increased Energy Shield from Equipped Focus",
+   6
+  ],
+  [
+   "#% increased Glory generation for Banner Skills",
+   6
+  ],
+  [
+   "+# to Maximum Darkness",
+   5
+  ],
+  [
+   "Companions have #% increased Area of Effect",
+   5
+  ],
+  [
+   "Skills which create Fissures deal #% increased Damage",
+   5
+  ],
+  [
+   "#% increased damage with Shades",
+   5
+  ],
+  [
+   "Offerings have #% increased Maximum Life",
+   5
+  ],
+  [
+   "Companions have +#% to all Elemental Resistances",
+   5
+  ],
+  [
+   "Skills have #% chance to not remove Elemental Infusions but still count as consuming them",
+   5
+  ],
+  [
+   "#% increased Stun Threshold while Parrying",
+   5
+  ],
+  [
+   "Companions gain #% Damage as Extra Chaos Damage",
+   5
+  ],
+  [
+   "Bow Attacks have +#% Surpassing chance to fire an additional Projectile",
+   5
+  ],
+  [
+   "#% chance that if you would gain Endurance Charges, you instead gain up to maximum Endurance Charges",
+   4
+  ],
+  [
+   "Critical Hits Break #% increased Armour",
+   4
+  ]
+ ],
+ "linhas_por_origem": {
+  "None": 1143,
+  "stat_id": 6931,
+  "texto": 162
+ },
+ "motivos_nao_modelado": {
+  "não cabe no Mod do motor: EnemyModifier com condição em quem dá": 3,
+  "não cabe no Mod do motor: MinionModifier com condição em quem dá": 1,
+  "não cabe no Mod do motor: tag ActorCondition de player": 4,
+  "não cabe no Mod do motor: tag BaseFlag": 2,
+  "não cabe no Mod do motor: tag DistanceRamp": 1,
+  "não cabe no Mod do motor: tag GlobalEffect": 4,
+  "não cabe no Mod do motor: tag Multiplier com actor": 3,
+  "não cabe no Mod do motor: tag Multiplier com globalLimit, globalLimitKey": 4,
+  "não cabe no Mod do motor: tag Multiplier com limitVar": 2,
+  "não cabe no Mod do motor: tag MultiplierThreshold com actor": 4,
+  "não cabe no Mod do motor: tag PerStat com statList": 2,
+  "não cabe no Mod do motor: tag SkillName": 6,
+  "não cabe no Mod do motor: tag StatThreshold com statList": 3,
+  "não cabe no Mod do motor: tipo CHANCE (HitsInvertEleResChance)": 1,
+  "não cabe no Mod do motor: tipo LIST (AllocateFromNodeRadius)": 1,
+  "não cabe no Mod do motor: tipo LIST (AlternateClassStart)": 2,
+  "não cabe no Mod do motor: tipo LIST (ExplodeMod)": 6,
+  "não cabe no Mod do motor: tipo LIST (ExtraAura)": 17,
+  "não cabe no Mod do motor: tipo LIST (ExtraAuraEffect)": 1,
+  "não cabe no Mod do motor: tipo LIST (ExtraSkill)": 56,
+  "não cabe no Mod do motor: tipo LIST (ExtraSkillMod)": 4,
+  "não cabe no Mod do motor: tipo LIST (GemProperty)": 7,
+  "não cabe no Mod do motor: tipo LIST (SkillData)": 1,
+  "não cabe no Mod do motor: tipo MAX (ArmourDefense)": 3,
+  "não cabe no Mod do motor: tipo MAX (EvadeChanceMax)": 1,
+  "não cabe no Mod do motor: tipo MAX (PhysicalDamageReductionMax)": 1,
+  "não cabe no Mod do motor: valor não numérico (BleedDurationBase)": 1,
+  "não cabe no Mod do motor: valor não numérico (FireDamageConvertToChaos)": 1,
+  "não cabe no Mod do motor: valor não numérico (Multiplier:ConsumedFrenzyChargeEffect)": 1,
+  "não cabe no Mod do motor: valor não numérico (SkillLimit)": 2,
+  "o PoB lê só parte da linha": 408,
+  "o PoB não lê a linha": 442,
+  "o PoB reconhece a linha mas não gera mod": 15,
+  "stat sem linha de texto no PoB": 68,
+  "traduzido por outra parte em statmap_defesa2.json": 70,
+  "traduzido por outra parte em statmap_minion.json": 63
+ },
+ "nos": {
+  "em_parte": 281,
+  "nada": 652,
+  "sem_stats": 547,
+  "todos_modelados": 3963,
+  "total": 5443
+ },
+ "statmap_por_origem": {
+  "stat_id": 951,
+  "texto": 109
+ },
+ "stats_sem_linha_no_pob": [
+  "additional_physical_damage_reduction_%_per_jade",
+  "ascendancy_bear_companion_takes_%_damage_before_you",
+  "ascendancy_enable_fire_djinn_passive",
+  "base_max_adaptations",
+  "base_maximum_number_of_gemling_barrier_stacks",
+  "base_physical_damage_reduction_rating_no_display",
+  "can_see_monster_categories",
+  "chance_%_to_gain_one_stone_skin_stack_on_immobilising",
+  "chayulas_teachings_%_damage_to_gain_as_chaos",
+  "consume_all_owl_feathers_on_dodge",
+  "dummy_display_dart_traps",
+  "enable_chakras",
+  "first_trap_triggered_by_breaking_stealth_damage_+%",
+  "first_trap_triggered_by_breaking_stealth_lucky_damage_chance_+%",
+  "first_trap_triggered_by_breaking_stealth_surpassing_rearm_chance_+%",
+  "focus_decay_delay_ms",
+  "gain_unbound_ailment_stacks",
+  "hazard_damage_+%_per_second_while_armed_up_to_100%",
+  "head_hunt_without_a_corpse",
+  "immune_to_chill_if_majority_blue_supports_socketed",
+  "immune_to_ignite_if_majority_red_supports_socketed",
+  "immune_to_shock_if_majority_green_supports_socketed",
+  "infilitrator_stolen_kalguuran_skill_no_reservation",
+  "infilitrator_stolen_kalguuran_skill_ward_cost_efficiency_+%",
+  "is_focused_totem",
+  "keystone_hollow_palm_technique",
+  "keystone_wildsurge_incantation",
+  "life_remnants_gain_per_globe",
+  "mana_globe_is_lava",
+  "max_demon_form_stacks",
+  "max_jade_stacks",
+  "maximum_chayulas_teachings",
+  "melee_totems_can_be_overgrown",
+  "minion_chaos_resistance_%",
+  "movement_speed_penalty_+%_final_while_performing_action_if_green_support_count_highest",
+  "no_self_critical_strike_multiplier_if_red_support_count_highest",
+  "owl_feather_max_bonus_to_stack",
+  "second_trap_triggered_by_breaking_stealth_immobilisation_buildup_+%",
+  "second_trap_triggered_by_breaking_stealth_lucky_damage_chance_+%",
+  "second_trap_triggered_by_breaking_stealth_surpassing_rearm_chance_+%",
+  "skill_cost_+%_final_if_blue_support_count_highest",
+  "skill_has_consumed_bones_buff_for_critical_strike_chance_+%",
+  "stone_skin_grants_attack_damage_+%_final_you_use_yourself",
+  "stone_skin_grants_damage_taken_+%_final",
+  "stone_skin_grants_stun_threshold_+%_final",
+  "tame_beasts_unique_damage_+%_final",
+  "tame_beasts_unique_skill_speed_+%",
+  "third_trap_triggered_by_breaking_stealth_lucky_damage_chance_+%",
+  "third_trap_triggered_by_breaking_stealth_non_damaging_ailment_effect_+%",
+  "third_trap_triggered_by_breaking_stealth_surpassing_rearm_chance_+%",
+  "vivid_stag_damage_%_final_per_cascade",
+  "vivid_stag_shock_effect_%_final_per_cascade",
+  "ward_+_per_armour_and_evasion_rating_on_body_armour",
+  "ward_+_per_maximum_energy_shield_on_body_armour",
+  "your_impale_explosions_apply_paralysis"
+ ]
+}

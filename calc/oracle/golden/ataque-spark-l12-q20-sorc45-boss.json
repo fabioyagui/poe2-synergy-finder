@@ -1,0 +1,40 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 45
+  },
+  "level": 45,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Spark",
+      "quality": 20
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 32.4275,
+  "AverageHit": 32.4275,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LightningEffMult": 0.7,
+  "LightningMax": 56.7,
+  "LightningMin": 2.8,
+  "ManaCost": 24,
+  "Speed": 1.4285714285714,
+  "TotalDPS": 46.325
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

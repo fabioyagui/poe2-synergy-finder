@@ -1,0 +1,39 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Freezing Mark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 109,
+  "AverageHit": 109,
+  "CritChance": 9,
+  "EnemyMarkLimit": 1,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 99.090909090909
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

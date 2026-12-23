@@ -1,0 +1,290 @@
+[
+ {
+  "name": "arvore2-limit-total-velocidade-por-dex",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "passives": [
+    11504,
+    12253,
+    14658,
+    16460,
+    24825,
+    26598,
+    29479,
+    30839,
+    31172,
+    32701,
+    35671,
+    35696,
+    38143,
+    43746,
+    50469,
+    56651
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Dex",
+   "Speed",
+   "AverageDamage",
+   "TotalDPS"
+  ],
+  "nota": "Falcon Technique: 1% increased Attack Speed per 20 Dexterity, up to 12% (tag PerStat com limitTotal -> Mod::scale.limit_total)."
+ },
+ {
+  "name": "arvore2-upper-dano-melee-de-perto",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "passives": [
+    1207,
+    3936,
+    6015,
+    8800,
+    13397,
+    14654,
+    18448,
+    20874,
+    22616,
+    28982,
+    30141,
+    35426,
+    38323,
+    39190,
+    47263,
+    48631,
+    57379,
+    58295
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyDistance": 10
+   }
+  },
+  "fields": [
+   "Speed",
+   "AverageDamage",
+   "TotalDPS"
+  ],
+  "nota": "In Your Face: 40% increased Melee Damage at Close Range (MultiplierThreshold enemyDistance com upper -> stat_at_most); inimigo a 1 m."
+ },
+ {
+  "name": "arvore2-upper-dano-melee-de-longe",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "passives": [
+    1207,
+    3936,
+    6015,
+    8800,
+    13397,
+    14654,
+    18448,
+    20874,
+    22616,
+    28982,
+    30141,
+    35426,
+    38323,
+    39190,
+    47263,
+    48631,
+    57379,
+    58295
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyDistance": 50
+   }
+  },
+  "fields": [
+   "Speed",
+   "AverageDamage",
+   "TotalDPS"
+  ],
+  "nota": "O mesmo nó com o inimigo a 5 m: o modificador não vale."
+ },
+ {
+  "name": "arvore2-upper-dano-melee-distancia-padrao",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "passives": [
+    1207,
+    3936,
+    6015,
+    8800,
+    13397,
+    14654,
+    18448,
+    20874,
+    22616,
+    28982,
+    30141,
+    35426,
+    38323,
+    39190,
+    47263,
+    48631,
+    57379,
+    58295
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "AverageDamage",
+   "TotalDPS"
+  ],
+  "nota": "O mesmo nó sem enemyDistance na config (o PoB aplica o placeholder 20)."
+ },
+ {
+  "name": "arvore2-percent-stat-mana-por-life",
+  "build": {
+   "class": "Witch",
+   "level": 60,
+   "passives": [
+    33141,
+    33570
+   ],
+   "ascendancy": "Lich"
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "ManaRegenRecovery"
+  ],
+  "nota": "Soulless Form: Regenerate Mana equal to 6% of maximum Life per second (tag PercentStat -> Mod::scale.percent_of)."
+ },
+ {
+  "name": "arvore2-percent-stat-armadura-por-requisito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "passives": [
+    10362,
+    10830,
+    16725,
+    16845,
+    21387,
+    23570,
+    36629,
+    38646,
+    41031,
+    44659,
+    53719,
+    54232,
+    54811,
+    57703,
+    59589,
+    59777,
+    63114
+   ],
+   "items": [
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nSoldier Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Boots",
+     "text": "Rarity: Normal\nIron Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "Str"
+  ],
+  "nota": "Heavy Armour: Gain Armour equal to 150% of total Strength Requirements of equipped Boots, Gloves and Helmet (PercentStat sobre StrRequirementsOn<slot>)."
+ }
+]

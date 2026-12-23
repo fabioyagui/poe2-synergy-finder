@@ -1,0 +1,47 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Flame Wall",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "CombinedAvg": 0,
+  "CombinedDPS": 13.082966966427,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "IgniteChance": 8.8230215827338,
+  "IgniteDPS": 3.3996336330935,
+  "IgniteDamage": 16.998168165468,
+  "IgniteDuration": 5,
+  "IgniteStackPotential": 0.44115107913669,
+  "LifeCost": 0,
+  "ManaCost": 30,
+  "Speed": 1,
+  "TotalDPS": 0,
+  "TotalDotDPS": 13.082966966427,
+  "WithIgniteDPS": 3.3996336330935
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

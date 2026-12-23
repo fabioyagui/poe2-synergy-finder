@@ -1,0 +1,96 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "30% increased Attack Speed\nAdds 10 to 20 Physical Damage to Attacks\n+200 to Accuracy Rating\n50% increased Physical Damage\n40% increased Critical Hit Chance",
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 45,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Speed",
+    "value": 30,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalMin",
+    "value": 10,
+    "when": [
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalMax",
+    "value": 20,
+    "when": [
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Accuracy",
+    "value": 200
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "PhysicalDamage",
+    "value": 50
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "CritChance",
+    "value": 40
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 11,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 62.075324451142,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "ManaCost": 28,
+  "Speed": 1.012987012987,
+  "TotalDPS": 62.881497495962
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,42 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: Rare\nTeste Soco\nRuby Ring\n--------\nItem Level: 80\n--------\nAdds 5 to 9 Physical Damage to Attacks\n+60 to Accuracy Rating\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Explosive Concoction",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 322.00470458333,
+  "CritChance": 4.9,
+  "CritMultiplier": 2,
+  "HitChance": 98,
+  "ManaCost": 0,
+  "Speed": 1.4025,
+  "TotalDPS": 451.61159817812
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

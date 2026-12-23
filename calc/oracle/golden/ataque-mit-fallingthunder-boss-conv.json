@@ -1,0 +1,61 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "25% of Physical Damage Converted to Cold Damage\nGain 15% of Damage as Extra Fire Damage",
+   "enemyIsBoss": "Boss"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageConvertToCold",
+    "value": 25
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "DamageGainAsFire",
+    "value": 15
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 13,
+      "name": "Falling Thunder",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Lightning Attunement",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 57.5899632,
+  "CritChance": 11.44,
+  "CritMultiplier": 2,
+  "HitChance": 88,
+  "ManaCost": 42,
+  "Speed": 0.78,
+  "TotalDPS": 44.920171296
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

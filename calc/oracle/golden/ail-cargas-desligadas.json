@@ -1,0 +1,43 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "EnduranceCharges": 0,
+  "EnduranceChargesMax": 3,
+  "FrenzyCharges": 0,
+  "FrenzyChargesMax": 3,
+  "PowerCharges": 0,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3,
+  "RemovableEnduranceCharges": 0,
+  "RemovableFrenzyCharges": 0,
+  "RemovablePowerCharges": 0,
+  "RemovableTotalCharges": 0,
+  "TotalCharges": 0,
+  "TotalDPS": 76.3
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

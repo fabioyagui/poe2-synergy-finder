@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Ice Nova",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Freeze",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Deep Freeze",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChillChance": 100,
+  "ChillChanceOnHit": 100,
+  "ChillDuration": 8,
+  "ChillEffectMod": 2.33,
+  "CombinedAvg": 64.4,
+  "CombinedDPS": 64.4,
+  "ElectrocuteBuildupAvg": 0,
+  "EnemyAilmentThreshold": 3426,
+  "EnemyStunDuration": 0.35,
+  "EnemyStunThresholdMod": 1,
+  "FreezeBuildupAvg": 10.789605653066,
+  "FreezeDurationMod": 1.5,
+  "HeavyStunBuildupAvg": 0,
+  "PinBuildupAvg": 0,
+  "TotalDPS": 64.4,
+  "TotalDotDPS": 0,
+  "chillMinimumThreshold": 34.26
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

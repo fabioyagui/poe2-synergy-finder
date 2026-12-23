@@ -1,0 +1,158 @@
+[
+ {
+  "name": "defesa2-limiar-energy-shield",
+  "nota": "N% do Energy Shield somado aos limiares de stun e de ailment, mod a mod (ceil)",
+  "build": {
+   "class": "Sorceress",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nDruidic Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Normal\nOminous Gloves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PercentStat:StunThreshold:EnergyShield",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "PercentStat:StunThreshold:EnergyShield",
+     "kind": "base",
+     "value": 8,
+     "source": "Custom"
+    },
+    {
+     "stat": "PercentStat:AilmentThreshold:EnergyShield",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 37,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "Add 12% of maximum Energy Shield to your Stun Threshold\nAdd 8% of maximum Energy Shield to your Stun Threshold\nAdd 12% of maximum Energy Shield to your Ailment Threshold\n37% increased maximum Energy Shield"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "StunThreshold",
+   "AilmentThreshold"
+  ]
+ },
+ {
+  "name": "defesa2-limiar-armour-das-pecas",
+  "nota": "30% do Armour de base de cada peça (ArmourOn<slot>) no limiar de stun; escudo fica de fora",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nCorroded Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Normal\nPlated Mitts\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Boots",
+     "text": "Rarity: Normal\nPlated Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nAged Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PercentStat:StunThreshold:ArmourOnHelmet",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "PercentStat:StunThreshold:ArmourOnGloves",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "PercentStat:StunThreshold:ArmourOnBoots",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "PercentStat:StunThreshold:ArmourOnBody Armour",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "Gain additional Stun Threshold equal to 30% of Item Armour on Equipped Armour Items\n50% increased Armour"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "StunThreshold",
+   "AilmentThreshold"
+  ]
+ }
+]

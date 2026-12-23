@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Falling Thunder",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Lightning Attunement",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Supercritical",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rapid Attacks II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 74.785436917363,
+  "CritChance": 9.672,
+  "CritMultiplier": 2.75,
+  "HitChance": 93,
+  "ManaCost": 32,
+  "Speed": 0.936,
+  "TotalDPS": 69.999168954652
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Wolf Pack",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 126,
+  "AverageDamage": 12.46875,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 1,
+  "Evasion": 58,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 1248,
+  "LightningResist": 0,
+  "Mana": 1,
+  "MeleeEvadeChance": 1,
+  "ProjectileEvadeChance": 1,
+  "Speed": 1.25,
+  "Str": 0,
+  "TotalDPS": 15.5859375
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

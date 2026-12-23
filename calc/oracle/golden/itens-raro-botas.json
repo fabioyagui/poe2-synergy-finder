@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Boots",
+    "text": "Rarity: Rare\nDusk Stride\nBastion Sabatons\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n30% increased Movement Speed\n45% increased Armour and Evasion\n+60 to maximum Life\n+25% to Fire Resistance\n+25% to Cold Resistance\n+25% to Lightning Resistance\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 214,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -35,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 200,
+  "FireResist": -35,
+  "Int": 7,
+  "Life": 946,
+  "LightningResist": -35,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

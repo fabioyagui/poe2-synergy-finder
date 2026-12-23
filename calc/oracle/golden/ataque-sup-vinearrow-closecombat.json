@@ -1,0 +1,52 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Vine Arrow",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Close Combat I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Deadly Poison I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 2.554258697411,
+  "CritChance": 4.75,
+  "CritMultiplier": 2,
+  "HitChance": 95,
+  "ManaCost": 24,
+  "Speed": 1.2,
+  "TotalDPS": 3.0651104368932
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

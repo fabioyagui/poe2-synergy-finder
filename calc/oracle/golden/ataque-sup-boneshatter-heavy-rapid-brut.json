@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Heavy Swing",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rapid Attacks I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Brutality I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 26.574505617166,
+  "CritChance": 4.55,
+  "CritMultiplier": 2,
+  "HitChance": 91,
+  "ManaCost": 31,
+  "Speed": 0.8025974025974,
+  "TotalDPS": 21.328629183648
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

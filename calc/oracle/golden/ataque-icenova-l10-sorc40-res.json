@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyColdResist": 40,
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 28.56,
+  "AverageHit": 28.56,
+  "ColdEffMult": 0.6,
+  "ColdMax": 30.6,
+  "ColdMin": 20.4,
+  "CritChance": 12,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "ManaCost": 25,
+  "Speed": 1,
+  "TotalDPS": 28.56
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

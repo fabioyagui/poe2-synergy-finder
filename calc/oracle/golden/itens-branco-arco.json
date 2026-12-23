@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Ranger",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 15,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 750,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 7,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

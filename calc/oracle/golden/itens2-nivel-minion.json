@@ -1,0 +1,43 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Rare\nTeste Nivel\nFierce Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+2 to Level of all Minion Skills\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Wolf Pack",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 21.129940160022,
+  "CritChance": 5,
+  "HitChance": 100,
+  "Life": 1558,
+  "Speed": 1.25,
+  "TotalDPS": 26.412425200027
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

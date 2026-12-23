@@ -1,0 +1,23 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Raise Zombie"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActiveMinionLimit": 10
+ },
+ "minion": {
+  "Life": 794
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nEmber Maul\nMorning Star\n--------\nQuality: +20% (augmented)\n--------\nSockets: S S\n--------\nItem Level: 70\n--------\n32% increased Physical Damage (rune)\nBonded: 20% increased effect of Fully Broken Armour (rune)\n--------\n50% increased Physical Damage\n+20 to Strength\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 926,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 35,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Incinerate",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "CombinedAvg": 28.069518193068,
+  "CombinedDPS": 0,
+  "CritChance": 6,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 4,
+  "TotalDPS": 0,
+  "TotalDotDPS": 51.763903638614
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

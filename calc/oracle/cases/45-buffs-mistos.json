@@ -1,0 +1,568 @@
+[
+ {
+  "name": "buffs-banners-plantados",
+  "nota": "War Banner e Defiance Banner nível 10 com Banner Planted na config, Boneshatter numa maça branca",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Defiance Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "bannerPlanted": true,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Life",
+   "Mana",
+   "LifeRegen",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent"
+  ]
+ },
+ {
+  "name": "buffs-banners-sem-config",
+  "nota": "os mesmos banners sem Banner Planted: o buff tem condição e não entra",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Defiance Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Life",
+   "Mana",
+   "LifeRegen",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent"
+  ]
+ },
+ {
+  "name": "buffs-squire-skills-warrior-l90",
+  "nota": "as skills de buff de oracle/builds/squire.xml num Warrior nu: Blasphemy 17 + Elemental Weakness 17 + Heightened Curse + Magnified Area II + Ritualistic Curse + Cold Mastery, Time of Need 12 + Cooldown Recovery II + Vitality I, Freezing Mark 18 com 4 supports; Boneshatter principal",
+  "build": {
+   "class": "Warrior",
+   "level": 90,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 18,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Blasphemy",
+       "level": 17,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Weakness",
+       "level": 17,
+       "quality": 0
+      },
+      {
+       "name": "Heightened Curse",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Magnified Area II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Ritualistic Curse",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Cold Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Time of Need",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Cooldown Recovery II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Vitality I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Freezing Mark",
+       "level": 18,
+       "quality": 0
+      },
+      {
+       "name": "Eternal Mark",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Charged Mark",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Efficiency II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Prolonged Duration II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+200 to Spirit"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "LightningMaximumHitTaken",
+   "LifeRegen"
+  ]
+ },
+ {
+  "name": "buffs-item-purity-com-skill",
+  "nota": "sceptre que concede Purity of Lightning nível 18 (o Int do item cobre a exigência da gem) com Arc no grupo 1: resistência, reserva e EHP",
+  "build": {
+   "class": "Warrior",
+   "level": 90,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nSpirit: 100\nItem Level: 79\nQuality: 20\nLevelReq: 26\nImplicits: 0\nGrants Skill: Level 18 Purity of Lightning\n+30 to Intelligence\n"
+    }
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "LightningMaximumHitTaken",
+   "Int"
+  ]
+ },
+ {
+  "name": "buffs-item-purity-cinto-duas-linhas",
+  "nota": "cinto com 'Level 18' e depois a linha sem nível: o PoB fica com a última (nível 1)",
+  "build": {
+   "class": "Sorceress",
+   "level": 90,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Belt",
+     "text": "Rarity: RARE\nOblivion Cord\nPlate Belt\nItem Level: 79\nImplicits: 0\nGrants Skill: Level 18 Purity of Lightning\n+60 to maximum Life\nGrants Skill: Purity of Lightning\n"
+    }
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent"
+  ]
+ },
+ {
+  "name": "buffs-item-purity-sem-int",
+  "nota": "o mesmo sceptre sem o Int no item num Warrior nível 20: o nível da skill concedida cai pelo nível e pelos atributos",
+  "build": {
+   "class": "Warrior",
+   "level": 20,
+   "skills": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nSpirit: 100\nItem Level: 79\nQuality: 20\nLevelReq: 26\nImplicits: 0\nGrants Skill: Level 18 Purity of Lightning\n"
+    }
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "Int"
+  ]
+ },
+ {
+  "name": "buffs-no-sorcery-ward-witchhunter",
+  "nota": "Witchhunter com Obsessive Rituals (Grants Skill: Sorcery Ward) e Arc: skill concedida por nó de ascendência",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "ascendancy": "Witchhunter",
+   "passives": [
+    38601,
+    61897
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "EnergyShield",
+   "Armour",
+   "Evasion"
+  ]
+ },
+ {
+  "name": "buffs-no-pyromantic-pact-infernalist",
+  "nota": "Infernalist com Pyromantic Pact (Grants Skill) e Arc: o dano extra de fire por Mana entra; o custo extra de Mana (tag PercentStat) não é modelado e ManaCost fica fora dos campos",
+  "build": {
+   "class": "Witch",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "ascendancy": "Infernalist",
+   "passives": [
+    34419,
+    24135
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance"
+  ]
+ },
+ {
+  "name": "buffs-no-virtuous-barrier-gemling",
+  "nota": "Gemling Legionnaire com Essence of Virtue (Grants Skill: Virtuous Barrier) e Arc; a Life do nó (parte Árvore) não fecha e fica fora dos campos",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "ascendancy": "Gemling Legionnaire",
+   "passives": [
+    11641,
+    34882
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "ManaUnreserved",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "EnergyShield"
+  ]
+ },
+ {
+  "name": "buffs-no-herald-of-chayula",
+  "nota": "Acolyte of Chayula com Herald of the Dreamer (Grants Skill: Herald of Chayula) e Arc",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "ascendancy": "Acolyte of Chayula",
+   "passives": [
+    34817,
+    32771
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance"
+  ]
+ }
+]

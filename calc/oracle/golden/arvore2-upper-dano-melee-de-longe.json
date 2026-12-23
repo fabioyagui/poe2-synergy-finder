@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyDistance": 50,
+   "enemyIsBoss": "None"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   1207,
+   3936,
+   6015,
+   8800,
+   13397,
+   14654,
+   18448,
+   20874,
+   22616,
+   28982,
+   30141,
+   35426,
+   38323,
+   39190,
+   47263,
+   48631,
+   57379,
+   58295
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Armour Breaker",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 1.6120096539792,
+  "Speed": 1.1909650924025,
+  "TotalDPS": 1.919847226505
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,88 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "40% increased Spell Damage\n25% increased Lightning Damage\n20% increased Cast Speed\n60% increased Critical Hit Chance\n+35% to Critical Damage Bonus\n15% more Damage",
+   "enemyIsBoss": "None",
+   "enemyLevel": 50
+  },
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "value": 40,
+    "when": [
+     {
+      "mod_flag": "Spell"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LightningDamage",
+    "value": 25
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Speed",
+    "value": 20,
+    "when": [
+     {
+      "mod_flag": "Cast"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "CritChance",
+    "value": 60
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "CritMultiplier",
+    "value": 35
+   },
+   {
+    "kind": "more",
+    "source": "Custom",
+    "stat": "Damage",
+    "value": 15
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 126.6064,
+  "AverageHit": 126.6064,
+  "CritChance": 14.4,
+  "CritMultiplier": 2.35,
+  "HitChance": 100,
+  "LightningMax": 201,
+  "LightningMin": 11,
+  "ManaCost": 30,
+  "Speed": 1.7142857142857,
+  "TotalDPS": 217.03954285714
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

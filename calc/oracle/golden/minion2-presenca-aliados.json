@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit\nAllies in your Presence deal 30% increased Damage"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 30
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 21.91875,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1,
+  "TotalDPS": 21.91875
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Vulnerability",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Elemental Weakness",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 125.0557,
+  "AverageHit": 125.0557,
+  "CritChance": 9,
+  "LightningEffMult": 1.49,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 113.687
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

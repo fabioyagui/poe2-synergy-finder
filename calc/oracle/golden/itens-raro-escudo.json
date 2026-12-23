@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Rare\nWall Guard\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nGrants Skill: Raise Shield\n--------\n70% increased Armour\n+55 to Armour\n18% increased Block chance\n+80 to maximum Life\n+31% to Fire Resistance\n+12% to Chaos Resistance\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 439,
+  "BlockChance": 30,
+  "ChaosResist": 12,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -29,
+  "Int": 7,
+  "Life": 966,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

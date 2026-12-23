@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 35
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 35,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 9,
+      "name": "Lightning Arrow",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 11.19264,
+  "CombinedAvg": 13.431168,
+  "CombinedDPS": 13.431168,
+  "CritChance": 4.8,
+  "EnemyAilmentThreshold": 1033,
+  "FreezeDurationMod": 1,
+  "HeavyStunBuildupAvg": 0.3954590443686,
+  "HitChance": 96,
+  "ShockChance": 0.26631171345595,
+  "ShockDuration": 8,
+  "ShockEffectMod": 1,
+  "Speed": 1.2,
+  "TotalDPS": 13.431168,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

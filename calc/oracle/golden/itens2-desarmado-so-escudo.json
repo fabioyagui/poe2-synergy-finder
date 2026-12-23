@@ -1,0 +1,43 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nStone Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Explosive Concoction",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 307.120453125,
+  "BlockChance": 26,
+  "CritChance": 4.75,
+  "CritMultiplier": 2,
+  "HitChance": 95,
+  "ManaCost": 0,
+  "Speed": 1.4025,
+  "TotalDPS": 430.73643550781
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

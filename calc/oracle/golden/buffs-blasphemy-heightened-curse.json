@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "+200 to Spirit",
+   "enemyIsBoss": "None"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 200
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Blasphemy",
+      "quality": 0
+     },
+     {
+      "level": 10,
+      "name": "Elemental Weakness",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Heightened Curse",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 111.6269,
+  "AverageHit": 111.6269,
+  "CritChance": 9,
+  "LifeReserved": 0,
+  "LifeUnreserved": 750,
+  "LifeUnreservedPercent": 100,
+  "LightningEffMult": 1.33,
+  "ManaReserved": 0,
+  "ManaUnreserved": 300,
+  "ManaUnreservedPercent": 100,
+  "Speed": 0.90909090909091,
+  "Spirit": 200,
+  "SpiritReserved": 84,
+  "SpiritUnreserved": 116,
+  "TotalDPS": 101.479
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

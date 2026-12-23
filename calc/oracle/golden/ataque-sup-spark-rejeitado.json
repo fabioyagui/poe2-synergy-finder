@@ -1,0 +1,52 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rapid Attacks I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Heavy Swing",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rapid Casting II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 34.88,
+  "AverageHit": 34.88,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "ManaCost": 19,
+  "Speed": 1.7142857142857,
+  "TotalDPS": 59.794285714286
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

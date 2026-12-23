@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nDoom Bane\nMorning Star\n--------\nQuality: +20% (augmented)\nPhysical Damage: 100-150 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.60 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nItem Level: 70\n--------\n85% increased Physical Damage\nAdds 12 to 21 Physical Damage\nAdds 5 to 9 Fire Damage\nAdds 1 to 30 Lightning Damage\n+1.2% to Critical Hit Chance\n14% increased Attack Speed\n+25 to Strength\n+120 to Accuracy Rating\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Rare\nWall Guard\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nGrants Skill: Raise Shield\n--------\n70% increased Armour\n+55 to Armour\n18% increased Block chance\n+80 to maximum Life\n+31% to Fire Resistance\n+12% to Chaos Resistance\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Rare\nDread Crown\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n55% increased Armour and Energy Shield\n+30 to Armour\n+18 to maximum Energy Shield\n+90 to maximum Life\n+70 to maximum Mana\n+22 to Intelligence\n+28% to Cold Resistance\n"
+   },
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Rare\nNight Shroud\nClandestine Jacket\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n80% increased Evasion and Energy Shield\n+45 to Evasion Rating\n+30 to maximum Energy Shield\n+110 to maximum Life\n+35 to Spirit\n+33% to Lightning Resistance\n+170 to Stun Threshold\n"
+   },
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Rare\nViper Grip\nRefined Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Evasion Rating\n+40 to Evasion Rating\nAdds 4 to 9 Physical Damage to Attacks\n+60 to Accuracy Rating\n10% increased Attack Speed\n+15 to Dexterity\n"
+   },
+   {
+    "slot": "Boots",
+    "text": "Rarity: Rare\nDusk Stride\nBastion Sabatons\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n30% increased Movement Speed\n45% increased Armour and Evasion\n+60 to maximum Life\n+25% to Fire Resistance\n+25% to Cold Resistance\n+25% to Lightning Resistance\n"
+   },
+   {
+    "slot": "Amulet",
+    "text": "Rarity: Rare\nSoul Locket\nLapis Amulet\n--------\nItem Level: 70\n--------\n+14 to Intelligence (implicit)\n--------\n+50 to Spirit\n12% increased maximum Life\n+30 to all Attributes\n25% increased maximum Energy Shield\n+15% to all Elemental Resistances\n8% increased Rarity of Items found\n+2 to Level of all Minion Skills\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n"
+   },
+   {
+    "slot": "Ring 2",
+    "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n"
+   },
+   {
+    "slot": "Belt",
+    "text": "Rarity: Rare\nGrim Cord\nSinew Belt\n--------\nItem Level: 70\n--------\n+17 to Strength (implicit)\nHas 1 Charm Slot (implicit)\n--------\n+95 to maximum Life\n+140 to Armour\n20% increased Flask Life Recovery rate\n+30% to Fire Resistance\n+210 to Stun Threshold\n12% reduced Slowing Potency of Debuffs on You\n"
+   }
+  ],
+  "level": 75
+ },
+ "fields": {
+  "Armour": 1130,
+  "BlockChance": 30,
+  "ChaosResist": 12,
+  "ColdResist": 75,
+  "Dex": 52,
+  "EnergyShield": 398,
+  "Evasion": 1061,
+  "FireResist": 75,
+  "Int": 73,
+  "Life": 2112,
+  "LightningResist": 13,
+  "Mana": 774,
+  "Spirit": 85,
+  "Str": 148,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

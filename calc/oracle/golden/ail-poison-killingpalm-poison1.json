@@ -1,0 +1,65 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 25
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 25,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 7,
+      "name": "Killing Palm",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Poison I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 31.608933764245,
+  "CombinedAvg": 68.871485133273,
+  "CombinedDPS": 48.629128868069,
+  "CritChance": 13,
+  "CullMultiplier": 1.5384615384615,
+  "CullPercent": 35,
+  "CullingDPS": 17.020195103824,
+  "EnemyAilmentThreshold": 455,
+  "HeavyStunBuildupAvg": 4.785343220689,
+  "HitChance": 100,
+  "PoisonChance": 40,
+  "PoisonChancePerHit": 40,
+  "PoisonDPS": 9.315637842257,
+  "PoisonDamage": 37.262551369028,
+  "PoisonDuration": 4,
+  "PoisonEffMult": 1,
+  "PoisonMagnitudeEffect": 1,
+  "PoisonRollAverage": 60.9375,
+  "PoisonStackPotential": 1.56,
+  "PoisonStacksMax": 1,
+  "PoisonUnmitigatedDamage": 33.448,
+  "Speed": 0.975,
+  "TotalDPS": 30.818710420139,
+  "TotalDotDPS": 9.315637842257,
+  "WithPoisonDPS": 68.871485133273
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

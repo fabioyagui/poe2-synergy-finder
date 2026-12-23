@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "35% increased maximum Energy Shield",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nDruidic Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: Magic\nLazuli Ring\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+30 to maximum Energy Shield\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "EnergyShield",
+    "value": 35
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 0,
+  "EffectiveMovementSpeedMod": 0.97,
+  "EnergyShield": 319,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "Gear:Armour": 0,
+  "Gear:EnergyShield": 206,
+  "Gear:Evasion": 0,
+  "Life": 570,
+  "Mana": 240,
+  "MovementSpeedMod": 0.97,
+  "PhysicalDamageReduction": 0,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

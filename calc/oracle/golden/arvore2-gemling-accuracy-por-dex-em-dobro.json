@@ -1,0 +1,47 @@
+{
+ "build": {
+  "ascendancy": "Gemling Legionnaire",
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 80,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   1442,
+   36822,
+   53108,
+   58591
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Armour Breaker",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 1.55071875,
+  "CritChance": 4.25,
+  "Dex": 9,
+  "HitChance": 85,
+  "Speed": 1.1909650924025,
+  "TotalDPS": 1.846851899384
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

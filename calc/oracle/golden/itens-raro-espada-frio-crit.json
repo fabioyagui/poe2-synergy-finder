@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nStorm Edge\nMontante\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 10 to 17 Cold Damage\n25% increased Elemental Damage with Attacks\n+18% to Critical Damage Bonus\n8% reduced Attack Speed\nLeeches 6.5% of Physical Damage as Life\nGrants 3 Life per Enemy Hit\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 886,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

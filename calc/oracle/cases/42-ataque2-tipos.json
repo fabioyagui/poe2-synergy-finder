@@ -1,0 +1,416 @@
+[
+ {
+  "name": "a2-twister-estagios",
+  "nota": "Twister nível 11, Hardwood Spear branca 20%; config whirlwindStages=3 (estágios do Whirlwind consumidos); HitSpeed/HitTime da skill; inimigo normal nível 45",
+  "build": {
+   "class": "Huntress",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nHardwood Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Twister",
+       "level": 11,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 45,
+    "whirlwindStages": 3
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-twister-sem-estagios",
+  "nota": "Twister nível 11, Hardwood Spear branca 20%, sem estágios na config; inimigo normal nível 45",
+  "build": {
+   "class": "Huntress",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nHardwood Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Twister",
+       "level": 11,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 45
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-flame-wall-fakehit",
+  "nota": "Flame Wall nível 8 (fakeHit: o hit não conta, só o Ignite que ele aplica); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Flame Wall",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "IgniteChance",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteDuration",
+   "IgniteStackPotential",
+   "WithIgniteDPS",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-totem-arc",
+  "nota": "Arc nível 8 no Spell Totem nível 8 (o totem conjura; custo do jogador; limite de totens do statSet da gem do totem); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spell Totem",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotemPlacementSpeed",
+   "TotemPlacementTime",
+   "ActiveTotemLimit",
+   "TotemsSummoned",
+   "TotemActionSpeed",
+   "ManaCost",
+   "LifeCost",
+   "ManaPerSecondCost",
+   "LifePerSecondCost"
+  ]
+ },
+ {
+  "name": "a2-totem-arc-support",
+  "nota": "Arc nível 8 no Spell Totem nível 8 com Controlled Destruction; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spell Totem",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "TotemPlacementSpeed",
+   "TotemPlacementTime",
+   "ActiveTotemLimit",
+   "TotemsSummoned",
+   "TotemActionSpeed",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-herald-of-thunder-buff",
+  "nota": "Herald of Thunder nível 8 como skill principal, statSet 1 (Buff, base_deal_no_damage): dano zero; Wooden Club branco 20%; inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Herald of Thunder",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg"
+  ]
+ },
+ {
+  "name": "a2-essence-drain-custo-por-segundo",
+  "nota": "Essence Drain nível 5 sem supports: custo de Mana por segundo = custo x usos por segundo; inimigo normal nível 15",
+  "build": {
+   "class": "Witch",
+   "level": 15,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Essence Drain",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 15
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost",
+   "ManaPerSecondCost",
+   "LifePerSecondCost"
+  ]
+ },
+ {
+  "name": "a2-warcry-infernal-cry",
+  "nota": "Infernal Cry nível 9 como skill principal (tempo de uso de warcry); Wooden Club branco 20%; inimigo normal nível 33",
+  "build": {
+   "class": "Warrior",
+   "level": 33,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 33
+   }
+  },
+  "fields": [
+   "Speed",
+   "WarcryCastTime",
+   "ManaCost",
+   "CombinedDPS"
+  ]
+ },
+ {
+  "name": "a2-canal-wither",
+  "nota": "Wither nível 8 (canalizada, sem dano de hit): ChannelTime e custo; inimigo normal nível 30",
+  "build": {
+   "class": "Witch",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wither",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "ManaCost",
+   "CombinedDPS",
+   "ManaPerSecondCost",
+   "LifePerSecondCost"
+  ]
+ }
+]

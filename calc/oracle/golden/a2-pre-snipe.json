@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Snipe",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 5.1356158627699,
+  "CombinedAvg": 2.0851372675908,
+  "CombinedDPS": 2.0851372675908,
+  "CritChance": 4.75,
+  "CritMultiplier": 2,
+  "HitChance": 95,
+  "HitSpeed": 0.40601503759398,
+  "HitTime": 2.462962962963,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 0.54,
+  "TotalDPS": 2.0851372675908,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

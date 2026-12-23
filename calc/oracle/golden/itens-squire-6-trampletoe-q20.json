@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Boots",
+    "text": "Rarity: Unique\nTrampletoe\nTrimmed Greaves\n--------\nArmour: 193 (augmented)\n--------\nRequires: Level 50, 57 Str\n--------\nSockets: S\n--------\nQuality: +20% (augmented)\nItem Level: 79\n--------\n+25% to Fire Resistance (enchant)\n--------\n5% increased Movement Speed (rune)\nBonded: 10% increased Cooldown Recovery Rate (rune)\n--------\n20% increased Movement Speed\n72% increased Armour\n50% increased Attribute Requirements\nDeal 30% of Overkill damage to enemies within 2 metres of the enemy killed\n--------\nCorrupted\n"
+   }
+  ],
+  "level": 80
+ },
+ "fields": {
+  "Armour": 231,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -35,
+  "Int": 7,
+  "Life": 1006,
+  "LightningResist": -60,
+  "Mana": 364,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

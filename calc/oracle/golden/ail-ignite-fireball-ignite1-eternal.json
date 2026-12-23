@@ -1,0 +1,61 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Fireball",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Ignite I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Eternal Flame I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 100.3125,
+  "CombinedDPS": 111.0948290075,
+  "EnemyAilmentThreshold": 3426,
+  "IgniteChance": 6.0901926444834,
+  "IgniteChanceOnCrit": 6.8841943957968,
+  "IgniteChanceOnHit": 6.0304290718039,
+  "IgniteChancePerHit": 6.0901926444834,
+  "IgniteDPS": 10.782329007498,
+  "IgniteDamage": 78.621149013005,
+  "IgniteDuration": 7.2916666666667,
+  "IgniteEffMult": 1,
+  "IgniteFireMax": 135,
+  "IgniteFireMin": 90,
+  "IgniteMagnitudeEffect": 1,
+  "IgniteRollAverage": 50,
+  "IgniteStackPotential": 0.37006378916132,
+  "IgniteStacksMax": 1,
+  "IgniteUnmitigatedDamage": 212.45296436916,
+  "TotalDPS": 100.3125,
+  "TotalDotDPS": 10.782329007498,
+  "WithIgniteDPS": 111.0948290075
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

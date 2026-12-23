@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nBase Type Id: Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c\nSpirit: 100\nUnique ID: 46e90e1f8b0b63d34d84ee2b3743a7916ccb8dc38252a7ec1ea970f7c469b998\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Cat Idol\nLevelReq: 26\nImplicits: 3\n{enchant}{rune}Allies in your Presence have 14% increased Critical Hit Chance\n{enchant}{rune}Bonded: 25% increased Critical Hit Chance while Shapeshifted\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Allies in your Presence Regenerate 15.2 Life per second\nAllies in your Presence have 19% increased Attack Speed\nAllies in your Presence have +16% to all Elemental Resistances\n+4 to Level of all Minion Skills\n{desecrated}Allies in your Presence deal 15 to 22 added Attack Fire Damage\n{crafted}Allies in your Presence deal 91% increased Damage\nSanctified\n"
+   }
+  ],
+  "level": 90
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1126,
+  "LightningResist": -38,
+  "Mana": 404,
+  "Spirit": 100,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

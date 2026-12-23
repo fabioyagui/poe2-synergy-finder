@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Gathering Storm",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 40.583474718085,
+  "CombinedAvg": 40.583474718085,
+  "CombinedDPS": 40.583474718085,
+  "CritChance": 12.09,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "HitSpeed": 0.74971164936563,
+  "HitTime": 1.3338461538462,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 0.63725490196078,
+  "TotalDPS": 30.425903767884,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

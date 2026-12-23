@@ -1,0 +1,10507 @@
+{
+ "real-knight-squire-l92": {
+  "nos": 125,
+  "difere_no_fim": [],
+  "culpados": [
+   {
+    "node": 27048,
+    "name": "Defences and Companion Life",
+    "linhas": [
+     "Companions have 12% increased maximum Life",
+     "10% increased Armour, Evasion and Energy Shield while your Companion is in your Presence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "EnergyShield": {
+      "pob": [
+       256,
+       256
+      ],
+      "motor": [
+       256.0,
+       282.0
+      ],
+      "tipo": "culpado"
+     },
+     "Armour": {
+      "pob": [
+       2444,
+       2444
+      ],
+      "motor": [
+       2444.0,
+       2688.0
+      ],
+      "tipo": "culpado"
+     },
+     "Evasion": {
+      "pob": [
+       558,
+       558
+      ],
+      "motor": [
+       558.0,
+       608.0
+      ],
+      "tipo": "culpado"
+     },
+     "PhysicalDamageReduction": {
+      "pob": [
+       20,
+       20
+      ],
+      "motor": [
+       20.0,
+       22.0
+      ],
+      "tipo": "culpado"
+     },
+     "EnergyShieldRecharge": {
+      "pob": [
+       32,
+       32
+      ],
+      "motor": [
+       32.0,
+       35.3
+      ],
+      "tipo": "culpado"
+     },
+     "PhysicalMaximumHitTaken": {
+      "pob": [
+       3534,
+       3534
+      ],
+      "motor": [
+       3534.0,
+       3582.0
+      ],
+      "tipo": "culpado"
+     },
+     "FireMaximumHitTaken": {
+      "pob": [
+       11801,
+       11801
+      ],
+      "motor": [
+       11801.0,
+       11894.0
+      ],
+      "tipo": "culpado"
+     },
+     "ColdMaximumHitTaken": {
+      "pob": [
+       14366,
+       14366
+      ],
+      "motor": [
+       14366.0,
+       14479.0
+      ],
+      "tipo": "culpado"
+     },
+     "LightningMaximumHitTaken": {
+      "pob": [
+       5507,
+       5507
+      ],
+      "motor": [
+       5507.0,
+       5550.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalEHP": {
+      "pob": [
+       8469.6968628944,
+       8469.6968628944
+      ],
+      "motor": [
+       8469.696862894396,
+       8578.702702557312
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 45992,
+    "name": "Armour",
+    "linhas": [
+     "15% increased Armour"
+    ],
+    "opcoes": {},
+    "campos": {
+     "Armour": {
+      "pob": [
+       2444,
+       2811
+      ],
+      "motor": [
+       2688.0,
+       3055.0
+      ],
+      "tipo": "suspeito"
+     },
+     "PhysicalDamageReduction": {
+      "pob": [
+       20,
+       22
+      ],
+      "motor": [
+       22.0,
+       24.0
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 47375,
+    "name": "Defences and Companion Life",
+    "linhas": [
+     "Companions have 12% increased maximum Life",
+     "10% increased Armour, Evasion and Energy Shield while your Companion is in your Presence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "EnergyShield": {
+      "pob": [
+       256,
+       256
+      ],
+      "motor": [
+       282.0,
+       307.0
+      ],
+      "tipo": "culpado"
+     },
+     "Armour": {
+      "pob": [
+       2811,
+       2811
+      ],
+      "motor": [
+       3055.0,
+       3299.0
+      ],
+      "tipo": "culpado"
+     },
+     "Evasion": {
+      "pob": [
+       558,
+       558
+      ],
+      "motor": [
+       608.0,
+       659.0
+      ],
+      "tipo": "culpado"
+     },
+     "EvadeChance": {
+      "pob": [
+       6,
+       6
+      ],
+      "motor": [
+       6.0,
+       7.0
+      ],
+      "tipo": "culpado"
+     },
+     "PhysicalDamageReduction": {
+      "pob": [
+       22,
+       22
+      ],
+      "motor": [
+       24.0,
+       25.0
+      ],
+      "tipo": "culpado"
+     },
+     "EnergyShieldRecharge": {
+      "pob": [
+       32,
+       32
+      ],
+      "motor": [
+       35.3,
+       38.4
+      ],
+      "tipo": "culpado"
+     },
+     "PhysicalMaximumHitTaken": {
+      "pob": [
+       3630,
+       3630
+      ],
+      "motor": [
+       3677.0,
+       3723.0
+      ],
+      "tipo": "culpado"
+     },
+     "FireMaximumHitTaken": {
+      "pob": [
+       12028,
+       12028
+      ],
+      "motor": [
+       12121.0,
+       12210.0
+      ],
+      "tipo": "culpado"
+     },
+     "ColdMaximumHitTaken": {
+      "pob": [
+       14642,
+       14642
+      ],
+      "motor": [
+       14755.0,
+       14864.0
+      ],
+      "tipo": "culpado"
+     },
+     "LightningMaximumHitTaken": {
+      "pob": [
+       5613,
+       5613
+      ],
+      "motor": [
+       5656.0,
+       5698.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalEHP": {
+      "pob": [
+       9077.7306557838,
+       9077.7306557838
+      ],
+      "motor": [
+       9194.529592505583,
+       9371.813036983525
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 59647,
+    "name": "Defences and Companion Life",
+    "linhas": [
+     "Companions have 12% increased maximum Life",
+     "10% increased Armour, Evasion and Energy Shield while your Companion is in your Presence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "EnergyShield": {
+      "pob": [
+       256,
+       256
+      ],
+      "motor": [
+       307.0,
+       333.0
+      ],
+      "tipo": "culpado"
+     },
+     "Armour": {
+      "pob": [
+       2811,
+       2811
+      ],
+      "motor": [
+       3299.0,
+       3544.0
+      ],
+      "tipo": "culpado"
+     },
+     "Evasion": {
+      "pob": [
+       558,
+       558
+      ],
+      "motor": [
+       659.0,
+       710.0
+      ],
+      "tipo": "culpado"
+     },
+     "PhysicalDamageReduction": {
+      "pob": [
+       22,
+       22
+      ],
+      "motor": [
+       25.0,
+       27.0
+      ],
+      "tipo": "culpado"
+     },
+     "EnergyShieldRecharge": {
+      "pob": [
+       32,
+       32
+      ],
+      "motor": [
+       38.4,
+       41.6
+      ],
+      "tipo": "culpado"
+     },
+     "PhysicalMaximumHitTaken": {
+      "pob": [
+       3722,
+       3722
+      ],
+      "motor": [
+       3816.0,
+       3863.0
+      ],
+      "tipo": "culpado"
+     },
+     "FireMaximumHitTaken": {
+      "pob": [
+       12355,
+       12355
+      ],
+      "motor": [
+       12538.0,
+       12630.0
+      ],
+      "tipo": "culpado"
+     },
+     "ColdMaximumHitTaken": {
+      "pob": [
+       15041,
+       15041
+      ],
+      "motor": [
+       15263.0,
+       15376.0
+      ],
+      "tipo": "culpado"
+     },
+     "LightningMaximumHitTaken": {
+      "pob": [
+       5766,
+       5766
+      ],
+      "motor": [
+       5851.0,
+       5894.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalEHP": {
+      "pob": [
+       9334.8528110424,
+       9334.8528110424
+      ],
+      "motor": [
+       9635.191888129622,
+       9758.944411863307
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 24269,
+    "name": "Evasion and Companion Movement Speed",
+    "linhas": [
+     "10% increased Evasion Rating",
+     "Companions have 8% increased Movement Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "Evasion": {
+      "pob": [
+       558,
+       608
+      ],
+      "motor": [
+       710.0,
+       761.0
+      ],
+      "tipo": "suspeito"
+     },
+     "EvadeChance": {
+      "pob": [
+       6,
+       6
+      ],
+      "motor": [
+       7.0,
+       8.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalEHP": {
+      "pob": [
+       9545.82483587,
+       9545.82483587
+      ],
+      "motor": [
+       9976.981413585845,
+       10086.920448222085
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 28492,
+    "name": "Iron Reflexes",
+    "linhas": [
+     "Converts all Evasion Rating to Armour"
+    ],
+    "opcoes": {},
+    "campos": {
+     "Armour": {
+      "pob": [
+       2811,
+       3394
+      ],
+      "motor": [
+       3544.0,
+       4279.0
+      ],
+      "tipo": "suspeito"
+     },
+     "PhysicalDamageReduction": {
+      "pob": [
+       22,
+       26
+      ],
+      "motor": [
+       27.0,
+       30.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalEHP": {
+      "pob": [
+       9545.82483587,
+       9124.6363602075
+      ],
+      "motor": [
+       10086.920448222085,
+       9394.92510502138
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 37266,
+    "name": "Nourishing Ally",
+    "linhas": [
+     "Companions have 20% increased maximum Life",
+     "20% increased Life Recovery Rate while your Companion is in your Presence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "LifeRegenRecovery": {
+      "pob": [
+       39.1,
+       39.1
+      ],
+      "motor": [
+       39.1,
+       46.9
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-duelist-maa-l15": {
+  "nos": 20,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-duelist-maa-l30": {
+  "nos": 42,
+  "difere_no_fim": [
+   "AverageDamage"
+  ],
+  "culpados": [
+   {
+    "node": 56910,
+    "name": "Battle-hardened",
+    "linhas": [
+     "Hits against you have 20% reduced Critical Damage Bonus",
+     "20% increased Armour and Evasion Rating",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Armour",
+      "10% increased Block chance",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       33.50916217873331,
+       34.26416852738388
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 13081,
+    "name": "Projectile Damage",
+    "linhas": [
+     "10% increased Projectile Damage"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "10% increased Attack Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       34.26416852738388,
+       38.55423162548135
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 16845,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       38.55423162548135,
+       39.405557267026076
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44605,
+    "name": "Remorseless",
+    "linhas": [
+     "15% increased Projectile Damage",
+     "30% increased Stun Buildup against enemies within 2 metres",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Attack Damage",
+      "10% increased Damage if you've Killed Recently",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       39.405557267026076,
+       45.7393191704484
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-duelist-maa-l45": {
+  "nos": 63,
+  "difere_no_fim": [
+   "AverageDamage"
+  ],
+  "culpados": [
+   {
+    "node": 56910,
+    "name": "Battle-hardened",
+    "linhas": [
+     "Hits against you have 20% reduced Critical Damage Bonus",
+     "20% increased Armour and Evasion Rating",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Armour",
+      "10% increased Block chance",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       43.6894355625,
+       45.21722453571429
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 13081,
+    "name": "Projectile Damage",
+    "linhas": [
+     "10% increased Projectile Damage"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "10% increased Attack Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       45.21722453571429,
+       50.79314218874652
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44605,
+    "name": "Remorseless",
+    "linhas": [
+     "15% increased Projectile Damage",
+     "30% increased Stun Buildup against enemies within 2 metres",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Attack Damage",
+      "10% increased Damage if you've Killed Recently",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       50.79314218874652,
+       60.53126193940772
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 26786,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       60.53126193940772,
+       61.883545386687885
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 63526,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       61.883545386687885,
+       63.23904289956233
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64352,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       63.23904289956233,
+       65.31705289956233
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44345,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       65.31705289956233,
+       67.91456539956233
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 48635,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       67.91456539956233,
+       68.64299693059739
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 48833,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       68.64299693059739,
+       71.26799693059739
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 38270,
+    "name": "Lightning Damage",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       71.26799693059739,
+       73.89299693059739
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-duelist-maa-l65": {
+  "nos": 97,
+  "difere_no_fim": [
+   "AverageDamage"
+  ],
+  "culpados": [
+   {
+    "node": 56910,
+    "name": "Battle-hardened",
+    "linhas": [
+     "Hits against you have 20% reduced Critical Damage Bonus",
+     "20% increased Armour and Evasion Rating",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Armour",
+      "10% increased Block chance",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       75.83400978884875,
+       76.74906352290193
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 63526,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       76.74906352290193,
+       78.58212997617584
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 48635,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       78.58212997617584,
+       79.50014269539655
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 21755,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       79.50014269539655,
+       81.33912711900554
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 56608,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       81.33912711900554,
+       82.26009882339378
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 54282,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       82.26009882339378,
+       83.18205685617124
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 52125,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       83.18205685617124,
+       84.10500121733783
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 2847,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       84.10500121733783,
+       85.02893190689365
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 13081,
+    "name": "Projectile Damage",
+    "linhas": [
+     "10% increased Projectile Damage"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "10% increased Attack Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       85.02893190689365,
+       93.38967744735618
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44605,
+    "name": "Remorseless",
+    "linhas": [
+     "15% increased Projectile Damage",
+     "30% increased Stun Buildup against enemies within 2 metres",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Attack Damage",
+      "10% increased Damage if you've Killed Recently",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       93.38967744735618,
+       109.84812861027814
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 55802,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       109.84812861027814,
+       111.03329562067005
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 58814,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       111.03329562067005,
+       112.21976096922067
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 38270,
+    "name": "Lightning Damage",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       112.21976096922067,
+       120.09476096922067
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64352,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       120.09476096922067,
+       127.96976096922067
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44345,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       127.96976096922067,
+       134.7947609692207
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 48833,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       134.7947609692207,
+       142.14476096922067
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 54675,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       142.14476096922067,
+       148.96976096922066
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 4046,
+    "name": "Electrocute Buildup",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       148.96976096922066,
+       157.89476096922067
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 5961,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       157.89476096922067,
+       164.71976096922066
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 29402,
+    "name": "Electrocute Buildup",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       164.71976096922066,
+       172.59476096922066
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 30905,
+    "name": "Elemental Attack Damage",
+    "linhas": [
+     "12% increased Elemental Damage with Attacks"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       172.59476096922066,
+       181.51976096922067
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-duelist-maa-l75": {
+  "nos": 108,
+  "difere_no_fim": [
+   "AverageDamage"
+  ],
+  "culpados": [
+   {
+    "node": 56910,
+    "name": "Battle-hardened",
+    "linhas": [
+     "Hits against you have 20% reduced Critical Damage Bonus",
+     "20% increased Armour and Evasion Rating",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Armour",
+      "10% increased Block chance",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       92.68660892717143,
+       94.98488373375284
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 21755,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       94.98488373375284,
+       96.13561620886631
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 56608,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       96.13561620886631,
+       98.44027130273881
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 54282,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       98.44027130273881,
+       99.59419392149785
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 13081,
+    "name": "Projectile Damage",
+    "linhas": [
+     "10% increased Projectile Damage"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "10% increased Attack Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       99.59419392149785,
+       110.04009531658949
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44605,
+    "name": "Remorseless",
+    "linhas": [
+     "15% increased Projectile Damage",
+     "30% increased Stun Buildup against enemies within 2 metres",
+     "+5 to Strength and Dexterity"
+    ],
+    "opcoes": {
+     "Duelist": [
+      "15% increased Attack Damage",
+      "10% increased Damage if you've Killed Recently",
+      "+5 to Strength and Dexterity"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       110.04009531658949,
+       126.13335095864845
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 52125,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       126.13335095864845,
+       127.5837112080667
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 2847,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       127.5837112080667,
+       129.03546883726005
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 55802,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       129.03546883726005,
+       130.48862384622845
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 58814,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       130.48862384622845,
+       131.9431762349719
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 51048,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       131.9431762349719,
+       133.39912600349038
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 17702,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       133.39912600349038,
+       134.856473151784
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 38270,
+    "name": "Lightning Damage",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       134.856473151784,
+       146.043968151784
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 63888,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       146.043968151784,
+       147.6234376798526
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64352,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       147.6234376798526,
+       156.8756176798526
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 15182,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       156.8756176798526,
+       158.55545958769633
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 35901,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       158.55545958769633,
+       160.2368988753151
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 44345,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       160.2368988753151,
+       169.68689887531508
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 41096,
+    "name": "Elemental Damage and Shock Chance",
+    "linhas": [
+     "10% increased chance to Shock",
+     "8% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       169.68689887531508,
+       177.0368988753151
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 48833,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       177.0368988753151,
+       187.0118988753151
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 54675,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       187.0118988753151,
+       196.46189887531511
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 4046,
+    "name": "Electrocute Buildup",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       196.46189887531511,
+       208.0118988753151
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 5961,
+    "name": "Lightning Damage",
+    "linhas": [
+     "10% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       208.0118988753151,
+       216.93689887531508
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 30905,
+    "name": "Elemental Attack Damage",
+    "linhas": [
+     "12% increased Elemental Damage with Attacks"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       216.93689887531508,
+       228.4868988753151
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 29402,
+    "name": "Electrocute Buildup",
+    "linhas": [
+     "12% increased Lightning Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       228.4868988753151,
+       240.56189887531508
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64140,
+    "name": "Elemental Attack Damage",
+    "linhas": [
+     "12% increased Elemental Damage with Attacks"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       0,
+       0
+      ],
+      "motor": [
+       240.56189887531508,
+       251.58689887531511
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-infernalist-ed-l15": {
+  "nos": 20,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-infernalist-ed-l45": {
+  "nos": 62,
+  "difere_no_fim": [
+   "TotalDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 4739,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Spell Damage",
+      "Minions deal 10% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       100,
+       110
+      ],
+      "motor": [
+       130.0,
+       143.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       172.5,
+       189.75
+      ],
+      "motor": [
+       217.75,
+       239.525
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       172.5,
+       189.75
+      ],
+      "motor": [
+       217.75,
+       239.525
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 18845,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Spell Damage",
+      "Minions deal 10% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       110,
+       120
+      ],
+      "motor": [
+       143.0,
+       156.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       189.75,
+       207
+      ],
+      "motor": [
+       239.525,
+       262.1375
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       189.75,
+       207
+      ],
+      "motor": [
+       239.525,
+       262.1375
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 1755,
+    "name": "Spell Damage",
+    "linhas": [
+     "8% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       120,
+       128
+      ],
+      "motor": [
+       156.5,
+       166.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       207,
+       220.8
+      ],
+      "motor": [
+       262.1375,
+       278.8875
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       207,
+       220.8
+      ],
+      "motor": [
+       262.1375,
+       278.8875
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 41965,
+    "name": "Spell Damage",
+    "linhas": [
+     "8% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       128,
+       136
+      ],
+      "motor": [
+       166.5,
+       177.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       220.8,
+       234.6
+      ],
+      "motor": [
+       278.8875,
+       296.475
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       220.8,
+       234.6
+      ],
+      "motor": [
+       278.8875,
+       296.475
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 51184,
+    "name": "Raw Power",
+    "linhas": [
+     "20% increased Spell Damage",
+     "+10 to Intelligence"
+    ],
+    "opcoes": {
+     "Witch": [
+      "16% increased Spell Damage",
+      "Minions deal 16% increased Damage",
+      "+10 to Intelligence"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       136,
+       152.5
+      ],
+      "motor": [
+       177.0,
+       198.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       234.6,
+       263.0625
+      ],
+      "motor": [
+       296.475,
+       331.65000000000003
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       234.6,
+       263.0625
+      ],
+      "motor": [
+       296.475,
+       331.65000000000003
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 22314,
+    "name": "Elemental Damage",
+    "linhas": [
+     "8% increased Elemental Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       152.5,
+       160
+      ],
+      "motor": [
+       198.0,
+       208.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       263.0625,
+       276
+      ],
+      "motor": [
+       331.65000000000003,
+       348.40000000000003
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       263.0625,
+       276
+      ],
+      "motor": [
+       331.65000000000003,
+       348.40000000000003
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 45522,
+    "name": "Infused Spell Damage",
+    "linhas": [
+     "15% increased Spell Damage if you have consumed an Elemental Infusion Recently"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Chaos Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       160,
+       170
+      ],
+      "motor": [
+       208.0,
+       221.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       276,
+       293.25
+      ],
+      "motor": [
+       348.40000000000003,
+       370.175
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       276,
+       293.25
+      ],
+      "motor": [
+       348.40000000000003,
+       370.175
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64046,
+    "name": "Principal Infusion",
+    "linhas": [
+     "30% increased Elemental Infusion duration",
+     "Remnants can be collected from 30% further away"
+    ],
+    "opcoes": {
+     "Witch": [
+      "20% increased Chaos Damage",
+      "18% increased Skill Effect Duration"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       170,
+       190
+      ],
+      "motor": [
+       221.0,
+       247.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       293.25,
+       327.75
+      ],
+      "motor": [
+       370.175,
+       413.725
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       293.25,
+       327.75
+      ],
+      "motor": [
+       370.175,
+       413.725
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 55909,
+    "name": "Infused Spell Damage",
+    "linhas": [
+     "15% increased Spell Damage if you have consumed an Elemental Infusion Recently"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Chaos Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       190,
+       200
+      ],
+      "motor": [
+       247.0,
+       260.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       327.75,
+       345
+      ],
+      "motor": [
+       413.725,
+       436.33750000000003
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       327.75,
+       345
+      ],
+      "motor": [
+       413.725,
+       436.33750000000003
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 60230,
+    "name": "Elemental Damage",
+    "linhas": [
+     "8% increased Elemental Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       200,
+       208
+      ],
+      "motor": [
+       260.5,
+       271.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       345,
+       358.8
+      ],
+      "motor": [
+       436.33750000000003,
+       453.925
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       345,
+       358.8
+      ],
+      "motor": [
+       436.33750000000003,
+       453.925
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 29502,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       358.8,
+       365.092
+      ],
+      "motor": [
+       453.925,
+       464.08750000000003
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       358.8,
+       365.092
+      ],
+      "motor": [
+       453.925,
+       464.08750000000003
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 36302,
+    "name": "Practiced Signs",
+    "linhas": [
+     "8% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "Speed": {
+      "pob": [
+       1.475,
+       1.575
+      ],
+      "motor": [
+       1.7125000000000001,
+       1.8125
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       365.092,
+       386.568
+      ],
+      "motor": [
+       464.08750000000003,
+       491.1875
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       365.092,
+       386.568
+      ],
+      "motor": [
+       464.08750000000003,
+       491.1875
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 39987,
+    "name": "Chaos Damage and Duration",
+    "linhas": [
+     "7% increased Chaos Damage",
+     "5% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       208,
+       215.5
+      ],
+      "motor": [
+       271.0,
+       279.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       395.772,
+       410.042625
+      ],
+      "motor": [
+       501.34999999999997,
+       517.0749999999999
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       395.772,
+       410.042625
+      ],
+      "motor": [
+       501.34999999999997,
+       517.0749999999999
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 53975,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       215.5,
+       225.5
+      ],
+      "motor": [
+       279.5,
+       292.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       410.042625,
+       429.070125
+      ],
+      "motor": [
+       517.0749999999999,
+       541.125
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       410.042625,
+       429.070125
+      ],
+      "motor": [
+       517.0749999999999,
+       541.125
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 1543,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       429.070125,
+       435.32775
+      ],
+      "motor": [
+       541.125,
+       552.09375
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       429.070125,
+       435.32775
+      ],
+      "motor": [
+       541.125,
+       552.09375
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 18913,
+    "name": "Chaos Damage and Duration",
+    "linhas": [
+     "7% increased Chaos Damage",
+     "5% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       225.5,
+       232.5
+      ],
+      "motor": [
+       292.5,
+       302.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       435.32775,
+       448.84125
+      ],
+      "motor": [
+       552.09375,
+       570.025
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       435.32775,
+       448.84125
+      ],
+      "motor": [
+       552.09375,
+       570.025
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 33254,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       232.5,
+       242.5
+      ],
+      "motor": [
+       302.0,
+       315.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       448.84125,
+       468.14625
+      ],
+      "motor": [
+       570.025,
+       594.5625
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       448.84125,
+       468.14625
+      ],
+      "motor": [
+       570.025,
+       594.5625
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 36286,
+    "name": "Spell and Minion Damage",
+    "linhas": [
+     "10% increased Spell Damage",
+     "Minions deal 10% increased Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       242.5,
+       252.5
+      ],
+      "motor": [
+       315.0,
+       328.0
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       468.14625,
+       487.45125
+      ],
+      "motor": [
+       594.5625,
+       619.1
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       468.14625,
+       487.45125
+      ],
+      "motor": [
+       594.5625,
+       619.1
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64379,
+    "name": "Spell Damage",
+    "linhas": [
+     "12% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       252.5,
+       264
+      ],
+      "motor": [
+       328.0,
+       343.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       487.45125,
+       509.652
+      ],
+      "motor": [
+       619.1,
+       648.3562499999999
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       487.45125,
+       509.652
+      ],
+      "motor": [
+       619.1,
+       648.3562499999999
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 12419,
+    "name": "Chaos Damage and Duration",
+    "linhas": [
+     "7% increased Chaos Damage",
+     "5% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       264,
+       271
+      ],
+      "motor": [
+       343.5,
+       352.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       509.652,
+       523.1655
+      ],
+      "motor": [
+       648.3562499999999,
+       665.34375
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       509.652,
+       523.1655
+      ],
+      "motor": [
+       648.3562499999999,
+       665.34375
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 25239,
+    "name": "Demonic Possession",
+    "linhas": [
+     "Grants Skill: Demon Form",
+     "max_demon_form_stacks"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       535.055625,
+       780.346875
+      ],
+      "motor": [
+       678.5624999999999,
+       678.5624999999999
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       535.055625,
+       780.346875
+      ],
+      "motor": [
+       678.5624999999999,
+       678.5624999999999
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 19125,
+    "name": "Potent Incantation",
+    "linhas": [
+     "30% increased Spell Damage",
+     "5% reduced Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       839.01125,
+       894.2328125
+      ],
+      "motor": [
+       729.5749999999999,
+       777.59375
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       839.01125,
+       894.2328125
+      ],
+      "motor": [
+       729.5749999999999,
+       777.59375
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 14725,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 5
+   },
+   {
+    "node": 15975,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 5
+   },
+   {
+    "node": 21336,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 5
+   },
+   {
+    "node": 34233,
+    "name": "Flow State",
+    "linhas": [
+     "5% increased Skill Speed",
+     "15% increased Mana Regeneration Rate"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "5% increased Skill Speed",
+      "15% increased Cooldown Recovery Rate"
+     ]
+    },
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 5
+   },
+   {
+    "node": 49220,
+    "name": "Flow Like Water",
+    "linhas": [
+     "8% increased Skill Speed",
+     "+5 to Dexterity and Intelligence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 5
+   },
+   {
+    "node": 62984,
+    "name": "Mindful Awareness",
+    "linhas": [
+     "24% increased Evasion Rating",
+     "24% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       912.2375,
+       999.495
+      ],
+      "motor": [
+       793.25,
+       876.75
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 5
+   },
+   {
+    "node": 44293,
+    "name": "Hastening Barrier",
+    "linhas": [
+     "5% increased Cast Speed",
+     "10% increased Cast Speed when on Full Life"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       1072.512,
+       1094.744
+      ],
+      "motor": [
+       940.8000000000001,
+       968.7999999999998
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1072.512,
+       1094.744
+      ],
+      "motor": [
+       940.8000000000001,
+       968.7999999999998
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 56063,
+    "name": "Lingering Horror",
+    "linhas": [
+     "29% increased Chaos Damage",
+     "15% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       1094.744,
+       1187.60175
+      ],
+      "motor": [
+       968.7999999999998,
+       1050.975
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1094.744,
+       1187.60175
+      ],
+      "motor": [
+       968.7999999999998,
+       1050.975
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-infernalist-ed-l75": {
+  "nos": 108,
+  "difere_no_fim": [
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 64379,
+    "name": "Spell Damage",
+    "linhas": [
+     "12% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1042.5,
+       1092.5
+      ],
+      "motor": [
+       1355.0,
+       1420.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       1602.84375,
+       1679.71875
+      ],
+      "motor": [
+       2458.3087499999997,
+       2577.1421249999994
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1602.84375,
+       1679.71875
+      ],
+      "motor": [
+       2458.3087499999997,
+       2577.1421249999994
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 116,
+    "name": "Insightfulness",
+    "linhas": [
+     "18% increased maximum Energy Shield",
+     "12% increased Mana Regeneration Rate",
+     "6% increased Intelligence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 1433,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 1543,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 3215,
+    "name": "Melding",
+    "linhas": [
+     "40% increased maximum Energy Shield",
+     "10% reduced maximum Mana"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 4061,
+    "name": "Energy Shield",
+    "linhas": [
+     "15% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 4847,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 6294,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 6715,
+    "name": "Energy Shield and Mana Regeneration",
+    "linhas": [
+     "10% increased maximum Energy Shield",
+     "6% increased Mana Regeneration Rate"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 8569,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 9141,
+    "name": "Elemental Damage",
+    "linhas": [
+     "10% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 11604,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 11672,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 12249,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 12419,
+    "name": "Chaos Damage and Duration",
+    "linhas": [
+     "7% increased Chaos Damage",
+     "5% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 12761,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 12925,
+    "name": "Shock Chance",
+    "linhas": [
+     "15% increased chance to Shock"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "10% increased Attack Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 13748,
+    "name": "Elemental Damage",
+    "linhas": [
+     "10% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 14033,
+    "name": "Spell and Minion Damage",
+    "linhas": [
+     "10% increased Spell Damage",
+     "Minions deal 10% increased Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 14096,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 14294,
+    "name": "Sacrificial Blood",
+    "linhas": [
+     "15% increased Life Cost of Skills",
+     "40% increased Spell Damage with Spells that cost Life"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 14725,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 14934,
+    "name": "Spiral into Mania",
+    "linhas": [
+     "10% increased Cast Speed",
+     "+13% to Chaos Resistance"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 15782,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 15975,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 17088,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 17254,
+    "name": "Spell Haste",
+    "linhas": [
+     "15% increased Evasion Rating",
+     "8% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 17367,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 18913,
+    "name": "Chaos Damage and Duration",
+    "linhas": [
+     "7% increased Chaos Damage",
+     "5% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 19125,
+    "name": "Potent Incantation",
+    "linhas": [
+     "30% increased Spell Damage",
+     "5% reduced Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 19240,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 21336,
+    "name": "Evasion and Energy Shield",
+    "linhas": [
+     "12% increased Evasion Rating",
+     "12% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 22314,
+    "name": "Elemental Damage",
+    "linhas": [
+     "8% increased Elemental Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 22359,
+    "name": "Elemental Damage",
+    "linhas": [
+     "10% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 24647,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 26596,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 27491,
+    "name": "Heavy Buffer",
+    "linhas": [
+     "40% increased maximum Energy Shield",
+     "5% of Damage taken bypasses Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 29432,
+    "name": "Energy Shield",
+    "linhas": [
+     "15% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 29502,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 30979,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 31950,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 32545,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 32683,
+    "name": "Essence of the Mountain",
+    "linhas": [
+     "Gain 5% of Damage as Extra Cold Damage",
+     "20% increased Freeze Buildup"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "20% increased Blind Duration",
+      "Enemies are Intimidated for 4 seconds when you Immobilise them",
+      "20% increased Immobilisation Buildup"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 33254,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 34058,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 34233,
+    "name": "Flow State",
+    "linhas": [
+     "5% increased Skill Speed",
+     "15% increased Mana Regeneration Rate"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "5% increased Skill Speed",
+      "15% increased Cooldown Recovery Rate"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 35760,
+    "name": "Elemental Damage",
+    "linhas": [
+     "10% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 36286,
+    "name": "Spell and Minion Damage",
+    "linhas": [
+     "10% increased Spell Damage",
+     "Minions deal 10% increased Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 36302,
+    "name": "Practiced Signs",
+    "linhas": [
+     "8% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 36479,
+    "name": "Essence of the Storm",
+    "linhas": [
+     "Gain 5% of Damage as Extra Lightning Damage",
+     "30% increased chance to Shock"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "16% increased Damage if your Hits have Extracted Impale in the past 8 seconds",
+      "16% increased Damage if you've inflicted a Damaging Ailment in the past 8 seconds",
+      "10% increased Duration of Damaging Ailments on Enemies"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 36778,
+    "name": "Shock Chance",
+    "linhas": [
+     "15% increased chance to Shock"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "10% increased Attack Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 38338,
+    "name": "Elemental Damage",
+    "linhas": [
+     "10% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 39037,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 39130,
+    "name": "Life Spell Damage",
+    "linhas": [
+     "12% increased Spell Damage with Spells that cost Life"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 39987,
+    "name": "Chaos Damage and Duration",
+    "linhas": [
+     "7% increased Chaos Damage",
+     "5% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 41130,
+    "name": "Spell and Minion Damage",
+    "linhas": [
+     "10% increased Spell Damage",
+     "Minions deal 10% increased Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 41372,
+    "name": "Energy Shield and Mana Regeneration",
+    "linhas": [
+     "10% increased maximum Energy Shield",
+     "6% increased Mana Regeneration Rate"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 41965,
+    "name": "Spell Damage",
+    "linhas": [
+     "8% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 44733,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 45522,
+    "name": "Infused Spell Damage",
+    "linhas": [
+     "15% increased Spell Damage if you have consumed an Elemental Infusion Recently"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Chaos Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 46358,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 47177,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 48030,
+    "name": "Energy Shield",
+    "linhas": [
+     "15% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 48530,
+    "name": "Life Spell Damage and Costs",
+    "linhas": [
+     "6% increased Spell Damage with Spells that cost Life",
+     "8% of Spell Mana Cost Converted to Life Cost"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 49220,
+    "name": "Flow Like Water",
+    "linhas": [
+     "8% increased Skill Speed",
+     "+5 to Dexterity and Intelligence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 51184,
+    "name": "Raw Power",
+    "linhas": [
+     "20% increased Spell Damage",
+     "+10 to Intelligence"
+    ],
+    "opcoes": {
+     "Witch": [
+      "16% increased Spell Damage",
+      "Minions deal 16% increased Damage",
+      "+10 to Intelligence"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 51416,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 52429,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 53149,
+    "name": "Freeze Buildup",
+    "linhas": [
+     "15% increased Freeze Buildup"
+    ],
+    "opcoes": {
+     "Shadow": [
+      "15% increased Immobilisation Buildup"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 53975,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 55104,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 55507,
+    "name": "Elemental Damage",
+    "linhas": [
+     "10% increased Elemental Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 55909,
+    "name": "Infused Spell Damage",
+    "linhas": [
+     "15% increased Spell Damage if you have consumed an Elemental Infusion Recently"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Chaos Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 56045,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 56935,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 57710,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 58329,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 58930,
+    "name": "Cast Speed",
+    "linhas": [
+     "3% increased Cast Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 59376,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 60230,
+    "name": "Elemental Damage",
+    "linhas": [
+     "8% increased Elemental Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 61196,
+    "name": "Attribute",
+    "linhas": [],
+    "opcoes": {
+     "Cost Efficiency": [
+      "5% increased Cost Efficiency"
+     ],
+     "Damage": [
+      "5% increased Damage"
+     ],
+     "Defences": [
+      "5% increased Armour, Evasion and Energy Shield"
+     ],
+     "Dex": [
+      "+5 to Dexterity"
+     ],
+     "Int": [
+      "+5 to Intelligence"
+     ],
+     "Str": [
+      "+5 to Strength"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 62436,
+    "name": "Energy Shield",
+    "linhas": [
+     "15% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 62984,
+    "name": "Mindful Awareness",
+    "linhas": [
+     "24% increased Evasion Rating",
+     "24% increased maximum Energy Shield"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 64046,
+    "name": "Principal Infusion",
+    "linhas": [
+     "30% increased Elemental Infusion duration",
+     "Remnants can be collected from 30% further away"
+    ],
+    "opcoes": {
+     "Witch": [
+      "20% increased Chaos Damage",
+      "18% increased Skill Effect Duration"
+     ]
+    },
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1573.5,
+       3178
+      ],
+      "motor": [
+       1573.5,
+       2835.0
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2854.722375,
+       8453.48
+      ],
+      "motor": [
+       2854.722375,
+       7541.1
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 82
+   },
+   {
+    "node": 56063,
+    "name": "Lingering Horror",
+    "linhas": [
+     "29% increased Chaos Damage",
+     "15% increased Skill Effect Duration"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       3178,
+       3336.5
+      ],
+      "motor": [
+       2835.0,
+       2993.5
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       8730.7605,
+       9166.199625
+      ],
+      "motor": [
+       7788.45375,
+       8223.892875
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       8730.7605,
+       9166.199625
+      ],
+      "motor": [
+       7788.45375,
+       8223.892875
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-infernalist-flamewall-l33": {
+  "nos": 44,
+  "difere_no_fim": [],
+  "culpados": [
+   {
+    "node": 64379,
+    "name": "Spell Damage",
+    "linhas": [
+     "12% increased Spell Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDotDPS": {
+      "pob": [
+       32.832458459795,
+       35.040965623759
+      ],
+      "motor": [
+       44.4927096473255,
+       47.88158563728656
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       32.832458459795,
+       35.040965623759
+      ],
+      "motor": [
+       44.4927096473255,
+       47.88158563728656
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 4739,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Spell Damage",
+      "Minions deal 10% increased Damage"
+     ]
+    },
+    "campos": {
+     "TotalDotDPS": {
+      "pob": [
+       35.040965623759,
+       37.160643026171
+      ],
+      "motor": [
+       47.88158563728656,
+       50.818938462850525
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       35.040965623759,
+       37.160643026171
+      ],
+      "motor": [
+       47.88158563728656,
+       50.818938462850525
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 1755,
+    "name": "Spell Damage",
+    "linhas": [
+     "8% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "8% increased Spell Damage",
+      "Minions deal 8% increased Damage"
+     ]
+    },
+    "campos": {
+     "TotalDotDPS": {
+      "pob": [
+       37.160643026171,
+       40.739323339034
+      ],
+      "motor": [
+       50.818938462850525,
+       56.04845581067309
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       37.160643026171,
+       40.739323339034
+      ],
+      "motor": [
+       50.818938462850525,
+       56.04845581067309
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 1
+   },
+   {
+    "node": 18845,
+    "name": "Spell Damage",
+    "linhas": [
+     "10% increased Spell Damage"
+    ],
+    "opcoes": {
+     "Witch": [
+      "10% increased Spell Damage",
+      "Minions deal 10% increased Damage"
+     ]
+    },
+    "campos": {
+     "TotalDotDPS": {
+      "pob": [
+       37.160643026171,
+       40.739323339034
+      ],
+      "motor": [
+       50.818938462850525,
+       56.04845581067309
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       37.160643026171,
+       40.739323339034
+      ],
+      "motor": [
+       50.818938462850525,
+       56.04845581067309
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 1
+   }
+  ]
+ },
+ "real-infernalist-flamewall-l65": {
+  "nos": 96,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-lich-ed-l32": {
+  "nos": 29,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-lich-ed-l64": {
+  "nos": 46,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-lich-ed-l90": {
+  "nos": 46,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-oracle-totem-arc-l30": {
+  "nos": 41,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-oracle-totem-arc-l60": {
+  "nos": 77,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-oracle-plant-l45": {
+  "nos": 62,
+  "difere_no_fim": [
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 55135,
+    "name": "Forced Outcome",
+    "linhas": [
+     "Inevitable Critical Hits"
+    ],
+    "opcoes": {},
+    "campos": {
+     "CritChance": {
+      "pob": [
+       11.2,
+       100
+      ],
+      "motor": [
+       11.2,
+       11.2
+      ],
+      "tipo": "culpado"
+     },
+     "CritMultiplier": {
+      "pob": [
+       2.25,
+       1.2
+      ],
+      "motor": [
+       2.25,
+       2.25
+      ],
+      "tipo": "culpado"
+     },
+     "AverageDamage": {
+      "pob": [
+       248.3850843213,
+       263.06202849958
+      ],
+      "motor": [
+       248.38508432130482,
+       248.38508432130482
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       275.98342702367,
+       292.29114277731
+      ],
+      "motor": [
+       275.98342702367205,
+       275.98342702367205
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       275.99897161574,
+       292.30813807759
+      ],
+      "motor": [
+       275.9989716157415,
+       275.9989716157415
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-oracle-plant-l90": {
+  "nos": 72,
+  "difere_no_fim": [
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 55135,
+    "name": "Forced Outcome",
+    "linhas": [
+     "Inevitable Critical Hits"
+    ],
+    "opcoes": {},
+    "campos": {
+     "CritChance": {
+      "pob": [
+       11.2,
+       100
+      ],
+      "motor": [
+       11.2,
+       11.2
+      ],
+      "tipo": "culpado"
+     },
+     "CritMultiplier": {
+      "pob": [
+       2.25,
+       1.2
+      ],
+      "motor": [
+       2.25,
+       2.25
+      ],
+      "tipo": "culpado"
+     },
+     "AverageDamage": {
+      "pob": [
+       20741.5006438,
+       21863.370214099
+      ],
+      "motor": [
+       20741.500643799933,
+       20741.500643799933
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       19589.195052478,
+       20648.738535538
+      ],
+      "motor": [
+       19589.195052477713,
+       19589.195052477713
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       1.0689325549289,
+       1.1659601585654
+      ],
+      "motor": [
+       1.0689325549289082,
+       1.0689325549289082
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       19590.263985033,
+       20649.904495696
+      ],
+      "motor": [
+       19590.26398503264,
+       19590.26398503264
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-oracle-werewolf-l73": {
+  "nos": 86,
+  "difere_no_fim": [
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 51369,
+    "name": "Damage against Burning Enemies",
+    "linhas": [
+     "14% increased Damage with Hits against Burning Enemies"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1335.0813975654,
+       1406.7664882886
+      ],
+      "motor": [
+       1335.0813975653675,
+       1335.0813975653675
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       919.47754653262,
+       968.84744372494
+      ],
+      "motor": [
+       919.4775465326222,
+       919.4775465326222
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       919.48873633473,
+       968.85934381722
+      ],
+      "motor": [
+       919.488736334727,
+       919.488736334727
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 56061,
+    "name": "Damage against Burning Enemies",
+    "linhas": [
+     "14% increased Damage with Hits against Burning Enemies"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1835.977924504,
+       1909.2892396589
+      ],
+      "motor": [
+       1760.3695514347344,
+       1760.3695514347344
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       1264.4476064077,
+       1314.937492878
+      ],
+      "motor": [
+       1212.3757241286048,
+       1212.3757241286048
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1264.4655030258,
+       1314.9572238995
+      ],
+      "motor": [
+       1212.3927371011898,
+       1212.3927371011898
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 6544,
+    "name": "Burning Strikes",
+    "linhas": [
+     "Gain 12% of Physical Damage as Extra Fire Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1987.4480994607,
+       2190.9661570607
+      ],
+      "motor": [
+       1839.6096915586502,
+       2028.3614547586503
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       1368.7659087195,
+       1508.9298602346
+      ],
+      "motor": [
+       1266.9488233875002,
+       1396.9431506602275
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       0.02068177929639,
+       1.4496260664209
+      ],
+      "motor": [
+       0.017896618103961336,
+       1.2477969557534443
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1368.7865904988,
+       1510.3794863011
+      ],
+      "motor": [
+       1266.9667200056042,
+       1398.190947615981
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 49153,
+    "name": "Comradery",
+    "linhas": [
+     "30% increased Damage",
+     "Minions deal 30% increased Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2343.1825016269,
+       2519.4734705117
+      ],
+      "motor": [
+       2178.3227926407244,
+       2354.9555467471355
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       1613.762053462,
+       1735.1745664681
+      ],
+      "motor": [
+       1500.222308981215,
+       1621.8702112583576
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       1.59255378974,
+       1.8314557450884
+      ],
+      "motor": [
+       1.3782734675646968,
+       1.6096779009566184
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1615.3546072518,
+       1737.0060222132
+      ],
+      "motor": [
+       1501.6005824487797,
+       1623.479889159314
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 52392,
+    "name": "Singular Purpose",
+    "linhas": [
+     "5% reduced Attack Speed",
+     "20% increased Stun Buildup",
+     "40% increased Damage with Two Handed Weapons"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2519.4734705117,
+       2756.7518188988
+      ],
+      "motor": [
+       2354.9555467471355,
+       2591.2410690902843
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       1735.1745664681,
+       1898.5894069551
+      ],
+      "motor": [
+       1621.8702112583576,
+       1784.6012872522617
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       1.8314557450884,
+       2.1859454511487
+      ],
+      "motor": [
+       1.6096779009566184,
+       1.9335708494755055
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1737.0060222132,
+       1900.7753524062
+      ],
+      "motor": [
+       1623.479889159314,
+       1786.5348581017372
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64443,
+    "name": "Impact Force",
+    "linhas": [
+     "20% increased Stun Buildup",
+     "25% increased Attack Area Damage",
+     "5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDotDPS": {
+      "pob": [
+       2.2973780866389,
+       2.5285535880627
+      ],
+      "motor": [
+       2.038456030677038,
+       2.266712649507089
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-shaman-volcano-l30": {
+  "nos": 41,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-shaman-volcano-l75": {
+  "nos": 107,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-spiritwalker-twister-l45": {
+  "nos": 61,
+  "difere_no_fim": [],
+  "culpados": [
+   {
+    "node": 37769,
+    "name": "Shared Companion Damage",
+    "linhas": [
+     "Companions deal 10% increased Damage",
+     "10% increased Damage while your Companion is in your Presence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       456.89822465439,
+       456.89822465439
+      ],
+      "motor": [
+       456.8982246543876,
+       498.4761506378034
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       456.89822465439,
+       456.89822465439
+      ],
+      "motor": [
+       456.8982246543876,
+       498.4761506378034
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       456.89822465439,
+       456.89822465439
+      ],
+      "motor": [
+       456.8982246543876,
+       498.4761506378034
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-spiritwalker-twister-l75": {
+  "nos": 107,
+  "difere_no_fim": [],
+  "culpados": [
+   {
+    "node": 37769,
+    "name": "Shared Companion Damage",
+    "linhas": [
+     "Companions deal 10% increased Damage",
+     "10% increased Damage while your Companion is in your Presence"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       4102.3892899724,
+       4102.3892899724
+      ],
+      "motor": [
+       4102.389289972442,
+       4470.003066360672
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       4102.3892899724,
+       4102.3892899724
+      ],
+      "motor": [
+       4102.389289972442,
+       4470.003066360672
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       4102.3892899724,
+       4102.3892899724
+      ],
+      "motor": [
+       4102.389289972442,
+       4470.003066360672
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 62424,
+    "name": "Projectile Damage",
+    "linhas": [
+     "12% increased Projectile Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       4102.3892899724,
+       4543.6638452429
+      ],
+      "motor": [
+       4470.003066360672,
+       4912.111550144995
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       4102.3892899724,
+       4543.6638452429
+      ],
+      "motor": [
+       4470.003066360672,
+       4912.111550144995
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       4102.3892899724,
+       4543.6638452429
+      ],
+      "motor": [
+       4470.003066360672,
+       4912.111550144995
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-spiritwalker-wolfpack-l60": {
+  "nos": 61,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-spiritwalker-wolfpack-l90": {
+  "nos": 67,
+  "difere_no_fim": [],
+  "culpados": []
+ },
+ "real-smith-shieldwall-l33": {
+  "nos": 29,
+  "difere_no_fim": [
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 3936,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       232.58597014346,
+       257.40863981863
+      ],
+      "motor": [
+       44.03435837108432,
+       49.79741185780669
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       267.47386566497,
+       296.01993579142
+      ],
+      "motor": [
+       50.639512126746965,
+       57.267023636477695
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       6.2089052066337,
+       7.5779617651213
+      ],
+      "motor": [
+       0.3519787532105264,
+       0.44152214802728434
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       273.68277087161,
+       303.59789755655
+      ],
+      "motor": [
+       50.99149087995749,
+       57.70854578450498
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 46325,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       257.40863981863,
+       283.21528842107
+      ],
+      "motor": [
+       49.79741185780669,
+       54.65637199999999
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       296.01993579142,
+       325.69758168423
+      ],
+      "motor": [
+       57.267023636477695,
+       62.85482779999998
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       7.5779617651213,
+       9.0833044968521
+      ],
+      "motor": [
+       0.44152214802728434,
+       0.47362261032008424
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       303.59789755655,
+       334.78088618108
+      ],
+      "motor": [
+       57.70854578450498,
+       63.328450410320066
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 33556,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       283.21528842107,
+       302.82520357472
+      ],
+      "motor": [
+       54.65637199999999,
+       59.63737757008657
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       325.69758168423,
+       348.24898411093
+      ],
+      "motor": [
+       62.85482779999998,
+       68.58298420559954
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       9.0833044968521,
+       10.263700443619
+      ],
+      "motor": [
+       0.47362261032008424,
+       0.5766819892601261
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       334.78088618108,
+       358.51268455455
+      ],
+      "motor": [
+       63.328450410320066,
+       69.15966619485967
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 55473,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       302.82520357472,
+       323.40690251735
+      ],
+      "motor": [
+       59.63737757008657,
+       64.16417726258668
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       348.24898411093,
+       371.91793789495
+      ],
+      "motor": [
+       68.58298420559954,
+       73.78880385197468
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       10.263700443619,
+       11.677810282518
+      ],
+      "motor": [
+       0.5766819892601261,
+       0.6510199019381895
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       358.51268455455,
+       383.59574817747
+      ],
+      "motor": [
+       69.15966619485967,
+       74.43982375391286
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 43164,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       323.40690251735,
+       343.03747280354
+      ],
+      "motor": [
+       64.16417726258668,
+       67.78371800912534
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       371.91793789495,
+       394.49309372407
+      ],
+      "motor": [
+       73.78880385197468,
+       77.95127571049413
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       11.677810282518,
+       12.840748083125
+      ],
+      "motor": [
+       0.6510199019381895,
+       0.6898783562926317
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       383.59574817747,
+       407.33384180719
+      ],
+      "motor": [
+       74.43982375391286,
+       78.64115406678677
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 5710,
+    "name": "Brutal",
+    "linhas": [
+     "10% increased Stun Buildup",
+     "16% increased Melee Damage",
+     "+10 to Strength"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       343.03747280354,
+       383.7693719656
+      ],
+      "motor": [
+       67.78371800912534,
+       77.42099831505938
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       394.49309372407,
+       441.33477776044
+      ],
+      "motor": [
+       77.95127571049413,
+       89.03414806231828
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       12.840748083125,
+       15.894797328982
+      ],
+      "motor": [
+       0.6898783562926317,
+       0.9010656082189474
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       407.33384180719,
+       457.22957508942
+      ],
+      "motor": [
+       78.64115406678677,
+       89.93521367053722
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 58528,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       383.7693719656,
+       409.66380971686
+      ],
+      "motor": [
+       77.42099831505938,
+       82.9377913220771
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       441.33477776044,
+       471.11338117438
+      ],
+      "motor": [
+       89.03414806231828,
+       95.37846002038866
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       15.894797328982,
+       18.246578566434
+      ],
+      "motor": [
+       0.9010656082189474,
+       0.9934248330613898
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       457.22957508942,
+       489.35995974082
+      ],
+      "motor": [
+       89.93521367053722,
+       96.37188485345006
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 45363,
+    "name": "Smash",
+    "linhas": [
+     "20% increased Melee Damage",
+     "40% increased Melee Damage against Heavy Stunned enemies"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       409.66380971686,
+       459.55415348662
+      ],
+      "motor": [
+       82.9377913220771,
+       94.97798024825175
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       471.11338117438,
+       528.48727650961
+      ],
+      "motor": [
+       95.37846002038866,
+       109.2246772854895
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       18.246578566434,
+       21.221424565268
+      ],
+      "motor": [
+       0.9934248330613898,
+       1.2440337053472847
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       489.35995974082,
+       549.70870107488
+      ],
+      "motor": [
+       96.37188485345006,
+       110.4687109908368
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 19011,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       459.55415348662,
+       484.99108451021
+      ],
+      "motor": [
+       94.97798024825175,
+       100.57483310746342
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       528.48727650961,
+       557.73974718674
+      ],
+      "motor": [
+       109.2246772854895,
+       115.66105807358292
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       21.221424565268,
+       22.551104744992
+      ],
+      "motor": [
+       1.2440337053472847,
+       1.4079150128421056
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       549.70870107488,
+       580.29085193173
+      ],
+      "motor": [
+       110.4687109908368,
+       117.06897308642503
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64284,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       484.99108451021,
+       505.15183301001
+      ],
+      "motor": [
+       100.57483310746342,
+       104.75832476372163
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       557.73974718674,
+       580.92460796151
+      ],
+      "motor": [
+       115.66105807358292,
+       120.47207347827987
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       22.551104744992,
+       23.533074481835
+      ],
+      "motor": [
+       1.4079150128421056,
+       1.4647947793609266
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       580.29085193173,
+       604.45768244334
+      ],
+      "motor": [
+       117.06897308642503,
+       121.9368682576408
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 26798,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       580.92460796151,
+       596.07916295181
+      ],
+      "motor": [
+       120.47207347827987,
+       123.61482322119151
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       604.45768244334,
+       619.78203693288
+      ],
+      "motor": [
+       121.9368682576408,
+       125.15685398559224
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 9638,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       596.07916295181,
+       611.23371794211
+      ],
+      "motor": [
+       123.61482322119151,
+       126.75757296410318
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       619.78203693288,
+       635.10511378809
+      ],
+      "motor": [
+       125.15685398559224,
+       128.37882398205136
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 53443,
+    "name": "Area Damage",
+    "linhas": [
+     "10% increased Attack Area Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       505.15183301001,
+       530.11754018346
+      ],
+      "motor": [
+       104.75832476372163,
+       110.84214048154094
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       611.23371794211,
+       641.44222362199
+      ],
+      "motor": [
+       126.75757296410318,
+       134.11898998266454
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       23.871395845986,
+       25.127522960262
+      ],
+      "motor": [
+       1.6212510179481905,
+       1.8175962969384556
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       635.10511378809,
+       666.56974658225
+      ],
+      "motor": [
+       128.37882398205136,
+       135.936586279603
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 6544,
+    "name": "Burning Strikes",
+    "linhas": [
+     "Gain 12% of Physical Damage as Extra Fire Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       530.11754018346,
+       583.52630018346
+      ],
+      "motor": [
+       110.84214048154094,
+       123.35230048154091
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       641.44222362199,
+       706.06682322199
+      ],
+      "motor": [
+       134.11898998266454,
+       149.2562835826645
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       25.127522960262,
+       39.60375189956
+      ],
+      "motor": [
+       1.8175962969384556,
+       3.9892374144053897
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       666.56974658225,
+       745.67057512155
+      ],
+      "motor": [
+       135.936586279603,
+       153.2455209970699
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 39083,
+    "name": "Blood Rush",
+    "linhas": [
+     "6% increased Skill Speed",
+     "6% of Skill Mana Costs Converted to Life Costs"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       706.06682322199,
+       741.07840123299
+      ],
+      "motor": [
+       149.2562835826645,
+       156.65742161155694
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       39.60375189956,
+       40.209712713341
+      ],
+      "motor": [
+       3.9892374144053897,
+       4.393742297432926
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       745.67057512155,
+       781.28811394634
+      ],
+      "motor": [
+       153.2455209970699,
+       161.05116390898988
+      ],
+      "tipo": "suspeito"
+     },
+     "ManaCost": {
+      "pob": [
+       35,
+       32
+      ],
+      "motor": [
+       35.0,
+       null
+      ],
+      "tipo": "campo some/aparece"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-smith-shieldwall-l75": {
+  "nos": 44,
+  "difere_no_fim": [
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 3936,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       1961.8464950363,
+       2183.7306331693
+      ],
+      "motor": [
+       291.28930877148815,
+       332.354598516357
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       1765.6618455327,
+       1965.3575698524
+      ],
+      "motor": [
+       262.1603778943393,
+       299.1191386647213
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1765.6618455327,
+       1965.3575698524
+      ],
+      "motor": [
+       262.1603778943393,
+       299.1191386647213
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 46325,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2183.7306331693,
+       2405.1855139636
+      ],
+      "motor": [
+       332.354598516357,
+       374.61030007261036
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       1965.3575698524,
+       2164.6669625673
+      ],
+      "motor": [
+       299.1191386647213,
+       337.1492700653493
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       1965.3575698524,
+       2164.6669625673
+      ],
+      "motor": [
+       299.1191386647213,
+       337.1492700653493
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 33556,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2405.1855139636,
+       2582.8227643037
+      ],
+      "motor": [
+       374.61030007261036,
+       408.4081393096674
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       2164.6669625673,
+       2324.5404878733
+      ],
+      "motor": [
+       337.1492700653493,
+       367.5673253787006
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2164.6669625673,
+       2324.5404878733
+      ],
+      "motor": [
+       337.1492700653493,
+       367.5673253787006
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 55473,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2582.8227643037,
+       2760.6717971108
+      ],
+      "motor": [
+       408.4081393096674,
+       442.5760303952391
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       2324.5404878733,
+       2484.6046173997
+      ],
+      "motor": [
+       367.5673253787006,
+       398.3184273557152
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2324.5404878733,
+       2484.6046173997
+      ],
+      "motor": [
+       367.5673253787006,
+       398.3184273557152
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 43164,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2760.6717971108,
+       2938.7006364264
+      ],
+      "motor": [
+       442.5760303952391,
+       477.4949677752953
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       2484.6046173997,
+       2644.8305727837
+      ],
+      "motor": [
+       398.3184273557152,
+       429.7454709977657
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2484.6046173997,
+       2644.8305727837
+      ],
+      "motor": [
+       398.3184273557152,
+       429.7454709977657
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 5710,
+    "name": "Brutal",
+    "linhas": [
+     "10% increased Stun Buildup",
+     "16% increased Melee Damage",
+     "+10 to Strength"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       2938.7006364264,
+       3295.1990747893
+      ],
+      "motor": [
+       477.4949677752953,
+       547.3422978165542
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       2644.8305727837,
+       2965.6791673103
+      ],
+      "motor": [
+       429.7454709977657,
+       492.6080680348987
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2644.8305727837,
+       2965.6791673103
+      ],
+      "motor": [
+       429.7454709977657,
+       492.6080680348987
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 58528,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       3295.1990747893,
+       3518.4878216043
+      ],
+      "motor": [
+       547.3422978165542,
+       592.1376534932807
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       2965.6791673103,
+       3166.6390394439
+      ],
+      "motor": [
+       492.6080680348987,
+       532.9238881439526
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       2965.6791673103,
+       3166.6390394439
+      ],
+      "motor": [
+       492.6080680348987,
+       532.9238881439526
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 45363,
+    "name": "Smash",
+    "linhas": [
+     "20% increased Melee Damage",
+     "40% increased Melee Damage against Heavy Stunned enemies"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       3518.4878216043,
+       3965.5020786199
+      ],
+      "motor": [
+       592.1376534932807,
+       681.8125227540539
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       3166.6390394439,
+       3568.9518707579
+      ],
+      "motor": [
+       532.9238881439526,
+       613.6312704786485
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       3166.6390394439,
+       3568.9518707579
+      ],
+      "motor": [
+       532.9238881439526,
+       613.6312704786485
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 19011,
+    "name": "Melee Damage",
+    "linhas": [
+     "10% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       3965.5020786199,
+       4188.7188524835
+      ],
+      "motor": [
+       681.8125227540539,
+       727.0509796678402
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       3568.9518707579,
+       3769.8469672352
+      ],
+      "motor": [
+       613.6312704786485,
+       654.3458817010561
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       3568.9518707579,
+       3769.8469672352
+      ],
+      "motor": [
+       613.6312704786485,
+       654.3458817010561
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 64284,
+    "name": "Melee Damage",
+    "linhas": [
+     "8% increased Melee Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       4188.7188524835,
+       4367.0818147275
+      ],
+      "motor": [
+       727.0509796678402,
+       763.6730710125429
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       3769.8469672352,
+       3930.3736332548
+      ],
+      "motor": [
+       654.3458817010561,
+       687.3057639112885
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       3769.8469672352,
+       3930.3736332548
+      ],
+      "motor": [
+       654.3458817010561,
+       687.3057639112885
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 26798,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       3930.3736332548,
+       4061.3860876966
+      ],
+      "motor": [
+       687.3057639112885,
+       710.215956041665
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       3930.3736332548,
+       4061.3860876966
+      ],
+      "motor": [
+       687.3057639112885,
+       710.215956041665
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 9638,
+    "name": "Skill Speed",
+    "linhas": [
+     "3% increased Skill Speed"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       4061.3860876966,
+       4148.7277239912
+      ],
+      "motor": [
+       710.215956041665,
+       725.4894174619158
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       4061.3860876966,
+       4148.7277239912
+      ],
+      "motor": [
+       710.215956041665,
+       725.4894174619158
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 53443,
+    "name": "Area Damage",
+    "linhas": [
+     "10% increased Attack Area Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       4367.0818147275,
+       4591.4008779799
+      ],
+      "motor": [
+       763.6730710125429,
+       809.3076473590513
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       4148.7277239912,
+       4361.8308340809
+      ],
+      "motor": [
+       725.4894174619158,
+       768.8422649910988
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       4148.7277239912,
+       4361.8308340809
+      ],
+      "motor": [
+       725.4894174619158,
+       768.8422649910988
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 6544,
+    "name": "Burning Strikes",
+    "linhas": [
+     "Gain 12% of Physical Damage as Extra Fire Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       4591.4008779799,
+       4758.8098779799
+      ],
+      "motor": [
+       809.3076473590513,
+       845.0466473590512
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       4361.8308340809,
+       4520.8693840809
+      ],
+      "motor": [
+       768.8422649910988,
+       802.7943149910988
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       0,
+       1.1762919374795
+      ],
+      "motor": [
+       0.0,
+       0.05360956816438357
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       4361.8308340809,
+       4522.0456760184
+      ],
+      "motor": [
+       768.8422649910988,
+       802.8479245592631
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 39083,
+    "name": "Blood Rush",
+    "linhas": [
+     "6% increased Skill Speed",
+     "6% of Skill Mana Costs Converted to Life Costs"
+    ],
+    "opcoes": {},
+    "campos": {
+     "TotalDPS": {
+      "pob": [
+       4520.8693840809,
+       4806.3979767597
+      ],
+      "motor": [
+       802.7943149910988,
+       853.4971138326417
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       1.1762919374795,
+       1.3291164850626
+      ],
+      "motor": [
+       0.05360956816438357,
+       0.06057455512026357
+      ],
+      "tipo": "suspeito"
+     },
+     "CombinedDPS": {
+      "pob": [
+       4522.0456760184,
+       4807.7270932447
+      ],
+      "motor": [
+       802.8479245592631,
+       853.557688387762
+      ],
+      "tipo": "suspeito"
+     },
+     "ManaCost": {
+      "pob": [
+       80,
+       75
+      ],
+      "motor": [
+       80.0,
+       null
+      ],
+      "tipo": "campo some/aparece"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-gemling-molten-blast-l80": {
+  "nos": 28,
+  "difere_no_fim": [
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 58591,
+    "name": "Enhanced Effectiveness",
+    "linhas": [
+     "20% less Attributes",
+     "Inherent bonuses gained from Attributes are doubled"
+    ],
+    "opcoes": {},
+    "campos": {
+     "HitChance": {
+      "pob": [
+       92,
+       94
+      ],
+      "motor": [
+       92.0,
+       91.0
+      ],
+      "tipo": "culpado"
+     },
+     "CritChance": {
+      "pob": [
+       4.6,
+       4.7
+      ],
+      "motor": [
+       4.6,
+       4.55
+      ],
+      "tipo": "culpado"
+     },
+     "AverageDamage": {
+      "pob": [
+       83.72184,
+       85.62366
+      ],
+      "motor": [
+       83.72183999999999,
+       82.772235
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       84.261980903226,
+       86.176070709677
+      ],
+      "motor": [
+       84.26198090322579,
+       83.30624941935483
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       1.0458261470349,
+       1.0938622371028
+      ],
+      "motor": [
+       1.0458261470349488,
+       1.0222445301543828
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       85.307807050261,
+       87.26993294678
+      ],
+      "motor": [
+       85.30780705026073,
+       84.32849394950921
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-titan-molten-blast-l60": {
+  "nos": 28,
+  "difere_no_fim": [
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS"
+  ],
+  "culpados": [
+   {
+    "node": 30115,
+    "name": "Hulking Form",
+    "linhas": [
+     "50% increased effect of Small Passive Skills"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       38.57014,
+       45.74598
+      ],
+      "motor": [
+       38.570139999999995,
+       38.570139999999995
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       39.565498451613,
+       47.811927483871
+      ],
+      "motor": [
+       39.5654984516129,
+       39.5654984516129
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       2.1710970875234,
+       3.1701191590328
+      ],
+      "motor": [
+       2.1710970875234126,
+       2.1710970875234126
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       41.736595539136,
+       50.982046642904
+      ],
+      "motor": [
+       41.73659553913632,
+       41.73659553913632
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 33397,
+    "name": "Fire Damage",
+    "linhas": [
+     "12% increased Fire Damage"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       45.74598,
+       50.23088
+      ],
+      "motor": [
+       38.570139999999995,
+       41.70956999999999
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDPS": {
+      "pob": [
+       47.811927483871,
+       52.499371354839
+      ],
+      "motor": [
+       39.5654984516129,
+       42.785945999999996
+      ],
+      "tipo": "culpado"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       3.1701191590328,
+       3.8221813466847
+      ],
+      "motor": [
+       2.1710970875234126,
+       2.5389154556503506
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       50.982046642904,
+       56.321552701523
+      ],
+      "motor": [
+       41.73659553913632,
+       45.32486145565035
+      ],
+      "tipo": "culpado"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 52392,
+    "name": "Singular Purpose",
+    "linhas": [
+     "5% reduced Attack Speed",
+     "20% increased Stun Buildup",
+     "40% increased Damage with Two Handed Weapons"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       50.23088,
+       59.64917
+      ],
+      "motor": [
+       41.70956999999999,
+       51.12786
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       52.499371354839,
+       59.456753322581
+      ],
+      "motor": [
+       42.785945999999996,
+       49.97335993548386
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       3.8221813466847,
+       4.9036083493456
+      ],
+      "motor": [
+       2.5389154556503506,
+       3.46447689399913
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       56.321552701523,
+       64.360361671926
+      ],
+      "motor": [
+       45.32486145565035,
+       53.43783682948299
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   },
+   {
+    "node": 53294,
+    "name": "Burn Away",
+    "linhas": [
+     "15% increased Fire Damage",
+     "10% increased Ignite Magnitude",
+     "Damage Penetrates 10% Fire Resistance"
+    ],
+    "opcoes": {},
+    "campos": {
+     "AverageDamage": {
+      "pob": [
+       59.64917,
+       63.23709
+      ],
+      "motor": [
+       51.12786,
+       54.715779999999995
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDPS": {
+      "pob": [
+       59.456753322581,
+       63.033099387097
+      ],
+      "motor": [
+       49.97335993548386,
+       53.480262387096765
+      ],
+      "tipo": "suspeito"
+     },
+     "TotalDotDPS": {
+      "pob": [
+       4.9036083493456,
+       6.0623834785841
+      ],
+      "motor": [
+       3.46447689399913,
+       4.364558441005797
+      ],
+      "tipo": "culpado"
+     },
+     "CombinedDPS": {
+      "pob": [
+       64.360361671926,
+       69.095482865681
+      ],
+      "motor": [
+       53.43783682948299,
+       57.84482082810256
+      ],
+      "tipo": "suspeito"
+     }
+    },
+    "junto_com": 0
+   }
+  ]
+ },
+ "real-warbringer-shieldwall-l70": {
+  "nos": 2,
+  "difere_no_fim": [
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS"
+  ],
+  "culpados": []
+ },
+ "real-monk-falling-thunder-l14": {
+  "nos": 14,
+  "difere_no_fim": [],
+  "culpados": []
+ }
+}

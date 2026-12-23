@@ -1,0 +1,77 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "Damage Penetrates 15% Cold Resistance\nAdds 20 to 30 Cold Damage to Attacks",
+   "enemyIsBoss": "Uber"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 90,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ColdPenetration",
+    "value": 15
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ColdMin",
+    "value": 20,
+    "when": [
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ColdMax",
+    "value": 30,
+    "when": [
+     {
+      "keyword": "Attack"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 18,
+      "name": "Ice Strike",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Elemental Armament II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 17.24334318,
+  "CritChance": 10.53,
+  "CritMultiplier": 2,
+  "HitChance": 81,
+  "ManaCost": 36,
+  "Speed": 1.82,
+  "TotalDPS": 31.3828845876
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

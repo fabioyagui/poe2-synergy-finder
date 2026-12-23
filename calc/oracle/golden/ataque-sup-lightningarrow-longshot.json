@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyDistance": 70,
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Lightning Arrow",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Longshot I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Execute III",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 10.1414775,
+  "CritChance": 3.3,
+  "CritMultiplier": 2,
+  "HitChance": 66,
+  "ManaCost": 22,
+  "Speed": 1.2,
+  "TotalDPS": 12.169773
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

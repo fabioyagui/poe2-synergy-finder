@@ -1,0 +1,54 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "Damage Penetrates 20% Lightning Resistance\n30% increased Elemental Damage",
+   "enemyIsBoss": "Boss"
+  },
+  "level": 70,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LightningPenetration",
+    "value": 20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ElementalDamage",
+    "value": 30
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 203.067,
+  "AverageHit": 203.067,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LightningEffMult": 0.9,
+  "LightningMax": 353.7,
+  "LightningMin": 18.9,
+  "ManaCost": 49,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 184.60636363636
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

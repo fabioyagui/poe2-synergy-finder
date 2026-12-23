@@ -1,0 +1,428 @@
+[
+ {
+  "name": "defesa2-slot-corpo-armour",
+  "nota": "'80% increased Armour from Equipped Body Armour' só multiplica a base do corpo",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nCorroded Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Normal\nPlated Mitts\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Boots",
+     "text": "Rarity: Normal\nPlated Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nAged Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 80,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "SlotName:Body Armour"
+      }
+     ]
+    },
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "80% increased Armour from Equipped Body Armour\n25% increased Armour\n+100 to Armour"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-slot-escudo-armour",
+  "nota": "'from Equipped Shield': SlotName Weapon 2 e UsingShield",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nAged Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nSlim Mace\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "SlotName:Weapon 2"
+      },
+      {
+       "flag": "UsingShield"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "50% increased Armour from Equipped Shield"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-slot-escudo-sem-escudo",
+  "nota": "'from Equipped Shield' com Focus na mão 2: não vale",
+  "build": {
+   "class": "Sorceress",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nWreath Focus\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "SlotName:Weapon 2"
+      },
+      {
+       "flag": "UsingShield"
+      }
+     ]
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "SlotName:Weapon 2"
+      },
+      {
+       "flag": "UsingFocus"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "50% increased Energy Shield from Equipped Shield\n40% increased Energy Shield from Equipped Focus"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-slot-evasion-dobrada-e-metade",
+  "nota": "Evasion de Helmet/Gloves/Boots dobrada e do corpo pela metade (MORE por slot)",
+  "build": {
+   "class": "Ranger",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nPatchwork Vest\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nRotted Hood\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Normal\nHunting Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Boots",
+     "text": "Rarity: Normal\nBound Boots\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Evasion",
+     "kind": "more",
+     "value": 100,
+     "source": "Custom",
+     "when": [
+      {
+       "any": [
+        {
+         "flag": "SlotName:Helmet"
+        },
+        {
+         "flag": "SlotName:Boots"
+        },
+        {
+         "flag": "SlotName:Gloves"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "stat": "Evasion",
+     "kind": "more",
+     "value": -50,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "SlotName:Body Armour"
+      }
+     ]
+    },
+    {
+     "stat": "Evasion",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "Evasion Rating from Equipped Helmet, Gloves and Boots is doubled\nEvasion Rating from Equipped Body Armour is halved\n30% increased Evasion Rating"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-slot-iron-reflexes",
+  "nota": "Evasion das peças convertida em Armour peça a peça, com o inc do slot",
+  "build": {
+   "class": "Ranger",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nRing Mail\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nRotted Hood\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Normal\nHunting Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nIronwood Targe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "IronReflexes",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "EvasionConvertToArmour",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 80,
+     "source": "Custom",
+     "when": [
+      {
+       "flag": "SlotName:Body Armour"
+      }
+     ]
+    },
+    {
+     "stat": "Evasion",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    },
+    {
+     "stat": "Armour",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "Converts all Evasion Rating to Armour\n80% increased Armour from Equipped Body Armour\n40% increased Evasion Rating\n20% increased Armour"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-slot-es-global-e-peca",
+  "nota": "Energy Shield de peça + base global + inc global",
+  "build": {
+   "class": "Sorceress",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nDruidic Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: Magic\nLazuli Ring\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+30 to maximum Energy Shield\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 35,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "35% increased maximum Energy Shield"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ }
+]

@@ -1,0 +1,529 @@
+[
+ {
+  "name": "ataque-sup-arc-cd-rapid-considered",
+  "nota": "Arc nível 10 + Controlled Destruction + Rapid Casting I + Considered Casting (multiplicador de custo, more spell damage, cast speed, sem crítico); inimigo normal nível 40. (Com o nome Spark o laboratório do PoB pega a gem do unique Earthbound, que é Triggered e recusa Considered Casting.)",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rapid Casting I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Considered Casting",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "LightningMin",
+   "LightningMax"
+  ]
+ },
+ {
+  "name": "ataque-sup-spark-crit",
+  "nota": "Spark nível 10 + Supercritical + Pinpoint Critical (chance e bônus de crítico); inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Supercritical",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Pinpoint Critical",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit"
+  ]
+ },
+ {
+  "name": "ataque-sup-spark-rejeitado",
+  "nota": "Spark nível 10 + Rapid Attacks I e Heavy Swing (não servem: exigem Attack/Melee) + Rapid Casting II; inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Rapid Attacks I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Heavy Swing",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rapid Casting II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit"
+  ]
+ },
+ {
+  "name": "ataque-sup-spark-focus-attune",
+  "nota": "Spark nível 10 + Elemental Focus + Fire Attunement (ganho de dano como fire, menos lightning); inimigo Boss nível 40 (30% de resistência)",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Focus",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Fire Attunement",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "Boss"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "LightningMin",
+   "LightningMax",
+   "FireMin",
+   "FireMax"
+  ]
+ },
+ {
+  "name": "ataque-sup-fireball-conc",
+  "nota": "Fireball nível 10, statSet 2 (Explosion) + Concentrated Area; inimigo normal nível 40. O parity.py não fixa o statSet no PoB (o bridge ignora skillPart), então os campos de dano vêm em `esperado`, medidos no PoB com tools/offence/probe.py (select_part, statSet 2) em 2026-12-23",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Concentrated Area",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "FireMin",
+   "FireMax"
+  ],
+  "esperado": {
+   "AverageDamage": 115.025,
+   "AverageHit": 115.025,
+   "FireMin": 86,
+   "FireMax": 129,
+   "TotalDPS": 95.854166666667
+  }
+ },
+ {
+  "name": "ataque-sup-boneshatter-heavy-rapid-brut",
+  "nota": "Boneshatter nível 10 + Heavy Swing + Rapid Attacks I + Brutality I, Felled Greatclub branco com 20% de qualidade; inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Heavy Swing",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rapid Attacks I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Brutality I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-sup-icestrike-armament-attune",
+  "nota": "Ice Strike nível 10, statSet 1 + Elemental Armament I + Cold Attunement, Gothic Quarterstaff branco com 20% de qualidade; inimigo normal nível 40 com 25% de resistência a cold",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Strike",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Armament I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Cold Attunement",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "enemyColdResist": 25
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-sup-fallingthunder-attune-crit",
+  "nota": "Falling Thunder nível 10, statSet 1 + Lightning Attunement + Supercritical + Rapid Attacks II, Gothic Quarterstaff branco com 20% de qualidade; inimigo normal nível 40",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Lightning Attunement",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Supercritical",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rapid Attacks II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-sup-vinearrow-closecombat",
+  "nota": "Vine Arrow nível 10, statSet 1 + Close Combat I + Deadly Poison I, Crude Bow branco com 20% de qualidade; inimigo normal nível 40, distância padrão",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Vine Arrow",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Close Combat I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Deadly Poison I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-sup-lightningarrow-longshot",
+  "nota": "Lightning Arrow nível 10, statSet 1 + Longshot I + Execute III, Crude Bow branco com 20% de qualidade; inimigo normal nível 40 a 70 unidades",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Longshot I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Execute III",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "enemyDistance": 70
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ }
+]

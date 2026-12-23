@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Compila o motor para WASM e monta ui/pkg e ui/data. Uso: ui/build.sh [--data-only]
+set -euo pipefail
+ui="$(cd "$(dirname "$0")" && pwd)"
+calc="$(dirname "$ui")"
+version="1.0"
+bindgen="0.2.130"   # igual ao wasm-bindgen de crates/calc-wasm/Cargo.toml
+
+if [ "${1:-}" != "--data-only" ]; then
+  rustup target add wasm32-unknown-unknown >/dev/null
+  if ! wasm-bindgen --version 2>/dev/null | grep -q "$bindgen"; then
+    cargo install wasm-bindgen-cli --version "$bindgen" --locked
+  fi
+  (cd "$calc" && cargo build -p calc-wasm --release --target wasm32-unknown-unknown)
+  rm -rf "$ui/pkg"
+  wasm-bindgen --target web --no-typescript --out-dir "$ui/pkg" \
+    "$calc/target/wasm32-unknown-unknown/release/calc_wasm.wasm"
+  # wasm-opt (binaryen) encolhe o .wasm em cerca de 40%. Opcional: só roda se já estiver instalado.
+  if command -v wasm-opt >/dev/null 2>&1; then
+    wasm-opt -O3 "$ui/pkg/calc_wasm_bg.wasm" -o "$ui/pkg/calc_wasm_bg.opt.wasm"
+    mv -f "$ui/pkg/calc_wasm_bg.opt.wasm" "$ui/pkg/calc_wasm_bg.wasm"
+  else
+    echo "wasm-opt não encontrado: o .wasm fica sem essa passada"
+  fi
+fi
+
+# Dados: cópia de gamedata/<versão> e do relatório do gabarito, com a lista do que existe.
+rm -rf "$ui/data"
+mkdir -p "$ui/data/$version"
+files=""
+for f in "$calc/gamedata/$version"/*.json; do
+  name="$(basename "$f")"
+  cp "$f" "$ui/data/$version/$name"
+  files="$files${files:+,}{\"name\":\"$name\",\"bytes\":$(wc -c < "$f" | tr -d ' ')}"
+done
+report=false
+if [ -f "$calc/oracle/report.json" ]; then cp "$calc/oracle/report.json" "$ui/data/report.json"; report=true; fi
+# Índices enxutos (busca de gems e árvore desenhada): ui/tools/build_index.py.
+python "$ui/tools/build_index.py" "$calc/gamedata/$version" "$ui/data/index"
+index=""
+for f in "$ui/data/index"/*.json; do [ -f "$f" ] && index="$index${index:+,}\"$(basename "$f" .json)\""; done
+printf '{"version":"%s","files":[%s],"report":%s,"index":[%s]}\n' "$version" "$files" "$report" "$index" > "$ui/data/manifest.json"
+[ -f "$ui/pkg/calc_wasm_bg.wasm" ] && echo "wasm: $(wc -c < "$ui/pkg/calc_wasm_bg.wasm" | tr -d ' ') bytes"
+echo "pronto: python \"$ui/serve.py\""

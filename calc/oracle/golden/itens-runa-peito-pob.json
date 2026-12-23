@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: RARE\nGale Shell\nTrailblazer Armour\nUnique ID: 11aa\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Iron Rune\nRune: Body Rune\nLevelReq: 59\nImplicits: 4\n{enchant}{rune}16% increased Armour, Evasion and Energy Shield\n{enchant}{rune}+30 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n60% increased Armour and Evasion\n+75 to maximum Life\n+22% to Fire Resistance\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 526,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 484,
+  "FireResist": -38,
+  "Int": 7,
+  "Life": 1021,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

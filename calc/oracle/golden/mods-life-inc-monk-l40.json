@@ -1,0 +1,36 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "20% increased maximum Life\n+50 to maximum Life\n+30 to Strength"
+  },
+  "level": 40,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "value": 20
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Life",
+    "value": 50
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Str",
+    "value": 30
+   }
+  ]
+ },
+ "fields": {
+  "Life": 744,
+  "Mana": 212,
+  "Str": 37
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+calc-core = { path = "crates/calc-core" }
+calc-base = { path = "crates/calc-base" }
+calc-offence = { path = "crates/calc-offence" }
+calc-defence = { path = "crates/calc-defence" }
+calc-minion = { path = "crates/calc-minion" }
+calc-engine = { path = "crates/calc-engine" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"

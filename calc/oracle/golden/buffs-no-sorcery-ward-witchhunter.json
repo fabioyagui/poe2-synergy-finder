@@ -1,0 +1,47 @@
+{
+ "build": {
+  "ascendancy": "Witchhunter",
+  "class": "Mercenary",
+  "level": 60,
+  "passives": [
+   38601,
+   61897
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "AverageDamage": 41.965,
+  "AverageHit": 41.965,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 9,
+  "EnergyShield": 0,
+  "Evasion": 4,
+  "FireResist": -60,
+  "LifeReserved": 0,
+  "LifeUnreserved": 758,
+  "LifeUnreservedPercent": 100,
+  "LightningResist": -60,
+  "ManaReserved": 0,
+  "ManaUnreserved": 284,
+  "ManaUnreservedPercent": 100,
+  "Speed": 0.90909090909091,
+  "Spirit": 0,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 0,
+  "TotalDPS": 38.15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

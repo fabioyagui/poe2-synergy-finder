@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Ranger",
+  "items": [
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Rare\nViper Grip\nRefined Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Evasion Rating\n+40 to Evasion Rating\nAdds 4 to 9 Physical Damage to Attacks\n+60 to Accuracy Rating\n10% increased Attack Speed\n+15 to Dexterity\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 30,
+  "EnergyShield": 0,
+  "Evasion": 322,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 870,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 7,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

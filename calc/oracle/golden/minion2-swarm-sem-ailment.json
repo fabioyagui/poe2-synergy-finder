@@ -1,0 +1,28 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Azmerian Swarms"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 15.75,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1.03,
+  "TotalDPS": 16.2225
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,6498 @@
+{
+ "source": "PoB PathOfBuilding-PoE2-0.27.0, Classes/Item.lua via tools/items/pob_oracle.lua",
+ "items": [
+  {
+   "name": "branco-maca-1m",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nMorning Star\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      41,
+      61
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.35,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-maca-1m+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nMorning Star\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      41,
+      61
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.35,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-espada-2m",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nMontante\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword13",
+   "type": "Two Hand Sword",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      80,
+      120
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.15,
+    "range": 16,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-espada-2m+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nMontante\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword13",
+   "type": "Two Hand Sword",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      80,
+      120
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.15,
+    "range": 16,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-arco",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1",
+   "type": "Bow",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      7,
+      11
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.2,
+    "range": 120,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-arco+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1",
+   "type": "Bow",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      7,
+      11
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.2,
+    "range": 120,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-besta",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nCumbrous Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow11",
+   "type": "Crossbow",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      28,
+      108
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.5,
+    "range": 120,
+    "reload_time": 0.9
+   }
+  },
+  {
+   "name": "branco-besta+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nCumbrous Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow11",
+   "type": "Crossbow",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      28,
+      108
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.5,
+    "range": 120,
+    "reload_time": 0.9
+   }
+  },
+  {
+   "name": "branco-bordao",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nSmooth Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff10",
+   "type": "Staff",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      68,
+      94
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 0,
+    "attack_rate": 1.4,
+    "range": 14,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-bordao+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nSmooth Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff10",
+   "type": "Staff",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      68,
+      94
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 0,
+    "attack_rate": 1.4,
+    "range": 14,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-lanca",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nBladed Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear11",
+   "type": "Spear",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      40,
+      74
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.5,
+    "range": 15,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-lanca+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nBladed Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear11",
+   "type": "Spear",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      40,
+      74
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.5,
+    "range": 15,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "branco-cetro",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nShrine Sceptre\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6a",
+   "type": "Sceptre",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": 100,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-cetro+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nShrine Sceptre\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6a",
+   "type": "Sceptre",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": 100,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-varinha",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nOffering Wand\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand8",
+   "type": "Wand",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-varinha+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nOffering Wand\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/Wands/FourWand8",
+   "type": "Wand",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-escudo-torre",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldStr10",
+   "type": "Shield",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 192,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": 26
+   }
+  },
+  {
+   "name": "branco-escudo-torre+bonded",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldStr10",
+   "type": "Shield",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 192,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": 26
+   }
+  },
+  {
+   "name": "branco-broquel",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nPearl Buckler\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldDex10",
+   "type": "Shield",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 139,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": 20
+   }
+  },
+  {
+   "name": "branco-broquel+bonded",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nPearl Buckler\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldDex10",
+   "type": "Shield",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 139,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": 20
+   }
+  },
+  {
+   "name": "branco-foco",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nWhorl Focus\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Focii/FourFocus10",
+   "type": "Focus",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 56,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-foco+bonded",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nWhorl Focus\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Focii/FourFocus10",
+   "type": "Focus",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 56,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-elmo-armadura",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nFierce Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStr8",
+   "type": "Helmet",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 312,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-elmo-armadura+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nFierce Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStr8",
+   "type": "Helmet",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 312,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-elmo-es",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nDesert Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetInt3Cruel",
+   "type": "Helmet",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 90,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-elmo-es+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nDesert Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetInt3Cruel",
+   "type": "Helmet",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 90,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-arm-eva",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nTrailblazer Armour\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex5Cruel",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 299,
+    "evasion": 271,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-arm-eva+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nTrailblazer Armour\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex5Cruel",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 299,
+    "evasion": 271,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-evasao",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nStrider Vest\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyDex11",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 455,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-evasao+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nStrider Vest\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyDex11",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 455,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-es",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nImperial Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyInt11",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 143,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-es+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nImperial Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyInt11",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 143,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-luvas-arm-es",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nOrnate Cuffs\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesStrInt3Cruel",
+   "type": "Gloves",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 98,
+    "evasion": 0,
+    "energy_shield": 28,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-luvas-arm-es+bonded",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nOrnate Cuffs\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesStrInt3Cruel",
+   "type": "Gloves",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 98,
+    "evasion": 0,
+    "energy_shield": 28,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-botas-eva-es",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nTreerunner Shoes\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsDexInt3Cruel",
+   "type": "Boots",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 133,
+    "energy_shield": 41,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-botas-eva-es+bonded",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nTreerunner Shoes\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsDexInt3Cruel",
+   "type": "Boots",
+   "rarity": "NORMAL",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 133,
+    "energy_shield": 41,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-elmo-sem-qualidade",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nFierce Greathelm\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStr8",
+   "type": "Helmet",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 260,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-elmo-sem-qualidade+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nFierce Greathelm\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStr8",
+   "type": "Helmet",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 260,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-q12",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +12% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStr11",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 12,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.05,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 468,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-peito-q12+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +12% (augmented)\n--------\nItem Level: 60\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStr11",
+   "type": "Body Armour",
+   "rarity": "NORMAL",
+   "quality": 12,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.05,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 468,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "branco-amuleto",
+   "slot": "Amulet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nLapis Amulet\n--------\nItem Level: 60\n--------\n+13 to Intelligence (implicit)\n",
+   "base_id": "Metadata/Items/Amulets/FourAmulet5",
+   "type": "Amulet",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 13.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-amuleto+bonded",
+   "slot": "Amulet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nLapis Amulet\n--------\nItem Level: 60\n--------\n+13 to Intelligence (implicit)\n",
+   "base_id": "Metadata/Items/Amulets/FourAmulet5",
+   "type": "Amulet",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 13.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-anel",
+   "slot": "Ring 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Normal\nTopaz Ring\n--------\nItem Level: 60\n--------\n+25% to Lightning Resistance (implicit)\n",
+   "base_id": "Metadata/Items/Rings/FourRing5",
+   "type": "Ring",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-anel+bonded",
+   "slot": "Ring 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Normal\nTopaz Ring\n--------\nItem Level: 60\n--------\n+25% to Lightning Resistance (implicit)\n",
+   "base_id": "Metadata/Items/Rings/FourRing5",
+   "type": "Ring",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-cinto",
+   "slot": "Belt",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Normal\nSinew Belt\n--------\nItem Level: 60\n--------\n+18 to Strength (implicit)\nHas 1 Charm Slot (implicit)\n",
+   "base_id": "Metadata/Items/Belts/FourBeltB3",
+   "type": "Belt",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 18.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "branco-cinto+bonded",
+   "slot": "Belt",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Normal\nSinew Belt\n--------\nItem Level: 60\n--------\n+18 to Strength (implicit)\nHas 1 Charm Slot (implicit)\n",
+   "base_id": "Metadata/Items/Belts/FourBeltB3",
+   "type": "Belt",
+   "rarity": "NORMAL",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 18.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-maca-local",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Rare\nDoom Bane\nMorning Star\n--------\nQuality: +20% (augmented)\nPhysical Damage: 100-150 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.60 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nItem Level: 70\n--------\n85% increased Physical Damage\nAdds 12 to 21 Physical Damage\nAdds 5 to 9 Fire Damage\nAdds 1 to 30 Lightning Damage\n+1.2% to Critical Hit Chance\n14% increased Attack Speed\n+25 to Strength\n+120 to Accuracy Rating\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 120.0,
+     "when": [
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      102,
+      160
+     ],
+     [
+      1,
+      30
+     ],
+     null,
+     [
+      5,
+      9
+     ],
+     null
+    ],
+    "crit_chance": 7.7,
+    "attack_rate": 1.54,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "raro-maca-local+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Rare\nDoom Bane\nMorning Star\n--------\nQuality: +20% (augmented)\nPhysical Damage: 100-150 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.60 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nItem Level: 70\n--------\n85% increased Physical Damage\nAdds 12 to 21 Physical Damage\nAdds 5 to 9 Fire Damage\nAdds 1 to 30 Lightning Damage\n+1.2% to Critical Hit Chance\n14% increased Attack Speed\n+25 to Strength\n+120 to Accuracy Rating\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 120.0,
+     "when": [
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      102,
+      160
+     ],
+     [
+      1,
+      30
+     ],
+     null,
+     [
+      5,
+      9
+     ],
+     null
+    ],
+    "crit_chance": 7.7,
+    "attack_rate": 1.54,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "raro-espada-frio-crit",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Rare\nStorm Edge\nMontante\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 10 to 17 Cold Damage\n25% increased Elemental Damage with Attacks\n+18% to Critical Damage Bonus\n8% reduced Attack Speed\nLeeches 6.5% of Physical Damage as Life\nGrants 3 Life per Enemy Hit\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword13",
+   "type": "Two Hand Sword",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "ElementalDamage",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "CritMultiplier",
+     "kind": "base",
+     "value": 18.0,
+     "when": [
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 6.5,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 3.0,
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      80,
+      120
+     ],
+     null,
+     [
+      10,
+      17
+     ],
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.06,
+    "range": 16,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "raro-espada-frio-crit+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Rare\nStorm Edge\nMontante\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 10 to 17 Cold Damage\n25% increased Elemental Damage with Attacks\n+18% to Critical Damage Bonus\n8% reduced Attack Speed\nLeeches 6.5% of Physical Damage as Life\nGrants 3 Life per Enemy Hit\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword13",
+   "type": "Two Hand Sword",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "ElementalDamage",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "CritMultiplier",
+     "kind": "base",
+     "value": 18.0,
+     "when": [
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 6.5,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 3.0,
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "flag": "MainHandAttack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      80,
+      120
+     ],
+     null,
+     [
+      10,
+      17
+     ],
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.06,
+    "range": 16,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "raro-arco",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Rare\nGale Wing\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 8 to 15 Physical Damage\n40% increased Physical Damage\n+2 to Level of all Projectile Skills\n10% increased Attack Speed\n+19 to Dexterity\n+2 to Weapon Range\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1",
+   "type": "Bow",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "GemProperty:level:projectile",
+     "kind": "base",
+     "value": 2.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 19.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      24,
+      40
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.32,
+    "range": 122,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "raro-arco+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Rare\nGale Wing\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 8 to 15 Physical Damage\n40% increased Physical Damage\n+2 to Level of all Projectile Skills\n10% increased Attack Speed\n+19 to Dexterity\n+2 to Weapon Range\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow1",
+   "type": "Bow",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "GemProperty:level:projectile",
+     "kind": "base",
+     "value": 2.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 19.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      24,
+      40
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.32,
+    "range": 122,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "raro-besta",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Rare\nBolt Thrower\nCumbrous Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Physical Damage\n12% increased Attack Speed\n15% increased Reload Speed\n+14 to Dexterity\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow11",
+   "type": "Crossbow",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      44,
+      173
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.68,
+    "range": 120,
+    "reload_time": 0.71
+   }
+  },
+  {
+   "name": "raro-besta+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Rare\nBolt Thrower\nCumbrous Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Physical Damage\n12% increased Attack Speed\n15% increased Reload Speed\n+14 to Dexterity\n",
+   "base_id": "Metadata/Items/Weapons/TwoHandWeapons/Crossbows/FourCrossbow11",
+   "type": "Crossbow",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      44,
+      173
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 5,
+    "attack_rate": 1.68,
+    "range": 120,
+    "reload_time": 0.71
+   }
+  },
+  {
+   "name": "raro-escudo",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nWall Guard\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nGrants Skill: Raise Shield\n--------\n70% increased Armour\n+55 to Armour\n18% increased Block chance\n+80 to maximum Life\n+31% to Fire Resistance\n+12% to Chaos Resistance\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldStr10",
+   "type": "Shield",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 80.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 31.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ChaosResist",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 439,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": 30
+   }
+  },
+  {
+   "name": "raro-escudo+bonded",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nWall Guard\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nGrants Skill: Raise Shield\n--------\n70% increased Armour\n+55 to Armour\n18% increased Block chance\n+80 to maximum Life\n+31% to Fire Resistance\n+12% to Chaos Resistance\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldStr10",
+   "type": "Shield",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 80.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 31.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ChaosResist",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 439,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": 30
+   }
+  },
+  {
+   "name": "raro-elmo-arm-es",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nDread Crown\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n55% increased Armour and Energy Shield\n+30 to Armour\n+18 to maximum Energy Shield\n+90 to maximum Life\n+70 to maximum Mana\n+22 to Intelligence\n+28% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStrInt4Cruel",
+   "type": "Helmet",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 90.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 70.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 22.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 28.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 337,
+    "evasion": 0,
+    "energy_shield": 113,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-elmo-arm-es+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nDread Crown\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n55% increased Armour and Energy Shield\n+30 to Armour\n+18 to maximum Energy Shield\n+90 to maximum Life\n+70 to maximum Mana\n+22 to Intelligence\n+28% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStrInt4Cruel",
+   "type": "Helmet",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 90.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 70.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 22.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 28.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 337,
+    "evasion": 0,
+    "energy_shield": 113,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-peito-eva-es",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nNight Shroud\nClandestine Jacket\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n80% increased Evasion and Energy Shield\n+45 to Evasion Rating\n+30 to maximum Energy Shield\n+110 to maximum Life\n+35 to Spirit\n+33% to Lightning Resistance\n+170 to Stun Threshold\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt9",
+   "type": "Body Armour",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 110.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 35.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 33.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 170.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 546,
+    "energy_shield": 205,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-peito-eva-es+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nNight Shroud\nClandestine Jacket\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n80% increased Evasion and Energy Shield\n+45 to Evasion Rating\n+30 to maximum Energy Shield\n+110 to maximum Life\n+35 to Spirit\n+33% to Lightning Resistance\n+170 to Stun Threshold\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyDexInt9",
+   "type": "Body Armour",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 110.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 35.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 33.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 170.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.03,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 546,
+    "energy_shield": 205,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-luvas-evasao",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nViper Grip\nRefined Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Evasion Rating\n+40 to Evasion Rating\nAdds 4 to 9 Physical Damage to Attacks\n+60 to Accuracy Rating\n10% increased Attack Speed\n+15 to Dexterity\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesDex4Cruel",
+   "type": "Gloves",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "PhysicalMin",
+     "kind": "base",
+     "value": 4.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMax",
+     "kind": "base",
+     "value": 9.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Speed",
+     "kind": "inc",
+     "value": 10.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 315,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-luvas-evasao+bonded",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nViper Grip\nRefined Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Evasion Rating\n+40 to Evasion Rating\nAdds 4 to 9 Physical Damage to Attacks\n+60 to Accuracy Rating\n10% increased Attack Speed\n+15 to Dexterity\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesDex4Cruel",
+   "type": "Gloves",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "PhysicalMin",
+     "kind": "base",
+     "value": 4.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMax",
+     "kind": "base",
+     "value": 9.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Speed",
+     "kind": "inc",
+     "value": 10.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 0,
+    "evasion": 315,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-botas",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nDusk Stride\nBastion Sabatons\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n30% increased Movement Speed\n45% increased Armour and Evasion\n+60 to maximum Life\n+25% to Fire Resistance\n+25% to Cold Resistance\n+25% to Lightning Resistance\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStrDex3Cruel",
+   "type": "Boots",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 214,
+    "evasion": 193,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-botas+bonded",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nDusk Stride\nBastion Sabatons\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n30% increased Movement Speed\n45% increased Armour and Evasion\n+60 to maximum Life\n+25% to Fire Resistance\n+25% to Cold Resistance\n+25% to Lightning Resistance\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStrDex3Cruel",
+   "type": "Boots",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 214,
+    "evasion": 193,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "raro-amuleto",
+   "slot": "Amulet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nSoul Locket\nLapis Amulet\n--------\nItem Level: 70\n--------\n+14 to Intelligence (implicit)\n--------\n+50 to Spirit\n12% increased maximum Life\n+30 to all Attributes\n25% increased maximum Energy Shield\n+15% to all Elemental Resistances\n8% increased Rarity of Items found\n+2 to Level of all Minion Skills\n",
+   "base_id": "Metadata/Items/Amulets/FourAmulet5",
+   "type": "Amulet",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 50.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "inc",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LootRarity",
+     "kind": "inc",
+     "value": 8.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "GemProperty:level:minion",
+     "kind": "base",
+     "value": 2.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-amuleto+bonded",
+   "slot": "Amulet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nSoul Locket\nLapis Amulet\n--------\nItem Level: 70\n--------\n+14 to Intelligence (implicit)\n--------\n+50 to Spirit\n12% increased maximum Life\n+30 to all Attributes\n25% increased maximum Energy Shield\n+15% to all Elemental Resistances\n8% increased Rarity of Items found\n+2 to Level of all Minion Skills\n",
+   "base_id": "Metadata/Items/Amulets/FourAmulet5",
+   "type": "Amulet",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 50.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "inc",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LootRarity",
+     "kind": "inc",
+     "value": 8.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "GemProperty:level:minion",
+     "kind": "base",
+     "value": 2.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-anel-pob",
+   "slot": "Ring 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing3",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 27.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 11.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 16.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 103.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 58.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 31.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 34.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 16.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-anel-pob+bonded",
+   "slot": "Ring 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing3",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 27.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 11.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 16.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 103.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 58.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 31.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 34.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 16.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-anel2-pob",
+   "slot": "Ring 2",
+   "slot_num": 2,
+   "bonded": false,
+   "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing4",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdDamage",
+     "kind": "inc",
+     "value": 21.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 136.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 170.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 29.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-anel2-pob+bonded",
+   "slot": "Ring 2",
+   "slot_num": 2,
+   "bonded": true,
+   "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing4",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdDamage",
+     "kind": "inc",
+     "value": 21.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 136.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 170.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 29.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-cinto",
+   "slot": "Belt",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nGrim Cord\nSinew Belt\n--------\nItem Level: 70\n--------\n+17 to Strength (implicit)\nHas 1 Charm Slot (implicit)\n--------\n+95 to maximum Life\n+140 to Armour\n20% increased Flask Life Recovery rate\n+30% to Fire Resistance\n+210 to Stun Threshold\n12% reduced Slowing Potency of Debuffs on You\n",
+   "base_id": "Metadata/Items/Belts/FourBeltB3",
+   "type": "Belt",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 17.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 95.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 140.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FlaskLifeRecoveryRate",
+     "kind": "inc",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 210.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "SlowEffectOnSelf",
+     "kind": "inc",
+     "value": -12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "raro-cinto+bonded",
+   "slot": "Belt",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nGrim Cord\nSinew Belt\n--------\nItem Level: 70\n--------\n+17 to Strength (implicit)\nHas 1 Charm Slot (implicit)\n--------\n+95 to maximum Life\n+140 to Armour\n20% increased Flask Life Recovery rate\n+30% to Fire Resistance\n+210 to Stun Threshold\n12% reduced Slowing Potency of Debuffs on You\n",
+   "base_id": "Metadata/Items/Belts/FourBeltB3",
+   "type": "Belt",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 17.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 95.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 140.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FlaskLifeRecoveryRate",
+     "kind": "inc",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 210.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "SlowEffectOnSelf",
+     "kind": "inc",
+     "value": -12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "magico-elmo",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Magic\nSturdy Fierce Greathelm of the Fox\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n--------\n40% increased Armour\n+12 to Dexterity\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStr8",
+   "type": "Helmet",
+   "rarity": "MAGIC",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 437,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "magico-elmo+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Magic\nSturdy Fierce Greathelm of the Fox\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n--------\n40% increased Armour\n+12 to Dexterity\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStr8",
+   "type": "Helmet",
+   "rarity": "MAGIC",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 437,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-peito-pob",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: RARE\nGale Shell\nTrailblazer Armour\nUnique ID: 11aa\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Iron Rune\nRune: Body Rune\nLevelReq: 59\nImplicits: 4\n{enchant}{rune}16% increased Armour, Evasion and Energy Shield\n{enchant}{rune}+30 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n60% increased Armour and Evasion\n+75 to maximum Life\n+22% to Fire Resistance\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex5Cruel",
+   "type": "Body Armour",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 75.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 22.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 526,
+    "evasion": 477,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-peito-pob+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: RARE\nGale Shell\nTrailblazer Armour\nUnique ID: 11aa\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Iron Rune\nRune: Body Rune\nLevelReq: 59\nImplicits: 4\n{enchant}{rune}16% increased Armour, Evasion and Energy Shield\n{enchant}{rune}+30 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n60% increased Armour and Evasion\n+75 to maximum Life\n+22% to Fire Resistance\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex5Cruel",
+   "type": "Body Armour",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 75.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 22.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 526,
+    "evasion": 477,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-maca-jogo",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Rare\nEmber Maul\nMorning Star\n--------\nQuality: +20% (augmented)\n--------\nSockets: S S\n--------\nItem Level: 70\n--------\n32% increased Physical Damage (rune)\nBonded: 20% increased effect of Fully Broken Armour (rune)\n--------\n50% increased Physical Damage\n+20 to Strength\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      74,
+      111
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.35,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "runa-maca-jogo+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Rare\nEmber Maul\nMorning Star\n--------\nQuality: +20% (augmented)\n--------\nSockets: S S\n--------\nItem Level: 70\n--------\n32% increased Physical Damage (rune)\nBonded: 20% increased effect of Fully Broken Armour (rune)\n--------\n50% increased Physical Damage\n+20 to Strength\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FullyBrokenArmourEffect",
+     "kind": "inc",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      74,
+      111
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.35,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "runa-elmo-jogo",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nMind Cage\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nSockets: S\n--------\nItem Level: 70\n--------\n+12% to Fire Resistance (rune)\n--------\n+40 to maximum Life\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStrInt4Cruel",
+   "type": "Helmet",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 181,
+    "evasion": 0,
+    "energy_shield": 52,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-elmo-jogo+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nMind Cage\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nSockets: S\n--------\nItem Level: 70\n--------\n+12% to Fire Resistance (rune)\n--------\n+40 to maximum Life\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStrInt4Cruel",
+   "type": "Helmet",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 181,
+    "evasion": 0,
+    "energy_shield": 52,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-botas-jogo",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Rare\nAsh Tread\nBastion Sabatons\n--------\nQuality: +20% (augmented)\n--------\nSockets: S S\n--------\nItem Level: 70\n--------\n+14% to Fire Resistance (rune)\n18% increased Armour, Evasion and Energy Shield (rune)\n--------\n+40 to maximum Life\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStrDex3Cruel",
+   "type": "Boots",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 174,
+    "evasion": 157,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-botas-jogo+bonded",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Rare\nAsh Tread\nBastion Sabatons\n--------\nQuality: +20% (augmented)\n--------\nSockets: S S\n--------\nItem Level: 70\n--------\n+14% to Fire Resistance (rune)\n18% increased Armour, Evasion and Energy Shield (rune)\n--------\n+40 to maximum Life\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStrDex3Cruel",
+   "type": "Boots",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 174,
+    "evasion": 157,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-luvas-pob",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: RARE\nStone Grip\nOrnate Cuffs\nUnique ID: 22bb\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nLevelReq: 59\nImplicits: 0\n+44 to maximum Life\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesStrInt3Cruel",
+   "type": "Gloves",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 44.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 134,
+    "evasion": 0,
+    "energy_shield": 38,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "runa-luvas-pob+bonded",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: RARE\nStone Grip\nOrnate Cuffs\nUnique ID: 22bb\nItem Level: 80\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nLevelReq: 59\nImplicits: 0\n+44 to maximum Life\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesStrInt3Cruel",
+   "type": "Gloves",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 44.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 134,
+    "evasion": 0,
+    "energy_shield": 38,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-1-brutus-lead-sprinkler",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nQuality: +14% (augmented)\nPhysical Damage: 81-122 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 50, 80 Str\n--------\nSockets: S\n--------\nItem Level: 80\n--------\n50% increased Attack Damage against Rare or Unique Enemies (rune)\nBonded: +1 to Level of all Attack Skills (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 18 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n110% increased Physical Damage\n9% increased Attack Speed\n+21 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "UNIQUE",
+   "quality": 14,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 50.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "enemy_flag": "RareOrUnique"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 21.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 5.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 10.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "16% chance to Sunder Fully Broken Armour on hit",
+    "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength"
+   ],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      81,
+      122
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.47,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "squire-1-brutus-lead-sprinkler+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nQuality: +14% (augmented)\nPhysical Damage: 81-122 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 50, 80 Str\n--------\nSockets: S\n--------\nItem Level: 80\n--------\n50% increased Attack Damage against Rare or Unique Enemies (rune)\nBonded: +1 to Level of all Attack Skills (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 18 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n110% increased Physical Damage\n9% increased Attack Speed\n+21 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "UNIQUE",
+   "quality": 14,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "GemProperty:level:attack",
+     "kind": "base",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 50.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "enemy_flag": "RareOrUnique"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 21.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 5.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 10.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "16% chance to Sunder Fully Broken Armour on hit",
+    "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength"
+   ],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      81,
+      122
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.47,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "squire-2-brutus-lead-sprinkler",
+   "slot": "Weapon 2",
+   "slot_num": 2,
+   "bonded": false,
+   "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nPhysical Damage: 67-101 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nSockets: S\n--------\nItem Level: 67\n--------\n+12 to Strength (rune)\nBonded: Adds 6 to 10 Physical Damage to Attacks (rune)\nBonded: Adds 6 to 10 Fire damage to Attacks (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 15 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n98% increased Physical Damage\n9% increased Attack Speed\n+24 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 5.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 10.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "16% chance to Sunder Fully Broken Armour on hit",
+    "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength"
+   ],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      67,
+      101
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.47,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "squire-2-brutus-lead-sprinkler+bonded",
+   "slot": "Weapon 2",
+   "slot_num": 2,
+   "bonded": true,
+   "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nPhysical Damage: 67-101 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nSockets: S\n--------\nItem Level: 67\n--------\n+12 to Strength (rune)\nBonded: Adds 6 to 10 Physical Damage to Attacks (rune)\nBonded: Adds 6 to 10 Fire damage to Attacks (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 15 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n98% increased Physical Damage\n9% increased Attack Speed\n+24 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandMaces/FourOneHandMace9",
+   "type": "One Hand Mace",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "PhysicalMin",
+     "kind": "base",
+     "value": 6.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMax",
+     "kind": "base",
+     "value": 10.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 6.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 10.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 5.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 10.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 25
+     },
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "16% chance to Sunder Fully Broken Armour on hit",
+    "Hits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength"
+   ],
+   "partial": [],
+   "weapon": {
+    "damage": [
+     [
+      67,
+      101
+     ],
+     null,
+     null,
+     null,
+     null
+    ],
+    "crit_chance": 6.5,
+    "attack_rate": 1.47,
+    "range": 13,
+    "reload_time": null
+   }
+  },
+  {
+   "name": "squire-3-crown-of-eyes",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Unique\nCrown of Eyes\nVermeil Circlet\n--------\nEnergy Shield: 150 (augmented)\n--------\nRequires: Level 45, 64 Int\n--------\nSockets: S\n--------\nItem Level: 80\n--------\n+12 to Strength (rune)\nBonded: +20 to maximum Life (rune)\nBonded: +20 to maximum Mana (rune)\n--------\n121% increased Energy Shield\n+218 to Accuracy Rating\n+14 to all Attributes\n-11% to Fire Resistance\nIncreases and Reductions to Spell damage also apply to Attacks\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetInt7",
+   "type": "Helmet",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 218.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": -11.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "SpellDamageAppliesToAttacks",
+     "kind": "flag",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ImprovedSpellDamageAppliesToAttacks: tipo MAX (ImprovedSpellDamageAppliesToAttacks)"
+   ],
+   "lines_not_read": [],
+   "partial": [
+    {
+     "line": "Increases and Reductions to Spell damage also apply to Attacks",
+     "mods": [
+      {
+       "stat": "SpellDamageAppliesToAttacks",
+       "kind": "flag",
+       "value": 1.0,
+       "when": [],
+       "per": null,
+       "target": "own"
+      }
+     ]
+    }
+   ],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 150,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-3-crown-of-eyes+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Unique\nCrown of Eyes\nVermeil Circlet\n--------\nEnergy Shield: 150 (augmented)\n--------\nRequires: Level 45, 64 Int\n--------\nSockets: S\n--------\nItem Level: 80\n--------\n+12 to Strength (rune)\nBonded: +20 to maximum Life (rune)\nBonded: +20 to maximum Mana (rune)\n--------\n121% increased Energy Shield\n+218 to Accuracy Rating\n+14 to all Attributes\n-11% to Fire Resistance\nIncreases and Reductions to Spell damage also apply to Attacks\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetInt7",
+   "type": "Helmet",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 218.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": -11.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "SpellDamageAppliesToAttacks",
+     "kind": "flag",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ImprovedSpellDamageAppliesToAttacks: tipo MAX (ImprovedSpellDamageAppliesToAttacks)"
+   ],
+   "lines_not_read": [],
+   "partial": [
+    {
+     "line": "Increases and Reductions to Spell damage also apply to Attacks",
+     "mods": [
+      {
+       "stat": "SpellDamageAppliesToAttacks",
+       "kind": "flag",
+       "value": 1.0,
+       "when": [],
+       "per": null,
+       "target": "own"
+      }
+     ]
+    }
+   ],
+   "armour": {
+    "armour": 0,
+    "evasion": 0,
+    "energy_shield": 150,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-4-irongrasp",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Unique\nIrongrasp\nKnight Armour\n--------\nQuality: +20% (augmented)\nArmour: 484 (augmented)\nEvasion Rating: 437 (augmented)\n--------\nRequires: Level 45, 41 Str, 41 Dex\n--------\nSockets: S S\n--------\nItem Level: 81\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\n107% increased Armour and Evasion\n+100 to Strength\n+112 to Stun Threshold\nIron Grip\nIron Will\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex7",
+   "type": "Body Armour",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 100.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 112.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 1.0,
+     "when": [
+      {
+       "mod_flag": "Spell"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 2
+     },
+     "target": "own"
+    },
+    {
+     "stat": "NoStrBonusToLife",
+     "kind": "flag",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 1.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "mod_flag": "Projectile"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 2
+     },
+     "target": "own"
+    },
+    {
+     "stat": "NoStrBonusToLife",
+     "kind": "flag",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 484,
+    "evasion": 437,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-4-irongrasp+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Unique\nIrongrasp\nKnight Armour\n--------\nQuality: +20% (augmented)\nArmour: 484 (augmented)\nEvasion Rating: 437 (augmented)\n--------\nRequires: Level 45, 41 Str, 41 Dex\n--------\nSockets: S S\n--------\nItem Level: 81\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\n107% increased Armour and Evasion\n+100 to Strength\n+112 to Stun Threshold\nIron Grip\nIron Will\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex7",
+   "type": "Body Armour",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 100.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 112.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 1.0,
+     "when": [
+      {
+       "mod_flag": "Spell"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 2
+     },
+     "target": "own"
+    },
+    {
+     "stat": "NoStrBonusToLife",
+     "kind": "flag",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 1.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "mod_flag": "Projectile"
+      }
+     ],
+     "per": {
+      "stat": "Str",
+      "div": 2
+     },
+     "target": "own"
+    },
+    {
+     "stat": "NoStrBonusToLife",
+     "kind": "flag",
+     "value": 1.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 484,
+    "evasion": 437,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-5-blueflame-bracers",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\n--------\nQuality: +20% (augmented)\nArmour: 141 (augmented)\nEnergy Shield: 43 (augmented)\n--------\nRequires: Level 33, 24 Str, 24 Int\n--------\nSockets: S S\n--------\nItem Level: 79\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\nGrants Skill: Level 18 Frostflame\n--------\n140% increased Armour and Energy Shield\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\n+30% to Cold Resistance\nCold Damage from Hits also Contributes to Flammability and Ignite Magnitudes\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesStrInt3",
+   "type": "Gloves",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireDamageConvertToCold",
+     "kind": "base",
+     "value": 100.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 29.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 141,
+    "evasion": 0,
+    "energy_shield": 43,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-5-blueflame-bracers+bonded",
+   "slot": "Gloves",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\n--------\nQuality: +20% (augmented)\nArmour: 141 (augmented)\nEnergy Shield: 43 (augmented)\n--------\nRequires: Level 33, 24 Str, 24 Int\n--------\nSockets: S S\n--------\nItem Level: 79\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\nGrants Skill: Level 18 Frostflame\n--------\n140% increased Armour and Energy Shield\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\n+30% to Cold Resistance\nCold Damage from Hits also Contributes to Flammability and Ignite Magnitudes\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Gloves/FourGlovesStrInt3",
+   "type": "Gloves",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireDamageConvertToCold",
+     "kind": "base",
+     "value": 100.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 29.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 141,
+    "evasion": 0,
+    "energy_shield": 43,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-6-trampletoe",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: Unique\nTrampletoe\nTrimmed Greaves\n--------\nArmour: 193 (augmented)\n--------\nRequires: Level 50, 57 Str\n--------\nSockets: S\n--------\nItem Level: 79\n--------\n+25% to Fire Resistance (enchant)\n--------\n5% increased Movement Speed (rune)\nBonded: 10% increased Cooldown Recovery Rate (rune)\n--------\n20% increased Movement Speed\n72% increased Armour\n50% increased Attribute Requirements\nDeal 30% of Overkill damage to enemies within 2 metres of the enemy killed\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStr4",
+   "type": "Boots",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [
+    "Deal 30% of Overkill damage to enemies within 2 metres of the enemy killed"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 193,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "squire-6-trampletoe+bonded",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: Unique\nTrampletoe\nTrimmed Greaves\n--------\nArmour: 193 (augmented)\n--------\nRequires: Level 50, 57 Str\n--------\nSockets: S\n--------\nItem Level: 79\n--------\n+25% to Fire Resistance (enchant)\n--------\n5% increased Movement Speed (rune)\nBonded: 10% increased Cooldown Recovery Rate (rune)\n--------\n20% increased Movement Speed\n72% increased Armour\n50% increased Attribute Requirements\nDeal 30% of Overkill damage to enemies within 2 metres of the enemy killed\n--------\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStr4",
+   "type": "Boots",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "CooldownRecovery",
+     "kind": "inc",
+     "value": 10.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [
+    "Deal 30% of Overkill damage to enemies within 2 metres of the enemy killed"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 193,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "knight-1-aegis-aurora",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: UNIQUE\nAegis Aurora\nDeified Crest Shield\nArmour: 433\nEnergy Shield: 120\nUnique ID: 3305b07bf4b1c6a745228a9ffca009ff97869301881fffba135a0e3d628c9855\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 65\nImplicits: 4\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\nGrants Skill: Raise Shield\n222% increased Armour and Energy Shield\n+5% to Maximum Cold Resistance\n+17% to all Elemental Resistances\nRecover Energy Shield equal to 2% of Armour over 4 seconds when you Block\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldStrInt11",
+   "type": "Shield",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResistMax",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 17.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.015,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [
+    "Recover Energy Shield equal to 2% of Armour over 4 seconds when you Block"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 406,
+    "evasion": 0,
+    "energy_shield": 112,
+    "ward": 0,
+    "block_chance": 25
+   }
+  },
+  {
+   "name": "knight-1-aegis-aurora+bonded",
+   "slot": "Weapon 2",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: UNIQUE\nAegis Aurora\nDeified Crest Shield\nArmour: 433\nEnergy Shield: 120\nUnique ID: 3305b07bf4b1c6a745228a9ffca009ff97869301881fffba135a0e3d628c9855\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 65\nImplicits: 4\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\nGrants Skill: Raise Shield\n222% increased Armour and Energy Shield\n+5% to Maximum Cold Resistance\n+17% to all Elemental Resistances\nRecover Energy Shield equal to 2% of Armour over 4 seconds when you Block\n",
+   "base_id": "Metadata/Items/Armours/Shields/FourShieldStrInt11",
+   "type": "Shield",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResistMax",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 17.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.015,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [
+    "Recover Energy Shield equal to 2% of Armour over 4 seconds when you Block"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 406,
+    "evasion": 0,
+    "energy_shield": 112,
+    "ward": 0,
+    "block_chance": 25
+   }
+  },
+  {
+   "name": "knight-2-behemoth-breaker",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nBase Type Id: Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c\nSpirit: 100\nUnique ID: 46e90e1f8b0b63d34d84ee2b3743a7916ccb8dc38252a7ec1ea970f7c469b998\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Cat Idol\nLevelReq: 26\nImplicits: 3\n{enchant}{rune}Allies in your Presence have 14% increased Critical Hit Chance\n{enchant}{rune}Bonded: 25% increased Critical Hit Chance while Shapeshifted\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Allies in your Presence Regenerate 15.2 Life per second\nAllies in your Presence have 19% increased Attack Speed\nAllies in your Presence have +16% to all Elemental Resistances\n+4 to Level of all Minion Skills\n{desecrated}Allies in your Presence deal 15 to 22 added Attack Fire Damage\n{crafted}Allies in your Presence deal 91% increased Damage\nSanctified\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c",
+   "type": "Sceptre",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": 100,
+   "mods": [
+    {
+     "stat": "CritChance",
+     "kind": "inc",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "LifeRegen",
+     "kind": "base",
+     "value": 15.2,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "Speed",
+     "kind": "inc",
+     "value": 19.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 16.0,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "GemProperty:level:minion",
+     "kind": "base",
+     "value": 4.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 15.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 22.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 91.0,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-2-behemoth-breaker+bonded",
+   "slot": "Weapon 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nBase Type Id: Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c\nSpirit: 100\nUnique ID: 46e90e1f8b0b63d34d84ee2b3743a7916ccb8dc38252a7ec1ea970f7c469b998\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Cat Idol\nLevelReq: 26\nImplicits: 3\n{enchant}{rune}Allies in your Presence have 14% increased Critical Hit Chance\n{enchant}{rune}Bonded: 25% increased Critical Hit Chance while Shapeshifted\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Allies in your Presence Regenerate 15.2 Life per second\nAllies in your Presence have 19% increased Attack Speed\nAllies in your Presence have +16% to all Elemental Resistances\n+4 to Level of all Minion Skills\n{desecrated}Allies in your Presence deal 15 to 22 added Attack Fire Damage\n{crafted}Allies in your Presence deal 91% increased Damage\nSanctified\n",
+   "base_id": "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c",
+   "type": "Sceptre",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": 100,
+   "mods": [
+    {
+     "stat": "CritChance",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [
+      {
+       "flag": "Shapeshifted"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "CritChance",
+     "kind": "inc",
+     "value": 14.0,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "LifeRegen",
+     "kind": "base",
+     "value": 15.2,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "Speed",
+     "kind": "inc",
+     "value": 19.0,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 16.0,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "GemProperty:level:minion",
+     "kind": "base",
+     "value": 4.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 15.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 22.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "minion"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 91.0,
+     "when": [],
+     "per": null,
+     "target": "minion"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-3-gloom-finger",
+   "slot": "Ring 2",
+   "slot_num": 2,
+   "bonded": false,
+   "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing3",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 27.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 11.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 16.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 103.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 58.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 31.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 34.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 16.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-3-gloom-finger+bonded",
+   "slot": "Ring 2",
+   "slot_num": 2,
+   "bonded": true,
+   "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing3",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 27.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMin",
+     "kind": "base",
+     "value": 11.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireMax",
+     "kind": "base",
+     "value": 16.0,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 103.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 58.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 31.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 34.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 16.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-4-beast-spiral",
+   "slot": "Ring 1",
+   "slot_num": 1,
+   "bonded": false,
+   "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing4",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdDamage",
+     "kind": "inc",
+     "value": 21.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 136.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 170.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 29.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-4-beast-spiral+bonded",
+   "slot": "Ring 1",
+   "slot_num": 1,
+   "bonded": true,
+   "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Rings/FourRing4",
+   "type": "Ring",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdDamage",
+     "kind": "inc",
+     "value": 21.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 136.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 170.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 29.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 40.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-10-the-hallowed-monarch",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: UNIQUE\nThe Hallowed Monarch\nLavish Crown\nArmour: 491\nEnergy Shield: 141\nUnique ID: b82207b304bfb212928045f26b634580672c0b6e64fb462d92afd2077773529f\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 52\nImplicits: 5\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n{enchant}+81 to Accuracy Rating\nGrants Skill: Level 18 Holyflame Link\n180% increased Armour and Energy Shield\n+15 to all Attributes\n+10% to all Elemental Resistances\n50% increased Light Radius\nOn Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStrInt7",
+   "type": "Helmet",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 81.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 10.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightRadius",
+     "kind": "inc",
+     "value": 50.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 507,
+    "evasion": 0,
+    "energy_shield": 144,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "knight-10-the-hallowed-monarch+bonded",
+   "slot": "Helmet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: UNIQUE\nThe Hallowed Monarch\nLavish Crown\nArmour: 491\nEnergy Shield: 141\nUnique ID: b82207b304bfb212928045f26b634580672c0b6e64fb462d92afd2077773529f\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 52\nImplicits: 5\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n{enchant}+81 to Accuracy Rating\nGrants Skill: Level 18 Holyflame Link\n180% increased Armour and Energy Shield\n+15 to all Attributes\n+10% to all Elemental Resistances\n50% increased Light Radius\nOn Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/Helmets/FourHelmetStrInt7",
+   "type": "Helmet",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 81.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ElementalResist",
+     "kind": "base",
+     "value": 10.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightRadius",
+     "kind": "inc",
+     "value": 50.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 507,
+    "evasion": 0,
+    "energy_shield": 144,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "knight-11-oblivion-cord",
+   "slot": "Belt",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: RARE\nOblivion Cord\nPlate Belt\nCharm Slots: 2\nUnique ID: 442a6e63ecf18a2c950620b3f9b43c9b1da8f3991a3f3dd08ac4e10b3234e363\nItem Level: 83\nLevelReq: 24\nImplicits: 3\n+146 to Armour\nHas 2 Charm Slots\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Grants Skill: Purity of Lightning\n{fractured}24 to 39 Physical Thorns damage\n+241 to Armour\n+172 to maximum Life\n+30 to Strength\n+39% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Belts/FourBelt5",
+   "type": "Belt",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 146.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMin",
+     "kind": "base",
+     "value": 24.0,
+     "when": [
+      {
+       "mod_flag": "Thorns"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMax",
+     "kind": "base",
+     "value": 39.0,
+     "when": [
+      {
+       "mod_flag": "Thorns"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 241.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 172.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 39.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)",
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-11-oblivion-cord+bonded",
+   "slot": "Belt",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: RARE\nOblivion Cord\nPlate Belt\nCharm Slots: 2\nUnique ID: 442a6e63ecf18a2c950620b3f9b43c9b1da8f3991a3f3dd08ac4e10b3234e363\nItem Level: 83\nLevelReq: 24\nImplicits: 3\n+146 to Armour\nHas 2 Charm Slots\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Grants Skill: Purity of Lightning\n{fractured}24 to 39 Physical Thorns damage\n+241 to Armour\n+172 to maximum Life\n+30 to Strength\n+39% to Cold Resistance\n",
+   "base_id": "Metadata/Items/Belts/FourBelt5",
+   "type": "Belt",
+   "rarity": "RARE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 146.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMin",
+     "kind": "base",
+     "value": 24.0,
+     "when": [
+      {
+       "mod_flag": "Thorns"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalMax",
+     "kind": "base",
+     "value": 39.0,
+     "when": [
+      {
+       "mod_flag": "Thorns"
+      }
+     ],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 241.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 172.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 30.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "ColdResist",
+     "kind": "base",
+     "value": 39.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)",
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-12-the-fallen-formation",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: UNIQUE\nThe Fallen Formation\nLamellar Mail\nArmour: 525\nEvasion: 475\nUnique ID: d847376ee42866a660b832534dcea9ea3aacbdf61135900cdf645016c3a0024a\nItem Level: 82\nQuality: 20\nSockets: S S\nRune: The Greatwolf's Rune of Willpower\nRune: Rabbit Idol\nLevelReq: 52\nImplicits: 6\n{enchant}{rune}12% increased Rarity of Items found\n{enchant}{rune}15% of Damage is taken from Mana before Life\n{enchant}{rune}Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies\n{enchant}{rune}Bonded: 8% of Maximum Life Converted to Energy Shield\n15% increased Cooldown Recovery Rate\nGrants Skill: Level 18 Enduring Legacy\n97% increased Armour and Evasion\n+60 to Spirit\n+20 to Strength and Dexterity\n11.2 Life Regeneration per second\nAllies in your Presence gain 15% of the total Armour on your equipped Armour Items\nAllies in your Presence gain 15% of the total Evasion on your equipped Armour Items\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex9",
+   "type": "Body Armour",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "LootRarity",
+     "kind": "inc",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "DamageTakenFromManaBeforeLife",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "CooldownRecovery",
+     "kind": "inc",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StrDex",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LifeRegen",
+     "kind": "base",
+     "value": 11.2,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "Allies in your Presence gain 15% of the total Armour on your equipped Armour Items",
+    "Allies in your Presence gain 15% of the total Evasion on your equipped Armour Items"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 544,
+    "evasion": 492,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "knight-12-the-fallen-formation+bonded",
+   "slot": "Body Armour",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: UNIQUE\nThe Fallen Formation\nLamellar Mail\nArmour: 525\nEvasion: 475\nUnique ID: d847376ee42866a660b832534dcea9ea3aacbdf61135900cdf645016c3a0024a\nItem Level: 82\nQuality: 20\nSockets: S S\nRune: The Greatwolf's Rune of Willpower\nRune: Rabbit Idol\nLevelReq: 52\nImplicits: 6\n{enchant}{rune}12% increased Rarity of Items found\n{enchant}{rune}15% of Damage is taken from Mana before Life\n{enchant}{rune}Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies\n{enchant}{rune}Bonded: 8% of Maximum Life Converted to Energy Shield\n15% increased Cooldown Recovery Rate\nGrants Skill: Level 18 Enduring Legacy\n97% increased Armour and Evasion\n+60 to Spirit\n+20 to Strength and Dexterity\n11.2 Life Regeneration per second\nAllies in your Presence gain 15% of the total Armour on your equipped Armour Items\nAllies in your Presence gain 15% of the total Evasion on your equipped Armour Items\nCorrupted\n",
+   "base_id": "Metadata/Items/Armours/BodyArmours/FourBodyStrDex9",
+   "type": "Body Armour",
+   "rarity": "UNIQUE",
+   "quality": 20,
+   "corrupted": true,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "LifeConvertToEnergyShield",
+     "kind": "base",
+     "value": 8.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LootRarity",
+     "kind": "inc",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "DamageTakenFromManaBeforeLife",
+     "kind": "base",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "CooldownRecovery",
+     "kind": "inc",
+     "value": 15.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 60.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StrDex",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LifeRegen",
+     "kind": "base",
+     "value": 11.2,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "base",
+     "value": -0.04,
+     "when": [
+      {
+       "not": {
+        "flag": "IgnoreMovementPenalties"
+       }
+      }
+     ],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "ExtraSkill: tipo LIST (ExtraSkill)"
+   ],
+   "lines_not_read": [
+    "Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies",
+    "Allies in your Presence gain 15% of the total Armour on your equipped Armour Items",
+    "Allies in your Presence gain 15% of the total Evasion on your equipped Armour Items"
+   ],
+   "partial": [],
+   "armour": {
+    "armour": 544,
+    "evasion": 492,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "knight-13-astramentis",
+   "slot": "Amulet",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: UNIQUE\nAstramentis\nStellar Amulet\nUnique ID: 3cc16fa7b6ff87af6b767b7c7418367e3da2adc54ab2643a17ae5c6ed2d923ee\nItem Level: 79\nLevelReq: 24\nImplicits: 2\n{enchant}Allocates Gigantic Following\n+5 to all Attributes\n+82 to all Attributes\n-4 Physical Damage taken from Attack Hits\n",
+   "base_id": "Metadata/Items/Amulets/FourAmulet8",
+   "type": "Amulet",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalDamageTakenFromAttacks",
+     "kind": "base",
+     "value": -4.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "GrantedPassive: tipo LIST (GrantedPassive)"
+   ],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-13-astramentis+bonded",
+   "slot": "Amulet",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: UNIQUE\nAstramentis\nStellar Amulet\nUnique ID: 3cc16fa7b6ff87af6b767b7c7418367e3da2adc54ab2643a17ae5c6ed2d923ee\nItem Level: 79\nLevelReq: 24\nImplicits: 2\n{enchant}Allocates Gigantic Following\n+5 to all Attributes\n+82 to all Attributes\n-4 Physical Damage taken from Attack Hits\n",
+   "base_id": "Metadata/Items/Amulets/FourAmulet8",
+   "type": "Amulet",
+   "rarity": "UNIQUE",
+   "quality": 0,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 5.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Int",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "All",
+     "kind": "base",
+     "value": 82.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "PhysicalDamageTakenFromAttacks",
+     "kind": "base",
+     "value": -4.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [
+    "GrantedPassive: tipo LIST (GrantedPassive)"
+   ],
+   "lines_not_read": [],
+   "partial": []
+  },
+  {
+   "name": "knight-14-maelstrom-trail",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": false,
+   "text": "Rarity: RARE\nMaelstrom Trail\nOrnate Greaves\nArmour: 590\nUnique ID: b95c57dabe3c0cba6e1619e9537999f649f13999f8cf76226d0a2ff0bd4a1bec\nItem Level: 81\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 70\nImplicits: 3\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n25% increased Movement Speed\n92% increased Armour\n+45 to maximum Mana\n+24% to Fire Resistance\n+37% to Lightning Resistance\n+176 to Stun Threshold\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStr4Endgame",
+   "type": "Boots",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 45.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 37.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 176.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 590,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  },
+  {
+   "name": "knight-14-maelstrom-trail+bonded",
+   "slot": "Boots",
+   "slot_num": null,
+   "bonded": true,
+   "text": "Rarity: RARE\nMaelstrom Trail\nOrnate Greaves\nArmour: 590\nUnique ID: b95c57dabe3c0cba6e1619e9537999f649f13999f8cf76226d0a2ff0bd4a1bec\nItem Level: 81\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 70\nImplicits: 3\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n25% increased Movement Speed\n92% increased Armour\n+45 to maximum Mana\n+24% to Fire Resistance\n+37% to Lightning Resistance\n+176 to Stun Threshold\n",
+   "base_id": "Metadata/Items/Armours/Boots/FourBootsStr4Endgame",
+   "type": "Boots",
+   "rarity": "RARE",
+   "quality": 20,
+   "corrupted": false,
+   "spirit": null,
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 20.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 12.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 25.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "Mana",
+     "kind": "base",
+     "value": 45.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "FireResist",
+     "kind": "base",
+     "value": 24.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "LightningResist",
+     "kind": "base",
+     "value": 37.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    },
+    {
+     "stat": "StunThreshold",
+     "kind": "base",
+     "value": 176.0,
+     "when": [],
+     "per": null,
+     "target": "own"
+    }
+   ],
+   "unfit": [],
+   "lines_not_read": [],
+   "partial": [],
+   "armour": {
+    "armour": 590,
+    "evasion": 0,
+    "energy_shield": 0,
+    "ward": 0,
+    "block_chance": null
+   }
+  }
+ ]
+}

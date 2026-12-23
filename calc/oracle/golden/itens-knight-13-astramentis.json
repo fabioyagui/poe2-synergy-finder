@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: UNIQUE\nAstramentis\nStellar Amulet\nUnique ID: 3cc16fa7b6ff87af6b767b7c7418367e3da2adc54ab2643a17ae5c6ed2d923ee\nItem Level: 79\nLevelReq: 24\nImplicits: 2\n{enchant}Allocates Gigantic Following\n+5 to all Attributes\n+82 to all Attributes\n-4 Physical Damage taken from Attack Hits\n"
+   }
+  ],
+  "level": 90
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 94,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 94,
+  "Life": 1300,
+  "LightningResist": -60,
+  "Mana": 578,
+  "Spirit": 0,
+  "Str": 102,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

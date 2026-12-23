@@ -1,0 +1,342 @@
+[
+ {
+  "name": "buffs-elemental-weakness-arc",
+  "nota": "Arc + Elemental Weakness nível 10 em outro grupo: -49 de resistência elemental no inimigo (normal, 0 de resistência)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Elemental Weakness",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "EnemyCurseLimit",
+   "EnemyMarkLimit",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "buffs-elemental-weakness-pinnacle",
+  "nota": "o mesmo contra Pinnacle (50 de resistência; o PoB não reduz o efeito de curse em chefe no PoE 2)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Elemental Weakness",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "buffs-blasphemy-elemental-weakness",
+  "nota": "Blasphemy nível 10 com Elemental Weakness: curse como aura com 46% less efeito, 60 de Spirit",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Blasphemy",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Weakness",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "buffs-blasphemy-heightened-curse",
+  "nota": "Blasphemy + Elemental Weakness + Heightened Curse: 25% de efeito de curse e multiplicador de reserva 140% (84 de Spirit)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Blasphemy",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Weakness",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Heightened Curse",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "buffs-duas-curses-limite-1",
+  "nota": "Elemental Weakness e Vulnerability em grupos separados com limite de 1 curse: o PoB escolhe pela prioridade",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Vulnerability",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Elemental Weakness",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "buffs-freezing-mark-arc",
+  "nota": "Arc + Freezing Mark nível 10: o PoB aplica o buff de dano extra de cold da mark",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Freezing Mark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "EnemyMarkLimit"
+  ]
+ },
+ {
+  "name": "buffs-snipers-mark-despair",
+  "nota": "Sniper's Mark e Despair com Arc (chaos e crítico não mudam o Arc; conferem que nada estranho é aplicado)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Sniper's Mark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Despair",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance"
+  ]
+ }
+]

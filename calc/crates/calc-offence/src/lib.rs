@@ -1,0 +1,36 @@
+//! Parte Ataque: dano da skill selecionada, para qualquer ator.
+//!
+//! API pública (CONTRATO.md, "Formatos", seção Ataque):
+//! - `build_active_skill(env, ator, &SkillGroup, parte) -> ActiveSkill`: monta a skill de um grupo de gems;
+//! - `calc_skill(env, ator, &ActiveSkill) -> SkillOutput`: calcula sem escrever no ambiente;
+//! - `SkillOutput::apply(env, ator)`: grava os campos na saída do ator.
+//! Os módulos do jogador só chamam essas funções com `build.skills[build.main.group]`.
+mod ailment;
+mod calc;
+mod charges;
+mod config;
+mod convert;
+mod cost;
+mod exposure;
+mod predamage;
+mod rage;
+pub mod db;
+mod ids;
+mod setup;
+mod skill;
+
+pub use calc::{calc_skill, SkillOutput};
+pub use charges::apply_charges;
+// Acréscimo da parte Buffs: quem monta buffs traduz os mods `GlobalEffect` com o mesmo conversor.
+pub use convert::{convert, Converted};
+pub use setup::{enemy_level, Boss};
+pub use skill::{
+    build_active_skill, build_active_skill_for, can_support, gem_property_bonus, instance_stats, type_expression_matches, weapon_of, ActiveSkill, SupportRef,
+    WeaponData, DMG,
+};
+
+use calc_core::Module;
+
+pub fn modules() -> Vec<Box<dyn Module>> {
+    vec![Box::new(setup::Inherent), Box::new(charges::Charges), Box::new(setup::MainSkill)]
+}

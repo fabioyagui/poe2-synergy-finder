@@ -1,0 +1,235 @@
+//! Atributos, Life e Mana de um minion, e os números do bando.
+use crate::{LIFE_UNKNOWN, MANA_UNKNOWN, SUMMON_TYPE};
+use calc_core::{stat, ActorId, ActorKind, Env, Mod, ModKind, Module, StatId, Target};
+
+/// `round` do PoB (`Modules/Common.lua`): metade para cima.
+pub fn round(v: f64) -> f64 {
+    (v + 0.5).floor()
+}
+
+/// `modDB:More`: o PoB arredonda o produto a 2 casas (`ModDB:MoreInternal`).
+fn more(env: &Env, a: ActorId, s: StatId) -> f64 {
+    (env.more(a, s) * 100.0 + 0.5).floor() / 100.0
+}
+
+/// Stat do minion com a quantidade que a skill que o invoca dá (soma dos stats de limite dela).
+pub const LIMIT_FROM_SKILL: &str = "MinionLimitFromSkill";
+/// Prefixo do stat-marca que diz o nome do limite do monstro no PoB (`MinionLimitStat:ActiveSkeletonLimit`).
+pub const LIMIT_STAT: &str = "MinionLimitStat:";
+/// Stat do minion: quantas cópias da gem estão ativas (`count`), só em skill `MultipleReservation`.
+/// Prefixo do `per` que conta no dono (`tools/minion/build_statmap.py`, `inner_mod`).
+const OWNER: &str = "Owner:";
+pub const GEM_COUNT: &str = "MinionGemCount";
+/// Saída que marca o minion como pronto: todo módulo que roda em minion a lê, para rodar depois de `Ready`.
+pub const READY: &str = "MinionReady";
+
+/// Primeiro módulo a rodar num minion. Traz do dono os modificadores para minions (`MinionModifier` do PoB,
+/// `addMinionModifiers` em `Modules/CalcPerform.lua`) e fecha a quantidade. Fica no `run`, não no `setup`, para
+/// enxergar o que os outros `setup` puseram no dono (itens, skills).
+pub struct Ready;
+
+impl Module for Ready {
+    fn name(&self) -> &'static str {
+        "minion-ready"
+    }
+    fn writes(&self) -> &'static [&'static str] {
+        &[READY]
+    }
+    fn applies_to(&self, kind: ActorKind) -> bool {
+        kind == ActorKind::Minion
+    }
+    fn run(&self, env: &mut Env, a: ActorId) {
+        let Some(owner) = env.actor(a).parent else { return };
+        // As condições (`when`) passam a ser avaliadas no minion; `SummonSkillType:<tipo>` já está ligada nele.
+        let given: Vec<Mod> = env.actor(owner).mods.for_target(Target::Minion).cloned().collect();
+        for mut m in given {
+            m.target = Target::Own;
+            env.add_mod(a, m);
+        }
+        // Contador do dono (`actor = "player"` / `actor = "parent"` nas tags `Multiplier` e `PerStat` do PoB: "per Idol
+        // in your Equipment", "Every Rage also grants you ...", "1% attack speed per N player Dexterity"): o `per` lê a
+        // saída de quem tem o mod, então o valor do dono é copiado para a saída do minion com o prefixo `Owner:`. Sem
+        // o contador calculado no dono a linha vale 0 e fica anotada.
+        let wanted: Vec<(String, String, String)> = {
+            let db = &env.actor(a).mods;
+            let mut list: Vec<(String, String, String)> = db.stats().flat_map(|s| db.peek(s).iter())
+                .filter_map(|m| m.per.as_ref().map(|p| (p.stat.name(), m.stat.name(), m.source.clone())))
+                .filter(|(per, _, _)| per.starts_with(OWNER))
+                .collect();
+            list.sort();
+            list.dedup_by(|x, y| x.0 == y.0);
+            list
+        };
+        for (name, stat, source) in wanted {
+            match env.get(owner, StatId::of(&name[OWNER.len()..])) {
+                Some(v) => env.set(a, StatId::of(&name), v),
+                None => env.note_unmodelled(&source, &format!("{stat}: o dono não tem {} calculado; a linha vale 0", &name[OWNER.len()..])),
+            }
+        }
+        // `doActorMisc` (Modules/CalcPerform.lua): "Gigantic" (Hulking Minions) dá 20% more Life e 20% more Damage.
+        if env.flag(a, StatId::of("Gigantic")) {
+            env.add_mod(a, Mod::new(stat!("Life"), ModKind::More, 20.0, "Gigantic"));
+            env.add_mod(a, Mod::new(stat!("Damage"), ModKind::More, 20.0, "Gigantic"));
+        }
+        // Quantidade. `output.ActiveMinionLimit` do PoB (Modules/CalcOffence.lua, "Calculate skill type stats"):
+        // `floor(Override(limite) or val(skillModList, limite) + val(skillModList, "ActiveMinionLimit"))`, com o limite
+        // do monstro (`minionData.limit`); `val` = base × (1 + inc) × more. Skill `MultipleReservation` (esqueletos,
+        // espectros) não tem stat de limite: cada cópia ativa da gem (`count`) é um minion.
+        let limit: Option<String> = env.actor(a).mods.stats().map(|s| s.name()).find(|n| n.starts_with(LIMIT_STAT));
+        let copies = env.sum(a, StatId::of(GEM_COUNT), ModKind::Base);
+        let mut count = 0.0;
+        if let Some(name) = &limit {
+            let limit = StatId::of(&name[LIMIT_STAT.len()..]);
+            let _ = env.flag(a, StatId::of(name));
+            let q = env.query(owner);
+            let db = &env.actor(owner).mods;
+            let val = |stat: StatId, extra: f64| (db.sum(stat, ModKind::Base, &q) + extra) * (1.0 + db.sum(stat, ModKind::Inc, &q) / 100.0) * db.more(stat, &q);
+            let total = match db.override_value(limit, &q) {
+                Some(v) => v,
+                None => val(limit, env.sum(a, StatId::of(LIMIT_FROM_SKILL), ModKind::Base)) + val(stat!("ActiveMinionLimit"), 0.0),
+            };
+            count = total.floor();
+            env.set(owner, stat!("ActiveMinionLimit"), count);
+        }
+        if count < 1.0 && copies >= 1.0 {
+            count = copies;
+        }
+        if count >= 1.0 {
+            env.actor_mut(a).count = count as u32;
+        } else if let Some(name) = &limit {
+            let who = env.actor(a).name.clone();
+            env.note_unmodelled("Minion", &format!("quantidade de {who}: nenhum stat lido dá {}; contado 1", &name[LIMIT_STAT.len()..]));
+        }
+        env.set(a, StatId::of(READY), 1.0);
+    }
+}
+
+pub struct MinionPools;
+
+impl Module for MinionPools {
+    fn name(&self) -> &'static str {
+        "minion-pools"
+    }
+    fn reads(&self) -> &'static [&'static str] {
+        &[READY]
+    }
+    fn writes(&self) -> &'static [&'static str] {
+        &["Str", "Dex", "Int", "Life", "Mana", "Toughness"]
+    }
+    fn applies_to(&self, kind: ActorKind) -> bool {
+        kind == ActorKind::Minion
+    }
+    fn run(&self, env: &mut Env, a: ActorId) {
+        // Atributos que o dono empresta (`initMinionModDB`, fim: "StrengthAddedToMinions"...). O jogador já foi
+        // calculado: o pipeline roda inimigo, jogador, minions.
+        if let Some(owner) = env.actor(a).parent {
+            let companion = env.actor(a).conditions.contains(&StatId::of(&format!("{SUMMON_TYPE}Companion")));
+            let gifts: [(&str, &str, f64, bool, &str); 5] = [
+                ("StrengthAddedToMinions", "Str", 1.0, true, "Player"),
+                ("StrengthAddedToCompanions", "Str", 1.0, companion, "Sturdy Ally"),
+                ("HalfStrengthAddedToMinions", "Str", 0.5, true, "Player"),
+                ("DexterityAddedToMinions", "Dex", 1.0, true, "Dead can Dance"),
+                ("DexterityAddedToCompanions", "Dex", 1.0, companion, "Tandem Assault"),
+            ];
+            // Squire: "Companions gain your Strength/Dexterity" chegar a ele é hipótese (docs/squire.md). O teste no
+            // jogo que a derrubar entra como `squireSturdyAlly: false` na config.
+            let squire_off = env.get(a, StatId::of(crate::hooks::COMPANION)).is_some()
+                && env.build.config.get("squireSturdyAlly").and_then(|v| v.as_bool()) == Some(false);
+            for (flag, attr, mult, applies, source) in gifts {
+                if !applies || !env.flag(owner, StatId::of(flag)) {
+                    continue;
+                }
+                if squire_off && flag.ends_with("AddedToCompanions") {
+                    env.note_unmodelled("Squire: Config", &format!("{flag} não aplicado ao Squire (config squireSturdyAlly: false)"));
+                    continue;
+                }
+                match env.get(owner, StatId::of(attr)) {
+                    Some(v) => {
+                        env.add_mod(a, Mod::new(StatId::of(attr), ModKind::Base, round(v * mult), source));
+                        // Parcela à parte, para o detalhamento e para o caso do Squire.
+                        let part = StatId::of(&format!("{attr}FromOwner"));
+                        let had = env.get(a, part).unwrap_or(0.0);
+                        env.set(a, part, had + round(v * mult));
+                    }
+                    None => env.note_unmodelled("Minion", &format!("{flag}: o dono não tem {attr} calculado")),
+                }
+            }
+        }
+        for s in [stat!("Str"), stat!("Dex"), stat!("Int")] {
+            let v = round(env.total(a, s));
+            env.set(a, s, v);
+        }
+
+        // As travas do bônus inerente (Iron Will, Iron Grip...) chegam como mod Flag; `Cond::Flag` lê as condições do
+        // ator, então viram condição antes da conta de Life e Mana.
+        for lock in ["NoAttributeBonuses", "NoStrengthAttributeBonuses", "NoStrBonusToLife", "NoIntelligenceAttributeBonuses", "NoIntBonusToMana"] {
+            let id = StatId::of(lock);
+            if env.flag(a, id) {
+                env.actor_mut(a).conditions.insert(id);
+            }
+        }
+        // "Increases and Reductions to maximum Life instead apply to Toughness" (Summon Squire): os `inc` de Life
+        // não entram na Life e vão para `Toughness`, em %, na proporção do stat da skill.
+        let life = stat!("Life");
+        let to_toughness = env.sum(a, stat!("LifeIncAppliesToToughness"), ModKind::Base);
+        let mut inc = env.sum(a, life, ModKind::Inc);
+        if to_toughness != 0.0 {
+            env.set(a, stat!("Toughness"), inc * to_toughness / 100.0);
+            inc = 0.0;
+        }
+        // Sem a base do monstro não há Life nem Mana: o campo não é escrito (não vira zero).
+        let unknown = |env: &Env, c: &str| env.actor(a).conditions.contains(&StatId::of(c));
+        let (no_life, no_mana) = (unknown(env, LIFE_UNKNOWN), unknown(env, MANA_UNKNOWN));
+        // `calcs.doActorLifeManaSpirit` (Modules/CalcDefence.lua).
+        if !no_life {
+            let over = env.actor(a).mods.override_value(life, &env.query(a));
+            let conv = [stat!("LifeConvertToEnergyShield"), stat!("LifeConvertToArmour"), stat!("LifeConvertToEvasion")]
+                .iter()
+                .map(|&s| env.sum(a, s, ModKind::Base))
+                .sum::<f64>()
+                .min(100.0);
+            let v = over.unwrap_or_else(|| {
+                let base = env.sum(a, life, ModKind::Base) * (1.0 - conv / 100.0) + env.sum(a, stat!("ExtraLife"), ModKind::Base);
+                round(base * (1.0 + inc / 100.0) * more(env, a, life) + env.sum(a, stat!("LifeTotal"), ModKind::Base)).max(1.0)
+            });
+            env.set(a, life, v);
+        }
+        if !no_mana {
+            let mana = stat!("Mana");
+            let m = env.actor(a).mods.override_value(mana, &env.query(a)).unwrap_or_else(|| {
+                let base = env.sum(a, mana, ModKind::Base);
+                round(base * (1.0 + env.sum(a, mana, ModKind::Inc) / 100.0) * more(env, a, mana)).max(1.0)
+            });
+            env.set(a, mana, m);
+        }
+    }
+}
+
+/// Números do bando, sempre separados do "por minion" que o PoB mostra: `PackCount` (quantos existem,
+/// `Actor::count`), `PackTotalLife` e, quando a parte Ataque tiver escrito o `TotalDPS` do minion, `PackTotalDPS`.
+pub struct Pack;
+
+impl Module for Pack {
+    fn name(&self) -> &'static str {
+        "minion-pack"
+    }
+    fn reads(&self) -> &'static [&'static str] {
+        &["Life", "TotalDPS"]
+    }
+    fn writes(&self) -> &'static [&'static str] {
+        &["PackCount", "PackTotalLife", "PackTotalDPS"]
+    }
+    fn applies_to(&self, kind: ActorKind) -> bool {
+        kind == ActorKind::Minion
+    }
+    fn run(&self, env: &mut Env, a: ActorId) {
+        let count = env.actor(a).count as f64;
+        env.set(a, stat!("PackCount"), count);
+        if let Some(life) = env.get(a, stat!("Life")) {
+            env.set(a, stat!("PackTotalLife"), life * count);
+        }
+        if let Some(dps) = env.get(a, stat!("TotalDPS")) {
+            env.set(a, stat!("PackTotalDPS"), dps * count);
+        }
+    }
+}

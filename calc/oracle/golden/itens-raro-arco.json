@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Ranger",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nGale Wing\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 8 to 15 Physical Damage\n40% increased Physical Damage\n+2 to Level of all Projectile Skills\n10% increased Attack Speed\n+19 to Dexterity\n+2 to Weapon Range\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 34,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 870,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 7,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

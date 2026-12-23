@@ -1,0 +1,15 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "level": 14
+ },
+ "fields": {
+  "Dex": 11,
+  "Int": 7,
+  "Life": 206,
+  "Mana": 100,
+  "Str": 11
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

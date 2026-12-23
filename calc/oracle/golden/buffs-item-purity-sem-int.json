@@ -1,0 +1,23 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nSpirit: 100\nItem Level: 79\nQuality: 20\nLevelReq: 26\nImplicits: 0\nGrants Skill: Level 18 Purity of Lightning\n"
+   }
+  ],
+  "level": 20,
+  "skills": []
+ },
+ "fields": {
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "FireResist": -60,
+  "Int": 7,
+  "LightningResist": -38,
+  "Spirit": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

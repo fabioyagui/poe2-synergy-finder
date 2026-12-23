@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "Hits against you have 65% reduced Critical Damage Bonus",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "CritMultiplier",
+    "target": "enemy",
+    "value": -65,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 426,
+  "EffectiveMovementSpeedMod": 0.95,
+  "EnemyCritEffect": 1.00525,
+  "EnergyShield": 0,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "FireMaximumHitTaken": 366,
+  "Gear:Armour": 426,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 0,
+  "Life": 586,
+  "Mana": 224,
+  "MovementSpeedMod": 0.95,
+  "PhysicalDamageReduction": 53,
+  "PhysicalMaximumHitTaken": 625,
+  "TotalEHP": 452.49368762944,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

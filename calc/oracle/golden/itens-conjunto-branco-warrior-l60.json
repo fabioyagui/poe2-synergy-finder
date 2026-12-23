@@ -1,0 +1,63 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nMorning Star\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nAncestor Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nFierce Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nTrailblazer Armour\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Normal\nOrnate Cuffs\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Boots",
+    "text": "Rarity: Normal\nTreerunner Shoes\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Amulet",
+    "text": "Rarity: Normal\nLapis Amulet\n--------\nItem Level: 60\n--------\n+13 to Intelligence (implicit)\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: Normal\nTopaz Ring\n--------\nItem Level: 60\n--------\n+25% to Lightning Resistance (implicit)\n"
+   },
+   {
+    "slot": "Belt",
+    "text": "Rarity: Normal\nSinew Belt\n--------\nItem Level: 60\n--------\n+18 to Strength (implicit)\nHas 1 Charm Slot (implicit)\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 901,
+  "BlockChance": 26,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 69,
+  "Evasion": 411,
+  "FireResist": -60,
+  "Int": 20,
+  "Life": 802,
+  "LightningResist": -35,
+  "Mana": 310,
+  "Spirit": 0,
+  "Str": 33,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

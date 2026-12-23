@@ -1,0 +1,42 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Tornado",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 0,
+  "CombinedDPS": 46.05,
+  "Duration": 8.019,
+  "DurationMod": 1,
+  "PhysicalDot": 46.05,
+  "PhysicalDotEffMult": 1,
+  "Speed": 1.3333333333333,
+  "TotalDPS": 0,
+  "TotalDot": 46.05,
+  "TotalDotDPS": 46.05,
+  "TotalDotInstance": 46.05,
+  "WithDotDPS": 46.05
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

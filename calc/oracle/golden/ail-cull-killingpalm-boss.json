@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Killing Palm",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 26.493011080107,
+  "CombinedAvg": 26.493011080107,
+  "CombinedDPS": 27.887380084324,
+  "CritChance": 13,
+  "CullMultiplier": 1.0526315789474,
+  "CullPercent": 5,
+  "CullingDPS": 1.3943690042162,
+  "EnemyAilmentThreshold": 1568,
+  "HeavyStunBuildupAvg": 0.078273442290107,
+  "HitChance": 100,
+  "Speed": 0.975,
+  "TotalDPS": 25.830685803105,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

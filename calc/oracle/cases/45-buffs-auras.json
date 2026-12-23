@@ -1,0 +1,540 @@
+[
+ {
+  "name": "buffs-purity-tres-sorceress-l60",
+  "nota": "Arc + Purity of Fire/Ice/Lightning nível 10 (auras de item: não reservam Spirit); resistências e EHP com skills na build",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Fire",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Ice",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Lightning",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "LightningMaximumHitTaken"
+  ]
+ },
+ {
+  "name": "buffs-purity-qualidade-nivel20",
+  "nota": "Purity of Lightning nível 20 com 20% de qualidade (0,4 de resistência por ponto) e a mesma aura nível 5 em outro grupo: vale a maior",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Lightning",
+       "level": 20,
+       "quality": 20
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Purity of Lightning",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent"
+  ]
+ },
+ {
+  "name": "buffs-heralds-tres-monk-l60",
+  "nota": "Herald of Ash/Ice/Thunder nível 10: 30 de Spirit cada, com 200 de Spirit por mod direto",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Herald of Ash",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Herald of Ice",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Herald of Thunder",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance"
+  ]
+ },
+ {
+  "name": "buffs-heralds-sem-spirit",
+  "nota": "três Heralds sem Spirit: o PoB aplica assim mesmo e SpiritUnreserved fica negativo",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Herald of Ash",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Herald of Ice",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Herald of Thunder",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance"
+  ]
+ },
+ {
+  "name": "buffs-archmage-arc-l70",
+  "nota": "Archmage nível 12: 100 de Spirit e dano extra de lightning por 100 de Mana máxima em spells; o custo extra de Mana (tag PercentStat) não é modelado",
+  "build": {
+   "class": "Sorceress",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Archmage",
+       "level": 12,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "AverageHit",
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "CritChance",
+   "Mana"
+  ]
+ },
+ {
+  "name": "buffs-persistentes-reserva",
+  "nota": "Berserk, Time of Need, Grim Feast e Wind Dancer (sem stacks): só a reserva de Spirit (30 cada)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Berserk",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Time of Need",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Grim Feast",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Wind Dancer",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "Evasion",
+   "Armour"
+  ]
+ },
+ {
+  "name": "buffs-wind-dancer-3-stacks",
+  "nota": "Wind Dancer nível 10 com 3 stacks na config: 10% more Evasion por stack (teto 3)",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Wind Dancer",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "windDancerStacks": 3,
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "Evasion",
+   "EvadeChance"
+  ]
+ },
+ {
+  "name": "buffs-wind-dancer-5-stacks-teto",
+  "nota": "Wind Dancer com 5 stacks na config: o teto da skill é 3",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Wind Dancer",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "windDancerStacks": 5
+   }
+  },
+  "fields": [
+   "Evasion",
+   "EvadeChance"
+  ]
+ },
+ {
+  "name": "buffs-vitality-em-time-of-need",
+  "nota": "Time of Need + Vitality I (support que reserva 20 de Spirit a mais e dá regeneração de Life)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Time of Need",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Vitality I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+200 to Spirit"
+   }
+  },
+  "fields": [
+   "Spirit",
+   "SpiritReserved",
+   "SpiritUnreserved",
+   "LifeReserved",
+   "LifeUnreserved",
+   "LifeUnreservedPercent",
+   "ManaReserved",
+   "ManaUnreserved",
+   "ManaUnreservedPercent",
+   "LifeRegen",
+   "LifeRegenPercent"
+  ]
+ }
+]

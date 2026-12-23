@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: UNIQUE\nThe Fallen Formation\nLamellar Mail\nArmour: 525\nEvasion: 475\nUnique ID: d847376ee42866a660b832534dcea9ea3aacbdf61135900cdf645016c3a0024a\nItem Level: 82\nQuality: 20\nSockets: S S\nRune: The Greatwolf's Rune of Willpower\nRune: Rabbit Idol\nLevelReq: 52\nImplicits: 6\n{enchant}{rune}12% increased Rarity of Items found\n{enchant}{rune}15% of Damage is taken from Mana before Life\n{enchant}{rune}Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies\n{enchant}{rune}Bonded: 8% of Maximum Life Converted to Energy Shield\n15% increased Cooldown Recovery Rate\nGrants Skill: Level 18 Enduring Legacy\n97% increased Armour and Evasion\n+60 to Spirit\n+20 to Strength and Dexterity\n11.2 Life Regeneration per second\nAllies in your Presence gain 15% of the total Armour on your equipped Armour Items\nAllies in your Presence gain 15% of the total Evasion on your equipped Armour Items\nCorrupted\n"
+   }
+  ],
+  "level": 90
+ },
+ "fields": {
+  "Armour": 544,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 27,
+  "EnergyShield": 0,
+  "Evasion": 499,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1166,
+  "LightningResist": -60,
+  "Mana": 404,
+  "Spirit": 60,
+  "Str": 35,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

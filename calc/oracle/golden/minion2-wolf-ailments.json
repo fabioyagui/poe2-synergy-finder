@@ -1,0 +1,74 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Minions have 60% chance to Poison Enemies on Hit\nMinions have 40% chance to cause Bleeding on Hit\nMinions Gain 10% of Physical Damage as Chaos Damage\nMinions gain 30% of Damage as Extra Fire Damage"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PoisonChance",
+    "target": "minion",
+    "value": 60
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "BleedChance",
+    "target": "minion",
+    "value": 40
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageAsChaos",
+    "target": "minion",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "DamageGainAsFire",
+    "target": "minion",
+    "value": 30
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 39.1125,
+  "BleedChance": 40,
+  "BleedDPS": 29.518794375,
+  "CombinedAvg": 48.890625,
+  "CombinedDPS": 98.929364943516,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "IgniteChance": 0.066266496500849,
+  "IgniteDPS": 0.0098268185157006,
+  "PoisonChance": 60,
+  "PoisonDPS": 20.51011875,
+  "Speed": 1.25,
+  "TotalDPS": 48.890625,
+  "TotalDot": 0,
+  "TotalDotDPS": 50.038739943516,
+  "WithBleedDPS": 78.409419375,
+  "WithIgniteDPS": 48.900451818516,
+  "WithPoisonDPS": 69.40074375
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

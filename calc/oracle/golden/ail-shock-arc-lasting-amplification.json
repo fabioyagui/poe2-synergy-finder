@@ -1,0 +1,59 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Lasting Shock",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Amplification",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 103.05454545455,
+  "CombinedDPS": 103.05454545455,
+  "ElectrocuteBuildupAvg": 0,
+  "EnemyAilmentThreshold": 3426,
+  "EnemyStunDuration": 0.35,
+  "EnemyStunThresholdMod": 1,
+  "FreezeBuildupAvg": 0,
+  "FreezeDurationMod": 1,
+  "HeavyStunBuildupAvg": 1.4987189423296,
+  "PinBuildupAvg": 0,
+  "ShockChance": 0.5790426152948,
+  "ShockChanceOnCrit": 1.0624635143024,
+  "ShockChanceOnHit": 0.5312317571512,
+  "ShockDuration": 16,
+  "ShockEffectMod": 1.8,
+  "ShockLightningMax": 198,
+  "ShockLightningMin": 10,
+  "TotalDPS": 103.05454545455,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

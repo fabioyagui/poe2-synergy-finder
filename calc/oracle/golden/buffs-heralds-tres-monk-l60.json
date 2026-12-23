@@ -1,0 +1,73 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "+200 to Spirit"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 200
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Herald of Ash",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Herald of Ice",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Herald of Thunder",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 41.965,
+  "AverageHit": 41.965,
+  "CritChance": 9,
+  "LifeReserved": 0,
+  "LifeUnreserved": 750,
+  "LifeUnreservedPercent": 100,
+  "ManaReserved": 0,
+  "ManaUnreserved": 292,
+  "ManaUnreservedPercent": 100,
+  "Speed": 0.90909090909091,
+  "Spirit": 200,
+  "SpiritReserved": 90,
+  "SpiritUnreserved": 110,
+  "TotalDPS": 38.15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

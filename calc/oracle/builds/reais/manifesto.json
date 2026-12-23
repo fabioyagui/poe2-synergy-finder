@@ -1,0 +1,656 @@
+{
+ "quando": "2026-12-23T21:04:40",
+ "gerado_por": "calc/tools/import/make_real_builds.py",
+ "builds": [
+  {
+   "nome": "knight-squire-l92",
+   "origem": "calc/oracle/builds/squire.xml",
+   "origem_sha1": "b61c3db442fc179f160d77e7bd5920953f17daec",
+   "arquivo": "oracle/builds/reais/knight-squire-l92.xml",
+   "tipo": "personagem do autor (poe.ninja), ataque com escudo + companion",
+   "arvore_origem": "1_0",
+   "nos_origem": 125,
+   "nos_1_0": 125,
+   "classe": "Duelist",
+   "ascendencia": "Knight",
+   "nivel": 92,
+   "skill_principal": [
+    "Raise Shield"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "duelist-maa-l15",
+   "origem": "builds-teste/duelist-master-at-arms-starter/L15.xml",
+   "origem_sha1": "3011a87fe0cbdd402d98796f6ab12c6437d55c74",
+   "arquivo": "oracle/builds/reais/duelist-maa-l15.xml",
+   "tipo": "ataque",
+   "arvore_origem": "1_0",
+   "nos_origem": 20,
+   "nos_1_0": 20,
+   "classe": "Duelist",
+   "ascendencia": "Master at Arms",
+   "nivel": 15,
+   "skill_principal": [
+    "Herald of Thunder"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "duelist-maa-l30",
+   "origem": "builds-teste/duelist-master-at-arms-starter/L30.xml",
+   "origem_sha1": "a824ad1fd5d56d6aec4a897e99714adc2da74d04",
+   "arquivo": "oracle/builds/reais/duelist-maa-l30.xml",
+   "tipo": "ataque",
+   "arvore_origem": "1_0",
+   "nos_origem": 42,
+   "nos_1_0": 42,
+   "classe": "Duelist",
+   "ascendencia": "Master at Arms",
+   "nivel": 30,
+   "skill_principal": [
+    "Herald of Thunder"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "duelist-maa-l45",
+   "origem": "builds-teste/duelist-master-at-arms-starter/L45.xml",
+   "origem_sha1": "8105e786f2f65f0250252f4598f82506d21c8bb9",
+   "arquivo": "oracle/builds/reais/duelist-maa-l45.xml",
+   "tipo": "ataque",
+   "arvore_origem": "1_0",
+   "nos_origem": 63,
+   "nos_1_0": 63,
+   "classe": "Duelist",
+   "ascendencia": "Master at Arms",
+   "nivel": 45,
+   "skill_principal": [
+    "Herald of Thunder"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "duelist-maa-l65",
+   "origem": "builds-teste/duelist-master-at-arms-starter/L65.xml",
+   "origem_sha1": "61672b36d827172cf1e41636120b52d95bccd705",
+   "arquivo": "oracle/builds/reais/duelist-maa-l65.xml",
+   "tipo": "ataque",
+   "arvore_origem": "1_0",
+   "nos_origem": 97,
+   "nos_1_0": 97,
+   "classe": "Duelist",
+   "ascendencia": "Master at Arms",
+   "nivel": 65,
+   "skill_principal": [
+    "Herald of Thunder"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "duelist-maa-l75",
+   "origem": "builds-teste/duelist-master-at-arms-starter/L75.xml",
+   "origem_sha1": "9823e0dad473da9b2773e6312b45c236257adf00",
+   "arquivo": "oracle/builds/reais/duelist-maa-l75.xml",
+   "tipo": "ataque",
+   "arvore_origem": "1_0",
+   "nos_origem": 108,
+   "nos_1_0": 108,
+   "classe": "Duelist",
+   "ascendencia": "Master at Arms",
+   "nivel": 75,
+   "skill_principal": [
+    "Herald of Thunder"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "infernalist-ed-l15",
+   "origem": "builds-teste/infernalist-ed/L15.xml",
+   "origem_sha1": "34224218126a3dac8dfef5a600388afb4e80f08f",
+   "arquivo": "oracle/builds/reais/infernalist-ed-l15.xml",
+   "tipo": "DoT (Essence Drain)",
+   "arvore_origem": "0_5",
+   "nos_origem": 20,
+   "nos_1_0": 20,
+   "classe": "Witch",
+   "ascendencia": "Infernalist",
+   "nivel": 15,
+   "skill_principal": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Unleash",
+    "Controlled Destruction"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "infernalist-ed-l45",
+   "origem": "builds-teste/infernalist-ed/L45.xml",
+   "origem_sha1": "f2145e04eaa36fb6427d1b069a983d3e7b88036d",
+   "arquivo": "oracle/builds/reais/infernalist-ed-l45.xml",
+   "tipo": "DoT (Essence Drain)",
+   "arvore_origem": "0_5",
+   "nos_origem": 62,
+   "nos_1_0": 62,
+   "classe": "Witch",
+   "ascendencia": "Infernalist",
+   "nivel": 45,
+   "skill_principal": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Unleash",
+    "Controlled Destruction",
+    "Rapid Casting I"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "infernalist-ed-l75",
+   "origem": "builds-teste/infernalist-ed/L75.xml",
+   "origem_sha1": "50cf2d00cfba73442762c128739395ebb683a8f0",
+   "arquivo": "oracle/builds/reais/infernalist-ed-l75.xml",
+   "tipo": "DoT (Essence Drain)",
+   "arvore_origem": "0_5",
+   "nos_origem": 108,
+   "nos_1_0": 108,
+   "classe": "Witch",
+   "ascendencia": "Infernalist",
+   "nivel": 75,
+   "skill_principal": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Unleash",
+    "Controlled Destruction",
+    "Deliberation",
+    "Chaos Attunement"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "infernalist-flamewall-l33",
+   "origem": "builds-teste/infernalist-flamewall/L33.xml",
+   "origem_sha1": "1aeb5a62eb3e10d10831ec72262d91dd2e871378",
+   "arquivo": "oracle/builds/reais/infernalist-flamewall-l33.xml",
+   "tipo": "spell + minions (Flame Wall, Raging Spirits)",
+   "arvore_origem": "0_5",
+   "nos_origem": 44,
+   "nos_1_0": 44,
+   "classe": "Witch",
+   "ascendencia": "Infernalist",
+   "nivel": 33,
+   "skill_principal": [
+    "Flame Wall"
+   ],
+   "supports": [
+    "Concentrated Area",
+    "Unleash",
+    "Rapid Casting I"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "infernalist-flamewall-l65",
+   "origem": "builds-teste/infernalist-flamewall/L65.xml",
+   "origem_sha1": "687835531c3d2da65aaf8c9c2e415db73c375d49",
+   "arquivo": "oracle/builds/reais/infernalist-flamewall-l65.xml",
+   "tipo": "spell + minions (Flame Wall, Raging Spirits)",
+   "arvore_origem": "0_5",
+   "nos_origem": 96,
+   "nos_1_0": 96,
+   "classe": "Witch",
+   "ascendencia": "Infernalist",
+   "nivel": 65,
+   "skill_principal": [
+    "Flame Wall"
+   ],
+   "supports": [
+    "Concentrated Area",
+    "Unleash",
+    "Elemental Focus",
+    "Deliberation"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "lich-ed-l32",
+   "origem": "builds-teste/deadrabbit-crossbow-lich/L32.xml",
+   "origem_sha1": "651948ba30b8cd0931ba9ba0d50e7ad1e27a6cb0",
+   "arquivo": "oracle/builds/reais/lich-ed-l32.xml",
+   "tipo": "DoT (Essence Drain)",
+   "arvore_origem": "0_5",
+   "nos_origem": 41,
+   "nos_1_0": 29,
+   "classe": "Witch",
+   "ascendencia": "Lich",
+   "nivel": 32,
+   "skill_principal": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Chain II",
+    "Zenith I"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "lich-ed-l64",
+   "origem": "builds-teste/deadrabbit-crossbow-lich/L64.xml",
+   "origem_sha1": "b4d194b01eb9a7964dbe1589e8ebf883a17a3080",
+   "arquivo": "oracle/builds/reais/lich-ed-l64.xml",
+   "tipo": "DoT (Essence Drain)",
+   "arvore_origem": "0_5",
+   "nos_origem": 87,
+   "nos_1_0": 46,
+   "classe": "Witch",
+   "ascendencia": "Lich",
+   "nivel": 64,
+   "skill_principal": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Chain II",
+    "Zenith II",
+    "Swift Affliction II",
+    "Considered Casting"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "lich-ed-l90",
+   "origem": "builds-teste/deadrabbit-crossbow-lich/L90.xml",
+   "origem_sha1": "fee05cc28e1b17433772be09c3bde9e2b7da78a9",
+   "arquivo": "oracle/builds/reais/lich-ed-l90.xml",
+   "tipo": "DoT (Essence Drain)",
+   "arvore_origem": "0_5",
+   "nos_origem": 87,
+   "nos_1_0": 46,
+   "classe": "Witch",
+   "ascendencia": "Lich",
+   "nivel": 90,
+   "skill_principal": [
+    "Essence Drain"
+   ],
+   "supports": [
+    "Chain II",
+    "Zenith II",
+    "Swift Affliction II",
+    "Considered Casting"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "oracle-totem-arc-l30",
+   "origem": "builds-teste/oracle-totem-arc/L30.xml",
+   "origem_sha1": "94599c5f7314a0e7a8ba6f1a5ec23e7dc9367b5e",
+   "arquivo": "oracle/builds/reais/oracle-totem-arc-l30.xml",
+   "tipo": "spell em totem (Arc)",
+   "arvore_origem": "0_5",
+   "nos_origem": 41,
+   "nos_1_0": 41,
+   "classe": "Druid",
+   "ascendencia": "Oracle",
+   "nivel": 30,
+   "skill_principal": [
+    "Spell Totem"
+   ],
+   "supports": [
+    "Arc",
+    "Lightning Attunement",
+    "Controlled Destruction"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "oracle-totem-arc-l60",
+   "origem": "builds-teste/oracle-totem-arc/L60.xml",
+   "origem_sha1": "62533500cd10278f0b4bc3b04eac2e47109d2248",
+   "arquivo": "oracle/builds/reais/oracle-totem-arc-l60.xml",
+   "tipo": "spell em totem (Arc)",
+   "arvore_origem": "0_5",
+   "nos_origem": 81,
+   "nos_1_0": 77,
+   "classe": "Druid",
+   "ascendencia": "Oracle",
+   "nivel": 60,
+   "skill_principal": [
+    "Spell Totem"
+   ],
+   "supports": [
+    "Arc",
+    "Lightning Attunement",
+    "Controlled Destruction",
+    "Urgent Totems III"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "oracle-plant-l45",
+   "origem": "builds-teste/plant-oracle-druid-leveling-build-guide/L45.xml",
+   "origem_sha1": "a2241ce827b94dc1add9bd2863e20e042a8ea2dd",
+   "arquivo": "oracle/builds/reais/oracle-plant-l45.xml",
+   "tipo": "spell (Entangle)",
+   "arvore_origem": "0_5",
+   "nos_origem": 62,
+   "nos_1_0": 62,
+   "classe": "Druid",
+   "ascendencia": "Oracle",
+   "nivel": 45,
+   "skill_principal": [
+    "Entangle"
+   ],
+   "supports": [
+    "Zenith II",
+    "Branching Fissures I",
+    "Accelerated Growth"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "oracle-plant-l90",
+   "origem": "builds-teste/plant-oracle-druid-leveling-build-guide/L90.xml",
+   "origem_sha1": "1e97ff5d0e12067ff829b653b0d05f1a2562def3",
+   "arquivo": "oracle/builds/reais/oracle-plant-l90.xml",
+   "tipo": "spell (Entangle)",
+   "arvore_origem": "0_5",
+   "nos_origem": 87,
+   "nos_1_0": 72,
+   "classe": "Druid",
+   "ascendencia": "Oracle",
+   "nivel": 90,
+   "skill_principal": [
+    "Entangle"
+   ],
+   "supports": [
+    "Zenith II",
+    "Malignant Growth",
+    "Branching Fissures II",
+    "Considered Casting"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "oracle-werewolf-l73",
+   "origem": "builds-teste/ninja-2c6b6-oracle-werewolf-gear-branco-l73.xml",
+   "origem_sha1": "8e67ee2c8317ec6ef2a84aaa9f4ad59db2c73387",
+   "arquivo": "oracle/builds/reais/oracle-werewolf-l73.xml",
+   "tipo": "ataque em forma de fera (personagem do poe.ninja, gear branco)",
+   "arvore_origem": "0_5",
+   "nos_origem": 114,
+   "nos_1_0": 86,
+   "classe": "Druid",
+   "ascendencia": "Oracle",
+   "nivel": 73,
+   "skill_principal": [
+    "Cross Slash"
+   ],
+   "supports": [
+    "Magnified Area I",
+    "Elemental Armament II",
+    "Innervate",
+    "Cooldown Recovery II"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "shaman-volcano-l30",
+   "origem": "builds-teste/starter-shaman-volcano/L30.xml",
+   "origem_sha1": "d3fd1a08499e022bf2a0fdd14963c320a766825b",
+   "arquivo": "oracle/builds/reais/shaman-volcano-l30.xml",
+   "tipo": "spell (Volcano)",
+   "arvore_origem": "0_5",
+   "nos_origem": 41,
+   "nos_1_0": 41,
+   "classe": "Druid",
+   "ascendencia": "Shaman",
+   "nivel": 30,
+   "skill_principal": [
+    "Volcano"
+   ],
+   "supports": [
+    "Fire Attunement",
+    "Concentrated Area",
+    "Efficiency I"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "shaman-volcano-l75",
+   "origem": "builds-teste/starter-shaman-volcano/L75.xml",
+   "origem_sha1": "c9048e13c1b963fa079841e7116480ddde4df23e",
+   "arquivo": "oracle/builds/reais/shaman-volcano-l75.xml",
+   "tipo": "spell (Volcano)",
+   "arvore_origem": "0_5",
+   "nos_origem": 107,
+   "nos_1_0": 107,
+   "classe": "Druid",
+   "ascendencia": "Shaman",
+   "nivel": 75,
+   "skill_principal": [
+    "Volcano"
+   ],
+   "supports": [
+    "Fire Attunement",
+    "Concentrated Area",
+    "Efficiency II",
+    "Elemental Focus"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "spiritwalker-twister-l45",
+   "origem": "builds-teste/starter-spiritwalker-twister/L45.xml",
+   "origem_sha1": "e1936c6abc4582e7b626110fe1b2728fe1590ac3",
+   "arquivo": "oracle/builds/reais/spiritwalker-twister-l45.xml",
+   "tipo": "ataque de lança (Twister)",
+   "arvore_origem": "0_5",
+   "nos_origem": 61,
+   "nos_1_0": 61,
+   "classe": "Huntress",
+   "ascendencia": "Spirit Walker",
+   "nivel": 45,
+   "skill_principal": [
+    "Twister"
+   ],
+   "supports": [
+    "Brutality II",
+    "Heft",
+    "Concentrated Area"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "spiritwalker-twister-l75",
+   "origem": "builds-teste/starter-spiritwalker-twister/L75.xml",
+   "origem_sha1": "40af6dbe716eaa514aa9fe16d6d3814de80b3ca0",
+   "arquivo": "oracle/builds/reais/spiritwalker-twister-l75.xml",
+   "tipo": "ataque de lança (Twister)",
+   "arvore_origem": "0_5",
+   "nos_origem": 107,
+   "nos_1_0": 107,
+   "classe": "Huntress",
+   "ascendencia": "Spirit Walker",
+   "nivel": 75,
+   "skill_principal": [
+    "Twister"
+   ],
+   "supports": [
+    "Brutality II",
+    "Heft",
+    "Concentrated Area",
+    "Deliberation"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "spiritwalker-wolfpack-l60",
+   "origem": "builds-teste/spiritwalker-desbalanceada/L60.xml",
+   "origem_sha1": "9cfb2588e3e62c083a46181b7a0abe63dc1da3c8",
+   "arquivo": "oracle/builds/reais/spiritwalker-wolfpack-l60.xml",
+   "tipo": "minion (Wolf Pack)",
+   "arvore_origem": "0_5",
+   "nos_origem": 76,
+   "nos_1_0": 61,
+   "classe": "Huntress",
+   "ascendencia": "Spirit Walker",
+   "nivel": 60,
+   "skill_principal": [
+    "Wolf Pack"
+   ],
+   "supports": [
+    "Heavy Swing",
+    "Hulking Minions",
+    "Minion Mastery"
+   ],
+   "minion_no_pob": true
+  },
+  {
+   "nome": "spiritwalker-wolfpack-l90",
+   "origem": "builds-teste/spiritwalker-desbalanceada/L90.xml",
+   "origem_sha1": "16c6c858e7f752d9c72871af3b6644dce0a31f3f",
+   "arquivo": "oracle/builds/reais/spiritwalker-wolfpack-l90.xml",
+   "tipo": "minion (Wolf Pack)",
+   "arvore_origem": "0_5",
+   "nos_origem": 85,
+   "nos_1_0": 67,
+   "classe": "Huntress",
+   "ascendencia": "Spirit Walker",
+   "nivel": 90,
+   "skill_principal": [
+    "Wolf Pack"
+   ],
+   "supports": [
+    "Heavy Swing",
+    "Hulking Minions",
+    "Minion Mastery"
+   ],
+   "minion_no_pob": true
+  },
+  {
+   "nome": "smith-shieldwall-l33",
+   "origem": "builds-teste/starter-warrior-shieldwall-smith/L33.xml",
+   "origem_sha1": "da7996f27782101a9d3ba1559708bc7356b80eb8",
+   "arquivo": "oracle/builds/reais/smith-shieldwall-l33.xml",
+   "tipo": "ataque com escudo (Shield Wall)",
+   "arvore_origem": "0_5",
+   "nos_origem": 44,
+   "nos_1_0": 29,
+   "classe": "Warrior",
+   "ascendencia": "Smith of Kitava",
+   "nivel": 33,
+   "skill_principal": [
+    "Shield Wall"
+   ],
+   "supports": [
+    "Fire Attunement",
+    "Concentrated Area",
+    "Rapid Attacks I"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "smith-shieldwall-l75",
+   "origem": "builds-teste/starter-warrior-shieldwall-smith/L75.xml",
+   "origem_sha1": "bd9a3e0f533f7fc9baef345c43ba93830de43324",
+   "arquivo": "oracle/builds/reais/smith-shieldwall-l75.xml",
+   "tipo": "ataque com escudo (Shield Wall)",
+   "arvore_origem": "0_5",
+   "nos_origem": 108,
+   "nos_1_0": 44,
+   "classe": "Warrior",
+   "ascendencia": "Smith of Kitava",
+   "nivel": 75,
+   "skill_principal": [
+    "Shield Wall"
+   ],
+   "supports": [
+    "Heavy Swing",
+    "Efficiency II",
+    "Brutality II",
+    "Impale"
+   ],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "gemling-molten-blast-l80",
+   "origem": "builds-teste/molten-blast/gemling-L80.xml",
+   "origem_sha1": "0a84095f086d1de9d9af1cb7758634999253c924",
+   "arquivo": "oracle/builds/reais/gemling-molten-blast-l80.xml",
+   "tipo": "ataque de projétil (Molten Blast)",
+   "arvore_origem": "0_5",
+   "nos_origem": 28,
+   "nos_1_0": 28,
+   "classe": "Mercenary",
+   "ascendencia": "Gemling Legionnaire",
+   "nivel": 80,
+   "skill_principal": [
+    "Molten Blast"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "titan-molten-blast-l60",
+   "origem": "builds-teste/molten-blast/titan-L60-v3.xml",
+   "origem_sha1": "b11ca08404cd71fd9aaa054252b81b72fef4dbae",
+   "arquivo": "oracle/builds/reais/titan-molten-blast-l60.xml",
+   "tipo": "ataque de projétil (Molten Blast)",
+   "arvore_origem": "0_5",
+   "nos_origem": 28,
+   "nos_1_0": 28,
+   "classe": "Warrior",
+   "ascendencia": "Titan",
+   "nivel": 60,
+   "skill_principal": [
+    "Molten Blast"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "warbringer-shieldwall-l70",
+   "origem": "builds-teste/warbringer-shieldwall-l70.xml",
+   "origem_sha1": "341621084929af018b798ef96ba765d67767b6f3",
+   "arquivo": "oracle/builds/reais/warbringer-shieldwall-l70.xml",
+   "tipo": "ataque com escudo (Shield Wall)",
+   "arvore_origem": "0_5",
+   "nos_origem": 2,
+   "nos_1_0": 2,
+   "classe": "Warrior",
+   "ascendencia": "Warbringer",
+   "nivel": 70,
+   "skill_principal": [
+    "Shield Wall"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  },
+  {
+   "nome": "monk-falling-thunder-l14",
+   "origem": "builds-teste/monk-nivel14-falling-thunder.xml",
+   "origem_sha1": "91d9b3ca11d0e6f26b3a3c5d8c212c62faa2fe3c",
+   "arquivo": "oracle/builds/reais/monk-falling-thunder-l14.xml",
+   "tipo": "ataque de bastão (Falling Thunder), sem ascendência",
+   "arvore_origem": "0_5",
+   "nos_origem": 14,
+   "nos_1_0": 14,
+   "classe": "Monk",
+   "ascendencia": "None",
+   "nivel": 14,
+   "skill_principal": [
+    "Falling Thunder"
+   ],
+   "supports": [],
+   "minion_no_pob": false
+  }
+ ]
+}

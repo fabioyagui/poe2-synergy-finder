@@ -1,0 +1,410 @@
+{
+ "classes": [
+  {
+   "ascendancies": [
+    "Infernalist",
+    "Blood Mage",
+    "Lich",
+    "Abyssal Lich"
+   ],
+   "base_dex": 7,
+   "base_int": 15,
+   "base_str": 7,
+   "id": 1,
+   "name": "Witch"
+  },
+  {
+   "ascendancies": [
+    "Deadeye",
+    "Pathfinder"
+   ],
+   "base_dex": 15,
+   "base_int": 7,
+   "base_str": 7,
+   "id": 2,
+   "name": "Ranger"
+  },
+  {
+   "ascendancies": [
+    "Master at Arms",
+    "Knight"
+   ],
+   "base_dex": 11,
+   "base_int": 7,
+   "base_str": 11,
+   "id": 3,
+   "name": "Duelist"
+  },
+  {
+   "ascendancies": [
+    "Assassin",
+    "Infiltrator"
+   ],
+   "base_dex": 11,
+   "base_int": 11,
+   "base_str": 7,
+   "id": 4,
+   "name": "Shadow"
+  },
+  {
+   "ascendancies": [
+    "Titan",
+    "Warbringer",
+    "Smith of Kitava"
+   ],
+   "base_dex": 7,
+   "base_int": 7,
+   "base_str": 15,
+   "id": 6,
+   "name": "Warrior"
+  },
+  {
+   "ascendancies": [
+    "Stormweaver",
+    "Chronomancer",
+    "Disciple of Varashta"
+   ],
+   "base_dex": 7,
+   "base_int": 15,
+   "base_str": 7,
+   "id": 7,
+   "name": "Sorceress"
+  },
+  {
+   "ascendancies": [
+    "Amazon",
+    "Spirit Walker",
+    "Ritualist"
+   ],
+   "base_dex": 15,
+   "base_int": 7,
+   "base_str": 7,
+   "id": 8,
+   "name": "Huntress"
+  },
+  {
+   "ascendancies": [
+    "Tactician",
+    "Witchhunter",
+    "Gemling Legionnaire"
+   ],
+   "base_dex": 11,
+   "base_int": 7,
+   "base_str": 11,
+   "id": 9,
+   "name": "Mercenary"
+  },
+  {
+   "ascendancies": [
+    "Martial Artist",
+    "Invoker",
+    "Acolyte of Chayula"
+   ],
+   "base_dex": 11,
+   "base_int": 11,
+   "base_str": 7,
+   "id": 10,
+   "name": "Monk"
+  },
+  {
+   "ascendancies": [
+    "Oracle",
+    "Shaman"
+   ],
+   "base_dex": 7,
+   "base_int": 11,
+   "base_str": 11,
+   "id": 11,
+   "name": "Druid"
+  }
+ ],
+ "constants": {
+  "accuracy_rating_+%_final_at_max_distance_scaled": -90.0,
+  "accuracy_rating_per_level": 6.0,
+  "actor_scale_+%_limit": 100.0,
+  "additional_insanity_effects_while_delirious": 1.0,
+  "base_block_angle_degrees": 210.0,
+  "base_critical_hit_damage_bonus": 100.0,
+  "base_evasion_rating": 7.0,
+  "base_heavy_stun_duration_ms": 3000.0,
+  "base_knockback_speed_+%": -30.0,
+  "base_life": 16.0,
+  "base_mana": 30.0,
+  "base_max_fortification": 20.0,
+  "base_maximum_all_resistances_%": 75.0,
+  "base_maximum_number_of_stored_corpses": 10.0,
+  "base_maximum_valour": 40.0,
+  "base_number_of_weapon_sets": 2.0,
+  "base_pay_cost_over_start_of_skill_animation": 1.0,
+  "base_presence_radius": 40.0,
+  "base_speed": 37.0,
+  "base_total_number_of_sigils_allowed": 3.0,
+  "base_weapon_swap_duration_ms": 0.0,
+  "branching_fissure_max_branch_angle": 80.0,
+  "branching_fissure_min_branch_angle": 40.0,
+  "branching_fissure_placement_along_main_fissure_variance_%": 5.0,
+  "can_evade_spells": 1.0,
+  "chance_to_deal_triple_damage_%_per_brutal_charge": 3.0,
+  "character_inherent_mana_regeneration_rate_per_minute_%": 240.0,
+  "crossbow_ammo_skill_passively_reloads_all_at_once": 1.0,
+  "crossbow_ammo_switch_time_ms": 300.0,
+  "damage_+%_per_10_rampage_stacks": 2.0,
+  "damage_taken_when_hit_+%_final_per_fortification": -1.0,
+  "dexterity_per_level": 0.0,
+  "disable_minion_formation": 1.0,
+  "dodge_roll_sprint_minimum_time_ms": 100.0,
+  "dodge_roll_sprint_turn_rate": 150.0,
+  "duplicant_spawn_delay_base_fixed_ms": 300.0,
+  "duplicant_spawn_delay_per_duplicant_fixed_ms": 200.0,
+  "elemental_damage_taken_goes_to_energy_shield_over_4_seconds_%_per_absorption_charge": 12.0,
+  "enable_movement_skill_animation_skipping": 1.0,
+  "energy_shield_recharge_rate_per_minute_%": 750.0,
+  "fixed_frost_wall_limit": 60.0,
+  "global_companion_resummon_time_ms": 15000.0,
+  "global_resummon_time_ms": 7500.0,
+  "heat_base_decay_rate_ms": 100.0,
+  "heat_base_delay_before_decay_ms": 4000.0,
+  "ignore_talisman_inherent_form_restriction": 1.0,
+  "intelligence_per_level": 0.0,
+  "is_player": 1.0,
+  "level": 1.0,
+  "life_per_level": 12.0,
+  "light_stun_threshold_+%_final_per_number_of_times_stunned_in_past_duration_from_ot": 50.0,
+  "lose_all_tailwind_when_hit": 1.0,
+  "mana_per_level": 4.0,
+  "max_azurite_debuff_stacks": 10.0,
+  "max_charged_attack_stacks": 6.0,
+  "max_delve_degen_stacks": 5000.0,
+  "max_endurance_charges": 3.0,
+  "max_fire_beam_stacks": 8.0,
+  "max_frenzy_charges": 3.0,
+  "max_frost_nova_stacks": 20.0,
+  "max_fuse_arrow_orbs": 5.0,
+  "max_power_charges": 3.0,
+  "max_rampage_stacks": 1000.0,
+  "max_steel_ammo": 12.0,
+  "max_talisman_degen_stacks": 20.0,
+  "max_viper_strike_orbs": 4.0,
+  "maximum_blood_scythe_charges": 5.0,
+  "maximum_briarpatches_allowed": 20.0,
+  "maximum_caltrops_allowed": 20.0,
+  "maximum_physical_damage_reduction_%": 90.0,
+  "maximum_righteous_charges": 5.0,
+  "maximum_volatility_allowed_default": 200.0,
+  "melee_defer_damage_prediction": 1.0,
+  "melee_hit_damage_stun_multiplier_+%_final_from_ot": 50.0,
+  "melee_strike_bonus_attack_distance": 2.0,
+  "melee_variation": 1.0,
+  "minion_damage_taken_+%_from_arrow_traps_final": 0.0,
+  "minion_damage_taken_+%_from_guillotine_traps_final": -90.0,
+  "minion_damage_taken_+%_from_spike_traps_final": -90.0,
+  "minions_are_immune_to_labyrinth_degen_effect": 0.0,
+  "minions_have_labyrinth_trap_degen_effect_+%": -90.0,
+  "movement_velocity_+%_per_10_rampage_stacks": 1.0,
+  "mtx_max_killcounter_stacks": 30000.0,
+  "no_extra_bleeding_damage_while_moving": 1.0,
+  "object_inherent_armour_break_amount_+%_final_against_magic_monsters": 100.0,
+  "object_inherent_armour_break_amount_+%_final_against_normal_monsters": 200.0,
+  "object_inherent_base_maximum_block_%_from_ot": 50.0,
+  "object_innate_minimum_number_of_projectiles_to_fire_is_1": 1.0,
+  "physical_hit_damage_stun_multiplier_+%_final_from_ot": 50.0,
+  "player_allow_dodge_roll_cancel": 1.0,
+  "player_inherent_warcry_speed_+%_final_while_in_ready_stance": 25.0,
+  "poise_decay_%_per_second": 50.0,
+  "poise_decay_delay_ms": 2000.0,
+  "pvp_shield_damage_+%_final": -15.0,
+  "quadruped_head_turn_duration_ms": 100.0,
+  "sprint_end_stun_linger_duration_ms": 200.0,
+  "sprint_movement_speed_+%": 50.0,
+  "strength_per_level": 0.0,
+  "stun_base_duration_override_ms": 500.0,
+  "stun_threshold_+%_per_brutal_charge": 10.0,
+  "unarmed_base_critical_strike_chance": 500.0,
+  "x_ms_for_number_of_times_stunned_in_past_duration_from_ot": 4000.0
+ },
+ "mods": [
+  {
+   "kind": "base",
+   "per": {
+    "div": 1,
+    "stat": "Str"
+   },
+   "source": "Strength",
+   "stat": "Life",
+   "value": 2.0,
+   "when": [
+    {
+     "not": {
+      "flag": "NoAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrengthAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrBonusToLife"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "base",
+   "per": {
+    "div": 1,
+    "stat": "Str"
+   },
+   "source": "Strength",
+   "stat": "Life",
+   "value": 2.0,
+   "when": [
+    {
+     "not": {
+      "flag": "NoAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrengthAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrBonusToLife"
+     }
+    },
+    {
+     "flag": "DoubledInherentAttributeBonuses"
+    }
+   ]
+  },
+  {
+   "kind": "base",
+   "per": {
+    "div": 1,
+    "stat": "Str"
+   },
+   "source": "Strength",
+   "stat": "Life",
+   "value": -1.0,
+   "when": [
+    {
+     "not": {
+      "flag": "NoAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrengthAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrBonusToLife"
+     }
+    },
+    {
+     "flag": "HalvesLifeFromStrength"
+    }
+   ]
+  },
+  {
+   "kind": "base",
+   "per": {
+    "div": 1,
+    "stat": "Str"
+   },
+   "source": "Strength",
+   "stat": "Life",
+   "value": -1.0,
+   "when": [
+    {
+     "not": {
+      "flag": "NoAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrengthAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoStrBonusToLife"
+     }
+    },
+    {
+     "flag": "HalvesLifeFromStrength"
+    },
+    {
+     "flag": "DoubledInherentAttributeBonuses"
+    }
+   ]
+  },
+  {
+   "kind": "base",
+   "per": {
+    "div": 1,
+    "stat": "Int"
+   },
+   "source": "Intelligence",
+   "stat": "Mana",
+   "value": 2.0,
+   "when": [
+    {
+     "not": {
+      "flag": "NoAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoIntelligenceAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoIntBonusToMana"
+     }
+    }
+   ]
+  },
+  {
+   "kind": "base",
+   "per": {
+    "div": 1,
+    "stat": "Int"
+   },
+   "source": "Intelligence",
+   "stat": "Mana",
+   "value": 2.0,
+   "when": [
+    {
+     "not": {
+      "flag": "NoAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoIntelligenceAttributeBonuses"
+     }
+    },
+    {
+     "not": {
+      "flag": "NoIntBonusToMana"
+     }
+    },
+    {
+     "flag": "DoubledInherentAttributeBonuses"
+    }
+   ]
+  }
+ ],
+ "source": {
+  "base_life, base_mana": "PoB Modules/CalcSetup.lua",
+  "classes": "PoB TreeData tree.json (export da GGG)",
+  "constants": "PoB Data/Misc.lua characterConstants (Metadata/Characters/Character.ot)",
+  "mods": "PoB Modules/CalcPerform.lua (atributos inerentes)"
+ }
+}

@@ -1,0 +1,202 @@
+[
+ {
+  "name": "defesa2-movimento-nu",
+  "nota": "sem itens: 1.0",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "config": {
+    "enemyLevel": 30,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-movimento-armadura-escudo",
+  "nota": "penalidade do corpo (5%) e do escudo (3%): BASE em MovementSpeed",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nAged Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nSlim Mace\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-movimento-botas-inc",
+  "nota": "penalidade do corpo + '20% increased Movement Speed' nas botas",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Boots",
+     "text": "Rarity: Magic\nPlated Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n20% increased Movement Speed\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-movimento-acao",
+  "nota": "ActionSpeed reduzido e MovementSpeed aumentado",
+  "build": {
+   "class": "Ranger",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nPatchwork Vest\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ActionSpeed",
+     "kind": "inc",
+     "value": -10,
+     "source": "Custom"
+    },
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "10% reduced Action Speed\n15% increased Movement Speed"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "defesa2-movimento-nao-abaixo-da-base",
+  "nota": "MovementSpeedCannotBeBelowBase com a penalidade do corpo",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "MovementSpeedCannotBeBelowBase",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "customMods": "Movement Speed cannot be modified to below Base Value"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ }
+]

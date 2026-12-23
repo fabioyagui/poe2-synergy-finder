@@ -1,0 +1,12 @@
+[package]
+name = "calc-items"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Itens equipados: texto do item -> dados de arma/armadura e modificadores, como Classes/Item.lua do PoB."
+
+[dependencies]
+calc-core.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

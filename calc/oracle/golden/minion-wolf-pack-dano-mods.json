@@ -1,0 +1,77 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Minions deal 30% increased Damage\nCompanions deal 25% increased Damage\nMinions have 12% increased Attack Speed\nCompanions have 20% increased maximum Life"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 30
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 25,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Speed",
+    "target": "minion",
+    "value": 12,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 20,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 19.29375,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Life": 1498,
+  "Speed": 1.4,
+  "TotalDPS": 27.01125
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

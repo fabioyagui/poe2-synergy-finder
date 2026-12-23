@@ -1,0 +1,49 @@
+[
+ {
+  "name": "arvore2-gemling-accuracy-por-dex-em-dobro",
+  "build": {
+   "class": "Mercenary",
+   "level": 80,
+   "passives": [
+    1442,
+    36822,
+    53108,
+    58591
+   ],
+   "ascendancy": "Gemling Legionnaire",
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Dex",
+   "HitChance",
+   "CritChance",
+   "Speed",
+   "AverageDamage",
+   "TotalDPS"
+  ],
+  "nota": "Enhanced Effectiveness com um ataque: a Accuracy por Dexterity também dobra (CalcPerform.lua, inherentAttributeMultiplier)."
+ }
+]

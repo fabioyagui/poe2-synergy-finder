@@ -1,0 +1,8 @@
+[
+ {"name": "mods-life-inc-monk-l40", "nota": "sem árvore, itens nem skills; 20% increased maximum Life e +50 to maximum Life por customMods",
+  "build": {"class": "Monk", "level": 40,
+            "mods": [{"stat": "Life", "kind": "inc", "value": 20, "source": "Custom"}, {"stat": "Life", "kind": "base", "value": 50, "source": "Custom"},
+                     {"stat": "Str", "kind": "base", "value": 30, "source": "Custom"}],
+            "config": {"customMods": "20% increased maximum Life\n+50 to maximum Life\n+30 to Strength"}},
+  "fields": ["Str", "Life", "Mana"]}
+]

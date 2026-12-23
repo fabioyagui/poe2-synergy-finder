@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60,
+   "useSecondWeaponSet": true
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nTeste Set\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\nAdds 20 to 30 Physical Damage\n+25 to Strength\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "AverageDamage": 34.88,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 15,
+  "Life": 750,
+  "LightningResist": -60,
+  "Mana": 300,
+  "Spirit": 0,
+  "Str": 7
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,85 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "30% increased maximum Energy Shield if you have Hit an Enemy Recently\n40% increased Evasion Rating if you've Cast a Spell Recently\n+200 to Armour if you've Attacked Recently",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "EnergyShield",
+    "value": 30,
+    "when": [
+     {
+      "flag": "HitRecently"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Evasion",
+    "value": 40,
+    "when": [
+     {
+      "flag": "CastSpellRecently"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 200,
+    "when": [
+     {
+      "flag": "AttackedRecently"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 0,
+  "EffectiveMovementSpeedMod": 0.97,
+  "EnergyShield": 161,
+  "EvadeChance": 0,
+  "Evasion": 10,
+  "Gear:Armour": 0,
+  "Gear:EnergyShield": 124,
+  "Gear:Evasion": 0,
+  "Life": 570,
+  "Mana": 240,
+  "MovementSpeedMod": 0.97,
+  "PhysicalDamageReduction": 0,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

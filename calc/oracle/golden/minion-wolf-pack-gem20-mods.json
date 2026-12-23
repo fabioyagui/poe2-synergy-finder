@@ -1,0 +1,106 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Minions have 20% increased maximum Life\nCompanions have 15% increased maximum Life\nMinions have +23% to all Elemental Resistances\nCompanions have +30% to Chaos Resistance\nMinions have 40% increased Evasion Rating\nCompanions have +12% to all Elemental Resistances"
+  },
+  "level": 90,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 15,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ElementalResist",
+    "target": "minion",
+    "value": 23
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ChaosResist",
+    "target": "minion",
+    "value": 30,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Evasion",
+    "target": "minion",
+    "value": 40
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ElementalResist",
+    "target": "minion",
+    "value": 12,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 20,
+      "name": "Wolf Pack",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 418,
+  "AverageDamage": 37.565228970036,
+  "ChaosResist": 30,
+  "ColdResist": 35,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 2,
+  "Evasion": 146,
+  "FireResist": 35,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 3698,
+  "LightningResist": 35,
+  "Mana": 1,
+  "MeleeEvadeChance": 2,
+  "ProjectileEvadeChance": 2,
+  "Speed": 1.25,
+  "Str": 0,
+  "TotalDPS": 46.956536212545
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,61 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "Companions gain your Strength\n+40 to Strength"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "StrengthAddedToCompanions",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Str",
+    "value": 40
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Wolf Pack",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 55
+ },
+ "minion": {
+  "Armour": 174,
+  "AverageDamage": 16.8,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 1,
+  "Evasion": 69,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 1668,
+  "LightningResist": 0,
+  "Mana": 1,
+  "MeleeEvadeChance": 1,
+  "ProjectileEvadeChance": 1,
+  "Speed": 1.25,
+  "Str": 55,
+  "TotalDPS": 21
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

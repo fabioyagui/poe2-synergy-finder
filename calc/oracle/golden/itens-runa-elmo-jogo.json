@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Rare\nMind Cage\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nSockets: S\n--------\nItem Level: 70\n--------\n+12% to Fire Resistance (rune)\n--------\n+40 to maximum Life\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 181,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 52,
+  "Evasion": 7,
+  "FireResist": -48,
+  "Int": 7,
+  "Life": 926,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

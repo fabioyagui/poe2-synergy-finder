@@ -1,0 +1,88 @@
+[
+ {
+  "name": "a2-shield-wall-branco",
+  "nota": "Shield Wall nível 9 (shieldAttack: só a mão secundária, dano de setOffHand* + dano por 15 de armour do escudo), Wooden Club e Splintered Tower Shield brancos 20%; inimigo normal nível 33",
+  "build": {
+   "class": "Warrior",
+   "level": 33,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shield Wall",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 33
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-shield-wall-sem-escudo",
+  "nota": "Shield Wall nível 9 sem escudo: o PoB desliga a skill (This skill requires a Shield); inimigo normal nível 33",
+  "build": {
+   "class": "Warrior",
+   "level": 33,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shield Wall",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 33
+   }
+  },
+  "fields": [
+   "CombinedDPS"
+  ]
+ }
+]

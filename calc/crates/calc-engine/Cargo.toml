@@ -1,0 +1,17 @@
+[package]
+name = "calc-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+calc-core.workspace = true
+calc-base.workspace = true
+calc-offence.workspace = true
+calc-defence.workspace = true
+calc-minion.workspace = true
+calc-items = { path = "../calc-items" }
+calc-buffs = { path = "../calc-buffs" }
+
+[dev-dependencies]
+serde_json.workspace = true

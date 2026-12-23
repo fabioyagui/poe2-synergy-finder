@@ -1,0 +1,15 @@
+{
+ "build": {
+  "class": "Warrior",
+  "level": 80
+ },
+ "fields": {
+  "Dex": 7,
+  "Int": 7,
+  "Life": 1006,
+  "Mana": 364,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

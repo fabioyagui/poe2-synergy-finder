@@ -1,0 +1,64 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit\n50% increased effect of Non-Curse Auras from your Skills on your Minions"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "AuraEffectOnSelf",
+    "target": "minion",
+    "value": 50,
+    "when": [
+     {
+      "skill_type": "Aura"
+     },
+     {
+      "not": {
+       "skill_type": "AppliesCurse"
+      }
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Purity of Fire"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "FireResist": -25,
+  "Spirit": 300,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 300
+ },
+ "minion": {
+  "ColdResist": 0,
+  "FireResist": 52,
+  "Life": 1246
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

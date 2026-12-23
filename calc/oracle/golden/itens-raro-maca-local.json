@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nDoom Bane\nMorning Star\n--------\nQuality: +20% (augmented)\nPhysical Damage: 100-150 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.60 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nItem Level: 70\n--------\n85% increased Physical Damage\nAdds 12 to 21 Physical Damage\nAdds 5 to 9 Fire Damage\nAdds 1 to 30 Lightning Damage\n+1.2% to Critical Hit Chance\n14% increased Attack Speed\n+25 to Strength\n+120 to Accuracy Rating\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 936,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 40,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

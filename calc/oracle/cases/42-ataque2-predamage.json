@@ -1,0 +1,239 @@
+[
+ {
+  "name": "a2-pre-incinerate",
+  "nota": "Incinerate nível 10 (preDamageFunc: tempo de canal pelos estágios); inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Incinerate",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-pre-snipe",
+  "nota": "Snipe nível 10, Crude Bow branco 20% (preDamageFunc: canal = channelPercentOfAttackTime); inimigo normal nível 40",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Snipe",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-pre-gathering-storm",
+  "nota": "Gathering Storm nível 10, Gothic Quarterstaff branco 20% (preDamageFunc: canal = channelPercentOfAttackTime); inimigo normal nível 40",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Gathering Storm",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-pre-perfect-strike",
+  "nota": "Perfect Strike nível 10, Felled Greatclub branco 20% (preDamageFunc: canal = channelPercentOfAttackTime); inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Perfect Strike",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a2-pre-shield-charge",
+  "nota": "Shield Charge nível 10, Wooden Club e Splintered Tower Shield brancos 20% (preDamageFunc: tempos x1); inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shield Charge",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ }
+]

@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   11504,
+   12253,
+   14658,
+   16460,
+   24825,
+   26598,
+   29479,
+   30839,
+   31172,
+   32701,
+   35671,
+   35696,
+   38143,
+   43746,
+   50469,
+   56651
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Armour Breaker",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 1.8381272401434,
+  "Dex": 30,
+  "Speed": 1.2743326488706,
+  "TotalDPS": 2.3423855548932
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

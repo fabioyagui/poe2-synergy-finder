@@ -1,0 +1,68 @@
+{
+ "build": {
+  "ascendancy": "Titan",
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nSoldier Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   3936,
+   10362,
+   10830,
+   16725,
+   16845,
+   19424,
+   21387,
+   23570,
+   27418,
+   30115,
+   36629,
+   38646,
+   41031,
+   44659,
+   53719,
+   54232,
+   54811,
+   57703,
+   59777,
+   60634,
+   63114
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Armour Breaker",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 188,
+  "AverageDamage": 1.79396,
+  "Life": 768,
+  "Speed": 1.1909650924025,
+  "Str": 16,
+  "TotalDPS": 2.1365437371663
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

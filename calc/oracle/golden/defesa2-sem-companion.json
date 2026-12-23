@@ -1,0 +1,63 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "50% increased Armour while your Companion is in your Presence",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nRing Mail\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 50,
+    "when": [
+     {
+      "flag": "CompanionInPresence"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 234,
+  "EffectiveMovementSpeedMod": 0.96,
+  "EnergyShield": 0,
+  "EvadeChance": 10,
+  "Evasion": 218,
+  "Gear:Armour": 234,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 211,
+  "Life": 570,
+  "Mana": 224,
+  "MovementSpeedMod": 0.96,
+  "PhysicalDamageReduction": 38,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

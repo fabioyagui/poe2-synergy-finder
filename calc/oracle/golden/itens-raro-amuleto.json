@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: Rare\nSoul Locket\nLapis Amulet\n--------\nItem Level: 70\n--------\n+14 to Intelligence (implicit)\n--------\n+50 to Spirit\n12% increased maximum Life\n+30 to all Attributes\n25% increased maximum Energy Shield\n+15% to all Elemental Resistances\n8% increased Rarity of Items found\n+2 to Level of all Minion Skills\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -45,
+  "Dex": 37,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -45,
+  "Int": 59,
+  "Life": 1042,
+  "LightningResist": -45,
+  "Mana": 428,
+  "Spirit": 50,
+  "Str": 37,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

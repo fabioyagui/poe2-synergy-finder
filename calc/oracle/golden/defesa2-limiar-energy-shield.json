@@ -1,0 +1,71 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "Add 12% of maximum Energy Shield to your Stun Threshold\nAdd 8% of maximum Energy Shield to your Stun Threshold\nAdd 12% of maximum Energy Shield to your Ailment Threshold\n37% increased maximum Energy Shield",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nDruidic Circlet\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Normal\nOminous Gloves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PercentStat:StunThreshold:EnergyShield",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PercentStat:StunThreshold:EnergyShield",
+    "value": 8
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PercentStat:AilmentThreshold:EnergyShield",
+    "value": 12
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "EnergyShield",
+    "value": 37
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "AilmentThreshold": 326,
+  "Armour": 0,
+  "EffectiveMovementSpeedMod": 0.97,
+  "EnergyShield": 338,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "Gear:Armour": 0,
+  "Gear:EnergyShield": 247,
+  "Gear:Evasion": 0,
+  "Life": 570,
+  "Mana": 240,
+  "MovementSpeedMod": 0.97,
+  "PhysicalDamageReduction": 0,
+  "StunThreshold": 639,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Huntress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 45,
+   "whirlwindStages": 3
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nHardwood Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 45,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 11,
+      "name": "Twister",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 13.572031403362,
+  "CombinedAvg": 13.572031403362,
+  "CombinedDPS": 13.572031403362,
+  "CritChance": 4.65,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "HitSpeed": 1,
+  "HitTime": 1,
+  "LifeCost": 0,
+  "ManaCost": 15,
+  "Speed": 1.28,
+  "TotalDPS": 13.572031403362,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

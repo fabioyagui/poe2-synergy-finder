@@ -1,0 +1,9 @@
+{
+ "nota": "Stats de skill de minion que o PoB não traduz (não estão em Data/SkillStatMap.lua). Cada entrada diz a fonte. Só ligação stat -> modificador; nenhum número.",
+ "entradas": {
+  "skill_wolf_pack_size": {
+   "fonte": "texto do jogo em Data/StatDescriptions (escopo skill_stat_descriptions): \"Summons {0} Wolves\"; o limite do WolfMinion em Data/Minions.lua é WolfLimit. O PoB 0.27.0 não lê este stat.",
+   "mods": [{"stat": "WolfLimit", "kind": "base", "mult": 1.0}]
+  }
+ }
+}

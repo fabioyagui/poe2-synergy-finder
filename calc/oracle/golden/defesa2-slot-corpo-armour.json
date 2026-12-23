@@ -1,0 +1,76 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "80% increased Armour from Equipped Body Armour\n25% increased Armour\n+100 to Armour",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nCorroded Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Normal\nPlated Mitts\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Boots",
+    "text": "Rarity: Normal\nPlated Greaves\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nAged Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 80,
+    "when": [
+     {
+      "flag": "SlotName:Body Armour"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 25
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 100
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 2001,
+  "EffectiveMovementSpeedMod": 0.92,
+  "EnergyShield": 0,
+  "EvadeChance": 0,
+  "Evasion": 7,
+  "Gear:Armour": 1228,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 0,
+  "Life": 586,
+  "Mana": 224,
+  "MovementSpeedMod": 0.92,
+  "PhysicalDamageReduction": 84,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

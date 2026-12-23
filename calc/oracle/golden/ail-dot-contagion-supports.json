@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Contagion",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Acute Affliction",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Considered Casting",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChaosDot": 37.305,
+  "CombinedAvg": 0,
+  "CombinedDPS": 37.305,
+  "Duration": 2.475,
+  "DurationMod": 0.49,
+  "Speed": 0.85,
+  "TotalDPS": 0,
+  "TotalDot": 37.305,
+  "TotalDotDPS": 37.305,
+  "TotalDotInstance": 37.305,
+  "WithDotDPS": 37.305
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

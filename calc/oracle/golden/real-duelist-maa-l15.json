@@ -1,0 +1,42 @@
+{
+ "build": {
+  "sha1": "f7621ed87a68007b26847a57a9c64c32f09a7bca",
+  "xml": "oracle/builds/reais/duelist-maa-l15.xml"
+ },
+ "fields": {
+  "AilmentThreshold": 153,
+  "Armour": 259,
+  "BlockChance": 28,
+  "ChaosMaximumHitTaken": 306,
+  "ChaosResist": 0,
+  "ColdMaximumHitTaken": 364,
+  "ColdResist": 16,
+  "CombinedDPS": 0,
+  "Dex": 31,
+  "EffectiveMovementSpeedMod": 0.945,
+  "EnergyShield": 0,
+  "EnergyShieldRecharge": 0,
+  "EvadeChance": 30,
+  "Evasion": 194,
+  "FireMaximumHitTaken": 364,
+  "FireResist": 16,
+  "Int": 7,
+  "Life": 306,
+  "LifeRegenRecovery": 7.5,
+  "LifeUnreserved": 306,
+  "LightningMaximumHitTaken": 306,
+  "LightningResist": 0,
+  "Mana": 104,
+  "ManaRegenRecovery": 4.2,
+  "ManaUnreserved": 104,
+  "PhysicalDamageReduction": 72,
+  "PhysicalMaximumHitTaken": 330,
+  "Spirit": 0,
+  "SpiritUnreserved": -30,
+  "Str": 31,
+  "StunThreshold": 306,
+  "TotalEHP": 786.80655834823
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

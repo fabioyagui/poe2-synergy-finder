@@ -1,0 +1,35 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 70,
+  "minions": [
+   {
+    "gem": 1,
+    "group": 1,
+    "skill": 2
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 18,
+      "name": "Skeletal Brute"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 339.37831974518,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 0.24838549428713,
+  "TotalDPS": 84.296651700244
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

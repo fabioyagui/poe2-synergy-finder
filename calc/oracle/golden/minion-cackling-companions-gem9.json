@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 40,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 9,
+      "name": "Cackling Companions",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 73,
+  "AverageDamage": 8.505,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 8,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 0,
+  "Evasion": 43,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 849,
+  "LightningResist": 0,
+  "Mana": 1,
+  "MeleeEvadeChance": 0,
+  "ProjectileEvadeChance": 0,
+  "Speed": 1,
+  "Str": 0,
+  "TotalDPS": 8.505
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Jewel 28544",
+    "text": "Rarity: Rare\nTeste Joia\nSapphire\n--------\nItem Level: 80\n--------\n12% increased Spell Damage\n10% increased Lightning Damage\n4% increased Cast Speed\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   4739,
+   22419,
+   18407,
+   47555,
+   39886,
+   56935,
+   57710,
+   40783,
+   15358,
+   10320,
+   14548,
+   3443,
+   55180,
+   28544
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 61.04,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "ManaCost": 24,
+  "Speed": 1.4857142857143,
+  "TotalDPS": 90.688
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

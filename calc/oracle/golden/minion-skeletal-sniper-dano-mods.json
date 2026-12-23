@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "Minions deal 40% increased Damage\nCompanions deal 25% increased Damage"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 40
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 25,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 17,
+      "name": "Skeletal Sniper"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 60.756520718453,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Life": 1048,
+  "Speed": 0.66666666666667,
+  "TotalDPS": 40.504347145635
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,381 @@
+{
+ "add_%_base_armour_on_equipment_to_stun_threshold": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:StunThreshold:ArmourOnHelmet"
+  },
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:StunThreshold:ArmourOnGloves"
+  },
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:StunThreshold:ArmourOnBoots"
+  },
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:StunThreshold:ArmourOnBody Armour"
+  }
+ ],
+ "add_%_maximum_energy_shield_to_ailment_threshold": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:AilmentThreshold:EnergyShield"
+  }
+ ],
+ "add_%_maximum_energy_shield_to_stun_threshold": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:StunThreshold:EnergyShield"
+  }
+ ],
+ "ascendancy_titan_damage_reduction_rating_from_body_armour_+%_final": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Armour",
+   "when": [
+    {
+     "flag": "SlotName:Body Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Armour",
+   "when": [
+    {
+     "flag": "SlotName:Body Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_evasion_rating_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Evasion",
+   "when": [
+    {
+     "flag": "SlotName:Body Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_armour_%_applies_to_fire_cold_lightning_damage": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "ArmourAppliesToElementalDamageTaken",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_base_armour_applies_to_chaos_damage": [
+  {
+   "kind": "base",
+   "mult": 100.0,
+   "origem": "slot",
+   "stat": "ArmourAppliesToChaosDamageTaken",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_spirit_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Spirit",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_thorns_damage_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Damage",
+   "when": [
+    {
+     "mod_flag": "Thorns"
+    },
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_unaffected_by_damaging_ailments": [
+  {
+   "kind": "more",
+   "mult": -100.0,
+   "origem": "slot",
+   "stat": "SelfBleedEffect",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  },
+  {
+   "kind": "more",
+   "mult": -100.0,
+   "origem": "slot",
+   "stat": "SelfIgniteEffect",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  },
+  {
+   "kind": "more",
+   "mult": -100.0,
+   "origem": "slot",
+   "stat": "SelfPoisonEffect",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_x_base_fire_damage_resistance_%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "FireResist",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_x_base_self_critical_strike_multiplier_-%": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "ReduceCritExtraDamage",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_x_life_regeneration_rate_per_minute_%": [
+  {
+   "kind": "base",
+   "mult": 0.016666666666666666,
+   "origem": "slot",
+   "stat": "LifeRegenPercent",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_x_maximum_life_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Life",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_x_physical_damage_taken_%_as_fire": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PhysicalDamageFromHitsTakenAsFire",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "body_armour_grants_x_strength_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Str",
+   "when": [
+    {
+     "flag": "NormalItemInBody Armour"
+    }
+   ]
+  }
+ ],
+ "double_evasion_rating_from_gloves_helmets_boots": [
+  {
+   "kind": "more",
+   "mult": 100.0,
+   "origem": "slot",
+   "stat": "Evasion",
+   "when": [
+    {
+     "any": [
+      {
+       "flag": "SlotName:Helmet"
+      },
+      {
+       "flag": "SlotName:Boots"
+      },
+      {
+       "flag": "SlotName:Gloves"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "energy_shield_from_focus_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "EnergyShield",
+   "when": [
+    {
+     "flag": "SlotName:Weapon 2"
+    },
+    {
+     "flag": "UsingFocus"
+    }
+   ]
+  }
+ ],
+ "energy_shield_from_helmet_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "EnergyShield",
+   "when": [
+    {
+     "flag": "SlotName:Helmet"
+    }
+   ]
+  }
+ ],
+ "evasion_rating_%_to_gain_as_ailment_threshold": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "PercentStat:AilmentThreshold:Evasion"
+  }
+ ],
+ "halve_evasion_rating_from_body": [
+  {
+   "kind": "more",
+   "mult": -50.0,
+   "origem": "slot",
+   "stat": "Evasion",
+   "when": [
+    {
+     "flag": "SlotName:Body Armour"
+    }
+   ]
+  }
+ ],
+ "maximum_energy_shield_from_body_armour_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "EnergyShield",
+   "when": [
+    {
+     "flag": "SlotName:Body Armour"
+    }
+   ]
+  }
+ ],
+ "shield_armour_evasion_energy_shield_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Armour",
+   "when": [
+    {
+     "flag": "SlotName:Weapon 2"
+    },
+    {
+     "flag": "UsingShield"
+    }
+   ]
+  },
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "Evasion",
+   "when": [
+    {
+     "flag": "SlotName:Weapon 2"
+    },
+    {
+     "flag": "UsingShield"
+    }
+   ]
+  },
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "slot",
+   "stat": "EnergyShield",
+   "when": [
+    {
+     "flag": "SlotName:Weapon 2"
+    },
+    {
+     "flag": "UsingShield"
+    }
+   ]
+  }
+ ]
+}

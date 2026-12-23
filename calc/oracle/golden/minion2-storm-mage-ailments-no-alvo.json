@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "conditionEnemyChilled": true,
+   "conditionEnemyShocked": true
+  },
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 16,
+      "name": "Skeletal Storm Mage"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 84.693,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 0.8,
+  "TotalDPS": 67.7544
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

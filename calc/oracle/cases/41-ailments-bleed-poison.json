@@ -1,0 +1,658 @@
+[
+ {
+  "name": "ail-bleed-boneshatter-bleed1",
+  "nota": "Boneshatter nível 8 com Bleed I, Felled Greatclub branco 20%; inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Bleed I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "BleedChance",
+   "BleedChancePerHit",
+   "BleedDuration",
+   "BleedDPS",
+   "BleedDamage",
+   "BleedStackPotential",
+   "BleedRollAverage",
+   "BleedMagnitudeEffect",
+   "BleedEffMult",
+   "BleedUnmitigatedDamage",
+   "BleedStacksMax",
+   "WithBleedDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-bleed-boneshatter-bleed2-deepcuts",
+  "nota": "Boneshatter nível 10 com Bleed II e Deep Cuts I, Felled Greatclub branco 20%; inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Bleed II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Deep Cuts I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "BleedChance",
+   "BleedChancePerHit",
+   "BleedDuration",
+   "BleedDPS",
+   "BleedDamage",
+   "BleedStackPotential",
+   "BleedRollAverage",
+   "BleedMagnitudeEffect",
+   "BleedEffMult",
+   "BleedUnmitigatedDamage",
+   "BleedStacksMax",
+   "WithBleedDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-bleed-armourbreaker-dual",
+  "nota": "Armour Breaker nível 8 com Bleed I, dois Wooden Club brancos 20% (duas mãos batendo); inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Bleed I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "BleedChance",
+   "BleedChancePerHit",
+   "BleedDuration",
+   "BleedDPS",
+   "BleedDamage",
+   "BleedStackPotential",
+   "BleedRollAverage",
+   "BleedMagnitudeEffect",
+   "BleedEffMult",
+   "BleedUnmitigatedDamage",
+   "BleedStacksMax",
+   "WithBleedDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-bleed-earthquake-pinnacle",
+  "nota": "Earthquake nível 12 (statSet 1) com Bleed I, Felled Greatclub branco 20%; config vazia (Pinnacle nível 82)",
+  "build": {
+   "class": "Warrior",
+   "level": 50,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Earthquake",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Bleed I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {}
+  },
+  "fields": [
+   "BleedChance",
+   "BleedChancePerHit",
+   "BleedDuration",
+   "BleedDPS",
+   "BleedDamage",
+   "BleedStackPotential",
+   "BleedRollAverage",
+   "BleedMagnitudeEffect",
+   "BleedEffMult",
+   "BleedUnmitigatedDamage",
+   "BleedStacksMax",
+   "WithBleedDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-bleed-leapslam-media",
+  "nota": "Leap Slam nível 8 (showAverage: dano por uso) com Bleed I, Felled Greatclub branco 20%; inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Leap Slam",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Bleed I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "BleedChance",
+   "BleedChancePerHit",
+   "BleedDuration",
+   "BleedDPS",
+   "BleedDamage",
+   "BleedStackPotential",
+   "BleedRollAverage",
+   "BleedMagnitudeEffect",
+   "BleedEffMult",
+   "BleedUnmitigatedDamage",
+   "BleedStacksMax",
+   "WithBleedDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-poison-vinearrow-deadly",
+  "nota": "Vine Arrow nível 10 com Poison I e Deadly Poison I, Crude Bow branco 20%; inimigo normal nível 40",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Vine Arrow",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Poison I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Deadly Poison I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "PoisonChance",
+   "PoisonChancePerHit",
+   "PoisonDuration",
+   "PoisonDPS",
+   "PoisonDamage",
+   "PoisonStackPotential",
+   "PoisonRollAverage",
+   "PoisonMagnitudeEffect",
+   "PoisonEffMult",
+   "PoisonUnmitigatedDamage",
+   "PoisonStacksMax",
+   "WithPoisonDPS",
+   "PoisonDPSUnmitigated",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-poison-lightningarrow-boss",
+  "nota": "Lightning Arrow nível 8 com Poison I, Crude Bow branco 20%; chefe (Boss) nível 30: poise do chefe no acúmulo de Heavy Stun",
+  "build": {
+   "class": "Ranger",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Poison I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "PoisonChance",
+   "PoisonChancePerHit",
+   "PoisonDuration",
+   "PoisonDPS",
+   "PoisonDamage",
+   "PoisonStackPotential",
+   "PoisonRollAverage",
+   "PoisonMagnitudeEffect",
+   "PoisonEffMult",
+   "PoisonUnmitigatedDamage",
+   "PoisonStacksMax",
+   "WithPoisonDPS",
+   "PoisonDPSUnmitigated",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-poison-lightningarrow-poison1-escalating",
+  "nota": "Lightning Arrow nível 10 com Poison I e Escalating Poison (stacks), Crude Bow branco 20%; inimigo normal nível 40",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Poison I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Escalating Poison",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "PoisonChance",
+   "PoisonChancePerHit",
+   "PoisonDuration",
+   "PoisonDPS",
+   "PoisonDamage",
+   "PoisonStackPotential",
+   "PoisonRollAverage",
+   "PoisonMagnitudeEffect",
+   "PoisonEffMult",
+   "PoisonUnmitigatedDamage",
+   "PoisonStacksMax",
+   "WithPoisonDPS",
+   "TotalPoisonDPS",
+   "PoisonDPSUnmitigated",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-poison-killingpalm-poison1",
+  "nota": "Killing Palm nível 7 (Culling Strike) com Poison I, Gothic Quarterstaff branco 20%; inimigo normal nível 25",
+  "build": {
+   "class": "Monk",
+   "level": 25,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Killing Palm",
+       "level": 7,
+       "quality": 0
+      },
+      {
+       "name": "Poison I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 25
+   }
+  },
+  "fields": [
+   "PoisonChance",
+   "PoisonChancePerHit",
+   "PoisonDuration",
+   "PoisonDPS",
+   "PoisonDamage",
+   "PoisonStackPotential",
+   "PoisonRollAverage",
+   "PoisonMagnitudeEffect",
+   "PoisonEffMult",
+   "PoisonUnmitigatedDamage",
+   "PoisonStacksMax",
+   "WithPoisonDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold",
+   "CullPercent",
+   "CullMultiplier",
+   "CullingDPS"
+  ]
+ },
+ {
+  "name": "ail-bleed-config-stacks",
+  "nota": "Boneshatter nível 8 com Bleed I; mod direto: 40% de chance de Bleed a mais e 30% de magnitude de ailment (customMods no PoB); inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Bleed I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "customMods": "40% chance to inflict Bleeding on Hit\n30% increased Magnitude of Ailments you inflict"
+   },
+   "mods": [
+    {
+     "stat": "BleedChance",
+     "kind": "base",
+     "value": 40
+    },
+    {
+     "stat": "AilmentMagnitude",
+     "kind": "inc",
+     "value": 30
+    }
+   ]
+  },
+  "fields": [
+   "BleedChance",
+   "BleedChancePerHit",
+   "BleedDuration",
+   "BleedDPS",
+   "BleedDamage",
+   "BleedStackPotential",
+   "BleedRollAverage",
+   "BleedMagnitudeEffect",
+   "BleedEffMult",
+   "BleedUnmitigatedDamage",
+   "BleedStacksMax",
+   "WithBleedDPS",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "AverageDamage",
+   "HeavyStunBuildupAvg",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ }
+]

@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nPhysical Damage: 67-101 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nSockets: S\n--------\nItem Level: 67\n--------\n+12 to Strength (rune)\nBonded: Adds 6 to 10 Physical Damage to Attacks (rune)\nBonded: Adds 6 to 10 Fire damage to Attacks (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 15 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n98% increased Physical Damage\n9% increased Attack Speed\n+24 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n"
+   }
+  ],
+  "level": 80
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1078,
+  "LightningResist": -60,
+  "Mana": 364,
+  "Spirit": 0,
+  "Str": 51,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

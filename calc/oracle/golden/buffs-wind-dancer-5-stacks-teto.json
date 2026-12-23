@@ -1,0 +1,35 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "windDancerStacks": 5
+  },
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Wind Dancer",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "EvadeChance": 0,
+  "Evasion": 7
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "Minions have 30% increased maximum Life"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 30
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 16,
+      "name": "Skeletal Storm Mage",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 237,
+  "AverageDamage": 70.5775,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 138,
+  "EvadeChance": 3,
+  "Evasion": 266,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 1015,
+  "LightningResist": 50,
+  "Mana": 1,
+  "MeleeEvadeChance": 3,
+  "ProjectileEvadeChance": 3,
+  "Speed": 0.8,
+  "Str": 0,
+  "TotalDPS": 56.462
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

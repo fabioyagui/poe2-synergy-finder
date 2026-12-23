@@ -1,0 +1,39 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {},
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Contagion",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChaosDot": 44.4,
+  "ChaosDotEffMult": 1,
+  "CombinedAvg": 0,
+  "CombinedDPS": 44.4,
+  "Duration": 5.016,
+  "DurationMod": 1,
+  "Speed": 1,
+  "TotalDPS": 0,
+  "TotalDot": 44.4,
+  "TotalDotDPS": 44.4,
+  "TotalDotInstance": 44.4,
+  "WithDotDPS": 44.4
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

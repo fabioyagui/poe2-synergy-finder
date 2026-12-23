@@ -1,0 +1,24 @@
+{
+ "build": {
+  "class": "Monk",
+  "level": 10,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Teste:1",
+    "stat": "Life",
+    "value": 50,
+    "when": [
+     {
+      "flag": "CondicaoDesligada"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 150
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

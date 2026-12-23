@@ -1,0 +1,28 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "level": 30
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 0,
+  "EffectiveMovementSpeedMod": 1,
+  "EnergyShield": 0,
+  "EvadeChance": 1,
+  "Evasion": 7,
+  "Gear:Armour": 0,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 0,
+  "Life": 406,
+  "Mana": 164,
+  "MovementSpeedMod": 1,
+  "PhysicalDamageReduction": 0,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

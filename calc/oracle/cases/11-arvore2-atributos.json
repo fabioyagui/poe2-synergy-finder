@@ -1,0 +1,24 @@
+[
+ {
+  "name": "arvore2-gemling-bonus-de-atributo-em-dobro",
+  "build": {
+   "class": "Mercenary",
+   "level": 80,
+   "passives": [
+    1442,
+    36822,
+    53108,
+    58591
+   ],
+   "ascendancy": "Gemling Legionnaire"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana"
+  ],
+  "nota": "Enhanced Effectiveness: 20% less Attributes e bônus inerentes de atributo em dobro (Life por Str, Mana por Int)."
+ }
+]

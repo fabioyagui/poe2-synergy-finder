@@ -1,0 +1,214 @@
+[
+ {
+  "name": "ail-cargas-fallingthunder-power",
+  "nota": "Falling Thunder nível 8 (statSet 1), Gothic Quarterstaff branco 20%; usePowerCharges (3 no máximo); inimigo normal nível 30",
+  "build": {
+   "class": "Monk",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "usePowerCharges": true
+   }
+  },
+  "fields": [
+   "PowerCharges",
+   "PowerChargesMax",
+   "FrenzyCharges",
+   "FrenzyChargesMax",
+   "EnduranceCharges",
+   "EnduranceChargesMax",
+   "RemovablePowerCharges",
+   "RemovableFrenzyCharges",
+   "RemovableEnduranceCharges",
+   "TotalCharges",
+   "RemovableTotalCharges",
+   "PowerChargesDuration",
+   "TotalDPS",
+   "AverageDamage",
+   "CombinedDPS"
+  ]
+ },
+ {
+  "name": "ail-cargas-todas-override",
+  "nota": "Falling Thunder nível 8; Power no máximo, Frenzy fixado em 2 e Endurance em 1 pela config; inimigo normal nível 30",
+  "build": {
+   "class": "Monk",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "usePowerCharges": true,
+    "useFrenzyCharges": true,
+    "overrideFrenzyCharges": 2,
+    "useEnduranceCharges": true,
+    "overrideEnduranceCharges": 1
+   }
+  },
+  "fields": [
+   "PowerCharges",
+   "PowerChargesMax",
+   "FrenzyCharges",
+   "FrenzyChargesMax",
+   "EnduranceCharges",
+   "EnduranceChargesMax",
+   "RemovablePowerCharges",
+   "RemovableFrenzyCharges",
+   "RemovableEnduranceCharges",
+   "TotalCharges",
+   "RemovableTotalCharges",
+   "PowerChargesDuration",
+   "TotalDPS",
+   "AverageDamage",
+   "CombinedDPS"
+  ]
+ },
+ {
+  "name": "ail-cargas-desligadas",
+  "nota": "Arc nível 10 sem cargas ligadas na config: máximos escritos, cargas atuais zero; inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "PowerCharges",
+   "PowerChargesMax",
+   "FrenzyCharges",
+   "FrenzyChargesMax",
+   "EnduranceCharges",
+   "EnduranceChargesMax",
+   "RemovablePowerCharges",
+   "RemovableFrenzyCharges",
+   "RemovableEnduranceCharges",
+   "TotalCharges",
+   "RemovableTotalCharges",
+   "PowerChargesDuration",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ail-cargas-mod-por-carga",
+  "nota": "Arc nível 10; usePowerCharges e mod direto de 10% de dano de spell por Power Charge (customMods no PoB); inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40,
+    "usePowerCharges": true,
+    "customMods": "10% increased Spell Damage per Power Charge"
+   },
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 10,
+     "when": [
+      {
+       "mod_flag": "Spell"
+      }
+     ],
+     "per": {
+      "stat": "Multiplier:PowerCharge",
+      "div": 1
+     }
+    }
+   ]
+  },
+  "fields": [
+   "PowerCharges",
+   "PowerChargesMax",
+   "FrenzyCharges",
+   "FrenzyChargesMax",
+   "EnduranceCharges",
+   "EnduranceChargesMax",
+   "RemovablePowerCharges",
+   "RemovableFrenzyCharges",
+   "RemovableEnduranceCharges",
+   "TotalCharges",
+   "RemovableTotalCharges",
+   "PowerChargesDuration",
+   "TotalDPS",
+   "AverageDamage",
+   "CombinedDPS"
+  ]
+ }
+]

@@ -1,0 +1,63 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "10% increased Spell Damage per Power Charge",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40,
+   "usePowerCharges": true
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "per": {
+     "div": 1,
+     "stat": "Multiplier:PowerCharge"
+    },
+    "stat": "Damage",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Spell"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 109,
+  "CombinedDPS": 99.090909090909,
+  "EnduranceCharges": 0,
+  "EnduranceChargesMax": 3,
+  "FrenzyCharges": 0,
+  "FrenzyChargesMax": 3,
+  "PowerCharges": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3,
+  "RemovableEnduranceCharges": 0,
+  "RemovableFrenzyCharges": 0,
+  "RemovablePowerCharges": 3,
+  "RemovableTotalCharges": 3,
+  "TotalCharges": 3,
+  "TotalDPS": 99.090909090909
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

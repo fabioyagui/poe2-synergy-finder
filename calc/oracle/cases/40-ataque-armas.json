@@ -1,0 +1,523 @@
+[
+ {
+  "name": "ataque-armourbreaker-1h-warrior20",
+  "nota": "Armour Breaker nível 5 com Wooden Club branco com 20% de qualidade (uma mão), sem supports; inimigo normal nível 20",
+  "build": {
+   "class": "Warrior",
+   "level": 20,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 20,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-earthquake-2h-warrior30",
+  "nota": "Earthquake nível 8, statSet 1 (Impact), Felled Greatclub branco com 20% de qualidade (duas mãos); inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Earthquake",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 30,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-boneshatter-warrior30",
+  "nota": "Boneshatter nível 8, statSet 1 (Initial Strike), Felled Greatclub branco com 20% de qualidade; inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 30,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-sunder-warrior40-boss",
+  "nota": "Sunder nível 10, statSet 1 (Wave), Felled Greatclub branco com 20% de qualidade; inimigo Boss nível 40 (armadura e evasão da tabela)",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Sunder",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "Boss"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-fallingthunder-p1-monk25",
+  "nota": "Falling Thunder nível 7, statSet 1 (Melee), Wrapped Quarterstaff branco com 20% de qualidade, sem Power Charges; inimigo normal nível 25",
+  "build": {
+   "class": "Monk",
+   "level": 25,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 7,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 25,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-killingpalm-monk25",
+  "nota": "Killing Palm nível 7, Gothic Quarterstaff branco com 20% de qualidade; inimigo normal nível 25",
+  "build": {
+   "class": "Monk",
+   "level": 25,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Killing Palm",
+       "level": 7,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 25,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-icestrike-monk35",
+  "nota": "Ice Strike nível 9, statSet 1 (Normal Strikes), Gothic Quarterstaff branco com 20% de qualidade; inimigo normal nível 35",
+  "build": {
+   "class": "Monk",
+   "level": 35,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Strike",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 35,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-vinearrow-ranger20",
+  "nota": "Vine Arrow nível 5, statSet 1 (Impact), Crude Bow branco com 20% de qualidade; inimigo normal nível 20, distância padrão (sem penalidade de accuracy)",
+  "build": {
+   "class": "Ranger",
+   "level": 20,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Vine Arrow",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 20,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-lightningarrow-ranger35-dist",
+  "nota": "Lightning Arrow nível 9, statSet 1 (Projectile), Crude Bow branco com 20% de qualidade; inimigo normal nível 35 a 60 unidades (penalidade de accuracy por distância)",
+  "build": {
+   "class": "Ranger",
+   "level": 35,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 35,
+    "enemyIsBoss": "None",
+    "enemyDistance": 60
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-boneshatter-dual-warrior30",
+  "nota": "Boneshatter nível 8, statSet 1, com dois Wooden Club branco com 20% de qualidades (dual wield); inimigo normal nível 30",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 30,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-boneshatter-mods-warrior45",
+  "nota": "Boneshatter nível 11 com customMods (attack speed, dano físico adicionado, accuracy, physical damage, crit chance), Felled Greatclub branco com 20% de qualidade; inimigo Boss nível 45",
+  "build": {
+   "class": "Warrior",
+   "level": 45,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 11,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "Boss",
+    "customMods": "30% increased Attack Speed\nAdds 10 to 20 Physical Damage to Attacks\n+200 to Accuracy Rating\n50% increased Physical Damage\n40% increased Critical Hit Chance"
+   },
+   "mods": [
+    {
+     "stat": "Speed",
+     "kind": "inc",
+     "value": 30,
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ],
+     "source": "Custom"
+    },
+    {
+     "stat": "PhysicalMin",
+     "kind": "base",
+     "value": 10,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "source": "Custom"
+    },
+    {
+     "stat": "PhysicalMax",
+     "kind": "base",
+     "value": 20,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "source": "Custom"
+    },
+    {
+     "stat": "Accuracy",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    },
+    {
+     "stat": "PhysicalDamage",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom"
+    },
+    {
+     "stat": "CritChance",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ }
+]

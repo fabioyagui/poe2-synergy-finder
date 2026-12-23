@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 90,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 20,
+      "name": "Skeletal Warrior",
+      "quality": 20
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 209,
+  "AverageDamage": 37.423798495827,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 4,
+  "Evasion": 347,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 2629,
+  "LightningResist": 0,
+  "Mana": 1,
+  "MeleeEvadeChance": 4,
+  "ProjectileEvadeChance": 4,
+  "Speed": 1,
+  "Str": 0,
+  "TotalDPS": 37.423798495827
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

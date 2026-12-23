@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Unique\nIrongrasp\nKnight Armour\n--------\nQuality: +20% (augmented)\nArmour: 484 (augmented)\nEvasion Rating: 437 (augmented)\n--------\nRequires: Level 45, 41 Str, 41 Dex\n--------\nSockets: S S\n--------\nItem Level: 81\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\n107% increased Armour and Evasion\n+100 to Strength\n+112 to Stun Threshold\nIron Grip\nIron Will\n--------\nCorrupted\n"
+   }
+  ],
+  "level": 80
+ },
+ "fields": {
+  "Armour": 484,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 444,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 976,
+  "LightningResist": -60,
+  "Mana": 364,
+  "Spirit": 0,
+  "Str": 139,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

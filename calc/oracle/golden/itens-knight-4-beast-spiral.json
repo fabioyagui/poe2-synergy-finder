@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n"
+   }
+  ],
+  "level": 90
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": 5,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -31,
+  "Int": 7,
+  "Life": 1322,
+  "LightningResist": -60,
+  "Mana": 574,
+  "Spirit": 0,
+  "Str": 45,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

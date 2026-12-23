@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "activeCharm1": true,
+   "activeCharm2": true,
+   "activeCharm3": true
+  },
+  "items": [
+   {
+    "slot": "Belt",
+    "text": "Rarity: Normal\nHeavy Belt\n--------\nItem Level: 80\n--------\nHas 3 Charm Slots (implicit)\n25% increased Stun Threshold (implicit)\n"
+   },
+   {
+    "slot": "Charm 1",
+    "text": "Rarity: Normal\nRuby Charm\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Charm 2",
+    "text": "Rarity: Normal\nSapphire Charm\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Charm 3",
+    "text": "Rarity: Normal\nAmethyst Charm\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 18,
+  "CharmLimit": 3,
+  "ColdResist": -35,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -35,
+  "Int": 7,
+  "Life": 766,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

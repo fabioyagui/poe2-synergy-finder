@@ -1,0 +1,37 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "activeFlask2": true
+  },
+  "items": [
+   {
+    "slot": "Flask 2",
+    "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: Rare\nTeste Frasco\nRuby Ring\n--------\nItem Level: 80\n--------\n+15% to Chaos Resistance during any Flask Effect\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 15,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 766,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

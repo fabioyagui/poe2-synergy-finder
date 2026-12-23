@@ -1,0 +1,38 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Essence Drain",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 65.5375,
+  "CombinedDPS": 65.5375,
+  "TotalDPS": 65.5375,
+  "TotalDot": 0,
+  "TotalDotDPS": 0,
+  "WithBleedDPS": 65.5375,
+  "WithIgniteDPS": 65.5375,
+  "WithPoisonDPS": 65.5375
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

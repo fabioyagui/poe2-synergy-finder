@@ -1,0 +1,43 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 70,
+  "minions": [
+   {
+    "count": 3,
+    "gem": 1,
+    "group": 1
+   }
+  ],
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Spirit": 300,
+  "SpiritReserved": 21,
+  "SpiritUnreserved": 279
+ },
+ "minion": {
+  "Life": 1246
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

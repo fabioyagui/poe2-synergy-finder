@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Unique\nCrown of Eyes\nVermeil Circlet\n--------\nEnergy Shield: 150 (augmented)\n--------\nRequires: Level 45, 64 Int\n--------\nSockets: S\n--------\nQuality: +20% (augmented)\nItem Level: 80\n--------\n+12 to Strength (rune)\nBonded: +20 to maximum Life (rune)\nBonded: +20 to maximum Mana (rune)\n--------\n121% increased Energy Shield\n+218 to Accuracy Rating\n+14 to all Attributes\n-11% to Fire Resistance\nIncreases and Reductions to Spell damage also apply to Attacks\n--------\nCorrupted\n"
+   }
+  ],
+  "level": 80
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 21,
+  "EnergyShield": 180,
+  "Evasion": 7,
+  "FireResist": -71,
+  "Int": 21,
+  "Life": 1058,
+  "LightningResist": -60,
+  "Mana": 392,
+  "Spirit": 0,
+  "Str": 41,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

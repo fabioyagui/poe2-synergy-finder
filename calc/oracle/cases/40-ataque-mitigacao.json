@@ -1,0 +1,394 @@
+[
+ {
+  "name": "ataque-mit-arc-pinnacle-padrao",
+  "nota": "Arc nível 15 sem supports, config vazia: preset padrão do PoB (Pinnacle, nível 82, 50% de resistência elemental)",
+  "build": {
+   "class": "Sorceress",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {}
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "LightningMin",
+   "LightningMax",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "ataque-mit-arc-uber",
+  "nota": "Arc nível 18 sem supports; inimigo Uber (70% less damage taken, 50% de resistência)",
+  "build": {
+   "class": "Sorceress",
+   "level": 90,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 18,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Uber"
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "LightningMin",
+   "LightningMax",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "ataque-mit-arc-pen",
+  "nota": "Arc nível 15 com customMods (20% de penetração de lightning, 30% increased Elemental Damage); inimigo Boss nível 70 (30% de resistência)",
+  "build": {
+   "class": "Sorceress",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "customMods": "Damage Penetrates 20% Lightning Resistance\n30% increased Elemental Damage"
+   },
+   "mods": [
+    {
+     "stat": "LightningPenetration",
+     "kind": "base",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "ElementalDamage",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "LightningMin",
+   "LightningMax",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "ataque-mit-arc-res-negativa",
+  "nota": "Arc nível 15; inimigo normal nível 70 com -25% de resistência a lightning na config",
+  "build": {
+   "class": "Sorceress",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70,
+    "enemyLightningResist": -25
+   }
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "AverageHit",
+   "LightningMin",
+   "LightningMax",
+   "LightningEffMult"
+  ]
+ },
+ {
+  "name": "ataque-mit-boneshatter-pinnacle",
+  "nota": "Boneshatter nível 15, Felled Greatclub branco com 20% de qualidade, config vazia: Pinnacle nível 82 (armadura e evasão da tabela vezes a média dos chefes)",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {},
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-mit-boneshatter-armour-cfg",
+  "nota": "Boneshatter nível 15, Felled Greatclub branco com 20% de qualidade; inimigo normal nível 70 com armadura 3000 e evasão 400 na config",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 70,
+    "enemyArmour": 3000,
+    "enemyEvasion": 400
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-mit-fallingthunder-boss-conv",
+  "nota": "Falling Thunder nível 13 (60% de physical convertido em lightning pela skill) + Lightning Attunement, com customMods (25% physical convertido em cold, 15% do dano como fire extra), Gothic Quarterstaff branco com 20% de qualidade; inimigo Boss nível 60",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      },
+      {
+       "name": "Lightning Attunement",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "customMods": "25% of Physical Damage Converted to Cold Damage\nGain 15% of Damage as Extra Fire Damage"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageConvertToCold",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "DamageGainAsFire",
+     "kind": "base",
+     "value": 15,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "ataque-mit-icestrike-uber-pen",
+  "nota": "Ice Strike nível 18 + Elemental Armament II com customMods (15% de penetração de cold, cold adicionado a ataques), Gothic Quarterstaff branco com 20% de qualidade; inimigo Uber",
+  "build": {
+   "class": "Monk",
+   "level": 90,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Strike",
+       "level": 18,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Armament II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Uber",
+    "customMods": "Damage Penetrates 15% Cold Resistance\nAdds 20 to 30 Cold Damage to Attacks"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ColdPenetration",
+     "kind": "base",
+     "value": 15,
+     "source": "Custom"
+    },
+    {
+     "stat": "ColdMin",
+     "kind": "base",
+     "value": 20,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "source": "Custom"
+    },
+    {
+     "stat": "ColdMax",
+     "kind": "base",
+     "value": 30,
+     "when": [
+      {
+       "keyword": "Attack"
+      }
+     ],
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ }
+]

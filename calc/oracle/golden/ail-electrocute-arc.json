@@ -1,0 +1,54 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 50
+  },
+  "items": [],
+  "level": 50,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Electrocute",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "CombinedAvg": 103.05454545455,
+  "CombinedDPS": 103.05454545455,
+  "ElectrocuteBuildupAvg": 4.3927968999316,
+  "EnemyAilmentThreshold": 3426,
+  "EnemyStunDuration": 0.35,
+  "EnemyStunThresholdMod": 1,
+  "FreezeBuildupAvg": 0,
+  "FreezeDurationMod": 1,
+  "HeavyStunBuildupAvg": 1.4987189423296,
+  "PinBuildupAvg": 0,
+  "ShockChance": 0.82720373613543,
+  "ShockChanceOnCrit": 1.517805020432,
+  "ShockChanceOnHit": 0.758902510216,
+  "ShockDuration": 8,
+  "ShockEffectMod": 1.5,
+  "ShockLightningMax": 198,
+  "ShockLightningMin": 10,
+  "TotalDPS": 103.05454545455,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,8 @@
+[package]
+name = "calc-base"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+calc-core.workspace = true

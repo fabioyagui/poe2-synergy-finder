@@ -1,0 +1,143 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "+200 to Spirit"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 90,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 200
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 18,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 17,
+      "name": "Blasphemy",
+      "quality": 0
+     },
+     {
+      "level": 17,
+      "name": "Elemental Weakness",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Heightened Curse",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Magnified Area II",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Ritualistic Curse",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Cold Mastery",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Time of Need",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Cooldown Recovery II",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Vitality I",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 18,
+      "name": "Freezing Mark",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Eternal Mark",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Charged Mark",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Efficiency II",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Prolonged Duration II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 16.3947966,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 3.9,
+  "FireMaximumHitTaken": 704,
+  "FireResist": -60,
+  "HitChance": 78,
+  "LifeRegen": 11.3,
+  "LifeReserved": 0,
+  "LifeUnreserved": 1126,
+  "LifeUnreservedPercent": 100,
+  "LightningMaximumHitTaken": 704,
+  "LightningResist": -60,
+  "ManaReserved": 0,
+  "ManaUnreserved": 404,
+  "ManaUnreservedPercent": 100,
+  "PhysicalMaximumHitTaken": 1126,
+  "Speed": 0.77922077922078,
+  "Spirit": 200,
+  "SpiritReserved": 134,
+  "SpiritUnreserved": 66,
+  "TotalDPS": 12.775166181818,
+  "TotalEHP": 787.28746225965
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

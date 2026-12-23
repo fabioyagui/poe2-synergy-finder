@@ -1,0 +1,12 @@
+[package]
+name = "calc-import"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Importa builds do Path of Building 2 (XML ou código de importação) para o `Build` do motor."
+
+[dependencies]
+calc-core.workspace = true
+serde_json.workspace = true
+# Só o inflate (zlib) do código de importação; sem dependências próprias.
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }

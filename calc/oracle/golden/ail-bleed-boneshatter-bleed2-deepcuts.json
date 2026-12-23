@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Bleed II",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Deep Cuts I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 7.8046235827522,
+  "BleedChance": 75,
+  "BleedChancePerHit": 75,
+  "BleedDPS": 15.27824335033,
+  "BleedDamage": 122.22594680264,
+  "BleedDuration": 8,
+  "BleedEffMult": 1,
+  "BleedMagnitudeEffect": 1.75,
+  "BleedRollAverage": 80.968858131488,
+  "BleedStackPotential": 4.2545454545455,
+  "BleedStacksMax": 1,
+  "BleedUnmitigatedDamage": 98.79975,
+  "CombinedAvg": 6.0815248696771,
+  "CombinedDPS": 21.359768220007,
+  "CritChance": 4.55,
+  "EnemyAilmentThreshold": 1568,
+  "HeavyStunBuildupAvg": 0.47586500035002,
+  "HitChance": 91,
+  "Speed": 0.77922077922078,
+  "TotalDPS": 6.0815248696771,
+  "TotalDotDPS": 15.27824335033,
+  "WithBleedDPS": 21.359768220007
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Rare\nDread Crown\nHallowed Crown\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n55% increased Armour and Energy Shield\n+30 to Armour\n+18 to maximum Energy Shield\n+90 to maximum Life\n+70 to maximum Mana\n+22 to Intelligence\n+28% to Cold Resistance\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 337,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -32,
+  "Dex": 7,
+  "EnergyShield": 113,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 29,
+  "Life": 976,
+  "LightningResist": -60,
+  "Mana": 438,
+  "Spirit": 0,
+  "Str": 15,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

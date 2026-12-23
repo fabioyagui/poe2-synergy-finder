@@ -1,0 +1,68 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "Companions have 15% increased maximum Life\nMinions have 10% increased maximum Life"
+  },
+  "level": 40,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 15,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 10
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Skeletal Warrior",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 45,
+  "AverageDamage": 9.05625,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 2,
+  "Evasion": 160,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 857,
+  "LightningResist": 0,
+  "Mana": 1,
+  "MeleeEvadeChance": 2,
+  "ProjectileEvadeChance": 2,
+  "Speed": 1,
+  "Str": 0,
+  "TotalDPS": 9.05625
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

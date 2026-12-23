@@ -1,0 +1,245 @@
+[
+ {
+  "name": "defesa2-demon-form",
+  "nota": "Infernalist: Demon Form ligada por padrão (inDemonForm), 10 Demonflame (placeholder), LifeDegen por stack",
+  "build": {
+   "class": "Witch",
+   "level": 45,
+   "ascendancy": "Infernalist",
+   "passives": [
+    25239,
+    32699,
+    63484,
+    63894,
+    64379
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "LifeRegenRecovery",
+   "LifeDegen",
+   "StunThreshold"
+  ]
+ },
+ {
+  "name": "defesa2-demon-form-6-stacks",
+  "nota": "Infernalist: demonFormStacks = 6",
+  "build": {
+   "class": "Witch",
+   "level": 45,
+   "ascendancy": "Infernalist",
+   "passives": [
+    25239,
+    32699,
+    63484,
+    63894,
+    64379
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "demonFormStacks": 6
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "LifeRegenRecovery",
+   "LifeDegen",
+   "StunThreshold"
+  ]
+ },
+ {
+  "name": "defesa2-demon-form-desligada",
+  "nota": "Infernalist: inDemonForm = false",
+  "build": {
+   "class": "Witch",
+   "level": 45,
+   "ascendancy": "Infernalist",
+   "passives": [
+    25239,
+    32699,
+    63484,
+    63894,
+    64379
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nAvian Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 45,
+    "enemyIsBoss": "None",
+    "inDemonForm": false
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "LifeRegenRecovery",
+   "LifeDegen",
+   "StunThreshold"
+  ]
+ },
+ {
+  "name": "defesa2-smith-corpo-normal",
+  "nota": "Smith of Kitava: 'Body Armour grants ...' com corpo Normal e +200 Armour por notável ligado",
+  "build": {
+   "class": "Warrior",
+   "level": 75,
+   "ascendancy": "Smith of Kitava",
+   "passives": [
+    5852,
+    9988,
+    9997,
+    13772,
+    14960,
+    57959,
+    60913,
+    61039,
+    64962
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nBarbarian Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nCorroded Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 75,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "LifeRegenRecovery",
+   "LifeDegen",
+   "StunThreshold",
+   "FireResist",
+   "Str"
+  ]
+ },
+ {
+  "name": "defesa2-smith-sem-corpo",
+  "nota": "Smith of Kitava sem body armour: as linhas 'Body Armour grants' não valem",
+  "build": {
+   "class": "Warrior",
+   "level": 75,
+   "ascendancy": "Smith of Kitava",
+   "passives": [
+    5852,
+    9988,
+    9997,
+    13772,
+    14960,
+    57959,
+    60913,
+    61039,
+    64962
+   ],
+   "items": [
+    {
+     "slot": "Helmet",
+     "text": "Rarity: Normal\nCorroded Greathelm\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "config": {
+    "enemyLevel": 75,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Life",
+   "Mana",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "Ward",
+   "Gear:Armour",
+   "Gear:Evasion",
+   "Gear:EnergyShield",
+   "EvadeChance",
+   "PhysicalDamageReduction",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod",
+   "ActionSpeedMod",
+   "LifeRegenRecovery",
+   "LifeDegen",
+   "StunThreshold",
+   "FireResist",
+   "Str"
+  ]
+ }
+]

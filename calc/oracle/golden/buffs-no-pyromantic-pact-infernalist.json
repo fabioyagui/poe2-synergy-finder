@@ -1,0 +1,48 @@
+{
+ "build": {
+  "ascendancy": "Infernalist",
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "level": 60,
+  "passives": [
+   34419,
+   24135
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 98.1,
+  "AverageHit": 98.1,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 9,
+  "FireResist": -60,
+  "LifeReserved": 0,
+  "LifeUnreserved": 750,
+  "LifeUnreservedPercent": 100,
+  "LightningResist": -60,
+  "ManaCost": 49,
+  "ManaReserved": 0,
+  "ManaUnreserved": 309,
+  "ManaUnreservedPercent": 100,
+  "Speed": 0.90909090909091,
+  "Spirit": 0,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 0,
+  "TotalDPS": 89.181818181818
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

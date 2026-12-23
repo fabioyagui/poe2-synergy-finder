@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Companions gain added Attack damage equal to 60% of your main hand Weapon's damage"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nBlackfire Crossbow\nQuality: 20"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "GainMainHandDmgFromParent",
+    "target": "minion",
+    "value": 1,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Multiplier:MainHandDamageToAllies",
+    "value": 60
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 13,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 24.54375,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1.25,
+  "TotalDPS": 30.6796875
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,55 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30,
+   "overrideEnduranceCharges": 1,
+   "overrideFrenzyCharges": 2,
+   "useEnduranceCharges": true,
+   "useFrenzyCharges": true,
+   "usePowerCharges": true
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Falling Thunder",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 54.348418002845,
+  "CombinedDPS": 42.391766042219,
+  "EnduranceCharges": 1,
+  "EnduranceChargesMax": 3,
+  "FrenzyCharges": 2,
+  "FrenzyChargesMax": 3,
+  "PowerCharges": 3,
+  "PowerChargesDuration": 15,
+  "PowerChargesMax": 3,
+  "RemovableEnduranceCharges": 1,
+  "RemovableFrenzyCharges": 2,
+  "RemovablePowerCharges": 3,
+  "RemovableTotalCharges": 6,
+  "TotalCharges": 6,
+  "TotalDPS": 42.391766042219
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

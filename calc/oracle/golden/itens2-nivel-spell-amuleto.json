@@ -1,0 +1,42 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: Rare\nTeste Nivel\nCrimson Amulet\n--------\nItem Level: 80\n--------\n+2 to Level of all Spell Skills\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 46.325,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "ManaCost": 24,
+  "Speed": 1.4285714285714,
+  "TotalDPS": 66.178571428571
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nBolt Thrower\nCumbrous Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Physical Damage\n12% increased Attack Speed\n15% increased Reload Speed\n+14 to Dexterity\n"
+   }
+  ],
+  "level": 70
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 25,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 878,
+  "LightningResist": -60,
+  "Mana": 324,
+  "Spirit": 0,
+  "Str": 11,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

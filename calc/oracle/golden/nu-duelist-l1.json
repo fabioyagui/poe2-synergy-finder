@@ -1,0 +1,15 @@
+{
+ "build": {
+  "class": "Duelist",
+  "level": 1
+ },
+ "fields": {
+  "Dex": 11,
+  "Int": 7,
+  "Life": 50,
+  "Mana": 48,
+  "Str": 11
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

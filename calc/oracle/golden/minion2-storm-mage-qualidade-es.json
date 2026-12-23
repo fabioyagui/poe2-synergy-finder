@@ -1,0 +1,25 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 16,
+      "name": "Skeletal Storm Mage",
+      "quality": 20
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "EnergyShield": 295,
+  "Life": 781
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

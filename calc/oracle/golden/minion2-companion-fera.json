@@ -1,0 +1,53 @@
+{
+ "build": {
+  "beasts": [
+   "Metadata/Monsters/ArmadilloDemon/ArmadilloDemon",
+   "Metadata/Monsters/AscendancyBatMonster/AscendancyBat"
+  ],
+  "class": "Ranger",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Companion: {0}"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Spirit": 300,
+  "SpiritReserved": 127,
+  "SpiritUnreserved": 173
+ },
+ "minion": {
+  "Armour": 174,
+  "AverageDamage": 125.11166765429,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "EnergyShield": 0,
+  "Evasion": 229,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Life": 2834,
+  "LightningResist": 0,
+  "Speed": 0.85470085470085,
+  "TotalDPS": 106.93304927717
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

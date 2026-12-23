@@ -1,0 +1,332 @@
+[
+ {
+  "name": "minion-squire-real",
+  "nota": "Personagem real do autor (squire.xml: Duelist Knight 92, árvore e itens; sem as skills do jogador, que não mudam o Squire) com o Summon Squire de squire-companion.json (gem nível 24). O PoB 0.27.0 não calcula o Squire: os campos minion.* com gabarito vêm de 'esperado', contas refeitas por tools/minion/make_squire_case.py a partir do texto do jogo: Level = 92 - 1 ('Squire is one level lower than you'); AttributesFromGemLevel = 144 ('Squire has {0} to all Attributes', nível 24 da gem); *FromSocketedGems: +25 por atributo exigido, dobrado em gem de um atributo só, contando só as gems de skill [Sunder (skill): Str +50; Rapid Attacks II (support): Dex +50; Rage III (support): Str +50; Infernal Cry (skill): Str +50; Feeding Frenzy II (support): Int +50]; se os supports contarem (pendente de teste no jogo) somam Str +50, Dex +50, Int +50; *FromItems: soma das linhas de atributo dos 6 itens (Str 231, Dex 14, Int 14); Toughness = soma dos 'increased maximum Life' de Companions/Minions nos nós alocados [Companion Damage and Companion Life 12%, Defences and Companion Life 12%, Companion Damage and Companion Life 12%, Nourishing Ally 20%, Defences and Companion Life 12%, Defences and Companion Life 12%, Defences and Companion Life 12%, Defences and Companion Life 12%], que no Squire viram Toughness a 100%; SquireDifferentSkills e SkillCount = skills diferentes que ele tem encaixadas e pode usar; InfernalCryGainAsFire = valor do stat da gem no nível dela + 0,5 por 1% de qualidade ('Empowered Attacks Gain {0}% of damage as extra Fire damage'); SpellDamageAppliesToAttacks = 100 (linha da Crown of Eyes). minion.StrFromOwner (Sturdy Ally, 'Companions gain your Strength') tem de ser igual ao Str do jogador (campo Str, gabarito do PoB). SEM GABARITO, pendentes de teste no jogo (calc/docs/squire.md): minion.Str/Dex/Int totais (falta a base do monstro, contada 0), minion.Life, resistências finais, Multiplier:SquireSkillsUsedRecently (padrão: todas as skills dele em 8 s) e o dano: minion.TotalDPS e minion.AverageDamage são a Sunder do Squire calculada pela API da parte Ataque com as armas e os mods que ele veste, com Iron Will pela Crown of Eyes, Rage 0 e Infernal Cry 0 enquanto a config não disser quanto (squireRage, squireInfernalCryUptime); são saída do motor sob as hipóteses de docs/squire.md, não números conferidos. Parâmetros medidos no jogo entram por oracle/builds/squire-config.json (tools/minion/squire_check.py --gravar).",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 92,
+   "passives": [
+    364,
+    712,
+    1448,
+    2582,
+    2847,
+    3665,
+    5191,
+    6530,
+    7040,
+    8493,
+    8600,
+    8789,
+    8791,
+    10247,
+    10305,
+    11825,
+    12893,
+    14761,
+    15395,
+    16938,
+    17029,
+    17702,
+    18519,
+    18923,
+    20766,
+    20952,
+    21205,
+    21755,
+    21762,
+    22975,
+    24269,
+    24287,
+    24786,
+    24922,
+    25482,
+    26432,
+    27048,
+    27439,
+    27500,
+    27705,
+    28142,
+    28175,
+    28304,
+    28370,
+    28414,
+    28492,
+    28510,
+    29930,
+    30143,
+    30474,
+    30657,
+    30910,
+    31826,
+    31903,
+    32185,
+    32943,
+    32976,
+    33445,
+    33585,
+    34015,
+    34201,
+    34202,
+    34702,
+    36189,
+    37244,
+    37258,
+    37266,
+    38463,
+    38876,
+    39383,
+    39495,
+    39986,
+    41861,
+    42280,
+    42350,
+    43064,
+    44176,
+    44684,
+    45272,
+    45278,
+    45586,
+    45992,
+    46386,
+    46961,
+    47088,
+    47375,
+    47853,
+    48026,
+    48116,
+    48635,
+    49285,
+    50986,
+    51048,
+    51702,
+    52006,
+    52121,
+    52125,
+    52568,
+    54099,
+    54282,
+    54984,
+    55664,
+    55802,
+    56608,
+    57047,
+    57933,
+    58814,
+    59647,
+    59779,
+    59915,
+    60620,
+    60949,
+    61438,
+    61472,
+    61490,
+    62096,
+    62406,
+    63182,
+    63192,
+    63246,
+    63526,
+    63618,
+    64471,
+    65167,
+    65439
+   ],
+   "attribute_choices": {
+    "2582": "Str",
+    "2847": "Str",
+    "8493": "Str",
+    "8600": "Str",
+    "10247": "Str",
+    "11825": "Str",
+    "17702": "Str",
+    "18923": "Str",
+    "20952": "Str",
+    "21755": "Str",
+    "21762": "Str",
+    "22975": "Str",
+    "24287": "Str",
+    "24786": "Str",
+    "24922": "Str",
+    "26432": "Str",
+    "27439": "Str",
+    "27500": "Str",
+    "27705": "Str",
+    "28175": "Str",
+    "28304": "Str",
+    "28370": "Str",
+    "28510": "Str",
+    "30657": "Str",
+    "31903": "Str",
+    "34015": "Str",
+    "34201": "Str",
+    "37258": "Str",
+    "38463": "Str",
+    "38876": "Str",
+    "42350": "Str",
+    "48116": "Str",
+    "48635": "Str",
+    "51048": "Str",
+    "52125": "Str",
+    "54099": "Str",
+    "54282": "Str",
+    "54984": "Str",
+    "55802": "Str",
+    "56608": "Str",
+    "58814": "Str",
+    "61438": "Str",
+    "61490": "Str",
+    "63526": "Str",
+    "64471": "Str"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nBase Type Id: Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre6c\nSpirit: 100\nUnique ID: 46e90e1f8b0b63d34d84ee2b3743a7916ccb8dc38252a7ec1ea970f7c469b998\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Cat Idol\nLevelReq: 26\nImplicits: 3\n{enchant}{rune}Allies in your Presence have 14% increased Critical Hit Chance\n{enchant}{rune}Bonded: 25% increased Critical Hit Chance while Shapeshifted\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Allies in your Presence Regenerate 15.2 Life per second\nAllies in your Presence have 19% increased Attack Speed\nAllies in your Presence have +16% to all Elemental Resistances\n+4 to Level of all Minion Skills\n{desecrated}Allies in your Presence deal 15 to 22 added Attack Fire Damage\n{crafted}Allies in your Presence deal 91% increased Damage\nSanctified\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: UNIQUE\nAegis Aurora\nDeified Crest Shield\nArmour: 433\nEnergy Shield: 120\nUnique ID: 3305b07bf4b1c6a745228a9ffca009ff97869301881fffba135a0e3d628c9855\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 65\nImplicits: 4\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\nGrants Skill: Raise Shield\n222% increased Armour and Energy Shield\n+5% to Maximum Cold Resistance\n+17% to all Elemental Resistances\nRecover Energy Shield equal to 2% of Armour over 4 seconds when you Block\n"
+    },
+    {
+     "slot": "Helmet",
+     "text": "Rarity: UNIQUE\nThe Hallowed Monarch\nLavish Crown\nArmour: 491\nEnergy Shield: 141\nUnique ID: b82207b304bfb212928045f26b634580672c0b6e64fb462d92afd2077773529f\nItem Level: 79\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 52\nImplicits: 5\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n{enchant}+81 to Accuracy Rating\nGrants Skill: Level 18 Holyflame Link\n180% increased Armour and Energy Shield\n+15 to all Attributes\n+10% to all Elemental Resistances\n50% increased Light Radius\nOn Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds\nCorrupted\n"
+    },
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: UNIQUE\nThe Fallen Formation\nLamellar Mail\nArmour: 525\nEvasion: 475\nUnique ID: d847376ee42866a660b832534dcea9ea3aacbdf61135900cdf645016c3a0024a\nItem Level: 82\nQuality: 20\nSockets: S S\nRune: The Greatwolf's Rune of Willpower\nRune: Rabbit Idol\nLevelReq: 52\nImplicits: 6\n{enchant}{rune}12% increased Rarity of Items found\n{enchant}{rune}15% of Damage is taken from Mana before Life\n{enchant}{rune}Bonded: 10% increased Quantity of Gold Dropped by Slain Enemies\n{enchant}{rune}Bonded: 8% of Maximum Life Converted to Energy Shield\n15% increased Cooldown Recovery Rate\nGrants Skill: Level 18 Enduring Legacy\n97% increased Armour and Evasion\n+60 to Spirit\n+20 to Strength and Dexterity\n11.2 Life Regeneration per second\nAllies in your Presence gain 15% of the total Armour on your equipped Armour Items\nAllies in your Presence gain 15% of the total Evasion on your equipped Armour Items\nCorrupted\n"
+    },
+    {
+     "slot": "Boots",
+     "text": "Rarity: RARE\nMaelstrom Trail\nOrnate Greaves\nArmour: 590\nUnique ID: b95c57dabe3c0cba6e1619e9537999f649f13999f8cf76226d0a2ff0bd4a1bec\nItem Level: 81\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 70\nImplicits: 3\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n25% increased Movement Speed\n92% increased Armour\n+45 to maximum Mana\n+24% to Fire Resistance\n+37% to Lightning Resistance\n+176 to Stun Threshold\n"
+    },
+    {
+     "slot": "Amulet",
+     "text": "Rarity: UNIQUE\nAstramentis\nStellar Amulet\nUnique ID: 3cc16fa7b6ff87af6b767b7c7418367e3da2adc54ab2643a17ae5c6ed2d923ee\nItem Level: 79\nLevelReq: 24\nImplicits: 2\n{enchant}Allocates Gigantic Following\n+5 to all Attributes\n+82 to all Attributes\n-4 Physical Damage taken from Attack Hits\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nBeast Spiral\nSapphire Ring\nUnique ID: ca01949cdc159171af735ad32c14b25b9371eeed3672c70b9ea04874042b75d4\nItem Level: 82\nLevelReq: 60\nImplicits: 1\n+25% to Cold Resistance\n21% increased Cold Damage\n+136 to maximum Life\n+170 to maximum Mana\n+30 to Strength\n+29% to Fire Resistance\n+40% to Cold Resistance\n"
+    },
+    {
+     "slot": "Ring 2",
+     "text": "Rarity: RARE\nGloom Finger\nRuby Ring\nUnique ID: bbfc486a20fef0c4fadf3cea5aeae653474b62aec483aa4de949df5505a9a11d\nItem Level: 82\nLevelReq: 59\nImplicits: 1\n+27% to Fire Resistance\nAdds 11 to 16 Fire damage to Attacks\n+103 to maximum Life\n+58 to maximum Mana\n+31 to Strength\n+34% to Fire Resistance\n+16% to Cold Resistance\n"
+    },
+    {
+     "slot": "Belt",
+     "text": "Rarity: RARE\nOblivion Cord\nPlate Belt\nCharm Slots: 2\nUnique ID: 442a6e63ecf18a2c950620b3f9b43c9b1da8f3991a3f3dd08ac4e10b3234e363\nItem Level: 83\nLevelReq: 24\nImplicits: 3\n+146 to Armour\nHas 2 Charm Slots\nGrants Skill: Level 18 Purity of Lightning\n{fractured}Grants Skill: Purity of Lightning\n{fractured}24 to 39 Physical Thorns damage\n+241 to Armour\n+172 to maximum Life\n+30 to Strength\n+39% to Cold Resistance\n"
+    }
+   ],
+   "companions": [
+    {
+     "skill": "Summon Squire",
+     "level": 24,
+     "quality": 0,
+     "items": [
+      {
+       "slot": "Weapon 1",
+       "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nQuality: +14% (augmented)\nPhysical Damage: 81-122 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 50, 80 Str\n--------\nSockets: S\n--------\nItem Level: 80\n--------\n50% increased Attack Damage against Rare or Unique Enemies (rune)\nBonded: +1 to Level of all Attack Skills (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 18 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n110% increased Physical Damage\n9% increased Attack Speed\n+21 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n"
+      },
+      {
+       "slot": "Weapon 2",
+       "text": "Rarity: Unique\nBrutus' Lead Sprinkler\nMorning Star\n--------\nPhysical Damage: 67-101 (augmented)\nCritical Hit Chance: 6.50%\nAttacks per Second: 1.47 (augmented)\n--------\nRequires: Level 45, 80 Str\n--------\nSockets: S\n--------\nItem Level: 67\n--------\n+12 to Strength (rune)\nBonded: Adds 6 to 10 Physical Damage to Attacks (rune)\nBonded: Adds 6 to 10 Fire damage to Attacks (rune)\n--------\n16% chance to Sunder Fully Broken Armour on hit (implicit)\n--------\nGrants Skill: Level 15 Molten Shower\n--------\nHits with this Weapon have 5% chance to Trigger Molten Shower per 25 Strength\n98% increased Physical Damage\n9% increased Attack Speed\n+24 to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength\n"
+      },
+      {
+       "slot": "Helmet",
+       "text": "Rarity: Unique\nCrown of Eyes\nVermeil Circlet\n--------\nEnergy Shield: 150 (augmented)\n--------\nRequires: Level 45, 64 Int\n--------\nSockets: S\n--------\nItem Level: 80\n--------\n+12 to Strength (rune)\nBonded: +20 to maximum Life (rune)\nBonded: +20 to maximum Mana (rune)\n--------\n121% increased Energy Shield\n+218 to Accuracy Rating\n+14 to all Attributes\n-11% to Fire Resistance\nIncreases and Reductions to Spell damage also apply to Attacks\n--------\nCorrupted\n"
+      },
+      {
+       "slot": "Body Armour",
+       "text": "Rarity: Unique\nIrongrasp\nKnight Armour\n--------\nQuality: +20% (augmented)\nArmour: 484 (augmented)\nEvasion Rating: 437 (augmented)\n--------\nRequires: Level 45, 41 Str, 41 Dex\n--------\nSockets: S S\n--------\nItem Level: 81\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\n107% increased Armour and Evasion\n+100 to Strength\n+112 to Stun Threshold\nIron Grip\nIron Will\n--------\nCorrupted\n"
+      },
+      {
+       "slot": "Gloves",
+       "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\n--------\nQuality: +20% (augmented)\nArmour: 141 (augmented)\nEnergy Shield: 43 (augmented)\n--------\nRequires: Level 33, 24 Str, 24 Int\n--------\nSockets: S S\n--------\nItem Level: 79\n--------\n+24 to Strength (rune)\nBonded: +40 to maximum Life (rune)\nBonded: +40 to maximum Mana (rune)\n--------\nGrants Skill: Level 18 Frostflame\n--------\n140% increased Armour and Energy Shield\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\n+30% to Cold Resistance\nCold Damage from Hits also Contributes to Flammability and Ignite Magnitudes\n--------\nCorrupted\n"
+      },
+      {
+       "slot": "Boots",
+       "text": "Rarity: Unique\nTrampletoe\nTrimmed Greaves\n--------\nArmour: 193 (augmented)\n--------\nRequires: Level 50, 57 Str\n--------\nSockets: S\n--------\nItem Level: 79\n--------\n+25% to Fire Resistance (enchant)\n--------\n5% increased Movement Speed (rune)\nBonded: 10% increased Cooldown Recovery Rate (rune)\n--------\n20% increased Movement Speed\n72% increased Armour\n50% increased Attribute Requirements\nDeal 30% of Overkill damage to enemies within 2 metres of the enemy killed\n--------\nCorrupted\n"
+      }
+     ],
+     "skills": [
+      {
+       "gems": [
+        {
+         "name": "Sunder",
+         "level": 21,
+         "quality": 20
+        },
+        {
+         "name": "Rapid Attacks II"
+        },
+        {
+         "name": "Rage III"
+        }
+       ]
+      },
+      {
+       "gems": [
+        {
+         "name": "Infernal Cry",
+         "level": 19,
+         "quality": 20
+        },
+        {
+         "name": "Feeding Frenzy II"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int"
+  ],
+  "minion_fields": [
+   "Level",
+   "AttributesFromGemLevel",
+   "StrFromSocketedGems",
+   "DexFromSocketedGems",
+   "IntFromSocketedGems",
+   "StrFromItems",
+   "DexFromItems",
+   "IntFromItems",
+   "Toughness",
+   "SquireDifferentSkills",
+   "SkillCount",
+   "InfernalCryGainAsFire",
+   "SpellDamageAppliesToAttacks",
+   "Multiplier:SquireSkillsUsedRecently",
+   "AverageDamage",
+   "StrFromOwner",
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "TotalDPS"
+  ],
+  "esperado": {
+   "minion.Level": 91,
+   "minion.AttributesFromGemLevel": 144,
+   "minion.StrFromSocketedGems": 100,
+   "minion.DexFromSocketedGems": 0,
+   "minion.IntFromSocketedGems": 0,
+   "minion.StrFromItems": 231,
+   "minion.DexFromItems": 14,
+   "minion.IntFromItems": 14,
+   "minion.Toughness": 104,
+   "minion.SquireDifferentSkills": 2,
+   "minion.SkillCount": 2,
+   "minion.InfernalCryGainAsFire": 58.0,
+   "minion.SpellDamageAppliesToAttacks": 100
+  }
+ }
+]

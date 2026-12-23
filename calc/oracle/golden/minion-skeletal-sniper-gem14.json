@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 50,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Sniper",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 174,
+  "AverageDamage": 27.69375,
+  "ChaosResist": 0,
+  "ColdResist": 0,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "Dex": 0,
+  "EnergyShield": 0,
+  "EvadeChance": 3,
+  "Evasion": 229,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Int": 0,
+  "Life": 779,
+  "LightningResist": 0,
+  "Mana": 1,
+  "MeleeEvadeChance": 3,
+  "ProjectileEvadeChance": 3,
+  "Speed": 0.66666666666667,
+  "Str": 0,
+  "TotalDPS": 18.4625
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

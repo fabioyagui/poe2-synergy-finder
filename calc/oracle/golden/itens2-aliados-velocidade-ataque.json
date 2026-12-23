@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nTeste Aliados\nRattling Sceptre\n--------\nItem Level: 80\n--------\nAllies in your Presence have 12% increased Attack Speed\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 12,
+      "name": "Wolf Pack",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 750,
+  "Spirit": 100
+ },
+ "minion": {
+  "AverageDamage": 13.123086734694,
+  "CritChance": 5,
+  "HitChance": 100,
+  "Life": 1248,
+  "Speed": 1.4,
+  "TotalDPS": 18.372321428571
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

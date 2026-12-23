@@ -1,0 +1,27 @@
+{
+ "build": {
+  "class": "Monk",
+  "level": 10,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Teste:1",
+    "stat": "StatDoInimigo",
+    "target": "enemy",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Teste:2",
+    "stat": "Life",
+    "target": "minion",
+    "value": 10
+   }
+  ]
+ },
+ "fields": {
+  "Life": 150
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

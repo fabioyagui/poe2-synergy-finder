@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyColdResist": 25,
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Ice Strike",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Elemental Armament I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Cold Attunement",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 29.97006375,
+  "CritChance": 12.09,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "ManaCost": 18,
+  "Speed": 1.82,
+  "TotalDPS": 54.545516025
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

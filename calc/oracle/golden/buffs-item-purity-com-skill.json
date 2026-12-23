@@ -1,0 +1,45 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: RARE\nBehemoth Breaker\nShrine Sceptre\nSpirit: 100\nItem Level: 79\nQuality: 20\nLevelReq: 26\nImplicits: 0\nGrants Skill: Level 18 Purity of Lightning\n+30 to Intelligence\n"
+   }
+  ],
+  "level": 90,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "FireMaximumHitTaken": 704,
+  "FireResist": -60,
+  "Int": 37,
+  "LifeReserved": 0,
+  "LifeUnreserved": 1126,
+  "LifeUnreservedPercent": 100,
+  "LightningMaximumHitTaken": 853,
+  "LightningResist": -32,
+  "ManaReserved": 0,
+  "ManaUnreserved": 464,
+  "ManaUnreservedPercent": 100,
+  "PhysicalMaximumHitTaken": 1126,
+  "Spirit": 100,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 100,
+  "TotalEHP": 824.52403142058
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

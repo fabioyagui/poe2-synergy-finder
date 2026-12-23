@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "+200 to Spirit"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 200
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Time of Need",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Vitality I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "LifeRegen": 7.7,
+  "LifeRegenPercent": 1,
+  "LifeReserved": 0,
+  "LifeUnreserved": 766,
+  "LifeUnreservedPercent": 100,
+  "ManaReserved": 0,
+  "ManaUnreserved": 284,
+  "ManaUnreservedPercent": 100,
+  "Spirit": 200,
+  "SpiritReserved": 50,
+  "SpiritUnreserved": 150
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

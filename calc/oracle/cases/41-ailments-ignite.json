@@ -1,0 +1,317 @@
+[
+ {
+  "name": "ail-ignite-fireball-normal40",
+  "nota": "Fireball nível 10 sem supports; inimigo normal nível 40, sem resistência",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "IgniteChanceOnHit",
+   "IgniteChanceOnCrit",
+   "IgniteFireMin",
+   "IgniteFireMax",
+   "IgniteChance",
+   "IgniteChancePerHit",
+   "IgniteDuration",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteStackPotential",
+   "IgniteRollAverage",
+   "IgniteMagnitudeEffect",
+   "IgniteEffMult",
+   "IgniteUnmitigatedDamage",
+   "IgniteStacksMax",
+   "WithIgniteDPS",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-ignite-fireball-pinnacle",
+  "nota": "Fireball nível 15 sem supports; config vazia: Pinnacle nível 82, 50% de resistência a Fire",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {}
+  },
+  "fields": [
+   "IgniteChanceOnHit",
+   "IgniteChanceOnCrit",
+   "IgniteFireMin",
+   "IgniteFireMax",
+   "IgniteChance",
+   "IgniteChancePerHit",
+   "IgniteDuration",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteStackPotential",
+   "IgniteRollAverage",
+   "IgniteMagnitudeEffect",
+   "IgniteEffMult",
+   "IgniteUnmitigatedDamage",
+   "IgniteStacksMax",
+   "WithIgniteDPS",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-ignite-fireball-ignite1-eternal",
+  "nota": "Fireball nível 12 com Ignite I e Eternal Flame I; inimigo normal nível 50",
+  "build": {
+   "class": "Sorceress",
+   "level": 50,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 12,
+       "quality": 0
+      },
+      {
+       "name": "Ignite I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Eternal Flame I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 50
+   }
+  },
+  "fields": [
+   "IgniteChanceOnHit",
+   "IgniteChanceOnCrit",
+   "IgniteFireMin",
+   "IgniteFireMax",
+   "IgniteChance",
+   "IgniteChancePerHit",
+   "IgniteDuration",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteStackPotential",
+   "IgniteRollAverage",
+   "IgniteMagnitudeEffect",
+   "IgniteEffMult",
+   "IgniteUnmitigatedDamage",
+   "IgniteStacksMax",
+   "WithIgniteDPS",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-ignite-emberfusillade-boss",
+  "nota": "Ember Fusillade nível 12 sem supports; chefe (Boss) nível 50, 30% de resistência elemental",
+  "build": {
+   "class": "Sorceress",
+   "level": 50,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ember Fusillade",
+       "level": 12,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "enemyLevel": 50
+   }
+  },
+  "fields": [
+   "IgniteChanceOnHit",
+   "IgniteChanceOnCrit",
+   "IgniteFireMin",
+   "IgniteFireMax",
+   "IgniteChance",
+   "IgniteChancePerHit",
+   "IgniteDuration",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteStackPotential",
+   "IgniteRollAverage",
+   "IgniteMagnitudeEffect",
+   "IgniteEffMult",
+   "IgniteUnmitigatedDamage",
+   "IgniteStacksMax",
+   "WithIgniteDPS",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-ignite-fireball-critmode",
+  "nota": "Fireball nível 10; ailmentMode CRIT (só ailments de crítico); inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40,
+    "ailmentMode": "CRIT"
+   }
+  },
+  "fields": [
+   "IgniteChanceOnHit",
+   "IgniteChanceOnCrit",
+   "IgniteFireMin",
+   "IgniteFireMax",
+   "IgniteChance",
+   "IgniteChancePerHit",
+   "IgniteDuration",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteStackPotential",
+   "IgniteRollAverage",
+   "IgniteMagnitudeEffect",
+   "IgniteEffMult",
+   "IgniteUnmitigatedDamage",
+   "IgniteStacksMax",
+   "WithIgniteDPS",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ },
+ {
+  "name": "ail-ignite-fireball-resist-75",
+  "nota": "Fireball nível 10; inimigo normal nível 40 com 75% de resistência a Fire na config",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40,
+    "enemyFireResist": 75
+   }
+  },
+  "fields": [
+   "IgniteChanceOnHit",
+   "IgniteChanceOnCrit",
+   "IgniteFireMin",
+   "IgniteFireMax",
+   "IgniteChance",
+   "IgniteChancePerHit",
+   "IgniteDuration",
+   "IgniteDPS",
+   "IgniteDamage",
+   "IgniteStackPotential",
+   "IgniteRollAverage",
+   "IgniteMagnitudeEffect",
+   "IgniteEffMult",
+   "IgniteUnmitigatedDamage",
+   "IgniteStacksMax",
+   "WithIgniteDPS",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "EnemyAilmentThreshold"
+  ]
+ }
+]

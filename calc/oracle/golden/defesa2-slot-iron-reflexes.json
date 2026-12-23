@@ -1,0 +1,84 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Converts all Evasion Rating to Armour\n80% increased Armour from Equipped Body Armour\n40% increased Evasion Rating\n20% increased Armour",
+   "enemyIsBoss": "None",
+   "enemyLevel": 45
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nRing Mail\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Helmet",
+    "text": "Rarity: Normal\nRotted Hood\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Normal\nHunting Bracers\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nIronwood Targe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 45,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "IronReflexes",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "EvasionConvertToArmour",
+    "value": 100
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 80,
+    "when": [
+     {
+      "flag": "SlotName:Body Armour"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Evasion",
+    "value": 40
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 20
+   }
+  ]
+ },
+ "fields": {
+  "ActionSpeedMod": 1,
+  "Armour": 1570,
+  "EffectiveMovementSpeedMod": 0.945,
+  "EnergyShield": 0,
+  "EvadeChance": 0,
+  "Evasion": 0,
+  "Gear:Armour": 330,
+  "Gear:EnergyShield": 0,
+  "Gear:Evasion": 675,
+  "Life": 570,
+  "Mana": 224,
+  "MovementSpeedMod": 0.945,
+  "PhysicalDamageReduction": 81,
+  "Ward": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

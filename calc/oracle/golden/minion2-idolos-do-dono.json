@@ -1,0 +1,55 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Companions deal 10% increased damage per Idol in your Equipment"
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: RARE\nGale Shell\nTrailblazer Armour\nItem Level: 80\nSockets: S S\nRune: Hawk Idol\nRune: Rabbit Idol\nImplicits: 2\n{enchant}{rune}10% increased Deflection Rating\n{enchant}{rune}12% increased Rarity of Items found\n+75 to maximum Life\n"
+   }
+  ],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "inc",
+    "per": {
+     "div": 1,
+     "stat": "Owner:Multiplier:IdolsInEquipment"
+    },
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 10,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 945
+ },
+ "minion": {
+  "AverageDamage": 23.3625,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1.25,
+  "TotalDPS": 29.203125
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,52 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 80,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 20,
+      "name": "Purity of Lightning",
+      "quality": 20
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Purity of Lightning",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "FireResist": -60,
+  "LifeReserved": 0,
+  "LifeUnreserved": 990,
+  "LifeUnreservedPercent": 100,
+  "LightningResist": -11,
+  "ManaReserved": 0,
+  "ManaUnreserved": 380,
+  "ManaUnreservedPercent": 100,
+  "Spirit": 0,
+  "SpiritReserved": 0,
+  "SpiritUnreserved": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}
