@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "full_dps": [
+   {
+    "count": 2,
+    "group": 1
+   },
+   {
+    "count": 1,
+    "group": 2
+   }
+  ],
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nSmithing Hammer\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Contagion",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 8.0599288016117,
+  "CombinedDPS": 14.46967124383,
+  "CritChance": 4.65,
+  "CritMultiplier": 2,
+  "FullDPS": 0,
+  "FullDotDPS": 0,
+  "HitChance": 93,
+  "Speed": 0.86807782766731,
+  "TotalDPS": 13.993290970512
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

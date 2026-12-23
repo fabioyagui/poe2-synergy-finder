@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "conditionEnemyChilled": true,
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Frostbolt",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 38.08,
+  "AverageHit": 38.08,
+  "ColdMax": 41,
+  "ColdMin": 27,
+  "CombinedDPS": 47.6,
+  "CritChance": 12,
+  "CritMultiplier": 2,
+  "CurrentChill": 50,
+  "CurrentShock": 0,
+  "FireMax": 0,
+  "FireMin": 0,
+  "HitChance": 100,
+  "LightningMax": 0,
+  "LightningMin": 0,
+  "ManaCost": 16,
+  "MaximumChill": 50,
+  "MaximumShock": 100,
+  "Speed": 1.25,
+  "TotalDPS": 47.6,
+  "enemySkillTime": 1.4
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

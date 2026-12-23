@@ -44,6 +44,15 @@ VARIANTS = [
 ]
 
 
+NEW_GROUP = "1.0-fim-de-jogo"
+GROUPS = [
+    ("anteriores", "Builds anteriores (as 31 de `make_real_builds.py`: quase todas da árvore 0.5 convertida, níveis baixos e médios)"),
+    (NEW_GROUP, "Builds novas (`make_endgame_builds.py`: árvore 1.0 nativa, nível 85+, uniques, joias, runas, ascendência completa)"),
+]
+OWNERS = ["Importador", "Ataque", "Defesa", "Buffs", "Itens", "Minions", "Núcleo"]
+ATTRIBUTES = {"Str", "Dex", "Int"}
+
+
 # ---------- variantes do XML ----------
 def attr(text: str, name: str) -> str:
     m = re.search(r"\b" + name + r'="([^"]*)"', text)
@@ -185,6 +194,38 @@ def cause_of(case: dict, row: dict, parts: dict) -> str:
     return "sem medida de retirada de partes"
 
 
+def owner_of(case: dict, row: dict, parts: dict, importer_bad: set) -> str:
+    """Parte dona provável de um campo que não fecha. Regra, nesta ordem:
+    1. a conferência do importador achou diferença nesta build -> Importador;
+    2. campo de minion -> Minions;
+    3. a retirada de UMA parte fecha o campo: itens que não são arma -> Itens; árvore e joias -> Núcleo (tradução
+       das linhas de nó e de joia); outros grupos de skill -> Buffs; supports do grupo principal -> Ataque;
+    4. senão, pelo campo: atributos -> Núcleo; velocidade, acerto, crítico, dano e custo -> Ataque; o resto -> Defesa."""
+    field = row["campo"]
+    if case["caso"] in importer_bad:
+        return "Importador"
+    if field.startswith("minion."):
+        return "Minions"
+    if has(case, "itemLib.applyRange não portado"):
+        return "Itens"   # itens com `{range:x}(a-b)` (personagem importado pela API da GGG): as linhas não entram
+    closes = [key for key, _ in VARIANTS if (parts.get(key, {}).get(field) or {}).get("estado") in ("ok", "sem gabarito")]
+    if len(closes) == 1 and row["estado"] != "falta":
+        return {"itens": "Itens", "arvore": "Núcleo", "outros": "Buffs", "supports": "Ataque"}[closes[0]]
+    if field in ATTRIBUTES:
+        return "Núcleo"
+    if field in OFFENCE or field == "ManaCost":
+        return "Ataque"
+    return "Defesa"
+
+
+def fmt(v) -> str:
+    if v is None:
+        return "sem valor"
+    if isinstance(v, float) and v != int(v):
+        return f"{v:.4g}" if abs(v) < 1000 else f"{v:.1f}"
+    return str(int(v)) if isinstance(v, (int, float)) and not isinstance(v, bool) else str(v)
+
+
 def rel_error(row: dict):
     if row["estado"] != "difere" or not row["pob"]:
         return None
@@ -235,6 +276,17 @@ def main() -> int:
     manifest = {("real-" + b["nome"]): b for b in json.loads((ORACLE / "builds" / "reais" / "manifesto.json").read_text(encoding="utf-8"))["builds"]}
 
     totals = report["totais"]
+    group_of = lambda case: (manifest.get(case["caso"], {}).get("grupo") or "anteriores")
+    importer_bad = set()
+    for r in (verify or {}).get("xmls", []):
+        if r["problemas"] and "/builds/reais/" in r["arquivo"].replace("\\", "/"):
+            importer_bad.add("real-" + Path(r["arquivo"]).stem)
+    by_group = {}
+    for key, _ in GROUPS:
+        rows = [r for c in cases if group_of(c) == key for r in c["campos"]]
+        n = collections.Counter(r["estado"] for r in rows)
+        by_group[key] = {"casos": sum(group_of(c) == key for c in cases), "ok": n["ok"], "difere": n["difere"], "falta": n["falta"],
+                         "sem gabarito": n["sem gabarito"]}
     causes = collections.defaultdict(lambda: {"campos": 0, "builds": set(), "por_campo": collections.Counter()})
     for case in cases:
         for row in case["campos"]:
@@ -255,7 +307,7 @@ def main() -> int:
     history_path = HERE / "rodadas.json"
     history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []
     history.append({"quando": when, "pob": report["pob"], "casos": len(cases), **totals,
-                    "causas": [[k, v["campos"], len(v["builds"])] for k, v in ranked[:10]], "nota": args.nota})
+                    "causas": [[k, v["campos"], len(v["builds"])] for k, v in ranked[:10]], "grupos": by_group, "nota": args.nota})
     history_path.write_text(json.dumps(history, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     L: list[str] = []
@@ -279,6 +331,19 @@ def main() -> int:
     near = sum(all(r["estado"] in ("ok", "sem gabarito") or r["campo"] == "EffectiveMovementSpeedMod" for r in c["campos"]) for c in cases)
     w(f"- Builds com todos os campos ok: **{full}**; com todos ok fora `EffectiveMovementSpeedMod`: **{near}**.")
     w("")
+    w("")
+    w("### Placar separado: builds anteriores e builds novas")
+    w("")
+    w("As builds novas entram para achar diferenças novas; o placar delas não se soma ao das anteriores para dizer se o "
+      "motor melhorou ou piorou.")
+    w("")
+    w("| Grupo | Builds | ok | difere | falta | sem gabarito | Builds com tudo ok |")
+    w("|---|---|---|---|---|---|---|")
+    for key, label in GROUPS:
+        g = by_group[key]
+        clean = sum(all(r["estado"] in ("ok", "sem gabarito") for r in c["campos"]) for c in cases if group_of(c) == key)
+        w(f"| {label} | {g['casos']} | {g['ok']} | {g['difere']} | {g['falta']} | {g['sem gabarito']} | {clean} |")
+    w("")
     w("## Rodadas")
     w("")
     w("| Quando | Casos | ok | difere | falta | sem gabarito | Nota |")
@@ -286,6 +351,50 @@ def main() -> int:
     for h in history:
         w(f"| {h['quando'].replace('T', ' ')} | {h['casos']} | {h['ok']} | {h['difere']} | {h['falta']} | {h['sem gabarito']} | {h.get('nota', '')} |")
     w("")
+    w("## Diferenças por parte dona")
+    w("")
+    w("Cada campo que não fecha vai para uma parte, por esta regra, nesta ordem: (1) a conferência do importador achou "
+      "diferença na build: Importador; (2) campo de minion: Minions; (2b) a build tem itens com faixa e `{range}` que o "
+      "motor declara não ler (`itemLib.applyRange não portado`): Itens; (3) a retirada de **uma** parte fecha o campo: itens "
+      "que não são arma = Itens, árvore e joias = Núcleo (tradução das linhas de nó e de joia), outros grupos de skill = "
+      "Buffs, supports do grupo principal = Ataque; (4) senão, pelo campo: atributos = Núcleo; velocidade, acerto, crítico, "
+      "dano e custo = Ataque; o resto = Defesa. É a parte por onde começar a procurar, não uma prova: um campo de defesa "
+      "pode cair por um atributo errado.")
+    w("")
+    owned = {key: collections.defaultdict(list) for key, _ in GROUPS}
+    for case in cases:
+        for row in case["campos"]:
+            if row["estado"] in ("difere", "falta"):
+                owned[group_of(case)][owner_of(case, row, parts.get(case["caso"], {}), importer_bad)].append((case["caso"], row))
+    w("| Parte | Anteriores: campos (builds) | Novas: campos (builds) |")
+    w("|---|---|---|")
+    for owner in OWNERS:
+        cells = []
+        for key, _ in GROUPS:
+            rows = owned[key].get(owner, [])
+            cells.append(f"{len(rows)} ({len({n for n, _ in rows})})" if rows else "0")
+        w(f"| {owner} | {cells[0]} | {cells[1]} |")
+    w("")
+    for key, label in GROUPS:
+        w(f"### {label.split(' (')[0]}: cada diferença (motor / PoB)")
+        w("")
+        if not any(owned[key].values()):
+            w("Nenhuma.")
+            w("")
+            continue
+        for owner in OWNERS:
+            rows = owned[key].get(owner, [])
+            if not rows:
+                continue
+            w(f"**{owner}** ({len(rows)} campos)")
+            w("")
+            per_build = collections.OrderedDict()
+            for name, row in rows:
+                per_build.setdefault(name, []).append(row)
+            for name, items in per_build.items():
+                cells = "; ".join(f"`{r['campo']}` {fmt(r['motor'])} / {fmt(r['pob'])}" for r in items)
+                w(f"- {name.replace('real-', '')}: {cells}")
+            w("")
     w("## Causas das diferenças")
     w("")
     w("Cada par (build, campo) que não fecha entra em **uma** causa, nesta ordem: (1) o que o próprio motor declara "
@@ -371,7 +480,8 @@ def main() -> int:
           f"| {n['ok']} | {n['difere']} | {n['falta']} | {', '.join(bad)} |")
     w("")
     w("`*` = falta. A skill principal é a primeira gem do grupo `mainSocketGroup` do XML (nos Duelist é o Herald of "
-      "Thunder que o autor deixou selecionado; no Knight é o Raise Shield).")
+      "Thunder que o autor deixou selecionado; no Knight é o Raise Shield; em `knight-cetro-l85` é o grupo do Summon Squire, "
+      "que o PoB não calcula: dano do jogador 0).")
     w("")
     w("## Placar por campo")
     w("")
@@ -419,6 +529,20 @@ def main() -> int:
       "(um cajado com \"Grants Skill: Level 20 Firebolt\" num personagem de nível 15 usa o Firebolt no nível 5, e o XML "
       "guarda 20). O importador entrega os grupos como estão no XML e os lista em `Imported::granted_groups`; recriar e "
       "limitar é trabalho do motor. Nos casos daqui os XMLs foram salvos pelo PoB 0.27, então os grupos existem todos.")
+    w("- **Conjunto de armas do grupo principal.** O PoB calcula a build no conjunto de armas do grupo principal "
+      "(`CalcSetup.lua`: `env.weaponSet = GetSocketGroupWeaponSet(mainSocketGroup)`, `SkillsTab.lua`): se o grupo está "
+      "desligado para o conjunto ativo do ItemSet (`set2=\"false\"`), vale o primeiro conjunto em que está ligado. O "
+      "importador faz o mesmo desde esta rodada (caso `amazon-spear-buckler-l91-grupo-no-conjunto1`). Os **outros** grupos "
+      "ligados só a um conjunto que não é o usado são importados como grupos comuns, com aviso: a `Build` não guarda a que "
+      "conjunto um grupo pertence, e o PoB calcula as skills deles com as armas do conjunto deles.")
+    w("- **Variante de nó (`<VariantOverride nodeId effectId>`).** Nós com `isMultipleChoiceVariant` na árvore 1.0 (196: "
+      "Bannerlord do Knight, Tattoos e Clan Relics do Duelist...) guardam no XML qual opção o autor escolheu. A `Build` não "
+      "tem onde pôr a escolha e `gamedata/1.0/passives.json` traz esses nós sem as opções (sem stats): fica o aviso, e o nó "
+      "não dá nada no motor. Em `knight-cetro-l85` são 9 nós.")
+    w("- **Segunda skill ativa da mesma gem (`mainActiveSkill` > 1).** Numa gem de totem o PoB tem duas skills ativas: a "
+      "que invoca o totem e a que o totem usa. As builds de totem daqui medem a segunda (`mainActiveSkill=\"2\"`). Na `Build` "
+      "a skill medida é a primeira gem do grupo e não há índice de efeito dentro da gem: fica o aviso e o motor mede o que "
+      "ele faz para a gem.")
     w("- **Item de base desconhecida.** O PoB deixa o slot vazio; o importador entrega o texto e o módulo de itens decide.")
     w("- **O que não cabe na `Build`** volta como aviso (lista abaixo), não some.")
     w("")
@@ -431,6 +555,32 @@ def main() -> int:
     for a, n in warn.most_common():
         w(f"- {a}: {n}")
     w("")
+    w("## Summon Squire: o que um código do PoB traz")
+    w("")
+    w("Vale para um código de importação do PoB tirado do poe.ninja, para o XML salvo pelo PoB e para um personagem "
+      "importado pela API da GGG (`oracle/builds/reais/knight-squire-l92.xml`, `knight-cetro-l85.xml`).")
+    w("")
+    w("Traz:")
+    w("")
+    w("- o nó de ascendência alocado (52006) e, por ele, um grupo de skill **do jogador** com `source=\"Tree:52006\"`: "
+      "a gem `Summon Squire` com nível e qualidade e as gems que o autor encaixou no Squire (em `knight-cetro-l85`: Sunder, "
+      "Rapid Attacks II, Rage III, Molten Forge), todas no mesmo grupo, sem dizer qual é a skill ativa do Squire e quais são "
+      "os supports dela;")
+    w("- os itens, a árvore, a config e os outros grupos do personagem.")
+    w("")
+    w("Não traz:")
+    w("")
+    w("- **o equipamento do Squire.** O ItemSet do PoB 0.27 não tem slot de companion (os slots são os do personagem: "
+      "armas dos três conjuntos, armadura, joalheria, charms, frascos). O JSON da API da GGG tem o campo `squire` com 6 itens "
+      "(`MercenaryCompanionWeapon`, `Offhand`, `Helm`, `BodyArmour`, `Gloves`, `Boots`; conferido em "
+      "`builds-teste/knight-cetro-l85-ggg.json`), e o importador de personagem do PoB não o lê: o XML sai sem esses itens;")
+    w("- os atributos, o nível efetivo e o número do Squire: o PoB 0.27 não calcula o Squire (`calc/docs/squire.md`), "
+      "então não há gabarito do PoB para ele.")
+    w("")
+    w("O que o importador faz: entrega o grupo como está no XML, marcado em `Imported::granted_groups`, e deixa "
+      "`Build::companions` vazio. Não inventa equipamento. O equipamento do Squire só entra quando vem de outra fonte "
+      "escrita à mão (`oracle/builds/squire-companion.json`, lido pelo autor no poe.ninja em 2026-12-23), fora do importador.")
+    w("")
     w("## De onde vêm as builds")
     w("")
     w("`calc/oracle/builds/reais/*.xml`, feitas por `python calc/tools/import/make_real_builds.py` a partir de "
@@ -439,6 +589,30 @@ def main() -> int:
       "trocada para 1.0 (ficam os nós que existem e continuam ligados) e salva de novo pelo próprio PoB. Itens, gems, "
       "nível e config são os do original; a coluna \"Nós\" do placar diz quantos nós ficaram. "
       "Origem e sha1 de cada uma em `oracle/builds/reais/manifesto.json`.")
+    w("")
+    w("**Builds novas** (`grupo: 1.0-fim-de-jogo` no manifesto e no caso), feitas por "
+      "`python calc/tools/import/make_endgame_builds.py`, todas nativas da árvore 1.0 e salvas pelo PoB 0.27:")
+    w("")
+    w("- `knight-cetro-l85`: personagem real, do JSON da API da GGG guardado em `builds-teste/` e importado pelo código "
+      "de importação de personagem do próprio PoB (`src/lab/snapshot_import.py`).")
+    w("- As outras: montadas no laboratório do Finder a partir de `tools/import/endgame_specs.py`. Nenhuma build foi "
+      "baixada de site. A árvore cresce pelo caminho mais curto até os nós cujo texto casa com os alvos do spec, com os "
+      "8 pontos de ascendência; \"+5 to any Attribute\" recebe a escolha no XML; cada item é um raro com afixos reais "
+      "da base (`gamedata/1.0/items.json`, no topo da faixa do tier mais alto, até 3 prefixos e 3 sufixos, runas nos "
+      "sockets) ou um unique do PoB na versão atual com os rolls no máximo (`tools/import/labgear.py`); as joias vão nos "
+      "sockets alocados. São builds **legais para o PoB, não builds de jogador**: servem para pôr na frente do motor o que "
+      "as 31 anteriores não tinham (nível 90+, uniques, joias, runas, ascendências da 1.0, dois conjuntos de armas, totem, "
+      "trap, minion), não para dizer quanto dano uma build boa dá.")
+    w("- `make_real_builds.py` regrava o manifesto e os casos das 31 anteriores: rode `make_endgame_builds.py` "
+      "depois dele para repor as novas.")
+    w("")
+    w("| Build nova | O que tem | Uniques | Joias | Runas | Conjunto ativo | Armas no conjunto 2 |")
+    w("|---|---|---|---|---|---|---|")
+    for name, m in manifest.items():
+        if m.get("grupo") == NEW_GROUP:
+            f = m.get("conteudo", {})
+            w(f"| {m['nome']} | {m['tipo']} | {f.get('uniques', '?')} | {f.get('joias', '?')} | {f.get('runas', '?')} "
+              f"| {f.get('conjunto_ativo', '?')} | {f.get('armas_conjunto2', '?')} |")
     w("")
     DOC.parent.mkdir(exist_ok=True)
     DOC.write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")

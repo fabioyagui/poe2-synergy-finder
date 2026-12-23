@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Vulnerability",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Curse on Block",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "EnergyPerSecond": 12.907142857143,
+  "ManaCost": 126,
+  "MaxEnergy": 70,
+  "SkillTriggerRate": 0.12380952380952,
+  "Speed": 0.12380952380952,
+  "Time": 8.0769230769231,
+  "TriggerTime": 8.0769230769231
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

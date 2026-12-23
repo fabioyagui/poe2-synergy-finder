@@ -52,8 +52,8 @@ struct Source {
 #[derive(Default, Clone)]
 pub(crate) struct Pass {
     /// `PreBifurcateCritChance` e `CritBifurcates`.
-    pre_bifurcate: f64,
-    crit_bifurcates: Option<f64>,
+    pub(crate) pre_bifurcate: f64,
+    pub(crate) crit_bifurcates: Option<f64>,
     pub(crate) accuracy: f64,
     pub(crate) accuracy_hit_chance: f64,
     pub(crate) hit_chance: f64,
@@ -286,6 +286,8 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         }
         None => skill,
     };
+    // Os avisos da skill já com os do `preDamageFunc` e dos estágios (nada foi anotado em `out` até aqui).
+    out.unmodelled = skill.unmodelled.clone();
     let t = &ids().types;
     let ctx = Ctx::new(env, actor, &skill.mods);
     let actor_ref = env.actor(actor);
@@ -294,6 +296,10 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
 
     // Custo.
     crate::cost::write(&ctx, &skill_cfg, skill, &mut out);
+    // No PoB o custo já está em `output` quando o dano é calculado ("with Spells that cost Life" lê `LifeCost`):
+    // daqui em diante as consultas enxergam a saída do ator mais o custo desta skill (`predamage_cost.rs`).
+    let output_with_costs = crate::predamage_cost::output_with_costs(&actor_ref.output, &mut out);
+    let ctx = Ctx { output: &output_with_costs, ..ctx };
 
     if !skill.custom_logic.is_empty() && !crate::predamage::covers(skill) {
         out.note(source_name, "lógica própria da skill no PoB (preDamageFunc e afins) não portada: dano não escrito");
@@ -314,11 +320,13 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         out.note(source_name, "skill de gatilho com taxa calculada pela skill de origem (CalcTriggers.lua): dano não calculado");
         return out;
     }
-    if skill.triggered_by.is_some() && skill.data(stat!("energyPerCastTimeMs")).is_some() {
+    // Gancho da parte Gatilhos: `trigger::resolve` já resolveu a meta gem (taxa em `skillData.triggerRate`).
+    let trigger_handled = crate::trigger::handled(skill);
+    if skill.triggered_by.is_some() && skill.data(stat!("energyPerCastTimeMs")).is_some() && !trigger_handled {
         out.note(source_name, "skill disparada por meta gem de energia (CalcTriggers.lua): dano não calculado");
         return out;
     }
-    if skill.data(stat!("triggered")).is_some() || skill.data(stat!("triggerTime")).is_some() || skill.data(stat!("triggerRate")).is_some() {
+    if !trigger_handled && (skill.data(stat!("triggered")).is_some() || skill.data(stat!("triggerTime")).is_some() || skill.data(stat!("triggerRate")).is_some()) {
         out.note(source_name, "skillData de gatilho (triggered, triggerTime, triggerRate): dano não calculado");
         return out;
     }
@@ -344,6 +352,7 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
 
     let is_attack = skill.has_flag("attack");
     let cd = cooldown(&ctx, &skill_cfg, skill);
+    let trigger_rate = skill.data(stat!("triggerRate")).filter(|_| trigger_handled && skill.data(stat!("triggered")).is_some());
     if let Some(cd) = cd {
         out.set(stat!("Cooldown"), cd);
     }
@@ -387,9 +396,6 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
             out.note(source_name, "Seals no modo full unleash (UseMaxUnleash): não portado, dano não escrito");
             return out;
         }
-        if ctx.flag(&nil_cfg, stat!("AreaSeal")) {
-            out.note(source_name, "Seal de área (AreaSeal): a área por Seal não é somada");
-        }
         if ctx.flag(&nil_cfg, stat!("DamageSeal")) && skill.data(stat!("hitTimeOverride")).is_none() {
             if seal_cooldown <= 0.0 {
                 out.note(source_name, "Seals com tempo zero por Seal: não calculado");
@@ -409,14 +415,19 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
             (&skill.weapon1, &skill.weapon1_flags, stat!("MainHandAttack")),
             (&skill.weapon2, &skill.weapon2_flags, stat!("OffHandAttack")),
         ];
+        // CalcOffence.lua, "Configure damage passes": `WeaponBaseCritChance` (OVERRIDE) troca o crítico de base da
+        // arma, menos no desarmado (`source.type ~= "None"`); o `critChance` da própria skill vence os dois.
+        let weapon_crit = ctx.over(&skill_cfg, stat!("WeaponBaseCritChance"));
         for (weapon, flags, cond) in hands {
             if let (Some(w), Some(flags)) = (weapon, flags) {
                 let mut rate = w.attack_rate;
-                if let Some(ms) = skill.attack_time {
-                    rate = 1000.0 / ms;
-                }
                 let (mut min, mut max) = (w.min, w.max);
                 if cond == stat!("OffHandAttack") {
+                    // `skillData.attackTime` só troca a velocidade da mão secundária (skills de escudo): o passe
+                    // "Main Hand" do PoB não o lê.
+                    if let Some(ms) = skill.attack_time {
+                        rate = 1000.0 / ms;
+                    }
                     // CalcOffence.lua, passe "Off Hand": `setOffHand<Tipo>Min/Max` da skill trocam o dano da mão.
                     for (i, name) in [(0, "Physical"), (3, "Fire"), (2, "Cold")] {
                         let lo = skill.data(StatId::of(&format!("setOffHand{name}Min")));
@@ -428,7 +439,12 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
                     }
                 }
                 passes.push((
-                    Source { min, max, crit: skill.crit_chance.unwrap_or(w.crit_chance), attack_rate: Some(rate) },
+                    Source {
+                        min,
+                        max,
+                        crit: skill.crit_chance.or(weapon_crit.filter(|_| w.kind != "None")).unwrap_or(w.crit_chance),
+                        attack_rate: Some(rate),
+                    },
                     flags,
                     Some(cond),
                 ));
@@ -452,6 +468,10 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     let falloff_end = misc(env, "AccuracyFalloffEnd", 90.0);
     let base_multiplier = skill.base_multiplier.or(skill.data(stat!("baseMultiplier"))).unwrap_or(1.0);
     let mut results: Vec<Pass> = Vec::with_capacity(passes.len());
+    // "Off Hand Accuracy is equal to Main Hand Accuracy" (`Condition:OffHandAccuracyIsMainHandAccuracy`): o passe da
+    // mão secundária usa a accuracy guardada do passe da principal.
+    let off_uses_main_accuracy = ctx.flag(&nil_cfg, stat!("Condition:OffHandAccuracyIsMainHandAccuracy"));
+    let mut stored_main_accuracy: Option<(f64, f64)> = None;
 
     let pass_conds: Vec<(HashSet<StatId>, HashSet<StatId>)> = passes
         .iter()
@@ -465,7 +485,7 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
             (conds_hit, conds_crit)
         })
         .collect();
-    for ((source, flags, _), (conds_hit, conds_crit)) in passes.iter().zip(&pass_conds) {
+    for ((source, flags, hand_cond), (conds_hit, conds_crit)) in passes.iter().zip(&pass_conds) {
         let cfg = Cfg { conds: conds_hit, types: &skill.types, flags, keywords: &skill.keywords };
         let cfg_crit = Cfg { conds: conds_crit, types: &skill.types, flags, keywords: &skill.keywords };
         let mut p = Pass::default();
@@ -481,6 +501,16 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         let penalty = 1.0 - ((capped - falloff_start) / (falloff_end - falloff_start)) * penalty_mod / 100.0;
         if !ctx.flag(&cfg, stat!("NoAccuracyDistancePenalty")) {
             accuracy_vs_enemy = (accuracy_vs_enemy * penalty).floor();
+        }
+        if off_uses_main_accuracy {
+            if *hand_cond == Some(stat!("MainHandAttack")) {
+                stored_main_accuracy = Some((p.accuracy, accuracy_vs_enemy));
+            } else if let (Some(stat_off), Some((acc, vs))) = (*hand_cond, stored_main_accuracy) {
+                if stat_off == stat!("OffHandAttack") {
+                    p.accuracy = acc;
+                    accuracy_vs_enemy = vs;
+                }
+            }
         }
         if !is_attack || fake_hit {
             p.accuracy_hit_chance = 100.0;
@@ -504,7 +534,10 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         p.hit_chance = p.accuracy_hit_chance * (1.0 - block / 100.0);
 
         // Velocidade.
-        if skill.cast_time == Some(0.0) && skill.data(stat!("castTimeOverride")).is_none() {
+        if let Some(rate) = trigger_rate {
+            // Gancho da parte Gatilhos: `skillData.triggerRate and skillData.triggered` (sem action speed nem recarga).
+            p.speed = rate;
+        } else if skill.cast_time == Some(0.0) && skill.data(stat!("castTimeOverride")).is_none() {
             p.speed = 0.0;
         } else {
             let speed = stat!("Speed");
@@ -882,7 +915,12 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
                 }
             }
             hit_time = Some(ht);
-            hit_speed = Some(match cd.filter(|_| !is_attack) {
+            hit_speed = Some(match cd {
+                // Ataque: o PoB refaz a conta depois de juntar as mãos ("Recompute from the combined attack time"),
+                // com a recarga da saída global e o teto do tick do servidor.
+                Some(cd) if is_attack && skill.data(stat!("triggered")).is_some() => 1.0 / ht.max(cd),
+                Some(cd) if is_attack => 1.0 / (ht + cd),
+                _ if is_attack => (1.0 / ht).min(tick),
                 Some(cd) if skill.data(stat!("triggered")).is_some() => 1.0 / ht.max(cd),
                 Some(cd) if !skill.has_flag("channelRelease") => 1.0 / (ht + cd),
                 _ => 1.0 / ht,
@@ -896,6 +934,7 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     // `skillData.showAverage` cai quando a skill tem recarga e uso próprio, ou ritmo de hit próprio.
     let mut show_average = skill.data(stat!("showAverage")).is_some_and(|v| v != 0.0);
     if (cd.is_some() && !is_attack && skill.has_flag("selfCast"))
+        || trigger_rate.is_some()
         || max_rate.is_some()
         || skill.data(stat!("hitTimeOverride")).is_some()
         || skill.data(stat!("hitRateLimitedByDetonation")).is_some()
@@ -928,11 +967,17 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     }
     out.set(stat!("Speed"), speed);
     out.set(stat!("Time"), if speed == 0.0 { 0.0 } else { 1.0 / speed });
+    if trigger_rate.is_some() && speed > 0.0 {
+        out.set(stat!("TriggerTime"), 1.0 / speed);
+    }
     out.set(stat!("HitChance"), avg(|p| p.hit_chance));
     out.set(stat!("AccuracyHitChance"), avg(|p| p.accuracy_hit_chance));
     out.set(stat!("PreEffectiveCritChance"), avg(|p| p.pre_crit));
     out.set(stat!("PreBifurcateCritChance"), avg(|p| p.pre_bifurcate));
-    if let Some(b) = results[0].crit_bifurcates {
+    // combineStat("CritBifurcates", "AVERAGE"): com as duas mãos, a média (mão sem o campo conta 0).
+    if both && (results[0].crit_bifurcates.is_some() || results[1].crit_bifurcates.is_some()) {
+        out.set(stat!("CritBifurcates"), (results[0].crit_bifurcates.unwrap_or(0.0) + results[1].crit_bifurcates.unwrap_or(0.0)) / 2.0);
+    } else if let Some(b) = results[0].crit_bifurcates {
         out.set(stat!("CritBifurcates"), b);
     }
     out.set(stat!("CritChance"), crit_chance);
@@ -940,6 +985,26 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     out.set(stat!("DpsMultiplier"), dps_multiplier);
     out.set(stat!("AverageDamage"), average_damage);
     out.set(stat!("TotalDPS"), total_dps);
+    // `AverageBurstHits`/`AverageBurstDamage` das skills cujo `preDamageFunc` escreve `averageBurstHits`.
+    if let Some((hits, damage)) = crate::predamage::burst(&ctx, &skill_cfg, &nil_cfg, skill, results[results.len() - 1].average_damage) {
+        out.set(stat!("AverageBurstHits"), hits);
+        out.set(stat!("AverageBurstDamage"), damage);
+    }
+    // `skillFlags.DotCanStack` (CalcOffence.lua, dano ao longo do tempo da skill): o Full DPS lê para contar o
+    // `TotalDot` uma vez por cópia da skill (`fulldps.rs`). Não é campo da saída do PoB.
+    if ctx.flag(&nil_cfg, stat!("DotCanStack")) {
+        out.set(stat!("SkillFlag.DotCanStack"), 1.0);
+    }
+    if is_attack {
+        // `output.MainHand` / `output.OffHand` do PoB: os campos de cada passe, na tabela da sua mão (`hands.rs`).
+        for (p, (_, _, cond)) in results.iter().zip(&passes) {
+            let hand = if *cond == Some(stat!("OffHandAttack")) { crate::hands::Hand::Off } else { crate::hands::Hand::Main };
+            crate::hands::write(&mut out, hand, p, rate, quantity);
+        }
+    }
+    // Gancho da parte Gatilhos: `<Tipo>StoredCritAvg` / `<Tipo>StoredCombinedAvg` (a energia das meta gems os lê).
+    let off_hands: Vec<bool> = passes.iter().map(|(_, _, cond)| *cond == Some(stat!("OffHandAttack"))).collect();
+    crate::trigger::write_stored(&ctx, &skill_cfg, skill, is_attack, &results, &off_hands, &mut out);
     if !is_attack {
         // Campos que o PoB só tem por passe: em ataque ficam em `MainHand`/`OffHand` e não são escritos aqui.
         out.set(stat!("Accuracy"), main.accuracy);
@@ -968,6 +1033,8 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         .map(|((p, (_, flags, _)), (conds_hit, conds_crit))| crate::ailment::PassIn { p, flags, conds_hit, conds_crit })
         .collect();
     let timing = crate::ailment::Timing { speed, hit_speed, show_average };
+    // Área, projéteis, alcance, leech e afins (`extras.rs`): campos que não entram na conta do dano.
+    crate::extras::write(&crate::extras::In { ctx: &ctx, skill_cfg: &skill_cfg, skill, passes: &pass_in, is_attack, combines, timing: &timing }, &mut out);
     crate::ailment::run(&ctx, skill, base_conds, &pass_in, is_attack, cd, combines, timing, &mut out);
     // Registro de leitura (acréscimo da parte Núcleo): modificador da lista da skill cujo stat o cálculo inteiro
     // não consultou. Só no cálculo completo: as saídas antecipadas acima já dizem o que ficou de fora.

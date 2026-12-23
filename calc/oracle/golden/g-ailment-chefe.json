@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Elemental Ailment",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 105.6755,
+  "CombinedAvg": 0.19642286245353,
+  "CombinedDPS": 0.19642286245353,
+  "CritChance": 9,
+  "EnergyPerSecond": 0.51672862453532,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 0.0817843866171,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.0018587360594796,
+  "Speed": 0.0018587360594796,
+  "Time": 538,
+  "TotalDPS": 0.19642286245353,
+  "TriggerTime": 538
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

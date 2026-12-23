@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit\nMinions have Unholy Might"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "Condition:UnholyMight",
+    "target": "minion",
+    "value": 1
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 37.275,
+  "ChaosStoredCombinedAvg": 20.475,
+  "CombinedDPS": 37.275,
+  "CritChance": 5,
+  "HitChance": 100,
+  "PhysicalStoredCombinedAvg": 67.2,
+  "Speed": 1,
+  "TotalDPS": 37.275
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

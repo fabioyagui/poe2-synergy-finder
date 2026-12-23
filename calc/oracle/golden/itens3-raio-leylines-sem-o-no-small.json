@@ -1,0 +1,76 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Jewel 28544",
+    "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Lightning Resistance\nSmall Passive Skills in Radius also grant 2% increased Mana Regeneration Rate\n"
+   }
+  ],
+  "level": 60,
+  "passives": [
+   4739,
+   22419,
+   18407,
+   47555,
+   39886,
+   56935,
+   57710,
+   40783,
+   15358,
+   10320,
+   14548,
+   3443,
+   55180,
+   28544,
+   17711,
+   24035,
+   44255,
+   41905,
+   34520,
+   59541,
+   63545,
+   45530,
+   8483,
+   46989,
+   49804,
+   28573,
+   23738,
+   45086,
+   55575,
+   47155,
+   17394,
+   14355,
+   33180,
+   6950,
+   49088,
+   11788,
+   60269,
+   33922,
+   17107
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 61,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 15,
+  "Life": 750,
+  "LightningResist": -18,
+  "Mana": 300,
+  "ManaRegenRecovery": 15.6,
+  "Spirit": 0,
+  "Str": 7
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

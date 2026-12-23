@@ -1,0 +1,330 @@
+[
+ {
+  "name": "g-block",
+  "nota": "Arc nível 14 na Cast on Block nível 14; Wooden Club e Splintered Tower Shield brancos 20%; bloqueios pelos golpes do inimigo padrão; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Block",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "EffectiveBlockChance",
+   "enemySkillTime"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-block-melee",
+  "nota": "Arc nível 14 na Cast on Block nível 14; Wooden Club e Splintered Tower Shield brancos 20%; config enemyDamageType=Melee; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Block",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60,
+    "enemyDamageType": "Melee"
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-block-sem-escudo",
+  "nota": "Arc nível 14 na Cast on Block nível 14 sem escudo (sem bloqueio): uso próprio; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Block",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "Time",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-curse-on-block",
+  "nota": "Vulnerability nível 14 na Curse on Block nível 14; Wooden Club e Splintered Tower Shield brancos 20%; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Vulnerability",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Curse on Block",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "ManaCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-dodge",
+  "nota": "Arc nível 14 na Cast on Dodge nível 14 (rolando sem parar); inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Dodge",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-dodge-velocidade",
+  "nota": "Arc nível 14 na Cast on Dodge nível 14; customMods '20% increased Movement Speed'; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Dodge",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60,
+    "customMods": "20% increased Movement Speed"
+   },
+   "mods": [
+    {
+     "stat": "MovementSpeed",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ }
+]

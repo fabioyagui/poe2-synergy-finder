@@ -15,8 +15,9 @@ fn fixture(name: &str) -> Value {
     all["items"].as_array().unwrap().iter().find(|f| f["name"] == name).unwrap_or_else(|| panic!("sem {name}")).clone()
 }
 
+// `saved`: os fixtures são o que o PoB monta ao abrir uma build salva (sem `NormaliseQuality`).
 fn dressed(data: &Arc<GameData>, items: &[(&str, &str)]) -> calc_core::Env {
-    let items: Vec<Value> = items.iter().map(|(slot, name)| json!({"slot": slot, "text": fixture(name)["text"]})).collect();
+    let items: Vec<Value> = items.iter().map(|(slot, name)| json!({"slot": slot, "text": fixture(name)["text"], "saved": true})).collect();
     let build: Build = serde_json::from_value(json!({"class": "Warrior", "level": 70, "items": items})).unwrap();
     let mut env = build_env(data.clone(), build).unwrap();
     let list = env.build.items.clone();

@@ -1,0 +1,61 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "conditionEnemyChilled": true,
+   "conditionEnemyChilledEffect": 40,
+   "customMods": "Enemies Chilled by your Hits increase damage taken by Chill Magnitude",
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "ChillEffectIncDamageTaken",
+    "value": 1
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 84.693,
+  "AverageHit": 84.693,
+  "ColdMax": 0,
+  "ColdMin": 0,
+  "CombinedDPS": 76.993636363636,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "CurrentChill": 40,
+  "CurrentShock": 0,
+  "FireMax": 0,
+  "FireMin": 0,
+  "HitChance": 100,
+  "LightningMax": 147,
+  "LightningMin": 8.4,
+  "ManaCost": 22,
+  "MaximumChill": 50,
+  "MaximumShock": 100,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 76.993636363636,
+  "enemySkillTime": 1.1666666666667
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

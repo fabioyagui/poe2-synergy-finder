@@ -1,0 +1,25 @@
+{
+ "build": {
+  "class": "Warrior",
+  "level": 60
+ },
+ "fields": {
+  "DebuffExpirationModifier": 100,
+  "DebuffExpirationRate": 0,
+  "SelfBleedDuration": 100,
+  "SelfBleedEffect": 100,
+  "SelfBlindDuration": 100,
+  "SelfChillDuration": 100,
+  "SelfChillEffect": 100,
+  "SelfFreezeDuration": 100,
+  "SelfFreezeEffect": 100,
+  "SelfIgniteDuration": 100,
+  "SelfIgniteEffect": 100,
+  "SelfPoisonDuration": 100,
+  "SelfPoisonEffect": 100,
+  "SelfShockDuration": 100,
+  "SelfShockEffect": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

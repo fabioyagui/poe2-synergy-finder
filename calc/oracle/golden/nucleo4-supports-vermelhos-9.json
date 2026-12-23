@@ -1,0 +1,106 @@
+{
+ "build": {
+  "ascendancy": "Knight",
+  "class": "Duelist",
+  "items": [],
+  "level": 80,
+  "passives": [
+   364,
+   2847,
+   6287,
+   10247,
+   14428,
+   21755,
+   28370,
+   28510,
+   32976,
+   42350,
+   48635,
+   52125,
+   54282,
+   56608,
+   59779,
+   61438,
+   63526
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 1,
+      "name": "Sunder",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rage III",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Steadfast II",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Heft",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Vitality I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Refraction II",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 1,
+      "name": "Boneshatter",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rage III",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Steadfast II",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Heft",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Vitality I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 10,
+  "EnergyShield": 0,
+  "EnergyShieldRecharge": 0,
+  "FireDamageReduction": 0,
+  "FireResist": -60,
+  "Life": 1004,
+  "LifeRegenRecovery": 0,
+  "Mana": 402,
+  "MovementSpeedMod": 1,
+  "Str": 14
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

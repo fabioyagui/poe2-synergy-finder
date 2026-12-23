@@ -1,0 +1,54 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "Modifiers to Ignite Duration on you apply to all Elemental Ailments\n25% reduced Ignite Duration on you\n30% reduced Shock duration on you\n10% reduced duration of Ailments on you"
+  },
+  "level": 80,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "IgniteDurationAppliesToElementalAilments",
+    "value": 1
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfIgniteDuration",
+    "value": -25
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfShockDuration",
+    "value": -30
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfAilmentDuration",
+    "value": -10
+   }
+  ]
+ },
+ "fields": {
+  "DebuffExpirationModifier": 100,
+  "DebuffExpirationRate": 0,
+  "SelfBleedDuration": 90,
+  "SelfBleedEffect": 100,
+  "SelfBlindDuration": 100,
+  "SelfChillDuration": 65,
+  "SelfChillEffect": 100,
+  "SelfFreezeDuration": 65,
+  "SelfFreezeEffect": 100,
+  "SelfIgniteDuration": 65,
+  "SelfIgniteEffect": 100,
+  "SelfPoisonDuration": 90,
+  "SelfPoisonEffect": 100,
+  "SelfShockDuration": 35,
+  "SelfShockEffect": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

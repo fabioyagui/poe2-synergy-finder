@@ -1,0 +1,93 @@
+{
+ "build": {
+  "ascendancy": "Titan",
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   3936,
+   13397,
+   1207,
+   38323,
+   22928,
+   27373,
+   53405,
+   16090,
+   50302,
+   63470,
+   9908,
+   15484,
+   51369,
+   8693,
+   20303,
+   45503,
+   56061,
+   35393,
+   32600,
+   37746,
+   6544,
+   23708,
+   6304,
+   16311,
+   3896,
+   19424,
+   60634,
+   27418,
+   30115
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 9,
+      "name": "Armour Breaker",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 502,
+  "AverageDamage": 5.4940025,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "HitChance": 86,
+  "Int": 7,
+  "Life": 768,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -60,
+  "Mana": 284,
+  "ManaCost": 6,
+  "Speed": 1.0169491525424,
+  "Spirit": 0,
+  "Str": 16,
+  "TotalDPS": 5.5871211864407
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

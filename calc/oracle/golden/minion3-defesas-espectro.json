@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 80,
+  "minions": [
+   {
+    "gem": 1,
+    "group": 1,
+    "minion": "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning",
+    "skill": 1
+   }
+  ],
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Spectre: {0}"
+     }
+    ]
+   }
+  ],
+  "spectres": [
+   "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning"
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "ActionSpeedMod": 1,
+  "AilmentThreshold": 723,
+  "BlockDuration": 2.475,
+  "ChaosMaximumHitTaken": 1626,
+  "ChaosTakenHit": 391.7321,
+  "ColdMaximumHitTaken": 1806,
+  "EffectiveBlockChance": 0,
+  "EnergyShieldRecharge": 45.1,
+  "Evasion": 99,
+  "FireMaximumHitTaken": 1806,
+  "FireTakenHit": 979.33025,
+  "Life": 1445,
+  "LifeRegenRecovery": 0,
+  "LifeUnreserved": 1445,
+  "LightningMaximumHitTaken": 2474,
+  "MovementSpeedMod": 1,
+  "PhysicalDamageReduction": 2,
+  "PhysicalMaximumHitTaken": 1826,
+  "PhysicalTakenHit": 959.743645,
+  "StunAvoidChance": 0,
+  "StunDuration": 2.475,
+  "StunThreshold": 1445,
+  "TotalEHP": 1732.0514075095
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

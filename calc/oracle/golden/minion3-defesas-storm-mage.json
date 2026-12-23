@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Witch",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 16,
+      "name": "Skeletal Storm Mage",
+      "quality": 20
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "ActionSpeedMod": 1,
+  "AilmentThreshold": 391,
+  "BlockDuration": 1.023,
+  "ChaosMaximumHitTaken": 929,
+  "ChaosTakenHit": 391.6163,
+  "ColdMaximumHitTaken": 1076,
+  "EffectiveBlockChance": 0,
+  "EnergyShield": 295,
+  "EnergyShieldRecharge": 36.9,
+  "FireMaximumHitTaken": 1076,
+  "FireTakenHit": 979.04075,
+  "Life": 781,
+  "LifeRegenRecovery": 0,
+  "LifeUnreserved": 781,
+  "LightningMaximumHitTaken": 2030,
+  "MovementSpeedMod": 1,
+  "PhysicalDamageReduction": 2,
+  "PhysicalMaximumHitTaken": 1099,
+  "PhysicalTakenHit": 959.459935,
+  "StunAvoidChance": 0,
+  "StunDuration": 1.023,
+  "StunThreshold": 781,
+  "TotalEHP": 1061.7264523232
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

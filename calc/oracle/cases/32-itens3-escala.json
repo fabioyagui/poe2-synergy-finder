@@ -1,0 +1,364 @@
+[
+ {
+  "name": "itens3-escala-es-no-stun-threshold",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): Add 20% of maximum Energy Shield to your Stun Threshold",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Rare\nTeste Escala\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+80 to maximum Energy Shield\nAdd 20% of maximum Energy Shield to your Stun Threshold\n"
+    }
+   ]
+  },
+  "fields": [
+   "StunThreshold",
+   "AilmentThreshold",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Evasion",
+   "Armour"
+  ]
+ },
+ {
+  "name": "itens3-escala-es-no-ailment-threshold",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): Add 15% of maximum Energy Shield to your Ailment Threshold",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Rare\nTeste Escala\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+80 to maximum Energy Shield\nAdd 15% of maximum Energy Shield to your Ailment Threshold\n"
+    }
+   ]
+  },
+  "fields": [
+   "StunThreshold",
+   "AilmentThreshold",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Evasion",
+   "Armour"
+  ]
+ },
+ {
+  "name": "itens3-escala-evasion-no-ailment-threshold",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): Gain 10% of Evasion Rating as extra Ailment Threshold",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Rare\nTeste Escala\nHermit Garb\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+120 to Evasion Rating\nGain 10% of Evasion Rating as extra Ailment Threshold\n"
+    }
+   ]
+  },
+  "fields": [
+   "StunThreshold",
+   "AilmentThreshold",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Evasion",
+   "Armour"
+  ]
+ },
+ {
+  "name": "itens3-escala-recupera-ao-matar",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): Recover 2% of maximum Life / 3% of maximum Mana on Kill em anéis",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\nRecover 2% of maximum Life on Kill\n+60 to maximum Life\n"
+    },
+    {
+     "slot": "Ring 2",
+     "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\nRecover 3% of maximum Mana on Kill\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "LifeOnKill",
+   "ManaOnKill",
+   "EnergyShieldOnKill",
+   "Life",
+   "Mana",
+   "EnergyShield"
+  ]
+ },
+ {
+  "name": "itens3-escala-perde-ao-matar",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): Lose 2% of maximum Life on Kill (valor negativo com PercentStat)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\nLose 2% of maximum Life on Kill\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "LifeOnKill",
+   "ManaOnKill",
+   "EnergyShieldOnKill",
+   "Life",
+   "Mana",
+   "EnergyShield"
+  ]
+ },
+ {
+  "name": "itens3-escala-dano-da-vida",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): Attacks have added Physical damage equal to 3% of maximum Life",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\nAttacks have added Physical damage equal to 3% of maximum Life\n+80 to maximum Life\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "itens3-escala-limit-total-abaixo-do-teto",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): 4% increased Attack Speed per 25 Dexterity, up to a maximum of 40%: abaixo do teto",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\n4% increased Attack Speed per 25 Dexterity, up to a maximum of 40%\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "itens3-escala-limit-total-no-teto",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): a mesma linha com teto de 8% e +60 de Dexterity: o teto corta o valor já multiplicado",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\n4% increased Attack Speed per 25 Dexterity, up to a maximum of 8%\n+60 to Dexterity\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS"
+  ]
+ },
+ {
+  "name": "itens3-escala-limit-total-velocidade-por-evasion",
+  "nota": "Mod::scale em linha de item (tags PercentStat / limitTotal do PoB, Classes/ModStore.lua EvalMod): 1% increased Movement Speed per 600 Evasion Rating, up to 75% (Queen of the Forest)",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Rare\nTeste Escala\nHermit Garb\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+900 to Evasion Rating\n1% increased Movement Speed per 600 Evasion Rating, up to 75%\n"
+    }
+   ]
+  },
+  "fields": [
+   "Evasion",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod"
+  ]
+ }
+]

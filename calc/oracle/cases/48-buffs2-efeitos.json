@@ -1,0 +1,540 @@
+[
+ {
+  "name": "buffs2-banner-valour-30",
+  "nota": "War Banner e Defiance Banner plantados com 30 de Valour na config: efeito da aura por Valour",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Defiance Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "bannerPlanted": true,
+    "bannerValour": 30
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "Armour",
+   "Evasion",
+   "MovementSpeedMod"
+  ]
+ },
+ {
+  "name": "buffs2-banner-valour-acima-do-maximo",
+  "nota": "Valour 80 na config: o máximo de base é 50",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Defiance Banner",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "bannerPlanted": true,
+    "bannerValour": 80
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "Armour",
+   "Evasion",
+   "MovementSpeedMod"
+  ]
+ },
+ {
+  "name": "buffs2-arcane-surge",
+  "nota": "Arc com 'Do you have Arcane Surge?': 20% more regeneração de Mana e 15% de cast speed",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "buffArcaneSurge": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "Speed",
+   "ManaRegen",
+   "ManaRegenRecovery",
+   "LifeRegen"
+  ]
+ },
+ {
+  "name": "buffs2-arcane-surge-efeito",
+  "nota": "o mesmo com 15% increased effect of Arcane Surge on you",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ArcaneSurgeEffect",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "buffArcaneSurge": true,
+    "customMods": "15% increased effect of Arcane Surge on you"
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "Speed",
+   "ManaRegen",
+   "ManaRegenRecovery"
+  ]
+ },
+ {
+  "name": "buffs2-arcane-surge-desligado",
+  "nota": "a linha de efeito sem o buff: nada muda",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ArcaneSurgeEffect",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "15% increased effect of Arcane Surge on you"
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "Speed",
+   "ManaRegen"
+  ]
+ },
+ {
+  "name": "buffs2-inimigo-cego",
+  "nota": "inimigo Blinded na config: 20% less Evasion (chance de acerto do jogador) e 20% less Accuracy dele (evasão do jogador)",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "conditionEnemyBlinded": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "HitChance",
+   "AverageDamage",
+   "EvadeChance",
+   "BlindEffectMod"
+  ]
+ },
+ {
+  "name": "buffs2-inimigo-cego-efeito",
+  "nota": "o mesmo com 10% increased Blind Effect (modificador do inimigo)",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "BlindEffect",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom",
+     "target": "enemy"
+    }
+   ],
+   "config": {
+    "conditionEnemyBlinded": true,
+    "customMods": "10% increased Blind Effect"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "HitChance",
+   "AverageDamage",
+   "EvadeChance",
+   "BlindEffectMod"
+  ]
+ },
+ {
+  "name": "buffs2-jogador-cego",
+  "nota": "jogador Blinded na config: 20% less Accuracy e Evasion",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "conditionBlinded": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "HitChance",
+   "AverageDamage",
+   "Evasion",
+   "EvadeChance"
+  ]
+ },
+ {
+  "name": "buffs2-rage-regen",
+  "nota": "20 de Rage na config com regeneração de 6% (o PoB usa a Rage atual como pool), INC de regeneração de Mana copiado e sem perda inerente",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Condition:CanGainRage",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "RageRegenPercent",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaRegenAppliesToRageRegen",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaRegen",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    },
+    {
+     "stat": "InherentRageLossIsPrevented",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "multiplierRage": 20,
+    "customMods": "Gain 5 Rage on Melee Hit\nRegenerate 6% of your maximum Rage per second\nIncreases and Reductions to Mana Regeneration Rate also apply to Rage Regeneration Rate\n40% increased Mana Regeneration Rate\nNo Inherent loss of Rage"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "Rage",
+   "MaximumRage",
+   "RageRegen",
+   "RageRegenInc",
+   "RageDegen",
+   "RageRecovery",
+   "RageRegenRecovery",
+   "RageRegenPercent",
+   "InherentRageLoss",
+   "ManaRegen"
+  ]
+ },
+ {
+  "name": "buffs2-rage-sem-copia",
+  "nota": "a mesma Rage sem a cópia do INC de Mana e com a perda inerente",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Condition:CanGainRage",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "RageRegenPercent",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaRegen",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "multiplierRage": 20,
+    "customMods": "Gain 5 Rage on Melee Hit\nRegenerate 6% of your maximum Rage per second\n40% increased Mana Regeneration Rate"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "Rage",
+   "MaximumRage",
+   "RageRegen",
+   "RageRegenInc",
+   "RageDegen",
+   "RageRecovery",
+   "RageRegenRecovery",
+   "RageRegenPercent",
+   "InherentRageLoss"
+  ]
+ },
+ {
+  "name": "buffs2-guard-config",
+  "nota": "Guard de 500 pela config (guardAmount): o PoB 0.27.0 não tem skill nem nó com efeito Guard; o Guard entra pela config, por frasco ou por 'Also grants N Guard', e a conta é da parte Defesas",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "guardAmount": 500
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "sharedGuardAbsorbRate",
+   "sharedGuardAbsorb",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken"
+  ]
+ },
+ {
+  "name": "buffs2-sem-rage",
+  "nota": "build sem Rage: os campos de regeneração de Rage saem zerados no PoB",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "RageRegen",
+   "RageRegenInc",
+   "RageDegen",
+   "RageRecovery",
+   "RageRegenRecovery",
+   "RageRegenPercent"
+  ]
+ }
+]

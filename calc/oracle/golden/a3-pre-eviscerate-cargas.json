@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Duelist",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40,
+   "useFrenzyCharges": true
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Eviscerate",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageBurstDamage": 34.427129490171,
+  "AverageBurstHits": 9,
+  "AverageDamage": 3.825236610019,
+  "CombinedAvg": 29.301694956406,
+  "CombinedDPS": 29.301694956406,
+  "CritChance": 4.65,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "LifeCost": 0,
+  "ManaCost": 36,
+  "Speed": 7.6601,
+  "TotalDPS": 29.301694956406,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

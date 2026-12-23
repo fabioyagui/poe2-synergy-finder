@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: RARE\nTeste Faixa\nAzure Amulet\nItem Level: 80\nImplicits: 0\n{range:0.2}+(-15-15)% to Chaos Resistance\n{range:0.9}+(-15-15)% to Fire Resistance\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": -9,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -48,
+  "Int": 7,
+  "Life": 766,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15,
+  "StunThreshold": 766
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

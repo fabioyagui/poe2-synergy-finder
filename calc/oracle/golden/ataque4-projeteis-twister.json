@@ -1,0 +1,175 @@
+{
+ "build": {
+  "class": "Huntress",
+  "config": {
+   "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed\n20% increased Projectile Speed\n15% increased Area of Effect",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nHardwood Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageLifeLeech",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageManaLeech",
+    "value": 6,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechRate",
+    "value": 100
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechRate",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechAmount",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechAmount",
+    "value": 25
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeOnHit",
+    "value": 25,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ManaOnKill",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ProjectileSpeed",
+    "value": 20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "AreaOfEffect",
+    "value": 15
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Twister",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectMod": 1.15,
+  "AreaOfEffectRadius": 5,
+  "AreaOfEffectRadiusMetres": 0.5,
+  "ArmourBreakPerHit": 0,
+  "Chain": 0,
+  "ChainMax": 0,
+  "ChainMaxString": 0,
+  "ChainRemaining": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechGainRate": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "LifeLeechAmountAvg": 0.26886933656958,
+  "LifeLeechAmountInstant": 0,
+  "LifeLeechAmountPerHit": 0.18508427390777,
+  "LifeLeechAmountTotal": 0.18508427390777,
+  "LifeLeechDuration": 0.5,
+  "LifeLeechGainRate": 23.925830060212,
+  "LifeLeechInstances": 0.475,
+  "LifeLeechInstantProportion": 0,
+  "LifeLeechRateInstant": 0,
+  "LifeLeechRateOverTime": 0.17583006021238,
+  "LifeLeechRateTotal": 0.17583006021238,
+  "LifeOnHit": 25,
+  "LifeOnHitRate": 23.75,
+  "LifeOnKill": 0,
+  "ManaLeechAmountAvg": 0.16132160194175,
+  "ManaLeechAmountInstant": 0,
+  "ManaLeechAmountPerHit": 0.12619382311893,
+  "ManaLeechAmountTotal": 0.12619382311893,
+  "ManaLeechDuration": 0.90909090909091,
+  "ManaLeechGainRate": 0.11988413196299,
+  "ManaLeechInstances": 0.86363636363636,
+  "ManaLeechInstantProportion": 0,
+  "ManaLeechRateInstant": 0,
+  "ManaLeechRateOverTime": 0.11988413196299,
+  "ManaLeechRateTotal": 0.11988413196299,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 10,
+  "MovementSpeedWhileUsingSkill": 0.3,
+  "MovementSpeedWhileUsingSkillPercent": 30,
+  "PierceCount": 100,
+  "PiercedCount": 0,
+  "ProjectileCount": 1,
+  "ProjectileSpeedMod": 1.2,
+  "SplitCount": 0,
+  "TerrainChain": 0,
+  "TwoAdditionalProjectiles": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

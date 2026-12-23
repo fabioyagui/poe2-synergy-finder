@@ -1,0 +1,60 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\n4% increased Attack Speed per 25 Dexterity, up to a maximum of 8%\n+60 to Dexterity\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 13,
+      "name": "Falling Thunder",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "AverageDamage": 26.2625,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 10,
+  "CritMultiplier": 2,
+  "Dex": 71,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "HitChance": 100,
+  "Int": 11,
+  "Life": 750,
+  "LightningResist": -60,
+  "Mana": 292,
+  "ManaCost": 42,
+  "Speed": 0.9072,
+  "Spirit": 0,
+  "Str": 7,
+  "TotalDPS": 23.82534
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

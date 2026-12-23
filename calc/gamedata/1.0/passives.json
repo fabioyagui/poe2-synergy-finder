@@ -887,6 +887,29 @@
   "id": 635,
   "kind": "notable",
   "name": "Lessons in War",
+  "options": {
+   "19007": [
+    {
+     "id": "",
+     "text": "Grants Skill: Forge of the Molten One",
+     "value": 1
+    }
+   ],
+   "19993": [
+    {
+     "id": "",
+     "text": "Grants Skill: Tempest of the Snowy Peaks",
+     "value": 1
+    }
+   ],
+   "20051": [
+    {
+     "id": "",
+     "text": "Grants Skill: Conduit of the Stormy Seas",
+     "value": 1
+    }
+   ]
+  },
   "stats": [
    {
     "id": "dummy_display_weaponmaster_warband",
@@ -5151,6 +5174,36 @@
   "id": 3781,
   "kind": "notable",
   "name": "Threads of Chaos",
+  "options": {
+   "42427": [
+    {
+     "id": "",
+     "text": "Grants Unravelling",
+     "value": 1
+    }
+   ],
+   "48096": [
+    {
+     "id": "",
+     "text": "Chaos Damage from Hits also Contributes to Freeze Buildup",
+     "value": 1
+    }
+   ],
+   "53592": [
+    {
+     "id": "",
+     "text": "Chaos Damage from Hits also Contributes to Shock Chance",
+     "value": 1
+    }
+   ],
+   "63530": [
+    {
+     "id": "",
+     "text": "Chaos Damage from Hits also Contributes to Flammability and Ignite Magnitudes",
+     "value": 1
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -10339,6 +10392,22 @@
   "id": 7855,
   "kind": "small",
   "name": "Tattoo of Ngamahu",
+  "options": {
+   "28411": [
+    {
+     "id": "base_strength",
+     "text": "+5 to Strength",
+     "value": 5
+    }
+   ],
+   "47471": [
+    {
+     "id": "base_fire_damage_resistance_%",
+     "text": "+5% to Fire Resistance",
+     "value": 5
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -15170,6 +15239,32 @@
   "id": 11312,
   "kind": "notable",
   "name": "Into the Shadows",
+  "options": {
+   "176": [
+    {
+     "id": "",
+     "text": "Deflected Hits do not break Stealth",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Grants Skill: Into The Shadows",
+     "value": 1
+    }
+   ],
+   "7897": [
+    {
+     "id": "",
+     "text": "Deflect all Hits while in Stealth",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Grants Skill: Into The Shadows",
+     "value": 1
+    }
+   ]
+  },
   "stats": [
    {
     "id": "",
@@ -20962,6 +21057,96 @@
   "id": 15622,
   "kind": "notable",
   "name": "Target: Cadigan's Forge",
+  "options": {
+   "51605": [
+    {
+     "id": "",
+     "text": "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Grants Skill: Remnants of Kalguur",
+     "value": 1
+    }
+   ],
+   "53147": [
+    {
+     "id": "",
+     "text": "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Grants Skill: Leylines",
+     "value": 1
+    }
+   ],
+   "53928": [
+    {
+     "id": "",
+     "text": "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Grants Skill: Fragments Of The Past",
+     "value": 1
+    }
+   ],
+   "9043": [
+    {
+     "id": "",
+     "text": "+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Grants Skill: Conductive Runes",
+     "value": 1
+    }
+   ]
+  },
   "stats": [
    {
     "id": "",
@@ -24713,6 +24898,29 @@
   "id": 18158,
   "kind": "notable",
   "name": "Infernal Covenant",
+  "options": {
+   "10155": [
+    {
+     "id": "",
+     "text": "Grants Skill: Covenant of K'Tash",
+     "value": 1
+    }
+   ],
+   "14424": [
+    {
+     "id": "",
+     "text": "Grants Skill: Covenant of Ghorr",
+     "value": 1
+    }
+   ],
+   "60556": [
+    {
+     "id": "",
+     "text": "Grants Skill: Covenant of Beidat",
+     "value": 1
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -28350,12 +28558,9 @@
   "name": "Fleshcrafting",
   "stats": [
    {
-    "id": "",
-    "ids": {
-     "minion_maximum_life_%_to_gain_as_maximum_energy_shield": 15
-    },
+    "id": "minion_maximum_life_%_to_gain_as_maximum_energy_shield",
     "text": "Minions gain 15% of their maximum Life as Extra maximum Energy Shield",
-    "value": 1
+    "value": 15
    },
    {
     "id": "maximum_life_%_to_convert_to_maximum_energy_shield",
@@ -30491,6 +30696,32 @@
   "id": 22820,
   "kind": "small",
   "name": "Clan Relics",
+  "options": {
+   "53229": [
+    {
+     "id": "charm_duration_+%",
+     "text": "30% increased Charm Effect Duration",
+     "value": 30
+    },
+    {
+     "id": "num_charm_slots",
+     "text": "+1 Charm Slot",
+     "value": 1
+    }
+   ],
+   "59392": [
+    {
+     "id": "num_charm_slots",
+     "text": "+1 Charm Slot",
+     "value": 1
+    },
+    {
+     "id": "charm_charges_gained_+%",
+     "text": "30% increased Charm Charges gained",
+     "value": 30
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -41124,6 +41355,29 @@
   "id": 30726,
   "kind": "notable",
   "name": "Formative Years",
+  "options": {
+   "19496": [
+    {
+     "id": "",
+     "text": "Grants Skill: Blades of the Blackguard",
+     "value": 1
+    }
+   ],
+   "49529": [
+    {
+     "id": "",
+     "text": "Grants Skill: Blood of the Arena",
+     "value": 1
+    }
+   ],
+   "52303": [
+    {
+     "id": "",
+     "text": "Grants Skill: Sand of the Dunes",
+     "value": 1
+    }
+   ]
+  },
   "stats": [
    {
     "id": "dummy_display_weaponmaster_youth",
@@ -41150,6 +41404,22 @@
   "id": 30762,
   "kind": "small",
   "name": "Tattoo of Tawhoa",
+  "options": {
+   "24890": [
+    {
+     "id": "base_lightning_damage_resistance_%",
+     "text": "+5% to Lightning Resistance",
+     "value": 5
+    }
+   ],
+   "27836": [
+    {
+     "id": "base_dexterity",
+     "text": "+5 to Dexterity",
+     "value": 5
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -49055,6 +49325,43 @@
   "id": 36189,
   "kind": "notable",
   "name": "Bannerlord",
+  "options": {
+   "20710": [
+    {
+     "id": "",
+     "text": "Grants Skill: Maraketh Standard",
+     "value": 1
+    }
+   ],
+   "21650": [
+    {
+     "id": "",
+     "text": "Grants Skill: Karui Standard",
+     "value": 1
+    }
+   ],
+   "4106": [
+    {
+     "id": "",
+     "text": "Grants Skill: Kalguuran Standard",
+     "value": 1
+    }
+   ],
+   "44073": [
+    {
+     "id": "",
+     "text": "Grants Skill: Vaal Standard",
+     "value": 1
+    }
+   ],
+   "55212": [
+    {
+     "id": "",
+     "text": "Grants Skill: Ezomyte Standard",
+     "value": 1
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -57137,6 +57444,23 @@
   "id": 42151,
   "kind": "notable",
   "name": "The Grand Heist",
+  "options": {
+   "15108": [],
+   "42117": [
+    {
+     "id": "",
+     "text": "Grants Skill: Izaro's Prototype",
+     "value": 1
+    }
+   ],
+   "54955": [
+    {
+     "id": "",
+     "text": "Grants Skill: Cadigan's Masterwork",
+     "value": 1
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -57518,6 +57842,22 @@
   "id": 42416,
   "kind": "notable",
   "name": "Projectile Proximity Specialisation",
+  "options": {
+   "41875": [
+    {
+     "id": "",
+     "text": "Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres",
+     "value": 1
+    }
+   ],
+   "59542": [
+    {
+     "id": "",
+     "text": "Projectiles deal 0% more Hit damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres",
+     "value": 1
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -71114,6 +71454,42 @@
   "id": 52121,
   "kind": "notable",
   "name": "Lead the Crusade",
+  "options": {
+   "48839": [
+    {
+     "id": "",
+     "text": "Skills which require Glory generate 3 Glory every 2 seconds",
+     "value": 1
+    },
+    {
+     "id": "knight_damage_+%_final_when_there_is_exactly_one_rare_or_unique_enemy_in_your_presence",
+     "text": "15% more Damage while a single Rare or Unique enemy is in your Presence",
+     "value": 15
+    },
+    {
+     "id": "knight_damage_taken_+%_final_while_surrounded",
+     "text": "15% less Damage taken while Surrounded",
+     "value": -15
+    }
+   ],
+   "996": [
+    {
+     "id": "",
+     "text": "Skills which require Glory generate 3 Glory every 2 seconds",
+     "value": 1
+    },
+    {
+     "id": "knight_damage_+%_final_while_surrounded",
+     "text": "15% more Damage while Surrounded",
+     "value": 15
+    },
+    {
+     "id": "knight_damage_taken_+%_final_when_there_is_exactly_one_rare_or_unique_enemy_in_your_presence",
+     "text": "15% less Damage taken while a single Rare or Unique enemy is in your Presence",
+     "value": -15
+    }
+   ]
+  },
   "stats": [
    {
     "id": "skill_glory_gain_per_2_seconds",
@@ -71636,6 +72012,59 @@
   "id": 52395,
   "kind": "notable",
   "name": "Lucid Dreaming",
+  "options": {
+   "26283": [
+    {
+     "id": "remnant_effect_+%",
+     "text": "Remnants you create have 50% increased effect",
+     "value": 50
+    },
+    {
+     "id": "remnant_pickup_range_+%",
+     "text": "Remnants can be collected from 50% further away",
+     "value": 50
+    },
+    {
+     "id": "",
+     "text": "All Flames of Chayula that you manifest are Blue",
+     "value": 1
+    }
+   ],
+   "56331": [
+    {
+     "id": "remnant_effect_+%",
+     "text": "Remnants you create have 50% increased effect",
+     "value": 50
+    },
+    {
+     "id": "remnant_pickup_range_+%",
+     "text": "Remnants can be collected from 50% further away",
+     "value": 50
+    },
+    {
+     "id": "",
+     "text": "All Flames of Chayula that you manifest are Red",
+     "value": 1
+    }
+   ],
+   "664": [
+    {
+     "id": "remnant_effect_+%",
+     "text": "Remnants you create have 50% increased effect",
+     "value": 50
+    },
+    {
+     "id": "remnant_pickup_range_+%",
+     "text": "Remnants can be collected from 50% further away",
+     "value": 50
+    },
+    {
+     "id": "",
+     "text": "All Flames of Chayula that you manifest are Purple",
+     "value": 1
+    }
+   ]
+  },
   "stats": [
    {
     "id": "remnant_effect_+%",
@@ -71976,6 +72405,29 @@
   "id": 52660,
   "kind": "small",
   "name": "Venom Draught",
+  "options": {
+   "1322": [
+    {
+     "id": "ailment_threshold_+%",
+     "text": "30% increased Elemental Ailment Threshold",
+     "value": 30
+    }
+   ],
+   "23584": [
+    {
+     "id": "mana_regeneration_rate_+%",
+     "text": "25% increased Mana Regeneration Rate",
+     "value": 25
+    }
+   ],
+   "51539": [
+    {
+     "id": "stun_threshold_+%",
+     "text": "25% increased Stun Threshold",
+     "value": 25
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -78322,6 +78774,49 @@
   "id": 57008,
   "kind": "notable",
   "name": "Defensive Styles",
+  "options": {
+   "14514": [
+    {
+     "id": "",
+     "text": "Life Leech can Overflow maximum Life",
+     "value": 1
+    },
+    {
+     "id": "weaponmaster_life_leech_+%_final_while_at_or_above_maximum_life",
+     "text": "80% less amount of Life Leeched while on Full Life",
+     "value": -80
+    }
+   ],
+   "25284": [
+    {
+     "id": "",
+     "text": "Deflect Hits you take if you haven't Deflected Recently",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "Deflecting grants a Frenzy Charge if you haven't Deflected Recently",
+     "value": 1
+    }
+   ],
+   "60964": [
+    {
+     "id": "",
+     "text": "Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
+     "value": 1
+    },
+    {
+     "id": "",
+     "text": "that much Life over 4 seconds",
+     "value": 1
+    },
+    {
+     "id": "master_at_arms_restraint_rage_effect_+%_final",
+     "text": "30% less effects of Rage",
+     "value": -30
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -78462,6 +78957,43 @@
   "id": 57141,
   "kind": "notable",
   "name": "Brew Concoction",
+  "options": {
+   "18940": [
+    {
+     "id": "",
+     "text": "Grants Skill: Shattering Concoction",
+     "value": 1
+    }
+   ],
+   "38004": [
+    {
+     "id": "",
+     "text": "Grants Skill: Explosive Concoction",
+     "value": 1
+    }
+   ],
+   "56618": [
+    {
+     "id": "",
+     "text": "Grants Skill: Fulminating Concoction",
+     "value": 1
+    }
+   ],
+   "58379": [
+    {
+     "id": "",
+     "text": "Grants Skill: Acidic Concoction",
+     "value": 1
+    }
+   ],
+   "9710": [
+    {
+     "id": "",
+     "text": "Grants Skill: Bleeding Concoction",
+     "value": 1
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -82529,6 +83061,29 @@
   "id": 60287,
   "kind": "notable",
   "name": "Implanted Gems",
+  "options": {
+   "32952": [
+    {
+     "id": "strength_skill_gem_level_+",
+     "text": "+2 to Level of all Skills with a Strength requirement",
+     "value": 2
+    }
+   ],
+   "37397": [
+    {
+     "id": "intelligence_skill_gem_level_+",
+     "text": "+2 to Level of all Skills with an Intelligence requirement",
+     "value": 2
+    }
+   ],
+   "63259": [
+    {
+     "id": "dexterity_skill_gem_level_+",
+     "text": "+2 to Level of all Skills with a Dexterity requirement",
+     "value": 2
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -84196,6 +84751,22 @@
   "id": 61559,
   "kind": "small",
   "name": "Tattoo of Tasalio",
+  "options": {
+   "29191": [
+    {
+     "id": "base_intelligence",
+     "text": "+5 to Intelligence",
+     "value": 5
+    }
+   ],
+   "37405": [
+    {
+     "id": "base_cold_damage_resistance_%",
+     "text": "+5% to Cold Resistance",
+     "value": 5
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -84641,6 +85212,32 @@
   "id": 61963,
   "kind": "small",
   "name": "Karui Lesson",
+  "options": {
+   "28333": [
+    {
+     "id": "armour_%_applies_to_fire_cold_lightning_damage",
+     "text": "+15% of Armour also applies to Elemental Damage",
+     "value": 15
+    },
+    {
+     "id": "base_deflection_rating_%_of_evasion_rating",
+     "text": "Gain Deflection Rating equal to 12% of Evasion Rating",
+     "value": 12
+    },
+    {
+     "id": "",
+     "text": "12% faster start of Energy Shield Recharge",
+     "value": 1
+    }
+   ],
+   "53541": [
+    {
+     "id": "global_armour_evasion_energy_shield_+%",
+     "text": "30% increased Armour, Evasion and Energy Shield",
+     "value": 30
+    }
+   ]
+  },
   "stats": []
  },
  {
@@ -88212,6 +88809,22 @@
   "id": 64768,
   "kind": "small",
   "name": "Goddess of Justice",
+  "options": {
+   "37114": [
+    {
+     "id": "flask_life_to_recover_+%",
+     "text": "30% increased Life Recovery from Flasks",
+     "value": 30
+    }
+   ],
+   "57480": [
+    {
+     "id": "flask_mana_to_recover_+%",
+     "text": "30% increased Mana Recovery from Flasks",
+     "value": 30
+    }
+   ]
+  },
   "stats": []
  },
  {

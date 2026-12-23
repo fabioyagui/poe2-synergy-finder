@@ -1,0 +1,23 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Rare\nTeste Escala\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+80 to maximum Energy Shield\nAdd 15% of maximum Energy Shield to your Ailment Threshold\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "AilmentThreshold": 396,
+  "Armour": 0,
+  "EnergyShield": 138,
+  "Evasion": 7,
+  "Life": 750,
+  "Mana": 300,
+  "StunThreshold": 750
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

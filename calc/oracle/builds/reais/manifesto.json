@@ -651,6 +651,937 @@
    ],
    "supports": [],
    "minion_no_pob": false
+  },
+  {
+   "nome": "knight-cetro-l85",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "builds-teste/knight-cetro-l85-ggg.json",
+   "origem_sha1": "96523e43f5699df5adaf6d2de9d97128d2f0d190",
+   "arquivo": "oracle/builds/reais/knight-cetro-l85.xml",
+   "tipo": "personagem real (JSON da API da GGG, importado pelo PoB): cetro + escudo, Summon Squire concedido pela árvore",
+   "arvore_origem": "1_0",
+   "nos_origem": 133,
+   "nos_1_0": 133,
+   "classe": "Duelist",
+   "ascendencia": "Knight",
+   "nivel": 85,
+   "skill_principal": [
+    "Summon Squire"
+   ],
+   "supports": [
+    "Sunder",
+    "Rapid Attacks II",
+    "Rage III",
+    "Molten Forge"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 3,
+    "joias": 0,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 46,
+    "nos_conjunto_de_armas": 2,
+    "grupos": 12,
+    "grupos_concedidos": 6
+   },
+   "montagem": {
+    "importado": {
+     "class": "Duelist2",
+     "items": 15,
+     "league": "Conquerors of Wraeclast",
+     "level": 85,
+     "nodes": 133
+    }
+   }
+  },
+  {
+   "nome": "titan-earthquake-l92",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "d5d750aea41fd836a55d3e4552e54c8cb31b401d",
+   "arquivo": "oracle/builds/reais/titan-earthquake-l92.xml",
+   "tipo": "ataque de slam com maça de duas mãos (Earthquake), warcry, 2 uniques, joia Time-Lost",
+   "arvore_origem": "1_0",
+   "nos_origem": 125,
+   "nos_1_0": 125,
+   "classe": "Warrior",
+   "ascendencia": "Titan",
+   "nivel": 92,
+   "skill_principal": [
+    "Earthquake"
+   ],
+   "supports": [
+    "Fist of War III",
+    "Brutality II",
+    "Magnified Area II",
+    "Heavy Swing",
+    "Aftershock II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 3,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 20,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 8,
+    "grupos_concedidos": 3
+   },
+   "montagem": {
+    "nos_pedidos": 123,
+    "nos_podados": [],
+    "atributos": {
+     "Str": 20
+    },
+    "sockets": 3,
+    "joias": 3,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "warbringer-totem-shield-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "3ab7274cfe2009ac5166f67ea1b887e9f1526730",
+   "arquivo": "oracle/builds/reais/warbringer-totem-shield-l90.xml",
+   "tipo": "totem de ataque (Shockwave Totem) com maça de uma mão e escudo, warcries, unique",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Warrior",
+   "ascendencia": "Warbringer",
+   "nivel": 90,
+   "skill_principal": [
+    "Shockwave Totem"
+   ],
+   "supports": [
+    "Hardy Totems II",
+    "Magnified Area II",
+    "Brutality II",
+    "Heavy Swing"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 21,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 11,
+    "grupos_concedidos": 5
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Str": 16,
+     "Dex": 5
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "deadeye-lightning-arrow-l92",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "74237d99c82a615b2a7296568c1f95493c663763",
+   "arquivo": "oracle/builds/reais/deadeye-lightning-arrow-l92.xml",
+   "tipo": "ataque de arco (Lightning Arrow) com aljava, frenzy charges, mark, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 125,
+   "nos_1_0": 125,
+   "classe": "Ranger",
+   "ascendencia": "Deadeye",
+   "nivel": 92,
+   "skill_principal": [
+    "Lightning Arrow"
+   ],
+   "supports": [
+    "Lightning Mastery",
+    "Elemental Penetration",
+    "Heavy Projectiles II",
+    "Longshot II",
+    "Multishot II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 3,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 27,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 9,
+    "grupos_concedidos": 3
+   },
+   "montagem": {
+    "nos_pedidos": 123,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 21,
+     "Int": 6
+    },
+    "sockets": 3,
+    "joias": 3,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "pathfinder-poison-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "51ddc116c6c2623289bde48995eae85402723a1b",
+   "arquivo": "oracle/builds/reais/pathfinder-poison-l90.xml",
+   "tipo": "ataque de arco com poison (Poisonburst Arrow), curse, herald, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Ranger",
+   "ascendencia": "Pathfinder",
+   "nivel": 90,
+   "skill_principal": [
+    "Poisonburst Arrow"
+   ],
+   "supports": [
+    "Poison III",
+    "Deadly Poison II",
+    "Swift Affliction II",
+    "Escalating Poison",
+    "Corrosion"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 26,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 8,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 18,
+     "Int": 8
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "witchhunter-crossbow-l91",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "3c47d2d951a8dda27fab6105ab7fbff977f7dd65",
+   "arquivo": "oracle/builds/reais/witchhunter-crossbow-l91.xml",
+   "tipo": "besta com munição (Explosive Shot) e granadas, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 124,
+   "nos_1_0": 124,
+   "classe": "Mercenary",
+   "ascendencia": "Witchhunter",
+   "nivel": 91,
+   "skill_principal": [
+    "Explosive Shot"
+   ],
+   "supports": [
+    "Fire Penetration II",
+    "Heavy Projectiles II",
+    "Double Barrel III",
+    "Ignite III",
+    "Fire Mastery"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 25,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 8,
+    "grupos_concedidos": 3
+   },
+   "montagem": {
+    "nos_pedidos": 122,
+    "nos_podados": [],
+    "atributos": {
+     "Str": 9,
+     "Dex": 16
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "tactician-ballista-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "419d1a6bcbfa0e41eb9e3d6f488c08a060e5a66d",
+   "arquivo": "oracle/builds/reais/tactician-ballista-l90.xml",
+   "tipo": "totens de besta (Siege Ballista, Artillery Ballista), banner, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Mercenary",
+   "ascendencia": "Tactician",
+   "nivel": 90,
+   "skill_principal": [
+    "Siege Ballista"
+   ],
+   "supports": [
+    "Hardy Totems II",
+    "Heavy Projectiles II",
+    "Magnified Area II",
+    "Brutality II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 22,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 7,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Str": 11,
+     "Dex": 11
+    },
+    "sockets": 3,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "invoker-ice-strike-l93",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "7930a3a374d2d63552a737b8ed393067bdec3e9e",
+   "arquivo": "oracle/builds/reais/invoker-ice-strike-l93.xml",
+   "tipo": "ataque de bastão (Ice Strike), gatilho (Cast on Critical + Comet), power e frenzy charges, 2 uniques, joia Time-Lost",
+   "arvore_origem": "1_0",
+   "nos_origem": 126,
+   "nos_1_0": 126,
+   "classe": "Monk",
+   "ascendencia": "Invoker",
+   "nivel": 93,
+   "skill_principal": [
+    "Ice Strike"
+   ],
+   "supports": [
+    "Cold Mastery",
+    "Ice Bite II",
+    "Rapid Attacks II",
+    "Elemental Armament II",
+    "Crescendo II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 3,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 21,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 8,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 124,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 14,
+     "Int": 7
+    },
+    "sockets": 4,
+    "joias": 3,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "stormweaver-arc-l92",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "5351c82d351680e83cf088f080498acb0f6c3e9b",
+   "arquivo": "oracle/builds/reais/stormweaver-arc-l92.xml",
+   "tipo": "spell (Arc) com varinha e foco, Energy Shield, Archmage, gatilho por ailment, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 125,
+   "nos_1_0": 125,
+   "classe": "Sorceress",
+   "ascendencia": "Stormweaver",
+   "nivel": 92,
+   "skill_principal": [
+    "Arc"
+   ],
+   "supports": [
+    "Lightning Mastery",
+    "Shock Conduction II",
+    "Rapid Casting II",
+    "Elemental Focus",
+    "Arcane Surge"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 3,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 24,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 7,
+    "grupos_concedidos": 1
+   },
+   "montagem": {
+    "nos_pedidos": 123,
+    "nos_podados": [],
+    "atributos": {
+     "Int": 24
+    },
+    "sockets": 3,
+    "joias": 3,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "assassin-dual-daggers-l92",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "830406df23c4153c46db035be6de9e9f237f7c25",
+   "arquivo": "oracle/builds/reais/assassin-dual-daggers-l92.xml",
+   "tipo": "classe da 1.0: duas adagas (Viper Strike), poison e crítico, mark concedido pela ascendência, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 125,
+   "nos_1_0": 125,
+   "classe": "Shadow",
+   "ascendencia": "Assassin",
+   "nivel": 92,
+   "skill_principal": [
+    "Viper Strike"
+   ],
+   "supports": [
+    "Poison III",
+    "Deadly Poison II",
+    "Rapid Attacks II",
+    "Swift Affliction II",
+    "Close Combat II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 3,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 20,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 11,
+    "grupos_concedidos": 5
+   },
+   "montagem": {
+    "nos_pedidos": 123,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 14,
+     "Int": 6
+    },
+    "sockets": 4,
+    "joias": 3,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "infiltrator-traps-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "86b2a915a6b361b3acc7f744b167c4036f38ae9c",
+   "arquivo": "oracle/builds/reais/infiltrator-traps-l90.xml",
+   "tipo": "classe da 1.0: armadilhas (Shrapnel Trap, Fire Trap) com adaga, unique",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Shadow",
+   "ascendencia": "Infiltrator",
+   "nivel": 90,
+   "skill_principal": [
+    "Shrapnel Trap"
+   ],
+   "supports": [
+    "Multitrap",
+    "Calculated Traps",
+    "Controlled Hazard",
+    "Brutality II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 6,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 20,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 10,
+    "grupos_concedidos": 5
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 10,
+     "Int": 10
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "infernalist-skeletons-l92",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "a00e852d6bc5e7e12da041031f172097fe8ce719",
+   "arquivo": "oracle/builds/reais/infernalist-skeletons-l92.xml",
+   "tipo": "minions como skill principal (Skeletal Arsonist), cetro e escudo, offering, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 125,
+   "nos_1_0": 125,
+   "classe": "Witch",
+   "ascendencia": "Infernalist",
+   "nivel": 92,
+   "skill_principal": [
+    "Skeletal Arsonist"
+   ],
+   "supports": [
+    "Minion Mastery",
+    "Feeding Frenzy II",
+    "Fire Mastery",
+    "Elemental Army",
+    "Magnified Area II"
+   ],
+   "minion_no_pob": true,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 3,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 29,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 7,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 123,
+    "nos_podados": [],
+    "atributos": {
+     "Int": 22,
+     "Str": 7
+    },
+    "sockets": 4,
+    "joias": 3,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "abyssal-lich-bonestorm-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "cbca97f5f9b785150a5fcbb3ed2f913d411c1b26",
+   "arquivo": "oracle/builds/reais/abyssal-lich-bonestorm-l90.xml",
+   "tipo": "ascendência da 1.0: spell físico canalizado (Bonestorm) com cajado unique, curses (Blasphemy), Energy Shield",
+   "arvore_origem": "1_0",
+   "nos_origem": 115,
+   "nos_1_0": 115,
+   "classe": "Witch",
+   "ascendencia": "Abyssal Lich",
+   "nivel": 90,
+   "skill_principal": [
+    "Bonestorm"
+   ],
+   "supports": [
+    "Physical Mastery",
+    "Brutality II",
+    "Rapid Casting II",
+    "Concentrated Area",
+    "Impale"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 19,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 8,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 113,
+    "nos_podados": [],
+    "atributos": {
+     "Int": 19
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "maa-sword-mace-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "67fab162962a93f3661626daff3725574b28b119",
+   "arquivo": "oracle/builds/reais/maa-sword-mace-l90.xml",
+   "tipo": "classe da 1.0: espada + maça de uma mão (tipos diferentes), Cyclone; segundo conjunto guardado com espada de duas mãos",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Duelist",
+   "ascendencia": "Master at Arms",
+   "nivel": 90,
+   "skill_principal": [
+    "Cyclone"
+   ],
+   "supports": [
+    "Lightning Mastery",
+    "Rapid Attacks II",
+    "Elemental Armament II",
+    "Rage III",
+    "Close Combat II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 9,
+    "armas_conjunto2": 1,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 23,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 8,
+    "grupos_concedidos": 3
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Str": 12,
+     "Dex": 11
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "shaman-bear-maul-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "2ae4b54f938815b6b6c8b1a0bb3d7736ecea92b9",
+   "arquivo": "oracle/builds/reais/shaman-bear-maul-l90.xml",
+   "tipo": "ataque em forma de urso com talismã (Maul, Furious Slam), Rage, warcry, unique",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Druid",
+   "ascendencia": "Shaman",
+   "nivel": 90,
+   "skill_principal": [
+    "Maul"
+   ],
+   "supports": [
+    "Rage III",
+    "Rapid Attacks II",
+    "Brutality II",
+    "Close Combat II",
+    "Heavy Swing"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 19,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 7,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Str": 13,
+     "Int": 6
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "bloodmage-exsanguinate-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "34df0f437b6987824c767c34bd2f98f41c47bf72",
+   "arquivo": "oracle/builds/reais/bloodmage-exsanguinate-l90.xml",
+   "tipo": "spell físico pago com Life (Exsanguinate, Reap), crítico, curse, cajado raro, unique",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Witch",
+   "ascendencia": "Blood Mage",
+   "nivel": 90,
+   "skill_principal": [
+    "Exsanguinate"
+   ],
+   "supports": [
+    "Physical Mastery",
+    "Brutality II",
+    "Rapid Casting II",
+    "Chain II",
+    "Bleed IV"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 21,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 7,
+    "grupos_concedidos": 2
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Int": 14,
+     "Str": 7
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "ritualist-blood-hunt-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "4d3265a2d00e187af3757451ecb3689b1a917314",
+   "arquivo": "oracle/builds/reais/ritualist-blood-hunt-l90.xml",
+   "tipo": "lança e broquel unique (Blood Hunt, Rake), bleed, terceiro anel da ascendência, 2 uniques",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Huntress",
+   "ascendencia": "Ritualist",
+   "nivel": 90,
+   "skill_principal": [
+    "Blood Hunt"
+   ],
+   "supports": [
+    "Brutality II",
+    "Rapid Attacks II",
+    "Close Combat II",
+    "Bleed IV",
+    "Heavy Swing"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 2,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 27,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 11,
+    "grupos_concedidos": 6
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 18,
+     "Str": 9
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "varashta-fireball-l90",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "a48f52d0125cb7a39c3bf1ce9e93e467586982f5",
+   "arquivo": "oracle/builds/reais/varashta-fireball-l90.xml",
+   "tipo": "ascendência da 1.0: spell de fogo (Fireball) com cajado, skills concedidas pela ascendência, Energy Shield, unique",
+   "arvore_origem": "1_0",
+   "nos_origem": 123,
+   "nos_1_0": 123,
+   "classe": "Sorceress",
+   "ascendencia": "Disciple of Varashta",
+   "nivel": 90,
+   "skill_principal": [
+    "Fireball"
+   ],
+   "supports": [
+    "Fire Mastery",
+    "Fire Penetration II",
+    "Rapid Casting II",
+    "Ignite III",
+    "Scouring Flame"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 7,
+    "armas_conjunto2": 0,
+    "conjunto_ativo": 1,
+    "atributos_escolhidos": 23,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 12,
+    "grupos_concedidos": 6
+   },
+   "montagem": {
+    "nos_pedidos": 121,
+    "nos_podados": [],
+    "atributos": {
+     "Int": 23
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "amazon-spear-buckler-l91",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "5e519ab07d43d437b245b7f8c2a38f15ac674947",
+   "arquivo": "oracle/builds/reais/amazon-spear-buckler-l91.xml",
+   "tipo": "lança e broquel com o SEGUNDO conjunto de armas ativo (lança unique + broquel), Lightning Spear, frenzy charges",
+   "arvore_origem": "1_0",
+   "nos_origem": 124,
+   "nos_1_0": 124,
+   "classe": "Huntress",
+   "ascendencia": "Amazon",
+   "nivel": 91,
+   "skill_principal": [
+    "Lightning Spear"
+   ],
+   "supports": [
+    "Lightning Mastery",
+    "Elemental Penetration",
+    "Heavy Projectiles II",
+    "Multishot II",
+    "Rapid Attacks II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 9,
+    "armas_conjunto2": 2,
+    "conjunto_ativo": 2,
+    "atributos_escolhidos": 23,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 12,
+    "grupos_concedidos": 6
+   },
+   "montagem": {
+    "nos_pedidos": 122,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 18,
+     "Str": 5
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
+  },
+  {
+   "nome": "amazon-spear-buckler-l91-grupo-no-conjunto1",
+   "grupo": "1.0-fim-de-jogo",
+   "origem": "calc/tools/import/endgame_specs.py (montada no laboratório do Finder)",
+   "origem_sha1": "073a19cb3ecdcda0cd5851d31369d3dfe6dbb7c7",
+   "arquivo": "oracle/builds/reais/amazon-spear-buckler-l91-grupo-no-conjunto1.xml",
+   "tipo": "a build da Amazon com o conjunto 2 ativo no ItemSet e o grupo principal ligado só ao conjunto 1: o PoB calcula no conjunto 1",
+   "arvore_origem": "1_0",
+   "nos_origem": 124,
+   "nos_1_0": 124,
+   "classe": "Huntress",
+   "ascendencia": "Amazon",
+   "nivel": 91,
+   "skill_principal": [
+    "Lightning Spear"
+   ],
+   "supports": [
+    "Lightning Mastery",
+    "Elemental Penetration",
+    "Heavy Projectiles II",
+    "Multishot II",
+    "Rapid Attacks II"
+   ],
+   "minion_no_pob": false,
+   "conteudo": {
+    "uniques": 1,
+    "joias": 2,
+    "runas": 9,
+    "armas_conjunto2": 2,
+    "conjunto_ativo": 2,
+    "atributos_escolhidos": 23,
+    "nos_conjunto_de_armas": 0,
+    "grupos": 12,
+    "grupos_concedidos": 6
+   },
+   "montagem": {
+    "nos_pedidos": 122,
+    "nos_podados": [],
+    "atributos": {
+     "Dex": 18,
+     "Str": 5
+    },
+    "sockets": 2,
+    "joias": 2,
+    "joias_sem_socket": 0
+   }
   }
- ]
+ ],
+ "quando_fim_de_jogo": "2026-12-24T02:30:35"
 }

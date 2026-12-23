@@ -1,0 +1,23 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "MinionRevivalSpeed": 15
+ },
+ "minion": {
+  "Life": 1728
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

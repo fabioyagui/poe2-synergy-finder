@@ -16,11 +16,11 @@ if [ "${1:-}" != "--data-only" ]; then
   wasm-bindgen --target web --no-typescript --out-dir "$ui/pkg" \
     "$calc/target/wasm32-unknown-unknown/release/calc_wasm.wasm"
   # wasm-opt (binaryen) encolhe o .wasm em cerca de 40%. Opcional: só roda se já estiver instalado.
-  if command -v wasm-opt >/dev/null 2>&1; then
+  if wasm-opt --version >/dev/null 2>&1; then  # presente e executando (instalado sem a DLL dele, sai com 127)
     wasm-opt -O3 "$ui/pkg/calc_wasm_bg.wasm" -o "$ui/pkg/calc_wasm_bg.opt.wasm"
     mv -f "$ui/pkg/calc_wasm_bg.opt.wasm" "$ui/pkg/calc_wasm_bg.wasm"
   else
-    echo "wasm-opt não encontrado: o .wasm fica sem essa passada"
+    echo "wasm-opt não encontrado ou não executa: o .wasm fica sem essa passada"
   fi
 fi
 

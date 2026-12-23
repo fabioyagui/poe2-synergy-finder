@@ -1,0 +1,712 @@
+[
+ {
+  "name": "a3-pre-flameblast",
+  "nota": "Flameblast nível 10 (preDamageFunc: tempos de hit e de canal = Multiplier:FlameblastStage; 1 estágio, o padrão do PoB); inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Flameblast",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-flameblast-support",
+  "nota": "Flameblast nível 10 com Controlled Destruction; inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Flameblast",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-detonating-arrow",
+  "nota": "Detonating Arrow nível 10, Crude Bow branco 20% (tempos = Multiplier:DetonatingArrowStage); inimigo normal nível 40",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Detonating Arrow",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-detonating-arrow-explosao",
+  "nota": "Detonating Arrow nível 10, statSet 2 (Explosion), Crude Bow branco 20%; inimigo normal nível 40",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Detonating Arrow",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-supercharged-slam",
+  "nota": "Supercharged Slam nível 10, Felled Greatclub branco 20% (tempos = Multiplier:SuperchargedSlamStage); inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Supercharged Slam",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-supercharged-slam-aftershock",
+  "nota": "Supercharged Slam nível 10, statSet 2 (Aftershock), Felled Greatclub branco 20%; inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Supercharged Slam",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-bonestorm",
+  "nota": "Bonestorm nível 10 (tempos = ceil(estágios / ProjectileCount), dpsMultiplier = estágios); inimigo normal nível 40",
+  "build": {
+   "class": "Witch",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Bonestorm",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "ChannelTime",
+   "ManaCost",
+   "LifeCost",
+   "DpsMultiplier"
+  ]
+ },
+ {
+  "name": "a3-pre-flicker-strike",
+  "nota": "Flicker Strike nível 10, Gothic Quarterstaff branco 20%, sem Power Charges (1 golpe); inimigo normal nível 40",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Flicker Strike",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "AverageBurstHits",
+   "AverageBurstDamage",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-flicker-strike-cargas",
+  "nota": "Flicker Strike nível 10, Gothic Quarterstaff branco 20%, usePowerCharges (golpes extras por carga com more de velocidade na média); inimigo normal nível 40",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Flicker Strike",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40,
+    "usePowerCharges": true
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "AverageBurstHits",
+   "AverageBurstDamage",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-eviscerate",
+  "nota": "Eviscerate nível 10, Shortsword branca 20%, sem Frenzy Charges; inimigo normal nível 40",
+  "build": {
+   "class": "Duelist",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Eviscerate",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-eviscerate-cargas",
+  "nota": "Eviscerate nível 10, Shortsword branca 20%, useFrenzyCharges (golpes por carga: more de velocidade e de dano na média); inimigo normal nível 40",
+  "build": {
+   "class": "Duelist",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Eviscerate",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40,
+    "useFrenzyCharges": true
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "AverageBurstHits",
+   "AverageBurstDamage",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-perforate",
+  "nota": "Perforate nível 10, Shortsword branca 20%, statSet 1 (Strikes); inimigo normal nível 40",
+  "build": {
+   "class": "Duelist",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Perforate",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-perforate-broca",
+  "nota": "Perforate nível 10, Shortsword branca 20%, statSet 2 (Drill: averageBurstHits = floor(0,8 / intervalo) + 1); inimigo normal nível 40",
+  "build": {
+   "class": "Duelist",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Perforate",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "HitSpeed",
+   "HitTime",
+   "AverageBurstHits",
+   "AverageBurstDamage",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-infernal-step",
+  "nota": "Infernal Step nível 10, Corroded Longsword branca 20% (2 golpes de base; o segundo com more de velocidade); inimigo normal nível 40",
+  "build": {
+   "class": "Duelist",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCorroded Longsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Infernal Step",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "AverageBurstHits",
+   "AverageBurstDamage",
+   "ManaCost",
+   "LifeCost"
+  ]
+ },
+ {
+  "name": "a3-pre-temper-weapon",
+  "nota": "Temper Weapon nível 10, Felled Greatclub branco 20% (canal = Multiplier:TemperWeaponStage; a skill não dá dano); inimigo normal nível 40",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Temper Weapon",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "ChannelTime",
+   "CombinedDPS",
+   "ManaCost",
+   "LifeCost"
+  ]
+ }
+]

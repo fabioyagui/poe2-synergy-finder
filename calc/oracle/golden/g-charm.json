@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60,
+   "multiplierCharmChargesUsedPerSecond": 8
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Charm Use",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 30.193,
+  "CombinedDPS": 30.193,
+  "CritChance": 9,
+  "EnergyPerSecond": 22.24,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 8.8,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.2,
+  "Speed": 0.2,
+  "Time": 5,
+  "TotalDPS": 30.193,
+  "TriggerTime": 5
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

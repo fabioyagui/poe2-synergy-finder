@@ -1,8 +1,12 @@
 //! Leitura do texto de um item: o que o jogo copia com Ctrl+C e o que o PoB exporta (dentro de `<Item>`).
 //! Porta a parte de `ItemClass:ParseRaw` (PoB `Classes/Item.lua`, licença MIT) que decide base, raridade, qualidade,
 //! sockets, runas e quais linhas são mods. Não porta: cópia avançada (`{ Prefix Modifier ... }`), variantes por
-//! versão ou grupo, catalisadores e a inferência de runas a partir das linhas.
-use crate::text::{has_range, normalise, strip_braces, strip_suffix_flags};
+//! versão ou grupo e a inferência de runas a partir das linhas.
+//! Desde a parte Itens 4: faixas `(a-b)` com `{range:}` (`itemLib.applyRange`, em `range.rs`), catalisadores
+//! (`getCatalystScalar`), `{corruptedRange:}`, as linhas "increased ... modifier magnitudes" e
+//! `ItemClass:NormaliseQuality`.
+use crate::range::{apply_range, has_range, is_zero_value_line};
+use crate::text::{normalise, strip_braces, strip_suffix_flags};
 use calc_core::{GameData, ItemBase};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -25,6 +29,153 @@ pub struct ModLine {
     pub augment: Option<String>,
     /// Linha `Bonded` do próprio Idol que libera as dos outros (o PoB não a ativa por esse caminho).
     pub from_unlock: bool,
+    /// A linha como está no item, antes de `applyRange` (`modLine.line` do PoB): com a faixa `(a-b)`.
+    pub raw: String,
+    /// `{range:x}` da linha (`modLine.range`); sem a marca o PoB usa `main.defaultItemAffixQuality` (0,5).
+    pub range: Option<f64>,
+    /// `{corruptedRange:x}`: multiplicador da corrupção (`baseValueScalar` de `applyRange`).
+    pub corrupted_range: Option<f64>,
+    /// `{tags:a,b}` (`modLine.modTags`): o que catalisadores e "modifier magnitudes" olham.
+    pub tags: Vec<String>,
+    /// Marcas `{prefix}`, `{suffix}`, `{desecrated}`, `{unscalable}` (e o sufixo " - Unscalable Value").
+    pub prefix: bool,
+    pub suffix: bool,
+    pub desecrated: bool,
+    pub unscalable: bool,
+    /// `modLine.valueScalar`: catalisador e, depois, as magnitudes do item.
+    pub value_scalar: f64,
+    /// Linha "increased ... modifier magnitudes" cujo efeito já foi aplicado às outras linhas do item: não é
+    /// modificador do ator nem precisa de aviso.
+    pub handled: bool,
+}
+
+impl ModLine {
+    pub fn new(text: &str, kind: LineKind) -> ModLine {
+        ModLine {
+            text: text.to_string(),
+            kind,
+            bonded: false,
+            augment: None,
+            from_unlock: false,
+            raw: text.to_string(),
+            range: None,
+            corrupted_range: None,
+            tags: Vec::new(),
+            prefix: false,
+            suffix: false,
+            desecrated: false,
+            unscalable: false,
+            value_scalar: 1.0,
+            handled: false,
+        }
+    }
+}
+
+/// `main.defaultItemAffixQuality` do PoB (Modules/Main.lua): o ponto da faixa de uma linha sem `{range:}`.
+pub const DEFAULT_AFFIX_RANGE: f64 = 0.5;
+/// `main.defaultItemQuality` do PoB (Modules/Main.lua): a qualidade que `NormaliseQuality` dá a um item colado.
+pub const DEFAULT_ITEM_QUALITY: f64 = 20.0;
+
+/// `catalystList` e `catalystDescriptorList` de `Classes/Item.lua`, na ordem do PoB, com as tags de `catalystTags`.
+const CATALYSTS: [(&str, &str, &[&str]); 13] = [
+    ("Flesh", "Life", &["life"]),
+    ("Neural", "Mana", &["mana"]),
+    ("Carapace", "Defence", &["defences", "armour", "evasion", "energy_shield"]),
+    ("Uul-Netol's", "Physical", &["physical"]),
+    ("Xoph's", "Fire", &["fire"]),
+    ("Tul's", "Cold", &["cold"]),
+    ("Esh's", "Lightning", &["lightning"]),
+    ("Chayula's", "Chaos", &["chaos"]),
+    ("Reaver", "Attack", &["attack"]),
+    ("Sibilant", "Caster", &["caster"]),
+    ("Skittering", "Speed", &["speed"]),
+    ("Adaptive", "Attribute", &["attribute"]),
+    ("Necrotic", "Minion", &["minion"]),
+];
+
+/// Uma linha "N% increased ... modifier magnitudes" do item (`self.modMagnitudeMods` de `ParseRaw`).
+#[derive(Clone, Debug)]
+struct Magnitude {
+    tags: Vec<String>,
+    any_tags: Vec<String>,
+    quality: f64,
+    multiplier: Option<f64>,
+    /// "implicit", "explicit" ou "enchant"; `None` = as três listas.
+    mod_type: Option<String>,
+}
+
+/// Os três padrões de `modMagnitudePattern` (`ParseRaw`), sobre a linha em minúsculas:
+/// `(%d+)%% (increased|reduced) ?([%a%s]*) modifier magnitudes`, `(%d+)%% (...) effect of (prefix|suffix)es` e
+/// `([%a%s]*) modifier magnitudes are doubled`. Devolve (quantidade, palavra, tags) do primeiro que casa.
+fn magnitude_match(lower: &str) -> Option<(f64, &'static str, String, Option<f64>)> {
+    let b = lower.as_bytes();
+    // Os dois primeiros começam em "<dígitos>% <increased|reduced>".
+    let heads = |tail: &dyn Fn(&str) -> Option<String>| -> Option<(f64, &'static str, String)> {
+        for (i, _) in lower.match_indices('%') {
+            let mut d = i;
+            while d > 0 && b[d - 1].is_ascii_digit() {
+                d -= 1;
+            }
+            if d == i {
+                continue;
+            }
+            for word in ["increased", "reduced"] {
+                if let Some(rest) = lower[i + 1..].strip_prefix(' ').and_then(|r| r.strip_prefix(word)) {
+                    if let Some(tags) = tail(rest) {
+                        // `(%d+)` é guloso a partir do primeiro ponto em que o padrão casa: todos os dígitos.
+                        return Some((lower[d..i].parse().ok()?, word, tags));
+                    }
+                }
+            }
+        }
+        None
+    };
+    // ` ?([%a%s]*) modifier magnitudes`
+    let first = heads(&|rest: &str| {
+        let end = rest.find(|c: char| !(c.is_ascii_alphabetic() || c.is_ascii_whitespace())).unwrap_or(rest.len());
+        let run = &rest[..end];
+        // O trecho de letras e espaços tem de conter " modifier magnitudes"; a captura é gulosa (a última ocorrência).
+        let at = run.rfind(" modifier magnitudes")?;
+        let captured = &run[..at];
+        Some(captured.strip_prefix(' ').unwrap_or(captured).to_string())
+    });
+    if let Some((amount, word, tags)) = first {
+        return Some((amount, word, tags, None));
+    }
+    let second = heads(&|rest: &str| {
+        let rest = rest.strip_prefix(" effect of ")?;
+        ["prefix", "suffix"].iter().find(|w| rest.strip_prefix(**w).is_some_and(|r| r.starts_with("es"))).map(|w| w.to_string())
+    });
+    if let Some((amount, word, tags)) = second {
+        return Some((amount, word, tags, None));
+    }
+    let at = lower.find(" modifier magnitudes are doubled")?;
+    let start = lower[..at].rfind(|c: char| !(c.is_ascii_alphabetic() || c.is_ascii_whitespace())).map_or(0, |i| i + 1);
+    Some((100.0, "increased", lower[start..at].to_string(), Some(2.0)))
+}
+
+fn magnitude_of(lower: &str) -> Option<Magnitude> {
+    let (amount, word, tag_text, multiplier) = magnitude_match(lower)?;
+    let quality = if word == "increased" { amount } else { -amount };
+    if tag_text == "explicit physical and chaos damage" {
+        return Some(Magnitude { tags: vec!["damage".into()], any_tags: vec!["physical".into(), "chaos".into()], quality, multiplier: None, mod_type: Some("explicit".into()) });
+    }
+    let mut tags = Vec::new();
+    let mut mod_type = None;
+    for word in tag_text.split_whitespace() {
+        // modMagnitudeTagMap
+        let word = match word {
+            "defence" => "defences",
+            "enchantment" => "enchant",
+            w => w,
+        };
+        if matches!(word, "implicit" | "explicit" | "enchant") {
+            mod_type = Some(word.to_string());
+        } else {
+            tags.push(word.to_string());
+        }
+    }
+    Some(Magnitude { tags, any_tags: Vec::new(), quality, multiplier, mod_type })
 }
 
 /// O que o texto do item mostra das propriedades (com "(augmented)"): serve de conferência, nunca de fonte.
@@ -53,6 +204,11 @@ pub struct ParsedItem {
     /// Bases com o mesmo nome que empataram na escolha (a primeira é `base`); vazio quando não há dúvida.
     pub tied_bases: Vec<ItemBase>,
     pub quality: f64,
+    /// O texto traz a linha `Quality:` (`self.quality` não nulo depois de ler as linhas).
+    pub quality_in_text: bool,
+    /// O texto traz `Unique ID:` (item importado do jogo): `NormaliseQuality` não mexe nele.
+    pub unique_id: bool,
+    pub mirrored: bool,
     pub corrupted: bool,
     pub item_level: Option<f64>,
     pub socket_count: usize,
@@ -192,6 +348,9 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
         base: ItemBase::default(),
         tied_bases: Vec::new(),
         quality: 0.0,
+        quality_in_text: false,
+        unique_id: false,
+        mirrored: false,
         corrupted: false,
         item_level: None,
         socket_count: 0,
@@ -209,12 +368,24 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
     let mut implicit_lines = 0usize;
     let mut counted = 0usize; // linhas de runa (com as Bonded puladas), enchant e implícitas já vistas
     let mut imported_level: Option<f64> = None;
+    // Catalisador (`Catalyst:` + `CatalystQuality:`, ou "Quality (Fire Modifiers): +10%"): vale para as linhas
+    // que vêm depois dele no texto, como no PoB (`getCatalystScalar` roda ao ler cada linha).
+    let mut catalyst: Option<usize> = None;
+    let mut catalyst_quality: Option<f64> = None;
+    let mut advanced_copy = false;
+    let mut crafted = false;
+    let mut magnitudes: Vec<Magnitude> = Vec::new();
+    let mut magnitude_lines: Vec<usize> = Vec::new();
 
     while l < lines.len() {
         let mut line = lines[l];
         l += 1;
         match line {
-            "--------" | "Sanctified" | "Mirrored" | "Desecrated Prefix" | "Desecrated Suffix" | "Requirements:" | "Unidentified" => continue,
+            "--------" | "Sanctified" | "Desecrated Prefix" | "Desecrated Suffix" | "Requirements:" | "Unidentified" => continue,
+            "Mirrored" => {
+                item.mirrored = true;
+                continue;
+            }
             "Corrupted" | "Twice Corrupted" => {
                 item.corrupted = true;
                 continue;
@@ -252,7 +423,26 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
         }
         if let Some((spec, value)) = spec_of(line) {
             let known = SPECS.contains(&spec) || (spec.starts_with("Quality (") && spec.ends_with("Modifiers)"));
+            if spec.starts_with("Quality (") && spec.ends_with(" Modifiers)") {
+                // ParseCatalystQuality: "Quality (Fire Modifiers): +10% (augmented)"
+                let digits: String = value.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect();
+                if value.contains('%') {
+                    catalyst_quality = digits.parse().ok();
+                }
+                let descriptor = &spec["Quality (".len()..spec.len() - " Modifiers)".len()];
+                if let Some(i) = CATALYSTS.iter().position(|c| c.1 == descriptor) {
+                    catalyst = Some(i);
+                }
+            }
             match spec {
+                "Unique ID" => item.unique_id = true,
+                "Crafted" => crafted = true,
+                "Catalyst" => {
+                    if let Some(i) = CATALYSTS.iter().position(|c| c.0 == value) {
+                        catalyst = Some(i);
+                    }
+                }
+                "CatalystQuality" => catalyst_quality = number(value),
                 "Base Type Id" => {
                     if !value.contains('=') {
                         saved_base_id.get_or_insert(value.to_string());
@@ -293,6 +483,10 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
         let (text, suffixes) = strip_suffix_flags(&text);
         let text = text.trim().to_string();
         let has = |k: &str| tags.iter().any(|(t, _)| t == k) || suffixes.iter().any(|s| s == k);
+        let tag_number = |k: &str| tags.iter().rev().find(|(t, _)| t == k).and_then(|(_, v)| v.trim().parse::<f64>().ok());
+        if tags.iter().any(|(t, _)| t == "range") {
+            advanced_copy = true; // `self.advancedCopy = true` ao ler `{range:}`
+        }
         let variant_list = tags.iter().find(|(k, _)| k == "variant").map(|(_, v)| id_list(v));
         let in_variant = match (&variant_list, variant) {
             (Some(list), Some(v)) => list.contains(&v),
@@ -351,22 +545,101 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
         if kind != LineKind::Explicit {
             counted += 1;
         }
-        if has_range(&text) && !tags.iter().any(|(k, _)| k == "range") {
-            item.skipped.push(format!("linha com faixa sem valor rolado: {text}"));
-            continue;
+        let mut line = ModLine::new(&text, kind);
+        line.range = tag_number("range");
+        line.corrupted_range = tag_number("corruptedRange");
+        line.tags = tags.iter().filter(|(k, _)| k == "tags").flat_map(|(_, v)| v.split(|c: char| !(c.is_ascii_alphabetic() || c == '_'))).filter(|t| !t.is_empty()).map(str::to_string).collect();
+        line.prefix = has("prefix");
+        line.suffix = has("suffix");
+        line.desecrated = has("desecrated");
+        line.unscalable = has("unscalable");
+        for tail in [" - Unscalable Value", " — Unscalable Value"] {
+            if let Some(head) = line.raw.strip_suffix(tail) {
+                line.raw = head.to_string();
+                line.unscalable = true;
+            }
         }
-        if has_range(&text) {
-            item.skipped.push(format!("linha com faixa e {{range}} (itemLib.applyRange não portado): {text}"));
-            continue;
+        // getCatalystScalar
+        if !line.unscalable && !line.tags.is_empty() {
+            if let Some(c) = catalyst {
+                let hit = CATALYSTS[c].2.iter().any(|t| line.tags.iter().any(|x| x == t) || (*t == "prefix" && line.prefix) || (*t == "suffix" && line.suffix));
+                if hit {
+                    line.value_scalar = (100.0 + catalyst_quality.unwrap_or(20.0)) / 100.0;
+                }
+            }
         }
-        item.lines.push(ModLine { text, kind, bonded: false, augment: None, from_unlock: false });
+        // O que o ModParser vê em `ParseRaw`: a linha no topo da faixa.
+        let top = apply_range(&data.itemmap, &line.raw, 1.0, line.value_scalar, line.corrupted_range);
+        if let Some(found) = magnitude_of(&top.to_lowercase()).and_then(|_| {
+            magnitude_of(&apply_range(&data.itemmap, &line.raw, line.range.unwrap_or(DEFAULT_AFFIX_RANGE), line.value_scalar, line.corrupted_range).to_lowercase())
+        }) {
+            magnitudes.push(found);
+            magnitude_lines.push(item.lines.len());
+        }
+        line.text = top;
+        item.lines.push(line);
     }
+
+    // "apply mod magnitude boost to matching mods" (fim de `ParseRaw`): só em item com `{range:}` ou `Crafted: true`.
+    let mut rescaled = vec![false; item.lines.len()];
+    // `self.crafted` só fica em item mágico ou raro (fim de `ParseRaw`).
+    let crafted = crafted && matches!(item.rarity.as_str(), "MAGIC" | "RARE");
+    if (advanced_copy || crafted) && !magnitudes.is_empty() {
+        for i in &magnitude_lines {
+            item.lines[*i].handled = true;
+        }
+        for magnitude in &magnitudes {
+            for (i, line) in item.lines.iter_mut().enumerate() {
+                let listed = match (magnitude.mod_type.as_deref(), line.kind) {
+                    (_, LineKind::Rune) => false,
+                    (None, _) => true,
+                    (Some("implicit"), LineKind::Implicit) | (Some("explicit"), LineKind::Explicit) | (Some("enchant"), LineKind::Enchant) => true,
+                    _ => false,
+                };
+                if !listed || line.unscalable {
+                    continue;
+                }
+                let has_tag = |t: &str| line.tags.iter().any(|x| x == t) || (t == "desecrated" && line.desecrated) || (t == "prefix" && line.prefix) || (t == "suffix" && line.suffix);
+                let mut hit = magnitude.tags.iter().all(|t| has_tag(t));
+                if !magnitude.any_tags.is_empty() && !magnitude.any_tags.iter().any(|t| has_tag(t)) {
+                    hit = false;
+                }
+                let grants_skill = line.raw.to_lowercase().starts_with("grants skill:");
+                if hit && !grants_skill {
+                    match magnitude.multiplier {
+                        Some(m) => line.value_scalar *= m,
+                        None => line.value_scalar += magnitude.quality / 100.0,
+                    }
+                }
+                if line.value_scalar != 1.0 {
+                    // `itemLib.applyRange(mod.line, mod.range or 1, mod.valueScalar, 1)`: sem o multiplicador da corrupção.
+                    line.text = apply_range(&data.itemmap, &line.raw, line.range.unwrap_or(DEFAULT_AFFIX_RANGE), line.value_scalar, Some(1.0));
+                    rescaled[i] = true;
+                }
+            }
+        }
+    }
+    // `getRangedModList` (`BuildModList`): linha com faixa vale no ponto `range`; valor zero não dá modificador.
+    let mut keep = vec![true; item.lines.len()];
+    for (i, line) in item.lines.iter_mut().enumerate() {
+        if has_range(&line.raw) {
+            let ranged = apply_range(&data.itemmap, &line.raw.replace('\n', " "), line.range.unwrap_or(DEFAULT_AFFIX_RANGE), line.value_scalar, line.corrupted_range);
+            if is_zero_value_line(&ranged) {
+                keep[i] = false;
+            }
+            line.text = ranged;
+        }
+    }
+    let _ = rescaled;
+    let mut keep = keep.into_iter();
+    item.lines.retain(|_| keep.next().unwrap_or(true));
 
     if item.base.id.is_empty() {
         return Err(format!("base de item desconhecida: {name}"));
     }
     if let Some(q) = quality {
         item.quality = q;
+        item.quality_in_text = true;
     }
     item.imported_level = item.reported.level.or(imported_level);
     // Bases com o mesmo nome: `ResolveBaseCandidate` (id salvo; senão pontos por implícitos, nível e atributos).
@@ -410,4 +683,17 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
         }
     }
     Ok(item)
+}
+
+impl ParsedItem {
+    /// `ItemClass:NormaliseQuality` (`Classes/Item.lua`), a chamada a mais que o PoB faz ao **colar** um item (e a
+    /// ponte do Finder em `add_item_text`): qualidade abaixo da qualidade da base sobe para `default`
+    /// (`main.defaultItemQuality`), salvo em item com `Unique ID:`, corrompido, espelhado ou charm. Abrir uma build
+    /// salva não passa por aqui: vale a qualidade do texto (0 sem a linha `Quality:`).
+    pub fn normalise_quality(&mut self, default: f64) {
+        let Some(base_quality) = self.base.quality else { return };
+        if !self.unique_id && !self.corrupted && !self.mirrored && self.base.item_type != "Charm" && self.quality < base_quality {
+            self.quality = default;
+        }
+    }
 }

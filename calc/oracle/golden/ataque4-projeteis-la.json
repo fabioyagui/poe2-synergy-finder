@@ -1,0 +1,236 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed\nArrows Pierce an additional Target\nArrows Fork\n20% increased Projectile Speed\nAttacks Chain an additional time\nProjectiles have 10% chance to Chain an additional time from terrain\nSkills fire an additional Projectile\nProjectiles Split towards +2 targets",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageLifeLeech",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageManaLeech",
+    "value": 6,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechRate",
+    "value": 100
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechRate",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechAmount",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechAmount",
+    "value": 25
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeOnHit",
+    "value": 25,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ManaOnKill",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PierceCount",
+    "value": 1,
+    "when": [
+     {
+      "keyword": "Bow"
+     }
+    ]
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "ForkOnce",
+    "value": 1,
+    "when": [
+     {
+      "keyword": "Bow"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ForkCountMax",
+    "value": 1,
+    "when": [
+     {
+      "mod_flag": "Projectile"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ProjectileSpeed",
+    "value": 20
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ChainCountMax",
+    "value": 1,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "TerrainChainChance",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Projectile"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ProjectileCount",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "SplitCount",
+    "value": 2
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Lightning Arrow",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectMod": 1,
+  "AreaOfEffectRadius": 32,
+  "AreaOfEffectRadiusMetres": 3.2,
+  "ArmourBreakPerHit": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechGainRate": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "ForkCountMax": 1,
+  "ForkCountString": 1,
+  "ForkRemaining": 1,
+  "ForkedCount": 0,
+  "LifeLeechAmountAvg": 0.06546875,
+  "LifeLeechAmountInstant": 0,
+  "LifeLeechAmountPerHit": 0.045067378125,
+  "LifeLeechAmountTotal": 0.045067378125,
+  "LifeLeechDuration": 0.5,
+  "LifeLeechGainRate": 28.551376811062,
+  "LifeLeechInstances": 0.57,
+  "LifeLeechInstantProportion": 0,
+  "LifeLeechRateInstant": 0,
+  "LifeLeechRateOverTime": 0.0513768110625,
+  "LifeLeechRateTotal": 0.0513768110625,
+  "LifeOnHit": 25,
+  "LifeOnHitRate": 28.5,
+  "LifeOnKill": 0,
+  "ManaLeechAmountAvg": 0.03928125,
+  "ManaLeechAmountInstant": 0,
+  "ManaLeechAmountPerHit": 0.0307277578125,
+  "ManaLeechAmountTotal": 0.030876772481001,
+  "ManaLeechDuration": 0.90909090909091,
+  "ManaLeechGainRate": 0.033964449729101,
+  "ManaLeechInstances": 1.0363636363636,
+  "ManaLeechInstantProportion": 0,
+  "ManaLeechRateInstant": 0,
+  "ManaLeechRateOverTime": 0.033964449729101,
+  "ManaLeechRateTotal": 0.033964449729101,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 10,
+  "MovementSpeedWhileUsingSkill": 0.3,
+  "MovementSpeedWhileUsingSkillPercent": 30,
+  "PierceCount": 1,
+  "PierceCountString": 1,
+  "PiercedCount": 0,
+  "ProjectileCount": 2,
+  "ProjectileSpeedMod": 1.2,
+  "SplitCount": 2,
+  "TwoAdditionalProjectiles": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

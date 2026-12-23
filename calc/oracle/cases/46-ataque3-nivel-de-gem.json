@@ -1,0 +1,930 @@
+[
+ {
+  "name": "a3-nivel-fire-mastery-em-fireball",
+  "nota": "Fireball nível 8 com Fire Mastery (+1 ao nível de skills de fogo apoiadas): GemLevel 9 e o dano do nível 9; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-fire-mastery-em-arc",
+  "nota": "Arc nível 8 com Fire Mastery: a gem não tem a tag de fogo, o nível não muda (o support é aceito e conta custo); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-lightning-mastery-em-arc",
+  "nota": "Arc nível 8 com Lightning Mastery: GemLevel 9; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Lightning Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-sem-support",
+  "nota": "Arc nível 8 sem support: GemLevel 8; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-cold-mastery-com-outro-support",
+  "nota": "Frostbolt nível 10 com Cold Mastery e Controlled Destruction; inimigo normal nível 40",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Frostbolt",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Cold Mastery",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-physical-mastery-em-ataque",
+  "nota": "Boneshatter nível 8 com Physical Mastery, Wooden Club branco 20%: nível 9 no ataque; inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Physical Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "MainHand.Accuracy",
+   "MainHand.AccuracyHitChance",
+   "MainHand.HitChance",
+   "MainHand.Speed",
+   "MainHand.Time",
+   "MainHand.PreEffectiveCritChance",
+   "MainHand.PreBifurcateCritChance",
+   "MainHand.CritChance",
+   "MainHand.CritMultiplier",
+   "MainHand.CritEffect",
+   "MainHand.DpsMultiplier",
+   "MainHand.AverageHit",
+   "MainHand.AverageDamage",
+   "MainHand.TotalDPS",
+   "MainHand.TotalMin",
+   "MainHand.TotalMax",
+   "MainHand.PhysicalMinBase",
+   "MainHand.PhysicalMaxBase",
+   "MainHand.PhysicalMin",
+   "MainHand.PhysicalMax",
+   "MainHand.PhysicalHitAverage",
+   "MainHand.PhysicalCritMin",
+   "MainHand.PhysicalCritMax",
+   "MainHand.PhysicalCritAverage",
+   "MainHand.PhysicalEffMult",
+   "MainHand.PhysicalStoredHitMin",
+   "MainHand.PhysicalStoredHitMax",
+   "MainHand.PhysicalStoredCritMin",
+   "MainHand.PhysicalStoredCritMax",
+   "MainHand.LightningMinBase",
+   "MainHand.LightningMaxBase",
+   "MainHand.LightningMin",
+   "MainHand.LightningMax",
+   "MainHand.LightningHitAverage",
+   "MainHand.LightningCritMin",
+   "MainHand.LightningCritMax",
+   "MainHand.LightningCritAverage",
+   "MainHand.LightningStoredHitMin",
+   "MainHand.LightningStoredHitMax",
+   "MainHand.LightningStoredCritMin",
+   "MainHand.LightningStoredCritMax",
+   "MainHand.ColdMinBase",
+   "MainHand.ColdMaxBase",
+   "MainHand.ColdMin",
+   "MainHand.ColdMax",
+   "MainHand.ColdHitAverage",
+   "MainHand.ColdCritMin",
+   "MainHand.ColdCritMax",
+   "MainHand.ColdCritAverage",
+   "MainHand.ColdStoredHitMin",
+   "MainHand.ColdStoredHitMax",
+   "MainHand.ColdStoredCritMin",
+   "MainHand.ColdStoredCritMax",
+   "MainHand.FireMinBase",
+   "MainHand.FireMaxBase",
+   "MainHand.FireMin",
+   "MainHand.FireMax",
+   "MainHand.FireHitAverage",
+   "MainHand.FireCritMin",
+   "MainHand.FireCritMax",
+   "MainHand.FireCritAverage",
+   "MainHand.FireStoredHitMin",
+   "MainHand.FireStoredHitMax",
+   "MainHand.FireStoredCritMin",
+   "MainHand.FireStoredCritMax",
+   "MainHand.ChaosMinBase",
+   "MainHand.ChaosMaxBase",
+   "MainHand.ChaosMin",
+   "MainHand.ChaosMax",
+   "MainHand.ChaosHitAverage",
+   "MainHand.ChaosCritMin",
+   "MainHand.ChaosCritMax",
+   "MainHand.ChaosCritAverage",
+   "MainHand.ChaosStoredHitMin",
+   "MainHand.ChaosStoredHitMax",
+   "MainHand.ChaosStoredCritMin",
+   "MainHand.ChaosStoredCritMax"
+  ],
+  "esperado": {
+   "MainHand.Accuracy": 216,
+   "MainHand.AccuracyHitChance": 93,
+   "MainHand.HitChance": 93,
+   "MainHand.Speed": 0.87745839636914,
+   "MainHand.Time": 1.1396551724138,
+   "MainHand.PreEffectiveCritChance": 5,
+   "MainHand.PreBifurcateCritChance": 4.65,
+   "MainHand.CritChance": 4.65,
+   "MainHand.CritMultiplier": 2,
+   "MainHand.CritEffect": 1.0465,
+   "MainHand.DpsMultiplier": 1,
+   "MainHand.AverageHit": 7.9832560290491,
+   "MainHand.AverageDamage": 7.4244281070156,
+   "MainHand.TotalDPS": 6.5146267807399,
+   "MainHand.TotalMin": 5.3658536585366,
+   "MainHand.TotalMax": 9.390243902439,
+   "MainHand.PhysicalMinBase": 12.18,
+   "MainHand.PhysicalMaxBase": 20.88,
+   "MainHand.PhysicalMin": 5.3658536585366,
+   "MainHand.PhysicalMax": 9.390243902439,
+   "MainHand.PhysicalHitAverage": 7.3780487804878,
+   "MainHand.PhysicalCritMin": 14.831460674157,
+   "MainHand.PhysicalCritMax": 25.955056179775,
+   "MainHand.PhysicalCritAverage": 20.393258426966,
+   "MainHand.PhysicalEffMult": 0.44715447154472,
+   "MainHand.PhysicalStoredHitMin": 12,
+   "MainHand.PhysicalStoredHitMax": 21,
+   "MainHand.PhysicalStoredCritMin": 24,
+   "MainHand.PhysicalStoredCritMax": 42,
+   "MainHand.LightningMinBase": 0,
+   "MainHand.LightningMaxBase": 0,
+   "MainHand.LightningMin": 0,
+   "MainHand.LightningMax": 0,
+   "MainHand.LightningHitAverage": 0,
+   "MainHand.LightningCritMin": 0,
+   "MainHand.LightningCritMax": 0,
+   "MainHand.LightningCritAverage": 0,
+   "MainHand.LightningStoredHitMin": 0,
+   "MainHand.LightningStoredHitMax": 0,
+   "MainHand.LightningStoredCritMin": 0,
+   "MainHand.LightningStoredCritMax": 0,
+   "MainHand.ColdMinBase": 0,
+   "MainHand.ColdMaxBase": 0,
+   "MainHand.ColdMin": 0,
+   "MainHand.ColdMax": 0,
+   "MainHand.ColdHitAverage": 0,
+   "MainHand.ColdCritMin": 0,
+   "MainHand.ColdCritMax": 0,
+   "MainHand.ColdCritAverage": 0,
+   "MainHand.ColdStoredHitMin": 0,
+   "MainHand.ColdStoredHitMax": 0,
+   "MainHand.ColdStoredCritMin": 0,
+   "MainHand.ColdStoredCritMax": 0,
+   "MainHand.FireMinBase": 0,
+   "MainHand.FireMaxBase": 0,
+   "MainHand.FireMin": 0,
+   "MainHand.FireMax": 0,
+   "MainHand.FireHitAverage": 0,
+   "MainHand.FireCritMin": 0,
+   "MainHand.FireCritMax": 0,
+   "MainHand.FireCritAverage": 0,
+   "MainHand.FireStoredHitMin": 0,
+   "MainHand.FireStoredHitMax": 0,
+   "MainHand.FireStoredCritMin": 0,
+   "MainHand.FireStoredCritMax": 0,
+   "MainHand.ChaosMinBase": 0,
+   "MainHand.ChaosMaxBase": 0,
+   "MainHand.ChaosMin": 0,
+   "MainHand.ChaosMax": 0,
+   "MainHand.ChaosHitAverage": 0,
+   "MainHand.ChaosCritMin": 0,
+   "MainHand.ChaosCritMax": 0,
+   "MainHand.ChaosCritAverage": 0,
+   "MainHand.ChaosStoredHitMin": 0,
+   "MainHand.ChaosStoredHitMax": 0,
+   "MainHand.ChaosStoredCritMin": 0,
+   "MainHand.ChaosStoredCritMax": 0
+  }
+ },
+ {
+  "name": "a3-nivel-uhtred-exodus-sozinho",
+  "nota": "Arc nível 8 só com Uhtred's Exodus (+3 ao nível sem outros supports); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Uhtred's Exodus",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-uhtred-exodus-com-outro",
+  "nota": "Arc nível 8 com Uhtred's Exodus e Controlled Destruction: com outro support o Exodus não dá nível; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Uhtred's Exodus",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-uhtred-omen-com-um-outro",
+  "nota": "Arc nível 8 com Uhtred's Omen e Controlled Destruction (+2 ao nível com exatamente um outro support); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Uhtred's Omen",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-uhtred-augury-com-dois-outros",
+  "nota": "Arc nível 8 com Uhtred's Augury, Controlled Destruction e Lightning Mastery (+2 com dois outros supports, +1 do Mastery); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Uhtred's Augury",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Lightning Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-duas-masteries-fica-a-ultima",
+  "nota": "Fireball nível 8 com Fire Mastery e depois Lightning Mastery: dois supports da mesma família (Mastery), fica o último do grupo, que não serve em Fireball; nível 8; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Lightning Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-duas-masteries-fire-por-ultimo",
+  "nota": "Fireball nível 8 com Lightning Mastery e depois Fire Mastery: fica a Fire Mastery; nível 9; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Lightning Mastery",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-nivel-crossbow-municao-e-tiro",
+  "nota": "Explosive Shot nível 20 com Fire Mastery, Makeshift Crossbow branco 20%: a gem tem dois efeitos (munição e tiro) e o support que apoia um deles dá nível à gem; inimigo normal nível 80",
+  "build": {
+   "class": "Mercenary",
+   "level": 80,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nMakeshift Crossbow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Shot",
+       "level": 20,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 80
+   }
+  },
+  "fields": [
+   "GemLevel"
+  ]
+ },
+ {
+  "name": "a3-nivel-minion-duas-masteries",
+  "nota": "Skeletal Arsonist nível 20 com Minion Mastery e Fire Mastery (mesma família: só +1); inimigo normal nível 80",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Arsonist",
+       "level": 20,
+       "quality": 0
+      },
+      {
+       "name": "Minion Mastery",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 80
+   }
+  },
+  "fields": [
+   "GemLevel"
+  ]
+ },
+ {
+  "name": "a3-nivel-diallas-desire",
+  "nota": "Fireball nível 8 qualidade 0 com Dialla's Desire (+1 ao nível e +5% de qualidade da skill apoiada); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      },
+      {
+       "name": "Dialla's Desire",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "GemLevel",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ }
+]

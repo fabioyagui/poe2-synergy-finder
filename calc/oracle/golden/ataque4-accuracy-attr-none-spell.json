@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "+60 to Dexterity\nGain no inherent bonuses from Attributes",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Dex",
+    "value": 60
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "NoAttributeBonuses",
+    "value": 1
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Accuracy": 234,
+  "AccuracyHitChance": 100,
+  "Dex": 67,
+  "HitChance": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

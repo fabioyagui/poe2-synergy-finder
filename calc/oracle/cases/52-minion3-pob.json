@@ -1,0 +1,970 @@
+[
+ {
+  "name": "minion3-urso-slam-recarga",
+  "nota": "Wild Protector 15, skill 2 do urso (CompanionBearSlam): ataque com base_skill_show_average_damage_instead_of_dps e recarga; no PoB a recarga desliga showAverage e CombinedDPS sai de TotalDPS + DoT",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wild Protector",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 2
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "Cooldown",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "WithBleedDPS",
+   "WithIgniteDPS",
+   "WithPoisonDPS"
+  ]
+ },
+ {
+  "name": "minion3-urso-salto-sem-recarga",
+  "nota": "Wild Protector 15, skill 3 do urso (CompanionBearLeapImpact): mesma marca, sem recarga; CombinedDPS do PoB = AverageDamage (dano por uso)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wild Protector",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 3
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "WithBleedDPS",
+   "WithIgniteDPS",
+   "WithPoisonDPS"
+  ]
+ },
+ {
+  "name": "minion3-djinn-flame-slice",
+  "nota": "Ruzhan, the Blazing Sword 15, skill 5 do djinn (FlameSliceFireDjinn): marca de dano por uso + recarga",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ruzhan, the Blazing Sword",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 5,
+     "minion": "FireDjinn"
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "Cooldown",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "WithBleedDPS",
+   "WithIgniteDPS",
+   "WithPoisonDPS"
+  ]
+ },
+ {
+  "name": "minion3-brute-warcry",
+  "nota": "Skeletal Brute 15, skill 3 (ShatteringRoarSkeletalBruteMinion): warcry do minion usa o WarcryCastTime de base (0,8 s, calcs.initModDB) do próprio minion",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Brute",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 3,
+     "minion": "RaisedSkeletonBrute"
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Time",
+   "WarcryCastTime",
+   "Cooldown"
+  ]
+ },
+ {
+  "name": "minion3-espectro-recarga-no-statset",
+  "nota": "Spectre gem 15 com Chaos Zealot (VaalZealotSpearLightning), skill 4 (GSVaalZealotLightningBlast): a recarga de 10,5 s vem de baseMods do statSet (skillData.cooldown) e limita o Speed (CalcOffence.lua, 'skill cooldown')",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spectre: {0}",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "spectres": [
+    "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning"
+   ],
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 4,
+     "minion": "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning"
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "Cooldown",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "WithBleedDPS",
+   "WithIgniteDPS",
+   "WithPoisonDPS",
+   "Time"
+  ]
+ },
+ {
+  "name": "minion3-idolos-zero",
+  "nota": "Companions deal 10% increased damage per Idol in your Equipment (Idolatry) sem ídolo nenhum no dono: o contador Multiplier:IdolsInEquipment do dono vale 0 (soma dos Base no banco do dono) e a linha não muda o dano",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom",
+     "target": "minion",
+     "when": [
+      {
+       "flag": "SummonSkillType:CreatesCompanion"
+      }
+     ],
+     "per": {
+      "stat": "Owner:Multiplier:IdolsInEquipment",
+      "div": 1
+     }
+    }
+   ],
+   "config": {
+    "customMods": "Companions deal 10% increased damage per Idol in your Equipment"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-reviver-companion",
+  "nota": "Wolf Pack 15 como skill principal: MinionRevivalSpeed = data.misc.CompanionRevivalTimeBase (15 s) / calcLib.mod(MinionRevivalSpeed), saída do jogador",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "MinionRevivalSpeed"
+  ],
+  "minion_fields": [
+   "Life"
+  ]
+ },
+ {
+  "name": "minion3-reviver-companion-mais-rapido",
+  "nota": "Wolf Pack 15 com Minions Revive 30% faster: 15 / 1,3",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "MinionRevivalSpeed",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Minions Revive 30% faster"
+   }
+  },
+  "fields": [
+   "MinionRevivalSpeed"
+  ],
+  "minion_fields": [
+   "Life"
+  ]
+ },
+ {
+  "name": "minion3-reviver-minion",
+  "nota": "Skeletal Warrior 14 com Minions Revive 25% faster: data.misc.MinionRevivalTimeBase (7,5 s) / 1,25",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "MinionRevivalSpeed",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nMinions Revive 25% faster"
+   }
+  },
+  "fields": [
+   "MinionRevivalSpeed"
+  ],
+  "minion_fields": [
+   "Life"
+  ]
+ },
+ {
+  "name": "minion3-forca-do-dono-so-companion",
+  "nota": "Companions gain your Strength com Skeletal Warrior 14 (não é Companion): a flag é lida e não aplica; Life do minion igual ao sem a linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "StrengthAddedToCompanions",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nCompanions gain your Strength\n+100 to Strength"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-forca-do-dono-companion",
+  "nota": "Companions gain your Strength com Wolf Pack 15 (Companion) e +100 to Strength no dono: Str do dono entra no lobo (Life e dano por Str do minion)",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "StrengthAddedToCompanions",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "Str",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Companions gain your Strength\n+100 to Strength"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-defesas-lobo",
+  "nota": "Wolf Pack 15: EHP, golpe máximo, limiares e durações do lobo; StunDuration/BlockDuration com a base de minion (data.misc.MinionBaseStunDuration, CalcDefence.lua)",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "LifeUnreserved",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "ColdMaximumHitTaken",
+   "LightningMaximumHitTaken",
+   "ChaosMaximumHitTaken",
+   "PhysicalTakenHit",
+   "FireTakenHit",
+   "ChaosTakenHit",
+   "PhysicalDamageReduction",
+   "EffectiveBlockChance",
+   "StunThreshold",
+   "StunAvoidChance",
+   "StunDuration",
+   "BlockDuration",
+   "AilmentThreshold",
+   "LifeRegenRecovery",
+   "EnergyShieldRecharge",
+   "MovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "minion3-defesas-warrior-com-mods",
+  "nota": "Skeletal Warrior 14 com vida, resistência e redução física de minion: os campos de EHP seguem",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Life",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom",
+     "target": "minion"
+    },
+    {
+     "stat": "ChaosResist",
+     "kind": "base",
+     "value": 23,
+     "source": "Custom",
+     "target": "minion"
+    },
+    {
+     "stat": "PhysicalDamageReduction",
+     "kind": "base",
+     "value": 15,
+     "source": "Custom",
+     "target": "minion"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nMinions have 40% increased maximum Life\nMinions have +23% to Chaos Resistance\nMinions have 15% additional Physical Damage Reduction"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "LifeUnreserved",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "ColdMaximumHitTaken",
+   "LightningMaximumHitTaken",
+   "ChaosMaximumHitTaken",
+   "PhysicalTakenHit",
+   "FireTakenHit",
+   "ChaosTakenHit",
+   "PhysicalDamageReduction",
+   "EffectiveBlockChance",
+   "StunThreshold",
+   "StunAvoidChance",
+   "StunDuration",
+   "BlockDuration",
+   "AilmentThreshold",
+   "LifeRegenRecovery",
+   "EnergyShieldRecharge",
+   "MovementSpeedMod",
+   "ActionSpeedMod"
+  ]
+ },
+ {
+  "name": "minion3-defesas-storm-mage",
+  "nota": "Skeletal Storm Mage 16 com 20% de qualidade (Energy Shield pelo Life): EHP com ES",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Storm Mage",
+       "level": 16,
+       "quality": 20
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "LifeUnreserved",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "ColdMaximumHitTaken",
+   "LightningMaximumHitTaken",
+   "ChaosMaximumHitTaken",
+   "PhysicalTakenHit",
+   "FireTakenHit",
+   "ChaosTakenHit",
+   "PhysicalDamageReduction",
+   "EffectiveBlockChance",
+   "StunThreshold",
+   "StunAvoidChance",
+   "StunDuration",
+   "BlockDuration",
+   "AilmentThreshold",
+   "LifeRegenRecovery",
+   "EnergyShieldRecharge",
+   "MovementSpeedMod",
+   "ActionSpeedMod",
+   "EnergyShield"
+  ]
+ },
+ {
+  "name": "minion3-defesas-espectro",
+  "nota": "Spectre gem 15 com Chaos Zealot: defesas de espectro (resistências e evasão do monstro)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spectre: {0}",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "spectres": [
+    "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning"
+   ],
+   "minions": [
+    {
+     "group": 1,
+     "gem": 1,
+     "skill": 1,
+     "minion": "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning"
+    }
+   ]
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "LifeUnreserved",
+   "TotalEHP",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "ColdMaximumHitTaken",
+   "LightningMaximumHitTaken",
+   "ChaosMaximumHitTaken",
+   "PhysicalTakenHit",
+   "FireTakenHit",
+   "ChaosTakenHit",
+   "PhysicalDamageReduction",
+   "EffectiveBlockChance",
+   "StunThreshold",
+   "StunAvoidChance",
+   "StunDuration",
+   "BlockDuration",
+   "AilmentThreshold",
+   "LifeRegenRecovery",
+   "EnergyShieldRecharge",
+   "MovementSpeedMod",
+   "ActionSpeedMod",
+   "Evasion"
+  ]
+ },
+ {
+  "name": "minion3-mesma-familia-mastery",
+  "nota": "Skeletal Arsonist 14 + Minion Mastery + Fire Mastery (as duas da gemFamily 'Mastery'): addBestSupport fica só com a última, e o nível da gem sobe 1, não 2 (Life do minion pelo nível)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Arsonist",
+       "level": 14
+      },
+      {
+       "name": "Minion Mastery",
+       "level": 1
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "Armour",
+   "Evasion",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-mesmo-support-duas-vezes",
+  "nota": "Skeletal Arsonist 14 + Minion Mastery duas vezes: o mesmo efeito repetido conta uma vez só",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Arsonist",
+       "level": 14
+      },
+      {
+       "name": "Minion Mastery",
+       "level": 1
+      },
+      {
+       "name": "Minion Mastery",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "Armour",
+   "Evasion",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-bateu-recentemente",
+  "nota": "Minions deal 30% increased Damage if you've Hit Recently (Emboldening Lead) com Skeletal Warrior 14: a condição HitRecently é ligada no minion pela skill dele, que bate (modo de combate, padrão do PoB)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom",
+     "target": "minion",
+     "when": [
+      {
+       "flag": "HitRecently"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nMinions deal 30% increased Damage if you've Hit Recently"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-unholy-might",
+  "nota": "Minions have Unholy Might (Vis Mortis) com Skeletal Warrior 14: DamageGainAsChaos 30 no minion",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Condition:UnholyMight",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom",
+     "target": "minion"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nMinions have Unholy Might"
+   }
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "ChaosStoredCombinedAvg",
+   "PhysicalStoredCombinedAvg",
+   "CombinedDPS"
+  ]
+ },
+ {
+  "name": "minion3-bando-combined",
+  "nota": "Raging Spirits 8: o PoB não tem total do bando; esperado PackCombinedDPS = ActiveMinionLimit do PoB (10) × CombinedDPS por espírito do PoB (14.88375)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Raging Spirits",
+       "level": 8
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "ActiveMinionLimit"
+  ],
+  "minion_fields": [
+   "CombinedDPS",
+   "PackCount",
+   "PackCombinedDPS"
+  ],
+  "esperado": {
+   "minion.PackCount": 10,
+   "minion.PackCombinedDPS": 148.83749999999998
+  }
+ }
+]

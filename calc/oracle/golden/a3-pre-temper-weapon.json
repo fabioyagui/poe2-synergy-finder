@@ -1,0 +1,40 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Temper Weapon",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ChannelTime": 1.125,
+  "CombinedDPS": 0,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 0.88888888888889
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

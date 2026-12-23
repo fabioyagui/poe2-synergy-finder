@@ -470,6 +470,21 @@ build do motor não diz em que conjunto o nó foi alocado e o laboratório do Fi
 versão/grupo e cópia avançada do jogo (`{ Prefix Modifier ... }`); efeito aumentado de runas/soul cores encaixados
 e itens que mudam o tipo de encaixe; `EffectOfBonusesFrom<Quiver|Amulet|Wand|Focus>`; `{range}` de catalisadores.
 
+**Itens 3 (2026-12-24), acréscimos:**
+
+- **Joias de raio** (`crates/calc-items/src/radius.rs`; substitui o "fora" acima para Time-Lost e `Radius:`): a joia
+  num socket alocado refaz a lista `Tree:<id>` de cada nó alocado no raio com `calc_core::tree_node_mods` (os mods
+  de "<Small|Notable> Passive Skills in Radius also grant ..." entram com fonte `Item:Jewel <socket>`, e
+  `NodeJewelEffect::small_inc`/`notable_inc` escalam o nó como `ScaleAddList` do PoB). `ModDb::remove_source` tira a
+  lista antiga. Quem está no raio: `itemmap.json`, campo `jewel_radius` (`radii` na ordem de `data.jewelRadius`,
+  `upgrades`, `sockets` = socket -> [[nó, distância²]], `sinister`), gerado por `tools/items/build_jewel_radius.py`
+  (o `build_itemmap.py` chama). Continuam fora: Timeless, The Adorned sobre os mods de raio, `containJewelSocket`.
+- **`scale` no itemmap**: `ItemMapEntry` ganhou `scale` (`Mod::scale`), `percent_arg` e `limit_total_arg` (número da
+  linha que dá o `percent` do `PercentStat` e o teto do `limitTotal`); `ItemModifier::scale` leva ao `Mod`. O gerador
+  só aceita `PercentStat` sobre saídas de `PERCENT_OF_OUTPUTS` (`tools/items/build_itemmap.py`).
+- `readlog::EXCEPTIONS`: `ExtraPoints`, `PassivePointsToWeaponSetPoints`, `AdditionalWeaponSet` (contas de pontos e
+  de conjuntos de armas, fora do painel) e `NonUniqueTimeLostJewelRadius` (lido só com Time-Lost não única encaixada).
+
 ### Importador (parte Importador)
 
 Crate `calc-import` (depende só de `calc-core`, `serde_json` e `miniz_oxide` para o zlib; leitor de XML e base64
@@ -579,6 +594,30 @@ resistência vem de `config.resistancePenalty` (padrão -60).
   `CalcPerform.lua`): `AttackedRecently`, `CastSpellRecently`, `HitRecently`, `HitSpellRecently`, `Channelling`,
   `Used<Movement|Minion|Vaal>SkillRecently`, formas (`Shapeshifted`, `BearForm`, `WolfForm`, `WyvernForm`),
   `HaveCompanion` e `CompanionInPresence` (config `companionInPresence`, ligada por padrão).
+- **Frascos (Defesa 3)**: `calc-items` grava o `flaskData` de cada frasco equipado como `Base` em
+  `FlaskData:<slot>:<campo>` (`LifeBase`, `ManaBase`, `InstantPerc`, `Duration`, `LifeAdditional`,
+  `LifeEffectNotRemoved`, `ManaEffectNotRemoved`, `ChargesMax`, `ChargesUsed`, `GainBase`, `GainInc`, `GainMod`,
+  `EffectInc`). O módulo `flasks` (antes de `recovery`) põe no banco o que um frasco ligado (`activeFlask<N>`) dá:
+  `<Life|Mana>Recovery` por segundo só com "effect is not removed" (`calcFlaskRecovery`), `EnergyShieldRecovery`,
+  `WardRecovery` e o Guard do frasco (`GuardAbsorbRate` `Base` 100, `GuardAbsorbLimit` `Override`); escreve
+  `LifeFlaskRecovery`, `<Life|Mana>Flask<N>MaxCharges` e, da aba Calcs do PoB, `FlaskEffect`, `FlaskChargeGen`,
+  `<Life|Mana|Utility>FlaskChargeGen`. O módulo `flask-stats` (depois de `recovery`) escreve os números de cada
+  frasco equipado, que o PoB só mostra no tooltip (`Classes/ItemsTab.lua`), com nomes do motor:
+  `Flask<N>:<Life|Mana|EnergyShield><Recovered|Instant|Gradual|Duration>`, `Flask<N>:LifeAdditional`,
+  `Flask<N>:EffectMod`, `ChargesUsed`, `ChargesMax`, `Uses`, `ChargeGainMod`, `ChargesGenerated`,
+  `ChanceNotConsumeCharges`, `UptimeAvg`, `UptimeMin` (sem o truncamento do tooltip). Gabarito desses campos:
+  `tools/defence/flask_probe.py` (texto do tooltip) e `tools/defence/gen_defesa3.py` (gera os casos `22-defesa3-*`).
+- **Recoup (Defesa 3)**: `recovery` escreve `<recurso>Recoup`, `<Tipo><recurso>Recoup`,
+  `PhysicalDamageMitigated<recurso>PseudoRecoup[Duration]` e aplica "Recouped as Life is also Recouped as Energy
+  Shield" como o `ReplaceMod` do PoB; `ehp` escreve `<Tipo>RecoupableDamageTaken`, `Total<recurso>RecoupRecovery`,
+  `Total<recurso>PseudoRecoup`, `<recurso>RecoupRecoveryMax/Avg`, `LifeLossLostOverTime`,
+  `LifeBelowHalfLossLostOverTime`, `LifeLossLostMax/Avg` e `netLifeRecoupAndLossLostOverTimeMax/Avg`.
+- **Ailments no próprio ator (Defesa 3)**: módulo `self-debuffs`: `DebuffExpirationRate`, `DebuffExpirationModifier`,
+  `SelfBlindDuration`, `Self<Ailment>Duration`, `Self<Ailment>Effect`.
+- **Marca `MainSkillState` (Defesa 3)**: `offence-main-skill` a declara em `writes`; `primary-defences` e `recovery` a
+  leem. Declara a ordem que já valia por acaso (config tardia, Rage, cargas e Exposure antes das defesas, como
+  `calcs.perform` antes de `calcs.defence`). `offence-main-skill` lê `MovementSpeedMod` (`movement`). `recovery` lê a
+  marca `FlaskRecovery` (`flasks`). O que falta para a ordem do PoB: `docs/pendencias-por-parte.md`.
 
 ### Ataque (parte Ataque)
 
@@ -672,6 +711,62 @@ Estado e limites no relatório da parte e nos casos `oracle/cases/40-ataque-*.js
   do registro continua sem dano escrito, com aviso.
 - Casos: `oracle/cases/42-ataque2-*.json`, gerados por `tools/offence/make_ataque2_cases.py`.
 
+#### PreDamage (2026-12-24)
+
+- Registro de `preDamageFunc` em `calc-offence/src/predamage.rs`: 14 das 18 skills do PoB 0.27.0 (não há outro tipo de
+  função de skill nele; `python tools/predamage/list_funcs.py` lista e confere). Fora, com o motivo no arquivo: Plasma
+  Blast, Dark Consequences, Enemy Explode, Minion Instability. A função pode escrever em `skillData` e pôr
+  modificadores na lista da skill (cópia da skill; quem chamou não vê).
+- Estágios (`Modules/CalcActiveSkill.lua`): toda skill com `Multiplier:<Skill>MaxStages` ganha em `calc_skill`
+  `Multiplier:<Skill>Stage` e `Multiplier:<Skill>StageAfterFirst`. A contagem é 1 (padrão do PoB): `skillStageCount`
+  do XML não existe na `Build` e o importador não o lê; com limite acima de 1 sai aviso em `unmodelled`.
+- `AverageBurstHits` e `AverageBurstDamage`: só quando a skill tem `skillData.averageBurstHits` (Flicker Strike,
+  Eviscerate, Perforate, Infernal Step). `HitSpeed` de ataque com `hitTimeMultiplier` segue a conta que o PoB refaz
+  depois de juntar as mãos (recarga da saída global, teto do tick do servidor).
+- Custo como saída durante o dano (`predamage_cost.rs`): depois de `cost::write`, as consultas de `calc_skill` veem a
+  saída do ator mais o custo da skill, como no PoB. `statList` de limiar vira a saída `StatSum:<a>+<b>` (a soma);
+  hoje só `StatSum:LifeCost+LifePerSecondCost`, citada por `gamedata/<versão>/statmap_custo.json`
+  (`tools/predamage/build_statmap_custo.py`: "Spell Damage with Spells that cost Life" da árvore). As linhas de item
+  com a mesma tag ("more Spell Damage with Spells that cost Life", "Spells which cost Life Gain ... as Extra") seguem
+  fora: o `itemmap.json` não as traduz.
+- Casos: `oracle/cases/42-ataque3-predamage.json` (`tools/predamage/make_cases.py`) e
+  `44-infernalist-custo-vida.json`. Ferramentas: `tools/predamage/compare.py` (PoB x motor em todos os escalares de um
+  caso), `xmlprobe.py` (o mesmo para um XML), `engine_case.py`, `parity_base.py` (parity só em alguns arquivos).
+
+Acréscimos da parte Ataque 3 (2026-12-24):
+
+- **Campos por mão** (`crates/calc-offence/src/hands.rs`): em ataque, cada passe escreve na saída do ator
+  `MainHand.<campo>` e `OffHand.<campo>` (as tabelas `output.MainHand` / `output.OffHand` do PoB, CalcOffence.lua):
+  `Accuracy`, `AccuracyHitChance`, `HitChance`, `Speed`, `Time`, `PreEffectiveCritChance`, `PreBifurcateCritChance`,
+  `CritChance`, `CritMultiplier`, `CritEffect`, `DpsMultiplier`, `AverageHit`, `AverageDamage`, `TotalDPS`, `TotalMin`,
+  `TotalMax` e, por tipo de dano, `MinBase`, `MaxBase`, `Min`, `Max`, `HitAverage`, `CritMin`, `CritMax`,
+  `CritAverage`, `EffMult`, `StoredHitMin/Max`, `StoredCritMin/Max`. Os campos de ailment e de leech por mão não saem.
+  No passe: `attackTime` da skill só troca a velocidade da mão secundária; `WeaponBaseCritChance` (OVERRIDE) troca o
+  crítico de base da arma (menos desarmado); `Condition:OffHandAccuracyIsMainHandAccuracy` copia a accuracy.
+- **Full DPS** (`fulldps.rs`, `calcs.calcFullDPS` de Calcs.lua): `Build::full_dps = [{group, count, part?}]` são os
+  grupos `includeInFullDPS` (o importador lê `includeInFullDPS` e `groupCount` do XML). `calc_engine::calculate` refaz
+  o cálculo com cada grupo como principal e escreve `FullDPS` e `FullDotDPS` no jogador (lista vazia: 0, como no PoB).
+  Um grupo que o motor não soma (várias skills ativas no grupo, skill de minion) deixa os dois campos sem valor, com
+  aviso `Full DPS` em `unmodelled`. `calc_offence::full_dps(&env, |build| ...)` devolve também a lista de parcelas.
+- **Nível de gem dado por support**: `calc_offence::build_main_skill(env, ator, grupo, parte)` monta a skill com os
+  `SupportedGemProperty` dos supports aceitos (tags `GemTag` e `MultiplierThreshold` de `SupportCount`) somados ao
+  nível e à qualidade da gem, e preenche `ActiveSkill::gem_level` (`output.GemLevel`). `build_active_skill` **não**
+  soma (Buffs e Minions somam por conta própria e remontam): quem quiser a skill principal como o módulo
+  `offence-main-skill` a calcula usa `build_main_skill`.
+  A montagem aplica antes o `addBestSupport` do PoB (CalcSetup.lua): do mesmo support fica a cópia de maior nível, e
+  de dois da mesma `gemFamily` fica o último do grupo. Em gem com dois efeitos ativos (munição e tiro, invocação e
+  comando) o support que apoia qualquer um deles conta para o nível da gem.
+- **Shock e Chill do inimigo** (`exposure::ailments`, CalcPerform.lua): saídas `CurrentShock`, `MaximumShock`,
+  `CurrentChill`, `MaximumChill`, `ShockStackCount`; o Shock entra no inimigo como `DamageTaken` INC e o Chill como
+  `ActionSpeed` INC negativo, antes do cálculo da skill. O jogador tem de base `ShockBase` 20 / `ChillBase` 30 (com o
+  inimigo Shocked / Chilled) e `ShockStacksMax` / `ChillStacksMax` 1.
+- **Tabela de montagens** (`skill.rs`): `build_active_skill*` guarda a skill montada por (dados, grupo, parte, armas,
+  `UsingShield`, nível do ator, `enemyDistance`, tipos de quem invoca) e confere os bônus `GemProperty:` pedidos antes
+  de reaproveitar. `CALC_NO_SKILL_CACHE=1` desliga. Quem acrescentar à montagem uma leitura nova do ambiente tem de
+  pôr essa leitura na chave.
+- Casos: `oracle/cases/46-ataque3-*.json` (`tools/offence/make_ataque3_cases.py`; `tools/offence/ataque3.py` mede no
+  PoB as tabelas por mão e o Full DPS, que o `parity.py` não lê: esses campos vão em `esperado`).
+
 ### Ailments (parte Ailments)
 
 Porta de `Modules/CalcOffence.lua` (`calcs.offence`: "Calculate ailments and debuffs", `calcDamagingAilmentOutputs`,
@@ -736,6 +831,19 @@ modificadores de buff estarem no banco quando os outros módulos rodam.
   `PercentStat` (custo extra do Archmage e do Pyromantic Pact); `ExtraAuraEffect`; reserva de Companion/Spectre;
   contagem de `MultipleReservation`; efeito de buff próprio do minion (`BuffEffectOnSelf` do minion); buffs que a
   skill de um minion dá; nível de gem dado por support na skill principal (a montagem dela é da parte Ataque).
+- **Buffs 2** (quarta leva; `effects.rs` e `after.rs`). O efeito `Warcry` saiu da lista de fora: no `setup` o
+  jogador ganha `Num<Warcry>Empowers`, `Multiplier:EmpoweringWarcryCount`, `InfernalExtraFireDamage`, a condição
+  `AffectedBy<Warcry>` e as saídas `WarcryPower` e `Multiplier:WarcryPower` (20 de `WarcryPower` de base quando
+  `config.enemyIsBoss` não é `"None"`); `MaximumValour` 50 e `Multiplier:BannerValour` com o banner plantado; Blind
+  (`Accuracy` e `Evasion` MORE em quem está `Blinded`, saída `BlindEffectMod`); Arcane Surge (`ManaRegen` ou
+  `LifeRegen` MORE, `Speed` INC de cast, `Damage` MORE de spell) com a flag `ArcaneSurgeModelled`, que a parte
+  Defesas lê para não avisar. Um segundo módulo, `buffs-after-skill` (lê `Speed`, roda depois de
+  `offence-main-skill`), escreve `<Warcry>Duration`/`Cooldown`/`CastTime`, `InfernalEmpoweredCount`,
+  `InfernalCryUptimeRatio`, `GlobalWarcryUptimeRatio`, `ExertedAttack*`, os `*WarcryEffect` e a regeneração de Rage
+  (`RageRegen`, `RageRegenInc`, `RageDegen`, `RageRecovery`, `RageRegenRecovery`, `RageRegenPercent`). Quando o
+  warcry muda o dano (`DamageGainAsFire` do Infernal Cry, `Damage` INC dos ataques Empowered) o módulo põe os
+  modificadores na lista da skill principal e chama `calc_skill(...).apply` de novo: os campos de dano do jogador
+  são reescritos nesse passo.
 - Casos: `oracle/cases/45-buffs-*.json`, gerados por `tools/buffs/make_cases.py`; `tools/buffs/run_case.py <nome>`
   mostra a saída do motor de um caso.
 
@@ -776,6 +884,14 @@ formato do statmap. Linhas "Companions ..." da árvore (`target: minion` + `when
   `squireBaseEvasion` (base do monstro, fora dos dados: sem o parâmetro o campo não é escrito ou o atributo conta 0,
   sempre com aviso), `squireSkillsUsedRecently`, `squireSupportGemsGiveAttributes`.
 - `unmodelled` do Squire tem a fonte começando por `Squire:`.
+- Minions 3 (2026-12-24): `squireSupportGemsGiveAttributes` passou a valer verdadeiro sem a config (`docs/squire.md`,
+  "Medições do autor no jogo"). Módulo novo `minion-owner` (roda no jogador): escreve `MinionRevivalSpeed` na saída do
+  jogador quando a skill principal invoca. Do bando há também `PackCombinedDPS`. Os módulos da parte Defesas que rodam
+  no minion (`minion:<nome>`) são agora `resistances`, `spirit-reservation`, `primary-defences`, `block-avoidance`,
+  `conditional-multipliers`, `recovery`, `self-debuffs`, `movement`, `damage-taken` e `ehp`. O `CombinedDPS` do minion
+  segue o `skillData.showAverage` do PoB por skill; no Squire é sempre por segundo (`docs/squire.md`, 4.1). O minion
+  comum recebe as condições "recently" da skill escolhida dele (`HitRecently`, `AttackedRecently`...), o ganho de
+  Unholy Might, e os supports do grupo que invoca passam por `addBestSupport` (mesmo efeito e mesma `gemFamily`).
 - Pontos de ligação com Itens e Ataque: só `crates/calc-minion/src/hooks.rs`.
 
 **Acréscimos da parte Minions 2 (2026-12-23)**

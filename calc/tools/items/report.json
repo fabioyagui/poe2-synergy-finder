@@ -1,40 +1,33 @@
 {
- "candidatas": 17621,
- "moldes": 8008,
- "moldes_modelados": 2869,
- "linhas_exatas": 139,
+ "candidatas": 18003,
+ "moldes": 8224,
+ "moldes_modelados": 2925,
+ "linhas_exatas": 157,
  "motivos": {
-  "o PoB não lê a linha": 2301,
-  "tipo LIST": 1522,
-  "o PoB lê só parte da linha": 923,
-  "molde não confirmado: só as linhas exatas": 88,
+  "o PoB não lê a linha": 2502,
+  "tipo LIST": 1533,
+  "o PoB lê só parte da linha": 927,
+  "molde não confirmado: só as linhas exatas": 98,
   "tag PerStat com actor": 55,
   "MinionModifier com condição em quem dá": 41,
-  "tag PercentStat": 39,
   "EnemyModifier com condição em quem dá": 27,
   "tag SkillName": 18,
   "tipo MAX": 17,
   "valor não numérico": 15,
-  "tag Multiplier com limitTotal": 13,
-  "tag StatThreshold com thresholdStat": 11,
+  "tag StatThreshold com thresholdStat": 12,
   "tag Multiplier com globalLimit, globalLimitKey": 10,
-  "tag MultiplierThreshold com upper": 9,
   "tag GlobalEffect": 9,
-  "tag StatThreshold com upper": 7,
-  "tag Multiplier com actor": 5,
-  "tag PerStat com limitTotal": 3,
+  "tag Multiplier com actor": 6,
+  "tag PercentStat de saída que o motor não escreve": 5,
+  "tag MultiplierThreshold com actor": 4,
   "tag StatThreshold com statList": 3,
   "tag DistanceRamp": 3,
-  "tag MultiplierThreshold com actor, upper": 2,
   "tag PerStat com statList": 2,
   "tag Multiplier com limitVar": 2,
-  "tag MultiplierThreshold com actor": 2,
   "tipo Flag": 2,
   "tag ActorCondition de player": 2,
   "tag KeywordFlagAnd": 1,
   "tag que não é tabela": 1,
-  "tag Multiplier com actor, limitTotal": 1,
-  "tag StatThreshold com thresholdStat, upper": 1,
   "tag SocketedIn": 1,
   "tipo CHANCE": 1,
   "tag ActorCondition de None": 1,
@@ -42,93 +35,98 @@
  },
  "recusados_mais_frequentes": [
   [
-   521,
-   "--------",
-   "o PoB não lê a linha"
-  ],
-  [
-   479,
+   786,
    "item level: #",
    "o PoB não lê a linha"
   ],
   [
-   375,
+   698,
+   "--------",
+   "o PoB não lê a linha"
+  ],
+  [
+   644,
    "levelreq: #",
    "o PoB não lê a linha"
   ],
   [
-   375,
+   644,
    "implicits: #",
    "o PoB não lê a linha"
   ],
   [
-   253,
-   "rarity: normal",
-   "o PoB não lê a linha"
-  ],
-  [
-   234,
-   "quality: #",
-   "o PoB não lê a linha"
-  ],
-  [
-   178,
+   401,
    "rarity: rare",
    "o PoB não lê a linha"
   ],
   [
-   142,
-   "grants skill: parry",
-   "tipo LIST (ExtraSkill)"
+   382,
+   "quality: #",
+   "o PoB não lê a linha"
   ],
   [
-   141,
-   "grants skill: raise shield",
-   "tipo LIST (ExtraSkill)"
+   336,
+   "rarity: normal",
+   "o PoB não lê a linha"
   ],
   [
-   137,
+   182,
    "quality: +#%",
    "o PoB não lê a linha"
   ],
   [
-   113,
+   147,
+   "grants skill: parry",
+   "tipo LIST (ExtraSkill)"
+  ],
+  [
+   144,
+   "grants skill: raise shield",
+   "tipo LIST (ExtraSkill)"
+  ],
+  [
+   144,
    "armour: #",
    "o PoB não lê a linha"
   ],
   [
-   106,
-   "rarity: magic",
-   "o PoB não lê a linha"
-  ],
-  [
-   78,
+   116,
    "energy shield: #",
    "o PoB não lê a linha"
   ],
   [
-   56,
+   109,
+   "rarity: magic",
+   "o PoB não lê a linha"
+  ],
+  [
+   108,
+   "sockets: s",
+   "o PoB não lê a linha"
+  ],
+  [
+   99,
    "evasion: #",
    "o PoB não lê a linha"
   ],
   [
-   34,
+   80,
+   "rune: greater iron rune",
+   "o PoB não lê a linha"
+  ],
+  [
+   68,
    "rarity: unique",
    "o PoB não lê a linha"
   ],
   [
-   33,
-   "recover #% of maximum life on kill",
-   "tag PercentStat"
-  ],
-  [
-   33,
+   52,
    "charm slots: #",
    "o PoB não lê a linha"
   ],
   [
-   32,
-   "sockets: s",
+   48,
+   "sockets: s s",
    "o PoB não lê a linha"
   ],
   [
@@ -137,14 +135,24 @@
    "o PoB lê só parte da linha"
   ],
   [
+   27,
+   "rune: greater mind rune",
+   "o PoB não lê a linha"
+  ],
+  [
    26,
    "#% increased quantity of gold dropped by slain enemies",
    "o PoB lê só parte da linha"
   ],
   [
+   25,
+   "corrupted",
+   "o PoB não lê a linha"
+  ],
+  [
    24,
-   "recover #% of maximum mana on kill",
-   "tag PercentStat"
+   "rune: greater robust rune",
+   "o PoB não lê a linha"
   ],
   [
    24,
@@ -153,13 +161,28 @@
   ],
   [
    23,
-   "corrupted",
+   "stellar amulet",
    "o PoB não lê a linha"
   ],
   [
-   22,
+   23,
+   "ruby ring",
+   "o PoB não lê a linha"
+  ],
+  [
+   23,
    "grants skill: shrapnel trap",
    "tipo LIST (ExtraSkill)"
+  ],
+  [
+   21,
+   "wrapped quarterstaff",
+   "o PoB não lê a linha"
+  ],
+  [
+   21,
+   "felled greatclub",
+   "o PoB não lê a linha"
   ],
   [
    21,
@@ -167,18 +190,33 @@
    "o PoB lê só parte da linha"
   ],
   [
-   19,
-   "felled greatclub",
+   20,
+   "ultimate life flask",
+   "o PoB não lê a linha"
+  ],
+  [
+   20,
+   "sapphire ring",
+   "o PoB não lê a linha"
+  ],
+  [
+   20,
+   "ruby",
+   "o PoB não lê a linha"
+  ],
+  [
+   20,
+   "#% chance to gain a charge when you kill an enemy",
    "o PoB não lê a linha"
   ],
   [
    19,
-   "add #% of maximum energy shield to your stun threshold",
-   "tag PercentStat"
+   "ultimate mana flask",
+   "o PoB não lê a linha"
   ],
   [
-   18,
-   "sockets: s s",
+   19,
+   "teste raio",
    "o PoB não lê a linha"
   ],
   [
@@ -188,7 +226,17 @@
   ],
   [
    18,
-   "#% chance to gain a charge when you kill an enemy",
+   "emerald",
+   "o PoB não lê a linha"
+  ],
+  [
+   17,
+   "lab coil",
+   "o PoB não lê a linha"
+  ],
+  [
+   16,
+   "topaz ring",
    "o PoB não lê a linha"
   ],
   [
@@ -203,6 +251,11 @@
   ],
   [
    16,
+   "lab stride",
+   "o PoB não lê a linha"
+  ],
+  [
+   16,
    "debuffs you inflict have #% increased slow magnitude",
    "o PoB não lê a linha"
   ],
@@ -212,6 +265,46 @@
    "o PoB lê só parte da linha"
   ],
   [
+   16,
+   "#% increased damage with ambushing skills",
+   "o PoB lê só parte da linha"
+  ],
+  [
+   15,
+   "small passive skills in radius also grant #% increased evasion rating",
+   "tipo LIST (JewelFunc)"
+  ],
+  [
+   15,
+   "lab loop",
+   "o PoB não lê a linha"
+  ],
+  [
+   15,
+   "lab grip",
+   "o PoB não lê a linha"
+  ],
+  [
+   15,
+   "lab girdle",
+   "o PoB não lê a linha"
+  ],
+  [
+   15,
+   "lab charm",
+   "o PoB não lê a linha"
+  ],
+  [
+   15,
+   "fine belt",
+   "o PoB não lê a linha"
+  ],
+  [
+   15,
+   "also grants # guard",
+   "tipo MAX (GuardAbsorbLimit)"
+  ],
+  [
    15,
    "#% surpassing chance to extract an additional impale",
    "o PoB lê só parte da linha"
@@ -219,11 +312,6 @@
   [
    15,
    "#% increased glory generation",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   15,
-   "#% increased damage with ambushing skills",
    "o PoB lê só parte da linha"
   ],
   [
@@ -238,6 +326,11 @@
   ],
   [
    14,
+   "time-lost emerald",
+   "o PoB não lê a linha"
+  ],
+  [
+   14,
    "strikes deal splash damage",
    "o PoB não lê a linha"
   ],
@@ -248,8 +341,23 @@
   ],
   [
    14,
+   "notable passive skills in radius also grant +#% to fire resistance",
+   "tipo LIST (JewelFunc)"
+  ],
+  [
+   14,
    "morning star",
    "o PoB não lê a linha"
+  ],
+  [
+   14,
+   "lab crown",
+   "o PoB não lê a linha"
+  ],
+  [
+   14,
+   "grants skill: level # purity of lightning",
+   "tipo LIST (ExtraSkill)"
   ],
   [
    14,
@@ -258,8 +366,8 @@
   ],
   [
    14,
-   "also grants # guard",
-   "tipo MAX (GuardAbsorbLimit)"
+   "colosseum plate",
+   "o PoB não lê a linha"
   ],
   [
    14,
@@ -278,6 +386,11 @@
   ],
   [
    14,
+   "#% increased effect of small passive skills in radius",
+   "tipo LIST (JewelFunc)"
+  ],
+  [
+   14,
    "#% increased critical hit chance with ambushing skills",
    "o PoB lê só parte da linha"
   ],
@@ -288,13 +401,8 @@
   ],
   [
    13,
-   "ruby ring",
+   "lab shell",
    "o PoB não lê a linha"
-  ],
-  [
-   13,
-   "grants skill: level # purity of lightning",
-   "tipo LIST (ExtraSkill)"
   ],
   [
    13,
@@ -308,7 +416,7 @@
   ],
   [
    12,
-   "rune: greater robust rune",
+   "sapphire",
    "o PoB não lê a linha"
   ],
   [
@@ -323,122 +431,7 @@
   ],
   [
    12,
-   "companions deal #% increased damage",
-   "MinionModifier com condição em quem dá"
-  ],
-  [
-   12,
-   "colosseum plate",
-   "o PoB não lê a linha"
-  ],
-  [
-   12,
-   "#% of physical damage prevented recouped as life",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   12,
-   "#% increased magnitudes of non-curse auras from your skills",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   12,
-   "#% increased experience gain",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   12,
-   "#% increased effect of jewel socket passive skills",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   12,
-   "#% chance to gain a frenzy charge on kill",
-   "o PoB não lê a linha"
-  ],
-  [
-   11,
-   "topaz ring",
-   "o PoB não lê a linha"
-  ],
-  [
-   11,
-   "teste nivel",
-   "o PoB não lê a linha"
-  ],
-  [
-   11,
-   "requires: level #, # str",
-   "o PoB não lê a linha"
-  ],
-  [
-   11,
    "heavy belt",
-   "o PoB não lê a linha"
-  ],
-  [
-   11,
-   "grants skill: level # skeletal warrior minion",
-   "tipo LIST (ExtraSkill)"
-  ],
-  [
-   11,
-   "culling strike",
-   "tag GlobalEffect"
-  ],
-  [
-   11,
-   "add #% of maximum energy shield to your ailment threshold",
-   "tag PercentStat"
-  ],
-  [
-   11,
-   "#% increased spell damage with spells that cost life",
-   "tag StatThreshold com statList"
-  ],
-  [
-   11,
-   "#% increased damage with shades",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   11,
-   "#% increased armour break duration",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   11,
-   "#% chance to sunder fully broken armour on hit",
-   "o PoB lê só parte da linha"
-  ],
-  [
-   10,
-   "wind skills which can be boosted by elemental ground surfaces count",
-   "o PoB não lê a linha"
-  ],
-  [
-   10,
-   "stay within # metres for # seconds",
-   "o PoB não lê a linha"
-  ],
-  [
-   10,
-   "skills which create fissures have a #% chance to create an additional fissure",
-   "o PoB não lê a linha"
-  ],
-  [
-   10,
-   "shades have #% increased maximum life",
-   "o PoB não lê a linha"
-  ],
-  [
-   10,
-   "recover #% of missing life before being hit by an enemy",
-   "o PoB não lê a linha"
-  ],
-  [
-   10,
-   "ignites you inflict spread to other enemies that",
    "o PoB não lê a linha"
   ]
  ]

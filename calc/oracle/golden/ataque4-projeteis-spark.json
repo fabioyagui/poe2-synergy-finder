@@ -1,0 +1,236 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "20% increased Projectile Speed\nProjectiles Split towards +2 targets\n10% of Spell Damage Leeched as Life\nLeech Life 100% faster\n10% increased amount of Life Leeched\nGain 18 Life per Enemy Hit with Spells\nGain 10 Mana per enemy killed\n12% of Leech is Instant\nProjectiles have 10% chance to Chain an additional time from terrain\nSkills fire an additional Projectile\n13% reduced Movement Speed Penalty from using Skills while moving",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ProjectileSpeed",
+    "value": 20
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "SplitCount",
+    "value": 2
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "DamageLifeLeech",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Spell"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechRate",
+    "value": 100
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechAmount",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeOnHit",
+    "value": 18,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "keyword": "Spell"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ManaOnKill",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantEnergyShieldLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantManaLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantLifeLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "TerrainChainChance",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Projectile"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ProjectileCount",
+    "value": 1
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "MovementSpeedPenalty",
+    "value": -13
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Spark",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ArmourBreakPerHit": 0,
+  "Chain": 0,
+  "ChainMax": 0,
+  "ChainMaxString": 0,
+  "ChainRemaining": 0,
+  "EnergyShieldLeechActiveInstances": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountCritAvg": 0,
+  "EnergyShieldLeechAmountCritMax": 0,
+  "EnergyShieldLeechAmountCritMin": 0,
+  "EnergyShieldLeechAmountHitAvg": 0,
+  "EnergyShieldLeechAmountHitMax": 0,
+  "EnergyShieldLeechAmountHitMin": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechBaseEffective": 0,
+  "EnergyShieldLeechBaseMax": 0,
+  "EnergyShieldLeechBaseMin": 0,
+  "EnergyShieldLeechCritActiveChance": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechFromChaos": 0,
+  "EnergyShieldLeechFromCold": 0,
+  "EnergyShieldLeechFromFire": 0,
+  "EnergyShieldLeechFromLightning": 0,
+  "EnergyShieldLeechFromPhysical": 0,
+  "EnergyShieldLeechGainRate": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0.12,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "KnockbackChance": 0,
+  "KnockbackChanceOnCrit": 0,
+  "KnockbackChanceOnHit": 0,
+  "LifeLeechActiveInstances": 0.71428571428571,
+  "LifeLeechAmountAvg": 3.488,
+  "LifeLeechAmountCritAvg": 6.4,
+  "LifeLeechAmountCritMax": 12.2,
+  "LifeLeechAmountCritMin": 0.6,
+  "LifeLeechAmountHitAvg": 3.2,
+  "LifeLeechAmountHitMax": 6.1,
+  "LifeLeechAmountHitMin": 0.3,
+  "LifeLeechAmountInstant": 0.2881283328,
+  "LifeLeechAmountPerHit": 2.40106944,
+  "LifeLeechAmountTotal": 2.40106944,
+  "LifeLeechBaseEffective": 3.488,
+  "LifeLeechBaseMax": 12.2,
+  "LifeLeechBaseMin": 0.3,
+  "LifeLeechCritActiveChance": 0.09,
+  "LifeLeechDuration": 0.5,
+  "LifeLeechFromChaos": 10,
+  "LifeLeechFromCold": 10,
+  "LifeLeechFromFire": 10,
+  "LifeLeechFromLightning": 10,
+  "LifeLeechFromPhysical": 10,
+  "LifeLeechGainRate": 29.144384914286,
+  "LifeLeechInstances": 0.71428571428571,
+  "LifeLeechInstantProportion": 0.12,
+  "LifeLeechRateInstant": 0.411611904,
+  "LifeLeechRateOverTime": 3.018487296,
+  "LifeLeechRateTotal": 3.4300992,
+  "LifeOnHit": 18,
+  "LifeOnHitRate": 25.714285714286,
+  "LifeOnKill": 0,
+  "ManaLeechActiveInstances": 0,
+  "ManaLeechAmountAvg": 0,
+  "ManaLeechAmountCritAvg": 0,
+  "ManaLeechAmountCritMax": 0,
+  "ManaLeechAmountCritMin": 0,
+  "ManaLeechAmountHitAvg": 0,
+  "ManaLeechAmountHitMax": 0,
+  "ManaLeechAmountHitMin": 0,
+  "ManaLeechAmountInstant": 0,
+  "ManaLeechAmountPerHit": 0,
+  "ManaLeechAmountTotal": 0,
+  "ManaLeechBaseEffective": 0,
+  "ManaLeechBaseMax": 0,
+  "ManaLeechBaseMin": 0,
+  "ManaLeechCritActiveChance": 0,
+  "ManaLeechDuration": 1,
+  "ManaLeechFromChaos": 0,
+  "ManaLeechFromCold": 0,
+  "ManaLeechFromFire": 0,
+  "ManaLeechFromLightning": 0,
+  "ManaLeechFromPhysical": 0,
+  "ManaLeechGainRate": 0,
+  "ManaLeechInstances": 0,
+  "ManaLeechInstantProportion": 0.12,
+  "ManaLeechRateInstant": 0,
+  "ManaLeechRateOverTime": 0,
+  "ManaLeechRateTotal": 0,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 10,
+  "MovementSpeedWhileUsingSkill": 0.391,
+  "MovementSpeedWhileUsingSkillPercent": 39.1,
+  "PierceCount": 0,
+  "PierceCountString": 0,
+  "PiercedCount": 0,
+  "ProjectileCount": 7,
+  "ProjectileSpeedMod": 1.2,
+  "SplitCount": 2,
+  "TerrainChain": 10,
+  "TwoAdditionalProjectiles": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

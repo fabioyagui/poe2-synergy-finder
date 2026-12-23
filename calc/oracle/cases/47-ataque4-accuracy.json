@@ -1,0 +1,252 @@
+[
+ {
+  "name": "ataque4-accuracy-dex-none",
+  "nota": "Lightning Arrow, Ranger nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: +60 to Dexterity; Gain no inherent bonuses from Dexterity",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "+60 to Dexterity\nGain no inherent bonuses from Dexterity"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom"
+    },
+    {
+     "stat": "NoDexterityAttributeBonuses",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "HitChance",
+   "AccuracyHitChance",
+   "Dex"
+  ]
+ },
+ {
+  "name": "ataque4-accuracy-dex-override",
+  "nota": "Lightning Arrow, Ranger nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: +60 to Dexterity; Dexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity",
+  "build": {
+   "class": "Ranger",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Lightning Arrow",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "+60 to Dexterity\nDexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom"
+    },
+    {
+     "stat": "DexAccBonusOverride",
+     "kind": "override",
+     "value": 3,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "HitChance",
+   "AccuracyHitChance",
+   "Dex"
+  ]
+ },
+ {
+  "name": "ataque4-accuracy-dex-none-spell",
+  "nota": "Spark, Sorceress nível 40, inimigo normal do mesmo nível; linhas: +60 to Dexterity; Gain no inherent bonuses from Dexterity",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "+60 to Dexterity\nGain no inherent bonuses from Dexterity"
+   },
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom"
+    },
+    {
+     "stat": "NoDexterityAttributeBonuses",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Accuracy",
+   "HitChance",
+   "AccuracyHitChance",
+   "Dex"
+  ]
+ },
+ {
+  "name": "ataque4-accuracy-dex-override-spell",
+  "nota": "Spark, Sorceress nível 40, inimigo normal do mesmo nível; linhas: +60 to Dexterity; Dexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "+60 to Dexterity\nDexterity's Accuracy Bonus instead grants +3 to Accuracy Rating per Dexterity"
+   },
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom"
+    },
+    {
+     "stat": "DexAccBonusOverride",
+     "kind": "override",
+     "value": 3,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Accuracy",
+   "HitChance",
+   "AccuracyHitChance",
+   "Dex"
+  ]
+ },
+ {
+  "name": "ataque4-accuracy-attr-none-spell",
+  "nota": "Spark, Sorceress nível 40, inimigo normal do mesmo nível; linhas: +60 to Dexterity; Gain no inherent bonuses from Attributes",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Spark",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "+60 to Dexterity\nGain no inherent bonuses from Attributes"
+   },
+   "mods": [
+    {
+     "stat": "Dex",
+     "kind": "base",
+     "value": 60,
+     "source": "Custom"
+    },
+    {
+     "stat": "NoAttributeBonuses",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Accuracy",
+   "HitChance",
+   "AccuracyHitChance",
+   "Dex"
+  ]
+ }
+]

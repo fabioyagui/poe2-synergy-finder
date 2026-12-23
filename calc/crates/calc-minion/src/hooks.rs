@@ -82,6 +82,36 @@ pub const PER_SKILL: [&str; 14] = [
     "PoisonDPS", "TotalDot", "TotalDotDPS", "CombinedDPS",
 ];
 
+/// `calc_skill` para um minion, com a regra de `skillData.showAverage` do PoB (Modules/CalcOffence.lua, `calcs.offence`):
+///
+/// - "if output.Cooldown and skillFlags.selfCast ... then skillData.showAverage = false": skill com recarga usada pelo
+///   próprio ator deixa de ser "dano por uso", e `CombinedDPS` sai de `TotalDPS` + DoT. O PoB não distingue ataque de
+///   spell nessa linha; `calc_skill` hoje só a aplica fora de ataque, então aqui o ataque com recarga é refeito sem a
+///   marca (medido no PoB 0.27.0: `CompanionBearSlam`, `FlameSliceFireDjinn`).
+/// - `per_second`: quem chama decide que a skill é medida por segundo mesmo com a marca do jogo
+///   (`base_skill_show_average_damage_instead_of_dps`), como o PoB faz com as bestas ("Game data specifies ... where
+///   that doesn't make sense for PoB"). Usado no Squire, que o PoB não calcula (docs/squire.md, 4.1).
+fn calc_minion_skill(env: &Env, actor: ActorId, active: &mut calc_offence::ActiveSkill, per_second: bool) -> calc_offence::SkillOutput {
+    // Recarga escrita como `baseMods = { skill("cooldown", N) }` no statSet (9 skills de espectro em
+    // Data/Skills/spectre.lua): no PoB cai em `skillData.cooldown` como a do nível da gem. `build_active_skill` só lê a
+    // do nível; a do statSet chega em `data` e é passada adiante aqui.
+    if active.cooldown.is_none() {
+        active.cooldown = active.data(stat!("cooldown")).filter(|c| *c > 0.0);
+    }
+    let show = stat!("showAverage");
+    let marked = active.data(show).is_some_and(|v| v != 0.0);
+    if marked && per_second {
+        active.data.remove(&show);
+        return calc_skill(env, actor, active);
+    }
+    let out = calc_skill(env, actor, active);
+    if marked && active.has_flag("attack") && active.has_flag("selfCast") && out.get(stat!("Cooldown")).is_some() {
+        active.data.remove(&show);
+        return calc_skill(env, actor, active);
+    }
+    out
+}
+
 /// Minion comum. Porta de `Modules/CalcActiveSkill.lua` do PoB: a arma do monstro (`buildActiveSkillModList`,
 /// "Create minion": `weaponData1`) e as skills dele (`calcs.createMinionSkills`: todas as de `skillList` que estão
 /// nos dados, cada uma no maior nível que o nível do minion alcança, com os supports da skill que invoca; a medida
@@ -157,7 +187,8 @@ fn common(env: &mut Env, actor: ActorId, kind: &str) {
         }
     }
     let mut main = None;
-    for (index, skill) in skills.iter().enumerate() {
+    let mut built: Vec<calc_offence::ActiveSkill> = Vec::with_capacity(skills.len());
+    for skill in skills.iter() {
         let mut skill_level = 1;
         if skill.levels.len() > 1 {
             for row in &skill.levels {
@@ -202,7 +233,43 @@ fn common(env: &mut Env, actor: ActorId, kind: &str) {
         if let Some(why) = &active.disabled {
             env.note_unmodelled(&source, &format!("skill {} do minion não calculada: {why}", skill.id));
         }
-        let out = calc_skill(env, actor, &active);
+        built.push(active);
+    }
+    // `doActorAttribsConditions(env, env.minion)` (Modules/CalcPerform.lua, bloco `env.mode_combat`): as condições
+    // "recently" que o PoB liga pela skill principal do ator valem também no minion, pela skill escolhida dele. É por
+    // elas que "Minions deal 30% increased Damage if you've Hit Recently" vale no PoB quando a skill do minion bate (a
+    // condição da linha é avaliada no minion). Entram aqui, antes do dano; os módulos que rodam antes (vida, defesas)
+    // não as veem.
+    if let Some(s) = built.get(chosen) {
+        let flag = |f: &str| s.has_flag(f);
+        let triggered = s.data(stat!("triggered")).is_some_and(|v| v != 0.0);
+        let placed = flag("trap") || flag("mine") || flag("totem");
+        let mut conditions: Vec<&str> = Vec::new();
+        if !triggered && !placed {
+            if flag("attack") {
+                conditions.push("AttackedRecently");
+            } else if flag("spell") {
+                conditions.push("CastSpellRecently");
+            }
+            if s.has_type("Movement") {
+                conditions.push("UsedMovementSkillRecently");
+            }
+            if s.has_type("Channel") {
+                conditions.push("Channelling");
+            }
+        }
+        if flag("hit") && !flag("fakeHit") && !placed {
+            conditions.push("HitRecently");
+            if flag("spell") {
+                conditions.push("HitSpellRecently");
+            }
+        }
+        for c in conditions {
+            env.actor_mut(actor).conditions.insert(StatId::of(c));
+        }
+    }
+    for (index, mut active) in built.into_iter().enumerate() {
+        let out = calc_minion_skill(env, actor, &mut active, false);
         for field in PER_SKILL {
             if let Some(v) = out.get(StatId::of(field)) {
                 env.set(actor, skill_field(index, field), v);
@@ -241,11 +308,12 @@ fn companion(env: &mut Env, actor: ActorId, index: usize) {
     env.set(actor, StatId::of("SkillCount"), actives.len() as f64);
     env.set(actor, StatId::of("MainSkillIndex"), 1.0);
     let mut main = None;
-    for (n, active) in actives.iter().enumerate() {
+    for (n, active) in actives.iter_mut().enumerate() {
         if let Some(why) = &active.disabled {
             env.note_unmodelled(&format!("Skill:{}", active.name), &format!("skill não calculada: {why}"));
         }
-        let out = calc_skill(env, actor, active);
+        // O Squire usa a skill sem parar: o número dele é por segundo (docs/squire.md, 4.1).
+        let out = calc_minion_skill(env, actor, active, true);
         for field in PER_SKILL {
             if let Some(v) = out.get(StatId::of(field)) {
                 env.set(actor, skill_field(n, field), v);

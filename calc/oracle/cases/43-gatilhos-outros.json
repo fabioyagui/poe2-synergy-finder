@@ -1,0 +1,242 @@
+[
+ {
+  "name": "g-charm",
+  "nota": "Arc nível 14 na Cast on Charm Use nível 14; config multiplierCharmChargesUsedPerSecond=8; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Charm Use",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60,
+    "multiplierCharmChargesUsedPerSecond": 8
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-charm-sem-config",
+  "nota": "Arc nível 14 na Cast on Charm Use nível 14, sem cargas de Charm na config: uso próprio; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Charm Use",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "Time",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-nao-suportada-minion-death",
+  "nota": "Arc nível 14 na Cast on Minion Death nível 14: meta gem que o PoB não calcula (is not supported yet), DPS como uso próprio; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Minion Death",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "Time",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-nao-suportada-melee-kill",
+  "nota": "Arc nível 14 na Cast on Melee Kill nível 14: meta gem que o PoB não calcula, DPS como uso próprio; Wooden Club branco 20%; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Melee Kill",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "Time",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-origem-como-principal",
+  "nota": "Ice Nova nível 14 como skill principal, com Arc na Cast on Critical noutro grupo: a origem não muda por ter um gatilho na build; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS"
+  ],
+  "abs": 1e-09
+ }
+]

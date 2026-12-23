@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Duelist",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nDoom Edge\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n+150 to Accuracy Rating\nAdds 3 to 6 Physical Damage\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Rare\nGrim Edge\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 2 to 5 Cold Damage\n"
+   }
+  ],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Haemorrhage",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 1.8715897618133,
+  "CombinedDPS": 7.2524103270265,
+  "CritChance": 4.9,
+  "CritMultiplier": 2,
+  "HitChance": 98,
+  "Speed": 1.9375,
+  "TotalDPS": 7.2524103270265
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

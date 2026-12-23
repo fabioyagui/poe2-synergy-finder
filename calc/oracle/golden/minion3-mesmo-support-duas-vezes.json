@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 80,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Arsonist"
+     },
+     {
+      "level": 1,
+      "name": "Minion Mastery"
+     },
+     {
+      "level": 1,
+      "name": "Minion Mastery"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Armour": 204,
+  "AverageDamage": 32.8125,
+  "CritChance": 5,
+  "Evasion": 247,
+  "HitChance": 100,
+  "Life": 778,
+  "Speed": 1,
+  "TotalDPS": 32.8125
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,76 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit\nMinions have 40% increased maximum Life\nMinions have +23% to Chaos Resistance\nMinions have 15% additional Physical Damage Reduction"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Life",
+    "target": "minion",
+    "value": 40
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ChaosResist",
+    "target": "minion",
+    "value": 23
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageReduction",
+    "target": "minion",
+    "value": 15
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "ActionSpeedMod": 1,
+  "AilmentThreshold": 873,
+  "BlockDuration": 1.023,
+  "ChaosMaximumHitTaken": 2265,
+  "ChaosTakenHit": 301.544551,
+  "ColdMaximumHitTaken": 1744,
+  "EffectiveBlockChance": 30,
+  "EnergyShieldRecharge": 0,
+  "FireMaximumHitTaken": 1744,
+  "FireTakenHit": 979.04075,
+  "Life": 1744,
+  "LifeRegenRecovery": 0,
+  "LifeUnreserved": 1744,
+  "LightningMaximumHitTaken": 1744,
+  "MovementSpeedMod": 1,
+  "PhysicalDamageReduction": 16,
+  "PhysicalMaximumHitTaken": 2061,
+  "PhysicalTakenHit": 822.39423,
+  "StunAvoidChance": 0,
+  "StunDuration": 1.023,
+  "StunThreshold": 1744,
+  "TotalEHP": 2685.4506749944
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

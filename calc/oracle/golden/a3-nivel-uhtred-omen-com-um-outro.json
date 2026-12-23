@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Uhtred's Omen",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Controlled Destruction",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 100,
+  "AverageHit": 100,
+  "ColdMax": 0,
+  "ColdMin": 0,
+  "CombinedDPS": 90.909090909091,
+  "CritChance": 0,
+  "CritMultiplier": 0,
+  "FireMax": 0,
+  "FireMin": 0,
+  "GemLevel": 10,
+  "HitChance": 100,
+  "LightningMax": 190,
+  "LightningMin": 10,
+  "ManaCost": 28,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 90.909090909091
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

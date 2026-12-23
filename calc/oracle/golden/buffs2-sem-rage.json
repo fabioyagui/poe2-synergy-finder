@@ -1,0 +1,33 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "RageDegen": 0,
+  "RageRecovery": 0,
+  "RageRegen": 0,
+  "RageRegenInc": 0,
+  "RageRegenPercent": 0,
+  "RageRegenRecovery": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

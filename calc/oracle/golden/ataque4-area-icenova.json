@@ -1,0 +1,166 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "15% increased Area of Effect\n10% of Spell Damage Leeched as Life\n12% of Leech is Instant",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "AreaOfEffect",
+    "value": 15
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "DamageLifeLeech",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Spell"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantEnergyShieldLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantManaLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantLifeLeech",
+    "value": 12
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectMod": 1.15,
+  "AreaOfEffectRadius": 34,
+  "AreaOfEffectRadiusMetres": 3.4,
+  "ArmourBreakPerHit": 0,
+  "EnergyShieldLeechActiveInstances": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountCritAvg": 0,
+  "EnergyShieldLeechAmountCritMax": 0,
+  "EnergyShieldLeechAmountCritMin": 0,
+  "EnergyShieldLeechAmountHitAvg": 0,
+  "EnergyShieldLeechAmountHitMax": 0,
+  "EnergyShieldLeechAmountHitMin": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechBaseEffective": 0,
+  "EnergyShieldLeechBaseMax": 0,
+  "EnergyShieldLeechBaseMin": 0,
+  "EnergyShieldLeechCritActiveChance": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechFromChaos": 0,
+  "EnergyShieldLeechFromCold": 0,
+  "EnergyShieldLeechFromFire": 0,
+  "EnergyShieldLeechFromLightning": 0,
+  "EnergyShieldLeechFromPhysical": 0,
+  "EnergyShieldLeechGainRate": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0.12,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "KnockbackChance": 0,
+  "KnockbackChanceOnCrit": 0,
+  "KnockbackChanceOnHit": 0,
+  "LifeLeechActiveInstances": 1,
+  "LifeLeechAmountAvg": 4.76,
+  "LifeLeechAmountCritAvg": 8.5,
+  "LifeLeechAmountCritMax": 10.2,
+  "LifeLeechAmountCritMin": 6.8,
+  "LifeLeechAmountHitAvg": 4.25,
+  "LifeLeechAmountHitMax": 5.1,
+  "LifeLeechAmountHitMin": 3.4,
+  "LifeLeechAmountInstant": 0.35745696,
+  "LifeLeechAmountPerHit": 2.978808,
+  "LifeLeechAmountTotal": 2.978808,
+  "LifeLeechBaseEffective": 4.76,
+  "LifeLeechBaseMax": 10.2,
+  "LifeLeechBaseMin": 3.4,
+  "LifeLeechCritActiveChance": 0.12,
+  "LifeLeechDuration": 1,
+  "LifeLeechFromChaos": 10,
+  "LifeLeechFromCold": 10,
+  "LifeLeechFromFire": 10,
+  "LifeLeechFromLightning": 10,
+  "LifeLeechFromPhysical": 10,
+  "LifeLeechGainRate": 2.978808,
+  "LifeLeechInstances": 1,
+  "LifeLeechInstantProportion": 0.12,
+  "LifeLeechRateInstant": 0.35745696,
+  "LifeLeechRateOverTime": 2.62135104,
+  "LifeLeechRateTotal": 2.978808,
+  "LifeOnHit": 0,
+  "LifeOnHitRate": 0,
+  "LifeOnKill": 0,
+  "ManaLeechActiveInstances": 0,
+  "ManaLeechAmountAvg": 0,
+  "ManaLeechAmountCritAvg": 0,
+  "ManaLeechAmountCritMax": 0,
+  "ManaLeechAmountCritMin": 0,
+  "ManaLeechAmountHitAvg": 0,
+  "ManaLeechAmountHitMax": 0,
+  "ManaLeechAmountHitMin": 0,
+  "ManaLeechAmountInstant": 0,
+  "ManaLeechAmountPerHit": 0,
+  "ManaLeechAmountTotal": 0,
+  "ManaLeechBaseEffective": 0,
+  "ManaLeechBaseMax": 0,
+  "ManaLeechBaseMin": 0,
+  "ManaLeechCritActiveChance": 0,
+  "ManaLeechDuration": 1,
+  "ManaLeechFromChaos": 0,
+  "ManaLeechFromCold": 0,
+  "ManaLeechFromFire": 0,
+  "ManaLeechFromLightning": 0,
+  "ManaLeechFromPhysical": 0,
+  "ManaLeechGainRate": 0,
+  "ManaLeechInstances": 0,
+  "ManaLeechInstantProportion": 0.12,
+  "ManaLeechRateInstant": 0,
+  "ManaLeechRateOverTime": 0,
+  "ManaLeechRateTotal": 0,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 0,
+  "MovementSpeedWhileUsingSkill": 0.3,
+  "MovementSpeedWhileUsingSkillPercent": 30
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

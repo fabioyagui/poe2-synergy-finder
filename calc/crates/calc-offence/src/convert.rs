@@ -155,7 +155,10 @@ pub fn convert(m: &PobMod, value: Option<f64>, source: &str, dist: f64) -> Conve
                 } else {
                     tag_str(tag, "stat").map(|s| s.to_string())
                 };
-                let (name, threshold) = match (name, tag_num(tag, "threshold")) {
+                // `RefractionMinimumValour`: nada no PoB 0.27.0 escreve este multiplicador, então o limiar vale 0.
+                let threshold = tag_num(tag, "threshold")
+                    .or_else(|| (tag_str(tag, "thresholdVar") == Some("RefractionMinimumValour")).then_some(0.0));
+                let (name, threshold) = match (name, threshold) {
                     (Some(n), Some(t)) => (n, t),
                     _ => return skip(" (limiar variável)"),
                 };

@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Minion Death",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 137.24090909091,
+  "CombinedDPS": 137.24090909091,
+  "CritChance": 9,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 40,
+  "Speed": 0.90909090909091,
+  "Time": 1.1,
+  "TotalDPS": 137.24090909091
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

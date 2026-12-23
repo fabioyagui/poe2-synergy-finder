@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Duelist",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nShortsword\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Perforate",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 1.8339706426056,
+  "CombinedAvg": 3.6954508448504,
+  "CombinedDPS": 3.6954508448504,
+  "CritChance": 4.65,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "LifeCost": 0,
+  "ManaCost": 12,
+  "Speed": 2.015,
+  "TotalDPS": 3.6954508448504,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

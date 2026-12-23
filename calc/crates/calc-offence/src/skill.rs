@@ -6,9 +6,11 @@
 use crate::convert::{convert, Converted};
 use crate::db::{cfg_num, round};
 use calc_core::{
-    ActorId, ActorKind, Env, GameData, Mod, ModDb, ModKind, Skill, SkillGroup, SkillStatMap, StatId, StatSet,
+    ActorId, ActorKind, Env, GameData, Mod, ModDb, ModKind, PobMod, Skill, SkillGroup, SkillStatMap, StatId, StatSet,
 };
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
+use std::sync::{Arc, Weak};
 
 /// Ordem dos tipos de dano no PoB (`dmgTypeList`): é a ordem dos vetores `[f64; 5]` desta crate.
 pub const DMG: [&str; 5] = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
@@ -85,6 +87,9 @@ pub struct ActiveSkill {
     pub triggered_by: Option<String>,
     /// `activeSkill.fakeHitAilment`: o único ailment que um hit simulado (`fakeHit`) aplica.
     pub fake_hit_ailment: Option<String>,
+    /// `output.GemLevel` do PoB (CalcPerform.lua, "calculate Gem Level of MainSkill"): nível da gem + nível dado por
+    /// supports + nível dado por itens. Só `build_main_skill` preenche.
+    pub gem_level: Option<f64>,
     /// O que a montagem leu e não soube traduzir: (fonte, o quê). `calc_skill` devolve junto.
     pub unmodelled: Vec<(String, String)>,
 }
@@ -361,10 +366,65 @@ fn additional_supports<'a>(data: &'a GameData, name: &str, effect_id: &str) -> V
 /// palavras têm de servir na gem; `:reqStr|reqDex|reqInt` pede que a gem exija mais de 1 desse atributo.
 /// Devolve (nível, qualidade) a somar. Fora: gems corrompidas (`corrupted`) e nomes de variante (`isGemIdSame`).
 pub fn gem_property_bonus(env: &Env, actor: ActorId, skill: &Skill, gem_name: &str) -> (f64, f64) {
-    let data: &GameData = &env.data;
-    let gem = data.skills.gems.values().filter(|g| g.granted_effect_id == skill.id).min_by(|a, b| a.id.cmp(&b.id))
-        .or_else(|| data.skills.gems_named(gem_name).into_iter().next());
-    let Some(gem) = gem else { return (0.0, 0.0) };
+    gem_property_bonus_with(env, actor, &gem_property_stats(env, actor), skill, gem_name)
+}
+
+thread_local! {
+    /// Por `StatId`: o nome começa com `GemProperty:`? O nome de um id não muda, então a resposta fica guardada
+    /// (ler o nome de cada stat do ator a cada gem era o grosso do custo de `gem_property_bonus`).
+    static GEM_PROPERTY_IDS: RefCell<HashMap<StatId, bool>> = RefCell::new(HashMap::new());
+}
+
+/// Os stats `GemProperty:...` que o ator tem, com o nome, na ordem do banco.
+fn gem_property_stats(env: &Env, actor: ActorId) -> Vec<(StatId, String)> {
+    let a = env.actor(actor);
+    GEM_PROPERTY_IDS.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        a.mods
+            .stats()
+            .filter(|s| *memo.entry(*s).or_insert_with(|| s.name().starts_with("GemProperty:")))
+            .map(|s| (s, s.name()))
+            .collect()
+    })
+}
+
+thread_local! {
+    /// (dados de jogo, id do efeito -> nome da gem -> chave da gem em `skills.gems`): a gem de um efeito é procurada
+    /// varrendo todas as gems, e a resposta só depende dos dados.
+    static GEM_OF_SKILL: RefCell<(Weak<GameData>, HashMap<String, HashMap<String, Option<String>>>)> =
+        RefCell::new((Weak::new(), HashMap::new()));
+}
+
+/// A gem de um efeito (`applyGemMods` lê as tags e os atributos dela): a de menor id que concede o efeito, senão a
+/// primeira com o nome dado.
+fn gem_of_skill<'a>(data: &'a Arc<GameData>, skill: &Skill, gem_name: &str) -> Option<&'a calc_core::GemData> {
+    let key = GEM_OF_SKILL.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        if !memo.0.upgrade().is_some_and(|d| Arc::ptr_eq(&d, data)) {
+            *memo = (Arc::downgrade(data), HashMap::new());
+        }
+        if let Some(found) = memo.1.get(&skill.id).and_then(|by_name| by_name.get(gem_name)) {
+            return found.clone();
+        }
+        let found = data
+            .skills
+            .gems
+            .iter()
+            .filter(|(_, g)| g.granted_effect_id == skill.id)
+            .min_by(|a, b| a.1.id.cmp(&b.1.id))
+            .or_else(|| data.skills.gems.iter().filter(|(_, g)| g.name == gem_name).min_by(|a, b| a.1.id.cmp(&b.1.id)))
+            .map(|(k, _)| k.clone());
+        memo.1.entry(skill.id.clone()).or_default().insert(gem_name.to_string(), found.clone());
+        found
+    });
+    data.skills.gems.get(&key?)
+}
+
+fn gem_property_bonus_with(env: &Env, actor: ActorId, props: &[(StatId, String)], skill: &Skill, gem_name: &str) -> (f64, f64) {
+    if props.is_empty() {
+        return (0.0, 0.0);
+    }
+    let Some(gem) = gem_of_skill(&env.data, skill, gem_name) else { return (0.0, 0.0) };
     let tag = |t: &str| gem.tags.iter().any(|x| x == t);
     let name = gem.name.to_lowercase();
     let is_type = |word: &str| -> bool {
@@ -380,9 +440,8 @@ pub fn gem_property_bonus(env: &Env, actor: ActorId, skill: &Skill, gem_name: &s
         }
     };
     let (mut level, mut quality) = (0.0, 0.0);
-    let a = env.actor(actor);
-    for stat in a.mods.stats() {
-        let full = stat.name();
+    for (stat, full) in props {
+        let stat = *stat;
         let Some(rest) = full.strip_prefix("GemProperty:") else { continue };
         let mut parts = rest.splitn(3, ':');
         let (Some(key), Some(words)) = (parts.next(), parts.next()) else { continue };
@@ -421,10 +480,209 @@ pub fn build_active_skill(env: &Env, actor: ActorId, group: &SkillGroup, part: u
 /// (`calcLib.canGrantedEffectSupportActiveSkill`: `activeSkill.summonSkill.skillTypes`), e as `addFlags` do support
 /// não entram (`createActiveSkill`: `addFlags and not summonSkill`). `None` = skill comum.
 pub fn build_active_skill_for(env: &Env, actor: ActorId, group: &SkillGroup, part: u32, summon_types: Option<&HashSet<String>>) -> ActiveSkill {
+    build_impl(env, actor, group, part, summon_types, false)
+}
+
+/// Acréscimo da parte Ataque 3: a skill principal do jogador, com o nível e a qualidade que os supports dão à gem
+/// apoiada ("+1 to Level of Supported Fire Skills", "Supported Skills have +5% Quality"...), como o PoB faz em
+/// `buildActiveSkillModList` ("Apply gem/quality modifiers from support gems", CalcActiveSkill.lua) para toda skill
+/// ativa. `build_active_skill` não aplica: quem monta buffs e minions soma esse nível por conta própria e remonta.
+pub fn build_main_skill(env: &Env, actor: ActorId, group: &SkillGroup, part: u32) -> ActiveSkill {
+    build_impl(env, actor, group, part, None, true)
+}
+
+/// Uma linha `SupportedGemProperty` (Data/SkillStatMap.lua) de um support serve na gem apoiada? Devolve a chave
+/// ("level" ou "quality"); `Err` com a tag que a montagem não sabe conferir. Tags: `GemTag` nas tags da gem
+/// (`ModStore:EvalMod`) e `MultiplierThreshold` de `SupportCount` (supports não escondidos que apoiam a gem).
+fn supported_gem_property(m: &PobMod, gem: Option<&calc_core::GemData>, support_count: f64) -> Result<Option<&'static str>, String> {
+    if m.name != "SupportedGemProperty" || m.kind != "LIST" {
+        return Ok(None);
+    }
+    let value = m.value.as_ref();
+    if value.and_then(|v| v.get("keyword")).and_then(|k| k.as_str()) != Some("grants_active_skill") {
+        return Ok(None);
+    }
+    let key = match value.and_then(|v| v.get("key")).and_then(|k| k.as_str()) {
+        Some("level") => "level",
+        Some("quality") => "quality",
+        other => return Err(format!("SupportedGemProperty com chave {other:?}")),
+    };
+    let has = |t: &str| gem.is_some_and(|g| g.tags.iter().any(|x| x.eq_ignore_ascii_case(t)));
+    for tag in &m.tags {
+        let neg = tag.get("neg").and_then(|n| n.as_bool()).unwrap_or(false);
+        let ok = match tag.get("type").and_then(|t| t.as_str()) {
+            Some("GemTag") => {
+                let found = match tag.get("gemTagList").and_then(|l| l.as_array()) {
+                    Some(list) => list.iter().filter_map(|t| t.as_str()).any(has),
+                    None => tag.get("gemTag").and_then(|t| t.as_str()).is_some_and(has),
+                };
+                found != neg
+            }
+            Some("MultiplierThreshold") if tag.get("var").and_then(|v| v.as_str()) == Some("SupportCount") => {
+                let Some(threshold) = tag.get("threshold").and_then(|t| t.as_f64()) else {
+                    return Err("SupportedGemProperty: MultiplierThreshold sem threshold fixo".to_string());
+                };
+                let flag = |k: &str| tag.get(k).and_then(|b| b.as_bool()).unwrap_or(false);
+                if flag("equals") {
+                    support_count == threshold
+                } else if flag("upper") {
+                    support_count <= threshold
+                } else {
+                    support_count >= threshold
+                }
+            }
+            other => return Err(format!("SupportedGemProperty com tag {other:?}")),
+        };
+        if !ok {
+            return Ok(None);
+        }
+    }
+    Ok(Some(key))
+}
+
+/// Uma montagem guardada: os dados de jogo de onde saiu, os bônus de nível/qualidade de gem que ela pediu (na ordem)
+/// com a resposta de cada um, e a skill pronta.
+struct CachedSkill {
+    data: Weak<GameData>,
+    bonuses: Vec<(String, String, (f64, f64))>,
+    skill: ActiveSkill,
+}
+
+thread_local! {
+    static SKILL_CACHE: RefCell<HashMap<String, Vec<CachedSkill>>> = RefCell::new(HashMap::new());
+}
+
+/// Teto de chaves guardadas (uma busca em massa troca níveis e gems o tempo todo): ao passar, a tabela é esvaziada.
+const SKILL_CACHE_MAX: usize = 512;
+
+/// `CALC_NO_SKILL_CACHE=1` desliga a tabela de montagens (para medir e para conferir que o resultado é o mesmo).
+fn skill_cache_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("CALC_NO_SKILL_CACHE").map_or(true, |v| v.is_empty() || v == "0"))
+}
+
+/// Monta a skill, reaproveitando a montagem guardada quando tudo de que ela depende é igual.
+///
+/// A montagem só lê do ambiente: os dados de jogo, as duas armas (`weapon_of`), a condição `UsingShield`, o nível do
+/// ator, a distância do inimigo da config e os bônus de nível/qualidade de gem (`GemProperty:` do banco de mods). Os
+/// cinco primeiros entram na chave, junto com o grupo, a parte e os tipos de quem invoca. Os bônus são conferidos de
+/// outro jeito, para as leituras do banco serem as mesmas de uma montagem nova: cada montagem guardada lembra os
+/// bônus que pediu e o que recebeu; ela vale se, pedidos de novo na mesma ordem, todos voltam iguais.
+fn build_impl(env: &Env, actor: ActorId, group: &SkillGroup, part: u32, summon_types: Option<&HashSet<String>>, main: bool) -> ActiveSkill {
+    let weapon1 = weapon_of(env, actor, 1);
+    let weapon2 = weapon_of(env, actor, 2);
+    let props = gem_property_stats(env, actor);
+    if !skill_cache_on() {
+        let mut bonus = |skill: &Skill, gem: &str| gem_property_bonus_with(env, actor, &props, skill, gem);
+        return build_uncached(env, actor, group, part, summon_types, main, weapon1, weapon2, &mut bonus);
+    }
+    use std::fmt::Write;
+    let mut key = String::with_capacity(256);
+    let a = env.actor(actor);
+    let _ = write!(
+        key,
+        "{:p}|{}|{}|{}|{}|{:?}|{}|{:?}|{:?}|",
+        Arc::as_ptr(&env.data),
+        part,
+        main,
+        a.conditions.contains(&StatId::of("UsingShield")),
+        a.level,
+        cfg_num(env, "enemyDistance"),
+        group.enabled,
+        weapon1,
+        weapon2
+    );
+    match summon_types {
+        Some(types) => {
+            let mut sorted: Vec<&String> = types.iter().collect();
+            sorted.sort();
+            let _ = write!(key, "{sorted:?}|");
+        }
+        None => key.push_str("-|"),
+    }
+    for gem in &group.gems {
+        let _ = write!(key, "{:?},{},{},{};", gem.name, gem.level, gem.quality, gem.enabled);
+    }
+    let hit = SKILL_CACHE.with(|cache| {
+        let cache = cache.borrow();
+        let entries = cache.get(&key)?;
+        entries
+            .iter()
+            .filter(|e| e.data.upgrade().is_some_and(|d| Arc::ptr_eq(&d, &env.data)))
+            .find(|e| {
+                e.bonuses.iter().all(|(skill_id, gem, expected)| {
+                    env.data.skill(skill_id).is_some_and(|skill| gem_property_bonus_with(env, actor, &props, skill, gem) == *expected)
+                })
+            })
+            .map(|e| e.skill.clone())
+    });
+    if let Some(skill) = hit {
+        return skill;
+    }
+    let mut bonuses: Vec<(String, String, (f64, f64))> = Vec::new();
+    let mut bonus = |skill: &Skill, gem: &str| {
+        let value = gem_property_bonus_with(env, actor, &props, skill, gem);
+        bonuses.push((skill.id.clone(), gem.to_string(), value));
+        value
+    };
+    let skill = build_uncached(env, actor, group, part, summon_types, main, weapon1, weapon2, &mut bonus);
+    SKILL_CACHE.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if cache.len() >= SKILL_CACHE_MAX {
+            cache.clear();
+        }
+        let entries = cache.entry(key).or_default();
+        entries.retain(|e| e.data.upgrade().is_some_and(|d| Arc::ptr_eq(&d, &env.data)));
+        if entries.len() >= 8 {
+            entries.clear();
+        }
+        entries.push(CachedSkill { data: Arc::downgrade(&env.data), bonuses, skill: skill.clone() });
+    });
+    skill
+}
+
+/// `addBestSupport` (CalcSetup.lua): do mesmo support fica a cópia de maior nível (depois, maior qualidade), e de
+/// dois supports da mesma `gemFamily` fica o que vem depois no grupo. (`plusVersionOf` não existe nos dados 1.0.)
+fn best_supports<'a>(supports: Vec<(&'a Skill, &'a calc_core::Gem)>) -> Vec<(&'a Skill, &'a calc_core::Gem)> {
+    let mut applied: Vec<(&Skill, &calc_core::Gem)> = Vec::with_capacity(supports.len());
+    for (s, g) in supports {
+        let mut add = true;
+        for slot in applied.iter_mut() {
+            let (other, other_gem) = *slot;
+            if s.id == other.id {
+                add = false;
+                if g.level > other_gem.level || (g.level == other_gem.level && g.quality > other_gem.quality) {
+                    *slot = (s, g);
+                }
+                break;
+            } else if s.gem_family.iter().any(|f| other.gem_family.contains(f)) {
+                add = false;
+                *slot = (s, g);
+            }
+        }
+        if add {
+            applied.push((s, g));
+        }
+    }
+    applied
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_uncached(
+    env: &Env,
+    actor: ActorId,
+    group: &SkillGroup,
+    part: u32,
+    summon_types: Option<&HashSet<String>>,
+    main: bool,
+    weapon1: Option<WeaponData>,
+    weapon2: Option<WeaponData>,
+    bonus: &mut dyn FnMut(&Skill, &str) -> (f64, f64),
+) -> ActiveSkill {
     let data: &GameData = &env.data;
     let mut out = ActiveSkill { part: part.max(1), ..ActiveSkill::default() };
-    out.weapon1 = weapon_of(env, actor, 1);
-    out.weapon2 = weapon_of(env, actor, 2);
+    out.weapon1 = weapon1;
+    out.weapon2 = weapon2;
 
     let mut active = None;
     let mut supports = Vec::new();
@@ -453,10 +711,11 @@ pub fn build_active_skill_for(env: &Env, actor: ActorId, group: &SkillGroup, par
             return out;
         }
     };
+    let mut supports = best_supports(supports);
     out.id = skill.id.clone();
     out.name = skill.name.clone();
     // Acréscimo da parte Itens 2: "+N to Level of all ... Skills" (`applyGemMods` de CalcSetup.lua).
-    let (level_bonus, quality_bonus) = gem_property_bonus(env, actor, skill, &gem.name);
+    let (level_bonus, quality_bonus) = bonus(skill, &gem.name);
     out.level = valid_level(skill, (gem.level as f64 + level_bonus).max(0.0) as u32);
     out.quality = (gem.quality as f64 + quality_bonus).max(0.0) as u32;
     out.custom_logic = skill.has_custom_logic.clone();
@@ -511,7 +770,7 @@ pub fn build_active_skill_for(env: &Env, actor: ActorId, group: &SkillGroup, par
             if s.is_trigger && out.triggered_by.is_none() {
                 out.triggered_by = Some(s.id.clone());
             }
-            let (level_bonus, quality_bonus) = gem_property_bonus(env, actor, s, &g.name);
+            let (level_bonus, quality_bonus) = bonus(s, &g.name);
             let level = valid_level(s, (g.level as f64 + level_bonus).max(0.0) as u32);
             let quality = (g.quality as f64 + quality_bonus).max(0.0) as u32;
             out.supports.push(SupportRef { id: s.id.clone(), name: s.name.clone(), level, quality });
@@ -597,6 +856,87 @@ pub fn build_active_skill_for(env: &Env, actor: ActorId, group: &SkillGroup, par
     let actor_level = env.actor(actor).level as f64;
     // CalcActiveSkill.lua: `effectiveRange = configInput.enemyDistance or configPlaceholder.enemyDistance` (20).
     let dist = cfg_num(env, "enemyDistance").unwrap_or(20.0);
+    // "Apply gem/quality modifiers from support gems" (`getSourceGemPropertyInfo`): os `SupportedGemProperty` dos
+    // supports aceitos somam ao nível e à qualidade da gem ativa, antes de os stats dela serem lidos.
+    let mut support_handled = false;
+    if main {
+        let gem_data = gem_of_skill(&env.data, skill, &gem.name);
+        let is_support_gem = gem_data.is_some_and(|g| g.tags.iter().any(|t| t == "support"));
+        if gem_data.is_some() && !is_support_gem {
+            support_handled = true;
+            // `supportEffect.isSupporting[sourceGem]`: conta o support que apoia qualquer efeito ativo da mesma gem
+            // (a munição e o tiro de uma skill de crossbow, a invocação e o comando de um minion).
+            let mut property_effects: Vec<(&Skill, u32, u32)> = effects.clone();
+            let others: Vec<&Skill> = gem_data
+                .map(|g| g.additional_granted_effect_ids.iter().chain(std::iter::once(&g.granted_effect_id)))
+                .into_iter()
+                .flatten()
+                .filter_map(|id| data.skill(id))
+                .filter(|e| !e.support && e.id != skill.id)
+                .collect();
+            if !others.is_empty() && !skill.cannot_be_supported {
+                for (s, g) in supports.iter().filter(|(s, _)| !effects.iter().any(|(e, _, _)| e.id == s.id)) {
+                    let supports_other = others.iter().any(|e| {
+                        if e.cannot_be_supported {
+                            return false;
+                        }
+                        let mut types: HashSet<String> = e.skill_types.iter().cloned().collect();
+                        loop {
+                            let before = types.len();
+                            for (x, _) in supports.iter() {
+                                if can_support(x, &types) {
+                                    types.extend(x.add_skill_types.iter().cloned());
+                                }
+                            }
+                            if types.len() == before {
+                                break;
+                            }
+                        }
+                        can_support(s, &types)
+                    });
+                    if supports_other {
+                        let (level_bonus, quality_bonus) = bonus(s, &g.name);
+                        let level = valid_level(s, (g.level as f64 + level_bonus).max(0.0) as u32);
+                        property_effects.push((s, level, (g.quality as f64 + quality_bonus).max(0.0) as u32));
+                    }
+                }
+            }
+            let support_count = property_effects.iter().filter(|(s, _, _)| !s.hidden).count() as f64;
+            let (mut add_level, mut add_quality) = (0.0, 0.0);
+            for (s, level, quality) in &property_effects {
+                let src = format!("Skill:{}", s.id);
+                for support_set in &s.stat_sets {
+                    for (stat, value) in instance_stats(data, s, support_set, *level, *quality, actor_level) {
+                        let Some(map) = stat_map(data, s, support_set, stat) else { continue };
+                        let mod_value = extra_num(map, "value")
+                            .unwrap_or(value * map.mult.unwrap_or(1.0) / map.div.unwrap_or(1.0) + extra_num(map, "base").unwrap_or(0.0));
+                        for m in &map.mods {
+                            match supported_gem_property(m, gem_data, support_count) {
+                                Ok(Some("level")) => {
+                                    add_level += mod_value;
+                                    out.mods.add(Mod::new(StatId::of("GemSupportLevel"), ModKind::Base, mod_value, &src));
+                                }
+                                Ok(Some(_)) => {
+                                    add_quality += mod_value;
+                                    out.mods.add(Mod::new(StatId::of("GemSupportQuality"), ModKind::Base, mod_value, &src));
+                                }
+                                Ok(None) => {}
+                                Err(why) => out.unmodelled.push((src.clone(), format!("{stat}: {why}"))),
+                            }
+                        }
+                    }
+                }
+            }
+            // output.GemLevel: nível da gem + supports + itens, sem prender aos níveis que a skill tem.
+            out.gem_level = Some((gem.level as f64 + add_level + level_bonus).max(1.0));
+            if add_level != 0.0 {
+                out.level = valid_level(skill, (out.level as f64 + add_level).max(0.0) as u32);
+            }
+            if add_quality != 0.0 {
+                out.quality = (out.quality as f64 + add_quality).max(0.0) as u32;
+            }
+        }
+    }
     for ((s, level, quality), gem_name) in effects.iter().zip(&effect_gems) {
         let src = format!("Skill:{}", s.id);
         for support_set in &s.stat_sets {
@@ -638,6 +978,14 @@ pub fn build_active_skill_for(env: &Env, actor: ActorId, group: &SkillGroup, par
     out.mods.add(Mod::new(StatId::of("GemLevel"), ModKind::Base, out.level as f64, "Max Level"));
     out.mods.add(Mod::new(StatId::of("GemQuality"), ModKind::Base, out.quality as f64, "Gem Quality"));
     merge_stat_set(data, skill, set, out.level, out.quality, actor_level, &source, &mut out, true, dist);
+    if support_handled {
+        // As linhas `SupportedGemProperty` já foram aplicadas acima: saem dos avisos da montagem.
+        out.unmodelled.retain(|(_, what)| !what.contains("SupportedGemProperty"));
+        // `skillData.inheritsGemLevel`: a skill mostra só o nível da própria gem.
+        if out.data(StatId::of("inheritsGemLevel")).is_some() {
+            out.gem_level = Some((gem.level as f64).max(1.0));
+        }
+    }
 
     // grantedEffectLevel: a linha da skill com a do statSet por cima.
     let row = skill.level(out.level);

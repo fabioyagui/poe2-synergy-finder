@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "conditionEnemyChilled": true,
+   "conditionEnemyChilledEffect": 45,
+   "customMods": "Your Chills can Slow targets by up to a maximum of 35%",
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "override",
+    "source": "Custom",
+    "stat": "ChillMax",
+    "value": 35
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 60.495,
+  "CombinedDPS": 54.995454545455,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "CurrentChill": 35,
+  "CurrentShock": 0,
+  "HitChance": 100,
+  "MaximumChill": 35,
+  "MaximumShock": 100,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 54.995454545455,
+  "enemySkillTime": 1.0769230769231
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

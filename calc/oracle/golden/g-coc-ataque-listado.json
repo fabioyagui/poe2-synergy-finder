@@ -1,0 +1,62 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Falling Thunder",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Critical",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 120.445,
+  "CombinedAvg": 0.074635751666667,
+  "CombinedDPS": 0.074635751666667,
+  "CritChance": 9,
+  "EnergyPerSecond": 0.0684112,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 0.027265333333333,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.00061966666666667,
+  "Speed": 0.00061966666666667,
+  "Time": 1613.7708445401,
+  "TotalDPS": 0.074635751666667,
+  "TriggerTime": 1613.7708445401
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

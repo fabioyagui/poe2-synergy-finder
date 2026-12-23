@@ -47,6 +47,34 @@ fn title(node: &Node) -> String {
     node.attr("title").filter(|t| !t.is_empty()).unwrap_or("sem título").to_string()
 }
 
+/// `set1`/`set2`/`set3` de um `<Skill>` como `SkillsTab:LoadSkill` os lê: `Some(false)` só quando o grupo está
+/// desligado para o conjunto. Sem `set3` no XML, o PoB o desliga se `set1` ou `set2` estiver desligado.
+fn group_sets(group: &Node) -> [Option<bool>; 3] {
+    let flag = |name: &str| group.attr(name).map(|v| v == "true");
+    let (one, two) = (flag("set1"), flag("set2"));
+    let three = match flag("set3") {
+        Some(v) => Some(v),
+        None if one == Some(false) || two == Some(false) => Some(false),
+        None => None,
+    };
+    [one, two, three]
+}
+
+/// `SkillsTab:GetSocketGroupWeaponSet` para o grupo principal: o conjunto ativo se o grupo pode ser usado nele,
+/// senão o primeiro conjunto em que pode.
+fn main_group_weapon_set(root: &Node, b: &Node, active: u32) -> u32 {
+    let Some(skills) = root.child("Skills") else { return active };
+    let (set, _) = active_set(skills, "SkillSet", skills.attr("activeSkillSet"));
+    let groups: Vec<&Node> = set.unwrap_or(skills).all("Skill").filter(|g| !is_true(g, "removed")).collect();
+    let main = num(b, "mainSocketGroup").map(|n| n as usize).unwrap_or(1).clamp(1, groups.len().max(1));
+    let Some(group) = groups.get(main - 1) else { return active };
+    let sets = group_sets(group);
+    if sets[active as usize - 1] != Some(false) {
+        return active;
+    }
+    (1..=3u32).find(|s| sets[*s as usize - 1] != Some(false)).unwrap_or(active)
+}
+
 /// Texto do `<Item>` como o PoB o lê: sem a indentação do XML, uma linha por linha do item.
 fn item_text(node: &Node) -> String {
     node.text.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("\n")
@@ -144,9 +172,14 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                                             build.attribute_choices.insert(id, key.to_string());
                                         }
                                     }
+                                } else if let ("VariantOverride", Some(node), Some(effect)) =
+                                    (o.name.as_str(), num(o, "nodeId"), num(o, "effectId"))
+                                {
+                                    // Variante de nó (Bannerlord, Tattoos...): `PassiveNode::options` tem o `effectId` como chave.
+                                    build.attribute_choices.insert(node as u32, (effect as u32).to_string());
                                 } else {
                                     warn.push(format!(
-                                        "<Overrides>: <{}> não importado (nó {}; variante de nó não cabe na build)",
+                                        "<Overrides>: <{}> não importado (nó {})",
                                         o.name,
                                         o.attr("nodeId").unwrap_or("?")
                                     ));
@@ -193,7 +226,7 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                     node.attr("variant").unwrap_or("?")
                 ));
             }
-            Some(Item { slot, rarity: rarity_of(&text), text, ..Item::default() })
+            Some(Item { slot, rarity: rarity_of(&text), text, saved: true, ..Item::default() })
         };
         match set {
             None => {
@@ -212,6 +245,16 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                     .map(|n| n as u32)
                     .unwrap_or(if is_true(set, "useSecondWeaponSet") { 2 } else { 1 })
                     .clamp(1, 3);
+                // CalcSetup.lua (`env.weaponSet = ... GetSocketGroupWeaponSet(mainSocketGroup)`): quando o grupo
+                // principal está desligado para o conjunto ativo, o PoB calcula a build inteira (armas, nós de
+                // conjunto de armas) no primeiro conjunto em que o grupo está ligado.
+                let wielded = main_group_weapon_set(root, b, weapon_set);
+                if wielded != weapon_set {
+                    warn.push(format!(
+                        "conjunto de armas {weapon_set} ativo no ItemSet, mas o grupo principal está desligado para ele: como o PoB, a build usa o conjunto {wielded}"
+                    ));
+                    weapon_set = wielded;
+                }
                 let suffix = |n: u32| match n {
                     2 => " Swap",
                     3 => " Set 3",
@@ -316,6 +359,7 @@ pub fn import(root: &Node) -> Result<Imported, String> {
         let holder = set.unwrap_or(skills);
         let mut full_dps = 0;
         let mut removed = 0;
+        let mut other_set_groups: Vec<u32> = Vec::new();
         for group in holder.all("Skill") {
             if is_true(group, "removed") {
                 removed += 1;
@@ -325,6 +369,9 @@ pub fn import(root: &Node) -> Result<Imported, String> {
             let is_main = index == main_group;
             if is_true(group, "includeInFullDPS") {
                 full_dps += 1;
+                // Acréscimo da parte Ataque 3: o grupo entra no Full DPS com a contagem do grupo (`groupCount`).
+                let count = num(group, "groupCount").filter(|c| *c >= 1.0).map(|c| c as u32).unwrap_or(1);
+                build.full_dps.push(calc_core::FullDpsGroup { group: index, count, part: None });
             }
             let mut gem_nodes: Vec<&Node> = group.all("Gem").collect();
             // mainActiveSkill: qual das skills ativas do grupo é a medida. Na build a ativa é a primeira gem.
@@ -416,19 +463,31 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                         ));
                     }
                 }
-                let set_flag = format!("set{weapon_set}");
-                if group.attr(&set_flag) == Some("false") {
+                if group_sets(group)[weapon_set as usize - 1] == Some(false) {
                     warn.push(format!("grupo principal ({index}) está desligado para o conjunto de armas ativo ({weapon_set})"));
                 }
+            } else if out.enabled && group_sets(group)[weapon_set as usize - 1] == Some(false) {
+                // SkillsTab:GetSocketGroupWeaponSet: o grupo usa o primeiro conjunto em que está ligado, e o PoB
+                // calcula as skills dele com as armas desse conjunto. A `Build` não guarda a que conjunto um grupo
+                // pertence: fica o aviso com os grupos.
+                other_set_groups.push(index);
             }
             build.skills.push(out);
             gem_refs.push(group_ids);
+        }
+        if !other_set_groups.is_empty() {
+            let list: Vec<String> = other_set_groups.iter().map(u32::to_string).collect();
+            warn.push(format!(
+                "{} grupos de skill ligados só a outro conjunto de armas que não o ativo ({weapon_set}): {} (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
+                other_set_groups.len(),
+                list.join(", ")
+            ));
         }
         if removed > 0 {
             warn.push(format!("{removed} grupos de skill marcados como removidos (skills de item apagadas pelo autor) não importados"));
         }
         if full_dps > 0 {
-            warn.push(format!("{full_dps} grupos marcados para o Full DPS: a build mede só o grupo principal"));
+            warn.push(format!("{full_dps} grupos marcados para o Full DPS: contagem pelo groupCount do grupo (o count e o skillPart de cada gem não são lidos)"));
         }
     } else {
         warn.push("build sem <Skills>".to_string());

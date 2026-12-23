@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Ring 2",
+    "text": "Rarity: RARE\nSpirit Nail\nSapphire Ring\nUnique ID: 2dfc18a1efbdad975dfec1edb0482da9af77fe0bbad914d6828521684701cfe6\nCrafted: true\nPrefix: {range:0.053}IncreasedLife8\nPrefix: {range:0.5}AddedLightningDamage1\nPrefix: {range:0,0.666667}AddedFireDamage3\nSuffix: {range:0.678}LifeLeech3\nSuffix: {range:0.487}LifeRegeneration6\nSuffix: {range:0}LifeGainedFromEnemyDeath2\nItem Level: 81\nLevelReq: 43\nImplicits: 1\n{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}{range:0.3}+(20-30)% to Cold Resistance\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 6 to 12 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,lightning,attack}{prefix}{range:0.5}Adds 1 to (4-6) Lightning damage to Attacks\n{tags:resource,life}{prefix}{range:0.052632}+(120-139) to maximum Life\n{tags:flat_life_regen,resource,life}{suffix}{range:0.487179}(9.1-13) Life Regeneration per second\n{tags:resource,life,physical,attack}{suffix}{range:0.677778}Leech (7-7.9)% of Physical Attack Damage as Life\n{tags:resource,life}{suffix}{range:0}Gain (7-9) Life per enemy killed\n"
+   }
+  ],
+  "level": 85
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -37,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1187,
+  "LifeRegenRecovery": 11,
+  "LightningResist": -60,
+  "Mana": 384,
+  "Spirit": 0,
+  "Str": 15,
+  "StunThreshold": 1187
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

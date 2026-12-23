@@ -1,0 +1,416 @@
+[
+ {
+  "name": "g-ailment-freeze",
+  "nota": "Arc nível 14 na Cast on Elemental Ailment nível 14; origem Ice Nova nível 14 (Freeze); inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Elemental Ailment",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-ailment-shock",
+  "nota": "Ice Nova nível 14 na Cast on Elemental Ailment nível 14; origem Arc nível 14 (Shock); inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Elemental Ailment",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-ailment-ignite",
+  "nota": "Arc nível 14 na Cast on Elemental Ailment nível 14; origem Firebolt nível 14 (Ignite); inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Firebolt",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Elemental Ailment",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-ailment-chefe",
+  "nota": "Arc nível 14 na Cast on Elemental Ailment nível 14; origem Ice Nova nível 14; inimigo Boss nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Elemental Ailment",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-invocation-freeze",
+  "nota": "Arc nível 14 na Elemental Invocation nível 14 (guarda Energy; a taxa é limitada pela recarga da Invocation); origem Ice Nova nível 14; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Invocation",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TriggerRateCap"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-invocation-capacitor",
+  "nota": "Arc nível 14 na Elemental Invocation nível 14 com Energy Capacitor (Energy máxima); origem Ice Nova nível 14; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Invocation",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Energy Capacitor",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TriggerRateCap"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-invocation-comet",
+  "nota": "Comet nível 14 na Elemental Invocation nível 14; origem Arc nível 14 (Shock); inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Comet",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Elemental Invocation",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TriggerRateCap"
+  ],
+  "abs": 1e-09
+ }
+]

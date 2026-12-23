@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 80,
+  "minions": [
+   {
+    "gem": 1,
+    "group": 1,
+    "minion": "FireDjinn",
+    "skill": 5
+   }
+  ],
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Ruzhan, the Blazing Sword"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 283.74901180602,
+  "CombinedAvg": 70.479138550925,
+  "CombinedDPS": 70.603890963867,
+  "Cooldown": 4.026,
+  "Speed": 0.24838549428713,
+  "TotalDPS": 70.479138550925,
+  "TotalDotDPS": 0.12475241294195,
+  "WithBleedDPS": 70.479138550925,
+  "WithIgniteDPS": 70.603890963867,
+  "WithPoisonDPS": 70.479138550925
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

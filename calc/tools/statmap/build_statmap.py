@@ -398,8 +398,10 @@ class Builder:
                 if "stats" not in opt:
                     continue  # opção que só troca nome ou moldura
                 key = opt.get("_key") or ATTRIBUTE_KEYS.get(opt.get("name"), opt.get("name"))
-                if kind != "attribute" and "_key" not in opt:
-                    continue  # escolha de variante (isMultipleChoiceVariant): o motor ainda não tem onde guardar a escolha
+                if node.get("isMultipleChoiceVariant") and "effectId" in opt:
+                    key = str(opt["effectId"])  # a escolha vem do `<VariantOverride effectId>` do PoB
+                elif kind != "attribute" and "_key" not in opt:
+                    continue
                 if "_key" in opt and split_lines(opt["stats"]) == split_lines(node.get("stats", [])):
                     continue  # a classe troca só o nome ou o ícone
                 stats = self.passives.get(str(opt.get("id")), {}).get("stats", {})

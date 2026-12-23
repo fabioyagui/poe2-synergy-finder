@@ -1,0 +1,20 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Flask 1",
+    "text": "Rarity: Magic\nTeste Ultimate Life Flask\nUltimate Life Flask\n--------\nItem Level: 80\n--------\n48% increased Amount Recovered\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Life": 766,
+  "LifeFlask1MaxCharges": 75,
+  "LifeFlaskRecovery": 1633.92,
+  "Mana": 284
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

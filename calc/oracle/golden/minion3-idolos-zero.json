@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Companions deal 10% increased damage per Idol in your Equipment"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "inc",
+    "per": {
+     "div": 1,
+     "stat": "Owner:Multiplier:IdolsInEquipment"
+    },
+    "source": "Custom",
+    "stat": "Damage",
+    "target": "minion",
+    "value": 10,
+    "when": [
+     {
+      "flag": "SummonSkillType:CreatesCompanion"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 19.425,
+  "CritChance": 5,
+  "HitChance": 100,
+  "Speed": 1.25,
+  "TotalDPS": 24.28125
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

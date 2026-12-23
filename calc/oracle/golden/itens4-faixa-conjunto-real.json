@@ -1,0 +1,54 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Gloves",
+    "text": "Rarity: RARE\nCataclysm Fingers\nTitan Mitts\nArmour: 268\nUnique ID: c0eb309cbb1b0019e22865032204e861997facd6f6478adad455fdd6952ca1c9\nCrafted: true\nPrefix: {range:0.4}LocalIncreasedPhysicalDamageReductionRating4\nPrefix: {range:0,0.5}AddedColdDamage5\nPrefix: {range:1,0.2}AddedFireDamage6\nSuffix: {range:0.867}ManaLeech3\nSuffix: {range:0.75}LightningResist7\nSuffix: {range:0}IncreasedAttackSpeed3\nItem Level: 76\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 54\nImplicits: 3\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n{tags:defences,armour}{prefix}{range:0.4}+(78-98) to Armour\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 16 to 22 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,cold,attack}{prefix}Adds 9 to 16 Cold damage to Attacks\n{tags:attack,speed}{suffix}{range:0}(11-13)% increased Attack Speed\n{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{suffix}{range:0.75}+(36-40)% to Lightning Resistance\n{tags:resource,mana,physical,attack}{suffix}{range:0.866667}Leech (6-6.9)% of Physical Attack Damage as Mana\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: UNIQUE\nAegis Aurora\nDeified Crest Shield\nArmour: 338\nEnergy Shield: 93\nUnique ID: 3305b07bf4b1c6a745228a9ffca009ff97869301881fffba135a0e3d628c9855\nItem Level: 79\nQuality: 0\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 61\nImplicits: 4\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\nGrants Skill: Raise Shield\n{tags:defences,armour,energy_shield}{range:0.22}(200-300)% increased Armour and Energy Shield\n{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}+5% to Maximum Cold Resistance\n{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}{range:0.2}+(15-25)% to all Elemental Resistances\n{tags:block,defences,energy_shield}Recover Energy Shield equal to 2% of Armour over 4 seconds when you Block\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nFate Nail\nRuby Ring\nUnique ID: 2c748f4aa0506d07ecadedea568d4735a0ff4ea5eb840a3351a3f1d76998b94a\nCrafted: true\nPrefix: {range:1,0.333333}AddedFireDamage3\nPrefix: {range:0.105}IncreasedLife6\nPrefix: {range:0}LightningDamagePercent2\nSuffix: {range:0}FireResist4\nSuffix: {range:0}ItemFoundRarityIncrease3\nSuffix: {range:1}AllResistances2\nCatalyst: Xoph's\nCatalystQuality: 10\nItem Level: 47\nLevelReq: 32\nImplicits: 1\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}{range:0.8}+(20-30)% to Fire Resistance\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 8 to 11 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,lightning}{prefix}{range:0}(13-17)% increased Lightning Damage\n{tags:resource,life}{prefix}{range:0.105263}+(80-99) to maximum Life\n{tags:drop}{suffix}{range:0}(15-18)% increased Rarity of Items found\n{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}{suffix}{range:1}+(6-8)% to all Elemental Resistances\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}{suffix}{range:0}+(21-25)% to Fire Resistance\n"
+   },
+   {
+    "slot": "Ring 2",
+    "text": "Rarity: RARE\nSpirit Nail\nSapphire Ring\nUnique ID: 2dfc18a1efbdad975dfec1edb0482da9af77fe0bbad914d6828521684701cfe6\nCrafted: true\nPrefix: {range:0.053}IncreasedLife8\nPrefix: {range:0.5}AddedLightningDamage1\nPrefix: {range:0,0.666667}AddedFireDamage3\nSuffix: {range:0.678}LifeLeech3\nSuffix: {range:0.487}LifeRegeneration6\nSuffix: {range:0}LifeGainedFromEnemyDeath2\nItem Level: 81\nLevelReq: 43\nImplicits: 1\n{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}{range:0.3}+(20-30)% to Cold Resistance\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 6 to 12 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,lightning,attack}{prefix}{range:0.5}Adds 1 to (4-6) Lightning damage to Attacks\n{tags:resource,life}{prefix}{range:0.052632}+(120-139) to maximum Life\n{tags:flat_life_regen,resource,life}{suffix}{range:0.487179}(9.1-13) Life Regeneration per second\n{tags:resource,life,physical,attack}{suffix}{range:0.677778}Leech (7-7.9)% of Physical Attack Damage as Life\n{tags:resource,life}{suffix}{range:0}Gain (7-9) Life per enemy killed\n"
+   },
+   {
+    "slot": "Belt",
+    "text": "Rarity: RARE\nTempest Leash\nLinen Belt\nCharm Slots: 2\nUnique ID: ce7be2c54aa4821b28158e87ce90ec4fe16eca0603ea1b51e79528011118f586\nCrafted: true\nPrefix: {range:0.105}IncreasedLife10\nPrefix: {range:0}BeltFlaskLifeRecoveryRate4\nPrefix: {range:0.8}BeltIncreasedCharmDuration4\nSuffix: {range:0.022}StunThreshold9\nSuffix: {range:1}Strength8\nSuffix: {range:0.5}ColdResist7\nItem Level: 77\nLevelReq: 59\nImplicits: 2\n{tags:charm}Has 2 Charm Slots\n{tags:flask,resource,mana}{range:0}(30-40)% increased Mana Recovery from Flasks\n{tags:resource,life}{prefix}{range:0.105263}+(160-179) to maximum Life\n{tags:flask,resource,life}{prefix}{range:0}(23-28)% increased Flask Life Recovery rate\n{tags:charm}{prefix}{range:0.8}(22-27)% increased Charm Effect Duration\n{tags:attribute}{suffix}{range:1}+(31-33) to Strength\n{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}{suffix}{range:0.5}+(36-40)% to Cold Resistance\n{suffix}{range:0.021739}+(207-253) to Stun Threshold\n"
+   },
+   {
+    "slot": "Flask 1",
+    "text": "Rarity: MAGIC\nCompact Transcendent Life Flask of the Medic\nUnique ID: 87970c01e812b96c7d44155096399ec49f9f03cb2f44aafc1c5ff33fa946fc90\nCrafted: true\nPrefix: {range:0.5}FlaskIncreasedRecoveryAmount2_\nSuffix: {range:0}FlaskChanceRechargeOnKill1\nItem Level: 54\nQuality: 0\nLevelReq: 50\nImplicits: 0\n{tags:flask}{prefix}{range:0.5}(46-50)% increased Amount Recovered\n{tags:flask}{suffix}{range:0}(21-25)% Chance to gain a charge when you kill an enemy\n"
+   }
+  ],
+  "level": 85
+ },
+ "fields": {
+  "Armour": 606,
+  "BlockChance": 25,
+  "ChaosResist": 0,
+  "ColdResist": 26,
+  "Dex": 7,
+  "EnergyShield": 93,
+  "Evasion": 7,
+  "FireResist": 18,
+  "Int": 7,
+  "Life": 1545,
+  "LifeFlask1MaxCharges": 75,
+  "LifeFlaskRecovery": 1243.2,
+  "LifeRegenRecovery": 11,
+  "LightningResist": 4,
+  "Mana": 384,
+  "Spirit": 0,
+  "Str": 72,
+  "StunThreshold": 1753
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

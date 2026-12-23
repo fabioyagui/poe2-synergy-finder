@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Flicker Strike",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageBurstDamage": 22.704945468556,
+  "AverageBurstHits": 1,
+  "AverageDamage": 22.704945468556,
+  "CombinedAvg": 14.758214554561,
+  "CombinedDPS": 14.758214554561,
+  "CritChance": 12.09,
+  "CritMultiplier": 2,
+  "HitChance": 93,
+  "LifeCost": 0,
+  "ManaCost": 36,
+  "Speed": 0.65,
+  "TotalDPS": 14.758214554561,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

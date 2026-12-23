@@ -3,7 +3,8 @@
 //! vs dots") e as funções `calcLifeHitPoolWithLossPrevention`, `calcs.reducePoolsByDamage`, `numberOfHitsToDie`,
 //! `damageMitigationMultiplierForType` e `calcs.takenHitFromDamage` do mesmo arquivo.
 //!
-//! Fora daqui (não escrito): recoup ao longo do tempo, "degen" do Petrified Blood, recuperação líquida, PvP e degens.
+//! Também o recoup ao longo do tempo ("recoup"), o "degen" do Petrified Blood e a recuperação líquida do mesmo
+//! trecho. Fora daqui (não escrito): PvP e degens.
 use crate::block::{each_dmg, is_elemental};
 use crate::db::{base, cfg_bool, cfg_num, flag, inc, max_mod, misc, over, round, val};
 use crate::taken::{armour_reduction_f, category, ids as taken_ids, shift_table, Category};
@@ -26,6 +27,7 @@ struct Ids {
     o_total_hit_pool: [StatId; 5],
     o_max_hit: [StatId; 5],
     o_dot_ehp: [StatId; 5],
+    o_recoupable: [StatId; 5],
 }
 
 fn ids() -> &'static Ids {
@@ -46,6 +48,7 @@ fn ids() -> &'static Ids {
         o_total_hit_pool: each_dmg(|d| format!("{d}TotalHitPool")),
         o_max_hit: each_dmg(|d| format!("{d}MaximumHitTaken")),
         o_dot_ehp: each_dmg(|d| format!("{d}DotEHP")),
+        o_recoupable: each_dmg(|d| format!("{d}RecoupableDamageTaken")),
     })
 }
 
@@ -109,6 +112,11 @@ struct Pools {
     life: f64,
     overkill: f64,
     hit_pool_remaining: f64,
+    /// `damageTakenThatCanBeRecouped`: dano que chegou ao jogador depois dos aliados, por tipo, somado hit a hit.
+    recoupable: [f64; 5],
+    /// `LifeLossLostOverTime` e `LifeBelowHalfLossLostOverTime`: perda de Life adiada.
+    loss_over_time: f64,
+    below_half_loss_over_time: f64,
 }
 
 impl Ctx {
@@ -131,6 +139,9 @@ impl Ctx {
             life: self.life_recoverable,
             overkill: 0.0,
             hit_pool_remaining: 0.0,
+            recoupable: [0.0; 5],
+            loss_over_time: 0.0,
+            below_half_loss_over_time: 0.0,
         }
     }
 }
@@ -159,6 +170,8 @@ fn reduce_pools(c: &Ctx, mut p: Pools, damage: &[Option<f64>; 5]) -> Pools {
                 }
             }
         }
+        // O que os aliados levaram antes não conta como dano que o jogador recebeu.
+        p.recoupable[i] += rem;
         if p.aegis[i] > 0.0 {
             let t = rem.min(p.aegis[i]);
             p.aegis[i] -= t;
@@ -229,13 +242,20 @@ fn reduce_pools(c: &Ctx, mut p: Pools, damage: &[Option<f64>; 5]) -> Pools {
                 let split = rem.min(pool_above);
                 let lost = split * (1.0 - prevent);
                 rem -= split;
+                p.loss_over_time += split * prevent;
                 p.life -= lost;
                 if p.life <= half {
-                    rem -= rem * prevent;
-                    rem -= rem * prevent_below;
+                    let unspecific = rem * prevent;
+                    p.loss_over_time += unspecific;
+                    rem -= unspecific;
+                    let specific = rem * prevent_below;
+                    p.below_half_loss_over_time += specific;
+                    rem -= specific;
                 }
             } else {
-                rem -= rem * c.prevented / 100.0;
+                let t = rem * c.prevented / 100.0;
+                p.loss_over_time += t;
+                rem -= t;
             }
         }
         if p.life > 0.0 {
@@ -276,6 +296,12 @@ struct DamageIn {
     mana_when_hit: f64,
     es_when_hit: f64,
     ward_when_hit: f64,
+    /// `TrackRecoupable` e `TrackLifeLossOverTime`: só valem na chamada de fora (`cycles == 1`).
+    track: bool,
+    /// O que a chamada de fora acumulou (`output[<Tipo>RecoupableDamageTaken]`, `output.LifeLossLostOverTime`...).
+    recoupable: [f64; 5],
+    loss_over_time: f64,
+    below_half_loss_over_time: f64,
 }
 
 /// `numberOfHitsToDie`: reduz as reservas hit a hit, com a aceleração recursiva do PoB.
@@ -334,6 +360,7 @@ fn hits_to_die(c: &Ctx, d: &mut DamageIn) -> f64 {
                 mana_when_hit: d.mana_when_hit,
                 es_when_hit: d.es_when_hit,
                 ward_when_hit: d.ward_when_hit,
+                ..Default::default()
             };
             multiplier = ((hits_to_die(c, &mut sub) - 1.0) * speed_up - 1.0).max(1.0);
             if multiplier == f64::INFINITY {
@@ -343,6 +370,13 @@ fn hits_to_die(c: &Ctx, d: &mut DamageIn) -> f64 {
             d.cycles_ran = true;
         }
         hits += multiplier;
+    }
+    if d.track && d.cycles == 1.0 {
+        for i in 0..5 {
+            d.recoupable[i] += pool.recoupable[i];
+        }
+        d.loss_over_time += pool.loss_over_time;
+        d.below_half_loss_over_time += pool.below_half_loss_over_time;
     }
     if pool.life == 0.0 && d.cycles == 1.0 {
         hits -= pool.overkill / total;
@@ -404,6 +438,8 @@ impl Module for Ehp {
           "EffectiveSpellSuppressionChance", "SpellSuppressionEffect", "AvoidProjectilesChance",
           "AvoidPhysicalDamageChance", "AvoidLightningDamageChance", "AvoidColdDamageChance", "AvoidFireDamageChance", "AvoidChaosDamageChance",
           "anyRecoup", "ConfiguredNotHitChance", "totalEnemyDamageIn",
+          "LifeRecoup", "ManaRecoup", "EnergyShieldRecoup", "LifeRecoveryRateMod", "ManaRecoveryRateMod", "EnergyShieldRecoveryRateMod",
+          "PhysicalTakenDamage",
           "PhysicalDamageReductionMax", "LightningDamageReductionMax", "ColdDamageReductionMax", "FireDamageReductionMax", "ChaosDamageReductionMax",
           "BasePhysicalDamageReductionWhenHit", "BaseLightningDamageReductionWhenHit", "BaseColdDamageReductionWhenHit", "BaseFireDamageReductionWhenHit", "BaseChaosDamageReductionWhenHit",
           "PhysicalEnemyDamageMult", "LightningEnemyDamageMult", "ColdEnemyDamageMult", "FireEnemyDamageMult", "ChaosEnemyDamageMult",
@@ -433,7 +469,14 @@ impl Module for Ehp {
           "PhysicalTotalPool", "LightningTotalPool", "ColdTotalPool", "FireTotalPool", "ChaosTotalPool",
           "PhysicalTotalHitPool", "LightningTotalHitPool", "ColdTotalHitPool", "FireTotalHitPool", "ChaosTotalHitPool",
           "PhysicalMaximumHitTaken", "LightningMaximumHitTaken", "ColdMaximumHitTaken", "FireMaximumHitTaken", "ChaosMaximumHitTaken",
-          "PhysicalDotEHP", "LightningDotEHP", "ColdDotEHP", "FireDotEHP", "ChaosDotEHP"]
+          "PhysicalDotEHP", "LightningDotEHP", "ColdDotEHP", "FireDotEHP", "ChaosDotEHP",
+          "PhysicalRecoupableDamageTaken", "LightningRecoupableDamageTaken", "ColdRecoupableDamageTaken", "FireRecoupableDamageTaken", "ChaosRecoupableDamageTaken",
+          "TotalLifeRecoupRecovery", "TotalManaRecoupRecovery", "TotalEnergyShieldRecoupRecovery",
+          "TotalLifePseudoRecoup", "TotalManaPseudoRecoup", "TotalEnergyShieldPseudoRecoup",
+          "LifeRecoupRecoveryMax", "ManaRecoupRecoveryMax", "EnergyShieldRecoupRecoveryMax",
+          "LifeRecoupRecoveryAvg", "ManaRecoupRecoveryAvg", "EnergyShieldRecoupRecoveryAvg",
+          "LifeLossLostOverTime", "LifeBelowHalfLossLostOverTime", "LifeLossLostMax", "LifeLossLostAvg",
+          "netLifeRecoupAndLossLostOverTimeMax", "netLifeRecoupAndLossLostOverTimeAvg"]
     }
     fn run(&self, env: &mut Env, a: ActorId) {
         let ids = ids();
@@ -820,7 +863,9 @@ impl Module for Ehp {
                 }
                 d.damage[i] = taken_hit[i] * (block_effect * suppression_effect * deflect_mult * (1.0 - avoid / 100.0));
             }
-            let track = g(env, stat!("anyRecoup")) > 0.0 || prevented_total > 0.0;
+            let any_recoup = g(env, stat!("anyRecoup")) > 0.0;
+            let track = any_recoup || prevented_total > 0.0;
+            d.track = track;
             d.limit_speedup = track || d.gain;
             average_avoid /= 5.0;
             let damage_chance = 100.0 * (block_effect * suppression_effect * deflect_mult * (1.0 - average_avoid / 100.0));
@@ -833,6 +878,74 @@ impl Module for Ehp {
             set_finite(env, a, stat!("TotalEHP"), total_hits * g(env, stat!("totalEnemyDamageIn")));
             if !unaffected_by_slows {
                 set_finite(env, a, stat!("EHPSurvivalTime"), total_hits * skill_time);
+            }
+            let survival = total_hits * skill_time;
+
+            // Recoup ao longo do tempo
+            if any_recoup {
+                let r = crate::recovery::recoup_ids();
+                let total_damage: f64 = d.recoupable.iter().sum();
+                let mitigated_physical = mitigated_hits * (g(env, t.o_taken_damage[0]) - taken_hit[0]);
+                for i in 0..5 {
+                    env.set(a, ids.o_recoupable[i], d.recoupable[i]);
+                }
+                let mut extra: [Option<(f64, f64)>; 3] = [None; 3];
+                for i in 0..3 {
+                    let time = if flag(env, a, r.four_second[i]) || flag(env, a, stat!("4SecondRecoup")) { 4.0 } else { 8.0 };
+                    let mut recovery = g(env, r.recoup[i]) / 100.0 * total_damage;
+                    // (o PoB lê também `Elemental<recurso>Recoup` da saída, que ninguém escreve)
+                    for k in 0..5 {
+                        let typed = g(env, r.typed[i][k]);
+                        if typed > 0.0 && d.recoupable[k] > 0.0 {
+                            recovery += typed / 100.0 * d.recoupable[k];
+                        }
+                    }
+                    let mut pseudo = g(env, r.pseudo[i]) / 100.0 * mitigated_physical;
+                    let pseudo_time = env.get(a, r.pseudo_duration[i]).unwrap_or(4.0);
+                    // Pious Path
+                    if pseudo != 0.0 {
+                        for j in i + 1..3 {
+                            if flag(env, a, r.recovers[i][j]) && !flag(env, a, r.unaffected[j]) && !flag(env, a, r.no_regen[j]) && !flag(env, a, r.cannot_gain[j]) {
+                                extra[j] = Some((pseudo * g(env, r.rate_mod[j]) / g(env, r.rate_mod[i]), pseudo_time));
+                            }
+                        }
+                    }
+                    if flag(env, a, r.unaffected[i]) {
+                        pseudo = 0.0;
+                    }
+                    let (extra_max, extra_avg) = match extra[i] {
+                        Some((amount, time)) => (amount / time, amount / (survival + time)),
+                        None => (0.0, 0.0),
+                    };
+                    set_finite(env, a, r.total_recovery[i], recovery);
+                    set_finite(env, a, r.total_pseudo[i], pseudo);
+                    set_finite(env, a, r.recovery_max[i], recovery / time + pseudo / pseudo_time + extra_max);
+                    if !unaffected_by_slows {
+                        set_finite(env, a, r.recovery_avg[i], recovery / (survival + time) + pseudo / (survival + pseudo_time) + extra_avg);
+                    }
+                }
+            }
+
+            // "Degen" do Petrified Blood: a perda de Life prevenida volta em 4 segundos.
+            if prevented_total > 0.0 {
+                env.set(a, stat!("LifeLossLostOverTime"), d.loss_over_time);
+                env.set(a, stat!("LifeBelowHalfLossLostOverTime"), d.below_half_loss_over_time);
+                let below_half_lost = base(env, a, &[stat!("LifeLossBelowHalfLost")]) / 100.0;
+                let lost = base(env, a, &[stat!("LifeLossLost")]) / 100.0;
+                let amount = d.loss_over_time * lost + d.below_half_loss_over_time * below_half_lost;
+                set_finite(env, a, stat!("LifeLossLostMax"), amount / 4.0);
+                if !unaffected_by_slows {
+                    set_finite(env, a, stat!("LifeLossLostAvg"), amount / (survival + 4.0));
+                }
+            }
+
+            // Recuperação líquida dos hits do inimigo
+            let o = |env: &Env, s: StatId| env.get(a, s).unwrap_or(0.0);
+            if o(env, stat!("LifeRecoupRecoveryAvg")) > 0.0 || prevented_total > 0.0 {
+                env.set(a, stat!("netLifeRecoupAndLossLostOverTimeMax"), o(env, stat!("LifeRecoupRecoveryMax")) - o(env, stat!("LifeLossLostMax")));
+                if !unaffected_by_slows {
+                    env.set(a, stat!("netLifeRecoupAndLossLostOverTimeAvg"), o(env, stat!("LifeRecoupRecoveryAvg")) - o(env, stat!("LifeLossLostAvg")));
+                }
             }
         }
 

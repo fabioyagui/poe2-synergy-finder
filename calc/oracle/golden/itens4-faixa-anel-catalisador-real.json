@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nFate Nail\nRuby Ring\nUnique ID: 2c748f4aa0506d07ecadedea568d4735a0ff4ea5eb840a3351a3f1d76998b94a\nCrafted: true\nPrefix: {range:1,0.333333}AddedFireDamage3\nPrefix: {range:0.105}IncreasedLife6\nPrefix: {range:0}LightningDamagePercent2\nSuffix: {range:0}FireResist4\nSuffix: {range:0}ItemFoundRarityIncrease3\nSuffix: {range:1}AllResistances2\nCatalyst: Xoph's\nCatalystQuality: 10\nItem Level: 47\nLevelReq: 32\nImplicits: 1\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}{range:0.8}+(20-30)% to Fire Resistance\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 8 to 11 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,lightning}{prefix}{range:0}(13-17)% increased Lightning Damage\n{tags:resource,life}{prefix}{range:0.105263}+(80-99) to maximum Life\n{tags:drop}{suffix}{range:0}(15-18)% increased Rarity of Items found\n{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}{suffix}{range:1}+(6-8)% to all Elemental Resistances\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}{suffix}{range:0}+(21-25)% to Fire Resistance\n"
+   }
+  ],
+  "level": 85
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -52,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": 1,
+  "Int": 7,
+  "Life": 1148,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -52,
+  "Mana": 384,
+  "Spirit": 0,
+  "Str": 15,
+  "StunThreshold": 1148
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

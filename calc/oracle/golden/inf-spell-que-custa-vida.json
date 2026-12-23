@@ -1,0 +1,59 @@
+{
+ "build": {
+  "ascendancy": "Infernalist",
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "items": [],
+  "level": 75,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   1433,
+   3041,
+   4739,
+   14294,
+   18407,
+   19240,
+   22419,
+   30979,
+   39130,
+   44733,
+   46358,
+   47555,
+   48530,
+   53697
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 17,
+      "name": "Essence Drain",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 239.145,
+  "ChaosMax": 291,
+  "ChaosMin": 156,
+  "CombinedAvg": 298.93125,
+  "CombinedDPS": 298.93125,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LifeCost": 3,
+  "ManaCost": 38,
+  "Speed": 1.25,
+  "TotalDPS": 298.93125,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -7,7 +7,10 @@ O PoB 0.27.0 não calcula o Squire, então todo campo do Squire com gabarito vem
 conta que este script refaz **a partir do texto do jogo**, por um caminho que não passa pelo motor:
 - nível: nível do jogador - 1 ("Squire is one level lower than you");
 - atributos pelo nível da gem: stat `additional_all_attributes` da skill no nível da gem (skills.json);
-- atributos pelas gems encaixadas: +25 por atributo que a gem exige, dobrado se ela exige um só (gems de skill);
+- atributos pelas gems encaixadas: +25 por atributo que a gem exige, dobrado se ela exige um só, contando as gems de
+  skill e os supports (padrão do motor desde 2026-12-24; a leitura alternativa, "base de 50 por atributo e supports
+  não contam", dá o mesmo painel e continua pendente de teste no jogo: calc/docs/squire.md, "Medições do autor");
+- Dex e Int totais: o painel do Squire no jogo (medição do autor, 2026-12-23: Dexterity 208, Intelligence 208);
 - atributos dos itens: soma das linhas "+N to Strength / Dexterity / Intelligence / all Attributes" do texto dos itens;
 - Toughness: soma das linhas "Companions/Minions have N% increased maximum Life" dos nós alocados (texto da árvore).
 O que não tem fonte (atributos, vida e defesas de base do monstro, dano total) fica fora de "esperado" e está em
@@ -27,6 +30,9 @@ DATA = CALC / "gamedata" / "1.0"
 PLAYER_SLOTS = ("Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt")
 ATTR = {"Strength": ("Str",), "Dexterity": ("Dex",), "Intelligence": ("Int",), "all Attributes": ("Str", "Dex", "Int")}
 
+
+# Painel do Squire no jogo (medição do autor, 2026-12-23; calc/docs/squire.md, "Medições do autor no jogo").
+PAINEL = {"Dex": 208, "Int": 208}
 
 def item_attributes(text: str) -> dict[str, int]:
     out = {"Str": 0, "Dex": 0, "Int": 0}
@@ -101,7 +107,12 @@ def main() -> None:
     esperado = {
         "minion.Level": build["level"] - 1,
         "minion.AttributesFromGemLevel": from_level,
-        "minion.StrFromSocketedGems": from_gems["Str"], "minion.DexFromSocketedGems": from_gems["Dex"], "minion.IntFromSocketedGems": from_gems["Int"],
+        "minion.StrFromSocketedGems": from_gems["Str"] + from_supports["Str"],
+        "minion.DexFromSocketedGems": from_gems["Dex"] + from_supports["Dex"],
+        "minion.IntFromSocketedGems": from_gems["Int"] + from_supports["Int"],
+        # Painel do Squire no jogo (autor, 2026-12-23), com este mesmo personagem e esta mesma gem. Só Dex e Int: o Str
+        # do painel (1.210) depende do Str do dono na hora da captura, que não foi anotado, e não entra.
+        "minion.Dex": PAINEL["Dex"], "minion.Int": PAINEL["Int"],
         "minion.StrFromItems": from_items["Str"], "minion.DexFromItems": from_items["Dex"], "minion.IntFromItems": from_items["Int"],
         "minion.Toughness": toughness,
     }
@@ -128,16 +139,19 @@ def main() -> None:
         "com o Summon Squire de squire-companion.json (gem nível %d). O PoB 0.27.0 não calcula o Squire: os campos minion.* com "
         "gabarito vêm de 'esperado', contas refeitas por tools/minion/make_squire_case.py a partir do texto do jogo: "
         "Level = %d - 1 ('Squire is one level lower than you'); AttributesFromGemLevel = %g ('Squire has {0} to all Attributes', "
-        "nível %d da gem); *FromSocketedGems: +%g por atributo exigido, dobrado em gem de um atributo só, contando só as gems de skill "
-        "[%s]; se os supports contarem (pendente de teste no jogo) somam Str +%g, Dex +%g, Int +%g; *FromItems: soma das linhas de "
+        "nível %d da gem); *FromSocketedGems: +%g por atributo exigido, dobrado em gem de um atributo só, contando as gems de skill "
+        "[%s] e os supports (Str +%g, Dex +%g, Int +%g; padrão desde 2026-12-24: o painel do jogo mostra Dex 208 e Int 208, e o autor "
+        "confirmou que a linha é por gem encaixada; a leitura alternativa, base de 50 por atributo com supports fora, dá o mesmo "
+        "número e segue pendente de teste no jogo); minion.Dex e minion.Int = painel do Squire no jogo (autor, 2026-12-23); "
+        "*FromItems: soma das linhas de "
         "atributo dos 6 itens (Str %g, Dex %g, Int %g); Toughness = soma dos 'increased maximum Life' de Companions/Minions nos nós "
         "alocados [%s], que no Squire viram Toughness a 100%%; SquireDifferentSkills e SkillCount = skills diferentes "
         "que ele tem encaixadas e pode usar; InfernalCryGainAsFire = valor do stat da gem no nível dela + 0,5 por 1%% de qualidade "
         "('Empowered Attacks Gain {0}%% of damage as extra Fire damage'); SpellDamageAppliesToAttacks = 100 (linha da Crown of Eyes). "
         "minion.StrFromOwner (Sturdy Ally, 'Companions gain your Strength') tem de ser igual ao Str do jogador (campo Str, gabarito do "
-        "PoB). SEM GABARITO, pendentes de teste no jogo (calc/docs/squire.md): minion.Str/Dex/Int totais (falta a base do monstro, "
-        "contada 0), minion.Life, resistências finais, Multiplier:SquireSkillsUsedRecently (padrão: todas as skills dele em 8 s) e o "
-        "dano: minion.TotalDPS e minion.AverageDamage são a Sunder do Squire calculada pela API da parte Ataque com as armas e os mods "
+        "PoB). SEM GABARITO, pendentes de teste no jogo (calc/docs/squire.md): minion.Str total (falta a base do monstro, contada 0; o painel mostrou 1.210 com o Str do dono da hora, não "
+        "anotado), minion.Life, resistências finais, Multiplier:SquireSkillsUsedRecently (padrão: todas as skills dele em 8 s) e o "
+        "dano: minion.TotalDPS, minion.AverageDamage e minion.CombinedDPS (por segundo: TotalDPS + DoT) são a Sunder do Squire calculada pela API da parte Ataque com as armas e os mods "
         "que ele veste, com Iron Will pela Crown of Eyes, Rage 0 e Infernal Cry 0 enquanto a config não disser quanto "
         "(squireRage, squireInfernalCryUptime); são saída do motor sob as hipóteses de docs/squire.md, não números conferidos. "
         "Parâmetros medidos no jogo entram por oracle/builds/squire-config.json (tools/minion/squire_check.py --gravar)."
@@ -156,7 +170,7 @@ def main() -> None:
     out = CALC / "oracle" / "cases" / "50-minion-squire-real.json"
     out.write_text(json.dumps([case], ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(esperado, ensure_ascii=False))
-    print("supports (se contarem):", from_supports, "| gems:", detail)
+    print("supports:", from_supports, "| gems:", detail)
     print("vida:", life_lines)
 
 

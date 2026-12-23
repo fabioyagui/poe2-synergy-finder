@@ -1,0 +1,223 @@
+[
+ {
+  "name": "nucleo3-extra-points-sem-o-no",
+  "nota": "nó sem efeito no cálculo (Calcs.lua:577-579 só somam em output.ExtraPoints / PassivePointsToWeaponSetPoints; ItemsTab.lua:1710): Grants 1 Passive Skill Point (ExtraPoints); Pathfinder, caminho da ascendência antes de 12183",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "ascendancy": "Pathfinder"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "StunThreshold",
+   "AilmentThreshold",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "nucleo3-extra-points-com-o-no",
+  "nota": "nó sem efeito no cálculo (Calcs.lua:577-579 só somam em output.ExtraPoints / PassivePointsToWeaponSetPoints; ItemsTab.lua:1710): Grants 1 Passive Skill Point (ExtraPoints); Pathfinder, caminho da ascendência até 12183",
+  "build": {
+   "class": "Ranger",
+   "level": 60,
+   "passives": [
+    12183
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "ascendancy": "Pathfinder"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "StunThreshold",
+   "AilmentThreshold",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "nucleo3-pontos-para-conjunto-de-armas-sem-o-no",
+  "nota": "nó sem efeito no cálculo (Calcs.lua:577-579 só somam em output.ExtraPoints / PassivePointsToWeaponSetPoints; ItemsTab.lua:1710): 100 Passive Skill Points become Weapon Set Skill Points; Witchhunter, caminho da ascendência antes de 8272",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "passives": [
+    51737
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "ascendancy": "Witchhunter"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "StunThreshold",
+   "AilmentThreshold",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "nucleo3-pontos-para-conjunto-de-armas-com-o-no",
+  "nota": "nó sem efeito no cálculo (Calcs.lua:577-579 só somam em output.ExtraPoints / PassivePointsToWeaponSetPoints; ItemsTab.lua:1710): 100 Passive Skill Points become Weapon Set Skill Points; Witchhunter, caminho da ascendência até 8272",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "passives": [
+    51737,
+    8272
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "ascendancy": "Witchhunter"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "StunThreshold",
+   "AilmentThreshold",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "nucleo3-conjunto-de-armas-adicional-sem-o-no",
+  "nota": "nó sem efeito no cálculo (Calcs.lua:577-579 só somam em output.ExtraPoints / PassivePointsToWeaponSetPoints; ItemsTab.lua:1710): Gain an additional Weapon Set + 6 Passive Skill Points become Weapon Set Skill Points; Master at Arms, caminho da ascendência antes de 50042",
+  "build": {
+   "class": "Duelist",
+   "level": 60,
+   "passives": [
+    34463
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "ascendancy": "Master at Arms"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "StunThreshold",
+   "AilmentThreshold",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "nucleo3-conjunto-de-armas-adicional-com-o-no",
+  "nota": "nó sem efeito no cálculo (Calcs.lua:577-579 só somam em output.ExtraPoints / PassivePointsToWeaponSetPoints; ItemsTab.lua:1710): Gain an additional Weapon Set + 6 Passive Skill Points become Weapon Set Skill Points; Master at Arms, caminho da ascendência até 50042",
+  "build": {
+   "class": "Duelist",
+   "level": 60,
+   "passives": [
+    34463,
+    50042
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "ascendancy": "Master at Arms"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "StunThreshold",
+   "AilmentThreshold",
+   "EffectiveMovementSpeedMod"
+  ]
+ }
+]

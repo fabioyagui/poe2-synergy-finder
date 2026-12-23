@@ -29,7 +29,7 @@ pub const SUMMON_TYPE: &str = "SummonSkillType:";
 
 /// Módulos desta parte, na ordem que quiser: o pipeline ordena por `reads`/`writes`.
 pub fn modules() -> Vec<Box<dyn Module>> {
-    let mut list: Vec<Box<dyn Module>> = vec![Box::new(summon::Summon), Box::new(pools::Ready), Box::new(pools::MinionPools), Box::new(pools::Pack), Box::new(hooks::MinionOffence)];
+    let mut list: Vec<Box<dyn Module>> = vec![Box::new(summon::Summon), Box::new(pools::Ready), Box::new(pools::MinionPools), Box::new(pools::Pack), Box::new(pools::Owner), Box::new(hooks::MinionOffence)];
     list.extend(wrap::defence_on_minions());
     list
 }

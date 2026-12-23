@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Flameblast",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 132.3,
+  "ChannelTime": 0.49,
+  "CombinedAvg": 295.72331887074,
+  "CombinedDPS": 132.3,
+  "CritChance": 8,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "HitSpeed": 2.0408163265306,
+  "HitTime": 0.49,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 4,
+  "TotalDPS": 270,
+  "TotalDotDPS": 32.684663774149
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

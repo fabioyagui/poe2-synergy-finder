@@ -1,0 +1,62 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Comet",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Critical",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 120.445,
+  "CombinedAvg": 0.02474897260274,
+  "CombinedDPS": 0.02474897260274,
+  "CritChance": 9,
+  "EnergyPerSecond": 0.072,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 0.009041095890411,
+  "MaxEnergy": 350,
+  "SkillTriggerRate": 0.00020547945205479,
+  "Speed": 0.00020547945205479,
+  "Time": 4866.6666666667,
+  "TotalDPS": 0.02474897260274,
+  "TriggerTime": 4866.6666666667
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

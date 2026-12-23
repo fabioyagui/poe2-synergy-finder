@@ -688,6 +688,29 @@ async function importFromPob(text) {
     await recalc();
     return;
   }
+  // Summon Squire: o poe.ninja exporta as gems dele num grupo de skill do jogador (as do Squire junto com a gem que
+  // o invoca), mas não o equipamento. O grupo vira um companion; o equipamento vem do que já estava na página.
+  await skills.loadIndex();
+  const before = (state.build.companions || []).find((c) => /squire/i.test(c.skill));
+  const at = (r.build.skills || []).findIndex((g) => g.gems && g.gems[0] && g.gems[0].name === 'Summon Squire');
+  if (at >= 0 && !(r.build.companions || []).some((c) => /squire/i.test(c.skill))) {
+    const [group] = r.build.skills.splice(at, 1);
+    if (typeof r.build.main?.group === 'number' && r.build.main.group > at + 1) r.build.main.group -= 1;
+    const [summon, ...rest] = group.gems;
+    const groups = [];
+    for (const gem of rest) {
+      const info = skills.gemOf(gem.name);
+      if (!groups.length || (info && !info.s)) groups.push({ gems: [gem] }); else groups[groups.length - 1].gems.push(gem);
+    }
+    const sameChar = before && r.build.class === state.build.class && r.build.ascendancy === state.build.ascendancy;
+    r.build.companions = [...(r.build.companions || []), { skill: 'Summon Squire', level: summon.level, quality: summon.quality || 0, skills: groups, items: sameChar ? JSON.parse(JSON.stringify(before.items || [])) : [] }];
+    warnings.push(sameChar && (before.items || []).length
+      ? 'Summon Squire: skills lidas do código; o código não traz o equipamento dele, mantido o que já estava na página (confira na seção Companions).'
+      : 'Summon Squire: skills lidas do código, mas o código não traz o equipamento dele. Cole cada peça na seção Companions (no jogo, Ctrl+C sobre o item).');
+  } else if (before && !(r.build.companions || []).length && r.build.class === state.build.class && r.build.ascendancy === state.build.ascendancy) {
+    r.build.companions = [JSON.parse(JSON.stringify(before))];
+    warnings.push('O código não traz o Summon Squire: mantido o que já estava na página (confira na seção Companions).');
+  }
   useBuild(r.build, 'Importado do PoB', warnings);
 }
 

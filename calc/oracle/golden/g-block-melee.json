@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyDamageType": "Melee",
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nSplintered Tower Shield\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Block",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 14.018178571429,
+  "CombinedDPS": 14.018178571429,
+  "CritChance": 9,
+  "EnergyPerSecond": 12.907142857143,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.092857142857143,
+  "Speed": 0.092857142857143,
+  "Time": 10.769230769231,
+  "TotalDPS": 14.018178571429,
+  "TriggerTime": 10.769230769231
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -10,12 +10,12 @@ pub mod readlog;
 mod setup;
 mod stat;
 
-pub use build::{Build, Companion, Gem, Item, MainSkill, MinionChoice, SkillGroup};
+pub use build::{Build, Companion, FullDpsGroup, Gem, Item, MainSkill, MinionChoice, SkillGroup};
 pub use data::{
     CharacterData, ClassData, GameData, MonsterData, PassiveNode, SkillStatMapData, StatLine, StatMapEntry,
 };
 pub use env::{Actor, ActorId, ActorKind, Env, Unmodelled};
-pub use itemmap::{ItemMap, ItemMapEntry, UnarmedWeapon, WeaponTypeInfo};
+pub use itemmap::{ItemMap, ItemMapEntry, JewelRadius, JewelRadiusData, UnarmedWeapon, WeaponTypeInfo};
 pub use modifier::{Cond, Mod, ModDb, ModKind, Per, PercentOf, Query, Scale, Target};
 pub use pobdata::{
     ArmourBase, CharmBase, CostType, FlaskBase, GemData, ItemBase, ItemMod, ItemReq, ItemsData, Minion, MinionsData, PobMod,
@@ -23,7 +23,7 @@ pub use pobdata::{
     StatSetLevel, StatText, StatTextScope, StatTextVariant, WeaponBase,
 };
 pub use module::{Module, Pipeline};
-pub use setup::build_env;
+pub use setup::{build_env, small_passive_effect, tree_node_mods, NodeJewelEffect, NodeMods};
 pub use stat::StatId;
 
 #[cfg(test)]

@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "Base Critical Hit Chance for Attacks with Weapons is 8%",
+   "enemyIsBoss": "None",
+   "enemyLevel": 25
+  },
+  "items": [],
+  "level": 25,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "override",
+    "source": "Custom",
+    "stat": "WeaponBaseCritChance",
+    "value": 8
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Crackling Palm",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "CombinedDPS": 0,
+  "CritChance": 4.85,
+  "CritMultiplier": 2,
+  "HitChance": 97,
+  "Speed": 0,
+  "TotalDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

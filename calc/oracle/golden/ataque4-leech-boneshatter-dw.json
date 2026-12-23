@@ -1,0 +1,173 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed\n12% of Leech is Instant",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageLifeLeech",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageManaLeech",
+    "value": 6,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechRate",
+    "value": 100
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechRate",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechAmount",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechAmount",
+    "value": 25
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeOnHit",
+    "value": 25,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ManaOnKill",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantEnergyShieldLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantManaLeech",
+    "value": 12
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "InstantLifeLeech",
+    "value": 12
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectMod": 1,
+  "ArmourBreakPerHit": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechGainRate": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0.12,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "LifeLeechAmountAvg": 0.34085235778443,
+  "LifeLeechAmountInstant": 0.028156313526198,
+  "LifeLeechAmountPerHit": 0.23463594605165,
+  "LifeLeechAmountTotal": 0.26712678187369,
+  "LifeLeechDuration": 0.5,
+  "LifeLeechGainRate": 40.160136789337,
+  "LifeLeechInstances": 0.39924357034796,
+  "LifeLeechInstantProportion": 0.12,
+  "LifeLeechRateInstant": 0.044964908560142,
+  "LifeLeechRateOverTime": 0.19081484598156,
+  "LifeLeechRateTotal": 0.2357797545417,
+  "LifeOnHit": 25,
+  "LifeOnHitRate": 39.924357034796,
+  "LifeOnKill": 0,
+  "ManaLeechAmountAvg": 0.20451141467066,
+  "ManaLeechAmountInstant": 0.019197486495135,
+  "ManaLeechAmountPerHit": 0.15997905412612,
+  "ManaLeechAmountTotal": 0.18213189673206,
+  "ManaLeechDuration": 0.90909090909091,
+  "ManaLeechGainRate": 0.16075892355116,
+  "ManaLeechInstances": 0.72589740063265,
+  "ManaLeechInstantProportion": 0.12,
+  "ManaLeechRateInstant": 0.030657892200097,
+  "ManaLeechRateOverTime": 0.13010103135106,
+  "ManaLeechRateTotal": 0.16075892355116,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 10,
+  "StrikeTargets": 1,
+  "WeaponRange": 15,
+  "WeaponRangeMetre": 1.5
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

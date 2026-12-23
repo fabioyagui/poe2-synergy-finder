@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Firebolt",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Elemental Ailment",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 0.047743985719855,
+  "CombinedDPS": 0.047743985719855,
+  "CritChance": 9,
+  "EnergyPerSecond": 0.034978205680893,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 0.013915380198547,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.00031625864087607,
+  "Speed": 0.00031625864087607,
+  "Time": 3161.9689417178,
+  "TotalDPS": 0.047743985719855,
+  "TriggerTime": 3161.9689417178
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

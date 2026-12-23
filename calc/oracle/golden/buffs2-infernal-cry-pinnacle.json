@@ -1,0 +1,54 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Infernal Cry",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AilmentWarcryEffect": 1,
+  "AverageDamage": 6.2212425,
+  "CombinedDPS": 4.8477605012418,
+  "ExertedAttackAvgDmg": 1,
+  "ExertedAttackHitEffect": 0.29103828854367,
+  "ExertedAttackMaxHitEffect": 1,
+  "ExertedAttackUptimeRatio": 29.103828854367,
+  "GlobalWarcryUptimeRatio": 29.103828854367,
+  "HitChance": 66,
+  "InfernalCryCastTime": 0.8,
+  "InfernalCryCooldown": 8.019,
+  "InfernalCryDuration": 8,
+  "InfernalCryUptimeRatio": 29.103828854367,
+  "InfernalEmpoweredCount": 2,
+  "OffensiveWarcryEffect": 1,
+  "Speed": 0.77922077922078,
+  "TotalDPS": 4.8477214285714,
+  "WarcryPower": 20
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

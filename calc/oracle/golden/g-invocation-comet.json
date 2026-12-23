@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Comet",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Elemental Invocation",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 473.47,
+  "CombinedAvg": 0.28596001653761,
+  "CombinedDPS": 0.28596001653761,
+  "CritChance": 13,
+  "EnergyPerSecond": 0.14495195887601,
+  "ManaCost": 93,
+  "ManaPerSecondCost": 0.056168884064455,
+  "MaxEnergy": 240,
+  "SkillTriggerRate": 0.00060396649531673,
+  "Speed": 0.00060396649531673,
+  "Time": 1655.7209841178,
+  "TotalDPS": 0.28596001653761,
+  "TriggerRateCap": 8.6580086580087,
+  "TriggerTime": 1655.7209841178
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

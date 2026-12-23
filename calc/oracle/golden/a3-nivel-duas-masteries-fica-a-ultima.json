@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Fireball",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Fire Mastery",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Lightning Mastery",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 63.665,
+  "AverageHit": 63.665,
+  "ColdMax": 0,
+  "ColdMin": 0,
+  "CombinedDPS": 59.58942288769,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "FireMax": 71,
+  "FireMin": 48,
+  "GemLevel": 8,
+  "HitChance": 100,
+  "LightningMax": 0,
+  "LightningMin": 0,
+  "ManaCost": 28,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 53.054166666667
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

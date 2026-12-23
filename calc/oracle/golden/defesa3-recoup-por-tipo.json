@@ -1,0 +1,89 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "10% of Damage taken Recouped as Life\n15% of Fire Damage taken Recouped as Life\n20% of Physical Damage taken Recouped as Life\n15% increased Life Recovery rate"
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nVaal Cuirass\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeRecoup",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "FireLifeRecoup",
+    "value": 15
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalLifeRecoup",
+    "value": 20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeRecoveryRate",
+    "value": 15
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 358,
+  "ChaosEnergyShieldRecoup": 0,
+  "ChaosLifeRecoup": 0,
+  "ChaosManaRecoup": 0,
+  "ChaosRecoupableDamageTaken": 391.79,
+  "ColdEnergyShieldRecoup": 0,
+  "ColdLifeRecoup": 0,
+  "ColdManaRecoup": 0,
+  "ColdRecoupableDamageTaken": 1567.16,
+  "EHPSurvivalTime": 0.0888695010546,
+  "EnergyShield": 0,
+  "EnergyShieldRecoup": 0,
+  "EnergyShieldRecoupRecoveryAvg": 0,
+  "EnergyShieldRecoupRecoveryMax": 0,
+  "FireEnergyShieldRecoup": 0,
+  "FireLifeRecoup": 17.25,
+  "FireManaRecoup": 0,
+  "FireRecoupableDamageTaken": 1567.16,
+  "Life": 766,
+  "LifeRecoup": 11.5,
+  "LifeRecoupRecoveryAvg": 145.93674305737,
+  "LifeRecoupRecoveryMax": 147.55790875,
+  "LightningEnergyShieldRecoup": 0,
+  "LightningLifeRecoup": 0,
+  "LightningManaRecoup": 0,
+  "LightningRecoupableDamageTaken": 1567.16,
+  "Mana": 284,
+  "ManaRecoup": 0,
+  "ManaRecoupRecoveryAvg": 0,
+  "ManaRecoupRecoveryMax": 0,
+  "PhysicalEnergyShieldRecoup": 0,
+  "PhysicalLifeRecoup": 23,
+  "PhysicalManaRecoup": 0,
+  "PhysicalRecoupableDamageTaken": 940.296,
+  "TotalEHP": 539.05700211119,
+  "TotalEnergyShieldPseudoRecoup": 0,
+  "TotalEnergyShieldRecoupRecovery": 0,
+  "TotalLifePseudoRecoup": 0,
+  "TotalLifeRecoupRecovery": 1180.46327,
+  "TotalManaPseudoRecoup": 0,
+  "TotalManaRecoupRecovery": 0,
+  "anyRecoup": 51.75,
+  "netLifeRecoupAndLossLostOverTimeAvg": 145.93674305737,
+  "netLifeRecoupAndLossLostOverTimeMax": 147.55790875
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

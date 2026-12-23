@@ -1,0 +1,89 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "10% of Damage taken Recouped as Life\n15% of Fire Damage taken Recouped as Life\n8% of Damage taken Recouped as Energy Shield\nDamage taken Recouped as Life is also Recouped as Energy Shield\n+200 to maximum Energy Shield"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeRecoup",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "FireLifeRecoup",
+    "value": 15
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "EnergyShieldRecoup",
+    "value": 8
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "AddLifeRecoupToEnergyShieldRecoup",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "EnergyShield",
+    "value": 200
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "ChaosEnergyShieldRecoup": 0,
+  "ChaosLifeRecoup": 0,
+  "ChaosManaRecoup": 0,
+  "ChaosRecoupableDamageTaken": 391.79,
+  "ColdEnergyShieldRecoup": 0,
+  "ColdLifeRecoup": 0,
+  "ColdManaRecoup": 0,
+  "ColdRecoupableDamageTaken": 1567.16,
+  "EHPSurvivalTime": 0.099823061893757,
+  "EnergyShield": 200,
+  "EnergyShieldRecoup": 10,
+  "EnergyShieldRecoupRecoveryAvg": 103.99591368395,
+  "EnergyShieldRecoupRecoveryMax": 105.2935625,
+  "FireEnergyShieldRecoup": 15,
+  "FireLifeRecoup": 15,
+  "FireManaRecoup": 0,
+  "FireRecoupableDamageTaken": 1567.16,
+  "Life": 766,
+  "LifeRecoup": 10,
+  "LifeRecoupRecoveryAvg": 103.99591368395,
+  "LifeRecoupRecoveryMax": 105.2935625,
+  "LightningEnergyShieldRecoup": 0,
+  "LightningLifeRecoup": 0,
+  "LightningManaRecoup": 0,
+  "LightningRecoupableDamageTaken": 1567.16,
+  "Mana": 284,
+  "ManaRecoup": 0,
+  "ManaRecoupRecoveryAvg": 0,
+  "ManaRecoupRecoveryMax": 0,
+  "PhysicalEnergyShieldRecoup": 0,
+  "PhysicalLifeRecoup": 0,
+  "PhysicalManaRecoup": 0,
+  "PhysicalRecoupableDamageTaken": 979.475,
+  "TotalEHP": 605.4981725727,
+  "TotalEnergyShieldPseudoRecoup": 0,
+  "TotalEnergyShieldRecoupRecovery": 842.3485,
+  "TotalLifePseudoRecoup": 0,
+  "TotalLifeRecoupRecovery": 842.3485,
+  "TotalManaPseudoRecoup": 0,
+  "TotalManaRecoupRecovery": 0,
+  "anyRecoup": 50,
+  "netLifeRecoupAndLossLostOverTimeAvg": 103.99591368395,
+  "netLifeRecoupAndLossLostOverTimeMax": 105.2935625
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

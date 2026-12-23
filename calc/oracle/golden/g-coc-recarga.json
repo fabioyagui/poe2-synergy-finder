@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Frost Bomb",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Critical",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 152.776,
+  "CombinedAvg": 0.13681432835821,
+  "CombinedDPS": 0.13681432835821,
+  "CritChance": 13,
+  "EnergyPerSecond": 0.072,
+  "ManaCost": 53,
+  "ManaPerSecondCost": 0.047462686567164,
+  "MaxEnergy": 80,
+  "SkillTriggerRate": 0.0008955223880597,
+  "Speed": 0.0008955223880597,
+  "Time": 1116.6666666667,
+  "TotalDPS": 0.13681432835821,
+  "TriggerRateCap": 0.16650016650017,
+  "TriggerTime": 1116.6666666667
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

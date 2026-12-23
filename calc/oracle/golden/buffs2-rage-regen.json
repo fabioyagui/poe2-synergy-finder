@@ -1,0 +1,78 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "Gain 5 Rage on Melee Hit\nRegenerate 6% of your maximum Rage per second\nIncreases and Reductions to Mana Regeneration Rate also apply to Rage Regeneration Rate\n40% increased Mana Regeneration Rate\nNo Inherent loss of Rage",
+   "multiplierRage": 20
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "Condition:CanGainRage",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "RageRegenPercent",
+    "value": 6
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "ManaRegenAppliesToRageRegen",
+    "value": 1
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaRegen",
+    "value": 40
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "InherentRageLossIsPrevented",
+    "value": 1
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 6.0507975,
+  "CombinedDPS": 4.7149071428571,
+  "HitChance": 66,
+  "InherentRageLoss": 0,
+  "ManaRegen": 15.9,
+  "MaximumRage": 30,
+  "Rage": 20,
+  "RageDegen": 0,
+  "RageRecovery": 0,
+  "RageRegen": 1.7,
+  "RageRegenInc": 40,
+  "RageRegenPercent": 8.5,
+  "RageRegenRecovery": 1.7,
+  "Speed": 0.77922077922078,
+  "TotalDPS": 4.7149071428571
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

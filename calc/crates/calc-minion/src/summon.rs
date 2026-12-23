@@ -66,6 +66,13 @@ pub fn init_mods(env: &Env) -> Vec<Mod> {
     let mut maimed = Mod::new(StatId::of("Evasion"), ModKind::Inc, -15.0, "Base");
     maimed.when = vec![calc_core::Cond::Flag(StatId::of("Maimed"))];
     mods.push(maimed);
+    // Um minion não reserva nada com skills (`doActorLifeManaSpiritReservation` roda nele só com "ExtraLifeReserved"):
+    // a marca diz ao módulo de reserva da parte Defesas que a soma por skill já está feita (zero), e ele escreve
+    // `LifeUnreserved`/`ManaUnreserved`, de que o EHP precisa.
+    mods.push(Mod::new(StatId::of("ReservationModelled"), ModKind::Flag, 1.0, "Base"));
+    // Tempo de base de um warcry: `calcs.initModDB` (Modules/CalcSetup.lua) vale para todo ator. Sem ele o warcry de um
+    // minion (Shattering Roar do Skeletal Brute, Infernal Cry do Squire) saía com tempo 0.
+    mods.push(base("WarcryCastTime", 0.8));
     // Teto de crítico: `calcs.initModDB` (Modules/CalcSetup.lua) vale para todo ator.
     mods.push(Mod::new(StatId::of("CritChanceCap"), ModKind::Base, 100.0, "Base"));
     // Bônus inerentes dos atributos (2 de Life por Str, 2 de Mana por Int): o PoB os dá a todo ator, minion
@@ -190,6 +197,34 @@ fn supported_property(m: &PobMod, gem: Option<&GemData>) -> Option<&'static str>
     Some(key)
 }
 
+/// `addBestSupport` (Modules/CalcSetup.lua): dos supports do grupo, o mesmo efeito repetido fica só com o de maior
+/// nível (depois, maior qualidade), e dois supports da mesma `gemFamily` (ex.: Fire Mastery e Minion Mastery, família
+/// "Mastery") ficam só com o que vem depois na lista. Vale para todo support do grupo, antes de conferir se ele serve
+/// na skill. O ramo `plusVersionOf` do PoB não tem dado em 1.0 (nenhum efeito o declara).
+fn best_supports<'a, 'g>(gems: impl Iterator<Item = (&'a Skill, &'g calc_core::Gem)>) -> Vec<(&'a Skill, &'g calc_core::Gem)> {
+    let mut applied: Vec<(&Skill, &calc_core::Gem)> = Vec::new();
+    for (s, g) in gems {
+        let mut add = true;
+        for slot in applied.iter_mut() {
+            let (other, other_gem) = *slot;
+            if s.id == other.id {
+                add = false;
+                if g.level > other_gem.level || (g.level == other_gem.level && g.quality > other_gem.quality) {
+                    *slot = (s, g);
+                }
+                break;
+            } else if s.gem_family.iter().any(|f| other.gem_family.contains(f)) {
+                add = false;
+                *slot = (s, g);
+            }
+        }
+        if add {
+            applied.push((s, g));
+        }
+    }
+    applied
+}
+
 /// A skill principal do jogador, se ela invoca minions. Não muda o ambiente.
 pub fn summoner<'a>(env: &Env, data: &'a GameData, build: &Build) -> Option<Summoner<'a>> {
     let index = build.main.group.max(1);
@@ -211,7 +246,7 @@ pub fn summoner<'a>(env: &Env, data: &'a GameData, build: &Build) -> Option<Summ
     let candidates: Vec<(&Skill, &calc_core::Gem)> = if skill.cannot_be_supported {
         Vec::new()
     } else {
-        group.gems.iter().skip(1).filter(|g| g.enabled).filter_map(|g| effect(data, &g.name).filter(|s| s.support).map(|s| (s, g))).collect()
+        best_supports(group.gems.iter().skip(1).filter(|g| g.enabled).filter_map(|g| effect(data, &g.name).filter(|s| s.support).map(|s| (s, g))))
     };
     let can = |s: &Skill, types: &HashSet<String>| {
         if s.ignore_minion_types {

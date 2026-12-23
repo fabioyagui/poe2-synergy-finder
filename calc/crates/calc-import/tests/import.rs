@@ -247,3 +247,66 @@ fn gems_resolve_like_pob_with_game_data() {
     assert_eq!(names, vec!["Essence Drain", "Surprise Attack", "SupportUnleashPlayer"]);
     assert!(got.warnings.iter().any(|w| w.contains("Blind I -> Surprise Attack")));
 }
+
+fn real(name: &str) -> calc_import::Imported {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../oracle/builds/reais").join(name);
+    import_xml(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+#[test]
+fn endgame_build_brings_jewels_runes_and_attribute_choices() {
+    let got = real("titan-earthquake-l92.xml");
+    let b = &got.build;
+    assert_eq!((b.class.as_str(), b.ascendancy.as_deref(), b.level), ("Warrior", Some("Titan"), 92));
+    // As joias dos <Sockets> do Spec chegam com o nó do socket no slot e com o texto.
+    let jewels: Vec<_> = b.items.iter().filter(|i| i.slot.starts_with("Jewel ")).collect();
+    assert_eq!(jewels.iter().map(|i| i.slot.as_str()).collect::<Vec<_>>(), ["Jewel 11753", "Jewel 15484", "Jewel 58953"]);
+    for jewel in &jewels {
+        let node: u32 = jewel.slot["Jewel ".len()..].parse().unwrap();
+        assert!(b.passives.contains(&node), "o socket {node} está alocado");
+        assert!(jewel.text.lines().count() > 4, "joia com texto: {}", jewel.text);
+    }
+    assert!(b.items.iter().filter(|i| i.text.contains("Rune: Greater Iron Rune")).count() >= 1);
+    assert_eq!(b.attribute_choices.len(), 20);
+    assert!(b.attribute_choices.values().all(|v| v == "Str"));
+    assert!(b.attribute_choices.keys().all(|id| b.passives.contains(id)));
+}
+
+#[test]
+fn main_group_off_for_the_active_set_uses_the_set_it_belongs_to() {
+    // CalcSetup.lua: env.weaponSet = GetSocketGroupWeaponSet(grupo principal). O ItemSet diz conjunto 2, o grupo
+    // principal tem set2="false": o PoB (e a importação) usa o conjunto 1 e as armas do 2 ficam como Swap.
+    let got = real("amazon-spear-buckler-l91-grupo-no-conjunto1.xml");
+    assert_eq!(got.weapon_set, 1);
+    assert!(got.warnings.iter().any(|w| w.contains("a build usa o conjunto 1")), "{:?}", got.warnings);
+    let slot = |name: &str| got.build.items.iter().find(|i| i.slot == name).map(|i| i.text.clone()).unwrap_or_default();
+    assert!(slot("Weapon 1 Swap").contains("Rarity: UNIQUE"), "{}", slot("Weapon 1 Swap"));
+    assert!(slot("Weapon 1").contains("Rarity: RARE"), "{}", slot("Weapon 1"));
+
+    // Com o grupo principal ligado para o conjunto 2, vale o conjunto do ItemSet.
+    let got = real("amazon-spear-buckler-l91.xml");
+    assert_eq!(got.weapon_set, 2);
+    assert!(slot_of(&got, "Weapon 1").contains("Rarity: UNIQUE"));
+    assert!(got.warnings.iter().any(|w| w.contains("ligados só a outro conjunto de armas")), "{:?}", got.warnings);
+}
+
+fn slot_of(got: &calc_import::Imported, name: &str) -> String {
+    got.build.items.iter().find(|i| i.slot == name).map(|i| i.text.clone()).unwrap_or_default()
+}
+
+#[test]
+fn ggg_character_import_keeps_what_the_xml_has() {
+    let got = real("knight-cetro-l85.xml");
+    let b = &got.build;
+    assert_eq!((b.class.as_str(), b.ascendancy.as_deref(), b.level), ("Duelist", Some("Knight"), 85));
+    assert_eq!(b.items.len(), 15);
+    assert_eq!(got.inactive_weapon_set_nodes.len(), 2);
+    // Summon Squire: grupo concedido pela árvore com as gems que o autor pôs nele; sem equipamento do companion.
+    let squire = b.skills.iter().find(|g| g.source.as_deref() == Some("Tree:52006")).expect("grupo do Squire");
+    assert_eq!(squire.gems[0].name, "Summon Squire");
+    assert!(squire.gems.len() > 1);
+    assert!(b.companions.is_empty());
+    // Variante de nó: a escolha (`effectId`) fica na build e volta na exportação.
+    assert_eq!(b.attribute_choices.get(&36189).map(String::as_str), Some("21650"));
+    assert!(!got.warnings.iter().any(|w| w.contains("VariantOverride")), "{:?}", got.warnings);
+}

@@ -1,0 +1,72 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "activeFlask2": true,
+   "customMods": "Effect is not removed when Unreserved Mana is filled\n30% increased Mana Recovery from Flasks\nNon-instant Mana Recovery from Flasks is also Recovered as Life\nFlasks gain 0.5 charges per Second"
+  },
+  "items": [
+   {
+    "slot": "Flask 1",
+    "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Flask 2",
+    "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "ManaFlaskEffectNotRemoved",
+    "value": 1
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "FlaskManaRecovery",
+    "value": 30
+   },
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "ManaFlaskAppliesToLife",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "FlaskChargesGenerated",
+    "value": 0.5
+   }
+  ]
+ },
+ "fields": {
+  "EnergyShield": 0,
+  "EnergyShieldRecovery": 0,
+  "EnergyShieldRecoveryRateMod": 1,
+  "EnergyShieldRegenRecovery": 0,
+  "FlaskChargeGen": 0.5,
+  "FlaskEffect": 0,
+  "Life": 750,
+  "LifeFlask1MaxCharges": 75,
+  "LifeFlaskChargeGen": 0.5,
+  "LifeFlaskRecovery": 1104,
+  "LifeRecovery": 161.2,
+  "LifeRecoveryRateMod": 1,
+  "LifeRegenRecovery": 161.2,
+  "Mana": 300,
+  "ManaFlask2MaxCharges": 75,
+  "ManaFlaskChargeGen": 0.5,
+  "ManaRecovery": 161.2,
+  "ManaRecoveryRateMod": 1,
+  "ManaRegenRecovery": 173.2,
+  "UtilityFlaskChargeGen": 0.5,
+  "WardRecovery": 0,
+  "WardRegenRecovery": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

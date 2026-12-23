@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "conditionEnemyBlinded": true,
+   "customMods": "10% increased Blind Effect"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "BlindEffect",
+    "target": "enemy",
+    "value": 10
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 5.897381875,
+  "BlindEffectMod": 110,
+  "EvadeChance": 0,
+  "HitChance": 77
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

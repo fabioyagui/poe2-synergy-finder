@@ -1,0 +1,738 @@
+[
+ {
+  "name": "defesa3-recoup-tres-recursos",
+  "nota": "recoup de Life, Mana e Energy Shield e o que o EHP recupera (8 s); customMods: 10% of Damage taken Recouped as Life | 12% of Damage taken Recouped as Mana | 8% of Damage taken Recouped as Energy Shield | +200 to maximum Energy Shield",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "mods": [
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaRecoup",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShieldRecoup",
+     "kind": "base",
+     "value": 8,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "10% of Damage taken Recouped as Life\n12% of Damage taken Recouped as Mana\n8% of Damage taken Recouped as Energy Shield\n+200 to maximum Energy Shield"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-por-tipo",
+  "nota": "recoup por tipo de dano (Fire, Physical) somado ao genérico; customMods: 10% of Damage taken Recouped as Life | 15% of Fire Damage taken Recouped as Life | 20% of Physical Damage taken Recouped as Life | 15% increased Life Recovery rate",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nVaal Cuirass\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "FireLifeRecoup",
+     "kind": "base",
+     "value": 15,
+     "source": "Custom"
+    },
+    {
+     "stat": "PhysicalLifeRecoup",
+     "kind": "base",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeRecoveryRate",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "10% of Damage taken Recouped as Life\n15% of Fire Damage taken Recouped as Life\n20% of Physical Damage taken Recouped as Life\n15% increased Life Recovery rate"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-4-segundos",
+  "nota": "Recoup Effects instead occur over 4 seconds; customMods: 10% of Damage taken Recouped as Life | 12% of Damage taken Recouped as Mana | Recoup Effects instead occur over 4 seconds",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "mods": [
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaRecoup",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "4SecondRecoup",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "10% of Damage taken Recouped as Life\n12% of Damage taken Recouped as Mana\nRecoup Effects instead occur over 4 seconds"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-life-4-segundos",
+  "nota": "Life Recoup Effects instead occur over 4 seconds (só Life); customMods: 10% of Damage taken Recouped as Life | 12% of Damage taken Recouped as Mana | Life Recoup Effects instead occur over 4 seconds",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "mods": [
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaRecoup",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "4SecondLifeRecoup",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "10% of Damage taken Recouped as Life\n12% of Damage taken Recouped as Mana\nLife Recoup Effects instead occur over 4 seconds"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-sacrosanctum",
+  "nota": "Damage taken Recouped as Life is also Recouped as Energy Shield (ReplaceMod em EnergyShieldRecoup); customMods: 10% of Damage taken Recouped as Life | 15% of Fire Damage taken Recouped as Life | 8% of Damage taken Recouped as Energy Shield | Damage taken Recouped as Life is also Recouped as Energy Shield | +200 to maximum Energy Shield",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "mods": [
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "FireLifeRecoup",
+     "kind": "base",
+     "value": 15,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShieldRecoup",
+     "kind": "base",
+     "value": 8,
+     "source": "Custom"
+    },
+    {
+     "stat": "AddLifeRecoupToEnergyShieldRecoup",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "10% of Damage taken Recouped as Life\n15% of Fire Damage taken Recouped as Life\n8% of Damage taken Recouped as Energy Shield\nDamage taken Recouped as Life is also Recouped as Energy Shield\n+200 to maximum Energy Shield"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-pseudo-vida",
+  "nota": "dano físico prevenido regenerado como Life (pseudo recoup, 10 s), com armadura; customMods: 3% of Physical Damage prevented from Hits in the past 10 seconds is regenerated as Life per second | 30% increased Life Regeneration rate",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nVaal Cuirass\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageMitigatedLifePseudoRecoup",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "PhysicalDamageMitigatedLifePseudoRecoupDuration",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeRegen",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "3% of Physical Damage prevented from Hits in the past 10 seconds is regenerated as Life per second\n30% increased Life Regeneration rate"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalDamageMitigatedLifePseudoRecoup",
+   "PhysicalDamageMitigatedLifePseudoRecoupDuration",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-pseudo-es",
+  "nota": "dano físico prevenido regenerado como Energy Shield (pseudo recoup, 4 s), com armadura; customMods: 2% of Physical Damage prevented from Hits Recently is Regenerated as Energy Shield per second | +200 to maximum Energy Shield | 10% of Damage taken Recouped as Life",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nVaal Cuirass\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageMitigatedEnergyShieldPseudoRecoup",
+     "kind": "base",
+     "value": 8,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "2% of Physical Damage prevented from Hits Recently is Regenerated as Energy Shield per second\n+200 to maximum Energy Shield\n10% of Damage taken Recouped as Life"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalDamageMitigatedEnergyShieldPseudoRecoup",
+   "PhysicalDamageMitigatedEnergyShieldPseudoRecoupDuration",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-perda-de-vida-adiada",
+  "nota": "30% da perda de Life prevenida e 50% dela perdida em 4 s (LifeLossLost*); customMods: When taking damage from hits, 30% of life loss is prevented, then 50% of life loss prevented this way is lost over 4 seconds",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "mods": [
+    {
+     "stat": "LifeLossPrevented",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLossLost",
+     "kind": "base",
+     "value": 50,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "When taking damage from hits, 30% of life loss is prevented, then 50% of life loss prevented this way is lost over 4 seconds"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "LifeLossLostOverTime",
+   "LifeBelowHalfLossLostOverTime",
+   "LifeLossLostMax",
+   "LifeLossLostAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ },
+ {
+  "name": "defesa3-recoup-com-perda-de-vida-adiada",
+  "nota": "recoup de Life junto da perda de Life adiada: recuperação líquida; customMods: When taking damage from hits, 30% of life loss is prevented, then 50% of life loss prevented this way is lost over 4 seconds | 10% of Damage taken Recouped as Life | 20% of Physical Damage taken Recouped as Life",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nVaal Cuirass\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeLossPrevented",
+     "kind": "base",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLossLost",
+     "kind": "base",
+     "value": 50,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeRecoup",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "PhysicalLifeRecoup",
+     "kind": "base",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "When taking damage from hits, 30% of life loss is prevented, then 50% of life loss prevented this way is lost over 4 seconds\n10% of Damage taken Recouped as Life\n20% of Physical Damage taken Recouped as Life"
+   }
+  },
+  "fields": [
+   "anyRecoup",
+   "LifeRecoup",
+   "ManaRecoup",
+   "EnergyShieldRecoup",
+   "PhysicalLifeRecoup",
+   "PhysicalManaRecoup",
+   "PhysicalEnergyShieldRecoup",
+   "LightningLifeRecoup",
+   "LightningManaRecoup",
+   "LightningEnergyShieldRecoup",
+   "ColdLifeRecoup",
+   "ColdManaRecoup",
+   "ColdEnergyShieldRecoup",
+   "FireLifeRecoup",
+   "FireManaRecoup",
+   "FireEnergyShieldRecoup",
+   "ChaosLifeRecoup",
+   "ChaosManaRecoup",
+   "ChaosEnergyShieldRecoup",
+   "PhysicalRecoupableDamageTaken",
+   "LightningRecoupableDamageTaken",
+   "ColdRecoupableDamageTaken",
+   "FireRecoupableDamageTaken",
+   "ChaosRecoupableDamageTaken",
+   "TotalLifeRecoupRecovery",
+   "TotalManaRecoupRecovery",
+   "TotalEnergyShieldRecoupRecovery",
+   "TotalLifePseudoRecoup",
+   "TotalManaPseudoRecoup",
+   "TotalEnergyShieldPseudoRecoup",
+   "LifeRecoupRecoveryMax",
+   "ManaRecoupRecoveryMax",
+   "EnergyShieldRecoupRecoveryMax",
+   "LifeRecoupRecoveryAvg",
+   "ManaRecoupRecoveryAvg",
+   "EnergyShieldRecoupRecoveryAvg",
+   "LifeLossLostOverTime",
+   "LifeBelowHalfLossLostOverTime",
+   "LifeLossLostMax",
+   "LifeLossLostAvg",
+   "netLifeRecoupAndLossLostOverTimeMax",
+   "netLifeRecoupAndLossLostOverTimeAvg",
+   "TotalEHP",
+   "EHPSurvivalTime",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "Armour"
+  ]
+ }
+]

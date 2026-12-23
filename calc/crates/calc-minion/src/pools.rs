@@ -46,6 +46,20 @@ impl Module for Ready {
             m.target = Target::Own;
             env.add_mod(a, m);
         }
+        // Unholy Might no minion ("Minions have Unholy Might"): `doActorMisc` (Modules/CalcPerform.lua,
+        // "if modDB:Flag(nil, "UnholyMight")") roda também no minion: ganha 30% do dano como Chaos extra, vezes o
+        // efeito de buff nele (`BuffEffectOnSelf`). A magnitude por `Multiplier:UnholyMightMagnitude` vale 100 de base;
+        // quem a aumenta ("increased magnitude of Unholy Might buffs you grant") não está portado e fica anotado.
+        let unholy = StatId::of("Condition:UnholyMight");
+        if env.flag(a, unholy) || env.actor(a).conditions.contains(&unholy) {
+            let magnitude = StatId::of("Multiplier:UnholyMightMagnitude");
+            if env.sum(a, magnitude, ModKind::Base) != 0.0 || env.sum(a, magnitude, ModKind::Inc) != 0.0 {
+                env.note_unmodelled("Minion", "Unholy Might com magnitude alterada (Multiplier:UnholyMightMagnitude): ganho como Chaos não aplicado");
+            } else {
+                let effect = 1.0 + env.sum(a, StatId::of("BuffEffectOnSelf"), ModKind::Inc) / 100.0;
+                env.add_mod(a, Mod::new(StatId::of("DamageGainAsChaos"), ModKind::Base, 30.0 * effect, "Unholy Might"));
+            }
+        }
         // Contador do dono (`actor = "player"` / `actor = "parent"` nas tags `Multiplier` e `PerStat` do PoB: "per Idol
         // in your Equipment", "Every Rage also grants you ...", "1% attack speed per N player Dexterity"): o `per` lê a
         // saída de quem tem o mod, então o valor do dono é copiado para a saída do minion com o prefixo `Owner:`. Sem
@@ -61,9 +75,19 @@ impl Module for Ready {
             list
         };
         for (name, stat, source) in wanted {
-            match env.get(owner, StatId::of(&name[OWNER.len()..])) {
+            let of_owner = &name[OWNER.len()..];
+            let id = StatId::of(of_owner);
+            match env.get(owner, id) {
                 Some(v) => env.set(a, StatId::of(&name), v),
-                None => env.note_unmodelled(&source, &format!("{stat}: o dono não tem {} calculado; a linha vale 0", &name[OWNER.len()..])),
+                // Contador (`Multiplier:<X>`) que nenhum módulo gravou no dono: vale a soma dos `Base` dele no banco do
+                // dono, zero se não há nenhum. É o `GetMultiplier` do PoB (soma os mods `Multiplier:<X>` do ator) e a
+                // mesma regra que o núcleo usa no `per` do próprio ator. Ex.: "per Idol in your Equipment" sem ídolo
+                // nenhum no equipamento do dono vale 0 no PoB, não é falta de cálculo.
+                None if of_owner.starts_with("Multiplier:") => {
+                    let v = env.sum(owner, id, ModKind::Base);
+                    env.set(a, StatId::of(&name), v);
+                }
+                None => env.note_unmodelled(&source, &format!("{stat}: o dono não tem {of_owner} calculado; a linha vale 0")),
             }
         }
         // `doActorMisc` (Modules/CalcPerform.lua): "Gigantic" (Hulking Minions) dá 20% more Life e 20% more Damage.
@@ -136,7 +160,9 @@ impl Module for MinionPools {
             let squire_off = env.get(a, StatId::of(crate::hooks::COMPANION)).is_some()
                 && env.build.config.get("squireSturdyAlly").and_then(|v| v.as_bool()) == Some(false);
             for (flag, attr, mult, applies, source) in gifts {
-                if !applies || !env.flag(owner, StatId::of(flag)) {
+                // A flag é consultada mesmo quando o minion não é Companion: o PoB também a lê e não a aplica
+                // (`modDB:Flag(nil, "StrengthAddedToCompanions") and activeSkill.skillTypes[SkillType.Companion]`).
+                if !env.flag(owner, StatId::of(flag)) || !applies {
                     continue;
                 }
                 if squire_off && flag.ends_with("AddedToCompanions") {
@@ -205,8 +231,76 @@ impl Module for MinionPools {
     }
 }
 
+/// Flags do dono que só fazem algo com um minion calculado (`initMinionModDB`, fim).
+const GIFT_FLAGS: [&str; 5] =
+    ["StrengthAddedToMinions", "StrengthAddedToCompanions", "HalfStrengthAddedToMinions", "DexterityAddedToMinions", "DexterityAddedToCompanions"];
+
+/// O que a skill que invoca escreve na saída do **dono**. Porta de `Modules/CalcOffence.lua` (`calcs.offence`,
+/// "if skillModList:Flag(skillCfg, "RevivingMinion")"): `MinionRevivalSpeed` = tempo de base (o `BaseReviveTime` da
+/// skill, senão 15 s para Companion e 7,5 s para os outros: `data.misc.CompanionRevivalTimeBase` /
+/// `MinionRevivalTimeBase`) dividido pelo modificador `MinionRevivalSpeed` ("Minions Revive N% faster").
+/// Só existe quando a skill principal é a que invoca, como no PoB.
+pub struct Owner;
+
+impl Module for Owner {
+    fn name(&self) -> &'static str {
+        "minion-owner"
+    }
+    // Roda depois do cálculo da skill principal do jogador, para tirar da lista o aviso de `RevivingMinion` sem leitor.
+    fn reads(&self) -> &'static [&'static str] {
+        &["TotalDPS"]
+    }
+    fn writes(&self) -> &'static [&'static str] {
+        &["MinionRevivalSpeed"]
+    }
+    fn applies_to(&self, kind: ActorKind) -> bool {
+        kind == ActorKind::Player
+    }
+    fn run(&self, env: &mut Env, a: ActorId) {
+        let data = std::sync::Arc::clone(&env.data);
+        let build = std::sync::Arc::clone(&env.build);
+        let revival = stat!("MinionRevivalSpeed");
+        // `RevivingMinion` tem um leitor só no PoB, o passe da skill principal, portado aqui embaixo numa cópia da
+        // skill. O aviso "lido e não usado" que o cálculo de cada skill deixou para essa flag sai: na principal ela
+        // é usada aqui; nas outras o PoB também não a usa (o tempo de reviver só aparece para a skill escolhida).
+        env.unmodelled.retain(|u| !(u.what.starts_with(calc_core::readlog::UNREAD) && u.what.contains(" [skill ") && u.what.contains("]: RevivingMinion (")));
+        if env.minions.is_empty() {
+            // Sem minion calculado estas linhas não têm para quem valer (no PoB também não mudam nada): não são
+            // entrada ignorada. Mesma regra do núcleo para os modificadores com `target: minion`.
+            for flag in GIFT_FLAGS {
+                env.actor(a).mods.mark_read(StatId::of(flag));
+            }
+        }
+        let Some(sm) = crate::summon::summoner(env, &data, &build) else {
+            env.actor(a).mods.mark_read(revival);
+            return;
+        };
+        let Some(group) = build.skills.get(sm.group as usize - 1) else { return };
+        let active = calc_offence::build_active_skill(env, a, group, build.main.part.max(1));
+        let conds = env.actor(a).conditions.clone();
+        let time = {
+            let ctx = calc_offence::db::Ctx::new(env, a, &active.mods);
+            let cfg = calc_offence::db::Cfg { conds: &conds, types: &active.types, flags: &active.cfg_flags, keywords: &active.keywords };
+            let speed = ctx.modf(&cfg, &[revival]);
+            if !ctx.flag(&cfg, stat!("RevivingMinion")) {
+                return;
+            }
+            let key = if active.has_type("CreatesCompanion") { "CompanionRevivalTimeBase" } else { "MinionRevivalTimeBase" };
+            let base = ctx.over(&cfg, stat!("BaseReviveTime")).unwrap_or_else(|| calc_offence::db::misc(env, key, f64::NAN));
+            (base, speed, key)
+        };
+        let (base, speed, key) = time;
+        if base.is_nan() {
+            env.note_unmodelled(&format!("Skill:{}", sm.skill.id), &format!("MinionRevivalSpeed: {key} fora de monster.json; campo não escrito"));
+            return;
+        }
+        env.set(a, revival, base * (1.0 / speed));
+    }
+}
+
 /// Números do bando, sempre separados do "por minion" que o PoB mostra: `PackCount` (quantos existem,
-/// `Actor::count`), `PackTotalLife` e, quando a parte Ataque tiver escrito o `TotalDPS` do minion, `PackTotalDPS`.
+/// `Actor::count`), `PackTotalLife` e, quando o dano do minion foi calculado, `PackTotalDPS` (só hits) e
+/// `PackCombinedDPS` (hits + DoT, como o `CombinedDPS` do PoB).
 pub struct Pack;
 
 impl Module for Pack {
@@ -214,10 +308,10 @@ impl Module for Pack {
         "minion-pack"
     }
     fn reads(&self) -> &'static [&'static str] {
-        &["Life", "TotalDPS"]
+        &["Life", "TotalDPS", "CombinedDPS"]
     }
     fn writes(&self) -> &'static [&'static str] {
-        &["PackCount", "PackTotalLife", "PackTotalDPS"]
+        &["PackCount", "PackTotalLife", "PackTotalDPS", "PackCombinedDPS"]
     }
     fn applies_to(&self, kind: ActorKind) -> bool {
         kind == ActorKind::Minion
@@ -230,6 +324,10 @@ impl Module for Pack {
         }
         if let Some(dps) = env.get(a, stat!("TotalDPS")) {
             env.set(a, stat!("PackTotalDPS"), dps * count);
+        }
+        // O mesmo com DoT, ailments, cull e reserva: `CombinedDPS` do PoB (por minion) x quantidade.
+        if let Some(dps) = env.get(a, stat!("CombinedDPS")) {
+            env.set(a, stat!("PackCombinedDPS"), dps * count);
         }
     }
 }

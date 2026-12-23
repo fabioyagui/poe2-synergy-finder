@@ -1,0 +1,2748 @@
+[
+ {
+  "name": "itens3-raio-sem-joia",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): a mesma árvore sem joia, para comparar",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-small-also-grant",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Time-Lost rara, Radius: Medium; cada nó pequeno alocado no raio dá as duas linhas",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Medium\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-notable-also-grant",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Time-Lost rara, Radius: Large; cada notável alocado no raio dá as duas linhas",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-efeito-small",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): 20% increased Effect of Small Passive Skills in Radius (JewelSmallPassiveSkillEffect), Radius: Large",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\n20% increased Effect of Small Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-efeito-notable",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): 25% increased Effect of Notable Passive Skills in Radius (JewelNotablePassiveSkillEffect), Radius: Large",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\n25% increased Effect of Notable Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-efeito-escala-o-also-grant",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): o efeito aumentado também escala os mods que a própria joia dá ao nó (ScaleAddList na lista inteira)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n24% increased Effect of Small Passive Skills in Radius\n30% increased Effect of Notable Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-mods-proprios",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): os mods comuns da joia valem como em qualquer joia; os de raio só nos nós",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Ruby\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\n+10 to Dexterity\n8% increased maximum Life\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-upgrades-radius",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Upgrades Radius to Large (timeLostJewelRadiusOverride) vence o `Radius: Small`; a linha \"25% reduced Effect of Small Passive Skills in Radius\" o PoB não lê (sobra texto) e fica sem efeito",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nUpgrades Radius to Large\n25% reduced Effect of Small Passive Skills in Radius\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-anel-variable",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Radius: Variable + Only affects Passives in Large Ring (jewelData.radiusIndex 10): só o anel, não o miolo",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Variable\n--------\nItem Level: 80\n--------\nOnly affects Passives in Large Ring\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-base-comum-com-raio",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): joia que não é Time-Lost com `Radius:` (o caminho sem cache de buildModListForNode)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nEmerald\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n20% increased Effect of Small Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-unique-against-the-darkness",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Against the Darkness (Time-Lost Diamond unique, Radius: Small)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Unique\nAgainst the Darkness\nTime-Lost Diamond\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nSmall Passive Skills in Radius also grant 1% increased maximum Life\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-socket-nao-alocado",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): socket fora da árvore alocada: a joia não vale",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-tamanho-small",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Radius: Small: quem está no raio (PassiveTree.lua, nodesInRadius)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-tamanho-medium",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Radius: Medium: quem está no raio (PassiveTree.lua, nodesInRadius)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Medium\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-tamanho-large",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Radius: Large: quem está no raio (PassiveTree.lua, nodesInRadius)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-tamanho-very-large",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Radius: Very Large: quem está no raio (PassiveTree.lua, nodesInRadius)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    36931
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nSmall Passive Skills in Radius also grant 2% increased Attack Damage\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-duas-sem-joia",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): a árvore dos dois sockets sem joia, para comparar",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    17088,
+    16387,
+    16705,
+    34621,
+    535,
+    20677,
+    4346,
+    4519,
+    13724,
+    25809,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    7054,
+    51416,
+    38541,
+    9782,
+    25226,
+    20236,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    21142,
+    47009,
+    26596,
+    61601,
+    28021,
+    12080,
+    40171,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    55829,
+    37250,
+    17254,
+    44420,
+    10451,
+    36931,
+    1420,
+    35965,
+    2024,
+    20445,
+    49819
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-duas-time-lost-cruzadas",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): duas Time-Lost com raios que se cruzam: no nó dos dois raios vale só a primeira (o `break`)",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    17088,
+    16387,
+    16705,
+    34621,
+    535,
+    20677,
+    4346,
+    4519,
+    13724,
+    25809,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    7054,
+    51416,
+    38541,
+    9782,
+    25226,
+    20236,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    21142,
+    47009,
+    26596,
+    61601,
+    28021,
+    12080,
+    40171,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    55829,
+    37250,
+    17254,
+    44420,
+    10451,
+    36931,
+    1420,
+    35965,
+    2024,
+    20445,
+    49819
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio A\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\n20% increased Effect of Small Passive Skills in Radius\n"
+    },
+    {
+     "slot": "Jewel 25809",
+     "text": "Rarity: Rare\nTeste Raio B\nTime-Lost Sapphire\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Cold Resistance\n10% increased Effect of Small Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-duas-time-lost-cruzadas-invertidas",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): as mesmas joias com os sockets trocados",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    17088,
+    16387,
+    16705,
+    34621,
+    535,
+    20677,
+    4346,
+    4519,
+    13724,
+    25809,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    7054,
+    51416,
+    38541,
+    9782,
+    25226,
+    20236,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    21142,
+    47009,
+    26596,
+    61601,
+    28021,
+    12080,
+    40171,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    55829,
+    37250,
+    17254,
+    44420,
+    10451,
+    36931,
+    1420,
+    35965,
+    2024,
+    20445,
+    49819
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio B\nTime-Lost Sapphire\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Cold Resistance\n10% increased Effect of Small Passive Skills in Radius\n"
+    },
+    {
+     "slot": "Jewel 25809",
+     "text": "Rarity: Rare\nTeste Raio A\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\n20% increased Effect of Small Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-time-lost-e-comum-cruzadas",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): uma Time-Lost e uma joia comum com raio, raios cruzados",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    17088,
+    16387,
+    16705,
+    34621,
+    535,
+    20677,
+    4346,
+    4519,
+    13724,
+    25809,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    7054,
+    51416,
+    38541,
+    9782,
+    25226,
+    20236,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    21142,
+    47009,
+    26596,
+    61601,
+    28021,
+    12080,
+    40171,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    55829,
+    37250,
+    17254,
+    44420,
+    10451,
+    36931,
+    1420,
+    35965,
+    2024,
+    20445,
+    49819
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio A\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\n20% increased Effect of Small Passive Skills in Radius\n"
+    },
+    {
+     "slot": "Jewel 25809",
+     "text": "Rarity: Rare\nTeste Raio C\nEmerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Cold Resistance\n10% increased Effect of Small Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-comum-e-time-lost-cruzadas",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): as mesmas com os sockets trocados",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "passives": [
+    10364,
+    55342,
+    17248,
+    53960,
+    8975,
+    61196,
+    56045,
+    11604,
+    29408,
+    31888,
+    34300,
+    32671,
+    17088,
+    16387,
+    16705,
+    34621,
+    535,
+    20677,
+    4346,
+    4519,
+    13724,
+    25809,
+    13419,
+    38676,
+    62841,
+    17367,
+    21713,
+    52765,
+    45481,
+    7054,
+    51416,
+    38541,
+    9782,
+    25226,
+    20236,
+    630,
+    14958,
+    27910,
+    12761,
+    13367,
+    50588,
+    21142,
+    47009,
+    26596,
+    61601,
+    28021,
+    12080,
+    40171,
+    17548,
+    53938,
+    64056,
+    6010,
+    38969,
+    55829,
+    37250,
+    17254,
+    44420,
+    10451,
+    36931,
+    1420,
+    35965,
+    2024,
+    20445,
+    49819
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 32671",
+     "text": "Rarity: Rare\nTeste Raio C\nEmerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Cold Resistance\n10% increased Effect of Small Passive Skills in Radius\n"
+    },
+    {
+     "slot": "Jewel 25809",
+     "text": "Rarity: Rare\nTeste Raio A\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\n20% increased Effect of Small Passive Skills in Radius\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 13,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "ManaRegenRecovery",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-titan-sem-joia",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Titan com Hulking Form, sem joia",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "passives": [
+    3936,
+    13397,
+    1207,
+    38323,
+    22928,
+    27373,
+    53405,
+    16090,
+    50302,
+    63470,
+    9908,
+    15484,
+    51369,
+    8693,
+    20303,
+    45503,
+    56061,
+    35393,
+    32600,
+    37746,
+    6544,
+    23708,
+    6304,
+    16311,
+    3896,
+    19424,
+    60634,
+    27418,
+    30115
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "ascendancy": "Titan"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-titan-hulking-form-mais-joia",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Hulking Form (árvore) + efeito da joia somam nos nós pequenos do raio (incSmallPassiveSkill + localSmallIncEffect)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "passives": [
+    3936,
+    13397,
+    1207,
+    38323,
+    22928,
+    27373,
+    53405,
+    16090,
+    50302,
+    63470,
+    9908,
+    15484,
+    51369,
+    8693,
+    20303,
+    45503,
+    56061,
+    35393,
+    32600,
+    37746,
+    6544,
+    23708,
+    6304,
+    16311,
+    3896,
+    19424,
+    60634,
+    27418,
+    30115
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 15484",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Ruby\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Armour\n20% increased Effect of Small Passive Skills in Radius\nNotable Passive Skills in Radius also grant 5% increased Life Regeneration rate\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 9,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "ascendancy": "Titan"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaCost",
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "LifeRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-leylines-sem-o-no-small",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Time-Lost rara Radius: Small sem Baryanic Leylines",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "passives": [
+    4739,
+    22419,
+    18407,
+    47555,
+    39886,
+    56935,
+    57710,
+    40783,
+    15358,
+    10320,
+    14548,
+    3443,
+    55180,
+    28544,
+    17711,
+    24035,
+    44255,
+    41905,
+    34520,
+    59541,
+    63545,
+    45530,
+    8483,
+    46989,
+    49804,
+    28573,
+    23738,
+    45086,
+    55575,
+    47155,
+    17394,
+    14355,
+    33180,
+    6950,
+    49088,
+    11788,
+    60269,
+    33922,
+    17107
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 28544",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Lightning Resistance\nSmall Passive Skills in Radius also grant 2% increased Mana Regeneration Rate\n"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-leylines-small",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Baryanic Leylines: Time-Lost não única passa de Small para o raio aumentado (data.resolveTimeLostRadiusIndex)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "passives": [
+    4739,
+    22419,
+    18407,
+    47555,
+    39886,
+    56935,
+    57710,
+    40783,
+    15358,
+    10320,
+    14548,
+    3443,
+    55180,
+    28544,
+    17711,
+    24035,
+    44255,
+    41905,
+    34520,
+    59541,
+    63545,
+    45530,
+    8483,
+    46989,
+    49804,
+    28573,
+    23738,
+    45086,
+    55575,
+    47155,
+    17394,
+    14355,
+    33180,
+    6950,
+    49088,
+    11788,
+    60269,
+    33922,
+    17107,
+    56783,
+    36891
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 28544",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Lightning Resistance\nSmall Passive Skills in Radius also grant 2% increased Mana Regeneration Rate\n"
+    }
+   ],
+   "ascendancy": "Disciple of Varashta"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-leylines-sem-o-no-medium",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Time-Lost rara Radius: Medium sem Baryanic Leylines",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "passives": [
+    4739,
+    22419,
+    18407,
+    47555,
+    39886,
+    56935,
+    57710,
+    40783,
+    15358,
+    10320,
+    14548,
+    3443,
+    55180,
+    28544,
+    17711,
+    24035,
+    44255,
+    41905,
+    34520,
+    59541,
+    63545,
+    45530,
+    8483,
+    46989,
+    49804,
+    28573,
+    23738,
+    45086,
+    55575,
+    47155,
+    17394,
+    14355,
+    33180,
+    6950,
+    49088,
+    11788,
+    60269,
+    33922,
+    17107
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 28544",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Medium\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Lightning Resistance\nSmall Passive Skills in Radius also grant 2% increased Mana Regeneration Rate\n"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-leylines-medium",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Baryanic Leylines: Time-Lost não única passa de Medium para o raio aumentado (data.resolveTimeLostRadiusIndex)",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "passives": [
+    4739,
+    22419,
+    18407,
+    47555,
+    39886,
+    56935,
+    57710,
+    40783,
+    15358,
+    10320,
+    14548,
+    3443,
+    55180,
+    28544,
+    17711,
+    24035,
+    44255,
+    41905,
+    34520,
+    59541,
+    63545,
+    45530,
+    8483,
+    46989,
+    49804,
+    28573,
+    23738,
+    45086,
+    55575,
+    47155,
+    17394,
+    14355,
+    33180,
+    6950,
+    49088,
+    11788,
+    60269,
+    33922,
+    17107,
+    56783,
+    36891
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 28544",
+     "text": "Rarity: Rare\nTeste Raio\nTime-Lost Sapphire\n--------\nRadius: Medium\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Lightning Resistance\nSmall Passive Skills in Radius also grant 2% increased Mana Regeneration Rate\n"
+    }
+   ],
+   "ascendancy": "Disciple of Varashta"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaRegenRecovery"
+  ]
+ },
+ {
+  "name": "itens3-raio-leylines-unique-nao-aumenta",
+  "nota": "joia de raio (ModParser.lua jewelOtherFuncs, CalcSetup.lua buildModListForNode): Baryanic Leylines não aumenta o raio de Time-Lost unique",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "passives": [
+    4739,
+    22419,
+    18407,
+    47555,
+    39886,
+    56935,
+    57710,
+    40783,
+    15358,
+    10320,
+    14548,
+    3443,
+    55180,
+    28544,
+    17711,
+    24035,
+    44255,
+    41905,
+    34520,
+    59541,
+    63545,
+    45530,
+    8483,
+    46989,
+    49804,
+    28573,
+    23738,
+    45086,
+    55575,
+    47155,
+    17394,
+    14355,
+    33180,
+    6950,
+    49088,
+    11788,
+    60269,
+    33922,
+    17107,
+    56783,
+    36891
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nFeathered Robe\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Jewel 28544",
+     "text": "Rarity: Unique\nAgainst the Darkness\nTime-Lost Diamond\n--------\nRadius: Small\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Lightning Resistance\nSmall Passive Skills in Radius also grant 2% increased Mana Regeneration Rate\n"
+    }
+   ],
+   "ascendancy": "Disciple of Varashta"
+  },
+  "fields": [
+   "Str",
+   "Dex",
+   "Int",
+   "Life",
+   "Mana",
+   "Spirit",
+   "Armour",
+   "Evasion",
+   "EnergyShield",
+   "FireResist",
+   "ColdResist",
+   "LightningResist",
+   "ChaosResist",
+   "BlockChance",
+   "ManaRegenRecovery"
+  ]
+ }
+]

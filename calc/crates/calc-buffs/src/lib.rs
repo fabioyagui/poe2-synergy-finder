@@ -15,7 +15,9 @@
 //! - skill concedida = modificador `Base` `ExtraSkill:<nome ou id>` no ator, valor = nível, fonte = quem concede;
 //! - reserva = modificadores `Base` no jogador `Reserved:<Life|Mana|Spirit><Base|Percent>` (fonte `Skill:<id>`) e
 //!   a flag `ReservationModelled`; a parte Defesas soma e escreve `*Reserved`, `*Unreserved` e os percentuais.
+mod after;
 mod combat;
+mod effects;
 mod globals;
 mod reserve;
 mod skills;
@@ -29,7 +31,7 @@ use globals::same_params;
 use std::collections::HashSet;
 
 pub fn modules() -> Vec<Box<dyn Module>> {
-    vec![Box::new(Buffs)]
+    vec![Box::new(Buffs), Box::new(after::AfterSkill)]
 }
 
 /// `data.highPrecisionMods` (PoB `Modules/Data.lua`): casas decimais que a escala de um buff preserva.
@@ -194,6 +196,11 @@ struct Plan {
     auras: Vec<String>,
     reserved: Vec<Mod>,
     unmodelled: Vec<(String, String)>,
+    /// Parte Buffs 2: modificadores que os warcries põem direto no jogador (`Num<Warcry>Empowers`,
+    /// `Multiplier:EmpoweringWarcryCount`, `InfernalExtraFireDamage`).
+    player_mods: Vec<Mod>,
+    /// A build tem um warcry que `calcs.offence` procura pelo nome (`after::EXERTING_NAMES`).
+    exerting_warcry: bool,
 }
 
 fn data_flag(skill: &calc_offence::ActiveSkill, key: &str) -> bool {
@@ -234,12 +241,19 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
         || actor_ctx.flag(&nil, stat!("SelfAurasCannotAffectAllies"))
         || actor_ctx.flag(&nil, stat!("SelfAuraSkillsCannotAffectAllies"));
 
+    // `env.player.mainSkill.skillCfg`, que o trecho dos warcries usa em duas somas.
+    let main_skill = built.iter().find(|b| b.main && !b.skill.id.is_empty()).map(|b| &b.skill);
+    let main_cfg = main_skill.map(|s| Cfg { conds: &conds, types: &s.types, flags: &s.cfg_flags, keywords: &s.keywords });
+
     for b in built {
         let skill = &b.skill;
         if skill.id.is_empty() {
             continue;
         }
         let source = format!("Skill:{}", skill.id);
+        if after::EXERTING_NAMES.contains(&skill.name.as_str()) {
+            p.exerting_warcry = true;
+        }
         // "Calculate number of active heralds and auras affecting self".
         if skill.has_type("Herald") {
             if !p.heralds.contains(&skill.name) {
@@ -262,6 +276,12 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
             continue;
         }
 
+        // CalcPerform.lua ("if env.mode_buffs and skillFlags.warcry then"): o Infernal Cry deixa no jogador quanto
+        // do dano os ataques Empowered ganham como fogo; uma vez só (`InfernalActive`).
+        if skill.has_flag("warcry") && skill.name == "Infernal Cry" && !p.player_mods.iter().any(|m| m.stat == stat!("InfernalExtraFireDamage")) {
+            let gain = ctx.base(main_cfg.as_ref().unwrap_or(&nil), &[stat!("InfernalExtraFireDamageMultiplier")]);
+            p.player_mods.push(Mod::new(stat!("InfernalExtraFireDamage"), ModKind::Base, gain, &source));
+        }
         if !b.main {
             // O que a montagem da skill não traduziu (a da skill principal a parte Ataque já anota).
             for (what_source, what) in &skill.unmodelled {
@@ -418,11 +438,51 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                         mods: scale_all(&buff.mods, mult, true),
                     });
                 }
+                "Warcry" => warcry(env, actor, &ctx, &actor_ctx, &nil, main_cfg.as_ref().unwrap_or(&nil), &buff, &source, &mut p),
+                // `Guard` e `Link`: o PoB 0.27.0 tem os ramos em `calcs.perform`, mas nenhuma skill dos dados dele
+                // declara um efeito global desses tipos; se um dia aparecer, o aviso abaixo diz.
                 other => p.unmodelled.push((source.clone(), format!("efeito {other} ({}) não aplicado", buff.name))),
             }
         }
     }
     p
+}
+
+/// O ramo `buff.type == "Warcry"` de `calcs.perform`: quantos ataques o warcry deixa Empowered
+/// (`Num<Warcry>Empowers`, `Multiplier:EmpoweringWarcryCount`) e o buff em quem o usa.
+#[allow(clippy::too_many_arguments)]
+fn warcry(env: &Env, actor: ActorId, ctx: &Ctx, actor_ctx: &Ctx, nil: &Cfg, main_cfg: &Cfg, buff: &Buff, source: &str, p: &mut Plan) {
+    let power = effects::warcry_power(env, actor);
+    let cap = ctx.base(nil, &[stat!("WarcryPowerCap")]);
+    let per = ctx.base(nil, &[stat!("WarcryPowerPer")]);
+    // `buff.name:gsub(" Cry", ""):gsub("'s", ""):gsub(" ", "")`.
+    let name = buff.name.replace(" Cry", "").replace("'s", "").replace(' ', "");
+    // Sem `WarcryPowerPer` (Ancestral Cry, Fortifying Cry) a divisão do PoB dá 0/0 e a comparação "> 0" falha:
+    // nenhum ataque Empowered. Em f64 a conta é a mesma.
+    let base = (power.min(cap) / per).floor() + ctx.base(main_cfg, &[StatId::of(&format!("{name}EmpoweredAttacks"))]);
+    if base > 0.0 {
+        let total = (base + ctx.base(nil, &[stat!("ExtraEmpoweredAttacks")])) * ctx.more(nil, &[stat!("ExtraEmpoweredAttacks")]);
+        if total.is_finite() {
+            p.player_mods.push(Mod::new(StatId::of(&format!("Num{name}Empowers")), ModKind::Base, total, source));
+            if !p.player_mods.iter().any(|m| m.stat == stat!("Multiplier:EmpoweringWarcryCount") && m.source == buff.name) {
+                p.player_mods.push(Mod::new(stat!("Multiplier:EmpoweringWarcryCount"), ModKind::Base, 1.0, &buff.name));
+            }
+        } else {
+            p.unmodelled.push((source.to_string(), format!("Warcry {}: WarcryPowerPer zerado com Power (ataques Empowered sem valor)", buff.name)));
+        }
+    }
+    if ctx.flag(nil, stat!("CannotShareWarcryBuffs")) || actor_ctx.flag(nil, stat!("CannotGainWarcryBuffs")) {
+        return;
+    }
+    p.player_conditions.push(format!("AffectedBy{name}"));
+    // O efeito do buff é escalado pelo uptime (duração / recarga) e pelo Power (`div` na tag do mod). Nos dados do
+    // PoB 0.27.0 o único mod de efeito Warcry é a flag `UsesWarcryPower`, que não escala; um mod com valor não é
+    // aplicado sem essa conta.
+    let (flags, valued): (Vec<BuffMod>, Vec<BuffMod>) = buff.mods.iter().cloned().partition(|m| m.m.kind == ModKind::Flag);
+    for m in &valued {
+        p.unmodelled.push((source.to_string(), format!("Warcry {}: {} com valor (escala por uptime e Power) não aplicado", buff.name, m.m.stat.name())));
+    }
+    merge_buff(scale_all(&flags, 1.0, false), &mut p.buffs, &buff.name);
 }
 
 /// Resolve o `limitVar` (teto = `Multiplier:<var>` do próprio efeito mais o do ator) e devolve os modificadores.
@@ -483,6 +543,8 @@ impl Module for Buffs {
         // efeito em inimigo único ("MonsterUnique13").
         if env.build.config.get("enemyIsBoss").and_then(|v| v.as_str()) != Some("None") {
             env.add_mod(enemy, Mod::new(stat!("CurseEffectOnSelf"), ModKind::More, -50.0, "Unique"));
+            // A mesma opção (parte Buffs 2): `modList:NewMod("WarcryPower", "BASE", 20, "Boss")`.
+            env.add_mod(player, Mod::new(stat!("WarcryPower"), ModKind::Base, 20.0, "Boss"));
         }
 
         let built = active_skills(env, player);
@@ -496,6 +558,8 @@ impl Module for Buffs {
             m.target = Target::Own;
             env.add_mod(enemy, m);
         }
+        // Parte Buffs 2: Valour do banner e Warcry Power, antes dos buffs que os leem.
+        effects::before_buffs(env, player);
         let p = plan(env, player, &built);
 
         for (source, what) in &p.unmodelled {
@@ -592,6 +656,15 @@ impl Module for Buffs {
             let mods = finish(env, enemy, &curse.mods);
             add_with_counters(env, enemy, mods);
         }
+
+        // Parte Buffs 2: o que os warcries deixam no jogador; Blind e Arcane Surge, depois de todos os buffs.
+        for m in p.player_mods {
+            env.add_mod(player, m);
+        }
+        if p.exerting_warcry {
+            env.add_mod(player, Mod::new(StatId::of(after::EXERTING_WARCRY), ModKind::Flag, 1.0, "Buffs"));
+        }
+        effects::after_buffs(env, player, enemy);
 
         // Reserva: a soma por skill fica em modificadores; a parte Defesas escreve os totais.
         env.add_mod(player, Mod::new(stat!("ReservationModelled"), ModKind::Flag, 1.0, "Buffs"));

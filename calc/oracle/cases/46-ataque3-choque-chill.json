@@ -1,0 +1,1371 @@
+[
+ {
+  "name": "a3-choque-config-padrao",
+  "nota": "Arc nível 8, inimigo marcado como Shocked na config sem efeito digitado: Shock de base (20% de dano recebido); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-config-efeito-35",
+  "nota": "Arc nível 8, inimigo Shocked com efeito 35 na config; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 35
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-config-efeito-abaixo-da-base",
+  "nota": "Arc nível 8, inimigo Shocked com efeito 10 na config: vale o maior (a base de 20); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 10
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-config-efeito-acima-do-teto",
+  "nota": "Arc nível 8, inimigo Shocked com efeito 150 na config: preso ao máximo (100); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 150
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-magnitude-da-skill",
+  "nota": "Arc nível 8 com '30% increased Magnitude of Shock you inflict', inimigo Shocked sem efeito digitado: a base de 20 leva a magnitude da skill; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "customMods": "30% increased Magnitude of Shock you inflict"
+   },
+   "mods": [
+    {
+     "stat": "EnemyShockMagnitude",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-em-ataque",
+  "nota": "Boneshatter nível 8, Wooden Club branco 20%, inimigo Shocked com efeito 40; inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "MainHand.Accuracy",
+   "MainHand.AccuracyHitChance",
+   "MainHand.HitChance",
+   "MainHand.Speed",
+   "MainHand.Time",
+   "MainHand.PreEffectiveCritChance",
+   "MainHand.PreBifurcateCritChance",
+   "MainHand.CritChance",
+   "MainHand.CritMultiplier",
+   "MainHand.CritEffect",
+   "MainHand.DpsMultiplier",
+   "MainHand.AverageHit",
+   "MainHand.AverageDamage",
+   "MainHand.TotalDPS",
+   "MainHand.TotalMin",
+   "MainHand.TotalMax",
+   "MainHand.PhysicalMinBase",
+   "MainHand.PhysicalMaxBase",
+   "MainHand.PhysicalMin",
+   "MainHand.PhysicalMax",
+   "MainHand.PhysicalHitAverage",
+   "MainHand.PhysicalCritMin",
+   "MainHand.PhysicalCritMax",
+   "MainHand.PhysicalCritAverage",
+   "MainHand.PhysicalEffMult",
+   "MainHand.PhysicalStoredHitMin",
+   "MainHand.PhysicalStoredHitMax",
+   "MainHand.PhysicalStoredCritMin",
+   "MainHand.PhysicalStoredCritMax",
+   "MainHand.LightningMinBase",
+   "MainHand.LightningMaxBase",
+   "MainHand.LightningMin",
+   "MainHand.LightningMax",
+   "MainHand.LightningHitAverage",
+   "MainHand.LightningCritMin",
+   "MainHand.LightningCritMax",
+   "MainHand.LightningCritAverage",
+   "MainHand.LightningStoredHitMin",
+   "MainHand.LightningStoredHitMax",
+   "MainHand.LightningStoredCritMin",
+   "MainHand.LightningStoredCritMax",
+   "MainHand.ColdMinBase",
+   "MainHand.ColdMaxBase",
+   "MainHand.ColdMin",
+   "MainHand.ColdMax",
+   "MainHand.ColdHitAverage",
+   "MainHand.ColdCritMin",
+   "MainHand.ColdCritMax",
+   "MainHand.ColdCritAverage",
+   "MainHand.ColdStoredHitMin",
+   "MainHand.ColdStoredHitMax",
+   "MainHand.ColdStoredCritMin",
+   "MainHand.ColdStoredCritMax",
+   "MainHand.FireMinBase",
+   "MainHand.FireMaxBase",
+   "MainHand.FireMin",
+   "MainHand.FireMax",
+   "MainHand.FireHitAverage",
+   "MainHand.FireCritMin",
+   "MainHand.FireCritMax",
+   "MainHand.FireCritAverage",
+   "MainHand.FireStoredHitMin",
+   "MainHand.FireStoredHitMax",
+   "MainHand.FireStoredCritMin",
+   "MainHand.FireStoredCritMax",
+   "MainHand.ChaosMinBase",
+   "MainHand.ChaosMaxBase",
+   "MainHand.ChaosMin",
+   "MainHand.ChaosMax",
+   "MainHand.ChaosHitAverage",
+   "MainHand.ChaosCritMin",
+   "MainHand.ChaosCritMax",
+   "MainHand.ChaosCritAverage",
+   "MainHand.ChaosStoredHitMin",
+   "MainHand.ChaosStoredHitMax",
+   "MainHand.ChaosStoredCritMin",
+   "MainHand.ChaosStoredCritMax"
+  ],
+  "esperado": {
+   "MainHand.Accuracy": 216,
+   "MainHand.AccuracyHitChance": 93,
+   "MainHand.HitChance": 93,
+   "MainHand.Speed": 0.87745839636914,
+   "MainHand.Time": 1.1396551724138,
+   "MainHand.PreEffectiveCritChance": 5,
+   "MainHand.PreBifurcateCritChance": 4.65,
+   "MainHand.CritChance": 4.65,
+   "MainHand.CritMultiplier": 2,
+   "MainHand.CritEffect": 1.0465,
+   "MainHand.DpsMultiplier": 1,
+   "MainHand.AverageHit": 11.176558440669,
+   "MainHand.AverageDamage": 10.394199349822,
+   "MainHand.TotalDPS": 9.1204774930358,
+   "MainHand.TotalMin": 7.5121951219512,
+   "MainHand.TotalMax": 13.146341463415,
+   "MainHand.PhysicalMinBase": 12.18,
+   "MainHand.PhysicalMaxBase": 20.88,
+   "MainHand.PhysicalMin": 7.5121951219512,
+   "MainHand.PhysicalMax": 13.146341463415,
+   "MainHand.PhysicalHitAverage": 10.329268292683,
+   "MainHand.PhysicalCritMin": 20.76404494382,
+   "MainHand.PhysicalCritMax": 36.337078651685,
+   "MainHand.PhysicalCritAverage": 28.550561797753,
+   "MainHand.PhysicalEffMult": 0.6260162601626,
+   "MainHand.PhysicalStoredHitMin": 12,
+   "MainHand.PhysicalStoredHitMax": 21,
+   "MainHand.PhysicalStoredCritMin": 24,
+   "MainHand.PhysicalStoredCritMax": 42,
+   "MainHand.LightningMinBase": 0,
+   "MainHand.LightningMaxBase": 0,
+   "MainHand.LightningMin": 0,
+   "MainHand.LightningMax": 0,
+   "MainHand.LightningHitAverage": 0,
+   "MainHand.LightningCritMin": 0,
+   "MainHand.LightningCritMax": 0,
+   "MainHand.LightningCritAverage": 0,
+   "MainHand.LightningStoredHitMin": 0,
+   "MainHand.LightningStoredHitMax": 0,
+   "MainHand.LightningStoredCritMin": 0,
+   "MainHand.LightningStoredCritMax": 0,
+   "MainHand.ColdMinBase": 0,
+   "MainHand.ColdMaxBase": 0,
+   "MainHand.ColdMin": 0,
+   "MainHand.ColdMax": 0,
+   "MainHand.ColdHitAverage": 0,
+   "MainHand.ColdCritMin": 0,
+   "MainHand.ColdCritMax": 0,
+   "MainHand.ColdCritAverage": 0,
+   "MainHand.ColdStoredHitMin": 0,
+   "MainHand.ColdStoredHitMax": 0,
+   "MainHand.ColdStoredCritMin": 0,
+   "MainHand.ColdStoredCritMax": 0,
+   "MainHand.FireMinBase": 0,
+   "MainHand.FireMaxBase": 0,
+   "MainHand.FireMin": 0,
+   "MainHand.FireMax": 0,
+   "MainHand.FireHitAverage": 0,
+   "MainHand.FireCritMin": 0,
+   "MainHand.FireCritMax": 0,
+   "MainHand.FireCritAverage": 0,
+   "MainHand.FireStoredHitMin": 0,
+   "MainHand.FireStoredHitMax": 0,
+   "MainHand.FireStoredCritMin": 0,
+   "MainHand.FireStoredCritMax": 0,
+   "MainHand.ChaosMinBase": 0,
+   "MainHand.ChaosMaxBase": 0,
+   "MainHand.ChaosMin": 0,
+   "MainHand.ChaosMax": 0,
+   "MainHand.ChaosHitAverage": 0,
+   "MainHand.ChaosCritMin": 0,
+   "MainHand.ChaosCritMax": 0,
+   "MainHand.ChaosCritAverage": 0,
+   "MainHand.ChaosStoredHitMin": 0,
+   "MainHand.ChaosStoredHitMax": 0,
+   "MainHand.ChaosStoredCritMin": 0,
+   "MainHand.ChaosStoredCritMax": 0
+  }
+ },
+ {
+  "name": "a3-choque-pinnacle",
+  "nota": "Arc nível 12, inimigo Pinnacle padrão marcado como Shocked com efeito 25",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 12,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Pinnacle",
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 25
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-chill-config-padrao",
+  "nota": "Frostbolt nível 8, inimigo marcado como Chilled na config sem efeito digitado: a base de 30 leva a magnitude de Chill da própria Frostbolt e bate no teto de 50; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Frostbolt",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-chill-config-efeito-45",
+  "nota": "Frostbolt nível 8, inimigo Chilled com efeito 45 na config (a base com a magnitude da skill ainda é maior); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Frostbolt",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true,
+    "conditionEnemyChilledEffect": 45
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-chill-arc-base-30",
+  "nota": "Arc nível 8, inimigo Chilled sem efeito digitado: Chill de base 30, a ação do inimigo fica 30% mais lenta (enemySkillTime); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-chill-arc-efeito-40",
+  "nota": "Arc nível 8, inimigo Chilled com efeito 40; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true,
+    "conditionEnemyChilledEffect": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-chill-maximo-35",
+  "nota": "Arc nível 8 com 'Your Chills can Slow targets by up to a maximum of 35%', inimigo Chilled com efeito 45: preso a 35; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true,
+    "conditionEnemyChilledEffect": 45,
+    "customMods": "Your Chills can Slow targets by up to a maximum of 35%"
+   },
+   "mods": [
+    {
+     "stat": "ChillMax",
+     "kind": "override",
+     "value": 35,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-chill-dano-recebido",
+  "nota": "Arc nível 8 com 'Enemies Chilled by your Hits increase damage taken by Chill Magnitude', inimigo Chilled com efeito 40: o Chill também vira dano recebido; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true,
+    "conditionEnemyChilledEffect": 40,
+    "customMods": "Enemies Chilled by your Hits increase damage taken by Chill Magnitude"
+   },
+   "mods": [
+    {
+     "stat": "ChillEffectIncDamageTaken",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-chill-dois-chills",
+  "nota": "Arc nível 8 com 'Targets can be affected by two of your Chills at the same time', inimigo Chilled com 2 Chill Stacks: CurrentChill dobra e, como no PoB sem detalhamento, a lentidão não entra no inimigo; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyChilled": true,
+    "ChillStacks": 2,
+    "customMods": "Targets can be affected by two of your Chills at the same time"
+   },
+   "mods": [
+    {
+     "stat": "ChillCanStack",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "ChillStacksMax",
+     "kind": "override",
+     "value": 2,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-choque-dois-shocks",
+  "nota": "Arc nível 8 com 'Targets can be affected by two of your Shocks at the same time', inimigo Shocked com 2 Shock Stacks; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "ShockStacks": 2,
+    "customMods": "Targets can be affected by two of your Shocks at the same time"
+   },
+   "mods": [
+    {
+     "stat": "ShockCanStack",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "ShockStacksMax",
+     "kind": "override",
+     "value": 2,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "ShockStackCount"
+  ]
+ },
+ {
+  "name": "a3-choque-tres-stacks-teto-2",
+  "nota": "O mesmo com 3 Shock Stacks na config: contam 2 (ShockStacksMax); inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "ShockStacks": 3,
+    "customMods": "Targets can be affected by two of your Shocks at the same time"
+   },
+   "mods": [
+    {
+     "stat": "ShockCanStack",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "ShockStacksMax",
+     "kind": "override",
+     "value": 2,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "ShockStackCount"
+  ]
+ },
+ {
+  "name": "a3-choque-maximo-50",
+  "nota": "Arc nível 8 com 'Maximum Effect of Shock is 50% increased Damage taken', inimigo Shocked com efeito 80: preso a 50; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 80,
+    "customMods": "Maximum Effect of Shock is 50% increased Damage taken"
+   },
+   "mods": [
+    {
+     "stat": "ShockMax",
+     "kind": "override",
+     "value": 50,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-maximo-mais-20",
+  "nota": "Arc nível 8 com '+20% to Maximum Effect of Shock', inimigo Shocked com efeito 150: preso a 120; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 150,
+    "customMods": "+20% to Maximum Effect of Shock"
+   },
+   "mods": [
+    {
+     "stat": "ShockMax",
+     "kind": "base",
+     "value": 20,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-minimo-45",
+  "nota": "Arc nível 8 com 'Shocks from your Hits always increase Damage taken by at least 45%', inimigo Shocked sem efeito digitado: o mínimo leva a magnitude da skill; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "customMods": "Shocks from your Hits always increase Damage taken by at least 45%"
+   },
+   "mods": [
+    {
+     "stat": "ShockMinimum",
+     "kind": "base",
+     "value": 45,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-choque-minimo-sem-shocked",
+  "nota": "Arc nível 8 com 'Shocks from your Hits always increase Damage taken by at least 45%' sem marcar Shocked: o CurrentShock sobe, mas o inimigo não está Shocked e o dano não muda; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "customMods": "Shocks from your Hits always increase Damage taken by at least 45%"
+   },
+   "mods": [
+    {
+     "stat": "ShockMinimum",
+     "kind": "base",
+     "value": 45,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ },
+ {
+  "name": "a3-chill-e-choque-juntos",
+  "nota": "Arc nível 8, inimigo Shocked (efeito 30) e Chilled (efeito 40) na config; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30,
+    "conditionEnemyShocked": true,
+    "conditionShockEffect": 30,
+    "conditionEnemyChilled": true,
+    "conditionEnemyChilledEffect": 40
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost",
+   "enemySkillTime"
+  ]
+ },
+ {
+  "name": "a3-sem-choque-nem-chill",
+  "nota": "Arc nível 8 sem marcar Shocked nem Chilled: CurrentShock e CurrentChill em 0; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CurrentShock",
+   "MaximumShock",
+   "CurrentChill",
+   "MaximumChill",
+   "AverageHit",
+   "FireMin",
+   "FireMax",
+   "LightningMin",
+   "LightningMax",
+   "ColdMin",
+   "ColdMax",
+   "ManaCost"
+  ]
+ }
+]

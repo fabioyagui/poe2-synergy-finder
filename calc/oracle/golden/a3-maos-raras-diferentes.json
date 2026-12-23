@@ -1,0 +1,45 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "Pinnacle"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Rare\nDoom Bane\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\n60% increased Physical Damage\nAdds 5 to 9 Fire Damage\n+1.2% to Critical Hit Chance\n+120 to Accuracy Rating\n"
+   },
+   {
+    "slot": "Weapon 2",
+    "text": "Rarity: Rare\nGrim Knell\nSmithing Hammer\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 70\n--------\nAdds 4 to 11 Physical Damage\nAdds 1 to 30 Lightning Damage\n14% increased Attack Speed\n"
+   }
+  ],
+  "level": 45,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 9.72836095,
+  "CombinedDPS": 17.572546782533,
+  "CritChance": 3.558,
+  "CritMultiplier": 2,
+  "HitChance": 63,
+  "Speed": 0.90307512650837,
+  "TotalDPS": 17.570881591281
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

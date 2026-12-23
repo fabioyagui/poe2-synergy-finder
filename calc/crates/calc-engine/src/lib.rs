@@ -37,8 +37,16 @@ impl Calc {
 }
 
 pub fn calculate(data: Arc<GameData>, build: Build, pipeline: &Pipeline) -> Result<Calc, String> {
-    let mut env = build_env(data, build)?;
+    let mut env = build_env(data.clone(), build)?;
     pipeline.run(&mut env);
+    // Acréscimo da parte Ataque 3: Full DPS (`calcs.calcFullDPS`), um cálculo inteiro por grupo marcado.
+    let full = calc_offence::full_dps(&env, |other| {
+        let mut e = build_env(data.clone(), other)?;
+        e.track_reads = false;
+        pipeline.run(&mut e);
+        Ok(e)
+    });
+    calc_offence::write_full_dps(&mut env, full);
     env.note_unread();
     env.unmodelled.sort();
     env.unmodelled.dedup();

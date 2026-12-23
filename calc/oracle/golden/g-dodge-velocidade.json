@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "20% increased Movement Speed",
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "MovementSpeed",
+    "value": 20
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Dodge",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 20.671733973442,
+  "CombinedDPS": 20.671733973442,
+  "CritChance": 9,
+  "EnergyPerSecond": 15.226687098644,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 6.0249481325568,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.13693063937629,
+  "Speed": 0.13693063937629,
+  "Time": 7.3029674334022,
+  "TotalDPS": 20.671733973442,
+  "TriggerTime": 7.3029674334022
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

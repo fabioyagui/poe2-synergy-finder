@@ -1,0 +1,1385 @@
+[
+ {
+  "name": "defesa3-frasco-sem-mods",
+  "nota": "frascos brancos de Life e Mana, desligados: só os contadores de cargas e a recuperação do frasco de Life; sem customMods",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ]
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod"
+  ]
+ },
+ {
+  "name": "defesa3-frasco-vida-recuperacao",
+  "nota": "frasco de Life desligado: recuperação por uso, taxa, duração e cargas (tooltip); customMods: 20% increased Life Recovery from Flasks | 40% increased Flask Life Recovery rate | 10% increased Flask Effect Duration | Life Flasks gain 0.25 charges per Second | 10% increased Flask Charges gained | 15% reduced Flask Charges used; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecoveryRate",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskDuration",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.25,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskChargesGained",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskChargesUsed",
+     "kind": "inc",
+     "value": -15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "20% increased Life Recovery from Flasks\n40% increased Flask Life Recovery rate\n10% increased Flask Effect Duration\nLife Flasks gain 0.25 charges per Second\n10% increased Flask Charges gained\n15% reduced Flask Charges used"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:ChargesUsed",
+   "Flask1:ChargesMax",
+   "Flask1:Uses",
+   "Flask1:ChargeGainMod",
+   "Flask1:ChargesGenerated",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration",
+   "Flask2:ChargesUsed",
+   "Flask2:ChargesMax",
+   "Flask2:Uses",
+   "Flask2:ChargeGainMod"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1457.0,
+   "Flask1:LifeDuration": 2.36,
+   "Flask1:ChargesUsed": 8.0,
+   "Flask1:ChargesMax": 75.0,
+   "Flask1:Uses": 9.0,
+   "Flask1:ChargeGainMod": 10.0,
+   "Flask1:ChargesGenerated": 0.28,
+   "Flask2:ManaGradual": 409.0,
+   "Flask2:ManaDuration": 3.3,
+   "Flask2:ChargesUsed": 8.0,
+   "Flask2:ChargesMax": 75.0,
+   "Flask2:Uses": 9.0,
+   "Flask2:ChargeGainMod": 10.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-mana-recuperacao",
+  "nota": "frasco de Mana desligado: recuperação por uso, taxa, duração e cargas (tooltip); a recuperação de Mana também como Life; customMods: 30% increased Mana Recovery from Flasks | 25% increased Flask Mana Recovery rate | 10% increased Flask Effect Duration | Mana Flasks gain 0.17 charges per Second | 25% increased Mana Flask Charges gained | Flasks gain 0.5 charges per Second | Non-instant Mana Recovery from Flasks is also Recovered as Life | 15% increased Life Recovery rate; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FlaskManaRecovery",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskManaRecoveryRate",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskDuration",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaFlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.17,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaFlaskChargesGained",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.5,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaFlaskAppliesToLife",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeRecoveryRate",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "30% increased Mana Recovery from Flasks\n25% increased Flask Mana Recovery rate\n10% increased Flask Effect Duration\nMana Flasks gain 0.17 charges per Second\n25% increased Mana Flask Charges gained\nFlasks gain 0.5 charges per Second\nNon-instant Mana Recovery from Flasks is also Recovered as Life\n15% increased Life Recovery rate"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:ChargesGenerated",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration",
+   "Flask2:LifeGradual",
+   "Flask2:LifeDuration",
+   "Flask2:ChargeGainMod",
+   "Flask2:ChargesGenerated"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1396.0,
+   "Flask1:LifeDuration": 3.3,
+   "Flask1:ChargesGenerated": 0.5,
+   "Flask2:ManaGradual": 531.0,
+   "Flask2:ManaDuration": 2.64,
+   "Flask2:LifeGradual": 611.0,
+   "Flask2:LifeDuration": 2.64,
+   "Flask2:ChargeGainMod": 25.0,
+   "Flask2:ChargesGenerated": 0.84
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-instantaneo",
+  "nota": "Life Recovery from Flasks is instant: tudo no instante, sem parte gradual; customMods: Life Recovery from Flasks is instant | 20% increased Life Recovery from Flasks | 20% increased Life Flask Charges gained | Life Flasks gain 0.25 charges per Second; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskInstantRecovery",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskChargesGained",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.25,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Life Recovery from Flasks is instant\n20% increased Life Recovery from Flasks\n20% increased Life Flask Charges gained\nLife Flasks gain 0.25 charges per Second"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeInstant",
+   "Flask1:ChargeGainMod",
+   "Flask1:ChargesGenerated"
+  ],
+  "esperado": {
+   "Flask1:LifeInstant": 1324.0,
+   "Flask1:ChargeGainMod": 20.0,
+   "Flask1:ChargesGenerated": 0.3
+  }
+ },
+ {
+  "name": "defesa3-frasco-efeito",
+  "nota": "Flask Effect global: entra na recuperação por uso e no modificador de efeito do tooltip; customMods: Flasks applied to you have 25% increased Effect | 20% increased Life and Mana Recovery from Flasks; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FlaskEffect",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskManaRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Flasks applied to you have 25% increased Effect\n20% increased Life and Mana Recovery from Flasks"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:EffectMod",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration",
+   "Flask2:EffectMod"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1656.0,
+   "Flask1:LifeDuration": 3.0,
+   "Flask1:EffectMod": 25.0,
+   "Flask2:ManaGradual": 558.0,
+   "Flask2:ManaDuration": 3.0,
+   "Flask2:EffectMod": 25.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-ligado-sem-efeito-mantido",
+  "nota": "frasco de Life ligado sem 'not removed': o PoB não dá recuperação por segundo (calcFlaskRecovery); customMods: 20% increased Life Recovery from Flasks; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "20% increased Life Recovery from Flasks"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1324.0,
+   "Flask1:LifeDuration": 3.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-ligado-efeito-mantido",
+  "nota": "frasco de Life ligado com 'not removed': LifeRecovery por segundo e uptime; customMods: Life Flask Effects are not removed when Unreserved Life is filled | 20% increased Life Recovery from Flasks | Flasks gain 0.5 charges per Second; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.5,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\n20% increased Life Recovery from Flasks\nFlasks gain 0.5 charges per Second"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:ChargesGenerated",
+   "Flask1:UptimeAvg",
+   "Flask1:UptimeMin",
+   "Flask2:ChargesGenerated"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1324.0,
+   "Flask1:LifeDuration": 3.0,
+   "Flask1:ChargesGenerated": 0.5,
+   "Flask1:UptimeAvg": 15.0,
+   "Flask1:UptimeMin": 15.0,
+   "Flask2:ChargesGenerated": 0.5
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-ligado-taxa-e-duracao",
+  "nota": "frasco de Life ligado com 'not removed', taxa de recuperação e duração do frasco; customMods: Life Flask Effects are not removed when Unreserved Life is filled | 40% increased Flask Life Recovery rate | 10% increased Flask Effect Duration | Life Flasks gain 0.25 charges per Second | 15% increased Life Recovery rate; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs; fora do caso por truncamento do tooltip, conferidos no gerador: Flask1:UptimeAvg 5 (motor 5.893), Flask1:UptimeMin 5 (motor 5.893)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecoveryRate",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskDuration",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeRecoveryRate",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\n40% increased Flask Life Recovery rate\n10% increased Flask Effect Duration\nLife Flasks gain 0.25 charges per Second\n15% increased Life Recovery rate"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:ChargesGenerated",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1396.0,
+   "Flask1:LifeDuration": 2.36,
+   "Flask1:ChargesGenerated": 0.25,
+   "Flask2:ManaGradual": 409.0,
+   "Flask2:ManaDuration": 3.3
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-ligado-com-efeito",
+  "nota": "frasco de Life ligado, 'not removed' e Flask Effect: a recuperação por segundo é escalada (ScaleAddMod); customMods: Life Flask Effects are not removed when Unreserved Life is filled | Flasks applied to you have 25% increased Effect | 20% increased Life Recovery from Flasks; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskEffect",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\nFlasks applied to you have 25% increased Effect\n20% increased Life Recovery from Flasks"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:EffectMod",
+   "Flask1:UptimeAvg",
+   "Flask1:UptimeMin",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration",
+   "Flask2:EffectMod"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1656.0,
+   "Flask1:LifeDuration": 3.0,
+   "Flask1:EffectMod": 25.0,
+   "Flask1:UptimeAvg": 0.0,
+   "Flask1:UptimeMin": 0.0,
+   "Flask2:ManaGradual": 465.0,
+   "Flask2:ManaDuration": 3.0,
+   "Flask2:EffectMod": 25.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-ligado-es-e-ward",
+  "nota": "frasco de Life ligado: recuperação também em Energy Shield e 50% em Runic Ward; customMods: Life Flask Effects are not removed when Unreserved Life is filled | Life Recovery from Flasks also applies to Energy Shield | 50% Life Recovery from Flasks also applies to Runic Ward | +200 to maximum Energy Shield | 20% increased Life Recovery from Flasks; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskAppliesToEnergyShield",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskRecoveryAppliesToWard",
+     "kind": "base",
+     "value": 50,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\nLife Recovery from Flasks also applies to Energy Shield\n50% Life Recovery from Flasks also applies to Runic Ward\n+200 to maximum Energy Shield\n20% increased Life Recovery from Flasks"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:EnergyShieldGradual",
+   "Flask1:EnergyShieldDuration",
+   "Flask1:UptimeAvg",
+   "Flask1:UptimeMin"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1324.0,
+   "Flask1:LifeDuration": 3.0,
+   "Flask1:EnergyShieldGradual": 1324.0,
+   "Flask1:EnergyShieldDuration": 3.0,
+   "Flask1:UptimeAvg": 0.0,
+   "Flask1:UptimeMin": 0.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-ligado-es-no-lugar",
+  "nota": "Life Recovery from Flasks applies to Energy Shield instead; customMods: Life Flask Effects are not removed when Unreserved Life is filled | Life Recovery from Flasks applies to Energy Shield instead | +200 to maximum Energy Shield; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskAppliesToEnergyShield",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskDoesNotApply",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "EnergyShield",
+     "kind": "base",
+     "value": 200,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\nLife Recovery from Flasks applies to Energy Shield instead\n+200 to maximum Energy Shield"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:EnergyShieldGradual",
+   "Flask1:EnergyShieldDuration",
+   "Flask1:UptimeAvg",
+   "Flask1:UptimeMin"
+  ],
+  "esperado": {
+   "Flask1:EnergyShieldGradual": 1104.0,
+   "Flask1:EnergyShieldDuration": 3.0,
+   "Flask1:UptimeAvg": 0.0,
+   "Flask1:UptimeMin": 0.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-mana-ligado-efeito-mantido",
+  "nota": "frasco de Mana ligado com 'not removed': ManaRecovery por segundo, também como Life; customMods: Effect is not removed when Unreserved Mana is filled | 30% increased Mana Recovery from Flasks | Non-instant Mana Recovery from Flasks is also Recovered as Life | Flasks gain 0.5 charges per Second; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ManaFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskManaRecovery",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaFlaskAppliesToLife",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.5,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask2": true,
+    "customMods": "Effect is not removed when Unreserved Mana is filled\n30% increased Mana Recovery from Flasks\nNon-instant Mana Recovery from Flasks is also Recovered as Life\nFlasks gain 0.5 charges per Second"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:ChargesGenerated",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration",
+   "Flask2:LifeGradual",
+   "Flask2:LifeDuration",
+   "Flask2:ChargesGenerated",
+   "Flask2:UptimeAvg",
+   "Flask2:UptimeMin"
+  ],
+  "esperado": {
+   "Flask1:ChargesGenerated": 0.5,
+   "Flask2:ManaGradual": 483.0,
+   "Flask2:ManaDuration": 3.0,
+   "Flask2:LifeGradual": 483.0,
+   "Flask2:LifeDuration": 3.0,
+   "Flask2:ChargesGenerated": 0.5,
+   "Flask2:UptimeAvg": 15.0,
+   "Flask2:UptimeMin": 15.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-dois-ligados",
+  "nota": "os dois frascos ligados com 'not removed'; customMods: Life Flask Effects are not removed when Unreserved Life is filled | Effect is not removed when Unreserved Mana is filled | 20% increased Life and Mana Recovery from Flasks | 10% increased Flask Effect Duration; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "LifeFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaFlaskEffectNotRemoved",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskManaRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskDuration",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "activeFlask2": true,
+    "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\nEffect is not removed when Unreserved Mana is filled\n20% increased Life and Mana Recovery from Flasks\n10% increased Flask Effect Duration"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:UptimeAvg",
+   "Flask1:UptimeMin",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration",
+   "Flask2:UptimeAvg",
+   "Flask2:UptimeMin"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1457.0,
+   "Flask1:LifeDuration": 3.3,
+   "Flask1:UptimeAvg": 0.0,
+   "Flask1:UptimeMin": 0.0,
+   "Flask2:ManaGradual": 491.0,
+   "Flask2:ManaDuration": 3.3,
+   "Flask2:UptimeAvg": 0.0,
+   "Flask2:UptimeMin": 0.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-vida-guard",
+  "nota": "Guard do frasco de Life (addFlaskGuard): 8% da recuperação vira Guard no EHP; customMods: Life Flasks applied to you grant Guard for 4 seconds equal to 8% of the Life Recovery they apply | 20% increased Life Recovery from Flasks | 10% increased Flask Effect Duration; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "GuardFromLifeFlaskRecovery",
+     "kind": "base",
+     "value": 8,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskDuration",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask1": true,
+    "customMods": "Life Flasks applied to you grant Guard for 4 seconds equal to 8% of the Life Recovery they apply\n20% increased Life Recovery from Flasks\n10% increased Flask Effect Duration"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "sharedGuardAbsorbRate",
+   "sharedGuardAbsorb",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "TotalEHP",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 1457.0,
+   "Flask1:LifeDuration": 3.3,
+   "Flask2:ManaGradual": 409.0,
+   "Flask2:ManaDuration": 3.3
+  }
+ },
+ {
+  "name": "defesa3-frasco-mana-guard",
+  "nota": "Guard do frasco de Mana (addFlaskGuard): 100% da recuperação vira Guard no EHP; customMods: Using a Mana Flask grants Guard equal to 100% of Flask's Recovery Amount for 4 seconds | 30% increased Mana Recovery from Flasks; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "GuardFromManaFlaskRecovery",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "FlaskManaRecovery",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "activeFlask2": true,
+    "customMods": "Using a Mana Flask grants Guard equal to 100% of Flask's Recovery Amount for 4 seconds\n30% increased Mana Recovery from Flasks"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "sharedGuardAbsorbRate",
+   "sharedGuardAbsorb",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "TotalEHP",
+   "Flask2:ManaGradual",
+   "Flask2:ManaDuration"
+  ],
+  "esperado": {
+   "Flask2:ManaGradual": 483.0,
+   "Flask2:ManaDuration": 3.0
+  }
+ },
+ {
+  "name": "defesa3-frasco-guard-desligado",
+  "nota": "Guard de frasco com o frasco desligado: nada; customMods: Life Flasks applied to you grant Guard for 4 seconds equal to 8% of the Life Recovery they apply | Using a Mana Flask grants Guard equal to 100% of Flask's Recovery Amount for 4 seconds",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "GuardFromLifeFlaskRecovery",
+     "kind": "base",
+     "value": 8,
+     "source": "Custom"
+    },
+    {
+     "stat": "GuardFromManaFlaskRecovery",
+     "kind": "base",
+     "value": 100,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Life Flasks applied to you grant Guard for 4 seconds equal to 8% of the Life Recovery they apply\nUsing a Mana Flask grants Guard equal to 100% of Flask's Recovery Amount for 4 seconds"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "sharedGuardAbsorbRate",
+   "PhysicalMaximumHitTaken",
+   "FireMaximumHitTaken",
+   "TotalEHP"
+  ]
+ },
+ {
+  "name": "defesa3-frasco-magico-mods-locais",
+  "nota": "frasco mágico com mods locais (quantidade, cargas por uso, cargas por segundo); customMods: 20% increased Life Recovery from Flasks | Life Flasks gain 0.25 charges per Second; campos Flask<N>:* = texto do tooltip do frasco no PoB (ItemsTab.lua, inteiros truncados); FlaskEffect e *ChargeGen = saída da aba Calcs",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Flask 1",
+     "text": "Rarity: Magic\nSeething Ultimate Life Flask of the Doctor\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n60% increased Amount Recovered\n25% reduced Charges per use\n"
+    },
+    {
+     "slot": "Flask 2",
+     "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FlaskLifeRecovery",
+     "kind": "inc",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeFlaskChargesGenerated",
+     "kind": "base",
+     "value": 0.25,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "20% increased Life Recovery from Flasks\nLife Flasks gain 0.25 charges per Second"
+   }
+  },
+  "fields": [
+   "LifeFlaskRecovery",
+   "LifeFlask1MaxCharges",
+   "ManaFlask2MaxCharges",
+   "FlaskEffect",
+   "FlaskChargeGen",
+   "LifeFlaskChargeGen",
+   "ManaFlaskChargeGen",
+   "UtilityFlaskChargeGen",
+   "Life",
+   "Mana",
+   "EnergyShield",
+   "LifeRecovery",
+   "ManaRecovery",
+   "EnergyShieldRecovery",
+   "WardRecovery",
+   "LifeRegenRecovery",
+   "ManaRegenRecovery",
+   "EnergyShieldRegenRecovery",
+   "WardRegenRecovery",
+   "LifeRecoveryRateMod",
+   "ManaRecoveryRateMod",
+   "EnergyShieldRecoveryRateMod",
+   "Flask1:LifeGradual",
+   "Flask1:LifeDuration",
+   "Flask1:ChargesGenerated"
+  ],
+  "esperado": {
+   "Flask1:LifeGradual": 2119.0,
+   "Flask1:LifeDuration": 3.0,
+   "Flask1:ChargesGenerated": 0.25
+  }
+ }
+]

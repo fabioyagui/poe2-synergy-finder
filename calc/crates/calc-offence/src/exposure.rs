@@ -140,3 +140,163 @@ pub fn apply(env: &mut Env, player: ActorId, main: &ActiveSkill) {
         }
     }
 }
+
+/// Shock e Chill no inimigo (PoB `Modules/CalcPerform.lua`, "Calculate maximum and apply the strongest non-damaging
+/// ailments"; as bases vêm de `calcs.initModDB`, CalcSetup.lua). Roda uma vez, antes do cálculo da skill principal.
+///
+/// Para cada ailment: o maior entre os `<Ailment>Base` / `<Ailment>Minimum` do jogador (vezes a magnitude da skill
+/// principal e a do inimigo), os `<Ailment>Override` e o `<Ailment>Val` do inimigo (o efeito digitado na config),
+/// preso a `Maximum<Ailment>`. O Shock vira `DamageTaken` INC no inimigo; o Chill vira `ActionSpeed` INC negativo.
+/// Escreve `CurrentShock`, `MaximumShock`, `CurrentChill`, `MaximumChill` (e `ShockStackCount` com Shocks acumulados).
+/// Fora: `Condition:Already<Ailment>` (segunda passada do PoB para minions), Bonechill (`supportBonechill` não existe
+/// nos dados 1.0) e os trechos por nome de skill do PoE 1 (Skitterbots, Shock Ground, `ChillingArea`/`NonHitChill`).
+pub fn ailments(env: &mut Env, player: ActorId, main: &ActiveSkill) {
+    let enemy = env.enemy;
+    for (ailment, cond, default_max) in [("Chill", "Chilled", None), ("Shock", "Shocked", Some(100.0))] {
+        let id = |suffix: &str| StatId::of(&format!("{ailment}{suffix}"));
+        let (base_id, override_id, minimum_id, max_id, val_id) = (id("Base"), id("Override"), id("Minimum"), id("Max"), id("Val"));
+        let cond_id = StatId::of(cond);
+        let ailment_max = default_max.unwrap_or_else(|| env.data.game_constant("ChillMaxEffect").unwrap_or(50.0));
+        let mut set_condition = false;
+        let (current, maximum, stacks, slow_mod, chill_damage, shock_stacks_max);
+        {
+            let pq = plain_query(env, player);
+            let eq = plain_query(env, enemy);
+            let pdb = &env.actor(player).mods;
+            let edb = &env.actor(enemy).mods;
+            // calcLib.mod(mainSkill.skillModList, skillCfg, "Enemy<A>Magnitude", "AilmentMagnitude") × o do inimigo.
+            let ctx = crate::db::Ctx::new(env, player, &main.mods);
+            let conds = &env.actor(player).conditions;
+            let cfg = crate::db::Cfg { conds, types: &main.types, flags: &main.cfg_flags, keywords: &main.keywords };
+            let magnitude = ctx.modf(&cfg, &[StatId::of(&format!("Enemy{ailment}Magnitude")), stat!("AilmentMagnitude")])
+                * {
+                    let names = [StatId::of(&format!("Self{ailment}Magnitude")), stat!("AilmentMagnitude")];
+                    let inc: f64 = names.iter().map(|&n| edb.sum(n, ModKind::Inc, &eq)).sum();
+                    let more: f64 = names.iter().map(|&n| crate::db::round_dec(edb.more(n, &eq), 2)).product();
+                    (1.0 + inc / 100.0) * more
+                };
+            // modDB:Tabulate("BASE", nil, Base, Override, Minimum): o valor do mod como está escrito.
+            let (mut over, mut minimum) = (0.0f64, 0.0f64);
+            for name in [base_id, override_id, minimum_id] {
+                for m in pdb.list(name).iter().filter(|m| m.kind == ModKind::Base) {
+                    if pq.value_in(m, Some(pdb)).map_or(true, |v| v == 0.0) {
+                        continue;
+                    }
+                    let mut effect = m.value;
+                    if name == override_id {
+                        set_condition = true;
+                    } else {
+                        effect *= magnitude;
+                        if name == minimum_id {
+                            minimum += effect;
+                        }
+                    }
+                    over = over.max(effect).max(minimum);
+                }
+            }
+            // Maximum<A>: o OVERRIDE do jogador, senão o maior entre as skills ativas (teto do ailment + `<A>Max` BASE
+            // da skill, que enxerga também o banco do jogador).
+            maximum = match pdb.override_value(max_id, &pq) {
+                Some(v) => v,
+                None => {
+                    let actor_base = pdb.sum(max_id, ModKind::Base, &pq);
+                    let mut best = ailment_max + main.mods.sum(max_id, ModKind::Base, &pq) + actor_base;
+                    for other in other_skills_with_max(env, player, main, ailment) {
+                        best = best.max(ailment_max + other.mods.sum(max_id, ModKind::Base, &pq) + actor_base);
+                    }
+                    best
+                }
+            };
+            let val = edb.sum(val_id, ModKind::Base, &eq);
+            // `+ 0.0`: sem efeito nenhum a soma do banco pode vir como -0.
+            current = over.max(val).min(maximum).floor() + 0.0;
+            let can_stack = pdb.flag(StatId::of(&format!("{ailment}CanStack")), &pq);
+            stacks = if can_stack {
+                let stacks_max_id = StatId::of(&format!("{ailment}StacksMax"));
+                let limit = pdb.override_value(stacks_max_id, &pq).unwrap_or_else(|| pdb.sum(stacks_max_id, ModKind::Base, &pq));
+                Some((edb.sum(StatId::of(&format!("Multiplier:{ailment}Stacks")), ModKind::Base, &eq).min(limit), limit))
+            } else {
+                None
+            };
+            shock_stacks_max = pdb.override_value(stat!("ShockStacksMax"), &pq).unwrap_or_else(|| pdb.sum(stat!("ShockStacksMax"), ModKind::Base, &pq));
+            slow_mod = (1.0 + edb.sum(stat!("SlowEffectOnSelf"), ModKind::Inc, &eq) / 100.0) * crate::db::round_dec(edb.more(stat!("SlowEffectOnSelf"), &eq), 2);
+            chill_damage = pdb.flag(stat!("ChillEffectIncDamageTaken"), &pq);
+        }
+        if set_condition {
+            env.actor_mut(enemy).conditions.insert(cond_id);
+        }
+        let when = |mut m: Mod| {
+            m.when.push(calc_core::Cond::Flag(cond_id));
+            m
+        };
+        let mut shown = current;
+        if ailment == "Shock" {
+            let mut m = when(Mod::new(stat!("DamageTaken"), ModKind::Inc, current, "Shock"));
+            if let Some((count, limit)) = stacks {
+                env.set(player, stat!("ShockStackCount"), count);
+                m.per = Some(calc_core::Per { stat: stat!("Multiplier:ShockStacks"), div: 1.0, limit: Some(limit) });
+                shown = current * count;
+            }
+            if current != 0.0 {
+                env.add_mod(enemy, m);
+            }
+        } else {
+            let mut m = when(Mod::new(stat!("ActionSpeed"), ModKind::Inc, -(current * slow_mod), "Chill"));
+            if let Some((count, _)) = stacks {
+                // Com Chills acumulados o PoB põe a lentidão "por ShockStacks" com teto `ShockStacksMax` (é o que está
+                // em CalcPerform.lua, dentro de `if breakdown then`; o cálculo da tela principal roda com o
+                // detalhamento ligado, e o gabarito é esse).
+                shown = current * count;
+                m.source = "Chill Stacks".to_string();
+                m.per = Some(calc_core::Per { stat: stat!("Multiplier:ShockStacks"), div: 1.0, limit: Some(shock_stacks_max) });
+            }
+            if current != 0.0 {
+                env.add_mod(enemy, m);
+            }
+            if chill_damage && current != 0.0 {
+                env.add_mod(enemy, when(Mod::new(stat!("DamageTaken"), ModKind::Inc, current, "Asphyxia's Wrath")));
+            }
+        }
+        env.set(player, StatId::of(&format!("Maximum{ailment}")), maximum);
+        env.set(player, StatId::of(&format!("Current{ailment}")), shown);
+        // "Update chill and shock multipliers".
+        let effect_id = StatId::of(&format!("Multiplier:{ailment}Effect"));
+        let have = env.sum(enemy, effect_id, ModKind::Base);
+        if have < shown {
+            env.add_mod(enemy, Mod::new(effect_id, ModKind::Base, shown - have, ""));
+            let total = env.get(enemy, effect_id).unwrap_or(0.0).max(shown);
+            env.set(enemy, effect_id, total);
+        }
+    }
+}
+
+/// As outras skills ativas do jogador que mexem no teto do ailment (`<Ailment>Max` BASE na lista da skill). Só são
+/// montadas as de grupos com alguma gem cujo stat vira esse mod (`shock_maximum_magnitude_+`).
+fn other_skills_with_max(env: &Env, player: ActorId, main: &ActiveSkill, ailment: &str) -> Vec<ActiveSkill> {
+    let data = &env.data;
+    let target = format!("{ailment}Max");
+    let stat_hits = |skill: &calc_core::Skill| {
+        skill.stat_sets.iter().any(|set| {
+            set.stats.iter().map(|s| s.as_str()).chain(set.constant_stats.iter().map(|c| c.id.as_str())).any(|stat| {
+                set.stat_map
+                    .get(stat)
+                    .or_else(|| skill.stat_map.get(stat))
+                    .or_else(|| data.skillstatmap.stats.get(stat))
+                    .is_some_and(|map| map.mods.iter().any(|m| m.name == target))
+            })
+        }) || skill.quality_stats.iter().any(|q| data.skillstatmap.stats.get(&q.id).is_some_and(|map| map.mods.iter().any(|m| m.name == target)))
+    };
+    let gem_hits = |name: &str| {
+        data.skill(name).is_some_and(|s| stat_hits(s))
+            || data.skills.gems_named(name).iter().any(|g| {
+                std::iter::once(&g.granted_effect_id).chain(g.additional_granted_effect_ids.iter()).filter_map(|id| data.skill(id)).any(|s| stat_hits(s))
+            })
+    };
+    env.build
+        .skills
+        .iter()
+        .filter(|g| g.enabled && g.gems.iter().any(|gem| gem.enabled && gem_hits(&gem.name)))
+        .map(|g| crate::build_active_skill(env, player, g, 1))
+        .filter(|s| s.id != main.id && s.disabled.is_none())
+        .collect()
+}

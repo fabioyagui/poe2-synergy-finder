@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Ranger",
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "ActionSpeedMod": 1,
+  "AilmentThreshold": 864,
+  "BlockDuration": 1.023,
+  "ChaosMaximumHitTaken": 1728,
+  "ChaosTakenHit": 391.7321,
+  "ColdMaximumHitTaken": 1728,
+  "EffectiveBlockChance": 0,
+  "EnergyShieldRecharge": 0,
+  "FireMaximumHitTaken": 1728,
+  "FireTakenHit": 979.33025,
+  "Life": 1728,
+  "LifeRegenRecovery": 0,
+  "LifeUnreserved": 1728,
+  "LightningMaximumHitTaken": 1728,
+  "MovementSpeedMod": 1,
+  "PhysicalDamageReduction": 2,
+  "PhysicalMaximumHitTaken": 1748,
+  "PhysicalTakenHit": 959.743645,
+  "StunAvoidChance": 0,
+  "StunDuration": 1.023,
+  "StunThreshold": 1728,
+  "TotalEHP": 1727.7673129371
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

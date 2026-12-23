@@ -1,0 +1,236 @@
+[
+ {
+  "name": "g-fire-spell-on-hit",
+  "nota": "Living Bomb nível 14 na Fire Spell on Hit nível 14; origem o ataque padrão do Wooden Club branco 20% (melee); inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Living Bomb",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Fire Spell on Hit",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-fire-spell-on-hit-listado",
+  "nota": "Living Bomb nível 14 na Fire Spell on Hit nível 14; candidatas Boneshatter nível 14 e o ataque padrão; Wooden Club branco 20%; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Living Bomb",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Fire Spell on Hit",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-fire-spell-on-hit-so-spell",
+  "nota": "Living Bomb nível 14 na Fire Spell on Hit nível 14; só Ice Nova como outra skill e sem arma (nenhum ataque melee): uso próprio; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Living Bomb",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Fire Spell on Hit",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "Time",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-thundergods-wrath",
+  "nota": "Arc nível 14 na Thundergod's Wrath nível 14; candidatas Falling Thunder nível 14 e o ataque padrão; Gothic Quarterstaff branco 20%; inimigo normal nível 60",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Thundergod's Wrath",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ }
+]

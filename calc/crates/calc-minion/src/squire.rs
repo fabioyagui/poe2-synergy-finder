@@ -10,7 +10,7 @@
 //! | `squireBaseMana` | mana de base | `Mana` não é escrita |
 //! | `squireBaseArmour`, `squireBaseEvasion` | defesas de base | `Armour`, `Evasion`, `EnergyShield` não são escritos |
 //! | `squireSkillsUsedRecently` | skills diferentes usadas nos últimos 8 s | 1 se há skill encaixada (a que está sendo usada) |
-//! | `squireSupportGemsGiveAttributes` | supports também contam em "+25 por gem encaixada" | não contam |
+//! | `squireSupportGemsGiveAttributes` | supports também contam em "+25 por gem encaixada" | contam (padrão desde 2026-12-24: fecha com o painel medido; `false` desliga) |
 use crate::summon::{gem_skill, init_mods, skill_stats};
 use crate::{hooks, BASE_UNKNOWN, LIFE_UNKNOWN, MANA_UNKNOWN, SUMMON_TYPE};
 use calc_core::{Actor, ActorId, ActorKind, Companion, Cond, Env, GameData, Item, Mod, ModKind, Per, Skill, SkillGroup, StatId, StatLine, Target};
@@ -23,10 +23,6 @@ const PREFIX: &str = "Squire: ";
 fn cfg_num(env: &Env, key: &str) -> Option<f64> {
     let v = env.build.config.get(key)?;
     v.as_f64().or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
-}
-
-fn cfg_bool(env: &Env, key: &str) -> bool {
-    env.build.config.get(key).and_then(|v| v.as_bool()).unwrap_or(false)
 }
 
 /// `requireSkillTypes` do PoB: expressão pós-fixa com `AND`/`OR`/`NOT`; o que sobrar na pilha vale por "qualquer um"
@@ -164,7 +160,12 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
             }
             // "+25 to each Attribute per Socketed Gem which requires that Attribute, doubled for Single-Attribute Gems".
             "mercenary_companion_attributes_per_socketed_gem_of_attribute" => {
-                let supports = cfg_bool(env, "squireSupportGemsGiveAttributes");
+                // Padrão: supports contam. O texto diz "per Socketed Gem", sem separar skill de support, e é a leitura
+                // que fecha com o painel do autor (2026-12-23: Dex 208 e Int 208 = 144 da gem + 14 do elmo + 50 de um
+                // support de um atributo só). A outra leitura que dá os mesmos números (supports não contam e o Squire
+                // tem 50 de base em cada atributo) não foi separada por teste: `squireSupportGemsGiveAttributes: false`
+                // + `squireBase*` a reproduzem (docs/squire.md, "Medições do autor no jogo").
+                let supports = env.build.config.get("squireSupportGemsGiveAttributes").and_then(|v| v.as_bool()).unwrap_or(true);
                 for group in companion.skills.iter().filter(|g| g.enabled) {
                     let take = if supports { group.gems.len() } else { 1 };
                     for g in group.gems.iter().take(take).filter(|g| g.enabled) {
@@ -180,8 +181,13 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
                         }
                     }
                 }
-                if !supports && companion.skills.iter().any(|g| g.gems.len() > 1) {
-                    env.note_unmodelled(&noted, "atributos por gem encaixada: supports não contados [pendente de teste no jogo]; config squireSupportGemsGiveAttributes");
+                if companion.skills.iter().any(|g| g.gems.len() > 1) {
+                    let what = if supports {
+                        "atributos por gem encaixada: supports contados (fecha com o painel medido em 2026-12-23; a leitura \"base de 50 por atributo, supports não contam\" dá o mesmo número e segue aberta [pendente de teste no jogo]); config squireSupportGemsGiveAttributes: false desliga"
+                    } else {
+                        "atributos por gem encaixada: supports não contados (config squireSupportGemsGiveAttributes: false) [pendente de teste no jogo]"
+                    };
+                    env.note_unmodelled(&noted, what);
                 }
             }
             // "Squire deals {0}% more Damage for each different Skill they have used in the past 8 seconds".

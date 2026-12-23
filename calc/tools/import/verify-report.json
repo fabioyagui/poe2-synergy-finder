@@ -1,5 +1,5 @@
 {
- "quando": "2026-12-23T22:22:25",
+ "quando": "2026-12-24T02:36:20",
  "xmls": [
   {
    "arquivo": "builds-teste/deadrabbit-crossbow-lich/deadrabbit-crossbow-lich.loadouts.xml",
@@ -3267,12 +3267,7 @@
   {
    "arquivo": "builds-teste/ninja-2c6b6-oracle-werewolf-gear-branco-l73.xml",
    "problemas": [
-    "grupos de skill: PoB 11, importador 12",
-    "config activeCharm1: importador True, o PoB não tem a entrada",
-    "config activeCharm2: importador True, o PoB não tem a entrada",
-    "config activeCharm3: importador True, o PoB não tem a entrada",
-    "config activeFlask1: importador True, o PoB não tem a entrada",
-    "config activeFlask2: importador True, o PoB não tem a entrada"
+    "grupos de skill: PoB 11, importador 12"
    ],
    "avisos": [
     "9 itens do XML fora do conjunto ativo (não equipados) não importados",
@@ -7705,6 +7700,258 @@
    ]
   },
   {
+   "arquivo": "calc/oracle/builds/reais/abyssal-lich-bonestorm-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 115,
+   "itens": 13,
+   "grupos": 8,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/amazon-spear-buckler-l91-grupo-no-conjunto1.xml",
+   "problemas": [],
+   "avisos": [
+    "conjunto de armas 2 ativo no ItemSet, mas o grupo principal está desligado para ele: como o PoB, a build usa o conjunto 1",
+    "3 grupos de skill ligados só a outro conjunto de armas que não o ativo (1): 10, 11, 12 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
+    "6 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 124,
+   "itens": 16,
+   "grupos": 12,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/amazon-spear-buckler-l91.xml",
+   "problemas": [],
+   "avisos": [
+    "conjunto de armas 2 ativo: as armas dele foram importadas como Weapon 1 / Weapon 2 e as do conjunto 1 como Weapon N Swap",
+    "3 grupos de skill ligados só a outro conjunto de armas que não o ativo (2): 7, 8, 9 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
+    "6 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 124,
+   "itens": 16,
+   "grupos": 12,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/assassin-dual-daggers-l92.xml",
+   "problemas": [],
+   "avisos": [
+    "5 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 125,
+   "itens": 15,
+   "grupos": 11,
+   "grupo_principal": 4,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/bloodmage-exsanguinate-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 13,
+   "grupos": 7,
+   "grupo_principal": 2,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/deadeye-lightning-arrow-l92.xml",
+   "problemas": [],
+   "avisos": [
+    "3 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 125,
+   "itens": 15,
+   "grupos": 9,
+   "grupo_principal": 2,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
    "arquivo": "calc/oracle/builds/reais/duelist-maa-l15.xml",
    "problemas": [],
    "avisos": [
@@ -8152,6 +8399,186 @@
    ]
   },
   {
+   "arquivo": "calc/oracle/builds/reais/infernalist-skeletons-l92.xml",
+   "problemas": [],
+   "avisos": [
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 125,
+   "itens": 15,
+   "grupos": 7,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/infiltrator-traps-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "1 itens do XML fora do conjunto ativo (não equipados) não importados",
+    "5 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 13,
+   "grupos": 10,
+   "grupo_principal": 4,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/invoker-ice-strike-l93.xml",
+   "problemas": [],
+   "avisos": [
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 126,
+   "itens": 14,
+   "grupos": 8,
+   "grupo_principal": 2,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/knight-cetro-l85.xml",
+   "problemas": [],
+   "avisos": [
+    "<Overrides>: <VariantOverride> não importado (nó 7855; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 22820; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 30762; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 36189; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 52121; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 52660; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 61559; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 61963; variante de nó não cabe na build)",
+    "<Overrides>: <VariantOverride> não importado (nó 64768; variante de nó não cabe na build)",
+    "2 nós ligados a um conjunto de armas: mantidos os 0 do conjunto ativo (1), retirados 2",
+    "6 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 133,
+   "notas": [
+    "2 nós do conjunto de armas inativo fora da build"
+   ],
+   "itens": 15,
+   "grupos": 12,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
    "arquivo": "calc/oracle/builds/reais/knight-squire-l92.xml",
    "problemas": [],
    "avisos": [
@@ -8319,6 +8746,51 @@
     "companionInPresence",
     "conditionChampionIntimidate",
     "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/maa-sword-mace-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "conjunto de armas 1 ativo no ItemSet, mas o grupo principal está desligado para ele: como o PoB, a build usa o conjunto 2",
+    "conjunto de armas 2 ativo: as armas dele foram importadas como Weapon 1 / Weapon 2 e as do conjunto 1 como Weapon N Swap",
+    "2 grupos de skill ligados só a outro conjunto de armas que não o ativo (2): 4, 6 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
+    "3 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 15,
+   "grupos": 8,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
     "enemySizePreset",
     "inDemonForm",
     "multiplierCurrentLifePercentage",
@@ -8545,17 +9017,12 @@
   },
   {
    "arquivo": "calc/oracle/builds/reais/oracle-werewolf-l73.xml",
-   "problemas": [
-    "config activeCharm1: importador True, o PoB não tem a entrada",
-    "config activeCharm2: importador True, o PoB não tem a entrada",
-    "config activeCharm3: importador True, o PoB não tem a entrada",
-    "config activeFlask1: importador True, o PoB não tem a entrada",
-    "config activeFlask2: importador True, o PoB não tem a entrada"
-   ],
+   "problemas": [],
    "avisos": [
     "joia (item 1) num socket não alocado (26725): não importada, o PoB também não a conta",
     "9 itens do XML fora do conjunto ativo (não equipados) não importados",
     "20 nós ligados a um conjunto de armas: mantidos os 11 do conjunto ativo (1), retirados 9",
+    "1 grupos de skill ligados só a outro conjunto de armas que não o ativo (1): 2 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
     "1 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
    ],
    "arvore_pob": "1_0",
@@ -8567,6 +9034,153 @@
    "itens": 15,
    "grupos": 11,
    "grupo_principal": 7,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/pathfinder-poison-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 14,
+   "grupos": 8,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/ritualist-blood-hunt-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "6 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 15,
+   "grupos": 11,
+   "grupo_principal": 3,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/shaman-bear-maul-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 13,
+   "grupos": 7,
+   "grupo_principal": 2,
+   "notas": [
+    "1 grupos concedidos com nível ou skill diferente no PoB depois do cálculo"
+   ],
+   "concedidos_diferentes": [
+    {
+     "grupo": 1,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "Thorns",
+       1,
+       0,
+       true
+      ]
+     ]
+    }
+   ],
    "config_so_no_pob": [
     "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
     "ConcPathBypassCD",
@@ -8684,6 +9298,7 @@
    "avisos": [
     "joia (item 14) num socket não alocado (26725): não importada, o PoB também não a conta",
     "1 itens do XML fora do conjunto ativo (não equipados) não importados",
+    "1 grupos de skill ligados só a outro conjunto de armas que não o ativo (1): 13 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
     "3 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam",
     "notas da build (323 caracteres) não importadas"
    ],
@@ -8730,6 +9345,7 @@
     "joia (item 14) num socket não alocado (26725): não importada, o PoB também não a conta",
     "joia (item 16) num socket não alocado (54127): não importada, o PoB também não a conta",
     "1 itens do XML fora do conjunto ativo (não equipados) não importados",
+    "1 grupos de skill ligados só a outro conjunto de armas que não o ativo (1): 12 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
     "4 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam",
     "notas da build (369 caracteres) não importadas"
    ],
@@ -8879,6 +9495,7 @@
    "problemas": [],
    "avisos": [
     "16 itens do XML fora do conjunto ativo (não equipados) não importados",
+    "2 grupos de skill ligados só a outro conjunto de armas que não o ativo (1): 4, 5 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
     "4 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
    ],
    "arvore_pob": "1_0",
@@ -8920,6 +9537,7 @@
    "problemas": [],
    "avisos": [
     "16 itens do XML fora do conjunto ativo (não equipados) não importados",
+    "2 grupos de skill ligados só a outro conjunto de armas que não o ativo (1): 4, 5 (o PoB os calcula com as armas do conjunto deles; importados como grupos comuns)",
     "4 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
    ],
    "arvore_pob": "1_0",
@@ -8937,6 +9555,175 @@
     "companionInPresence",
     "conditionChampionIntimidate",
     "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/stormweaver-arc-l92.xml",
+   "problemas": [],
+   "avisos": [
+    "1 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 125,
+   "itens": 15,
+   "grupos": 7,
+   "grupo_principal": 1,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/tactician-ballista-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "grupo principal (2): mainActiveSkill = 2, mas o grupo tem 1 gems ativas (skill concedida por support ou por outra gem?); medida a primeira",
+    "2 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 13,
+   "grupos": 7,
+   "grupo_principal": 2,
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/titan-earthquake-l92.xml",
+   "problemas": [],
+   "avisos": [
+    "3 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 125,
+   "itens": 14,
+   "grupos": 8,
+   "grupo_principal": 1,
+   "notas": [
+    "2 grupos concedidos com nível ou skill diferente no PoB depois do cálculo"
+   ],
+   "concedidos_diferentes": [
+    {
+     "grupo": 6,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "Thorns",
+       1,
+       0,
+       true
+      ]
+     ]
+    },
+    {
+     "grupo": 8,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "On Kill Monster Explosion",
+       1,
+       0,
+       true
+      ]
+     ]
+    }
+   ],
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
     "enemySizePreset",
     "inDemonForm",
     "multiplierCurrentLifePercentage",
@@ -8996,6 +9783,72 @@
    ]
   },
   {
+   "arquivo": "calc/oracle/builds/reais/varashta-fireball-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "6 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 13,
+   "grupos": 12,
+   "grupo_principal": 5,
+   "notas": [
+    "1 grupos concedidos com nível ou skill diferente no PoB depois do cálculo"
+   ],
+   "concedidos_diferentes": [
+    {
+     "grupo": 12,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "Thorns",
+       1,
+       0,
+       true
+      ]
+     ]
+    }
+   ],
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
    "arquivo": "calc/oracle/builds/reais/warbringer-shieldwall-l70.xml",
    "problemas": [],
    "avisos": [
@@ -9026,6 +9879,176 @@
     "raiseSpectreEnableBuffs",
     "raiseSpectreEnableCurses",
     "repeatMode",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/warbringer-totem-shield-l90.xml",
+   "problemas": [],
+   "avisos": [
+    "grupo principal (4): mainActiveSkill = 2, mas o grupo tem 1 gems ativas (skill concedida por support ou por outra gem?); medida a primeira",
+    "5 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 123,
+   "itens": 14,
+   "grupos": 11,
+   "grupo_principal": 4,
+   "notas": [
+    "2 grupos concedidos com nível ou skill diferente no PoB depois do cálculo"
+   ],
+   "concedidos_diferentes": [
+    {
+     "grupo": 2,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "On Kill Monster Explosion",
+       1,
+       0,
+       true
+      ]
+     ]
+    },
+    {
+     "grupo": 3,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "Thorns",
+       1,
+       0,
+       true
+      ]
+     ]
+    }
+   ],
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
+    "resourceGainMode",
+    "summonCompanionEnableBuffs",
+    "summonCompanionEnableCurses",
+    "summonElementalRelicEnableAngerAura",
+    "summonElementalRelicEnableHatredAura",
+    "summonElementalRelicEnableWrathAura",
+    "targetBrandedEnemy",
+    "touchedDebuffsCount"
+   ]
+  },
+  {
+   "arquivo": "calc/oracle/builds/reais/witchhunter-crossbow-l91.xml",
+   "problemas": [],
+   "avisos": [
+    "3 grupos de skill concedidos (item, nó ou ataque básico) importados como o XML os guarda; o PoB os recria da fonte ao calcular (nível limitado pelo nível do personagem) e, num XML salvo por versão antiga, cria os que faltam"
+   ],
+   "arvore_pob": "1_0",
+   "nos": 124,
+   "itens": 13,
+   "grupos": 8,
+   "grupo_principal": 2,
+   "notas": [
+    "2 grupos concedidos com nível ou skill diferente no PoB depois do cálculo"
+   ],
+   "concedidos_diferentes": [
+    {
+     "grupo": 1,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "On Kill Monster Explosion",
+       1,
+       0,
+       true
+      ]
+     ]
+    },
+    {
+     "grupo": 8,
+     "pob": [
+      [
+       "",
+       1,
+       0,
+       true
+      ]
+     ],
+     "importador": [
+      [
+       "Thorns",
+       1,
+       0,
+       true
+      ]
+     ]
+    }
+   ],
+   "config_so_no_pob": [
+    "ChanceToIgnoreEnemyPhysicalDamageReductionMode",
+    "ConcPathBypassCD",
+    "FlickerStrikeBypassCD",
+    "GamblesprintMovementSpeed",
+    "SecondsSinceInevitableCrit",
+    "VigilantStrikeBypassCD",
+    "companionInPresence",
+    "conditionChampionIntimidate",
+    "elementalConfluxElement",
+    "enemyIsBoss",
+    "enemySizePreset",
+    "inDemonForm",
+    "multiplierCurrentLifePercentage",
+    "multiplierCurrentManaPercentage",
+    "presetBossSkills",
+    "purpleFlameStacks",
+    "raiseSpectreEnableBuffs",
+    "raiseSpectreEnableCurses",
+    "repeatMode",
+    "resistancePenalty",
     "resourceGainMode",
     "summonCompanionEnableBuffs",
     "summonCompanionEnableCurses",

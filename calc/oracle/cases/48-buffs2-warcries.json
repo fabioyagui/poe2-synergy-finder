@@ -1,0 +1,702 @@
+[
+ {
+  "name": "buffs2-infernal-cry-pinnacle",
+  "nota": "Boneshatter + Infernal Cry nível 10 contra Pinnacle (padrão): 20 de Warcry Power do chefe, 2 ataques Empowered, dano ganho como fogo vezes o uptime",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-normal",
+  "nota": "o mesmo contra inimigo normal: sem Warcry Power não há ataque Empowered nem uptime (o PoB não escreve os campos ExertedAttack*)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-power-50",
+  "nota": "Warcry Power 50 na config (teto do Infernal Cry): 5 ataques Empowered",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "multiplierWarcryPower": 50
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-power-acima-do-teto",
+  "nota": "Warcry Power 500: o teto de 50 da skill segura a conta",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "config": {
+    "multiplierWarcryPower": 500
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-empowered",
+  "nota": "Empowered Attacks deal 30% increased Damage, um ataque Empowered a mais e Warcry Speed, com 'Is the skill Empowered?' ligado: o INC entra vezes o uptime",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "EmpoweredIncrease",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "flag": "Empowered"
+      }
+     ]
+    },
+    {
+     "stat": "ExtraEmpoweredAttacks",
+     "kind": "base",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "WarcrySpeed",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "keyword": "Warcry"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "conditionEmpowered": true,
+    "customMods": "Empowered Attacks deal 30% increased Damage\nWarcries Empower an additional Attack\n25% increased Warcry Speed"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-empowered-sem-config",
+  "nota": "as mesmas linhas sem a condição Empowered ligada: o PoB não soma o INC dos ataques Empowered",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "EmpoweredIncrease",
+     "kind": "inc",
+     "value": 30,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      },
+      {
+       "flag": "Empowered"
+      }
+     ]
+    },
+    {
+     "stat": "ExtraEmpoweredAttacks",
+     "kind": "base",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Empowered Attacks deal 30% increased Damage\nWarcries Empower an additional Attack"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-poder-minimo",
+  "nota": "inimigo normal com 'Warcries have a minimum of 10 Power': 1 ataque Empowered; WarcryPower da saída continua 0 (o PoB não põe o mínimo nesse campo)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "MinimumWarcryPower",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "None",
+    "customMods": "Warcries have a minimum of 10 Power"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-nivel-20",
+  "nota": "Infernal Cry nível 20 com 20% de qualidade e Boneshatter nível 20",
+  "build": {
+   "class": "Warrior",
+   "level": 90,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 20,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 20,
+       "quality": 20
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "InfernalCryDuration",
+   "InfernalCryCooldown",
+   "InfernalCryCastTime",
+   "InfernalEmpoweredCount",
+   "InfernalCryUptimeRatio",
+   "ExertedAttackAvgDmg",
+   "ExertedAttackHitEffect",
+   "ExertedAttackMaxHitEffect"
+  ]
+ },
+ {
+  "name": "buffs2-infernal-cry-spell",
+  "nota": "Arc + Infernal Cry: a skill principal não é Melee, o PoB não calcula uptime nem dá o fogo",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Infernal Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect"
+  ]
+ },
+ {
+  "name": "buffs2-ancestral-cry",
+  "nota": "Boneshatter (MeleeSingleTarget) + Ancestral Cry: o PoB calcula tempo e uptime, mas nenhum dado dá NumAncestralExerts (uptime 0)",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Ancestral Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "AncestralCryDuration",
+   "AncestralCryCooldown",
+   "AncestralCryCastTime",
+   "AncestralExertsCount",
+   "AncestralUpTimeRatio"
+  ]
+ },
+ {
+  "name": "buffs2-seismic-fortifying-cry",
+  "nota": "Earthquake (Slam) + Seismic Cry + Fortifying Cry: tempos do Seismic Cry, uptime 0; o Fortifying Cry conta Power mas não tem WarcryPowerPer no PoB",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Earthquake",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Seismic Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Fortifying Cry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "SeismicCryDuration",
+   "SeismicCryCooldown",
+   "SeismicCryCastTime",
+   "SeismicExertsCount",
+   "SeismicUpTimeRatio"
+  ]
+ },
+ {
+  "name": "buffs2-sem-warcry",
+  "nota": "Boneshatter sozinho: os campos de warcry que o PoB escreve para toda skill",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "AverageDamage",
+   "TotalDPS",
+   "Speed",
+   "HitChance",
+   "CombinedDPS",
+   "WarcryPower",
+   "GlobalWarcryUptimeRatio",
+   "ExertedAttackUptimeRatio",
+   "OffensiveWarcryEffect",
+   "AilmentWarcryEffect",
+   "MaxOffensiveWarcryEffect",
+   "TheoreticalOffensiveWarcryEffect",
+   "TheoreticalMaxOffensiveWarcryEffect",
+   "RallyingHitEffect"
+  ]
+ }
+]

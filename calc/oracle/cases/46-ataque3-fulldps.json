@@ -1,0 +1,398 @@
+[
+ {
+  "name": "a3-full-um-grupo",
+  "nota": "Full DPS com um grupo marcado (Arc nível 8), contagem 1: FullDPS = TotalDPS + maior dano ao longo do tempo; inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   },
+   "full_dps": [
+    {
+     "group": 1,
+     "count": 1
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "FullDPS",
+   "FullDotDPS"
+  ],
+  "esperado": {
+   "FullDPS": 54.995454545455,
+   "FullDotDPS": 0
+  }
+ },
+ {
+  "name": "a3-full-contagem-3",
+  "nota": "Full DPS com Arc nível 8 marcado, contagem 3 (groupCount); inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   },
+   "full_dps": [
+    {
+     "group": 1,
+     "count": 3
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "FullDPS",
+   "FullDotDPS"
+  ],
+  "esperado": {
+   "FullDPS": 164.98636363636,
+   "FullDotDPS": 0
+  }
+ },
+ {
+  "name": "a3-full-dois-grupos",
+  "nota": "Full DPS com Arc nível 8 (principal) e Fireball nível 8 marcados: soma dos TotalDPS e o maior Ignite; inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   },
+   "full_dps": [
+    {
+     "group": 1,
+     "count": 1
+    },
+    {
+     "group": 2,
+     "count": 1
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "FullDPS",
+   "FullDotDPS"
+  ],
+  "esperado": {
+   "FullDPS": 114.58487743314,
+   "FullDotDPS": 6.5352562210232
+  }
+ },
+ {
+  "name": "a3-full-so-o-segundo",
+  "nota": "Full DPS só com o segundo grupo (Fireball nível 8) marcado; a skill principal é Arc e não entra; inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   },
+   "full_dps": [
+    {
+     "group": 2,
+     "count": 2
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "FullDPS",
+   "FullDotDPS"
+  ],
+  "esperado": {
+   "FullDPS": 112.64358955436,
+   "FullDotDPS": 6.5352562210232
+  }
+ },
+ {
+  "name": "a3-full-ataque-e-dot",
+  "nota": "Full DPS com Boneshatter nível 8 (duas maças, contagem 2) e Contagion nível 8 (dano ao longo do tempo da skill: Full DoT DPS); inimigo normal nível 30 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Warrior",
+   "level": 30,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nSmithing Hammer\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Contagion",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   },
+   "full_dps": [
+    {
+     "group": 1,
+     "count": 2
+    },
+    {
+     "group": 2,
+     "count": 1
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "FullDPS",
+   "FullDotDPS"
+  ],
+  "esperado": {
+   "FullDPS": 42.162962214343,
+   "FullDotDPS": 14.176380273318
+  }
+ },
+ {
+  "name": "a3-full-culling",
+  "nota": "Full DPS com Killing Palm nível 5 (Wrapped Quarterstaff branco 20%; Culling Strike: Full Culling DPS sobre o total) e Arc nível 5; chefe nível 25 | `esperado` medido no PoB 0.27.0 por tools/offence/make_ataque3_cases.py (tabelas MainHand/OffHand e Full DPS, que o parity.py não lê)",
+  "build": {
+   "class": "Monk",
+   "level": 25,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Killing Palm",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 5,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "enemyLevel": 25
+   },
+   "full_dps": [
+    {
+     "group": 1,
+     "count": 1
+    },
+    {
+     "group": 2,
+     "count": 1
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CullMultiplier",
+   "FullDPS",
+   "FullDotDPS"
+  ],
+  "esperado": {
+   "FullDPS": 31.751021675189,
+   "FullDotDPS": 0
+  }
+ },
+ {
+  "name": "a3-full-nenhum-grupo",
+  "nota": "Nenhum grupo marcado para o Full DPS: o PoB escreve FullDPS = 0; inimigo normal nível 30",
+  "build": {
+   "class": "Sorceress",
+   "level": 30,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 8,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 30
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "FullDPS",
+   "FullDotDPS"
+  ]
+ }
+]

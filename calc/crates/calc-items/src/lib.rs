@@ -6,11 +6,14 @@
 //! Dono: parte Itens. Interface e nomes fixos em calc/CONTRATO.md, seção "Itens".
 mod build;
 mod parse;
+mod radius;
+mod range;
 mod requirements;
 mod text;
 
 pub use build::{item_stats, translate, ArmourData, CharmData, FlaskData, ItemModifier, ItemStats, WeaponData, DAMAGE_TYPES};
-pub use parse::{parse_item, LineKind, ModLine, ParsedItem, Reported};
+pub use parse::{parse_item, LineKind, ModLine, ParsedItem, Reported, DEFAULT_AFFIX_RANGE, DEFAULT_ITEM_QUALITY};
+pub use range::{apply_range, has_range, is_zero_value_line, lua_number};
 pub use text::{antonym, exact_key, template_of};
 
 use calc_core::{stat, ActorId, ActorKind, Env, Item, Mod, ModKind, Module, StatId};
@@ -109,13 +112,18 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
             env.note_unmodelled(&source, "item sem texto");
             continue;
         }
-        let item = match parse_item(&data, &entry.text) {
+        let mut item = match parse_item(&data, &entry.text) {
             Ok(item) => item,
             Err(why) => {
                 env.note_unmodelled(&source, &why);
                 continue;
             }
         };
+        if !entry.saved && is_player {
+            // Item posto na build (colado): o PoB chama `NormaliseQuality` além do `ParseRaw`. Só o jogador: o PoB
+            // não veste outros atores, e o equipamento do Squire é o do jogo (vale a qualidade do texto).
+            item.normalise_quality(DEFAULT_ITEM_QUALITY);
+        }
         let base = &item.base;
         // `IsItemValidForSlot`: joia só em socket de joia, frasco em slot de frasco, charm em slot de charm.
         let fits = match base.item_type.as_str() {
@@ -157,13 +165,29 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
     }
 
     let no_spirit = env.flag(actor, stat!("CannotGainSpiritFromEquipment"));
+    let mut keystones: Vec<u32> = if is_player { env.build.passives.iter().copied().collect() } else { Vec::new() };
     for w in &worn {
         let source = format!("Item:{}", w.slot);
         for line in &w.stats.unmodelled {
-            env.note_unmodelled(&source, line);
+            // Linha que é só o nome de um keystone: o item o concede, uma vez só (CalcPerform.lua, `mergeKeystones`).
+            let keystone = data.passives.values().find(|n| n.kind == "keystone" && n.name.eq_ignore_ascii_case(line.trim()));
+            let Some(node) = keystone.filter(|_| is_player) else {
+                env.note_unmodelled(&source, line);
+                continue;
+            };
+            if keystones.contains(&node.id) {
+                continue;
+            }
+            keystones.push(node.id);
+            for stat in &node.stats {
+                match data.compile(stat, &source) {
+                    Some(mods) => mods.into_iter().for_each(|m| env.add_mod(actor, m)),
+                    None => env.note_unmodelled(&source, &format!("{}: {}", node.name, stat.text)),
+                }
+            }
         }
         for m in &w.stats.mods {
-            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: None });
+            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: m.scale.clone() });
         }
         let base = |name: &str, value: f64| Mod::new(StatId::of(name), ModKind::Base, value, &source);
         if let Some(weapon) = &w.stats.weapon {
@@ -336,27 +360,38 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
 }
 
 /// Joias em sockets alocados da árvore (CalcSetup.lua, "Merge mods for this item"): os mods entram com escala 1.
-/// Fora: joias de raio (Time-Lost, Timeless e uniques com `Radius:`), nós que aumentam o efeito da joia encaixada
-/// (`containJewelSocket`) e o efeito de joia corrompida (The Adorned).
+/// As joias de raio mexem nos nós alocados em volta (`radius.rs`). Fora: joias Timeless, nós que aumentam o efeito
+/// da joia encaixada (`containJewelSocket`) e o efeito de joia corrompida (The Adorned).
 fn apply_jewels(env: &mut Env, actor: ActorId, jewels: &[Worn]) {
-    for w in jewels {
+    let data = env.data.clone();
+    let plans: Vec<radius::RadiusPlan> = jewels.iter().map(|w| radius::plan(&data, &w.item)).collect();
+    for (w, plan) in jewels.iter().zip(&plans) {
         let source = format!("Item:{}", w.slot);
         for line in &w.stats.unmodelled {
-            env.note_unmodelled(&source, line);
+            let key = line.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+            if !plan.handled.contains(&key) {
+                env.note_unmodelled(&source, line);
+            }
         }
-        let sub = w.item.base.sub_type.as_deref();
-        if sub == Some("Timeless") {
+        for note in &plan.notes {
+            env.note_unmodelled(&source, note);
+        }
+        if w.item.base.sub_type.as_deref() == Some("Timeless") {
             env.note_unmodelled(&source, "joia Timeless: a troca dos nós no raio não é calculada");
-        } else if sub == Some("Radius") || w.item.radius.is_some() {
-            env.note_unmodelled(&source, "joia de raio: o efeito nos nós do raio não é calculado");
         }
         if w.item.name.contains("The Adorned") {
             env.note_unmodelled(&source, "The Adorned: efeito aumentado das joias corrompidas não é aplicado");
         }
         for m in &w.stats.mods {
-            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: None });
+            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: m.scale.clone() });
         }
     }
+    let socketed: Vec<radius::Socketed> = jewels
+        .iter()
+        .zip(&plans)
+        .filter_map(|(w, plan)| Some(radius::Socketed { socket: w.slot.strip_prefix("Jewel ")?.trim().parse().ok()?, item: &w.item, plan }))
+        .collect();
+    radius::apply(env, actor, &socketed);
 }
 
 /// Frascos (CalcSetup.lua e `mergeFlasks` de CalcPerform.lua). Equipado: contadores `Multiplier:LifeFlaskRecovery`
@@ -378,6 +413,24 @@ fn apply_flasks(env: &mut Env, actor: ActorId, flasks: &[Worn]) {
             }
         }
         env.set(actor, StatId::of(&format!("Multiplier:{kind}{}MaxCharges", w.slot.replace(' ', ""))), flask.charges_max);
+        // Acréscimo da parte Defesas (2026-12-24): o `flaskData` do PoB como `Base` em `FlaskData:<slot>:<campo>`,
+        // lido por `calc-defence/src/flasks.rs` (recuperação por uso, duração, cargas, guard).
+        {
+            let flag = |on: bool| if on { Some(1.0) } else { None };
+            let fields: [(&str, Option<f64>); 13] = [
+                ("LifeBase", flask.life_base), ("ManaBase", flask.mana_base), ("InstantPerc", Some(flask.instant_perc)),
+                ("Duration", flask.duration), ("LifeAdditional", Some(flask.life_additional)),
+                ("LifeEffectNotRemoved", flag(flask.life_effect_not_removed)), ("ManaEffectNotRemoved", flag(flask.mana_effect_not_removed)),
+                ("ChargesMax", Some(flask.charges_max)), ("ChargesUsed", Some(flask.charges_used)),
+                ("GainBase", Some(flask.gain_base)), ("GainInc", Some(flask.gain_inc)), ("GainMod", Some(flask.gain_mod)),
+                ("EffectInc", Some(flask.effect_inc)),
+            ];
+            for (name, value) in fields {
+                if let Some(v) = value {
+                    env.add_mod(actor, Mod::new(StatId::of(&format!("FlaskData:{}:{name}", w.slot)), ModKind::Base, v, &source));
+                }
+            }
+        }
         if !slot_active(env, &w.slot) {
             continue;
         }
@@ -398,7 +451,6 @@ fn apply_flasks(env: &mut Env, actor: ActorId, flasks: &[Worn]) {
         if mana {
             set.insert(stat!("UsingManaFlask"));
         }
-        env.note_unmodelled(&source, "frasco ligado: recuperação por segundo e guard do frasco não são calculados");
         if w.stats.mods.is_empty() {
             continue;
         }
@@ -415,7 +467,7 @@ fn apply_flasks(env: &mut Env, actor: ActorId, flasks: &[Worn]) {
         }
         seen.push(key);
         for m in &w.stats.mods {
-            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: None });
+            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: m.scale.clone() });
         }
     }
 }
@@ -476,7 +528,7 @@ fn apply_charms(env: &mut Env, actor: ActorId, charms: &[Worn]) {
             }
             seen.push(key);
             for m in mods {
-                env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: None });
+                env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: m.scale.clone() });
             }
         }
     }

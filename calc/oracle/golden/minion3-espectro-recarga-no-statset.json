@@ -1,0 +1,55 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 80,
+  "minions": [
+   {
+    "gem": 1,
+    "group": 1,
+    "minion": "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning",
+    "skill": 4
+   }
+  ],
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Spectre: {0}"
+     }
+    ]
+   }
+  ],
+  "spectres": [
+   "Metadata/Monsters/VaalMonsters/Zealots/VaalZealotSpearLightning"
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 119.5725,
+  "CombinedAvg": 11.358649187803,
+  "CombinedDPS": 11.358649187803,
+  "Cooldown": 10.527,
+  "Speed": 0.094993825401349,
+  "Time": 10.527,
+  "TotalDPS": 11.358649187803,
+  "TotalDotDPS": 0,
+  "WithBleedDPS": 11.358649187803,
+  "WithIgniteDPS": 11.358649187803,
+  "WithPoisonDPS": 11.358649187803
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

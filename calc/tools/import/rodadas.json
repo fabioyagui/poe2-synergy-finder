@@ -154,5 +154,151 @@
    ]
   ],
   "nota": ""
+ },
+ {
+  "quando": "2026-12-24T02:32",
+  "pob": "PathOfBuilding-PoE2-0.27.0",
+  "casos": 51,
+  "ok": 1963,
+  "difere": 103,
+  "falta": 8,
+  "sem gabarito": 8,
+  "causas": [
+   [
+    "persiste só com arma + skill principal (cálculo de base da skill, da arma ou do personagem)",
+    38,
+    5
+   ],
+   [
+    "interação árvore de passivas × itens que não são arma (retirar qualquer uma fecha: uma parte modifica o que a outra dá)",
+    22,
+    4
+   ],
+   [
+    "árvore de passivas (e joias)",
+    11,
+    5
+   ],
+   [
+    "outros grupos de skill (auras, heralds, curses, warcries, skills concedidas)",
+    10,
+    6
+   ],
+   [
+    "só fecha com tudo retirado (causas em mais de uma parte ao mesmo tempo)",
+    9,
+    3
+   ],
+   [
+    "skill principal sem cálculo no motor (sem aviso em unmodelled)",
+    8,
+    1
+   ],
+   [
+    "supports do grupo principal",
+    7,
+    2
+   ],
+   [
+    "interação supports do grupo principal × árvore de passivas (retirar qualquer uma fecha: uma parte modifica o que a outra dá)",
+    3,
+    1
+   ],
+   [
+    "itens que não são arma (armadura, joalheria, frascos, charms)",
+    3,
+    2
+   ]
+  ],
+  "grupos": {
+   "anteriores": {
+    "casos": 31,
+    "ok": 1260,
+    "difere": 0,
+    "falta": 0,
+    "sem gabarito": 8
+   },
+   "1.0-fim-de-jogo": {
+    "casos": 20,
+    "ok": 703,
+    "difere": 103,
+    "falta": 8,
+    "sem gabarito": 0
+   }
+  },
+  "nota": "20 builds novas (1.0, fim de jogo) acrescentadas; importador: conjunto de armas do grupo principal"
+ },
+ {
+  "quando": "2026-12-24T02:38",
+  "pob": "PathOfBuilding-PoE2-0.27.0",
+  "casos": 51,
+  "ok": 1963,
+  "difere": 103,
+  "falta": 8,
+  "sem gabarito": 8,
+  "causas": [
+   [
+    "persiste só com arma + skill principal (cálculo de base da skill, da arma ou do personagem)",
+    38,
+    5
+   ],
+   [
+    "interação árvore de passivas × itens que não são arma (retirar qualquer uma fecha: uma parte modifica o que a outra dá)",
+    22,
+    4
+   ],
+   [
+    "árvore de passivas (e joias)",
+    11,
+    5
+   ],
+   [
+    "outros grupos de skill (auras, heralds, curses, warcries, skills concedidas)",
+    10,
+    6
+   ],
+   [
+    "só fecha com tudo retirado (causas em mais de uma parte ao mesmo tempo)",
+    9,
+    3
+   ],
+   [
+    "skill principal sem cálculo no motor (sem aviso em unmodelled)",
+    8,
+    1
+   ],
+   [
+    "supports do grupo principal",
+    7,
+    2
+   ],
+   [
+    "interação supports do grupo principal × árvore de passivas (retirar qualquer uma fecha: uma parte modifica o que a outra dá)",
+    3,
+    1
+   ],
+   [
+    "itens que não são arma (armadura, joalheria, frascos, charms)",
+    3,
+    2
+   ]
+  ],
+  "grupos": {
+   "anteriores": {
+    "casos": 31,
+    "ok": 1260,
+    "difere": 0,
+    "falta": 0,
+    "sem gabarito": 8
+   },
+   "1.0-fim-de-jogo": {
+    "casos": 20,
+    "ok": 703,
+    "difere": 103,
+    "falta": 8,
+    "sem gabarito": 0
+   }
+  },
+  "nota": "mesma rodada, com a regra de itens com {range}"
  }
 ]

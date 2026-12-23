@@ -135,39 +135,6 @@ pub fn strip_suffix_flags(line: &str) -> (String, Vec<String>) {
     (out, flags)
 }
 
-/// A linha tem uma faixa `(a-b)` (item de banco de dados do PoB, sem valor rolado)?
-pub fn has_range(line: &str) -> bool {
-    let b = line.as_bytes();
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'(' {
-            let mut j = i + 1;
-            if j < b.len() && b[j] == b'-' {
-                j += 1;
-            }
-            let d = j;
-            while j < b.len() && (b[j].is_ascii_digit() || b[j] == b'.') {
-                j += 1;
-            }
-            if j > d && j < b.len() && b[j] == b'-' {
-                let mut k = j + 1;
-                if k < b.len() && b[k] == b'-' {
-                    k += 1;
-                }
-                let d2 = k;
-                while k < b.len() && (b[k].is_ascii_digit() || b[k] == b'.') {
-                    k += 1;
-                }
-                if k > d2 && k < b.len() && b[k] == b')' {
-                    return true;
-                }
-            }
-        }
-        i += 1;
-    }
-    false
-}
-
 /// `normaliseModLine` de `Classes/Item.lua`: números -> `#`, `(#-#)` -> `#`, minúsculas.
 pub fn normalise(line: &str) -> String {
     let (t, _) = template_of(line);
@@ -196,7 +163,5 @@ mod tests {
         assert_eq!(tags[2], ("range".to_string(), "0.5".to_string()));
         let (line, flags) = strip_suffix_flags("Bonded: +20 to maximum Life (rune)");
         assert_eq!((line.as_str(), flags), ("Bonded: +20 to maximum Life", vec!["rune".to_string()]));
-        assert!(has_range("+(15-25) to Strength"));
-        assert!(!has_range("Adds 6 to 10 Physical Damage (rune)"));
     }
 }

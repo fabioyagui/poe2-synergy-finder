@@ -1,0 +1,36 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nTeste Corrompido\nRuby Ring\nItem Level: 80\nImplicits: 0\n{tags:resource,life}{corruptedRange:1.2}{range:0.5}+(80-100) to maximum Life\n"
+   },
+   {
+    "slot": "Ring 2",
+    "text": "Rarity: RARE\nTeste Corrompido Dois\nRuby Ring\nCatalyst: Flesh\nCatalystQuality: 20\nItem Level: 80\nImplicits: 0\n{tags:resource,life}{corruptedRange:1.2}{range:0.5}+(80-100) to maximum Life\n{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{corruptedRange:0.8}+40% to Lightning Resistance\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1003,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -28,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15,
+  "StunThreshold": 1003
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

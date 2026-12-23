@@ -3,7 +3,7 @@
 //! a accuracy por Dexterity de `Modules/CalcPerform.lua` e os valores que o PoB põe na config pelo tipo de inimigo
 //! (`Modules/ConfigOptions.lua`, opção `enemyIsBoss` e as de resistência, armadura e evasão do inimigo).
 use crate::db::{cfg_num, cfg_str, misc, round};
-use crate::{build_active_skill, calc_skill};
+use crate::calc_skill;
 use calc_core::{stat, ActorId, ActorKind, Cond, Env, Mod, ModKind, Module, StatId};
 
 /// Tipo de inimigo da config (`enemyIsBoss`). O padrão do PoB é "Pinnacle".
@@ -54,6 +54,16 @@ impl Module for Inherent {
         env.add_mod(player, base(stat!("Accuracy"), per_level * level - per_level, "Base"));
         env.add_mod(player, base(stat!("CritMultiplier"), crit_bonus, "Base"));
         env.add_mod(player, base(stat!("CritChanceCap"), 100.0, "Base"));
+        // CalcSetup.lua (calcs.initModDB): Shock e Chill de base quando o inimigo está Shocked / Chilled; quem resolve
+        // o efeito é `exposure::ailments`.
+        let shock = env.data.game_constant("BaseShockMagnitude").unwrap_or(20.0);
+        env.add_mod(player, base(stat!("ShockStacksMax"), 1.0, "Base"));
+        env.add_mod(player, base(stat!("ChillStacksMax"), 1.0, "Base"));
+        for (name, value, cond) in [("ShockBase", shock, "Shocked"), ("ChillBase", 30.0, "Chilled")] {
+            let mut m = base(StatId::of(name), value, "Base");
+            m.when.push(Cond::EnemyFlag(StatId::of(cond)));
+            env.add_mod(player, m);
+        }
 
         // CalcSetup.lua (initEnv): acúmulo de Heavy Stun do dano físico e do golpe melee, Cold não acumula Heavy
         // Stun, Bleed em dobro contra inimigo em movimento.
@@ -176,10 +186,14 @@ impl Module for MainSkill {
         "offence-main-skill"
     }
     fn reads(&self) -> &'static [&'static str] {
-        &["Str", "Dex", "Int", "Life", "Mana"]
+        // `MovementSpeedMod` (acréscimo da parte Defesas, 2026-12-24): `MovementSpeedWhileUsingSkill` lê a saída do módulo
+        // `movement`, que no PoB (`calcs.defence`) já rodou; declarado para a ordem não depender do acaso.
+        &["Str", "Dex", "Int", "Life", "Mana", "MovementSpeedMod"]
     }
     fn writes(&self) -> &'static [&'static str] {
-        &["TotalDPS", "AverageDamage", "AverageHit", "Speed", "CritChance", "CritMultiplier", "HitChance", "ManaCost"]
+        // `MainSkillState` (acréscimo da parte Defesas, 2026-12-24): marca de ordem, sem valor. `primary-defences` e
+        // `recovery` a leem para rodar depois da config tardia, de Rage e das cargas finais deste módulo.
+        &["TotalDPS", "AverageDamage", "AverageHit", "Speed", "CritChance", "CritMultiplier", "HitChance", "ManaCost", "MainSkillState"]
     }
     fn applies_to(&self, kind: ActorKind) -> bool {
         kind == ActorKind::Player
@@ -188,7 +202,7 @@ impl Module for MainSkill {
         // Tipos, flags e palavras-chave da skill principal ficam no ambiente para quem consulta fora desta parte.
         let build = env.build.clone();
         if let Some(group) = main_group(&build) {
-            let skill = build_active_skill(env, env.player, group, build.main.part.max(1));
+            let skill = crate::skill::build_main_skill(env, env.player, group, build.main.part.max(1));
             if !skill.id.is_empty() {
                 env.skill_types = skill.types.clone();
             }
@@ -213,8 +227,14 @@ impl Module for MainSkill {
             None => return,
         };
         // CalcPerform.lua: accuracy por Dexterity (depois dos atributos, por isso aqui e não no setup).
-        if let Some(dex) = env.get(actor, stat!("Dex")) {
-            let per_dex = misc(env, "AccuracyPerDexBase", 6.0);
+        // "Add attribute bonuses": `NoAttributeBonuses`, `NoDexterityAttributeBonuses` e `NoDexBonusToAccuracy` tiram
+        // o bônus; `DexAccBonusOverride` troca o valor por ponto (acréscimo da parte Ataque 4, 2026-12-24).
+        let no_dex_accuracy = [stat!("NoAttributeBonuses"), stat!("NoDexterityAttributeBonuses"), stat!("NoDexBonusToAccuracy")]
+            .iter()
+            .any(|f| env.flag(actor, *f));
+        if let (Some(dex), false) = (env.get(actor, stat!("Dex")), no_dex_accuracy) {
+            let over = env.actor(actor).mods.override_value(stat!("DexAccBonusOverride"), &env.query(actor));
+            let per_dex = over.unwrap_or_else(|| misc(env, "AccuracyPerDexBase", 6.0));
             // `inherentAttributeMultiplier` (Enhanced Effectiveness do Gemling); acréscimo da parte Núcleo, 2026-12-23.
             let doubled = if env.flag(actor, stat!("DoubledInherentAttributeBonuses")) { 2.0 } else { 1.0 };
             env.add_mod(actor, base(stat!("Accuracy"), dex * per_dex * doubled, "Dexterity"));
@@ -232,12 +252,26 @@ impl Module for MainSkill {
                 }
             }
         }
-        let skill = build_active_skill(env, actor, group, build.main.part.max(1));
+        let mut skill = crate::skill::build_main_skill(env, actor, group, build.main.part.max(1));
+        // CalcPerform.lua, "calculate Gem Level of MainSkill".
+        if let Some(level) = skill.gem_level {
+            env.set(actor, stat!("GemLevel"), level);
+        }
         // Exposure do inimigo (CalcPerform.lua, antes de calcs.offence).
         crate::exposure::apply(env, actor, &skill);
+        // Shock e Chill do inimigo (CalcPerform.lua, "apply the strongest non-damaging ailments").
+        crate::exposure::ailments(env, actor, &skill);
+        // Gancho da parte Gatilhos (calcs.triggers): taxa de uso de uma skill disparada por meta gem de Energy.
+        let trigger = crate::trigger::resolve(env, actor, &mut skill, false);
         // doActorCharges: a conta final das cargas, com o `skillCfg` da skill principal.
         crate::charges::apply_charges(env, actor, Some(&skill));
-        calc_skill(env, actor, &skill).apply(env, actor);
+        if trigger.deferred {
+            // Energy que vem da defesa do jogador: o módulo `offence-trigger` calcula a skill depois da defesa.
+            return;
+        }
+        let mut out = calc_skill(env, actor, &skill);
+        trigger.finish(&mut out);
+        out.apply(env, actor);
     }
 }
 

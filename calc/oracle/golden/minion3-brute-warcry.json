@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 80,
+  "minions": [
+   {
+    "gem": 1,
+    "group": 1,
+    "minion": "RaisedSkeletonBrute",
+    "skill": 3
+   }
+  ],
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Skeletal Brute"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "Cooldown": 3.003,
+  "Time": 3.003,
+  "WarcryCastTime": 0.8
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

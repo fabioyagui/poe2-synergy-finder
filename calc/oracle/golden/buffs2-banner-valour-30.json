@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "bannerPlanted": true,
+   "bannerValour": 30
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "War Banner",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Defiance Banner",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "AverageDamage": 7.496385,
+  "CombinedDPS": 7.3016737012987,
+  "Evasion": 9,
+  "HitChance": 78,
+  "MovementSpeedMod": 1.3,
+  "Speed": 0.97402597402597,
+  "TotalDPS": 7.3016737012987
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

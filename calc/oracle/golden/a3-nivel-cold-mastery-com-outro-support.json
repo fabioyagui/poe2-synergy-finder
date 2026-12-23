@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Frostbolt",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Cold Mastery",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Controlled Destruction",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 71.5,
+  "AverageHit": 71.5,
+  "ColdMax": 86,
+  "ColdMin": 57,
+  "CombinedDPS": 89.375,
+  "CritChance": 0,
+  "CritMultiplier": 0,
+  "FireMax": 0,
+  "FireMin": 0,
+  "GemLevel": 11,
+  "HitChance": 100,
+  "LightningMax": 0,
+  "LightningMin": 0,
+  "ManaCost": 22,
+  "Speed": 1.25,
+  "TotalDPS": 89.375
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

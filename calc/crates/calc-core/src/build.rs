@@ -17,6 +17,11 @@ pub struct Item {
     /// Stats já resolvidos por id; quem cuida de itens os preenche a partir de `text` quando vierem vazios.
     #[serde(default)]
     pub stats: Vec<StatLine>,
+    /// O texto veio de uma build salva (o `<Item>` de um XML do PoB): vale a qualidade escrita nele. Sem isto o
+    /// item é tratado como colado na build, e o PoB sobe a qualidade para 20% (`ItemClass:NormaliseQuality`,
+    /// como a ponte do Finder em `add_item_text`). Acréscimo da parte Itens 4.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub saved: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -77,6 +82,18 @@ pub struct MainSkill {
     pub part: u32,
 }
 
+/// Um grupo marcado para o Full DPS: grupo (base 1, na ordem de `skills`), quantas vezes conta (`groupCount` do
+/// grupo ou `count` da gem no PoB) e a parte da skill (`skillPart` da gem; sem valor, a parte de `main` se for o
+/// grupo principal, senão a primeira).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct FullDpsGroup {
+    pub group: u32,
+    #[serde(default = "one")]
+    pub count: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<u32>,
+}
+
 impl Build {
     /// A escolha de minion gravada para a gem `gem` (base 1) do grupo `group` (base 1), se houver.
     pub fn minion_choice(&self, group: u32, gem: u32) -> Option<&MinionChoice> {
@@ -123,6 +140,10 @@ pub struct Build {
     pub companions: Vec<Companion>,
     #[serde(default)]
     pub main: MainSkill,
+    /// Grupos marcados para o Full DPS (`includeInFullDPS` do PoB), com a contagem de cada um. Vazio = nenhum grupo
+    /// marcado (o PoB escreve `FullDPS = 0`). Acréscimo da parte Ataque 3.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub full_dps: Vec<FullDpsGroup>,
     /// Escolhas por gem de minion (monstro, skill do minion, contagem). Acréscimo da parte Minions 2.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub minions: Vec<MinionChoice>,
@@ -133,7 +154,8 @@ pub struct Build {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub beasts: Vec<String>,
     /// Escolha dos nós "+5 to any Attribute": id do nó -> "Str", "Dex" ou "Int" (chave de `PassiveNode::options`).
-    /// Sem escolha o nó não dá nada, como no PoB sem `<AttributeOverride>`.
+    /// Sem escolha o nó não dá nada, como no PoB sem `<AttributeOverride>`. Nos nós com variante (Bannerlord, Tattoos,
+    /// Clan Relics) o valor é o `effectId` do `<VariantOverride>` do PoB, em texto.
     #[serde(default)]
     pub attribute_choices: HashMap<u32, String>,
     /// Modificadores do motor postos direto no jogador (testes e "e se"). No gabarito, o par no PoB é

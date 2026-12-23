@@ -1,0 +1,105 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "15% increased Area of Effect\nArrows Pierce an additional Target",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "AreaOfEffect",
+    "value": 15
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PierceCount",
+    "value": 1,
+    "when": [
+     {
+      "keyword": "Bow"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Gas Arrow",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectMod": 1.15,
+  "AreaOfEffectRadius": 19,
+  "AreaOfEffectRadiusMetres": 1.9,
+  "ArmourBreakPerHit": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechGainRate": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "LifeLeechAmountAvg": 0,
+  "LifeLeechAmountInstant": 0,
+  "LifeLeechAmountPerHit": 0,
+  "LifeLeechAmountTotal": 0,
+  "LifeLeechDuration": 1,
+  "LifeLeechGainRate": 0,
+  "LifeLeechInstances": 0,
+  "LifeLeechInstantProportion": 0,
+  "LifeLeechRateInstant": 0,
+  "LifeLeechRateOverTime": 0,
+  "LifeLeechRateTotal": 0,
+  "LifeOnHit": 0,
+  "LifeOnHitRate": 0,
+  "LifeOnKill": 0,
+  "ManaLeechAmountAvg": 0,
+  "ManaLeechAmountInstant": 0,
+  "ManaLeechAmountPerHit": 0,
+  "ManaLeechAmountTotal": 0,
+  "ManaLeechDuration": 1,
+  "ManaLeechGainRate": 0,
+  "ManaLeechInstances": 0,
+  "ManaLeechInstantProportion": 0,
+  "ManaLeechRateInstant": 0,
+  "ManaLeechRateOverTime": 0,
+  "ManaLeechRateTotal": 0,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 0,
+  "MovementSpeedWhileUsingSkill": 0.3,
+  "MovementSpeedWhileUsingSkillPercent": 30,
+  "ProjectileCount": 1,
+  "ProjectileSpeedMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

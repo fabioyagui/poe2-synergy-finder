@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -158,6 +159,8 @@ def compare(lab, path: Path, eng: dict) -> dict:
     for key, value in b.get("config", {}).items():
         if key == "customMods":
             continue
+        if re.fullmatch(r"active(Flask|Charm)\d+", key):
+            continue   # vem do `active` do <Slot> do frasco ou charm, não de um <Input>: o PoB não o tem na config
         if key not in config:
             # O PoB não guarda entrada desligada (false) nem valor igual ao padrão.
             if value not in (False, 0, ""):

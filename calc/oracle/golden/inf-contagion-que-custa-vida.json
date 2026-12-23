@@ -1,0 +1,60 @@
+{
+ "build": {
+  "ascendancy": "Infernalist",
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None"
+  },
+  "items": [],
+  "level": 75,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   1433,
+   3041,
+   4739,
+   14294,
+   18407,
+   19240,
+   22419,
+   30979,
+   39130,
+   44733,
+   46358,
+   47555,
+   48530,
+   53697
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 17,
+      "name": "Contagion",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "ChaosDot": 101.024,
+  "ChaosMax": 0,
+  "ChaosMin": 0,
+  "CombinedAvg": 0,
+  "CombinedDPS": 101.024,
+  "CritChance": 0,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "LifeCost": 5,
+  "ManaCost": 56,
+  "Speed": 1,
+  "TotalDPS": 0,
+  "TotalDotDPS": 101.024
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -4,7 +4,7 @@
 //! licença MIT). Os valores "(augmented)" do texto não são usados: tudo é recalculado da base.
 use crate::parse::{LineKind, ModLine, ParsedItem};
 use crate::text::{exact_key, template_of};
-use calc_core::{Cond, GameData, ItemMapEntry, ModKind, Per, StatId, Target};
+use calc_core::{Cond, GameData, ItemMapEntry, ModKind, Per, Scale, StatId, Target};
 
 /// Um modificador do item antes de ir para o ator (o `mod` do PoB com o que `calcLocal` precisa saber).
 #[derive(Clone, Debug, PartialEq)]
@@ -18,6 +18,8 @@ pub struct ItemModifier {
     pub notags: bool,
     pub local: bool,
     pub slot_num: Option<u32>,
+    /// `PercentStat` / `limitTotal` do PoB (`Mod::scale`).
+    pub scale: Option<Scale>,
 }
 
 /// Ordem do PoB (`dmgTypeList`).
@@ -55,6 +57,23 @@ pub struct FlaskData {
     pub charges_max: f64,
     /// `effectInc`: efeito aumentado local.
     pub effect_inc: f64,
+    // Acréscimo da parte Defesas (2026-12-24): o resto do `flaskData`, para a recuperação do frasco.
+    /// `lifeBase` / `manaBase`: recuperação da base com qualidade e "amount recovered" local.
+    pub life_base: Option<f64>,
+    pub mana_base: Option<f64>,
+    /// `instantPerc`: % da recuperação aplicada na hora.
+    pub instant_perc: f64,
+    /// `duration`, em segundos, com os mods locais (1 casa).
+    pub duration: Option<f64>,
+    /// `lifeAdditional`: "Recover an additional N% ... over 10 seconds".
+    pub life_additional: f64,
+    pub life_effect_not_removed: bool,
+    pub mana_effect_not_removed: bool,
+    /// `chargesUsed` (inteiro), `gainBase` (cargas por segundo), `gainInc` (%), `gainMod` (multiplicador).
+    pub charges_used: f64,
+    pub gain_base: f64,
+    pub gain_inc: f64,
+    pub gain_mod: f64,
 }
 
 /// O que o motor usa do `charmData` do PoB.
@@ -110,7 +129,16 @@ fn instantiate(entries: &[ItemMapEntry], args: &[f64]) -> Option<Vec<ItemModifie
                 p.limit = Some(*args.get(i)?);
             }
         }
-        out.push(ItemModifier { stat: e.stat, kind: e.kind, value, when: e.when.clone(), per, target: e.target, notags: e.notags, local: e.local, slot_num: e.slot_num });
+        let mut scale = e.scale.clone();
+        if let Some(sc) = scale.as_mut() {
+            if let (Some(i), Some(p)) = (e.percent_arg, sc.percent_of.as_mut()) {
+                p.percent = *args.get(i)?;
+            }
+            if let Some(i) = e.limit_total_arg {
+                sc.limit_total = Some(*args.get(i)?);
+            }
+        }
+        out.push(ItemModifier { stat: e.stat, kind: e.kind, value, when: e.when.clone(), per, target: e.target, notags: e.notags, local: e.local, slot_num: e.slot_num, scale });
     }
     Some(out)
 }
@@ -414,7 +442,7 @@ fn active_lines(data: &GameData, item: &ParsedItem, notes: &mut Vec<String>) -> 
                     existing.values = existing.values.iter().enumerate().map(|(i, v)| v + values.get(i).copied().unwrap_or(0.0)).collect();
                     existing.line.text = fill(&existing.stripped, &existing.values);
                 } else {
-                    let line = ModLine { text: text.to_string(), kind: LineKind::Rune, bonded, augment: Some(slot.kind.clone()), from_unlock };
+                    let line = ModLine { bonded, augment: Some(slot.kind.clone()), from_unlock, ..ModLine::new(text, LineKind::Rune) };
                     let at = built.iter().position(|b| b.order > order).unwrap_or(built.len());
                     built.insert(at, Built { key, order, stripped, values, line });
                 }
@@ -506,6 +534,7 @@ pub fn item_stats(data: &GameData, item: &ParsedItem, slot: &str, slot_num: Opti
             // (CONTRATO.md, seção Buffs): `Base` em `ExtraSkill:<nome>`, valor = nível; a parte Buffs monta a skill.
             None => match granted_skill(&line.text) {
                 Some(m) => all.push(m),
+                None if line.handled => {}
                 None => out.unmodelled.push(line.text.clone()),
             },
         }
@@ -702,25 +731,44 @@ pub fn item_stats(data: &GameData, item: &ParsedItem, slot: &str, slot_num: Opti
             local.mods.push(ItemModifier {
                 stat: StatId::of("MovementSpeed"), kind: ModKind::Base, value: -penalty,
                 when: vec![Cond::Not(Box::new(Cond::Flag(StatId::of("IgnoreMovementPenalties"))))],
-                per: None, target: Target::Own, notags: false, local: false, slot_num: None,
+                per: None, target: Target::Own, notags: false, local: false, slot_num: None, scale: None,
             });
         }
         out.armour = Some(a);
     }
     else if let Some(flask) = &base.flask {
-        // `flaskData` de `BuildModListForSlotNum`: só o que o motor usa (contadores e efeito).
-        let _ = (local.inc("Duration"), local.sum("Duration", ModKind::More, &[]));
+        // `flaskData` de `BuildModListForSlotNum`. A recuperação por uso, a duração e as cargas são lidas pela parte
+        // Defesas (`calc-defence/src/flasks.rs`) dos modificadores `FlaskData:<slot>:*` (acréscimo de 2026-12-24).
+        let duration_inc = local.inc("Duration");
+        let duration_more: f64 = local.take("Duration", ModKind::More, &[]).iter().map(|v| (100.0 + v) / 100.0).product();
         let instant = local.base("FlaskInstantRecovery");
         let recovery = 1.0 + local.inc("FlaskRecovery") / 100.0;
-        let _ = local.inc("FlaskRecoveryRate");
+        let rate = 1.0 + local.inc("FlaskRecoveryRate") / 100.0;
         let mut f = FlaskData::default();
+        f.instant_perc = instant;
+        // round(duration * (1 + durationInc / 100) / rateMod * durationMore, 1)
+        f.duration = flask.duration.map(|d| ((d * (1.0 + duration_inc / 100.0) / rate * duration_more) * 10.0 + 0.5).floor() / 10.0);
+        // `calcLocal(baseList, "<Life|Mana>FlaskEffectNotRemoved", "FLAG", 0)`: a linha continua na lista do frasco.
+        let keeps = |name: &str| {
+            let id = StatId::of(name);
+            local.mods.iter().any(|m| m.local && m.stat == id && m.kind == ModKind::Flag && m.when.is_empty())
+        };
+        f.life_effect_not_removed = keeps("LifeFlaskEffectNotRemoved");
+        f.mana_effect_not_removed = keeps("ManaFlaskEffectNotRemoved");
         if let Some(life) = flask.life {
             let life_base = life * (1.0 + quality / 100.0) * recovery;
+            f.life_base = Some(life_base);
             f.life_total = Some(life_base * instant / 100.0 + life_base * (1.0 - instant / 100.0));
-            let _ = local.base("FlaskAdditionalLifeRecovery");
+            f.life_additional = local.base("FlaskAdditionalLifeRecovery");
+        }
+        if let Some(mana) = flask.mana {
+            f.mana_base = Some(mana * (1.0 + quality / 100.0) * recovery);
         }
         f.charges_max = (flask.charges_max.unwrap_or(0.0) + local.base("FlaskCharges")) * (1.0 + local.inc("FlaskCharges") / 100.0);
-        let _ = (local.inc("FlaskChargesUsed"), local.base("FlaskChargesGenerated"), local.inc("FlaskChargesGained"), local.inc("FlaskChargeRecovery"));
+        f.charges_used = (flask.charges_used.unwrap_or(0.0) * (1.0 + local.inc("FlaskChargesUsed") / 100.0)).floor();
+        f.gain_base = local.base("FlaskChargesGenerated");
+        f.gain_inc = local.inc("FlaskChargesGained");
+        f.gain_mod = 1.0 + local.inc("FlaskChargeRecovery") / 100.0;
         f.effect_inc = local.inc("FlaskEffect") + local.inc("LocalEffect");
         out.flask = Some(f);
     } else if let Some(charm) = &base.charm {
@@ -758,5 +806,6 @@ fn granted_skill(text: &str) -> Option<ItemModifier> {
         notags: false,
         local: false,
         slot_num: None,
+        scale: None,
     })
 }

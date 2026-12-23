@@ -1,0 +1,59 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "20% increased Life Recovery from Flasks\nLife Flasks gain 0.25 charges per Second"
+  },
+  "items": [
+   {
+    "slot": "Flask 1",
+    "text": "Rarity: Magic\nSeething Ultimate Life Flask of the Doctor\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n60% increased Amount Recovered\n25% reduced Charges per use\n"
+   },
+   {
+    "slot": "Flask 2",
+    "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "FlaskLifeRecovery",
+    "value": 20
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeFlaskChargesGenerated",
+    "value": 0.25
+   }
+  ]
+ },
+ "fields": {
+  "EnergyShield": 0,
+  "EnergyShieldRecovery": 0,
+  "EnergyShieldRecoveryRateMod": 1,
+  "EnergyShieldRegenRecovery": 0,
+  "FlaskChargeGen": 0,
+  "FlaskEffect": 0,
+  "Life": 766,
+  "LifeFlask1MaxCharges": 75,
+  "LifeFlaskChargeGen": 0.25,
+  "LifeFlaskRecovery": 1766.4,
+  "LifeRecovery": 0,
+  "LifeRecoveryRateMod": 1,
+  "LifeRegenRecovery": 0,
+  "Mana": 284,
+  "ManaFlask2MaxCharges": 75,
+  "ManaFlaskChargeGen": 0,
+  "ManaRecovery": 0,
+  "ManaRecoveryRateMod": 1,
+  "ManaRegenRecovery": 11.4,
+  "UtilityFlaskChargeGen": 0,
+  "WardRecovery": 0,
+  "WardRegenRecovery": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

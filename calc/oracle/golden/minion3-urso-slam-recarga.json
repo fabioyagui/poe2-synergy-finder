@@ -1,0 +1,50 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "level": 80,
+  "minions": [
+   {
+    "gem": 1,
+    "group": 1,
+    "skill": 2
+   }
+  ],
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wild Protector"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 193.95917714466,
+  "CombinedAvg": 38.668097516878,
+  "CombinedDPS": 38.668097516878,
+  "Cooldown": 5.016,
+  "Speed": 0.1993620414673,
+  "TotalDPS": 38.668097516878,
+  "TotalDotDPS": 0,
+  "WithBleedDPS": 38.668097516878,
+  "WithIgniteDPS": 38.668097516878,
+  "WithPoisonDPS": 38.668097516878
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

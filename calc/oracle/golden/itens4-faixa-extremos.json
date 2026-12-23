@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: RARE\nTeste Faixa\nColosseum Plate\nItem Level: 80\nQuality: 20\nImplicits: 0\n{tags:resource,life}{range:0}+(80-99) to maximum Life\n{tags:defences,armour}{range:1}(101-110)% increased Armour\n{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{range:1}+(36-40)% to Lightning Resistance\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}{range:0}+(36-40)% to Fire Resistance\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 1053,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -24,
+  "Int": 7,
+  "Life": 846,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -20,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15,
+  "StunThreshold": 846
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

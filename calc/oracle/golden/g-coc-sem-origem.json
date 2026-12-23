@@ -1,0 +1,44 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Critical",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 120.445,
+  "CombinedAvg": 109.49545454545,
+  "CombinedDPS": 109.49545454545,
+  "CritChance": 9,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 40,
+  "Speed": 0.90909090909091,
+  "Time": 1.1,
+  "TotalDPS": 109.49545454545
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,35 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "guardAmount": 500
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "FireMaximumHitTaken": 791,
+  "PhysicalMaximumHitTaken": 1266,
+  "TotalEHP": 885.17400286032,
+  "sharedGuardAbsorb": 500,
+  "sharedGuardAbsorbRate": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

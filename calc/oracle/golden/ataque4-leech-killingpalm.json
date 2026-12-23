@@ -1,0 +1,151 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed",
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageLifeLeech",
+    "value": 10,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "PhysicalDamageManaLeech",
+    "value": 6,
+    "when": [
+     {
+      "mod_flag": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechRate",
+    "value": 100
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechRate",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeLeechAmount",
+    "value": 10
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ManaLeechAmount",
+    "value": 25
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeOnHit",
+    "value": 25,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "keyword": "Attack"
+     }
+    ]
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "ManaOnKill",
+    "value": 10
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Killing Palm",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectMod": 1,
+  "ArmourBreakPerHit": 0,
+  "EnergyShieldLeechAmountAvg": 0,
+  "EnergyShieldLeechAmountInstant": 0,
+  "EnergyShieldLeechAmountPerHit": 0,
+  "EnergyShieldLeechAmountTotal": 0,
+  "EnergyShieldLeechDuration": 1,
+  "EnergyShieldLeechGainPerHit": 0,
+  "EnergyShieldLeechInstances": 0,
+  "EnergyShieldLeechInstantProportion": 0,
+  "EnergyShieldLeechRateInstant": 0,
+  "EnergyShieldLeechRateOverTime": 0,
+  "EnergyShieldLeechRateTotal": 0,
+  "EnergyShieldOnHit": 0,
+  "EnergyShieldOnHitRate": 0,
+  "EnergyShieldOnKill": 0,
+  "LifeLeechAmountAvg": 0.71532738095238,
+  "LifeLeechAmountInstant": 0,
+  "LifeLeechAmountPerHit": 0.4924170625,
+  "LifeLeechAmountTotal": 0.4924170625,
+  "LifeLeechDuration": 0.5,
+  "LifeLeechGainPerHit": 25.4924170625,
+  "LifeLeechInstances": 1,
+  "LifeLeechInstantProportion": 0,
+  "LifeLeechRateInstant": 0,
+  "LifeLeechRateOverTime": 0.984834125,
+  "LifeLeechRateTotal": 0.984834125,
+  "LifeOnHit": 25,
+  "LifeOnHitRate": 26.25,
+  "LifeOnKill": 0,
+  "ManaLeechAmountAvg": 0.42919642857143,
+  "ManaLeechAmountInstant": 0,
+  "ManaLeechAmountPerHit": 0.33573890625,
+  "ManaLeechAmountTotal": 0.33573890625,
+  "ManaLeechDuration": 0.90909090909091,
+  "ManaLeechGainPerHit": 0.33573890625,
+  "ManaLeechInstances": 1,
+  "ManaLeechInstantProportion": 0,
+  "ManaLeechRateInstant": 0,
+  "ManaLeechRateOverTime": 0.369312796875,
+  "ManaLeechRateTotal": 0.369312796875,
+  "ManaOnHit": 0,
+  "ManaOnHitRate": 0,
+  "ManaOnKill": 10,
+  "StrikeTargets": 1,
+  "WeaponRange": 16,
+  "WeaponRangeMetre": 1.6
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

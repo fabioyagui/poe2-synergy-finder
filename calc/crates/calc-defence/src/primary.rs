@@ -196,9 +196,11 @@ impl Module for Primary {
         "primary-defences"
     }
     fn reads(&self) -> &'static [&'static str] {
+        // `MainSkillState`: marca que `offence-main-skill` escreve. A config tardia, Rage e as cargas finais mexem no
+        // banco antes das defesas, como `calcs.perform` antes de `calcs.defence` no PoB (antes a ordem saía por acaso).
         &["Life", "Mana", "Str", "Dex", "Int", "Spirit",
           "FireResistTotal", "ColdResistTotal", "LightningResistTotal",
-          "FireResistOverCap", "ColdResistOverCap", "LightningResistOverCap"]
+          "FireResistOverCap", "ColdResistOverCap", "LightningResistOverCap", "MainSkillState"]
     }
     fn writes(&self) -> &'static [&'static str] {
         &["Armour", "Evasion", "EnergyShield", "MaximumEnergyShield", "Ward", "ArmourDefense",

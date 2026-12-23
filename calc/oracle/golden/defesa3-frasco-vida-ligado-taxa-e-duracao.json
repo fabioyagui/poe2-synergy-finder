@@ -1,0 +1,78 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "activeFlask1": true,
+   "customMods": "Life Flask Effects are not removed when Unreserved Life is filled\n40% increased Flask Life Recovery rate\n10% increased Flask Effect Duration\nLife Flasks gain 0.25 charges per Second\n15% increased Life Recovery rate"
+  },
+  "items": [
+   {
+    "slot": "Flask 1",
+    "text": "Rarity: Normal\nUltimate Life Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Flask 2",
+    "text": "Rarity: Normal\nUltimate Mana Flask\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "LifeFlaskEffectNotRemoved",
+    "value": 1
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "FlaskLifeRecoveryRate",
+    "value": 40
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "FlaskDuration",
+    "value": 10
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeFlaskChargesGenerated",
+    "value": 0.25
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "LifeRecoveryRate",
+    "value": 15
+   }
+  ]
+ },
+ "fields": {
+  "EnergyShield": 0,
+  "EnergyShieldRecovery": 0,
+  "EnergyShieldRecoveryRateMod": 1,
+  "EnergyShieldRegenRecovery": 0,
+  "FlaskChargeGen": 0,
+  "FlaskEffect": 0,
+  "Life": 766,
+  "LifeFlask1MaxCharges": 75,
+  "LifeFlaskChargeGen": 0.25,
+  "LifeFlaskRecovery": 1104,
+  "LifeRecovery": 592.48,
+  "LifeRecoveryRateMod": 1.15,
+  "LifeRegenRecovery": 592.48,
+  "Mana": 284,
+  "ManaFlask2MaxCharges": 75,
+  "ManaFlaskChargeGen": 0,
+  "ManaRecovery": 0,
+  "ManaRecoveryRateMod": 1,
+  "ManaRegenRecovery": 11.4,
+  "UtilityFlaskChargeGen": 0,
+  "WardRecovery": 0,
+  "WardRegenRecovery": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

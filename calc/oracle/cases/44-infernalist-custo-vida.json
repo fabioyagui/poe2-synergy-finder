@@ -1,0 +1,178 @@
+[
+ {
+  "name": "inf-spell-sem-custo-de-vida",
+  "nota": "Controle: Sacrificial Blood (48530, 40% increased Spell Damage with Spells that cost Life) sem nada que converta o custo: Essence Drain custa só Mana e o bônus não vale. Caminho pelo sf_tree_plan do PoB.",
+  "build": {
+   "class": "Witch",
+   "ascendancy": "Infernalist",
+   "level": 75,
+   "passives": [
+    1433,
+    3041,
+    4739,
+    18407,
+    19240,
+    22419,
+    30979,
+    44733,
+    46358,
+    47555,
+    48530,
+    53697
+   ],
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Essence Drain",
+       "level": 17,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost",
+   "ChaosMin",
+   "ChaosMax"
+  ]
+ },
+ {
+  "name": "inf-spell-que-custa-vida",
+  "nota": "Os três nós do Infernalist ED (48530 40%, 39130 6% + 8% do custo de Mana convertido em Life, 14294 12%): a skill custa Life e os 58% valem (StatThreshold de statList {LifeCost, LifePerSecondCost} do PoB). Causa da diferença de AverageDamage em real-infernalist-ed-l75.",
+  "build": {
+   "class": "Witch",
+   "ascendancy": "Infernalist",
+   "level": 75,
+   "passives": [
+    1433,
+    3041,
+    4739,
+    14294,
+    18407,
+    19240,
+    22419,
+    30979,
+    39130,
+    44733,
+    46358,
+    47555,
+    48530,
+    53697
+   ],
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Essence Drain",
+       "level": 17,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost",
+   "ChaosMin",
+   "ChaosMax"
+  ]
+ },
+ {
+  "name": "inf-contagion-que-custa-vida",
+  "nota": "Os mesmos nós com Contagion (spell sem hit): o limiar vale também no passe de DoT.",
+  "build": {
+   "class": "Witch",
+   "ascendancy": "Infernalist",
+   "level": 75,
+   "passives": [
+    1433,
+    3041,
+    4739,
+    14294,
+    18407,
+    19240,
+    22419,
+    30979,
+    39130,
+    44733,
+    46358,
+    47555,
+    48530,
+    53697
+   ],
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Contagion",
+       "level": 17,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "TotalDotDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "LifeCost",
+   "ChaosMin",
+   "ChaosMax",
+   "ChaosDot"
+  ]
+ }
+]

@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 80
+  },
+  "items": [],
+  "level": 80,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 20,
+      "name": "Skeletal Arsonist",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Minion Mastery",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Fire Mastery",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "GemLevel": 21
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -98,6 +98,14 @@ for i, req in ipairs(request.items or {}) do
 	end
 	response.items[i] = out
 end
+-- Parte Itens 4: `itemLib.applyRange` direto. Pedido: {"ranges": [{"line", "range", "scalar", "base"}]}.
+if request.ranges then
+	response.ranges = setmetatable({}, { __jsontype = 'array' })
+	for i, req in ipairs(request.ranges) do
+		local ok, line = pcall(itemLib.applyRange, req.line, req.range, req.scalar, req.base)
+		response.ranges[i] = ok and { line = line, zero = itemLib.isZeroValueLine(line) and true or false } or { error = tostring(line) }
+	end
+end
 if request.data then
 	response.weaponTypeInfo = plain(data.weaponTypeInfo)
 	response.unarmedWeaponData = {}

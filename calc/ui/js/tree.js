@@ -9,8 +9,8 @@ import { TREE_FIELDS, TREE_MINION_FIELDS, allRows, MINION_ROWS, SQUIRE_ROWS } fr
 import { fmt } from './summary.js';
 import { label as words } from './groups.js';
 
-const RADIUS = { small: 26, attribute: 22, notable: 42, keystone: 58, socket: 40, start: 84, ascstart: 44 };
-const MIN_PX = { small: 1.5, attribute: 1.3, notable: 2.6, keystone: 3.4, socket: 2.4, start: 5, ascstart: 3 };
+const RADIUS = { small: 32, attribute: 28, notable: 50, keystone: 62, socket: 42, start: 84, ascstart: 44 };
+const MIN_PX = { small: 2.6, attribute: 2.3, notable: 4.2, keystone: 5.2, socket: 3.6, start: 6, ascstart: 3.6 };
 const KIND_NAMES = { small: 'Passiva', attribute: '+5 to any Attribute', notable: 'Notable', keystone: 'Keystone', socket: 'Jewel Socket', start: 'Início da classe', ascstart: 'Início da ascendência' };
 const ATTR_NAMES = { Str: 'Strength', Dex: 'Dexterity', Int: 'Intelligence' };
 
@@ -439,7 +439,7 @@ function click(n) {
 // ---------- desenho ----------
 
 const toScreen = (n) => ({ x: (n.x - view.cx) * view.s + canvas.clientWidth / 2, y: (n.y - view.cy) * view.s + canvas.clientHeight / 2 });
-const radiusPx = (n) => Math.max(RADIUS[n.k] * view.s, MIN_PX[n.k] || 1.5);
+const radiusPx = (n) => Math.max(RADIUS[n.k] * view.s, (MIN_PX[n.k] || 1.5) * (view.s < 0.05 ? 0.62 : 1));
 
 function schedule() {
   if (frame || !canvas) return;
@@ -496,18 +496,42 @@ function paint() {
       }
     }
   };
-  ctx.globalAlpha = searching ? 0.45 : 1;
+  Object.assign(col, { edge: c('--tree-edge'), node: c('--tree-node'), nodeLine: c('--tree-node-line'), notable: c('--tree-notable'), socket: c('--tree-socket'), hi: c('--gold-hi') });
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = searching ? 0.4 : 1;
   edgePath(false);
-  ctx.strokeStyle = col.line;
-  ctx.lineWidth = Math.max(0.6, 5 * s);
+  ctx.strokeStyle = col.edge;
+  const far = s < 0.05; // árvore inteira na tela: traço mais leve para não empastar
+  ctx.lineWidth = Math.min(7, Math.max(far ? 1.8 : 3.2, 20 * s));
+  ctx.stroke();
+  // caminho alocado: halo largo, traço de ouro e um fio claro por cima
+  edgePath(true);
+  ctx.globalAlpha = 0.22;
+  ctx.strokeStyle = col.gold;
+  ctx.lineWidth = Math.min(28, Math.max(far ? 7 : 12, 60 * s));
   ctx.stroke();
   ctx.globalAlpha = 1;
-  edgePath(true);
-  ctx.strokeStyle = col.gold;
-  ctx.lineWidth = Math.max(1.4, 9 * s);
+  ctx.lineWidth = Math.min(12, Math.max(far ? 3 : 5.5, 32 * s));
   ctx.stroke();
+  ctx.globalAlpha = 0.75;
+  ctx.strokeStyle = col.hi;
+  ctx.lineWidth = Math.min(3.2, Math.max(1.2, 8 * s));
+  ctx.stroke();
+  ctx.globalAlpha = 1;
 
   // nós
+  const shape = (n, x, y, r) => {
+    ctx.beginPath();
+    if (n.k === 'keystone') {
+      const d = r * 1.2;
+      ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath();
+    } else if (n.k === 'socket') {
+      const d = r * 0.88;
+      if (ctx.roundRect) ctx.roundRect(x - d, y - d, d * 2, d * 2, d * 0.35); else ctx.rect(x - d, y - d, d * 2, d * 2);
+    } else {
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+  };
   const labels = [];
   for (const n of tree.nodes) {
     if (!visible(n) || !inView(n)) continue;
@@ -516,43 +540,73 @@ function paint() {
     const r = radiusPx(n);
     const on = have.has(n.i);
     const hit = matches.has(n.i);
-    ctx.globalAlpha = searching && !hit && !on ? 0.3 : 1;
-    ctx.beginPath();
-    if (n.k === 'keystone') {
-      ctx.moveTo(x, y - r * 1.15); ctx.lineTo(x + r * 1.15, y); ctx.lineTo(x, y + r * 1.15); ctx.lineTo(x - r * 1.15, y); ctx.closePath();
-    } else if (n.k === 'socket') {
-      ctx.rect(x - r * 0.85, y - r * 0.85, r * 1.7, r * 1.7);
-    } else {
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-    }
+    const minor = n.k === 'small' || n.k === 'attribute';
     const mine = n.k === 'start' ? n.i === startId() : n.k === 'ascstart';
-    let fill = col.panel;
-    if (on || mine) fill = col.gold;
-    if (on && n.k === 'attribute') fill = { Str: col.str, Dex: col.dex, Int: col.int }[state.build.attribute_choices[n.i]] || col.muted;
-    ctx.fillStyle = fill;
+    const lit = on || mine;
+    const base = on && n.k === 'attribute' ? ({ Str: col.str, Dex: col.dex, Int: col.int }[state.build.attribute_choices[n.i]] || col.muted) : col.gold;
+    ctx.globalAlpha = searching && !hit && !on ? 0.28 : 1;
+    if (lit && r >= 2.5) {
+      // halo
+      const a = ctx.globalAlpha;
+      ctx.globalAlpha = a * 0.2;
+      ctx.beginPath();
+      ctx.arc(x, y, r + Math.min(26, r * (minor ? 1.3 : 0.9)), 0, Math.PI * 2);
+      ctx.fillStyle = base;
+      ctx.fill();
+      ctx.globalAlpha = a;
+    }
+    if (n.k === 'keystone' && r >= 6) {
+      // moldura externa do keystone
+      shape(n, x, y, r * 1.32);
+      ctx.strokeStyle = lit ? col.gold : col.nodeLine;
+      ctx.lineWidth = Math.max(1, 3 * s);
+      ctx.stroke();
+    }
+    shape(n, x, y, r);
+    if (lit) {
+      if (r >= 6) {
+        const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.25);
+        g.addColorStop(0, base === col.gold ? col.hi : '#fff');
+        g.addColorStop(0.45, base);
+        g.addColorStop(1, base);
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = base;
+      }
+    } else {
+      ctx.fillStyle = col.node;
+    }
     ctx.fill();
-    ctx.lineWidth = n.k === 'small' || n.k === 'attribute' ? Math.max(0.8, 4 * s) : Math.max(1.2, 8 * s);
-    ctx.strokeStyle = on || mine ? col.text : n.k === 'small' || n.k === 'attribute' ? col.line : col.muted;
+    ctx.lineWidth = Math.min(5, minor ? Math.max(far ? 1.2 : 1.8, 9 * s) : Math.max(far ? 1.6 : 2.4, 14 * s));
+    ctx.strokeStyle = lit ? col.hi : n.k === 'socket' ? col.socket : minor ? col.nodeLine : col.notable;
     ctx.stroke();
+    if (!lit && !minor && r >= 5 && n.k !== 'start') {
+      // miolo do notable, keystone e socket apagados
+      shape(n, x, y, r * 0.36);
+      ctx.fillStyle = n.k === 'socket' ? col.socket : col.notable;
+      ctx.globalAlpha *= 0.7;
+      ctx.fill();
+      ctx.globalAlpha = searching && !hit && !on ? 0.28 : 1;
+    }
     if (adrift.has(n.i)) {
       ctx.globalAlpha = 1;
       ctx.beginPath();
-      ctx.setLineDash([4, 3]);
-      ctx.arc(x, y, r + Math.max(3, 10 * s), 0, Math.PI * 2);
+      ctx.setLineDash([5, 4]);
+      ctx.arc(x, y, r + Math.max(4, 12 * s), 0, Math.PI * 2);
       ctx.strokeStyle = col.down;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.setLineDash([]);
     }
     if (hit) {
       ctx.globalAlpha = 1;
       ctx.beginPath();
-      ctx.arc(x, y, r + Math.max(3, 14 * s), 0, Math.PI * 2);
+      ctx.arc(x, y, r + Math.max(4, 14 * s), 0, Math.PI * 2);
       ctx.strokeStyle = col.int;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.stroke();
     }
-    if ((n.k === 'notable' || n.k === 'keystone') && s >= 0.2) labels.push([n, x, y + r]);
+    if ((n.k === 'notable' || n.k === 'keystone') && s >= 0.2) labels.push([n, x, y + r * (n.k === 'keystone' ? 1.35 : 1)]);
     if (n.k === 'start' && s >= 0.04) labels.push([n, x, y + r]);
   }
   ctx.globalAlpha = 1;
@@ -567,30 +621,33 @@ function paint() {
       ctx.arc(p.x, p.y, radiusPx(n) + 3, 0, Math.PI * 2);
     }
     ctx.strokeStyle = col.gold;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
     ctx.stroke();
+    ctx.setLineDash([]);
   }
   if (hover && visible(hover)) {
     const p = toScreen(hover);
     ctx.beginPath();
     ctx.arc(p.x, p.y, radiusPx(hover) + 5, 0, Math.PI * 2);
-    ctx.strokeStyle = col.gold;
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = col.hi;
+    ctx.lineWidth = 3;
     ctx.stroke();
   }
 
-  ctx.font = `${Math.round(Math.max(10, Math.min(13, 40 * s)))}px "Segoe UI", system-ui, sans-serif`;
+  const labelPx = Math.round(Math.max(11, Math.min(14, 44 * s)));
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   for (const [n, x, y] of labels) {
     const name = n.k === 'start' ? (n.i === startId() ? state.build.class : '') : textOf(n).name;
     if (!name) continue;
     ctx.globalAlpha = searching && !matches.has(n.i) && !have.has(n.i) ? 0.3 : 1;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = col.bg;
-    ctx.strokeText(name, x, y + 4);
-    ctx.fillStyle = have.has(n.i) ? col.text : col.muted;
-    ctx.fillText(name, x, y + 4);
+    ctx.font = `${have.has(n.i) ? 600 : 500} ${labelPx}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = c('--tree-bg');
+    ctx.strokeText(name, x, y + 5);
+    ctx.fillStyle = have.has(n.i) ? col.hi : col.notable;
+    ctx.fillText(name, x, y + 5);
   }
   ctx.globalAlpha = 1;
 }

@@ -304,7 +304,21 @@ impl ModDb {
 
     /// O banco tem algum modificador deste stat? (Não conta como consulta.)
     pub fn has(&self, stat: StatId) -> bool {
-        self.by_stat.contains_key(&stat)
+        self.by_stat.get(&stat).is_some_and(|s| !s.mods.is_empty())
+    }
+
+    /// Tira do banco todos os modificadores com esta fonte e os devolve (as joias de raio refazem a lista de um nó
+    /// da árvore: `Tree:<id>`). As marcas de leitura dos stats ficam como estavam.
+    pub fn remove_source(&mut self, source: &str) -> Vec<Mod> {
+        let mut out = Vec::new();
+        for slot in self.by_stat.values_mut() {
+            if slot.mods.iter().any(|m| m.source == source) {
+                let (gone, kept): (Vec<Mod>, Vec<Mod>) = std::mem::take(&mut slot.mods).into_iter().partition(|m| m.source == source);
+                slot.mods = kept;
+                out.extend(gone);
+            }
+        }
+        out
     }
 
     /// Como `list`, sem contar como consulta: para mostrar o banco (interface), não para calcular.
@@ -381,7 +395,7 @@ impl ModDb {
 
     /// Todos os stats que têm pelo menos um modificador (para detalhamento; ordem não definida).
     pub fn stats(&self) -> impl Iterator<Item = StatId> + '_ {
-        self.by_stat.keys().copied()
+        self.by_stat.iter().filter(|(_, s)| !s.mods.is_empty()).map(|(id, _)| *id)
     }
 
     /// Modificadores carregados por este ator para os minions dele ou para o inimigo (`Mod::target`). Chamar isto
@@ -399,6 +413,6 @@ impl ModDb {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.by_stat.is_empty()
+        self.by_stat.values().all(|s| s.mods.is_empty())
     }
 }

@@ -1,0 +1,29 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "buffArcaneSurge": true
+  },
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "LifeRegen": 0,
+  "ManaRegen": 14.4,
+  "ManaRegenRecovery": 14.4,
+  "Speed": 1.0454545454545,
+  "TotalDPS": 43.8725
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

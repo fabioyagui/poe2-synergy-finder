@@ -1,0 +1,64 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "Boss",
+   "enemyLevel": 25
+  },
+  "full_dps": [
+   {
+    "count": 1,
+    "group": 1
+   },
+   {
+    "count": 1,
+    "group": 2
+   }
+  ],
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 25,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Killing Palm",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 5,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 8.2483269701928,
+  "CombinedDPS": 8.6824494423082,
+  "CritChance": 10,
+  "CritMultiplier": 2,
+  "CullMultiplier": 1.0526315789474,
+  "FullDPS": 0,
+  "FullDotDPS": 0,
+  "HitChance": 100,
+  "Speed": 1.05,
+  "TotalDPS": 8.6607433187024
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

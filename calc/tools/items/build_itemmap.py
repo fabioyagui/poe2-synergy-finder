@@ -31,6 +31,8 @@ CALC = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(CALC / "tools" / "statmap"))
 from build_statmap import Converter, NoFit, engine_config  # noqa: E402
+import build_jewel_radius  # noqa: E402
+import build_scalability  # noqa: E402
 import pob_oracle  # noqa: E402
 
 NUM = re.compile(r"\d+(?:\.\d+)?")
@@ -111,6 +113,11 @@ def prepare(mod: dict) -> tuple[dict, dict]:
     return out, meta
 
 
+# Saídas do ator que o motor escreve antes de qualquer leitura por `Scale::percent_of` vinda de item (pools, defesas
+# e atributos). Outras saídas do PoB (`AccuracyOnWeapon 1`, `StrRequirementsOnBoots`, `LifeCost`...) ficam de fora.
+PERCENT_OF_OUTPUTS = {"Life", "Mana", "EnergyShield", "Armour", "Evasion", "Str", "Dex", "Int", "Spirit",
+                      "ArmourOnHelmet", "ArmourOnGloves", "ArmourOnBoots", "ArmourOnBody Armour"}
+
 RARITY = {"NORMAL": "Normal", "MAGIC": "Magic", "RARE": "Rare", "UNIQUE": "Unique"}
 
 
@@ -163,6 +170,12 @@ def convert(conv: Converter, answer: dict) -> list[dict]:
             entry = conv.convert(prepared)
         except (KeyError, TypeError, AttributeError) as e:
             raise NoFit(f"mod de forma inesperada: {type(e).__name__}")
+        pct = (entry.get("scale") or {}).get("percent_of")
+        if pct:
+            missing = [x for x in pct["stats"] if x not in PERCENT_OF_OUTPUTS]
+            if missing:
+                # Saída que o motor não escreve valeria 0 e a linha sumiria calada: fica recusada, com o nome.
+                raise NoFit(f"tag PercentStat de saída que o motor não escreve ({', '.join(missing)})")
         entry.update(meta)
         out.append(entry)
     return out
@@ -250,6 +263,10 @@ def fit(readings: list[list[dict]], args: list[list[float]]) -> list[dict] | Non
             if "per" in e:
                 e["per"].pop("div", None)
                 e["per"].pop("limit", None)
+            sc = e.get("scale") or {}
+            sc.pop("limit_total", None)
+            if "percent_of" in sc:
+                sc["percent_of"].pop("percent", None)
             return e
         if any(skeleton(o) != skeleton(entry) for o in others):
             return None
@@ -279,6 +296,26 @@ def fit(readings: list[list[dict]], args: list[list[float]]) -> list[dict] | Non
                     out["per"]["limit"] = lim[0]
                 else:
                     out["limit_arg"] = lim[1]
+        if "scale" in entry:
+            # `Mod::scale` (PercentStat, limitTotal): o percentual e o teto são fixos ou um número da linha.
+            scs = [o["scale"] for o in others]
+            if "percent_of" in entry["scale"]:
+                pct = bind([float(sc["percent_of"]["percent"]) for sc in scs], args)
+                if pct is None or (pct[1] is not None and not close(pct[0], 1.0)):
+                    return None
+                if pct[1] is None:
+                    out["scale"]["percent_of"]["percent"] = pct[0]
+                else:
+                    out["scale"]["percent_of"]["percent"] = 0.0
+                    out["percent_arg"] = pct[1]
+            if "limit_total" in entry["scale"]:
+                lt = bind([float(sc["limit_total"]) for sc in scs], args)
+                if lt is None or (lt[1] is not None and not close(lt[0], 1.0)):
+                    return None
+                if lt[1] is None:
+                    out["scale"]["limit_total"] = lt[0]
+                else:
+                    out["limit_total_arg"] = lt[1]
         rule.append(out)
     return rule
 
@@ -317,7 +354,7 @@ def candidates(pob: Path, versao: str) -> dict[str, int]:
         for line in extra.read_text(encoding="utf-8").splitlines():
             add(line)
     builds = [p for p in (CALC / "oracle" / "builds").rglob("*.xml")]
-    for path in builds + list((CALC / "oracle" / "cases").glob("3[01]-itens*.json")) + list((CALC / "oracle" / "cases").glob("21-defesa2*.json")):
+    for path in builds + list((CALC / "oracle" / "cases").glob("3[012]-itens*.json")) + list((CALC / "oracle" / "cases").glob("21-defesa2*.json")):
         text = path.read_text(encoding="utf-8")
         if path.suffix == ".json":
             for m in re.finditer(r'"text"\s*:\s*("(?:[^"\\]|\\.)*")', text):
@@ -345,6 +382,7 @@ def main() -> None:
     args = ap.parse_args()
     pob = Path(engine_config()["pob_src_path"])
     conv = Converter((pob / "Data" / "Global.lua").read_text(encoding="utf-8"))
+    conv.allow_scale = True  # o itemmap tem `scale` desde 2026-12-24 (`ItemMapEntry::scale`)
     cands = candidates(pob, args.versao)
     by_template: dict[str, list[str]] = collections.defaultdict(list)
     for line in cands:
@@ -418,7 +456,10 @@ def main() -> None:
         "unarmed": {cid: {"physical_min": w["PhysicalMin"], "physical_max": w["PhysicalMax"], "attack_rate": w["AttackRate"],
                           "crit_chance": w["CritChance"]} for cid, w in sorted(answer["unarmedWeaponData"].items())},
         "apply_to_armour": apply_to_armour(pob, args.versao),
+        "jewel_radius": build_jewel_radius.collect(args.versao),
     }
+    out["source"]["jewel_radius"] = out["jewel_radius"].pop("source")
+    build_scalability.merge(out, build_scalability.collect())
     path = CALC / "gamedata" / args.versao / "itemmap.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=None, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     report = {"candidatas": len(cands), "moldes": len(by_template), "moldes_modelados": len(templates), "linhas_exatas": len(exact),

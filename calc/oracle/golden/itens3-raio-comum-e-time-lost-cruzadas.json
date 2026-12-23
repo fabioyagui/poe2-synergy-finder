@@ -1,0 +1,132 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Jewel 32671",
+    "text": "Rarity: Rare\nTeste Raio C\nEmerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased maximum Energy Shield\nNotable Passive Skills in Radius also grant +7% to Cold Resistance\n10% increased Effect of Small Passive Skills in Radius\n"
+   },
+   {
+    "slot": "Jewel 25809",
+    "text": "Rarity: Rare\nTeste Raio A\nTime-Lost Emerald\n--------\nRadius: Very Large\n--------\nItem Level: 80\n--------\nSmall Passive Skills in Radius also grant 3% increased Evasion Rating\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\n20% increased Effect of Small Passive Skills in Radius\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   10364,
+   55342,
+   17248,
+   53960,
+   8975,
+   61196,
+   56045,
+   11604,
+   29408,
+   31888,
+   34300,
+   32671,
+   17088,
+   16387,
+   16705,
+   34621,
+   535,
+   20677,
+   4346,
+   4519,
+   13724,
+   25809,
+   13419,
+   38676,
+   62841,
+   17367,
+   21713,
+   52765,
+   45481,
+   7054,
+   51416,
+   38541,
+   9782,
+   25226,
+   20236,
+   630,
+   14958,
+   27910,
+   12761,
+   13367,
+   50588,
+   21142,
+   47009,
+   26596,
+   61601,
+   28021,
+   12080,
+   40171,
+   17548,
+   53938,
+   64056,
+   6010,
+   38969,
+   55829,
+   37250,
+   17254,
+   44420,
+   10451,
+   36931,
+   1420,
+   35965,
+   2024,
+   20445,
+   49819
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 13,
+      "name": "Falling Thunder",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "AverageDamage": 63.906859777905,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -18,
+  "CritChance": 9.8,
+  "CritMultiplier": 3.48,
+  "Dex": 11,
+  "EnergyShield": 0,
+  "Evasion": 14,
+  "FireResist": -25,
+  "HitChance": 98,
+  "Int": 11,
+  "Life": 750,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -60,
+  "Mana": 292,
+  "ManaCost": 32,
+  "ManaRegenRecovery": 16.6,
+  "Speed": 0.84,
+  "Spirit": 0,
+  "Str": 7,
+  "TotalDPS": 53.68176221344
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

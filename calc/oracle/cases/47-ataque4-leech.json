@@ -1,0 +1,1113 @@
+[
+ {
+  "name": "ataque4-leech-armourbreaker",
+  "nota": "Armour Breaker, uma mão, Warrior nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: Leech 10% of Physical Attack Damage as Life; Leech 6% of Physical Attack Damage as Mana; Leech Life 100% faster; Leech Mana 10% faster; 10% increased amount of Life Leeched; 25% increased amount of Mana Leeched; Gain 25 Life per Enemy Hit with Attacks; Gain 10 Mana per enemy killed; Break 10% increased Armour; 12% of Leech is Instant",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed\nBreak 10% increased Armour\n12% of Leech is Instant"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "PhysicalDamageManaLeech",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "LifeLeechRate",
+     "kind": "inc",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechRate",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLeechAmount",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechAmount",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "keyword": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "ManaOnKill",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ArmourBreakPerHit",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "InstantEnergyShieldLeech",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "InstantManaLeech",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "InstantLifeLeech",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "AreaOfEffectMod",
+   "ArmourBreakPerHit",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechGainRate",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechDuration",
+   "LifeLeechGainRate",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechDuration",
+   "ManaLeechGainRate",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "StrikeTargets",
+   "WeaponRange",
+   "WeaponRangeMetre"
+  ]
+ },
+ {
+  "name": "ataque4-leech-armourbreaker-dw",
+  "nota": "Armour Breaker, duas maças, Warrior nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: Leech 10% of Physical Attack Damage as Life; Leech 6% of Physical Attack Damage as Mana; Leech Life 100% faster; Leech Mana 10% faster; 10% increased amount of Life Leeched; 25% increased amount of Mana Leeched; Gain 25 Life per Enemy Hit with Attacks; Gain 10 Mana per enemy killed; Break 10% increased Armour",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Breaker",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed\nBreak 10% increased Armour"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "PhysicalDamageManaLeech",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "LifeLeechRate",
+     "kind": "inc",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechRate",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLeechAmount",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechAmount",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "keyword": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "ManaOnKill",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ArmourBreakPerHit",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "AreaOfEffectMod",
+   "ArmourBreakPerHit",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechGainRate",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechDuration",
+   "LifeLeechGainRate",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechDuration",
+   "ManaLeechGainRate",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "StrikeTargets",
+   "WeaponRange",
+   "WeaponRangeMetre"
+  ]
+ },
+ {
+  "name": "ataque4-leech-boneshatter-dw",
+  "nota": "Boneshatter, duas maças, Warrior nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: Leech 10% of Physical Attack Damage as Life; Leech 6% of Physical Attack Damage as Mana; Leech Life 100% faster; Leech Mana 10% faster; 10% increased amount of Life Leeched; 25% increased amount of Mana Leeched; Gain 25 Life per Enemy Hit with Attacks; Gain 10 Mana per enemy killed; 12% of Leech is Instant",
+  "build": {
+   "class": "Warrior",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed\n12% of Leech is Instant"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "PhysicalDamageManaLeech",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "LifeLeechRate",
+     "kind": "inc",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechRate",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLeechAmount",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechAmount",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "keyword": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "ManaOnKill",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "InstantEnergyShieldLeech",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "InstantManaLeech",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    },
+    {
+     "stat": "InstantLifeLeech",
+     "kind": "base",
+     "value": 12,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "AreaOfEffectMod",
+   "ArmourBreakPerHit",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechGainRate",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechDuration",
+   "LifeLeechGainRate",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechDuration",
+   "ManaLeechGainRate",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "StrikeTargets",
+   "WeaponRange",
+   "WeaponRangeMetre"
+  ]
+ },
+ {
+  "name": "ataque4-leech-killingpalm",
+  "nota": "Killing Palm, Monk nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: Leech 10% of Physical Attack Damage as Life; Leech 6% of Physical Attack Damage as Mana; Leech Life 100% faster; Leech Mana 10% faster; 10% increased amount of Life Leeched; 25% increased amount of Mana Leeched; Gain 25 Life per Enemy Hit with Attacks; Gain 10 Mana per enemy killed",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Killing Palm",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "PhysicalDamageManaLeech",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "LifeLeechRate",
+     "kind": "inc",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechRate",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLeechAmount",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechAmount",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "keyword": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "ManaOnKill",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "AreaOfEffectMod",
+   "ArmourBreakPerHit",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechGainPerHit",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechDuration",
+   "LifeLeechGainPerHit",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechDuration",
+   "ManaLeechGainPerHit",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "StrikeTargets",
+   "WeaponRange",
+   "WeaponRangeMetre"
+  ]
+ },
+ {
+  "name": "ataque4-leech-tempestflurry",
+  "nota": "Tempest Flurry, Monk nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: Leech 10% of Physical Attack Damage as Life; Leech 6% of Physical Attack Damage as Mana; Leech Life 100% faster; Leech Mana 10% faster; 10% increased amount of Life Leeched; 25% increased amount of Mana Leeched; Gain 25 Life per Enemy Hit with Attacks; Gain 10 Mana per enemy killed",
+  "build": {
+   "class": "Monk",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Tempest Flurry",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "PhysicalDamageManaLeech",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "LifeLeechRate",
+     "kind": "inc",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechRate",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLeechAmount",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechAmount",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "keyword": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "ManaOnKill",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "AreaOfEffectMod",
+   "ArmourBreakPerHit",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechGainRate",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechDuration",
+   "LifeLeechGainRate",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechDuration",
+   "ManaLeechGainRate",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "StrikeTargets",
+   "WeaponRange",
+   "WeaponRangeMetre"
+  ]
+ },
+ {
+  "name": "ataque4-leech-rake",
+  "nota": "Rake, Huntress nível 40, inimigo normal do mesmo nível; arma branca com 20% de qualidade; linhas: Leech 10% of Physical Attack Damage as Life; Leech 6% of Physical Attack Damage as Mana; Leech Life 100% faster; Leech Mana 10% faster; 10% increased amount of Life Leeched; 25% increased amount of Mana Leeched; Gain 25 Life per Enemy Hit with Attacks; Gain 10 Mana per enemy killed",
+  "build": {
+   "class": "Huntress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Rake",
+       "level": 10,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "Leech 10% of Physical Attack Damage as Life\nLeech 6% of Physical Attack Damage as Mana\nLeech Life 100% faster\nLeech Mana 10% faster\n10% increased amount of Life Leeched\n25% increased amount of Mana Leeched\nGain 25 Life per Enemy Hit with Attacks\nGain 10 Mana per enemy killed"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nHardwood Spear\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "mods": [
+    {
+     "stat": "PhysicalDamageLifeLeech",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "PhysicalDamageManaLeech",
+     "kind": "base",
+     "value": 6,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "LifeLeechRate",
+     "kind": "inc",
+     "value": 100,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechRate",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeLeechAmount",
+     "kind": "inc",
+     "value": 10,
+     "source": "Custom"
+    },
+    {
+     "stat": "ManaLeechAmount",
+     "kind": "inc",
+     "value": 25,
+     "source": "Custom"
+    },
+    {
+     "stat": "LifeOnHit",
+     "kind": "base",
+     "value": 25,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "keyword": "Attack"
+      }
+     ]
+    },
+    {
+     "stat": "ManaOnKill",
+     "kind": "base",
+     "value": 10,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "AreaOfEffectMod",
+   "ArmourBreakPerHit",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechGainPerHit",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechDuration",
+   "LifeLeechGainPerHit",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechDuration",
+   "ManaLeechGainPerHit",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "StrikeTargets",
+   "WeaponRange",
+   "WeaponRangeMetre"
+  ]
+ },
+ {
+  "name": "ataque4-leech-unleash-fireball",
+  "nota": "Fireball + Unleash, Sorceress nível 40, inimigo normal do mesmo nível; linhas: 15% increased Area of Effect",
+  "build": {
+   "class": "Sorceress",
+   "level": 40,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 10,
+       "quality": 0
+      },
+      {
+       "name": "Unleash",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 40,
+    "enemyIsBoss": "None",
+    "customMods": "15% increased Area of Effect"
+   },
+   "mods": [
+    {
+     "stat": "AreaOfEffect",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "ArmourBreakPerHit",
+   "Chain",
+   "ChainMax",
+   "ChainRemaining",
+   "EnergyShieldLeechActiveInstances",
+   "EnergyShieldLeechAmountAvg",
+   "EnergyShieldLeechAmountCritAvg",
+   "EnergyShieldLeechAmountCritMax",
+   "EnergyShieldLeechAmountCritMin",
+   "EnergyShieldLeechAmountHitAvg",
+   "EnergyShieldLeechAmountHitMax",
+   "EnergyShieldLeechAmountHitMin",
+   "EnergyShieldLeechAmountInstant",
+   "EnergyShieldLeechAmountPerHit",
+   "EnergyShieldLeechAmountTotal",
+   "EnergyShieldLeechBaseEffective",
+   "EnergyShieldLeechBaseMax",
+   "EnergyShieldLeechBaseMin",
+   "EnergyShieldLeechCritActiveChance",
+   "EnergyShieldLeechDuration",
+   "EnergyShieldLeechFromChaos",
+   "EnergyShieldLeechFromCold",
+   "EnergyShieldLeechFromFire",
+   "EnergyShieldLeechFromLightning",
+   "EnergyShieldLeechFromPhysical",
+   "EnergyShieldLeechGainRate",
+   "EnergyShieldLeechInstances",
+   "EnergyShieldLeechInstantProportion",
+   "EnergyShieldLeechRateInstant",
+   "EnergyShieldLeechRateOverTime",
+   "EnergyShieldLeechRateTotal",
+   "EnergyShieldOnHit",
+   "EnergyShieldOnHitRate",
+   "EnergyShieldOnKill",
+   "KnockbackChance",
+   "KnockbackChanceOnCrit",
+   "KnockbackChanceOnHit",
+   "LifeLeechActiveInstances",
+   "LifeLeechAmountAvg",
+   "LifeLeechAmountCritAvg",
+   "LifeLeechAmountCritMax",
+   "LifeLeechAmountCritMin",
+   "LifeLeechAmountHitAvg",
+   "LifeLeechAmountHitMax",
+   "LifeLeechAmountHitMin",
+   "LifeLeechAmountInstant",
+   "LifeLeechAmountPerHit",
+   "LifeLeechAmountTotal",
+   "LifeLeechBaseEffective",
+   "LifeLeechBaseMax",
+   "LifeLeechBaseMin",
+   "LifeLeechCritActiveChance",
+   "LifeLeechDuration",
+   "LifeLeechFromChaos",
+   "LifeLeechFromCold",
+   "LifeLeechFromFire",
+   "LifeLeechFromLightning",
+   "LifeLeechFromPhysical",
+   "LifeLeechGainRate",
+   "LifeLeechInstances",
+   "LifeLeechInstantProportion",
+   "LifeLeechRateInstant",
+   "LifeLeechRateOverTime",
+   "LifeLeechRateTotal",
+   "LifeOnHit",
+   "LifeOnHitRate",
+   "LifeOnKill",
+   "ManaLeechActiveInstances",
+   "ManaLeechAmountAvg",
+   "ManaLeechAmountCritAvg",
+   "ManaLeechAmountCritMax",
+   "ManaLeechAmountCritMin",
+   "ManaLeechAmountHitAvg",
+   "ManaLeechAmountHitMax",
+   "ManaLeechAmountHitMin",
+   "ManaLeechAmountInstant",
+   "ManaLeechAmountPerHit",
+   "ManaLeechAmountTotal",
+   "ManaLeechBaseEffective",
+   "ManaLeechBaseMax",
+   "ManaLeechBaseMin",
+   "ManaLeechCritActiveChance",
+   "ManaLeechDuration",
+   "ManaLeechFromChaos",
+   "ManaLeechFromCold",
+   "ManaLeechFromFire",
+   "ManaLeechFromLightning",
+   "ManaLeechFromPhysical",
+   "ManaLeechGainRate",
+   "ManaLeechInstances",
+   "ManaLeechInstantProportion",
+   "ManaLeechRateInstant",
+   "ManaLeechRateOverTime",
+   "ManaLeechRateTotal",
+   "ManaOnHit",
+   "ManaOnHitRate",
+   "ManaOnKill",
+   "MovementSpeedWhileUsingSkill",
+   "MovementSpeedWhileUsingSkillPercent",
+   "PierceCount",
+   "PiercedCount",
+   "ProjectileCount",
+   "ProjectileSpeedMod",
+   "SplitCount",
+   "TerrainChain",
+   "TwoAdditionalProjectiles"
+  ]
+ }
+]

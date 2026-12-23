@@ -1,0 +1,24 @@
+{
+ "spell_damage_+%_with_spells_that_cost_life": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "stat_id",
+   "stat": "Damage",
+   "when": [
+    {
+     "mod_flag": "Spell"
+    },
+    {
+     "keyword": "Spell"
+    },
+    {
+     "stat_at_least": {
+      "stat": "StatSum:LifeCost+LifePerSecondCost",
+      "value": 1
+     }
+    }
+   ]
+  }
+ ]
+}

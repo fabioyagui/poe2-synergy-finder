@@ -1,0 +1,38 @@
+{
+ "build": {
+  "ascendancy": "Witchhunter",
+  "class": "Mercenary",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Normal\nColosseum Plate\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   }
+  ],
+  "level": 60,
+  "passives": [
+   51737,
+   8272
+  ]
+ },
+ "fields": {
+  "AilmentThreshold": 379,
+  "Armour": 502,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 11,
+  "EffectiveMovementSpeedMod": 0.95,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 758,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 11,
+  "StunThreshold": 758
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

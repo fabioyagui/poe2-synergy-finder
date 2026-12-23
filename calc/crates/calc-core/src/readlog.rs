@@ -32,6 +32,22 @@ pub const EXCEPTIONS: &[(&str, &str)] = &[
     ("Multiplier:SupportCount", "contador de supports ligados que a montagem da skill deixa na lista; quem depende dele usa `per` (lê a saída)"),
     ("SmallPassiveSkillEffect", "lido na montagem da árvore (`setup::small_passive_effect`), antes de existir o banco do ator"),
     ("Dummy", "mod vazio que o PoB usa para carregar uma condição ou um texto; não tem valor"),
+    // Acréscimo da parte Ataque 4 (2026-12-24): stats que o PoB 0.27.0 também só guarda.
+    ("ImpaleEffect", "sem efeito no PoB: CalcOffence.lua:5463 zera ImpaleChance e nada mais a escreve, o bloco de Impale nunca roda"),
+    ("LightningCanElectrocution", "sem efeito no PoB: nome gerado pelo ModParser; CalcOffence só consulta <Tipo>CanElectrocute"),
+    ("UsesMonsterPower", "sem efeito no PoB: só o ifFlag de ConfigOptions.lua (mostra uma opção na tela)"),
+    ("CanPerformSkillWhileMoving", "sem efeito no PoB: marca da skill, nenhum módulo de cálculo a consulta"),
+    ("EnemyKnockbackChance", "sem efeito no PoB: só aparece em CalcSections.lua (tela); o cálculo usa a flag Knockback"),
+    ("Multiplier:WhirlwindStages", "sem efeito no PoB sozinho: contador da config, só age pela tag Multiplier de outro mod"),
+    ("Multiplier:WhirlwindStageAfterFirst", "idem"),
+    ("Multiplier:NearbyEnemies", "idem"),
+    ("Multiplier:NearbyRareOrUniqueEnemies", "idem"),
+    ("Multiplier:RageStack", "idem; com CanGainRage o módulo de Rage lê"),
+    // Acréscimo da parte Núcleo e Itens 3 (2026-12-24): contas de pontos e de conjuntos de armas, fora do painel.
+    ("ExtraPoints", "sem efeito no cálculo do PoB: Calcs.lua:577 só soma em output.ExtraPoints, que Build.lua usa na contagem de pontos da árvore"),
+    ("PassivePointsToWeaponSetPoints", "idem: Calcs.lua:579 e Build.lua:1028, pontos da árvore que viram pontos de conjunto de armas"),
+    ("AdditionalWeaponSet", "sem efeito no cálculo do PoB: só ItemsTab.lua:1710 a consulta, para mostrar o terceiro conjunto de armas na tela"),
+    ("NonUniqueTimeLostJewelRadius", "lido pelas joias de raio (calc-items, radius.rs) só quando há uma Time-Lost não única encaixada"),
 ];
 
 /// Fontes de modificador que o próprio motor põe (inerentes da classe, desarmado, config do inimigo): não são
@@ -144,5 +160,20 @@ impl Env {
             }
         }
         self.unmodelled.extend(out);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::exception;
+
+    /// Contas de pontos e de conjuntos de armas não são número do painel (Calcs.lua:577-579, ItemsTab.lua:1710).
+    #[test]
+    fn pontos_e_conjuntos_de_armas_sao_excecao() {
+        for name in ["ExtraPoints", "PassivePointsToWeaponSetPoints", "AdditionalWeaponSet"] {
+            assert!(exception(name).is_some(), "{name} devia estar em EXCEPTIONS");
+        }
+        assert!(exception("ExtraPointsX").is_none());
+        assert!(exception("Life").is_none());
     }
 }

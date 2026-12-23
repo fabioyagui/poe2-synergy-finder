@@ -1,0 +1,33 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Belt",
+    "text": "Rarity: RARE\nTempest Leash\nLinen Belt\nCharm Slots: 2\nUnique ID: ce7be2c54aa4821b28158e87ce90ec4fe16eca0603ea1b51e79528011118f586\nCrafted: true\nPrefix: {range:0.105}IncreasedLife10\nPrefix: {range:0}BeltFlaskLifeRecoveryRate4\nPrefix: {range:0.8}BeltIncreasedCharmDuration4\nSuffix: {range:0.022}StunThreshold9\nSuffix: {range:1}Strength8\nSuffix: {range:0.5}ColdResist7\nItem Level: 77\nLevelReq: 59\nImplicits: 2\n{tags:charm}Has 2 Charm Slots\n{tags:flask,resource,mana}{range:0}(30-40)% increased Mana Recovery from Flasks\n{tags:resource,life}{prefix}{range:0.105263}+(160-179) to maximum Life\n{tags:flask,resource,life}{prefix}{range:0}(23-28)% increased Flask Life Recovery rate\n{tags:charm}{prefix}{range:0.8}(22-27)% increased Charm Effect Duration\n{tags:attribute}{suffix}{range:1}+(31-33) to Strength\n{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}{suffix}{range:0.5}+(36-40)% to Cold Resistance\n{suffix}{range:0.021739}+(207-253) to Stun Threshold\n"
+   }
+  ],
+  "level": 85
+ },
+ "fields": {
+  "Armour": 0,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "CharmLimit": 2,
+  "ColdResist": -22,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1294,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -60,
+  "Mana": 384,
+  "Spirit": 0,
+  "Str": 48,
+  "StunThreshold": 1502
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

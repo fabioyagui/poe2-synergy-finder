@@ -1,0 +1,45 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Companions gain your Strength\n+100 to Strength"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "StrengthAddedToCompanions",
+    "value": 1
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Str",
+    "value": 100
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 107
+ },
+ "minion": {
+  "AverageDamage": 19.425,
+  "CritChance": 5,
+  "HitChance": 100,
+  "Life": 1942,
+  "Speed": 1.25,
+  "TotalDPS": 24.28125
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

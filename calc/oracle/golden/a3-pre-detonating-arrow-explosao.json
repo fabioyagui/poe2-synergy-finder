@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 40
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nCrude Bow\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 40,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Detonating Arrow",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 2.4170078125,
+  "ChannelTime": 0,
+  "CombinedAvg": 73.242660984848,
+  "CombinedDPS": 73.242660984848,
+  "CritChance": 4.75,
+  "CritMultiplier": 2,
+  "HitChance": 95,
+  "HitSpeed": 30.30303030303,
+  "HitTime": 0,
+  "LifeCost": 0,
+  "ManaCost": 0,
+  "Speed": 0.54,
+  "TotalDPS": 73.242660984848,
+  "TotalDotDPS": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

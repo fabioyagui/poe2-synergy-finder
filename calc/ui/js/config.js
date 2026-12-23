@@ -60,7 +60,7 @@ export const CONFIG = [
       { key: 'squireBaseArmour', label: 'Armour de base', type: 'number', min: 0, auto: 'não informado' },
       { key: 'squireBaseEvasion', label: 'Evasion de base', type: 'number', min: 0, auto: 'não informado' },
       { key: 'squireSkillsUsedRecently', label: 'Skills diferentes usadas recentemente', type: 'number', min: 0, auto: 1 },
-      { key: 'squireSupportGemsGiveAttributes', label: 'Supports também dão atributos (pendente de teste no jogo)', type: 'check' },
+      { key: 'squireSupportGemsGiveAttributes', label: 'Supports também dão atributos', type: 'select', bool: true, auto: true, options: [[true, 'Sim (fecha com o painel do jogo)'], [false, 'Não']] },
     ],
   },
 ];
@@ -82,7 +82,7 @@ function control(f, redraw) {
   if (f.type === 'select') {
     const current = cfg[f.key] === undefined ? f.auto : cfg[f.key];
     input = h('select', {
-      onchange: (e) => { const v = f.number ? Number(e.target.value) : e.target.value; set(v === f.auto ? undefined : v); },
+      onchange: (e) => { const v = f.bool ? e.target.value === 'true' : f.number ? Number(e.target.value) : e.target.value; set(v === f.auto ? undefined : v); },
     }, f.options.map(([value, text]) => h('option', { value, selected: String(value) === String(current) }, value === f.auto ? `${text} (padrão)` : text)));
   } else {
     input = h('input', {

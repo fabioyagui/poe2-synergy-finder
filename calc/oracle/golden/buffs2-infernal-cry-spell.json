@@ -1,0 +1,38 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "level": 60,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Infernal Cry",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AilmentWarcryEffect": 1,
+  "AverageDamage": 41.965,
+  "ExertedAttackUptimeRatio": 0,
+  "GlobalWarcryUptimeRatio": 0,
+  "OffensiveWarcryEffect": 1,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 38.15,
+  "WarcryPower": 20
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -260,7 +260,7 @@ export function drawPlayerItems(el, build, opened) {
       jewelRows.length
         ? h('ul', { class: 'slots' }, jewelRows)
         : h('p', { class: 'hint' }, sockets || !engineHost.hasIndex('tree') ? 'Nenhum Jewel Socket alocado. Aloque um socket na árvore para pôr uma joia.' : 'Lendo os sockets da árvore…'),
-      jewelRows.length ? h('p', { class: 'hint' }, 'Uma joia por Jewel Socket alocado. Joias de raio (Time-Lost) e Timeless o motor ainda não calcula.') : null),
+      jewelRows.length ? h('p', { class: 'hint' }, 'Uma joia por Jewel Socket alocado. As Time-Lost entram com o raio; as Timeless o motor ainda não calcula.') : null),
     others.length
       ? h('div', { class: 'slot-block' }, h('h4', { class: 'eyebrow' }, 'Outros slots da build'),
         h('p', { class: 'hint' }, 'Vieram com a build em slots que esta tela não conhece; ficam guardados.'),

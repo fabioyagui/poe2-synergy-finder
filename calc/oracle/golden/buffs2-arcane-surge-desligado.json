@@ -1,0 +1,35 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "customMods": "15% increased effect of Arcane Surge on you"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "ArcaneSurgeEffect",
+    "value": 15
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 10,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "ManaRegen": 12,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 38.15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

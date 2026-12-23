@@ -1,0 +1,60 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "20% reduced Effect of Chill on you\n30% reduced Effect of Shock on you\n25% reduced Magnitude of Ignite on you\n15% reduced Magnitude of Bleeding on you\nDebuffs on you expire 20% faster"
+  },
+  "level": 55,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfChillEffect",
+    "value": -20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfShockEffect",
+    "value": -30
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfIgniteEffect",
+    "value": -25
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfBleedEffect",
+    "value": -15
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "SelfDebuffExpirationRate",
+    "value": 20
+   }
+  ]
+ },
+ "fields": {
+  "DebuffExpirationModifier": 83.333333333333,
+  "DebuffExpirationRate": 20,
+  "SelfBleedDuration": 83.333333333333,
+  "SelfBleedEffect": 85,
+  "SelfBlindDuration": 83.333333333333,
+  "SelfChillDuration": 83.333333333333,
+  "SelfChillEffect": 80,
+  "SelfFreezeDuration": 83.333333333333,
+  "SelfFreezeEffect": 100,
+  "SelfIgniteDuration": 83.333333333333,
+  "SelfIgniteEffect": 75,
+  "SelfPoisonDuration": 83.333333333333,
+  "SelfPoisonEffect": 100,
+  "SelfShockDuration": 83.333333333333,
+  "SelfShockEffect": 70
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

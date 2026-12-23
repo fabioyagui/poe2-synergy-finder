@@ -1,0 +1,72 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "customMods": "25% reduced Ignite Duration on you\n30% reduced Shock duration on you\n15% increased Chill Duration on you\n40% reduced Freeze Duration on you\n35% reduced Bleeding Duration on you\n20% reduced Poison Duration on you\n10% reduced duration of Ailments on you"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfIgniteDuration",
+    "value": -25
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfShockDuration",
+    "value": -30
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfChillDuration",
+    "value": 15
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfFreezeDuration",
+    "value": -40
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfBleedDuration",
+    "value": -35
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfPoisonDuration",
+    "value": -20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfAilmentDuration",
+    "value": -10
+   }
+  ]
+ },
+ "fields": {
+  "DebuffExpirationModifier": 100,
+  "DebuffExpirationRate": 0,
+  "SelfBleedDuration": 55,
+  "SelfBleedEffect": 100,
+  "SelfBlindDuration": 100,
+  "SelfChillDuration": 105,
+  "SelfChillEffect": 100,
+  "SelfFreezeDuration": 50,
+  "SelfFreezeEffect": 100,
+  "SelfIgniteDuration": 65,
+  "SelfIgniteEffect": 100,
+  "SelfPoisonDuration": 70,
+  "SelfPoisonEffect": 100,
+  "SelfShockDuration": 60,
+  "SelfShockEffect": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

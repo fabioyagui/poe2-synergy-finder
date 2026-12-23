@@ -1,0 +1,56 @@
+{
+ "build": {
+  "ascendancy": "Knight",
+  "class": "Duelist",
+  "items": [
+   {
+    "base": "",
+    "slot": "Body Armour",
+    "text": "Rarity: UNIQUE\nGeofri's Sanctuary\nRevered Vestments\nQuality: 20\nImplicits: 0\n+20% to all Elemental Resistances\nZealot's Oath"
+   }
+  ],
+  "level": 80,
+  "passives": [
+   52,
+   11741,
+   16168,
+   16725,
+   17468,
+   22558,
+   22616,
+   25374,
+   27373,
+   28002,
+   28510,
+   30494,
+   32194,
+   36629,
+   39131,
+   42350,
+   44659,
+   45969,
+   49938,
+   51052,
+   53405,
+   54232,
+   55933,
+   59779,
+   61438
+  ],
+  "skills": []
+ },
+ "fields": {
+  "Armour": 318,
+  "EnergyShield": 0,
+  "EnergyShieldRecharge": 0,
+  "FireDamageReduction": 0,
+  "FireResist": -40,
+  "Life": 998,
+  "LifeRegenRecovery": 0,
+  "Mana": 364,
+  "MovementSpeedMod": 0.96,
+  "Str": 11
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

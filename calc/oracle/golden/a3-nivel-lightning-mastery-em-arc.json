@@ -1,0 +1,51 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Lightning Mastery",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 71.395,
+  "AverageHit": 71.395,
+  "ColdMax": 0,
+  "ColdMin": 0,
+  "CombinedDPS": 64.904545454545,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "FireMax": 0,
+  "FireMin": 0,
+  "GemLevel": 9,
+  "HitChance": 100,
+  "LightningMax": 124,
+  "LightningMin": 7,
+  "ManaCost": 24,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 64.904545454545
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

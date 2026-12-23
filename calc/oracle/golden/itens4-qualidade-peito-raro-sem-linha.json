@@ -1,0 +1,30 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Rare\nTeste Qualidade\nColosseum Plate\n--------\nItem Level: 80\n--------\n80% increased Armour\n+60 to Armour\n+40 to maximum Life\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 1032,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 806,
+  "LightningResist": -60,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

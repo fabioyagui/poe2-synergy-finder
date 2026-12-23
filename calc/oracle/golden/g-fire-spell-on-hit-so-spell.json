@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Living Bomb",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Fire Spell on Hit",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 990.285,
+  "CombinedAvg": 2232.6299558216,
+  "CombinedDPS": 990.285,
+  "CritChance": 7,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "Speed": 1.6666666666667,
+  "Time": 0.6,
+  "TotalDPS": 1650.475
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

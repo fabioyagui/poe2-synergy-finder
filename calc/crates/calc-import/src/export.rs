@@ -199,10 +199,14 @@ pub fn export_build(build: &Build, data: &GameData) -> Result<Exported, String> 
     x.push_str("\t\t\t</Sockets>\n\t\t\t<Overrides>\n");
     let mut by_attr: BTreeMap<&str, Vec<u32>> = BTreeMap::new();
     let mut other_choices: Vec<String> = Vec::new();
+    let mut variants: Vec<(u32, u32)> = Vec::new();
     for (node, choice) in &build.attribute_choices {
         match choice.as_str() {
             "Str" | "Dex" | "Int" => by_attr.entry(choice.as_str()).or_default().push(*node),
-            other => other_choices.push(format!("{node}: {other}")),
+            other => match other.parse::<u32>() {
+                Ok(effect) => variants.push((*node, effect)),
+                Err(_) => other_choices.push(format!("{node}: {other}")),
+            },
         }
     }
     for list in by_attr.values_mut() {
@@ -213,7 +217,15 @@ pub fn export_build(build: &Build, data: &GameData) -> Result<Exported, String> 
     attr(&mut x, "dexNodes", &ids_of("Dex"));
     attr(&mut x, "intNodes", &ids_of("Int"));
     attr(&mut x, "strNodes", &ids_of("Str"));
-    x.push_str("/>\n\t\t\t</Overrides>\n\t\t</Spec>\n\t</Tree>\n");
+    x.push_str("/>\n");
+    variants.sort_unstable();
+    for (node, effect) in variants {
+        x.push_str("\t\t\t\t<VariantOverride");
+        attr(&mut x, "effectId", &effect.to_string());
+        attr(&mut x, "nodeId", &node.to_string());
+        x.push_str("/>\n");
+    }
+    x.push_str("\t\t\t</Overrides>\n\t\t</Spec>\n\t</Tree>\n");
     if !other_choices.is_empty() {
         other_choices.sort();
         warn.push(format!(

@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Ice Nova",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Elemental Invocation",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 13.015750733138,
+  "CombinedDPS": 13.015750733138,
+  "CritChance": 9,
+  "EnergyPerSecond": 9.4838709677419,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 3.7935483870968,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.086217008797654,
+  "Speed": 0.086217008797654,
+  "Time": 11.598639455782,
+  "TotalDPS": 13.015750733138,
+  "TriggerRateCap": 17.316017316017,
+  "TriggerTime": 11.598639455782
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

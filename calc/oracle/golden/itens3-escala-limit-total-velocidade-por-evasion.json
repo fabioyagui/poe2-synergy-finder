@@ -1,0 +1,19 @@
+{
+ "build": {
+  "class": "Ranger",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Rare\nTeste Escala\nHermit Garb\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+900 to Evasion Rating\n1% increased Movement Speed per 600 Evasion Rating, up to 75%\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "EffectiveMovementSpeedMod": 0.98,
+  "Evasion": 1106,
+  "MovementSpeedMod": 0.98
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

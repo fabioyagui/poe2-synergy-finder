@@ -1,0 +1,784 @@
+[
+ {
+  "name": "g-coc-arc-ice-nova",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; origem Ice Nova nível 14 (outro grupo); sem arma; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-duas-spells",
+  "nota": "Arc e Comet nível 14 na Cast on Critical nível 14 (Energy máxima = soma das duas); origem Ice Nova nível 14; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Comet",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-recarga",
+  "nota": "Frost Bomb nível 14 (com recarga: TriggerRateCap) na Cast on Critical nível 14; origem Ice Nova nível 14; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Frost Bomb",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TriggerRateCap"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-monster-power",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; origem Ice Nova; config monsterPower=5; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60,
+    "monsterPower": 5
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-chefe",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; origem Ice Nova; inimigo Boss nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "Boss",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-duas-origens",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; candidatas Ice Nova e Firebolt nível 14 (vale a que mais dispara); inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Firebolt",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 3,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-ataque-padrao",
+  "nota": "Arc nível 14 na Cast on Critical nível 14, sem outra skill: a origem é o ataque padrão do Gothic Quarterstaff branco 20% (grupo Default Attack do PoB); inimigo normal nível 60",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-ataque-listado",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; candidatas Falling Thunder nível 14 e o ataque padrão; Gothic Quarterstaff branco 20%; inimigo normal nível 60",
+  "build": {
+   "class": "Monk",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nGothic Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Falling Thunder",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-duas-armas",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; origem o ataque padrão de dois Wooden Club brancos 20%; inimigo normal nível 60",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Weapon 2",
+     "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-sem-origem",
+  "nota": "Arc nível 14 na Cast on Critical nível 14, sem arma e sem outra skill: o PoB não acha origem e calcula como uso próprio; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "Speed",
+   "Time",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-energia-por-mod",
+  "nota": "Arc nível 14 na Cast on Critical nível 14; origem Ice Nova; customMods 'Meta Skills gain 25% increased Energy'; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60,
+    "customMods": "Meta Skills gain 25% increased Energy"
+   },
+   "mods": [
+    {
+     "stat": "EnergyGenerated",
+     "kind": "inc",
+     "value": 25,
+     "when": [
+      {
+       "skill_type": "Meta"
+      }
+     ],
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-energy-retention",
+  "nota": "Arc nível 14 na Cast on Critical nível 14 com Energy Retention (chance de devolver metade da Energy); origem Ice Nova; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Energy Retention",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ },
+ {
+  "name": "g-coc-suporte-na-spell",
+  "nota": "Arc nível 14 com Controlled Destruction na Cast on Critical nível 14; origem Ice Nova; inimigo normal nível 60",
+  "build": {
+   "class": "Sorceress",
+   "level": 60,
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Nova",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Cast on Critical",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Controlled Destruction",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 2,
+    "part": 1
+   },
+   "config": {
+    "enemyIsBoss": "None",
+    "enemyLevel": 60
+   }
+  },
+  "fields": [
+   "SkillTriggerRate",
+   "EnergyPerSecond",
+   "MaxEnergy",
+   "Speed",
+   "Time",
+   "TriggerTime",
+   "CritChance",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "CombinedAvg",
+   "ManaCost",
+   "ManaPerSecondCost"
+  ],
+  "abs": 1e-09
+ }
+]

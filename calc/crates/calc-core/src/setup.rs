@@ -47,52 +47,120 @@ pub fn build_env(data: Arc<GameData>, build: Build) -> Result<Env, String> {
     let small_effect = small_passive_effect(&data, &env.build);
     for id in env.build.passives.clone() {
         let source = format!("Tree:{id}");
-        match data.passives.get(&id) {
-            None => env.note_unmodelled(&source, "nó fora de passives.json"),
-            Some(node) => {
-                // Nó com opções: a escolha de atributo da build, ou a classe/ascendência que troca o nó.
-                let choice = env.build.attribute_choices.get(&id).cloned();
-                let stats = match &choice {
-                    Some(key) => match node.options.get(key) {
-                        Some(stats) => stats,
-                        None => {
-                            env.note_unmodelled(&source, &format!("escolha desconhecida: {key}"));
-                            continue;
-                        }
-                    },
-                    None if node.kind == "attribute" => {
-                        env.note_unmodelled(&source, "+5 to any Attribute sem escolha em attribute_choices");
-                        continue;
-                    }
-                    None => env.build.ascendancy.as_ref().and_then(|a| node.options.get(a))
-                        .or_else(|| node.options.get(&env.build.class))
-                        .unwrap_or(&node.stats),
-                };
-                let scale = if small_effect > 0.0 && node.kind == "small" && node.ascendancy.is_none() {
-                    1.0 + small_effect / 100.0
-                } else {
-                    1.0
-                };
-                for line in stats {
-                    match data.compile(line, &source) {
-                        Some(mut mods) => {
-                            if scale != 1.0 {
-                                mods.iter_mut().for_each(|m| scale_node_mod(m, scale));
-                            }
-                            env.actors[0].mods.extend(mods)
-                        }
-                        None => env.note_unmodelled(&source, if line.id.is_empty() { &line.text } else { &line.id }),
-                    }
-                }
-            }
+        let node = tree_node_mods(&data, &env.build, id, small_effect, None);
+        for what in &node.unmodelled {
+            env.note_unmodelled(&source, what);
         }
+        env.actors[0].mods.extend(node.mods);
     }
+    support_colours(&mut env);
     Ok(env)
 }
 
+/// Supports encaixados por cor (CalcSetup.lua, `slotSupportGemSocketsCount`): multiplicadores `<Cor>SupportGems` e as
+/// condições de maioria. O PoB conta todos os grupos ligados, de qualquer conjunto de armas.
+fn support_colours(env: &mut Env) {
+    let mut count = [0.0f64; 3];
+    let build = env.build.clone();
+    for gem in build.skills.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).filter(|g| g.enabled) {
+        let Some(data) = env.data.skills.gems_named(&gem.name).into_iter().next() else { continue };
+        let Some(skill) = env.data.skills.skills.get(&data.granted_effect_id) else { continue };
+        if let (true, false, Some(c @ 1..=3)) = (skill.support, skill.hidden, skill.color) {
+            count[c as usize - 1] += 1.0;
+        }
+    }
+    let most = count.iter().cloned().fold(0.0, f64::max);
+    for (i, colour) in ["Red", "Green", "Blue"].iter().enumerate() {
+        if count[i] == 0.0 {
+            continue;
+        }
+        let stat = StatId::of(&format!("Multiplier:{colour}SupportGems"));
+        let player = &mut env.actors[0];
+        player.mods.extend([Mod::new(stat, ModKind::Base, count[i], "Support Gems")]);
+        player.mods.mark_read(stat); // contador: a build pode não ter quem o leia
+        player.output.insert(stat, count[i]);
+        if count[i] == most {
+            player.conditions.insert(StatId::of(&format!("MostNumerous{colour}SocketedSupports")));
+            if count.iter().filter(|c| **c == most).count() == 1 {
+                player.conditions.insert(StatId::of(&format!("Majority{colour}SocketedSupports")));
+            }
+        }
+    }
+}
+
+/// O que uma joia de raio acrescenta a um nó alocado (CalcSetup.lua, `buildModListForNode`): os modificadores de
+/// "Passive Skills in Radius also grant ..." e o efeito aumentado do nó (`JewelSmallPassiveSkillEffect` /
+/// `JewelNotablePassiveSkillEffect`). Quem lê as joias (calc-items) monta isto por nó e refaz a lista do nó.
+#[derive(Clone, Debug, Default)]
+pub struct NodeJewelEffect {
+    /// Modificadores que o nó passa a dar; entram antes da escala, como no PoB.
+    pub extra: Vec<Mod>,
+    /// `localSmallIncEffect` (%): soma com o "increased effect of Small Passive Skills" da árvore.
+    pub small_inc: f64,
+    /// `localNotableIncEffect` (%).
+    pub notable_inc: f64,
+}
+
+/// A lista de modificadores de um nó alocado e o que dele ficou sem tradução.
+#[derive(Clone, Debug, Default)]
+pub struct NodeMods {
+    pub mods: Vec<Mod>,
+    pub unmodelled: Vec<String>,
+}
+
+/// Modificadores de um nó da árvore para esta build (fonte `Tree:<id>`): a escolha de atributo ou a troca por
+/// classe/ascendência, o que a joia de raio acrescenta e a escala de efeito (CalcSetup.lua, `buildModListForNode`:
+/// nó pequeno fora de ascendência escala por `small_effect + jewel.small_inc` quando a soma é > 0; notável fora de
+/// ascendência por `jewel.notable_inc` quando > 0). `small_effect` = `small_passive_effect(data, build)`.
+pub fn tree_node_mods(data: &GameData, build: &Build, id: u32, small_effect: f64, jewel: Option<&NodeJewelEffect>) -> NodeMods {
+    let mut out = NodeMods::default();
+    let source = format!("Tree:{id}");
+    let Some(node) = data.passives.get(&id) else {
+        out.unmodelled.push("nó fora de passives.json".to_string());
+        return out;
+    };
+    // Nó com opções: a escolha de atributo da build, ou a classe/ascendência que troca o nó.
+    let stats = match build.attribute_choices.get(&id) {
+        Some(key) => match node.options.get(key) {
+            Some(stats) => stats,
+            None => {
+                out.unmodelled.push(format!("escolha desconhecida: {key}"));
+                return out;
+            }
+        },
+        None if node.kind == "attribute" => {
+            out.unmodelled.push("+5 to any Attribute sem escolha em attribute_choices".to_string());
+            return out;
+        }
+        None => build.ascendancy.as_ref().and_then(|a| node.options.get(a)).or_else(|| node.options.get(&build.class)).unwrap_or(&node.stats),
+    };
+    for line in stats {
+        match data.compile(line, &source) {
+            Some(mods) => out.mods.extend(mods),
+            None => out.unmodelled.push(if line.id.is_empty() { line.text.clone() } else { line.id.clone() }),
+        }
+    }
+    let mut inc = 0.0;
+    if node.ascendancy.is_none() {
+        if node.kind == "small" {
+            inc = small_effect + jewel.map_or(0.0, |j| j.small_inc);
+        } else if node.kind == "notable" {
+            inc = jewel.map_or(0.0, |j| j.notable_inc);
+        }
+    }
+    if let Some(j) = jewel {
+        out.mods.extend(j.extra.iter().cloned());
+    }
+    if inc > 0.0 {
+        let scale = 1.0 + inc / 100.0;
+        out.mods.iter_mut().for_each(|m| scale_node_mod(m, scale));
+    }
+    out
+}
+
 /// Soma dos INC de `SmallPassiveSkillEffect` nos nós alocados (o PoB soma sem condição: `node.modList:Sum`).
-/// O efeito vindo de joias (`JewelSmallPassiveSkillEffect`, por raio) não entra aqui.
-fn small_passive_effect(data: &GameData, build: &Build) -> f64 {
+/// O efeito vindo de joias (`JewelSmallPassiveSkillEffect`, por raio) não entra aqui: vai em `NodeJewelEffect`.
+pub fn small_passive_effect(data: &GameData, build: &Build) -> f64 {
     let stat = crate::stat!("SmallPassiveSkillEffect");
     let mut inc = 0.0;
     for id in &build.passives {

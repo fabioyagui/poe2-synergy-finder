@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "customMods": "Debuffs on you expire 20% faster\n25% reduced Ignite Duration on you\n20% reduced Poison Duration on you"
+  },
+  "level": 45,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "SelfDebuffExpirationRate",
+    "value": 20
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfIgniteDuration",
+    "value": -25
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "SelfPoisonDuration",
+    "value": -20
+   }
+  ]
+ },
+ "fields": {
+  "DebuffExpirationModifier": 83.333333333333,
+  "DebuffExpirationRate": 20,
+  "SelfBleedDuration": 83.333333333333,
+  "SelfBleedEffect": 100,
+  "SelfBlindDuration": 83.333333333333,
+  "SelfChillDuration": 83.333333333333,
+  "SelfChillEffect": 100,
+  "SelfFreezeDuration": 83.333333333333,
+  "SelfFreezeEffect": 100,
+  "SelfIgniteDuration": 62.5,
+  "SelfIgniteEffect": 100,
+  "SelfPoisonDuration": 66.666666666667,
+  "SelfPoisonEffect": 100,
+  "SelfShockDuration": 83.333333333333,
+  "SelfShockEffect": 100
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -168,33 +168,31 @@
   ]
  ],
  "linhas_por_origem": {
-  "None": 1143,
-  "stat_id": 6931,
-  "texto": 162
+  "None": 1202,
+  "stat_id": 6957,
+  "texto": 168
  },
  "motivos_nao_modelado": {
   "não cabe no Mod do motor: EnemyModifier com condição em quem dá": 3,
-  "não cabe no Mod do motor: MinionModifier com condição em quem dá": 1,
   "não cabe no Mod do motor: tag ActorCondition de player": 4,
   "não cabe no Mod do motor: tag BaseFlag": 2,
-  "não cabe no Mod do motor: tag DistanceRamp": 1,
+  "não cabe no Mod do motor: tag DistanceRamp": 3,
   "não cabe no Mod do motor: tag GlobalEffect": 4,
-  "não cabe no Mod do motor: tag Multiplier com actor": 3,
+  "não cabe no Mod do motor: tag Multiplier com actor": 2,
   "não cabe no Mod do motor: tag Multiplier com globalLimit, globalLimitKey": 4,
   "não cabe no Mod do motor: tag Multiplier com limitVar": 2,
   "não cabe no Mod do motor: tag MultiplierThreshold com actor": 4,
   "não cabe no Mod do motor: tag PerStat com statList": 2,
   "não cabe no Mod do motor: tag SkillName": 6,
-  "não cabe no Mod do motor: tag StatThreshold com statList": 3,
   "não cabe no Mod do motor: tipo CHANCE (HitsInvertEleResChance)": 1,
   "não cabe no Mod do motor: tipo LIST (AllocateFromNodeRadius)": 1,
   "não cabe no Mod do motor: tipo LIST (AlternateClassStart)": 2,
   "não cabe no Mod do motor: tipo LIST (ExplodeMod)": 6,
   "não cabe no Mod do motor: tipo LIST (ExtraAura)": 17,
   "não cabe no Mod do motor: tipo LIST (ExtraAuraEffect)": 1,
-  "não cabe no Mod do motor: tipo LIST (ExtraSkill)": 56,
+  "não cabe no Mod do motor: tipo LIST (ExtraSkill)": 83,
   "não cabe no Mod do motor: tipo LIST (ExtraSkillMod)": 4,
-  "não cabe no Mod do motor: tipo LIST (GemProperty)": 7,
+  "não cabe no Mod do motor: tipo LIST (GemProperty)": 10,
   "não cabe no Mod do motor: tipo LIST (SkillData)": 1,
   "não cabe no Mod do motor: tipo MAX (ArmourDefense)": 3,
   "não cabe no Mod do motor: tipo MAX (EvadeChanceMax)": 1,
@@ -203,23 +201,24 @@
   "não cabe no Mod do motor: valor não numérico (FireDamageConvertToChaos)": 1,
   "não cabe no Mod do motor: valor não numérico (Multiplier:ConsumedFrenzyChargeEffect)": 1,
   "não cabe no Mod do motor: valor não numérico (SkillLimit)": 2,
-  "o PoB lê só parte da linha": 408,
-  "o PoB não lê a linha": 442,
+  "o PoB lê só parte da linha": 417,
+  "o PoB não lê a linha": 459,
   "o PoB reconhece a linha mas não gera mod": 15,
   "stat sem linha de texto no PoB": 68,
+  "traduzido por outra parte em statmap_custo.json": 3,
   "traduzido por outra parte em statmap_defesa2.json": 70,
-  "traduzido por outra parte em statmap_minion.json": 63
+  "traduzido por outra parte em statmap_minion.json": 66
  },
  "nos": {
-  "em_parte": 281,
+  "em_parte": 282,
   "nada": 652,
   "sem_stats": 547,
-  "todos_modelados": 3963,
+  "todos_modelados": 3962,
   "total": 5443
  },
  "statmap_por_origem": {
-  "stat_id": 951,
-  "texto": 109
+  "stat_id": 956,
+  "texto": 115
  },
  "stats_sem_linha_no_pob": [
   "additional_physical_damage_reduction_%_per_jade",

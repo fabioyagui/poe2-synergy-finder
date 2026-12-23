@@ -7181,6 +7181,70 @@
    ]
   }
  ],
+ "knight_damage_+%_final_when_there_is_exactly_one_rare_or_unique_enemy_in_your_presence": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "stat_id",
+   "stat": "Damage",
+   "when": [
+    {
+     "stat_at_least": {
+      "stat": "Multiplier:NearbyRareOrUniqueEnemies",
+      "value": 1
+     }
+    },
+    {
+     "flag": "AtMostOneNearbyRareOrUniqueEnemy"
+    }
+   ]
+  }
+ ],
+ "knight_damage_+%_final_while_surrounded": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "stat_id",
+   "stat": "Damage",
+   "when": [
+    {
+     "flag": "Surrounded"
+    }
+   ]
+  }
+ ],
+ "knight_damage_taken_+%_final_when_there_is_exactly_one_rare_or_unique_enemy_in_your_presence": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "stat_id",
+   "stat": "DamageTaken",
+   "when": [
+    {
+     "stat_at_least": {
+      "stat": "Multiplier:NearbyRareOrUniqueEnemies",
+      "value": 1
+     }
+    },
+    {
+     "flag": "AtMostOneNearbyRareOrUniqueEnemy"
+    }
+   ]
+  }
+ ],
+ "knight_damage_taken_+%_final_while_surrounded": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "stat_id",
+   "stat": "DamageTaken",
+   "when": [
+    {
+     "flag": "Surrounded"
+    }
+   ]
+  }
+ ],
  "knockback_distance_+%": [
   {
    "kind": "inc",
@@ -11900,6 +11964,14 @@
    "stat": "PassivePointsToWeaponSetPoints"
   }
  ],
+ "texto:12% faster start of energy shield recharge": [
+  {
+   "kind": "inc",
+   "mult": 12.0,
+   "origem": "texto",
+   "stat": "EnergyShieldRechargeFaster"
+  }
+ ],
  "texto:12% increased armour": [
   {
    "kind": "inc",
@@ -12256,6 +12328,30 @@
    "stat": "FreezeThreshold"
   }
  ],
+ "texto:all flames of chayula that you manifest are blue": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "texto",
+   "stat": "BreachFlameOnlyBlue"
+  }
+ ],
+ "texto:all flames of chayula that you manifest are purple": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "texto",
+   "stat": "BreachFlameOnlyPurple"
+  }
+ ],
+ "texto:all flames of chayula that you manifest are red": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "texto",
+   "stat": "BreachFlameOnlyRed"
+  }
+ ],
  "texto:attacks gain added physical damage equal to 15% of their life cost": [
   {
    "kind": "base",
@@ -12532,6 +12628,22 @@
    ]
   }
  ],
+ "texto:chaos damage from hits also contributes to freeze buildup": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "texto",
+   "stat": "ChaosCanFreeze"
+  }
+ ],
+ "texto:chaos damage from hits also contributes to shock chance": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "texto",
+   "stat": "ChaosCanShock"
+  }
+ ],
  "texto:deal no non-fire damage": [
   {
    "kind": "flag",
@@ -12721,6 +12833,14 @@
    "stat": "ExtraPoints"
   }
  ],
+ "texto:grants unravelling": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "texto",
+   "stat": "Unravelling"
+  }
+ ],
  "texto:green: 40% less movement speed penalty from using skills while moving": [
   {
    "kind": "more",
@@ -12862,23 +12982,6 @@
    "mult": 8.0,
    "origem": "texto",
    "stat": "Damage",
-   "target": "minion"
-  }
- ],
- "texto:minions gain 15% of their maximum life as extra maximum energy shield": [
-  {
-   "kind": "base",
-   "mult": 1.0,
-   "origem": "texto",
-   "scale": {
-    "percent_of": {
-     "percent": 15.0,
-     "stats": [
-      "Life"
-     ]
-    }
-   },
-   "stat": "EnergyShield",
    "target": "minion"
   }
  ],
@@ -13676,6 +13779,19 @@
    "when": [
     {
      "keyword": "Warcry"
+    }
+   ]
+  }
+ ],
+ "weaponmaster_life_leech_+%_final_while_at_or_above_maximum_life": [
+  {
+   "kind": "more",
+   "mult": 1.0,
+   "origem": "stat_id",
+   "stat": "LifeLeechAmount",
+   "when": [
+    {
+     "flag": "FullLife"
     }
    ]
   }

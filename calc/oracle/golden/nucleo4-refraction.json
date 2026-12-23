@@ -1,0 +1,45 @@
+{
+ "build": {
+  "ascendancy": "Knight",
+  "class": "Duelist",
+  "items": [
+   {
+    "base": "",
+    "slot": "Body Armour",
+    "text": "Rarity: UNIQUE\nGeofri's Sanctuary\nRevered Vestments\nQuality: 20\nImplicits: 0\n+20% to all Elemental Resistances\n+500 to Armour"
+   }
+  ],
+  "level": 80,
+  "passives": [],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 1,
+      "name": "War Banner",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Refraction II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 908,
+  "EnergyShield": 0,
+  "EnergyShieldRecharge": 0,
+  "FireDamageReduction": 3,
+  "FireResist": -40,
+  "Life": 998,
+  "LifeRegenRecovery": 0,
+  "Mana": 364,
+  "MovementSpeedMod": 0.96,
+  "Str": 11
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

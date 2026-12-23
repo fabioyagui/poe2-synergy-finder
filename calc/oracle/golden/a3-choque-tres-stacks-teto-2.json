@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "ShockStacks": 3,
+   "conditionEnemyShocked": true,
+   "customMods": "Targets can be affected by two of your Shocks at the same time",
+   "enemyIsBoss": "None",
+   "enemyLevel": 30
+  },
+  "items": [],
+  "level": 30,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "ShockCanStack",
+    "value": 1
+   },
+   {
+    "kind": "override",
+    "source": "Custom",
+    "stat": "ShockStacksMax",
+    "value": 2
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 8,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 96.792,
+  "AverageHit": 96.792,
+  "ColdMax": 0,
+  "ColdMin": 0,
+  "CombinedDPS": 87.992727272727,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "CurrentChill": 0,
+  "CurrentShock": 60,
+  "FireMax": 0,
+  "FireMin": 0,
+  "HitChance": 100,
+  "LightningMax": 168,
+  "LightningMin": 9.6,
+  "ManaCost": 22,
+  "MaximumChill": 50,
+  "MaximumShock": 100,
+  "ShockStackCount": 2,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 87.992727272727
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

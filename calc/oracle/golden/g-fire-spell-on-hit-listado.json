@@ -1,0 +1,62 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWooden Club\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 2,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Boneshatter",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Living Bomb",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Fire Spell on Hit",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 990.285,
+  "CombinedAvg": 5.5376026681614,
+  "CombinedDPS": 5.7041673678364,
+  "CritChance": 7,
+  "EnergyPerSecond": 0.33669,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "MaxEnergy": 60,
+  "SkillTriggerRate": 0.0055919282511211,
+  "Speed": 0.0055919282511211,
+  "Time": 178.82919005613,
+  "TotalDPS": 5.5376026681614,
+  "TriggerTime": 178.82919005613
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,261 @@
+[
+ {
+  "name": "defesa3-ailments-em-si-padrao",
+  "nota": "sem modificadores: durações e efeitos de ailment no próprio ator; sem customMods",
+  "build": {
+   "class": "Warrior",
+   "level": 60
+  },
+  "fields": [
+   "DebuffExpirationRate",
+   "DebuffExpirationModifier",
+   "SelfBlindDuration",
+   "SelfBleedDuration",
+   "SelfPoisonDuration",
+   "SelfIgniteDuration",
+   "SelfChillDuration",
+   "SelfFreezeDuration",
+   "SelfShockDuration",
+   "SelfBleedEffect",
+   "SelfPoisonEffect",
+   "SelfIgniteEffect",
+   "SelfChillEffect",
+   "SelfFreezeEffect",
+   "SelfShockEffect"
+  ]
+ },
+ {
+  "name": "defesa3-ailments-em-si-duracao",
+  "nota": "duração de cada ailment no próprio ator e de todos os ailments; customMods: 25% reduced Ignite Duration on you | 30% reduced Shock duration on you | 15% increased Chill Duration on you | 40% reduced Freeze Duration on you | 35% reduced Bleeding Duration on you | 20% reduced Poison Duration on you | 10% reduced duration of Ailments on you",
+  "build": {
+   "class": "Monk",
+   "level": 70,
+   "mods": [
+    {
+     "stat": "SelfIgniteDuration",
+     "kind": "inc",
+     "value": -25,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfShockDuration",
+     "kind": "inc",
+     "value": -30,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfChillDuration",
+     "kind": "inc",
+     "value": 15,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfFreezeDuration",
+     "kind": "inc",
+     "value": -40,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfBleedDuration",
+     "kind": "inc",
+     "value": -35,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfPoisonDuration",
+     "kind": "inc",
+     "value": -20,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfAilmentDuration",
+     "kind": "inc",
+     "value": -10,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "25% reduced Ignite Duration on you\n30% reduced Shock duration on you\n15% increased Chill Duration on you\n40% reduced Freeze Duration on you\n35% reduced Bleeding Duration on you\n20% reduced Poison Duration on you\n10% reduced duration of Ailments on you"
+   }
+  },
+  "fields": [
+   "DebuffExpirationRate",
+   "DebuffExpirationModifier",
+   "SelfBlindDuration",
+   "SelfBleedDuration",
+   "SelfPoisonDuration",
+   "SelfIgniteDuration",
+   "SelfChillDuration",
+   "SelfFreezeDuration",
+   "SelfShockDuration",
+   "SelfBleedEffect",
+   "SelfPoisonEffect",
+   "SelfIgniteEffect",
+   "SelfChillEffect",
+   "SelfFreezeEffect",
+   "SelfShockEffect"
+  ]
+ },
+ {
+  "name": "defesa3-ailments-em-si-debuffs-expiram",
+  "nota": "Debuffs on you expire faster junto das durações; customMods: Debuffs on you expire 20% faster | 25% reduced Ignite Duration on you | 20% reduced Poison Duration on you",
+  "build": {
+   "class": "Ranger",
+   "level": 45,
+   "mods": [
+    {
+     "stat": "SelfDebuffExpirationRate",
+     "kind": "base",
+     "value": 20,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfIgniteDuration",
+     "kind": "inc",
+     "value": -25,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfPoisonDuration",
+     "kind": "inc",
+     "value": -20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Debuffs on you expire 20% faster\n25% reduced Ignite Duration on you\n20% reduced Poison Duration on you"
+   }
+  },
+  "fields": [
+   "DebuffExpirationRate",
+   "DebuffExpirationModifier",
+   "SelfBlindDuration",
+   "SelfBleedDuration",
+   "SelfPoisonDuration",
+   "SelfIgniteDuration",
+   "SelfChillDuration",
+   "SelfFreezeDuration",
+   "SelfShockDuration",
+   "SelfBleedEffect",
+   "SelfPoisonEffect",
+   "SelfIgniteEffect",
+   "SelfChillEffect",
+   "SelfFreezeEffect",
+   "SelfShockEffect"
+  ]
+ },
+ {
+  "name": "defesa3-ailments-em-si-ignite-para-todos",
+  "nota": "Modifiers to Ignite Duration on you apply to all Elemental Ailments; customMods: Modifiers to Ignite Duration on you apply to all Elemental Ailments | 25% reduced Ignite Duration on you | 30% reduced Shock duration on you | 10% reduced duration of Ailments on you",
+  "build": {
+   "class": "Sorceress",
+   "level": 80,
+   "mods": [
+    {
+     "stat": "IgniteDurationAppliesToElementalAilments",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfIgniteDuration",
+     "kind": "inc",
+     "value": -25,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfShockDuration",
+     "kind": "inc",
+     "value": -30,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfAilmentDuration",
+     "kind": "inc",
+     "value": -10,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Modifiers to Ignite Duration on you apply to all Elemental Ailments\n25% reduced Ignite Duration on you\n30% reduced Shock duration on you\n10% reduced duration of Ailments on you"
+   }
+  },
+  "fields": [
+   "DebuffExpirationRate",
+   "DebuffExpirationModifier",
+   "SelfBlindDuration",
+   "SelfBleedDuration",
+   "SelfPoisonDuration",
+   "SelfIgniteDuration",
+   "SelfChillDuration",
+   "SelfFreezeDuration",
+   "SelfShockDuration",
+   "SelfBleedEffect",
+   "SelfPoisonEffect",
+   "SelfIgniteEffect",
+   "SelfChillEffect",
+   "SelfFreezeEffect",
+   "SelfShockEffect"
+  ]
+ },
+ {
+  "name": "defesa3-ailments-em-si-efeito",
+  "nota": "efeito de Chill, Shock, Ignite e Bleeding no próprio ator; customMods: 20% reduced Effect of Chill on you | 30% reduced Effect of Shock on you | 25% reduced Magnitude of Ignite on you | 15% reduced Magnitude of Bleeding on you | Debuffs on you expire 20% faster",
+  "build": {
+   "class": "Witch",
+   "level": 55,
+   "mods": [
+    {
+     "stat": "SelfChillEffect",
+     "kind": "inc",
+     "value": -20,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfShockEffect",
+     "kind": "inc",
+     "value": -30,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfIgniteEffect",
+     "kind": "inc",
+     "value": -25,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfBleedEffect",
+     "kind": "inc",
+     "value": -15,
+     "source": "Custom"
+    },
+    {
+     "stat": "SelfDebuffExpirationRate",
+     "kind": "base",
+     "value": 20,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "20% reduced Effect of Chill on you\n30% reduced Effect of Shock on you\n25% reduced Magnitude of Ignite on you\n15% reduced Magnitude of Bleeding on you\nDebuffs on you expire 20% faster"
+   }
+  },
+  "fields": [
+   "DebuffExpirationRate",
+   "DebuffExpirationModifier",
+   "SelfBlindDuration",
+   "SelfBleedDuration",
+   "SelfPoisonDuration",
+   "SelfIgniteDuration",
+   "SelfChillDuration",
+   "SelfFreezeDuration",
+   "SelfShockDuration",
+   "SelfBleedEffect",
+   "SelfPoisonEffect",
+   "SelfIgniteEffect",
+   "SelfChillEffect",
+   "SelfFreezeEffect",
+   "SelfShockEffect"
+  ]
+ }
+]

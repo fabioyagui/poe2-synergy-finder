@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "customMods": "When taking damage from hits, 30% of life loss is prevented, then 50% of life loss prevented this way is lost over 4 seconds"
+  },
+  "level": 60,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeLossPrevented",
+    "value": 30
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "LifeLossLost",
+    "value": 50
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "ChaosEnergyShieldRecoup": 0,
+  "ChaosLifeRecoup": 0,
+  "ChaosManaRecoup": 0,
+  "ColdEnergyShieldRecoup": 0,
+  "ColdLifeRecoup": 0,
+  "ColdManaRecoup": 0,
+  "EHPSurvivalTime": 0.12613735633556,
+  "EnergyShield": 0,
+  "EnergyShieldRecoup": 0,
+  "FireEnergyShieldRecoup": 0,
+  "FireLifeRecoup": 0,
+  "FireManaRecoup": 0,
+  "Life": 766,
+  "LifeBelowHalfLossLostOverTime": 0,
+  "LifeLossLostAvg": 39.781239199616,
+  "LifeLossLostMax": 41.035714285714,
+  "LifeLossLostOverTime": 328.28571428571,
+  "LifeRecoup": 0,
+  "LightningEnergyShieldRecoup": 0,
+  "LightningLifeRecoup": 0,
+  "LightningManaRecoup": 0,
+  "Mana": 284,
+  "ManaRecoup": 0,
+  "PhysicalEnergyShieldRecoup": 0,
+  "PhysicalLifeRecoup": 0,
+  "PhysicalManaRecoup": 0,
+  "TotalEHP": 765.11316428685,
+  "anyRecoup": 0,
+  "netLifeRecoupAndLossLostOverTimeAvg": -39.781239199616,
+  "netLifeRecoupAndLossLostOverTimeMax": -41.035714285714
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

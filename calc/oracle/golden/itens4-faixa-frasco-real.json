@@ -1,0 +1,20 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Flask 1",
+    "text": "Rarity: MAGIC\nCompact Transcendent Life Flask of the Medic\nUnique ID: 87970c01e812b96c7d44155096399ec49f9f03cb2f44aafc1c5ff33fa946fc90\nCrafted: true\nPrefix: {range:0.5}FlaskIncreasedRecoveryAmount2_\nSuffix: {range:0}FlaskChanceRechargeOnKill1\nItem Level: 54\nQuality: 0\nLevelReq: 50\nImplicits: 0\n{tags:flask}{prefix}{range:0.5}(46-50)% increased Amount Recovered\n{tags:flask}{suffix}{range:0}(21-25)% Chance to gain a charge when you kill an enemy\n"
+   }
+  ],
+  "level": 85
+ },
+ "fields": {
+  "Life": 1066,
+  "LifeFlask1MaxCharges": 75,
+  "LifeFlaskRecovery": 1243.2,
+  "Mana": 384
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

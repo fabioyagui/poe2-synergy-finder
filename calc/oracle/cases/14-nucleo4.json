@@ -1,0 +1,350 @@
+[
+ {
+  "name": "nucleo4-supports-vermelhos-9",
+  "nota": "Gem Enthusiast (32976) com 9 supports vermelhos: não liga (caminho inteiro: o PoB descarta nó solto)",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [
+    364,
+    2847,
+    6287,
+    10247,
+    14428,
+    21755,
+    28370,
+    28510,
+    32976,
+    42350,
+    48635,
+    52125,
+    54282,
+    56608,
+    59779,
+    61438,
+    63526
+   ],
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Sunder",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rage III",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Steadfast II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Heft",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Vitality I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Refraction II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rage III",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Steadfast II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Heft",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Vitality I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "Mana",
+   "MovementSpeedMod",
+   "EnergyShield",
+   "EnergyShieldRecharge",
+   "LifeRegenRecovery",
+   "Armour",
+   "FireResist",
+   "FireDamageReduction"
+  ]
+ },
+ {
+  "name": "nucleo4-supports-vermelhos-10",
+  "nota": "Gem Enthusiast (32976) com 10 supports vermelhos: 5% de Life (caminho inteiro: o PoB descarta nó solto)",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [
+    364,
+    2847,
+    6287,
+    10247,
+    14428,
+    21755,
+    28370,
+    28510,
+    32976,
+    42350,
+    48635,
+    52125,
+    54282,
+    56608,
+    59779,
+    61438,
+    63526
+   ],
+   "items": [],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Sunder",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rage III",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Steadfast II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Heft",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Vitality I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Refraction II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Rage III",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Steadfast II",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Heft",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Vitality I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Refraction II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "Mana",
+   "MovementSpeedMod",
+   "EnergyShield",
+   "EnergyShieldRecharge",
+   "LifeRegenRecovery",
+   "Armour",
+   "FireResist",
+   "FireDamageReduction"
+  ]
+ },
+ {
+  "name": "nucleo4-keystone-de-item",
+  "nota": "Zealot's Oath concedido pelo peito",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "",
+     "text": "Rarity: UNIQUE\nGeofri's Sanctuary\nRevered Vestments\nQuality: 20\nImplicits: 0\n+20% to all Elemental Resistances\nZealot's Oath"
+    }
+   ],
+   "skills": []
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "Mana",
+   "MovementSpeedMod",
+   "EnergyShield",
+   "EnergyShieldRecharge",
+   "LifeRegenRecovery",
+   "Armour",
+   "FireResist",
+   "FireDamageReduction"
+  ]
+ },
+ {
+  "name": "nucleo4-keystone-de-item-e-arvore",
+  "nota": "o mesmo keystone no item e na árvore conta uma vez",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [
+    52,
+    11741,
+    16168,
+    16725,
+    17468,
+    22558,
+    22616,
+    25374,
+    27373,
+    28002,
+    28510,
+    30494,
+    32194,
+    36629,
+    39131,
+    42350,
+    44659,
+    45969,
+    49938,
+    51052,
+    53405,
+    54232,
+    55933,
+    59779,
+    61438
+   ],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "",
+     "text": "Rarity: UNIQUE\nGeofri's Sanctuary\nRevered Vestments\nQuality: 20\nImplicits: 0\n+20% to all Elemental Resistances\nZealot's Oath"
+    }
+   ],
+   "skills": []
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "Mana",
+   "MovementSpeedMod",
+   "EnergyShield",
+   "EnergyShieldRecharge",
+   "LifeRegenRecovery",
+   "Armour",
+   "FireResist",
+   "FireDamageReduction"
+  ]
+ },
+ {
+  "name": "nucleo4-refraction",
+  "nota": "Refraction II num banner: Armour vale em parte contra elemental",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "items": [
+    {
+     "slot": "Body Armour",
+     "base": "",
+     "text": "Rarity: UNIQUE\nGeofri's Sanctuary\nRevered Vestments\nQuality: 20\nImplicits: 0\n+20% to all Elemental Resistances\n+500 to Armour"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Refraction II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "Mana",
+   "MovementSpeedMod",
+   "EnergyShield",
+   "EnergyShieldRecharge",
+   "LifeRegenRecovery",
+   "Armour",
+   "FireResist",
+   "FireDamageReduction"
+  ]
+ }
+]

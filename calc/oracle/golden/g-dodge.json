@@ -1,0 +1,48 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 14,
+      "name": "Cast on Dodge",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "CombinedAvg": 15.0965,
+  "CombinedDPS": 15.0965,
+  "CritChance": 9,
+  "EnergyPerSecond": 11.12,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 4.4,
+  "MaxEnergy": 110,
+  "SkillTriggerRate": 0.1,
+  "Speed": 0.1,
+  "Time": 10,
+  "TotalDPS": 15.0965,
+  "TriggerTime": 10
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

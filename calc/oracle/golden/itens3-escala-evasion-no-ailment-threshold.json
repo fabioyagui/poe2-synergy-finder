@@ -1,0 +1,23 @@
+{
+ "build": {
+  "class": "Ranger",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: Rare\nTeste Escala\nHermit Garb\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n--------\n+120 to Evasion Rating\nGain 10% of Evasion Rating as extra Ailment Threshold\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "AilmentThreshold": 392,
+  "Armour": 0,
+  "EnergyShield": 19,
+  "Evasion": 170,
+  "Life": 750,
+  "Mana": 284,
+  "StunThreshold": 750
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

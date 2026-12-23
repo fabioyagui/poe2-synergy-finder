@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: RARE\nTeste Magnitude\nColosseum Plate\nItem Level: 80\nQuality: 20\nImplicits: 0\n{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}+38% to Lightning Resistance\n{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}+31% to Fire Resistance\n30% increased Explicit Resistance Modifier magnitudes\n"
+   }
+  ],
+  "level": 60
+ },
+ "fields": {
+  "Armour": 502,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -29,
+  "Int": 7,
+  "Life": 766,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -22,
+  "Mana": 284,
+  "Spirit": 0,
+  "Str": 15,
+  "StunThreshold": 766
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

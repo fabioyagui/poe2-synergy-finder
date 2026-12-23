@@ -34,21 +34,66 @@ caso real.
    - Entra em: `build.config.squireBaseStr`, `squireBaseDex`, `squireBaseInt` = painel − atributos do nível da gem
      (6 por nível; o script lê o valor em `skills.json`).
    - Conferir: `minion.Str`, `minion.Dex`, `minion.Int` do caso real contra o painel do Squire vestido
-     (`--painel-str`, `--painel-dex`, `--painel-int`). Sem a base, o motor conta 0: hoje `minion.Str` = 1112.
+     (`--painel-str`, `--painel-dex`, `--painel-int`). Sem a base, o motor conta 0: hoje `minion.Str` = 1162.
 2. **Sturdy Ally** (nó 8791, "Companions gain your Strength"). Anotar o Strength do painel do Squire sem o nó e com o
    nó, e o seu Strength com o nó.
    - Entra em: nada, se o ganho for o seu Strength (a hipótese do motor). Se o Strength do Squire não mudar,
      `build.config.squireSturdyAlly: false` (o script escreve).
    - Conferir: `minion.StrFromOwner` (previsto 637) contra o ganho medido, e `Str` do jogador contra o seu painel.
-     É a peça que mais pesa: sem ela o Strength cai de 1112 para 475 e o `minion.TotalDPS` de 112537 para 39674.
+     É a peça que mais pesa: sem ela o Strength cai de 1162 para 525 e o `minion.TotalDPS` de 119819 para 44172.
 3. **Dano da Sunder na dica do Squire.** Com o gear do caso real, ler a faixa de dano (mín–máx) de cada linha da dica
    da Sunder do Squire, e anotar o estado na leitura: quantas skills diferentes ele usou nos 8 s antes, quanta Rage
    tinha, se o golpe estava fortalecido pelo Infernal Cry.
    - Entra em: `build.config.squireSkillsUsedRecently`, `squireRage` e `squireInfernalCryUptime` recebem o estado da
      leitura (`--sunder-skills`, `--sunder-rage`, `--sunder-infernal`). A faixa medida não é parâmetro: é o gabarito.
    - Conferir: `minion.AverageDamage` sem crítico (o script roda com o inimigo sem defesa e tira o crítico, porque
-     a dica não tem nem um nem outro) contra a soma das médias das linhas. Hoje o previsto é 62860 com 1 skill, Rage 0
+     a dica não tem nem um nem outro) contra a soma das médias das linhas. Hoje o previsto é 67035 com 1 skill, Rage 0
      e Infernal Cry 0. A diferença aponta a próxima regra a testar (seção 6: testes 6 a 10).
+
+## Medições do autor no jogo
+
+**2026-12-23, painel do Summon Squire (captura de tela do autor), Squire vestido com o gear de
+`oracle/builds/squire-companion.json`:** Level 92; Life 1.722; Strength 1.210; Dexterity 208; Intelligence 208;
+Life Recovery per second 394,1. No mesmo momento o jogador mostrava Life 3.389 e Energy Shield 461.
+
+O que isso diz, sem teste de isolamento ainda:
+
+- Dex e Int 208 fecham com gem nível 24 (144) + Crown of Eyes (+14) + 50. Os 50 que sobram são **ou** uma base de 50
+  por atributo, **ou** um support de um só atributo contando em "per Socketed Gem" (Rapid Attacks II em Dex, Feeding
+  Frenzy II em Int). As duas leituras dão o mesmo Strength; tirar um support e reler o painel separa as duas.
+- Strength 1.210 − 144 (gem) − 231 (itens) − 150 (gems ou base) = 685 vindos do dono, se Sturdy Ally dá o Strength
+  inteiro do jogador. Falta o Strength do painel do jogador para conferir.
+- Level 92 no painel: o motor dava 91 ("one level lower than you") com o jogador em 92. Falta o nível do jogador na
+  hora da captura.
+- Life 1.722 é o primeiro número para `squireBaseLife`; sozinho não separa a base do que o Strength dá.
+- Com `squireSupportGemsGiveAttributes: true` e a gem no nível 24, o motor dá Dex 208 e Int 208, iguais ao painel
+  (2026-12-23).
+
+**2026-12-24, decisão sobre o padrão.** O autor confirmou que a linha "+25 to each Attribute Requirement per Socketed
+Gem" é por gem encaixada, e o painel fecha com os supports contando. O padrão do motor passou a ser **supports
+contam** (`squireSupportGemsGiveAttributes` verdadeiro quando a config não diz nada). O que mudou no caso real: Str
+dos encaixes 100 → 150 (Rage III), Dex 0 → 50 (Rapid Attacks II), Int 0 → 50 (Feeding Frenzy II); `minion.Dex` e
+`minion.Int` = 208, agora em `esperado` do caso real com o painel como fonte.
+
+O que continua aberto:
+
+- **Hipótese alternativa, não separada por teste:** base de 50 por atributo e supports fora da conta. Dá Dex 208,
+  Int 208 e o mesmo Strength. Reproduz-se com `squireSupportGemsGiveAttributes: false` + `squireBaseStr/Dex/Int: 50`.
+  O teste que separa: tirar um support de um atributo só (Rapid Attacks II) e reler o painel. Se Dexterity cair para
+  158, vale o padrão atual; se ficar em 208, vale a alternativa e o padrão volta.
+- **Strength:** o motor dá 1.162 com o Strength do jogador do PoB (637); o painel mostrou 1.210. Os 48 de diferença
+  não têm explicação medida (Strength do jogador na hora da captura não anotado). Nenhuma base foi criada para fechar
+  a conta.
+- **Level:** o painel mostrou 92 e a regra do motor é nível do jogador − 1 ("Squire is one level lower than you").
+  Sem o nível do jogador na hora da captura, a regra não mudou; fica só o registro.
+- **Life 1.722:** um ponto só. Não vira `squireBaseLife`: falta um segundo ponto (outro nível de gem ou outro
+  Strength) para separar a base do que o Strength e a Toughness dão.
+
+**2026-12-24, a build do poe.ninja com os rolls `{range}` lidos:** o motor dá ao jogador Strength 685 (a conta acima
+previa 685) e ao Squire Strength 1.210, Dexterity 208 e Intelligence 208, iguais ao painel. A diferença de 48 em Strength
+da build do XML antigo vinha do Strength do jogador (637), não do modelo do Squire. Jogador: Life 3.376 (jogo 3.389) e
+Energy Shield 384 (jogo 461). A página ainda tinha a importação anterior às variantes de nó; com o nó 61963 (30%
+increased Armour, Evasion and Energy Shield) a conta 256 x 1,8 dá 460,8. Falta reimportar para confirmar.
 
 ## 1. Fontes lidas
 
@@ -118,7 +163,7 @@ Outros parâmetros (todos [pendente de teste no jogo]; sem eles vale o padrão e
 | `squireRage` | sem ela conta 0 e avisa | Rage que o Squire mantém (0 a 30) |
 | `squireInfernalCryUptime` | sem ela nada é aplicado e avisa | % dos golpes da Sunder que saem fortalecidos pelo Infernal Cry (0 a 100) |
 | `squireSturdyAlly` | verdadeiro | falso = "Companions gain your Strength/Dexterity" não chega ao Squire |
-| `squireSupportGemsGiveAttributes` | falso | supports também contam em "per Socketed Gem" (ver 5.2) |
+| `squireSupportGemsGiveAttributes` | verdadeiro (desde 2026-12-24) | supports contam em "per Socketed Gem"; falso = só gems de skill (ver "Medições do autor" e 5.2) |
 
 ## 4. O que o motor já calcula
 
@@ -142,6 +187,32 @@ Outros parâmetros (todos [pendente de teste no jogo]; sem eles vale o padrão e
    sempre (`global_always_hit`) e tem bônus de crítico de base 30 + 70. Hipótese: vale se o Squire for um monstro-minion
    como os outros.
 
+### 4.1 `CombinedDPS` do Squire é por segundo (decisão do modelo, 2026-12-24)
+
+Defeito corrigido: `minion.CombinedDPS` saía igual a `AverageDamage` (o dano de um uso), não ao dano por segundo.
+
+A origem: a Sunder tem o stat `base_skill_show_average_damage_instead_of_dps`, que no PoB vira
+`skillData.showAverage`. Com ele o PoB monta o `CombinedDPS` a partir de `AverageDamage` e não soma o DoT
+(`Modules/CalcOffence.lua`: `baseDPS = output[(skillData.showAverage and "AverageDamage") or "TotalDPS"]`). A regra do
+PoB é **por skill**, não por ator: vale igual para o jogador e para um minion. O que foi medido no PoB 0.27.0:
+
+- skill de minion com a marca e **com** recarga (`CompanionBearSlam`, `FlameSliceFireDjinn`): a recarga desliga a
+  marca ("if output.Cooldown and skillFlags.selfCast ... then skillData.showAverage = false") e o `CombinedDPS` sai de
+  `TotalDPS` + DoT. O motor passou a fazer o mesmo nos minions comuns (casos `minion3-urso-slam-recarga` e
+  `minion3-djinn-flame-slice`);
+- skill de minion com a marca e **sem** recarga (`CompanionBearLeapImpact`): o `CombinedDPS` do PoB é o
+  `AverageDamage`. O motor segue o PoB (caso `minion3-urso-salto-sem-recarga`).
+
+A Sunder não tem recarga. Se o PoB calculasse o Squire, pela regra dele o `CombinedDPS` seria o dano de um uso. Como
+o PoB não calcula o Squire e o Squire usa a skill sem parar, o motor tira a marca nas skills dele e escreve
+`CombinedDPS` = (`TotalDPS` + `TotalDotDPS`) × cull × reserva. É uma escolha deste modelo, não uma conta conferida no
+PoB; o teste `squire_combined_dps_is_per_second` (`crates/calc-minion/tests/squire.rs`) a fixa. `AverageDamage`
+continua sendo o dano de um uso.
+
+Junto: o Infernal Cry do Squire saía sem tempo de uso (`Skill2:Speed` infinito), porque faltava ao minion o
+`WarcryCastTime` de base de 0,8 s que o PoB dá a todo ator (`calcs.initModDB`, `Modules/CalcSetup.lua`). Agora todo
+minion o tem (caso `minion3-brute-warcry`).
+
 ## 5. O caso real do autor
 
 `oracle/cases/50-minion-squire-real.json`, gerado por `tools/minion/make_squire_case.py`. Jogador: Duelist Knight 92
@@ -155,7 +226,9 @@ Trampletoe.
 |---|---|---|
 | `Level` | 91 | 92 − 1 |
 | `AttributesFromGemLevel` | 144 | 6 × 24, qualidade 0 |
-| `StrFromSocketedGems` | 100 | Sunder (só Str) +50, Infernal Cry (só Str) +50 |
+| `StrFromSocketedGems` | 150 | Sunder (só Str) +50, Infernal Cry (só Str) +50, Rage III (support, só Str) +50 |
+| `DexFromSocketedGems`, `IntFromSocketedGems` | 50, 50 | Rapid Attacks II (support, só Dex), Feeding Frenzy II (support, só Int) |
+| `Dex`, `Int` | 208, 208 | painel do Squire no jogo (2026-12-23): 144 + 14 + 50 |
 | `StrFromItems` | 231 | 21 (arma 1) + 12 + 24 (arma 2) + 12 + 14 (Crown of Eyes) + 24 + 100 (Irongrasp) + 24 (Blueflame) |
 | `DexFromItems`, `IntFromItems` | 14, 14 | "+14 to all Attributes" da Crown of Eyes |
 | `Toughness` | 104 | 7 nós de 12% + Nourishing Ally 20% ("Companions have N% increased maximum Life") |
@@ -163,17 +236,18 @@ Trampletoe.
 | `InfernalCryGainAsFire` | 58 | 48 (nível 19) + 0,5 × 20 de qualidade |
 | `SpellDamageAppliesToAttacks` | 100 | linha da Crown of Eyes, sem "at N% of their value" |
 
-Strength sem a base e sem o dono: 144 + 100 + 231 = **475**.
+Strength sem a base e sem o dono: 144 + 150 + 231 = **525**.
 
 ### 5.2 Hipóteses (o motor aplica; o jogo ainda não confirmou)
 
 1. **Sturdy Ally ("Companions gain your Strength") vale para o Squire.** Apoio: a skill tem os tipos Companion e
    CreatesCompanion; o PoB modela a linha como `StrengthAddedToCompanions` (soma o Strength do dono, `initMinionModDB`).
-   No PoB o jogador tem 637 de Strength: o Squire iria a 475 + 637 = **1112** (mais a base). O motor escreve
+   No PoB o jogador tem 637 de Strength: o Squire iria a 525 + 637 = **1162** (mais a base). O motor escreve
    `StrFromOwner` igual ao `Str` que ele calcula para o jogador (637 no caso real, igual ao PoB), e `minion.Str` sai
-   1112.
-2. **Só gems de skill contam em "per Socketed Gem".** Se os supports contarem, somam Str +50 (Rage III), Dex +50
-   (Rapid Attacks II) e Int +50 (Feeding Frenzy II). `squireSupportGemsGiveAttributes: true` liga isso.
+   1162.
+2. **Supports contam em "per Socketed Gem"** (padrão desde 2026-12-24, pelo painel do jogo): Str +50 (Rage III),
+   Dex +50 (Rapid Attacks II) e Int +50 (Feeding Frenzy II). A leitura alternativa (base de 50 por atributo, supports
+   fora) dá o mesmo painel e ainda não foi separada por teste; `squireSupportGemsGiveAttributes: false` desliga.
 3. **Linhas de Companion da árvore chegam ao Squire** (dano, resistências, velocidade de ataque, ganho como Chaos e
    Cold). Mesma base da hipótese 1.
 4. **Resistências com base de monstro 0 e teto 75:** Fire 30 (skill) + 30 (Unspoken Bond) + 12 (nó 63246) − 11 + 29 +
@@ -203,9 +277,9 @@ Strength sem a base e sem o dono: 144 + 100 + 231 = **475**.
 
 | Interação | Estado no motor | Conta à mão |
 |---|---|---|
-| Strength do Squire (Irongrasp +100) alimenta "5 to 10 Added Attack Fire Damage per 25 Strength" | entra no dano: um mod por arma, lendo o `Str` do Squire, só em ataques | por arma, floor(Str / 25) × (5 a 10): com 475 → 95 a 190; com 1112 → 220 a 440 |
+| Strength do Squire (Irongrasp +100) alimenta "5 to 10 Added Attack Fire Damage per 25 Strength" | entra no dano: um mod por arma, lendo o `Str` do Squire, só em ataques | por arma, floor(Str / 25) × (5 a 10): com 525 → 105 a 210; com 1162 → 230 a 460 |
 | Blueflame Bracers "100% of Fire Damage Converted to Cold Damage" | entra no dano (`FireDamageConvertToCold` 100) | todo o fogo acima vira Cold; "Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes" não tem tradução (`unmodelled`) |
-| Iron Will + Crown of Eyes ("Increases and Reductions to Spell damage also apply to Attacks") | **entra** (`squire::before_skills`, porta do bloco `SpellDamageAppliesToAttacks` de `CalcOffence.lua`): cada `increased Damage` de Spell do Squire ganha uma cópia para Attack; saídas `SpellDamageAppliesToAttacks` 100 e `SpellDamageModsCopiedToAttacks` 1 | floor(1112 / 2) = 556% increased Damage em ataques |
+| Iron Will + Crown of Eyes ("Increases and Reductions to Spell damage also apply to Attacks") | **entra** (`squire::before_skills`, porta do bloco `SpellDamageAppliesToAttacks` de `CalcOffence.lua`): cada `increased Damage` de Spell do Squire ganha uma cópia para Attack; saídas `SpellDamageAppliesToAttacks` 100 e `SpellDamageModsCopiedToAttacks` 1 | floor(1162 / 2) = 581% increased Damage em ataques |
 | Duas Morning Stars com Sunder | entra: `DualWielding`, `Weapon1:*`/`Weapon2:*` | dado da skill: `active_skill_damage_+%_final_while_dual_wielding` −30 e "hits with both weapons when dual wielding" |
 | Rage III (support) | **entra com `squireRage`**; sem a config conta 0 e avisa. O "10% increased Attack speed while not at maximum Rage" já vale | dado: `gain_x_rage_on_melee_hit` 5, `support_rage_attack_damage_+%_final` 0 (o support não tira dano); modelo do PoB: N% more Attack Damage com N de Rage |
 | Infernal Cry 19, 20% de qualidade | **gancho com `squireInfernalCryUptime`**: a parte Ataque ainda não calcula warcries (duração, cooldown, golpes fortalecidos por poder de monstro); sem a config nada é aplicado e avisa. A skill é calculada como skill 2 (`Skill2:Cooldown` 8.02) | dado: 58% do dano ganho como Fire nos golpes fortalecidos (`InfernalCryGainAsFire`) |
@@ -214,22 +288,24 @@ Strength sem a base e sem o dono: 144 + 100 + 231 = **475**.
 
 ### 5.4 O número de dano que sai hoje (saída do motor, sem gabarito)
 
-Com o caso real e o inimigo padrão do motor: Sunder do Squire com `AverageDamage` 49469 e `TotalDPS` 112537. **Não é
-um número conferido**: vale sob as hipóteses de 5.2, com base de Strength 0, as duas skills em 8 s, Rage 0 e Infernal
-Cry 0. Serve para ver o peso de cada peça (mesma conta, trocando uma coisa por vez; medido em 2026-12-23):
+Com o caso real e o inimigo padrão do motor: Sunder do Squire com `AverageDamage` 52670, `TotalDPS` 119819 e
+`CombinedDPS` 119819 (por segundo, ver 4.1). **Não é um número conferido**: vale sob as hipóteses de 5.2, com base de
+Strength 0, as duas skills em 8 s, Rage 0 e Infernal Cry 0. Serve para ver o peso de cada peça (mesma conta, trocando
+uma coisa por vez; medido em 2026-12-24, com os supports contando nos atributos):
 
 | Troca | `TotalDPS` |
 |---|---|
-| caso real | 112537 |
-| `squireSkillsUsedRecently: 1` | 96258 |
-| `squireRage: 15` | 129638 |
-| `squireRage: 30` (perde os 10% de velocidade do Rage III) | 137395 |
-| `squireInfernalCryUptime: 50` | 130334 |
-| `squireInfernalCryUptime: 100` | 148131 |
-| `squireRage: 30` e `squireInfernalCryUptime: 100` | 180719 |
-| `squireBaseStr: 100` | 127321 |
-| sem a linha da Crown of Eyes (ou sem Iron Will) | 45526 |
-| `squireSturdyAlly: false` (Strength 475) | 39674 |
+| caso real | 119819 |
+| `squireSkillsUsedRecently: 1` | 102500 |
+| `squireRage: 15` | 138012 |
+| `squireRage: 30` (perde os 10% de velocidade do Rage III) | 146261 |
+| `squireInfernalCryUptime: 50` | 138798 |
+| `squireInfernalCryUptime: 100` | 157777 |
+| `squireRage: 30` e `squireInfernalCryUptime: 100` | 192463 |
+| `squireBaseStr: 100` | 135044 |
+| sem a linha da Crown of Eyes (ou sem Iron Will) | 47233 |
+| `squireSupportGemsGiveAttributes: false` (Strength 1112) | 112537 |
+| `squireSturdyAlly: false` (Strength 525) | 44172 |
 
 ## 6. O que medir no jogo
 

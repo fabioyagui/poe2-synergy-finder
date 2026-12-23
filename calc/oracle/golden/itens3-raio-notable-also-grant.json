@@ -1,0 +1,95 @@
+{
+ "build": {
+  "class": "Monk",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nWrapped Quarterstaff\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Jewel 32671",
+    "text": "Rarity: Rare\nTeste Raio\nTime-Lost Emerald\n--------\nRadius: Large\n--------\nItem Level: 80\n--------\nNotable Passive Skills in Radius also grant +7% to Fire Resistance\nNotable Passive Skills in Radius also grant 2% increased Attack Speed with Quarterstaves\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "passives": [
+   10364,
+   55342,
+   17248,
+   53960,
+   8975,
+   61196,
+   56045,
+   11604,
+   29408,
+   31888,
+   34300,
+   32671,
+   13419,
+   38676,
+   62841,
+   17367,
+   21713,
+   52765,
+   45481,
+   630,
+   14958,
+   27910,
+   12761,
+   13367,
+   50588,
+   17548,
+   53938,
+   64056,
+   6010,
+   38969,
+   36931
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 13,
+      "name": "Falling Thunder",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 0,
+  "AverageDamage": 46.396093390244,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "CritChance": 9.8,
+  "CritMultiplier": 2.9,
+  "Dex": 11,
+  "EnergyShield": 0,
+  "Evasion": 10,
+  "FireResist": -32,
+  "HitChance": 98,
+  "Int": 11,
+  "Life": 750,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -60,
+  "Mana": 292,
+  "ManaCost": 32,
+  "ManaRegenRecovery": 16.4,
+  "Speed": 0.9072,
+  "Spirit": 0,
+  "Str": 7,
+  "TotalDPS": 42.090535923629
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

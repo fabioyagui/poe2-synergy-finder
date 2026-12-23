@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Warrior",
+  "items": [
+   {
+    "slot": "Gloves",
+    "text": "Rarity: RARE\nCataclysm Fingers\nTitan Mitts\nArmour: 268\nUnique ID: c0eb309cbb1b0019e22865032204e861997facd6f6478adad455fdd6952ca1c9\nCrafted: true\nPrefix: {range:0.4}LocalIncreasedPhysicalDamageReductionRating4\nPrefix: {range:0,0.5}AddedColdDamage5\nPrefix: {range:1,0.2}AddedFireDamage6\nSuffix: {range:0.867}ManaLeech3\nSuffix: {range:0.75}LightningResist7\nSuffix: {range:0}IncreasedAttackSpeed3\nItem Level: 76\nQuality: 20\nSockets: S\nRune: Greater Robust Rune\nLevelReq: 54\nImplicits: 3\n{enchant}{rune}Bonded: +20 to maximum Life\n{enchant}{rune}Bonded: +20 to maximum Mana\n{enchant}{rune}+12 to Strength\n{tags:defences,armour}{prefix}{range:0.4}+(78-98) to Armour\n{tags:elemental_damage,damage,elemental,fire,attack}{prefix}Adds 16 to 22 Fire damage to Attacks\n{tags:elemental_damage,damage,elemental,cold,attack}{prefix}Adds 9 to 16 Cold damage to Attacks\n{tags:attack,speed}{suffix}{range:0}(11-13)% increased Attack Speed\n{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}{suffix}{range:0.75}+(36-40)% to Lightning Resistance\n{tags:resource,mana,physical,attack}{suffix}{range:0.866667}Leech (6-6.9)% of Physical Attack Damage as Mana\n"
+   }
+  ],
+  "level": 85
+ },
+ "fields": {
+  "Armour": 268,
+  "BlockChance": 0,
+  "ChaosResist": 0,
+  "ColdResist": -60,
+  "Dex": 7,
+  "EnergyShield": 0,
+  "Evasion": 7,
+  "FireResist": -60,
+  "Int": 7,
+  "Life": 1090,
+  "LifeRegenRecovery": 0,
+  "LightningResist": -21,
+  "Mana": 384,
+  "Spirit": 0,
+  "Str": 27,
+  "StunThreshold": 1090
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

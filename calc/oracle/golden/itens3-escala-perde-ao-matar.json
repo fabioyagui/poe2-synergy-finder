@@ -1,0 +1,45 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 80\n"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: Rare\nTeste Anel\nIron Ring\n--------\nItem Level: 80\n--------\nLose 2% of maximum Life on Kill\n"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 9,
+      "name": "Armour Breaker",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "EnergyShield": 0,
+  "EnergyShieldOnKill": 0,
+  "Life": 766,
+  "LifeOnKill": -15,
+  "Mana": 284,
+  "ManaOnKill": 0
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}
