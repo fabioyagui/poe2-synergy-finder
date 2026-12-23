@@ -384,6 +384,14 @@ fn infer_runes(data: &GameData, item: &ParsedItem, broad: Option<&str>, specific
     runes
 }
 
+/// Os encaixes do item para quem edita: tipos aceitos (geral, específico; as chaves de `runes[..].slots`) e as runas
+/// que estão nele, pelos nomes de `Rune:` ou descobertas pelas linhas `(rune)`. `None` ou falta = encaixe vazio.
+pub fn socket_info(data: &GameData, item: &ParsedItem) -> (Vec<String>, Vec<String>) {
+    let (broad, specific) = augment_types(item);
+    let runes = if item.runes.is_empty() { infer_runes(data, item, broad, &specific) } else { item.runes.clone() };
+    (broad.map(str::to_string).into_iter().chain([specific]).collect(), runes)
+}
+
 /// As linhas de mod do item que valem. As de runa saem dos dados das runas (`ItemClass:UpdateRunes`): pelos nomes
 /// de `Rune:` (formato do PoB) ou pelas runas descobertas nas linhas `(rune)` (texto do jogo). Sem nenhuma runa
 /// reconhecida valem as linhas `(rune)` do texto. As `Bonded` vêm marcadas; quem chama decide se valem.

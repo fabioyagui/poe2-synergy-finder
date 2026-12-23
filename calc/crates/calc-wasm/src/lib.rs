@@ -170,7 +170,7 @@ impl Session {
     /// Como o motor lê o texto de um item num slot: base, propriedades calculadas e cada linha (modelada ou não).
     /// Sem `CanUseBonded`: as linhas Bonded aparecem como inativas.
     pub fn inspect_item(&self, slot: &str, text: &str, level: u32) -> Result<Value, String> {
-        use calc_items::{item_stats, parse_item, translate, DAMAGE_TYPES};
+        use calc_items::{item_stats, parse_item, socket_info, translate, DAMAGE_TYPES};
         let data = &self.data;
         let item = parse_item(data, text)?;
         let base = &item.base;
@@ -195,6 +195,7 @@ impl Session {
                        "state": state, "note": note.filter(|n| n != &l.text)})
             })
             .collect();
+        let (socket_types, socketed) = socket_info(data, &item);
         let weapon = stats.weapon.as_ref().map(|w| {
             let damage: serde_json::Map<String, Value> = DAMAGE_TYPES
                 .iter()
@@ -214,6 +215,7 @@ impl Session {
             "tied_bases": item.tied_bases.iter().map(|b| b.id.clone()).collect::<Vec<_>>(),
             "quality": item.quality, "corrupted": item.corrupted, "item_level": item.item_level,
             "sockets": item.socket_count, "runes": item.runes,
+            "socketed": socketed, "socket_types": socket_types, "socket_limit": base.socket_limit,
             "weapon": weapon, "armour": armour, "spirit": stats.spirit,
             "lines": lines,
             "mods": stats.mods.iter().map(|m| json!({"stat": m.stat.name(), "kind": m.kind, "value": m.value,

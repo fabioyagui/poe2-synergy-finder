@@ -89,3 +89,10 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
 Teclado: `/` vai para a busca (da árvore, ou dos campos em "Todos"), `Esc` fecha o detalhamento ou a busca de gems,
 setas e Enter escolhem na busca; na árvore, setas movem, `+`/`-` dão zoom, `0` enquadra, Enter aloca ou desaloca o
 nó em destaque, `Ctrl+Z` desfaz e `Ctrl+Y` (ou `Ctrl+Shift+Z`) refaz.
+
+## Equipamento
+
+`js/gear.js` (tela) e `js/sockets.js` (reescreve o texto do item: sockets, runas, rolls, variante). O item continua sendo
+texto na build. O catálogo vem de `data/index/gear.json` (`tools/build_index.py`), com a arte de
+`tools/items/item_art.json` (refazer com `python tools/items/build_art.py` quando sair patch). As imagens são pedidas a
+image.ggpk.exposed; sem internet aparece o nome do item. "Ordenar por ganho" recalcula a build com cada opção.

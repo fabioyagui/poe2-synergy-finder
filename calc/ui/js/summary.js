@@ -17,7 +17,7 @@ export function fmt(value, format) {
   }
 }
 
-function deltaText(now, before, format) {
+export function deltaText(now, before, format) {
   const d = now - before;
   if (!d) return null;
   const scale = format === 'mult' ? 100 : 1;

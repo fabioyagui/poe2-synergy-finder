@@ -5,10 +5,13 @@
 - tree.json: posição, tipo, texto e ligações dos nós da árvore, a partir do TreeData/1_0/tree.json do PoB
   (caminho em ../../data/pob/engine_config.json, chave pob_src_path). A geometria de órbita e de arco é a de
   Classes/PassiveTree.lua (ProcessNode, BuildConnector), PoB, licença MIT.
+- gear.json: bases, runas e uniques com a arte (tools/items/item_art.json) para a vista Equipamento. O texto dos
+  uniques é o de Data/Uniques/*.lua do PoB na versão atual; os rolls ficam como faixa (o motor usa o meio).
 """
 import json
 import math
 import pathlib
+import re
 import sys
 
 TREE_VERSION = "1_0"
@@ -153,6 +156,71 @@ def tree_index(gamedata, finder_root):
     }
 
 
+def unique_text(raw):
+    """Texto de Data/Uniques na versão atual: fica só a última `Version:`; a escolha de `Variant:` continua no texto."""
+    lines = [x.strip() for x in raw.strip().splitlines() if x.strip()]
+    versions = sum(x.startswith("Version: ") for x in lines)
+    chosen = next((int(x.split(": ")[1]) for x in lines if re.fullmatch(r"Selected Version: \d+", x)), versions)
+    groups = {g for x in lines for g in re.findall(r"\{group:([^}]*)\}", x)}
+    out, implicits, at = [], None, 0
+    for line in lines:
+        if line.startswith(("Version: ", "Selected Version: ", "League: ", "Source: ", "Selected Variant Group: ")):
+            continue
+        if line.startswith("Implicits: "):
+            implicits, at = int(line.split(": ")[1]), len(out)
+            out.append(line)
+            continue
+        m = re.search(r"\{version:([^}]*)\}", line)
+        keep = not m or str(chosen) in m[1].split(",")
+        if implicits is not None and implicits > 0:  # a linha está entre as implícitas contadas no cabeçalho
+            implicits -= 1
+            if not keep:
+                out[at] = f"Implicits: {int(out[at].split(': ')[1]) - 1}"
+        if keep:
+            line = re.sub(r"\{(version|tags):[^}]*\}", "", line)
+            out.append(re.sub(r"\{group:[^}]*\}", "", line) if len(groups) == 1 else line)
+    return "Rarity: UNIQUE\n" + "\n".join(out) + "\n"
+
+
+def gear_index(gamedata, finder_root):
+    cfg = json.loads((finder_root / "data" / "pob" / "engine_config.json").read_text(encoding="utf-8"))
+    art = json.loads((finder_root / "calc" / "tools" / "items" / "item_art.json").read_text(encoding="utf-8"))
+    src = json.loads((gamedata / "items.json").read_text(encoding="utf-8"))
+    bases = {}
+    for b in src["bases"].values():
+        if b["name"] in bases and b.get("hidden"):
+            continue
+        row = {"n": b["name"], "t": b["type"], "a": art["bases"].get(b["name"])}
+        for key, name in (("s", "sub_type"), ("l", "socket_limit"), ("h", "hidden")):
+            if b.get(name):
+                row[key] = b[name]
+        req = b.get("req") or {}
+        if req.get("level"):
+            row["r"] = req["level"]
+        row["q"] = [req.get("str") or 0, req.get("dex") or 0, req.get("int") or 0]
+        bases[b["name"]] = row
+    old = src.get("renamed_bases") or {}
+    uniques, lost = [], []
+    folder = pathlib.Path(cfg["pob_src_path"]) / "Data" / "Uniques"
+    for file in sorted(folder.glob("*.lua")):
+        for raw in re.findall(r"\[\[(.*?)\]\]", file.read_text(encoding="utf-8"), re.S):
+            text = unique_text(raw)
+            lines = text.splitlines()
+            # A base pode mudar com a variante: vale a da última, a mesma que o motor escolhe.
+            found = [n for n in (re.sub(r"^\{[^}]*\}", "", x) for x in lines[2:12]) if old.get(n, n) in bases]
+            base = found[-1] if found else None
+            if not base:
+                lost.append(lines[1])
+                continue
+            uniques.append({"n": lines[1], "b": old.get(base, base), "x": text, "a": art["uniques"].get(lines[1])})
+    if lost:
+        print(f"uniques sem base conhecida, fora do catálogo: {', '.join(lost)}", file=sys.stderr)
+    runes = [{"n": r["name"], "a": art["runes"].get(r["name"]),
+              "s": {t: {"l": s["lines"], "b": (s.get("bonded") or {}).get("lines") or [], "k": s["kind"], "r": s.get("level_req") or 0}
+                    for t, s in r["slots"].items()}} for r in src["runes"].values()]
+    return {"bases": sorted(bases.values(), key=lambda b: (b["t"], b.get("r", 0), b["n"])), "uniques": uniques, "runes": runes}
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
@@ -166,6 +234,10 @@ def main():
         sizes["tree.json"] = write(out / "tree.json", tree_index(gamedata, finder_root))
     except (OSError, KeyError) as e:
         print(f"árvore: sem índice ({e}); a vista Árvore não aparece", file=sys.stderr)
+    try:
+        sizes["gear.json"] = write(out / "gear.json", gear_index(gamedata, finder_root))
+    except (OSError, KeyError) as e:
+        print(f"equipamento: sem índice ({e}); a vista Equipamento não aparece", file=sys.stderr)
     for name, size in sizes.items():
         print(f"indice {name}: {size} bytes")
 

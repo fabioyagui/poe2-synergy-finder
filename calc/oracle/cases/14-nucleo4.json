@@ -346,5 +346,107 @@
    "FireResist",
    "FireDamageReduction"
   ]
+ },
+ {
+  "name": "nucleo4-tela-um-socket",
+  "nota": "texto que a vista Equipamento escreve ao mexer nos sockets",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: UNIQUE\nBrutus' Lead Sprinkler\nMorning Star\nQuality: 20\nSockets: S\nRune: Greater Iron Rune\nImplicits: 0\n(80-120)% increased Physical Damage\n+(15-25) to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Sunder",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed"
+  ]
+ },
+ {
+  "name": "nucleo4-tela-socket-a-mais-vazio",
+  "nota": "texto que a vista Equipamento escreve ao mexer nos sockets",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: UNIQUE\nBrutus' Lead Sprinkler\nMorning Star\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: None\nImplicits: 0\n(80-120)% increased Physical Damage\n+(15-25) to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Sunder",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed"
+  ]
+ },
+ {
+  "name": "nucleo4-tela-tres-sockets",
+  "nota": "texto que a vista Equipamento escreve ao mexer nos sockets",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: UNIQUE\nBrutus' Lead Sprinkler\nMorning Star\nQuality: 20\nSockets: S S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nRune: Greater Robust Rune\nImplicits: 0\n(80-120)% increased Physical Damage\n+(15-25) to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength"
+    }
+   ],
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Sunder",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed"
+  ]
  }
 ]

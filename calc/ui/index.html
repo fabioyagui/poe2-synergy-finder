@@ -23,6 +23,7 @@
   </div>
   <nav class="views" aria-label="Vistas">
     <button type="button" data-view="calc" aria-current="page">Calculadora</button>
+    <button type="button" data-view="gear" id="gearTab" hidden>Equipamento</button>
     <button type="button" data-view="tree" id="treeTab" hidden>Árvore</button>
     <button type="button" data-view="gabarito">Gabarito</button>
   </nav>
@@ -136,6 +137,8 @@
   <aside class="pane detail" id="detail" aria-labelledby="detailTitle"></aside>
 </main>
 
+<main id="viewGear" class="gear" hidden></main>
+
 <main id="viewTree" class="tree" hidden></main>
 
 <main id="viewGabarito" class="gabarito" hidden></main>
@@ -205,6 +208,18 @@
       <button type="button" id="itemApply" class="primary">Usar neste slot</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="pickDialog" class="wide pick-dialog" aria-labelledby="pickTitle">
+  <div class="dialog-form">
+    <div class="pick-head">
+      <h2 id="pickTitle"></h2>
+      <button type="button" id="pickClose" class="ghost icon" aria-label="Fechar">×</button>
+    </div>
+    <div id="pickTools" class="pick-tools"></div>
+    <p id="pickNote" class="hint" aria-live="polite"></p>
+    <div id="pickGrid" class="pick-grid"></div>
+  </div>
 </dialog>
 
 <script type="module" src="js/main.js"></script>

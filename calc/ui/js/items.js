@@ -95,7 +95,7 @@ async function inspect() {
   }
 }
 
-function open(items, slot, level, redraw, who) {
+export function open(items, slot, level, redraw, who) {
   target = { items, slot, level, redraw };
   const current = items.find((i) => i.slot === slot);
   $('itemDialogTitle').textContent = `${slot}${who ? ` · ${who}` : ''}`;

@@ -8,6 +8,7 @@ import { state, hooks, blankBuild, normalise, engineBuild, describe } from './st
 import { drawSummary } from './summary.js';
 import * as skills from './skills.js';
 import * as items from './items.js';
+import * as gearView from './gear.js';
 import { drawConfig } from './config.js';
 import * as treeView from './tree.js';
 import * as exporter from './export.js';
@@ -210,6 +211,7 @@ function useBuild(raw, origin, warnings = []) {
   $('buildStatus').textContent = `${origin}: ${describe(state.build)}.`;
   changed();
   treeView.refresh(true);
+  gearView.reset();
 }
 
 // ---------- cálculo ----------
@@ -449,6 +451,7 @@ function draw() {
   drawProblems();
   // As marcas "N fora" dos slots vêm do resultado: refaz a lista depois do cálculo (sem roubar o foco de quem está nela).
   if (!$('itemsEditor').contains(document.activeElement)) drawItems();
+  gearView.refresh();
 
   const main = state.resultView === 'main';
   const comparing = state.resultView === 'compare';
@@ -656,10 +659,13 @@ function showView(view) {
     else b.removeAttribute('aria-current');
   }
   $('viewCalc').hidden = view !== 'calc';
+  $('viewGear').hidden = view !== 'gear';
   $('viewTree').hidden = view !== 'tree';
   $('viewGabarito').hidden = view !== 'gabarito';
   if (view === 'gabarito') showGabarito($('viewGabarito'));
   if (view === 'tree') treeView.showTree($('viewTree'));
+  if (view === 'gear') gearView.show($('viewGear'));
+  if (view === 'calc') { drawItems(); drawCompanions(); }
   try { history.replaceState(null, '', view === 'calc' ? location.pathname : `#${view}`); } catch { /* arquivo local */ }
 }
 
@@ -736,6 +742,7 @@ function wire() {
   });
   items.wire();
   exporter.wire();
+  gearView.wire();
   $('secItems').addEventListener('toggle', () => { if ($('secItems').open) drawItems(); });
 
   $('importPob').addEventListener('click', () => openImport('a'));
@@ -837,6 +844,8 @@ async function main() {
     classes = await engineHost.classes();
     const hasTree = engineHost.hasIndex('tree');
     $('treeTab').hidden = !hasTree;
+    const hasGear = engineHost.hasIndex('gear');
+    $('gearTab').hidden = !hasGear;
     $('treeRow').hidden = !hasTree;
     drawForm();
     await recalc();
@@ -846,6 +855,7 @@ async function main() {
     draw();
     if (location.hash === '#gabarito') showView('gabarito');
     if (location.hash === '#tree' && hasTree) showView('tree');
+    if (location.hash === '#gear' && hasGear) showView('gear');
   } catch (e) {
     $('timing').textContent = 'motor não carregou';
     $('calcError').hidden = false;

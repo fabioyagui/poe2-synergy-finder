@@ -1,0 +1,34 @@
+{
+ "build": {
+  "ascendancy": "Knight",
+  "class": "Duelist",
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: UNIQUE\nBrutus' Lead Sprinkler\nMorning Star\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: None\nImplicits: 0\n(80-120)% increased Physical Damage\n+(15-25) to Strength\n5 to 10 Added Attack Fire Damage per 25 Strength"
+   }
+  ],
+  "level": 80,
+  "passives": [],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Sunder",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 175.85863117162,
+  "Life": 1038,
+  "Speed": 0.69408740359897,
+  "Str": 31,
+  "TotalDPS": 122.06126071038
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

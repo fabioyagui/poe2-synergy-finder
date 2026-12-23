@@ -11,7 +11,7 @@ mod range;
 mod requirements;
 mod text;
 
-pub use build::{item_stats, translate, ArmourData, CharmData, FlaskData, ItemModifier, ItemStats, WeaponData, DAMAGE_TYPES};
+pub use build::{item_stats, socket_info, translate, ArmourData, CharmData, FlaskData, ItemModifier, ItemStats, WeaponData, DAMAGE_TYPES};
 pub use parse::{parse_item, LineKind, ModLine, ParsedItem, Reported, DEFAULT_AFFIX_RANGE, DEFAULT_ITEM_QUALITY};
 pub use range::{apply_range, has_range, is_zero_value_line, lua_number};
 pub use text::{antonym, exact_key, template_of};
