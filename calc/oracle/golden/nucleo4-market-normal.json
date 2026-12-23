@@ -1,0 +1,24 @@
+{
+ "build": {
+  "ascendancy": "Knight",
+  "class": "Duelist",
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\nRequires: Level 60\n--------\nItem Level: 80\n--------\n+25% to Cold Resistance (implicit)\n--------\n+80 to maximum Life\n+30 to Strength (crafted)\n+35% to Fire Resistance (desecrated)\n+20% to Lightning Resistance (fractured)\n--------\nNote: ~b/o 5 divine\n"
+   }
+  ],
+  "level": 80,
+  "passives": [],
+  "skills": []
+ },
+ "fields": {
+  "ColdResist": -35,
+  "FireResist": -25,
+  "Life": 1138,
+  "LightningResist": -40,
+  "Str": 41
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

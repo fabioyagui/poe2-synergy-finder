@@ -6,7 +6,7 @@ import * as engineHost from './engine.js';
 import * as itemEditor from './items.js';
 import { drawGroups } from './skills.js';
 import { fmt, deltaText } from './summary.js';
-import { withSockets, rolls, rollText, withRoll, variants, withVariant } from './sockets.js';
+import { withSockets, withQuality, rolls, rollText, withRoll, variants, withVariant } from './sockets.js';
 
 const ART = 'https://image.ggpk.exposed/poe2/Art/';
 const MAX_SOCKETS = 6; // o teto do campo de sockets do PoB (ItemsTab.lua)
@@ -257,7 +257,7 @@ function sidePanel() {
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'primary', onclick: () => pickItem(who, picked) }, item ? 'Trocar' : 'Escolher item'),
         h('button', { type: 'button', onclick: paste }, item ? 'Editar texto' : 'Colar texto'))),
-    item ? card(r, item.text) : h('p', { class: 'hint' }, 'Vazio. Escolha no catálogo, ou copie o item no jogo com Ctrl+C e aperte Ctrl+V aqui.'),
+    item ? card(r, item.text) : h('p', { class: 'hint' }, 'Vazio. Escolha no catálogo, ou copie um item no jogo ou no market e aperte Ctrl+V nesta tela.'),
     item && canSocket(r) ? socketEditor(who, picked, item, r) : null,
     item ? rollEditor(who, picked, item) : null,
     item ? h('div', { class: 'actions' },
@@ -307,7 +307,7 @@ function draw() {
   fill(root,
     h('section', { class: 'g-stage' },
       h('div', { class: 'g-row' }, h('div', { class: 'seg', role: 'tablist', 'aria-label': 'De quem é o equipamento' }, tab('player', state.build.ascendancy || state.build.class), tab('squire', 'Squire')),
-        h('span', { class: 'hint' }, 'Clique para ver, duplo clique para trocar.')),
+        h('button', { type: 'button', class: 'primary', onclick: () => openTrial() }, 'Testar item do market')),
       who === 'squire' && !c
         ? h('div', { class: 'empty' }, h('p', {}, 'Esta build não tem Squire.'), h('button', { type: 'button', class: 'primary', onclick: addSquire }, 'Adicionar Summon Squire'))
         : [doll(), who === 'squire' ? squirePanel(c) : null]),
@@ -412,6 +412,135 @@ function pickItem(actor, slot) {
   openPicker(`${slot}${actor === 'squire' ? ' · Squire' : ''}`, 'Uniques entram com os rolls no meio da faixa; ajuste depois. O motor não confere se você cumpre os requisitos.', actor, slot, [...uniques, ...bases], [['u', `Uniques (${uniques.length})`], ['b', `Bases (${bases.length})`]]);
 }
 
+// ---------- item do market: comparar antes de trocar ----------
+
+const TWO_HANDED = ['Two Hand Mace', 'Two Hand Sword', 'Two Hand Axe', 'Bow', 'Crossbow', 'Staff', 'Talisman'];
+const TRIAL_FIELDS = {
+  player: [...PLAYER_ROWS, { field: 'CombinedDPS', label: 'Combined DPS', format: 'dec' }],
+  squire: SQUIRE_ROWS,
+};
+let trialSeq = 0;
+
+const typeIn = (actor, slot) => {
+  const item = itemAt(actor, slot);
+  const r = item && read(slot, item.text);
+  return r && r.base ? r.base.type : null;
+};
+
+/** Onde o item cabe: [{ actor, slot, drop }]. `drop` = a outra mão, que uma arma de duas mãos esvazia. */
+function places(type) {
+  const out = [];
+  const suffix = state.build.config.useSecondWeaponSet ? ' Swap' : '';
+  const allocated = new Set(state.build.passives);
+  const wear = ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Belt', 'Ring 1', 'Ring 2'];
+  if (itemAt('player', 'Ring 3')) wear.push('Ring 3');
+  const player = [`Weapon 1${suffix}`, `Weapon 2${suffix}`, ...wear, 'Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3', ...(sockets || []).filter((id) => allocated.has(id)).map((id) => `Jewel ${id}`)];
+  for (const [actor, slots] of [['player', player], ['squire', squire() ? itemEditor.COMPANION_SLOTS : []]]) {
+    for (const slot of slots) {
+      if (!typesOf(slot).includes(type)) continue;
+      const hand = /^Weapon ([12])(.*)$/.exec(slot);
+      if (!hand) { out.push({ actor, slot }); continue; }
+      const other = `Weapon ${hand[1] === '1' ? 2 : 1}${hand[2]}`;
+      const otherType = typeIn(actor, other);
+      const big = TWO_HANDED.includes(type);
+      // Quem já usa arma de duas mãos junto de outra peça tem o efeito que permite isso.
+      const main = typeIn(actor, `Weapon 1${hand[2]}`);
+      const allowed = TWO_HANDED.includes(main) && Boolean(typeIn(actor, `Weapon 2${hand[2]}`)) && !['Bow', 'Crossbow'].includes(main);
+      if (hand[1] === '2' && big && !allowed) continue;
+      if (type === 'Quiver' && otherType !== 'Bow') continue;
+      const clash = hand[1] === '1' ? (big && !allowed && otherType && !(type === 'Bow' && otherType === 'Quiver')) || (otherType === 'Quiver' && type !== 'Bow') : otherType && TWO_HANDED.includes(otherType) && !allowed && type !== 'Quiver';
+      out.push({ actor, slot, drop: clash ? other : null });
+    }
+  }
+  return out.sort((a, b) => (b.actor === who) - (a.actor === who)); // primeiro quem está aberto na tela
+}
+
+/** O texto para testar num lugar; `fair` copia as runas e a qualidade da peça que sai (item corrompido não muda). */
+function trialText(text, r, place, fair) {
+  const old = itemAt(place.actor, place.slot);
+  const was = old && read(place.slot, old.text);
+  if (!fair || !was || was.error || r.corrupted) return text;
+  let out = text;
+  if (r.sockets && !unknownRunes(was, old.text)) out = withSockets(out, socketed(r).map((n, i) => socketed(was)[i] || n));
+  if ((r.weapon || r.armour) && was.quality > (r.quality || 0)) out = withQuality(out, was.quality);
+  return out;
+}
+
+function putIn(build, place, text) {
+  const owner = place.actor === 'squire' ? build.companions.find((c) => /squire/i.test(c.skill)) : build;
+  owner.items = owner.items.filter((i) => i.slot !== place.slot && i.slot !== place.drop);
+  owner.items.push({ slot: place.slot, text });
+}
+
+function changes(before, after, actor) {
+  const a = outputOf(before, actor) || {};
+  const b = outputOf(after, actor) || {};
+  return TRIAL_FIELDS[actor].filter((f) => a[f.field] !== b[f.field] && (a[f.field] !== undefined || b[f.field] !== undefined)
+    && !(f.field === 'CombinedDPS' && Math.abs((a.CombinedDPS || 0) - (a.TotalDPS || 0)) < 1 && Math.abs((b.CombinedDPS || 0) - (b.TotalDPS || 0)) < 1)).map((f) => {
+    const x = a[f.field];
+    const y = b[f.field];
+    if (x === undefined || y === undefined) return h('li', {}, h('span', {}, f.label), h('b', { class: 'muted' }, y === undefined ? 'deixa de ser calculado' : fmt(y, f.format)));
+    const d = deltaText(y, x, f.format);
+    return d ? h('li', {}, h('span', {}, f.label), h('span', { class: 'muted' }, `${fmt(x, f.format)} → ${fmt(y, f.format)}`), h('b', { class: y > x ? 'up' : 'down' }, d)) : null;
+  }).filter(Boolean);
+}
+
+function trial() {
+  const mine = ++trialSeq;
+  const out = $('trialResult');
+  const text = `${$('trialText').value.replace(/\r\n/g, '\n').trim()}\n`;
+  if (!text.trim()) { fill(out, h('p', { class: 'hint' }, 'No market, use o botão de copiar do item; no jogo, Ctrl+C com o mouse sobre ele. Depois cole aqui.')); return; }
+  const engine = hooks.engine();
+  let r;
+  try { r = JSON.parse(engine.inspect_item('Weapon 1', text, state.build.level)); } catch (e) {
+    fill(out, h('p', { class: 'error-text' }, `Não li este texto como item: ${e.message || e}`));
+    return;
+  }
+  const spots = places(r.base.type);
+  const missing = r.lines.filter((l) => l.state === 'unmodelled').length;
+  const price = /^Note:\s*(?:~(?:b\/o|price)\s*)?(.+)$/m.exec(text);
+  const build = engineBuild();
+  const run = (b) => JSON.parse(engine.calculate(JSON.stringify(b), 1));
+  const before = run(build);
+  const fair = $('trialFair').checked;
+  const cards = spots.map((place) => {
+    const old = itemAt(place.actor, place.slot);
+    const mineText = trialText(text, r, place, fair);
+    const copy = JSON.parse(JSON.stringify(build));
+    putIn(copy, place, mineText);
+    let after;
+    try { after = run(copy); } catch (e) { return h('section', { class: 'g-panel' }, h('p', { class: 'error-text' }, `${place.slot}: ${e.message || e}`)); }
+    const name = place.actor === 'squire' ? 'Squire' : state.build.ascendancy || state.build.class;
+    const own = changes(before, after, 'player');
+    const his = squire() ? changes(before, after, 'squire') : [];
+    return h('section', { class: 'g-panel' },
+      h('div', { class: 'g-row' }, h('h3', {}, `${name} · ${place.slot.replace(' Swap', ' (conjunto 2)')}`),
+        h('button', { type: 'button', class: 'primary', onclick: () => {
+          const list = listOf(place.actor);
+          if (place.drop) { const at = list.findIndex((i) => i.slot === place.drop); if (at >= 0) list.splice(at, 1); }
+          who = place.actor; picked = place.slot;
+          $('trialDialog').close();
+          put(place.actor, place.slot, mineText);
+        } }, 'Usar aqui')),
+      h('p', { class: 'hint' }, old ? `No lugar de ${itemEditor.headOf(old.text).name}${place.drop ? `, e sem a ${place.drop} (arma de duas mãos)` : ''}.` : 'Slot vazio hoje.'),
+      own.length || his.length ? null : h('p', {}, 'Nenhum dos números acompanhados muda.'),
+      own.length ? [h('h4', { class: 'eyebrow' }, 'Você'), h('ul', { class: 'g-changes' }, own)] : null,
+      his.length ? [h('h4', { class: 'eyebrow' }, 'Squire'), h('ul', { class: 'g-changes' }, his)] : null);
+  });
+  if (mine !== trialSeq) return;
+  fill(out,
+    h('div', { class: 'g-trial-item' }, card(r, text), price ? h('p', { class: 'chip' }, `Preço: ${price[1]}`) : null,
+      missing ? h('p', { class: 'hint warn-text' }, `${missing} linha${missing > 1 ? 's' : ''} deste item não entra${missing > 1 ? 'm' : ''} no cálculo: o ganho real pode ser diferente.`) : null),
+    h('div', { class: 'g-trial-cards' }, cards.length ? cards : h('p', { class: 'hint' }, `Nenhum slot livre para ${r.base.type} nesta build.`)));
+}
+
+function openTrial(text = '') {
+  $('trialText').value = text;
+  if (!$('trialDialog').open) $('trialDialog').showModal();
+  if (!text) $('trialText').focus();
+  trial();
+}
+
 // ---------- ligação com a página ----------
 
 /** Depois de cada cálculo. */
@@ -451,12 +580,16 @@ export function wire() {
   $('pickClose').addEventListener('click', () => $('pickDialog').close());
   $('pickDialog').addEventListener('click', (e) => { if (e.target === $('pickDialog')) $('pickDialog').close(); });
   $('pickDialog').addEventListener('close', () => { job += 1; });
-  // Ctrl+V com a vista aberta: o texto copiado no jogo vai para o slot escolhido.
+  $('trialClose').addEventListener('click', () => $('trialDialog').close());
+  let timer = 0;
+  $('trialText').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(trial, 150); });
+  $('trialFair').addEventListener('change', trial);
+  // Ctrl+V com a vista aberta: compara o item copiado (do jogo ou do market) com o que está em uso, sem trocar nada.
   document.addEventListener('paste', (e) => {
     if (!isOpen() || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const text = e.clipboardData.getData('text');
-    if (!/^(Item Class|Rarity):/m.test(text) || (who === 'squire' && !squire())) return;
+    if (!/^(Item Class|Rarity):/m.test(text)) return;
     e.preventDefault();
-    put(who, picked, `${text.replace(/\r\n/g, '\n').trim()}\n`);
+    openTrial(text);
   });
 }

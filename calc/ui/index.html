@@ -222,6 +222,18 @@
   </div>
 </dialog>
 
+<dialog id="trialDialog" class="wide pick-dialog" aria-labelledby="trialTitle">
+  <div class="dialog-form">
+    <div class="pick-head">
+      <h2 id="trialTitle">Testar item do market</h2>
+      <button type="button" id="trialClose" class="ghost icon" aria-label="Fechar">×</button>
+    </div>
+    <textarea id="trialText" spellcheck="false" rows="4" aria-label="Texto do item copiado" placeholder="Cole aqui o item copiado do market ou do jogo"></textarea>
+    <label class="g-fair"><input type="checkbox" id="trialFair"> Comparar com as mesmas runas e a mesma quality da peça atual</label>
+    <div id="trialResult" class="g-trial"></div>
+  </div>
+</dialog>
+
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

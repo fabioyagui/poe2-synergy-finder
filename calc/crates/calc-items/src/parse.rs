@@ -6,7 +6,7 @@
 //! (`getCatalystScalar`), `{corruptedRange:}`, as linhas "increased ... modifier magnitudes" e
 //! `ItemClass:NormaliseQuality`.
 use crate::range::{apply_range, has_range, is_zero_value_line};
-use crate::text::{normalise, strip_braces, strip_suffix_flags};
+use crate::text::{normalise, plain_copy, strip_braces, strip_suffix_flags};
 use calc_core::{GameData, ItemBase};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -311,7 +311,8 @@ fn base_inside<'a>(data: &'a GameData, name: &str) -> Option<&'a str> {
 }
 
 pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
-    let lines: Vec<&str> = raw.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let plain: Vec<String> = raw.lines().map(|l| plain_copy(l.trim())).filter(|l| !l.is_empty()).collect();
+    let lines: Vec<&str> = plain.iter().map(String::as_str).collect();
     let mut l = 0;
     if lines.get(l).is_some_and(|x| x.starts_with("Item Class:")) {
         l += 1;
@@ -401,7 +402,10 @@ pub fn parse_item(data: &GameData, raw: &str) -> Result<ParsedItem, String> {
             continue;
         }
         if line.starts_with("{ ") {
-            item.skipped.push("cópia avançada do jogo (linhas `{ Prefix Modifier ... }`): as faixas não são lidas".to_string());
+            // O valor da linha seguinte já é o do item. Só o aumento por catalisador ou similar fica de fora.
+            if line.contains("% Increased") {
+                item.skipped.push(format!("aumento de modificador da cópia com detalhes: {line}"));
+            }
             continue;
         }
         if line.starts_with("Requires: Level ") || line.starts_with("Requires Level ") {

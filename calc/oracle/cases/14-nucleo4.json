@@ -448,5 +448,53 @@
    "AverageDamage",
    "Speed"
   ]
+ },
+ {
+  "name": "nucleo4-market-normal",
+  "nota": "item copiado do market ou do jogo (Ctrl+C)",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "skills": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "text": "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\nRequires: Level 60\n--------\nItem Level: 80\n--------\n+25% to Cold Resistance (implicit)\n--------\n+80 to maximum Life\n+30 to Strength (crafted)\n+35% to Fire Resistance (desecrated)\n+20% to Lightning Resistance (fractured)\n--------\nNote: ~b/o 5 divine\n"
+    }
+   ]
+  },
+  "fields": [
+   "Life",
+   "Str",
+   "FireResist",
+   "ColdResist",
+   "LightningResist"
+  ]
+ },
+ {
+  "name": "nucleo4-market-avancado",
+  "nota": "cópia com detalhes (Ctrl+Alt+C): o valor vem com a faixa ao lado, 80(70-84)",
+  "build": {
+   "class": "Duelist",
+   "ascendancy": "Knight",
+   "level": 80,
+   "passives": [],
+   "skills": [],
+   "items": [
+    {
+     "slot": "Ring 1",
+     "text": "Item Class: Rings\nRarity: Rare\nDoom Loop\nSapphire Ring\n--------\nRequires: Level 60\n--------\nItem Level: 80\n--------\n{ Implicit Modifier — Elemental, Cold, Resistance }\n+25(20-30)% to Cold Resistance (implicit)\n--------\n{ Prefix Modifier \"Stout\" (Tier: 3) — Life }\n+80(70-84) to maximum Life\n{ Suffix Modifier \"of X\" (Tier: 3) — Attribute }\n+30(28-32) to Strength\n{ Suffix Modifier \"of X\" (Tier: 3) }\n+35(31-35)% to Fire Resistance\n{ Suffix Modifier \"of X\" (Tier: 3) }\n+20(16-20)% to Lightning Resistance\n--------\nNote: ~b/o 5 divine\n"
+    }
+   ]
+  },
+  "fields": [
+   "Life",
+   "Str",
+   "FireResist",
+   "ColdResist",
+   "LightningResist"
+  ]
  }
 ]

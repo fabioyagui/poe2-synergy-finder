@@ -34,6 +34,17 @@ export function withSockets(text, runes) {
   return `${out.join('\n')}\n`;
 }
 
+/** Sobe a qualidade escrita no texto para pelo menos `quality`. */
+export function withQuality(text, quality) {
+  const now = /^Quality: \+?(\d+)/m.exec(text);
+  if (now) return Number(now[1]) >= quality ? text : text.replace(/^Quality: .*$/m, `Quality: ${quality}`);
+  const lines = text.trimEnd().split('\n');
+  let at = lines.findIndex((l, i) => i > 1 && (/^-{4,}$/.test(l.trim()) || /^(Implicits|Item Level|Sockets|LevelReq|Requires|Variant|Selected Variant)\b/.test(l.trim())));
+  if (at < 0) at = lines.length;
+  lines.splice(at, 0, `Quality: ${quality}`);
+  return `${lines.join('\n')}\n`;
+}
+
 const RANGE = /\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g;
 
 /** As linhas com faixa ainda no texto: [{ index, text, roll }], com `roll` de 0 a 1 (0,5 quando não escrito). */

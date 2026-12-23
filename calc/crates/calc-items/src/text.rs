@@ -110,6 +110,36 @@ pub fn strip_braces(line: &str) -> (String, Vec<(String, String)>) {
     (out, tags)
 }
 
+/// Texto copiado do jogo com detalhes ou do site de trade, no formato comum: `80(70-84)` vira `80` (o valor já é o do
+/// item; a faixa é informação) e `[Resistances|Cold Resistance]` vira `Cold Resistance`.
+pub fn plain_copy(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(ch) = rest.chars().next() {
+        if ch == '(' && out.ends_with(|c: char| c.is_ascii_digit()) {
+            if let Some(end) = rest.find(')') {
+                let inner = &rest[1..end];
+                let numeric = !inner.is_empty() && inner.chars().all(|c| c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | '–'));
+                if numeric && inner[1..].contains(['-', '–']) {
+                    rest = &rest[end + 1..];
+                    continue;
+                }
+            }
+        }
+        if ch == '[' {
+            if let Some(end) = rest.find(']') {
+                let inner = &rest[1..end];
+                out.push_str(inner.rsplit('|').next().unwrap_or(inner));
+                rest = &rest[end + 1..];
+                continue;
+            }
+        }
+        out.push(ch);
+        rest = &rest[ch.len_utf8()..];
+    }
+    out
+}
+
 /// Tira os sufixos ` (palavra)` em minúsculas (`(rune)`, `(implicit)`, `(enchant)`...) e devolve as palavras.
 pub fn strip_suffix_flags(line: &str) -> (String, Vec<String>) {
     let b = line.as_bytes();
@@ -144,6 +174,15 @@ pub fn normalise(line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn plain_copy_keeps_the_rolled_value() {
+        assert_eq!(plain_copy("+80(70-84) to maximum Life"), "+80 to maximum Life");
+        assert_eq!(plain_copy("Adds 9(8-10) to 14.5(12-16) Fire Damage"), "Adds 9 to 14.5 Fire Damage");
+        assert_eq!(plain_copy("-20(-25--15)% to [Resistances|Cold Resistance] (implicit)"), "-20% to Cold Resistance (implicit)");
+        assert_eq!(plain_copy("+(20-30) to Strength"), "+(20-30) to Strength");
+        assert_eq!(plain_copy("Rounds to 5 (rune)"), "Rounds to 5 (rune)");
+    }
 
     #[test]
     fn templates_and_antonyms() {
