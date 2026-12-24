@@ -48,6 +48,21 @@ const early = R.pointOrder(choices, 0, graph);
 ok('atributo atual e escolha na primeira etapa futura', early.get(5).attr === 'Dex' && early.get(4).attr === 'Str');
 ok('respeita a troca de atributo sem mudar o número', R.pointOrder(choices, 1, graph).get(5).attr === 'Int' && early.get(5).point === '1');
 ok('não inventa atributo para opções diferentes ou ausentes', early.get(2).attr === null && order.get(5).attr === null);
+const first = R.pointGuide(steps, 0, graph);
+ok('o guia separa a primeira etapa da prévia', first.steps.join() === '5,4,11' && first.next === 2 && !first.refunds.size);
+const second = R.pointGuide(steps, 1, graph);
+ok('a etapa pula o nó grátis e o solto e para no respec', second.steps.join() === '2,1' && second.next == null);
+ok('setas seguem arestas reais, inclusive na ascendência e através de nós grátis',
+  second.parents.get(11) === 10 && second.parents.get(5) === 0 && second.parents.get(2) === 4 && second.parents.get(1) === 3 && !second.parents.has(99));
+const respec = R.pointGuide(steps, 2, graph);
+ok('devoluções preservam os números anteriores e ignoram nós soltos',
+  respec.refunds.size === 2 && respec.refunds.get(4) === '2' && respec.refunds.get(2) === '3' && !respec.steps.length);
+ok('troca de atributo conta como passo mesmo sem adicionar o nó', R.pointGuide(choices, 1, graph).steps.join() === '5,4');
+const empty = R.pointGuide([{ passives: [] }, ...steps], 0, graph);
+ok('prévia numa etapa vazia e carregamento sem árvore', empty.next === 5 && !empty.steps.length && !R.pointGuide(steps, 0, null));
+const loop = R.pointGuide([{ passives: [5, 3, 4, 1] }], 0,
+  { ...graph, next: (id) => id === 4 ? [1, 5] : graph.next(id) });
+ok('um ciclo não substitui a ligação que abriu o ponto', loop.parents.get(1) === 3 && loop.parents.get(5) === 0);
 
 const file = process.argv[2];
 const cls = 'Monk';
@@ -75,6 +90,12 @@ for (const final of builds) {
     });
   });
   ok(`${who}: pontos consecutivos nas ${route.length} etapas`, ordered);
+  ok(`${who}: o guia só aponta por ligações da árvore e distingue etapas`, route.every((build, at) => {
+    const guide = R.pointGuide(route, at, tree);
+    return [...guide.parents].every(([to, from]) => tree.next(from).includes(to)) &&
+      guide.steps.every((id) => build.passives.includes(id) && guide.order.has(id)) &&
+      [...guide.refunds.keys()].every((id) => route[at - 1].passives.includes(id) && !build.passives.includes(id));
+  }));
   const main = count(final.passives, tree, 'main');
   const asc = count(final.passives, tree, 'asc');
   ok(`${who}: árvore final conectada`, linked(final.passives, tree));

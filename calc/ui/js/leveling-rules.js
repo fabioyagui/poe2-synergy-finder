@@ -225,7 +225,7 @@ export function resolveAll(plan, final, data, tidy = (b) => b) {
 
 /** Ordem de compra a partir da classe e da ascendência. As etapas dão a
     prioridade. Dentro de uma etapa, a rota salva desempata os ramos acessíveis. */
-export function pointOrder(builds, at, tree) {
+export function pointOrder(builds, at, tree, parents = new Map()) {
   const order = new Map();
   if (!tree || !builds[at]) return order;
   const entered = new Map();
@@ -240,7 +240,12 @@ export function pointOrder(builds, at, tree) {
   const reached = new Set(tree.starts.filter((id) => id != null));
   const available = new Set();
   const expand = (id) => {
-    for (const to of tree.next(id)) if (route.has(to) && !reached.has(to)) available.add(to);
+    for (const to of tree.next(id)) {
+      if (!route.has(to) || reached.has(to) || available.has(to)) continue;
+      // Uma seta segue a ligação que abriu o nó, mesmo num desvio ou ciclo.
+      parents.set(to, id);
+      available.add(to);
+    }
   };
   for (const id of reached) expand(id);
   const priority = [...route].sort((a, b) => entered.get(a) - entered.get(b));
@@ -262,6 +267,30 @@ export function pointOrder(builds, at, tree) {
     expand(id);
   }
   return order;
+}
+
+/** Guia de leitura da etapa. Só compara planos salvos, sem inferir o progresso no jogo. */
+export function pointGuide(builds, at, tree) {
+  if (!tree || !builds[at]) return null;
+  const parents = new Map();
+  const order = pointOrder(builds, at, tree, parents);
+  const before = new Set(builds[at - 1]?.passives);
+  const now = new Set(builds[at].passives);
+  const steps = [];
+  for (const [id, mark] of order) {
+    if (!now.has(id)) continue;
+    const old = builds[at - 1]?.attribute_choices?.[id];
+    if (!before.has(id) || (mark.attr && old !== mark.attr)) steps.push(id);
+  }
+  // As etiquetas de devolução usam os números antigos, antes de renumerar a rota.
+  const refunds = new Map();
+  if ([...before].some((id) => !now.has(id) && tree.kind(id) !== 'free')) {
+    for (const [id, mark] of pointOrder(builds, at - 1, tree)) {
+      if (before.has(id) && !now.has(id)) refunds.set(id, mark.point);
+    }
+  }
+  const next = [...order.keys()].find((id) => !now.has(id) && !refunds.has(id));
+  return { order, parents, steps, refunds, next };
 }
 
 // ---------- o que mudou ----------

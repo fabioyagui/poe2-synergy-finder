@@ -65,6 +65,12 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
 - **Principais** é a tela padrão. Campo listado que o motor não devolveu aparece como "não calculado", nunca 0.
   **Todos os campos** continua dirigida pelos dados: campo novo de um módulo aparece sozinho.
 - A lista de gems vem do índice (cerca de 400 KB), não do `skills.json` (8,8 MB), que só é lido quando a build tem skill.
+- Com o leveling ligado, o **Guia de pontos** da árvore mostra a ordem de alocação, as escolhas STR/DEX/INT
+  e as ligações entre os nós. As setas do painel percorrem as adições e trocas de atributo desde a etapa
+  anterior. Clique no número central para localizar o passo verde. Os números vermelhos com sinal de menos
+  remetem à etapa anterior e localizam os pontos a devolver. Cinza indica pontos futuros até a próxima
+  mudança de rota. O navegador lembra a visibilidade do guia e o último passo consultado da mesma rota.
+  A navegação não edita a build nem acompanha o personagem no jogo.
 - A árvore vem do `TreeData/<versão>/tree.json` do PoB (`data/pob/engine_config.json`, `pob_src_path`); a geometria de
   órbita é a de `Classes/PassiveTree.lua`. Sem o PoB instalado o índice da árvore não é gerado e a aba some.
   Clique aloca com o caminho mais curto; num nó alocado, desaloca e leva junto o que ficaria solto (como o PoB).

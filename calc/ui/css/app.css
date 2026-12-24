@@ -511,6 +511,17 @@ dialog.wide { width: min(1080px, 96vw); }
 .tree-side { padding: 20px 20px 40px; border-left: 1px solid var(--line); background: var(--panel); overflow: auto; }
 .tree-side > * + *, .tree-side-live > * + * { margin-top: 12px; }
 .tree-who { font: 600 18px/1.2 var(--serif); }
+.tree-guide { border-block: 1px solid var(--line-strong); padding-block: 10px; }
+.tree-guide label, .guide-refunds { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tree-guide label { color: var(--gold-hi); cursor: pointer; font-weight: 600; }
+.tree-guide input { accent-color: var(--gold); }
+.tree-guide > * + * { margin-top: 8px; }
+.guide-step { display: grid; grid-template-columns: 40px 1fr 40px; gap: 6px; }
+.guide-step small { grid-column: 1 / -1; color: var(--muted); }
+.guide-step button { padding: 6px; min-height: 38px; }
+.guide-step .guide-target { color: var(--dex); border-color: var(--dex); }
+.guide-refunds, .tree-guide .guide-refund, .chip.guide-refund { color: var(--down); }
+.guide-refunds button { padding: 4px 8px; }
 .tree-side .seg button { padding: 4px 14px; }
 .tree-side .banner { margin: 0; }
 .tree-side .banner button { margin-top: 6px; }

@@ -303,7 +303,7 @@ export function draw() {
   const cur = current();
   for (const id of ['classSelect', 'ascSelect']) { $(id).disabled = Boolean(cur); $(id).title = cur ? t('Classe e ascendência são as da build final.') : ''; }
   const at = cur ? line.indexOf(cur) : line.length;
-  state.pointOrder = isOn() ? rules.pointOrder([...line.map((x) => x.build), final], at, treeView.cutData()) : null;
+  state.pointGuide = isOn() ? rules.pointGuide([...line.map((x) => x.build), final], at, treeView.cutData()) : null;
   root.hidden = !isOn();
   if (!isOn()) { root.replaceChildren(); return; }
   if (root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // não apaga o número no meio da digitação

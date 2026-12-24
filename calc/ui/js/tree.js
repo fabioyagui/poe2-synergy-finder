@@ -42,6 +42,20 @@ let frame = 0;
 let previewCache = new Map();
 let fitted = false;
 let cardKey = '';
+const GUIDE_STORE = 'calc-ui:point-guide';
+const guidePrefs = { show: true, route: '', id: null };
+try {
+  const saved = JSON.parse(localStorage.getItem(GUIDE_STORE));
+  guidePrefs.show = saved?.show !== false;
+  guidePrefs.route = saved?.route;
+  guidePrefs.id = saved?.id;
+} catch { /* Mantém os padrões se o navegador bloquear o armazenamento. */ }
+const activeGuide = () => guidePrefs.show ? state.pointGuide : null;
+const guideRoute = (g) => JSON.stringify([state.build.class, state.build.ascendancy, state.build.level, g.steps]);
+const guideIndex = (g) => guidePrefs.route === guideRoute(g) ? Math.max(0, g.steps.indexOf(guidePrefs.id)) : 0;
+function saveGuide() {
+  try { localStorage.setItem(GUIDE_STORE, JSON.stringify(guidePrefs)); } catch { /* só nesta sessão */ }
+}
 /** Desfazer e refazer: retratos de { passives, attribute_choices } antes de cada mudança feita na árvore. */
 let undoStack = [];
 let redoStack = [];
@@ -352,8 +366,8 @@ function drawCard() {
   const have = allocated();
   const on = have.has(n.i);
   // O conteúdo só muda com o nó, a build ou o atributo padrão; mexer o mouse sobre o mesmo nó só reposiciona.
-  const mark = state.pointOrder?.get(n.i);
-  const key = `${n.i}|${on}|${mark?.point}|${mark?.attr}|${defaultAttr}|${state.build.passives.length}|${state.build.ascendancy}|${state.build.level}|${state.result ? state.result.micros : ''}`;
+  const mark = activeGuide()?.order.get(n.i);
+  const key = `${n.i}|${on}|${mark?.point}|${mark?.attr}|${activeGuide()?.refunds.get(n.i)}|${defaultAttr}|${state.build.passives.length}|${state.build.ascendancy}|${state.build.level}|${state.result ? state.result.micros : ''}`;
   if (key !== cardKey || card.hidden) { cardKey = key; fillCard(n, on); }
   card.hidden = false;
   placeCard(n);
@@ -362,11 +376,13 @@ function drawCard() {
 function fillCard(n, on) {
   const txt = textOf(n);
   const choice = state.build.attribute_choices[n.i];
-  const { point, attr } = state.pointOrder?.get(n.i) || {};
+  const { point, attr } = activeGuide()?.order.get(n.i) || {};
+  const refund = activeGuide()?.refunds.get(n.i);
   const parts = [
     h('div', { class: 'card-head' },
       h('strong', {}, txt.name),
-      point ? h('span', { class: 'chip' }, t`Ponto ${point}`, n.k === 'attribute' && attr ? ` · ${ATTR_NAMES[attr]}` : '') : null,
+      refund ? h('span', { class: 'chip guide-refund' }, t`Devolver ponto ${refund}`) :
+        point ? h('span', { class: 'chip' }, t`Ponto ${point}`, n.k === 'attribute' && attr ? ` · ${ATTR_NAMES[attr]}` : '') : null,
       h('span', { class: 'chip' }, KIND_NAMES[n.k] || n.k),
       on ? h('span', { class: 'chip chip-on' }, n.k === 'attribute' && choice ? t`alocado · ${ATTR_NAMES[choice] || choice}` : n.v && !n.v[choice] ? t('alocado · falta escolher') : t('alocado')) : null),
     txt.stats.length ? h('ul', { class: 'card-stats' }, txt.stats.map((s) => h('li', {}, s))) : null,
@@ -551,6 +567,9 @@ function paint() {
   }
 
   // ligações: primeiro as apagadas, depois as entre dois nós alocados
+  const guide = activeGuide();
+  const focus = guide && (guide.steps[guideIndex(guide)] ?? guide.next);
+  const arrows = [];
   const edgePath = (onlyOn) => {
     ctx.beginPath();
     for (const e of tree.edges) {
@@ -560,6 +579,9 @@ function paint() {
       const on = have.has(a.i) && have.has(b.i);
       if (on !== onlyOn) continue;
       if (!inView(a) && !inView(b)) continue;
+      const direction = guide && s >= 0.09 && !guide.refunds.has(a.i) && !guide.refunds.has(b.i)
+        ? guide.parents.get(b.i) === a.i ? 1 : guide.parents.get(a.i) === b.i ? -1 : 0
+        : 0;
       if (e.length > 2) {
         const a1 = Math.atan2(a.y - e[3], a.x - e[2]);
         const a2 = Math.atan2(b.y - e[3], b.x - e[2]);
@@ -568,9 +590,16 @@ function paint() {
         while (d <= -Math.PI) d += 2 * Math.PI;
         ctx.moveTo(X(a.x), Y(a.y));
         ctx.arc(X(e[2]), Y(e[3]), e[4] * s, a1, a1 + d, d < 0);
+        if (direction) {
+          const mid = a1 + d / 2;
+          arrows.push([X(e[2] + e[4] * Math.cos(mid)), Y(e[3] + e[4] * Math.sin(mid)),
+            mid + Math.sign(d * direction) * Math.PI / 2, direction > 0 ? b : a]);
+        }
       } else {
         ctx.moveTo(X(a.x), Y(a.y));
         ctx.lineTo(X(b.x), Y(b.y));
+        if (direction) arrows.push([X((a.x + b.x) / 2), Y((a.y + b.y) / 2),
+          Math.atan2((b.y - a.y) * direction, (b.x - a.x) * direction), direction > 0 ? b : a]);
       }
     }
   };
@@ -606,6 +635,25 @@ function paint() {
   ctx.lineWidth = Math.min(3.2, Math.max(1.2, 8 * s));
   ctx.stroke();
   ctx.globalAlpha = 1;
+
+  // Setas no meio da ligação, tangentes aos arcos. O contorno escuro separa o ouro do trilho.
+  for (const [x, y, angle, to] of arrows) {
+    const r = Math.min(7, 26 * s);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(-r, -r);
+    ctx.lineTo(r * 0.6, 0);
+    ctx.lineTo(-r, r);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#100e09';
+    ctx.stroke();
+    ctx.strokeStyle = to.i === focus ? col.dex : have.has(to.i) ? col.hi : col.muted;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   // nós
   const shape = (n, x, y, r) => {
@@ -740,16 +788,33 @@ function paint() {
     ctx.fillText(name, x, y + 5);
   }
   ctx.globalAlpha = 1;
-  if (state.pointOrder && s >= 0.09) drawPointOrder(X, Y, inView, have, col);
+  if (guide) drawPointOrder(X, Y, inView, have, col, guide, focus);
 }
 
 /** Ordem dos pontos. Dourado até a etapa atual, apagado nas próximas. */
-function drawPointOrder(X, Y, inView, have, col) {
+function drawPointOrder(X, Y, inView, have, col, guide, focus) {
+  ctx.save();
+  // O alvo e as devoluções continuam visíveis mesmo com a árvore inteira enquadrada.
+  for (const id of [focus, ...guide.refunds.keys()]) {
+    const n = byId.get(id);
+    if (!n || !visible(n) || !inView(n)) continue;
+    ctx.beginPath();
+    ctx.arc(X(n.x), Y(n.y), radiusPx(n) + 8, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#100e09';
+    ctx.stroke();
+    ctx.strokeStyle = id === focus ? col.dex : col.down;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
   ctx.font = '600 13px Fontin, "Palatino Linotype", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const colors = { Str: col.str, Dex: col.dex, Int: col.int };
-  for (const [id, { point, attr }] of state.pointOrder) {
+  const marks = new Map(guide.order);
+  for (const [id, old] of guide.refunds) marks.set(id, { point: `−${old}` });
+  for (const [id, { point, attr }] of marks) {
+    if (view.s < 0.09 && id !== focus) continue;
     const n = byId.get(id);
     if (!n || !visible(n) || !inView(n) || !costsOrFree(id)) continue;
     const r = radiusPx(n) * 0.75;
@@ -762,22 +827,24 @@ function drawPointOrder(X, Y, inView, have, col) {
     const attrWidth = label ? Math.ceil(ctx.measureText(label).width) + 7 : 0;
     const w = stacked ? Math.max(numberWidth, attrWidth) : numberWidth + attrWidth;
     const height = stacked ? 32 : 18;
-    ctx.globalAlpha = on ? 1 : 0.85;
-    ctx.fillStyle = on ? '#4a3512' : '#14110d';
-    ctx.strokeStyle = on ? col.gold : col.line;
+    const refund = guide.refunds.has(id);
+    const accent = refund ? col.down : id === focus ? col.dex : null;
+    ctx.globalAlpha = on || accent ? 1 : 0.85;
+    ctx.fillStyle = refund ? '#3e1212' : id === focus ? '#102817' : on ? '#4a3512' : '#14110d';
+    ctx.strokeStyle = accent || (on ? col.gold : col.line);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.rect(x - w / 2, y - height / 2, w, height);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = on ? col.hi : col.muted;
+    ctx.fillStyle = accent || (on ? col.hi : col.muted);
     ctx.fillText(point, stacked ? x : x - attrWidth / 2, y + (stacked ? -6.5 : 0.5));
     if (label) {
       ctx.fillStyle = colors[attr];
       ctx.fillText(label, stacked ? x : x + numberWidth / 2, y + (stacked ? 7.5 : 0.5));
     }
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function fit(ids) {
@@ -798,11 +865,11 @@ function fit(ids) {
   schedule();
 }
 
-function goTo(n) {
+function goTo(n, showCard = true) {
   view.cx = n.x;
   view.cy = n.y;
   view.s = Math.max(view.s, 0.22);
-  hover = n;
+  hover = showCard ? n : null;
   pointer = null;
   schedule();
   drawCard();
@@ -826,6 +893,50 @@ function nodeAt(px, py) {
 
 // ---------- painel lateral ----------
 
+/** Navegar pelo guia só muda a câmera. A etapa já contém os pontos planejados. */
+function drawGuide(panel) {
+  const g = state.pointGuide;
+  panel.hidden = !g || !(g.order.size || g.refunds.size);
+  if (panel.hidden) return;
+  const index = guideIndex(g);
+  const target = g.steps[index] ?? g.next;
+  const mark = g.order.get(target);
+  const button = (key, label, text, onclick, disabled = false) => h('button', {
+    type: 'button', class: key, title: label, 'aria-label': label, disabled, onclick,
+  }, text);
+  const move = (delta) => {
+    guidePrefs.route = guideRoute(g);
+    guidePrefs.id = g.steps[index + delta];
+    saveGuide();
+    drawGuide(panel);
+    goTo(byId.get(guidePrefs.id), false);
+  };
+  const focused = panel.contains(document.activeElement) && document.activeElement.className;
+  const caption = mark && [t`Ponto ${mark.point}`, mark.attr?.toUpperCase()].filter(Boolean).join(' · ');
+  fill(panel,
+    h('label', {}, h('input', { type: 'checkbox', class: 'guide-switch', checked: guidePrefs.show, onchange(e) {
+      guidePrefs.show = e.target.checked;
+      saveGuide();
+      drawGuide(panel);
+      drawCard();
+      schedule();
+    } }), t('Guia de pontos')),
+    guidePrefs.show && [
+      g.refunds.size ? h('div', { class: 'guide-refunds' }, t('Devolver da etapa anterior'),
+        [...g.refunds].map(([id, point]) => button('guide-refund', t`Devolver ponto ${point}`, `−${point}`, () => goTo(byId.get(id), false)))) : null,
+      mark && h('div', { class: 'guide-step', 'aria-live': 'polite' },
+        h('small', {}, g.steps.length ? t`Nesta etapa · ${index + 1} de ${g.steps.length}` : t('Próxima etapa')),
+        button('guide-prev', t('Ponto anterior'), '←', () => move(-1), index === 0),
+        button('guide-target', t`Localizar · ${caption}`, caption, () => goTo(byId.get(target), false)),
+        button('guide-next', t('Próximo ponto'), '→', () => move(1), index + 1 >= g.steps.length)),
+      h('p', { class: 'hint' }, t('Verde indica o passo em foco. Cinza indica pontos futuros. A1, A2… são da ascendência.')),
+    ]);
+  if (focused) {
+    const control = panel.querySelector(`.${focused}:not(:disabled)`) || panel.querySelector('.guide-target');
+    control?.focus({ preventScroll: true });
+  }
+}
+
 function drawSide() {
   const side = root && root.querySelector('.tree-side-live');
   if (!side) return;
@@ -847,8 +958,8 @@ function drawSide() {
   const redoBtn = root.querySelector('.tool-redo');
   if (undoBtn) undoBtn.disabled = undoStack.length === 0;
   if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+  drawGuide(root.querySelector('.tree-guide'));
   fill(side,
-    state.pointOrder?.size ? h('p', { class: 'hint' }, t('Siga os pontos 1, 2, 3… Na ascendência, siga A1, A2… Os pontos em cinza vêm depois.')) : null,
     h('dl', { class: 'rest tree-points' },
       h('dt', {}, t('Pontos de passiva')),
       h('dd', { class: sp.main > bud.total ? 'over' : '' }, t`${sp.main} de ${bud.total}`,
@@ -1063,6 +1174,7 @@ function build(el) {
     h('aside', { class: 'tree-side', 'aria-label': t('Árvore: busca e resumo') },
       h('h2', { class: 'eyebrow' }, t('Árvore de passivas')),
       h('p', { class: 'tree-who' }),
+      h('div', { class: 'tree-guide', hidden: true }),
       h('label', { class: 'field' }, h('span', {}, t('Buscar ( / )')), searchInput),
       h('div', { class: 'field' }, h('span', {}, t('Novos nós "+5 to any Attribute" entram como')), attrPick),
       h('div', { class: 'tree-side-live' })),

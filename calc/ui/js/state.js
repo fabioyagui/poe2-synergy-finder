@@ -11,8 +11,8 @@ export const state = {
   previous: null,
   /** Como o motor montou cada grupo de gems no último cálculo (Engine.skills_info). */
   skillsInfo: null,
-  /** Leveling ligado: nó → { point: ordem (1, 2… ou A1, A2…), attr: Str/Dex/Int ou null }. */
-  pointOrder: null,
+  /** Guia visual da etapa de leveling. Não faz parte da build enviada ao motor. */
+  pointGuide: null,
   /** { actor: 'player' | 'enemy' | 'minion:N', stat } */
   selected: null,
   filter: '',
