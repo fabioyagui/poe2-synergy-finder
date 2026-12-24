@@ -231,14 +231,19 @@ function groupBox(el, scope, groups, gi, redraw, isPlayer) {
 /** Desenha o editor de um conjunto de grupos em `el`. `scope`: 'p' (jogador) ou 'c<N>' (companion N). */
 export function drawGroups(el, scope, groups, isPlayer) {
   const redraw = () => drawGroups(el, scope, groups, isPlayer);
-  roots.set(scope, { el, groups, isPlayer });
+  const root = { el, groups, isPlayer };
+  roots.set(scope, root);
   if (indexError) {
     el.replaceChildren(h('p', { class: 'error-text' }, indexError));
     return;
   }
   if (!index) {
     el.replaceChildren(h('p', { class: 'hint' }, t('Carregando a lista de gems…')));
-    loadIndex().then(redraw);
+    // Ao reabrir o leveling, a etapa pode substituir a final antes de o
+    // índice ficar pronto. Só o editor mais recente de cada ator pode voltar.
+    loadIndex().then(() => {
+      if (roots.get(scope) === root) redraw();
+    });
     return;
   }
   el.replaceChildren(

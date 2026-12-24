@@ -245,8 +245,8 @@ const jumpText = (j) => (j.what === 'weapon' ? t`arma nova: até +${j.value}% de
   : j.what === 'boots' ? t`bota: ${j.value}% de Movement Speed`
     : t`${j.type}: +${j.value} to Level of all ${rules.LEVEL_MODS[j.type][0]} Skills`);
 
-function weaponType() {
-  const weapon = final.items.find((i) => i.slot === (final.config?.useSecondWeaponSet ? 'Weapon 1 Swap' : 'Weapon 1')) || final.items.find((i) => i.slot === 'Weapon 1');
+function weaponType(build) {
+  const weapon = build.items.find((i) => i.slot === (build.config?.useSecondWeaponSet ? 'Weapon 1 Swap' : 'Weapon 1')) || build.items.find((i) => i.slot === 'Weapon 1');
   const base = weapon && baseName(weapon.text);
   return base ? (base.t === 'Staff' && base.s === 'Warstaff' ? 'Quarterstaff' : base.t) : null;
 }
@@ -262,7 +262,8 @@ function detail(cur, prev, build, m) {
   const ch = rules.changes(prev?.build || null, build);
   const notes = notesOf(build, m);
   const from = prev ? prev.build.level : 0;
-  const tips = rules.jumps(weaponType(), from, build.level);
+  const weapon = weaponType(build) || weaponType(final);
+  const tips = rules.jumps(weapon, from, build.level);
   const own = cur ? Object.keys(cur.stage.own) : [];
   const respec = prev && rules.isRespec(ch);
   return h('div', { class: 'lv-detail' },
@@ -278,7 +279,7 @@ function detail(cur, prev, build, m) {
       h('p', { class: 'hint' }, foe(build), m?.res?.[0] != null ? ` ${t`Resistências: ${m.res.map((v) => `${num(Math.round(v))}%`).join(' / ')} (Fire / Cold / Lightning).`}` : '')),
     h('section', {},
       h('h3', {}, from ? t`No caminho, do ${from + 1} ao ${build.level}` : t`No caminho, até o ${build.level}`),
-      tips.length ? h('ul', { class: 'lv-tips' }, tips.map((j) => h('li', {}, h('b', {}, j.level), jumpText(j)))) : h('p', { class: 'hint' }, weaponType() ? t('Nenhum salto de arma ou bota neste trecho.') : t('Ponha a arma na build final para ver os saltos.')),
+      tips.length ? h('ul', { class: 'lv-tips' }, tips.map((j) => h('li', {}, h('b', {}, j.level), jumpText(j)))) : h('p', { class: 'hint' }, weapon ? t('Nenhum salto de arma ou bota neste trecho.') : t('Ponha a arma na build final para ver os saltos.')),
       cur ? h('div', { class: 'actions' },
         final.items.some((i) => !build.items.some((x) => x.slot === i.slot)) ? h('button', { type: 'button', title: t('Preenche os slots vazios com a base branca mais alta do nível, do mesmo tipo das peças da final.'), onclick: whiteBases }, t('Pôr bases brancas')) : null,
         own.length ? twice('reset', t`Voltar ao automático (${own.map((k) => PART_NAMES[k]()).join(', ')})`, t('Confirmar: apagar as edições desta etapa'), () => { cur.stage.own = {}; show(); }) : null,
