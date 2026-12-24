@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit",
+   "minionBuffOnslaught": true
+  },
+  "level": 80,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 16,
+      "name": "Skeletal Storm Mage"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 990
+ },
+ "minion": {
+  "AverageDamage": 70.5775,
+  "CritChance": 9,
+  "EffectiveMovementSpeedMod": 1.1,
+  "HitChance": 100,
+  "MovementSpeedMod": 1.1,
+  "Speed": 0.96,
+  "TotalDPS": 67.7544
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -7,8 +7,8 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
 /// Módulos de defesa que valem para um minion cuja base é desconhecida (Squire): só o que não depende de vida,
-/// armadura e evasão de base.
-const WITHOUT_BASE: [&str; 1] = ["resistances"];
+/// armadura e evasão de base. O movimento é um multiplicador (1 = velocidade normal dele).
+const WITHOUT_BASE: [&str; 2] = ["resistances", "movement"];
 
 /// Só entra o que foi conferido contra `mainOutput.Minion` do PoB: casos `50-minion-*` e `52-minion3-defesas-*`, e a
 /// varredura `tools/minion/sweep.py` (todas as gems que invocam, 45 espectros e 12 feras, config padrão: todos os

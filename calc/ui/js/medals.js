@@ -3,9 +3,11 @@
 import { h, fill, num, $ } from './dom.js';
 import { t } from './i18n.js';
 import { GAME_ART } from './site.js';
+import { glyph } from './glyphs.js';
 import { state, hooks, engineBuild } from './state.js';
 import { fetchIndex } from './engine.js';
-import { FIELDS, GROUP_NAMES, bestGroup, judge } from './medal-rules.js';
+import { showView } from './views.js';
+import { FIELDS, GROUP_NAMES, bareSquire, bestGroup, judge } from './medal-rules.js';
 
 const ART = 'art/ui/';
 const STATE_NAMES = {
@@ -21,7 +23,7 @@ let anchor = null; // a medalha a que o cartão está preso na tela
 let pinned = null; // id da medalha com o cartão preso
 
 function picture(content) {
-  const letter = () => h('span', { class: 'medal-letter' }, content.name().slice(0, 2));
+  const letter = () => h('span', { class: 'medal-letter' }, glyph(content.id, content.name()));
   if (!GAME_ART) return letter();
   const img = h('img', { src: `${ART}${content.art}.webp`, alt: '', draggable: false });
   img.addEventListener('error', () => img.replaceWith(letter()), { once: true });
@@ -103,6 +105,10 @@ const skillName = (group) => (state.skillsInfo && state.skillsInfo.player[group 
 /** Qual skill foi medida; e, se outra da build bate mais, o botão para medir com ela. */
 function measured(better) {
   const main = state.build.main.group;
+  if (bareSquire(state.build)) {
+    return h('p', { class: 'medals-skill' }, t('O Squire está sem arma: o dano dele não entrou na conta.'), ' ',
+      h('button', { type: 'button', onclick: () => showView('gear') }, t('Equipar o Squire')));
+  }
   if (!state.build.skills.length) return null;
   return h('p', { class: 'medals-skill' }, t`Dano medido: ${skillName(main)}.`,
     better ? [' ', t`${skillName(better.group)} rende mais: ${num(Math.round(better.dps))} de DPS contra ${num(Math.round(better.current))}.`, ' ',
@@ -135,7 +141,7 @@ function draw(root, results, better) {
       h('span', { class: 'medals-count' }, count === 1 ? t('1 medalha') : t`${count} medalhas`),
       h('button', { type: 'button', class: 'ghost', id: 'medalsToggle', 'aria-expanded': String(open), 'aria-controls': 'medals', onclick: toggle }, open ? t('Recolher') : t('Detalhes'))),
     open ? h('ul', { class: 'medals-key' }, ['yes', 'near', 'unknown'].map((s) => h('li', { class: `st-${s}` }, STATE_NAMES[s]()))) : null,
-    open || better ? measured(better) : null,
+    open || better || bareSquire(state.build) ? measured(better) : null,
     good.length
       ? h('div', { class: 'medal-rows' }, Object.keys(GROUP_NAMES).map((g) => {
         const list = good.filter((r) => r.content.group === g);
@@ -169,7 +175,7 @@ export function refresh(visible) {
       const engine = hooks.engine();
       if (!engine || key !== JSON.stringify(engineBuild())) return;
       const run = (config) => JSON.parse(engine.preview(JSON.stringify({ ...build, config: { ...build.config, ...config } }), FIELDS));
-      last = { key, results: judge(build, run, tables), better: bestGroup(build, (b) => JSON.parse(engine.preview(JSON.stringify(b), 'CombinedDPS,TotalDPS'))) };
+      last = { key, results: judge(build, run, tables), better: bestGroup(build, (b) => JSON.parse(engine.preview(JSON.stringify(b), 'CombinedDPS,TotalDPS,PackTotalDPS'))) };
       hide(true);
       draw(root, last.results, last.better);
     } catch (e) {

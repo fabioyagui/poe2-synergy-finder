@@ -43,6 +43,7 @@ export function t(parts, ...values) {
 export function translatePage(root = document.body) {
   document.documentElement.lang = locale;
   if (lang === 'pt') return;
+  document.title = look(document.title);
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walk.nextNode()) if (!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName)) nodes.push(walk.currentNode);

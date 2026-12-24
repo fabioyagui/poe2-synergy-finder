@@ -15,6 +15,9 @@ if (-not $DataOnly) {
         if ($LASTEXITCODE -ne 0) { throw 'cargo install wasm-bindgen-cli falhou' }
     }
     Push-Location $calc
+    # Sem os caminhos deste PC (com o nome do usuário) dentro do .wasm, que é publicado.
+    $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$HOME\.cargo" }
+    $env:CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS = "--remap-path-prefix=$cargoHome=cargo --remap-path-prefix=$calc=calc"
     try {
         cargo build -p calc-wasm --release --target wasm32-unknown-unknown
         if ($LASTEXITCODE -ne 0) { throw 'cargo build falhou' }

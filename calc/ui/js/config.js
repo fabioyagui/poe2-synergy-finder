@@ -65,6 +65,13 @@ export const CONFIG = [
     ],
   },
   {
+    title: t('Minions e companions'),
+    when: () => (state.result?.minions || []).length > 0,
+    fields: [
+      { key: 'minionBuffOnslaught', label: t('Seus minions estão com Onslaught'), type: 'check' },
+    ],
+  },
+  {
     title: 'Squire',
     when: (b) => (b.companions || []).some((c) => /squire/i.test(c.skill)),
     note: t('A base do monstro do Squire não está nos dados do PoB. Sem estes números o motor não escreve Life nem as defesas dele, e conta 0 nos atributos de base. Meça no jogo (calc/docs/squire.md).'),
@@ -76,7 +83,9 @@ export const CONFIG = [
       { key: 'squireBaseInt', label: t('Intelligence de base'), type: 'number', min: 0, auto: 0 },
       { key: 'squireBaseArmour', label: t('Armour de base'), type: 'number', min: 0, auto: t('não informado') },
       { key: 'squireBaseEvasion', label: t('Evasion de base'), type: 'number', min: 0, auto: t('não informado') },
-      { key: 'squireSkillsUsedRecently', label: t('Skills diferentes usadas recentemente'), type: 'number', min: 0, auto: 1 },
+      { key: 'squireSkillsUsedRecently', label: t('Skills diferentes usadas recentemente'), type: 'number', min: 0, auto: t('todas') },
+      { key: 'squireRage', label: t('Rage que ele mantém (0 a 30)'), type: 'number', min: 0, max: 30, auto: 0 },
+      { key: 'squireInfernalCryUptime', label: t('Golpes fortalecidos pelo Infernal Cry (%)'), type: 'number', min: 0, max: 100, auto: 0 },
       { key: 'squireSupportGemsGiveAttributes', label: t('Supports também dão atributos'), type: 'select', bool: true, auto: true, options: [[true, t('Sim (fecha com o painel do jogo)')], [false, t('Não')]] },
     ],
   },

@@ -11,6 +11,10 @@ if [ "${1:-}" != "--data-only" ]; then
   if ! wasm-bindgen --version 2>/dev/null | grep -q "$bindgen"; then
     cargo install wasm-bindgen-cli --version "$bindgen" --locked
   fi
+  # Sem os caminhos deste PC (com o nome do usuário) dentro do .wasm, que é publicado.
+  cargo_home="${CARGO_HOME:-$HOME/.cargo}"; root="$calc"
+  if command -v cygpath >/dev/null; then cargo_home="$(cygpath -w "$cargo_home")"; root="$(cygpath -w "$calc")"; fi
+  export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="--remap-path-prefix=$cargo_home=cargo --remap-path-prefix=$root=calc"
   (cd "$calc" && cargo build -p calc-wasm --release --target wasm32-unknown-unknown)
   rm -rf "$ui/pkg"
   wasm-bindgen --target web --no-typescript --out-dir "$ui/pkg" \

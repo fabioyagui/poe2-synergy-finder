@@ -2,7 +2,7 @@
 import { lang } from './i18n.js';
 
 const EN = [
-  [/^lido e não usado( \[.*?\])?: (.*) \((\d+) mod\., de (.*)\)$/s, (_, who, stat, n, from) => `read and not used${(who || '').replace('inimigo', 'enemy')}: ${stat} (${n} mod${n > 1 ? 's' : ''}${from ? ` from ${from}` : ''})`],
+  [/^lido e não usado( \[.*?\])?: (.*) \((\d+) mod\., de (.*)\)$/s, (_, who, stat, n, from) => `read and not used${(who || '').replace('inimigo', 'enemy')}: ${stat} (${n} mod${n > 1 ? 's' : ''}${from ? ` from ${from.replace(/ e mais (\d+)$/, ' and $1 more')}` : ''})`],
   [/^(.*) sem escolha em attribute_choices$/, '$1: no attribute chosen'],
   [/^(.*): nó de escolha sem opção em attribute_choices, não dá nada$/, '$1: choice node without an option, grants nothing'],
   [/^padrões do PoB não aplicados \(opções que a build não mexeu\): (.*)$/s, 'PoB defaults not applied (options the build did not touch): $1'],
@@ -26,6 +26,9 @@ const EN = [
   [/^(Life|Mana) de base do Squire desconhecida .*; config (\w+)$/, 'Squire base $1 unknown [to be tested in game]: $1 not written; config $2'],
   [/^Armour e Evasion de base do Squire desconhecidas.*$/s, 'Squire base Armour and Evasion unknown [to be tested in game]: Armour, Evasion and Energy Shield count only what the gear gives'],
   [/^Rage do Squire.*$/s, 'Squire Rage (Rage support): how much Rage it keeps is not in the data [to be tested in game]'],
+  [/^Infernal Cry do Squire.*$/s, 'Squire Infernal Cry: how many of its hits are empowered is not in the data [to be tested in game]: not applied; config squireInfernalCryUptime (0 to 100)'],
+  [/^skill dada pelo item: o Squire não usa.*$/s, 'skill granted by the item: the Squire does not use equipment skills (a rule of the skill)'],
+  [/^gem no nível (\d+): lido como total.*$/s, 'gem at level $1: read as the total, equipment bonuses included'],
   [/^atributos por gem encaixada: supports contados.*$/s, 'attributes per socketed gem: supports are counted (matches the in-game panel measured on 2026-12-23)'],
   [/^vida e defesas do totem.*$/s, 'totem life and defences (TotemLife, TotemArmour...) not written'],
   [/^leech não escrito:.*$/s, 'leech not written: leech conversion between damage types (LeechBasedOn...) is not modelled'],

@@ -51,6 +51,7 @@ pub fn calculate(data: Arc<GameData>, mut build: Build, pipeline: &Pipeline) -> 
     });
     calc_offence::write_full_dps(&mut env, full);
     env.note_unread();
+    calc_minion::tidy(&mut env);
     env.unmodelled.sort();
     env.unmodelled.dedup();
     Ok(Calc { env })

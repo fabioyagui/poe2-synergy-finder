@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motor de builds · PoE 2</title>
+<title>Hideout · calculadora de builds</title>
+<meta name="description" content="Hideout: a free, fan-made ARPG build calculator that runs in your browser.">
+<meta name="theme-color" content="#100d0a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/plain.css">
 <link rel="stylesheet" href="css/synergy.css">
 </head>
 <body>
@@ -13,8 +17,9 @@
 
 <header class="topbar">
   <div class="brand">
+    <img class="brand-icon" src="icon.svg" alt="" width="38" height="38">
     <div>
-      <strong>Motor de builds</strong>
+      <strong><span translate="no">Hideout</span> <button type="button" id="betaOpen" class="ghost beta" title="O que ainda falta">beta</button></strong>
       <small id="dataVersion">Path of Exile 2</small>
     </div>
   </div>
@@ -163,6 +168,9 @@
     <h2 id="importDialogTitle">Importar do PoB</h2>
     <p class="hint">Cole o código de importação (no PoB: Import/Export Build → Generate → Copy) ou o XML da build. Vale o loadout ativo: árvore, itens, skills e config.</p>
     <textarea id="importText" spellcheck="false" rows="9" aria-label="Código de importação ou XML do PoB" placeholder="eNrtfVlz4ziy5n… ou &lt;PathOfBuilding2&gt;…"></textarea>
+    <details id="importSquire" class="import-squire">
+      <summary>Tem Squire? Traga o equipamento dele junto</summary>
+    </details>
     <p id="importError" class="error-text" role="alert"></p>
     <div class="actions end">
       <button type="button" id="importFile">Abrir um arquivo .xml</button>
@@ -258,6 +266,7 @@
 <footer class="legal">
   <p><strong lang="en" translate="no">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</strong></p>
   <button type="button" id="creditsOpen" class="ghost">Créditos e privacidade</button>
+  <a href="https://github.com/fabioyagui/hideout/issues" target="_blank" rel="noopener noreferrer">Relatar um erro</a>
 </footer>
 
 <dialog id="creditsDialog" class="credits" aria-labelledby="creditsTitle">
@@ -266,12 +275,25 @@
       <h2 id="creditsTitle">Créditos e privacidade</h2>
       <button type="button" id="creditsClose" class="ghost icon" aria-label="Fechar">×</button>
     </div>
-    <p>Projeto de fã, gratuito e de código aberto. Path of Exile 2, os nomes, os textos, os dados e a arte do jogo pertencem à Grinding Gear Games.</p>
+    <p>Projeto de fã, gratuito. Path of Exile 2, os nomes, os textos, os dados e a arte do jogo pertencem à Grinding Gear Games.</p>
     <p>As regras de cálculo foram portadas do <a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" target="_blank" rel="noopener noreferrer">Path of Building Community</a> (licença MIT), que também é o gabarito dos números, e parte dos dados vem do RePoE (repoe-fork, MIT). Este projeto não é afiliado a eles.</p>
+    <p>A arte da árvore de passivas vem do <a href="https://github.com/grindinggear/poe2-skilltree-export" target="_blank" rel="noopener noreferrer">pacote que a Grinding Gear Games publica</a> para ferramentas.</p>
     <p data-game-art>Fontes: Fontin, de <a href="https://www.exljbris.com" target="_blank" rel="noopener noreferrer">Jos Buivenga (exljbris)</a>, e Optimus Princeps, de Manfred Klein.</p>
     <p>A sua build fica guardada só neste navegador: a página não tem conta, não tem rastreador e não envia a build para nenhum servidor. Só a busca no mercado, quando você a abre, leva o item no link.</p>
     <p data-game-art>As imagens dos itens vêm do site image.ggpk.exposed, que recebe o endereço IP de quem abre a aba Equipamento.</p>
     <p><a href="licenses.txt" target="_blank">Licenças de terceiros</a></p>
+  </div>
+</dialog>
+
+<dialog id="betaDialog" class="credits" aria-labelledby="betaTitle">
+  <div class="dialog-form">
+    <div class="pick-head">
+      <h2 id="betaTitle">Versão beta</h2>
+      <button type="button" id="betaClose" class="ghost icon" aria-label="Fechar">×</button>
+    </div>
+    <p>Calculadora de builds feita por fã para Path of Exile 2. Nem tudo do jogo é calculado ainda, e algumas builds dão números diferentes dos do Path of Building.</p>
+    <p>O que a sua build tem e o motor não calcula aparece em "não modelados", no alto da página. A aba Gabarito mostra os casos conferidos contra o Path of Building.</p>
+    <p><a href="https://github.com/fabioyagui/hideout/issues" target="_blank" rel="noopener noreferrer">Relatar um erro</a></p>
   </div>
 </dialog>
 

@@ -385,3 +385,15 @@ Cada teste diz o que anotar. O resultado entra em `build.config` (os parâmetros
     boneco), com o gear atual: é o gabarito que falta para `minion.TotalDPS` e `minion.AverageDamage` do caso real.
 14. **Acerto e crítico.** O Squire erra golpes? (o motor supõe que acerta sempre, como os outros minions). Bônus de
     crítico no painel dele: o motor supõe 100%.
+
+## 7. Minions, 2026-12-24 (correções no motor)
+
+- **Onslaught nos minions**: faltava. Porta de `doActorMisc` (20% increased Attack, Cast e Warcry Speed, 10% Movement
+  Speed, vezes o efeito), ligada pela config `minionBuffOnslaught` ou por um modificador dos minions. Conferido com o PoB
+  nos casos `minion3-onslaught-*`. "Companions have 50% chance to gain Onslaught on Kill" (nó 5191) sozinho não liga: o
+  PoB pede Killed Recently. O bônus de Onslaught do **jogador** (`buffOnslaught`) continua fora.
+- **Velocidade de movimento do Squire**: agora sai (`MovementSpeedMod`), porque é um multiplicador e não depende da base
+  desconhecida dele. O PoB não calcula o Squire: sem gabarito.
+- **Avisos falsos** (`calc-minion/src/tidy.rs`): stats que o Squire já aplicava e `MinionModifier` já entregue ao minion
+  saem de `unmodelled`.
+- `squireRage` e `squireInfernalCryUptime` ganharam controle na Config da página; antes só pelo build.json.

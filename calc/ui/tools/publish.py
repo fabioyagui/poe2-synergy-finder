@@ -4,7 +4,9 @@ Uso: python ui/tools/publish.py [--with-game-art] [--with-trade]   (depois de ui
 
 Por padrão sai sem nada que dependa de permissão da GGG além dos textos e números do jogo:
 - sem a arte e as fontes do cliente (ui/art, modules/*/art), sem as imagens de itens de terceiros (js/site.js);
+- a árvore usa só a arte do pacote que a GGG publica (ui/art-official, de build_official_tree_art.py);
 - sem a lista de filtros do trade: os botões de busca no mercado somem.
+O conector de IA (modules/ai) nunca vai: ele fala com um programa neste PC.
 A pasta é refeita a cada vez; nada é enviado para lugar nenhum.
 """
 import argparse
@@ -16,8 +18,9 @@ from pathlib import Path
 
 UI = Path(__file__).resolve().parents[1]
 OUT = UI / "dist"
-PAGE = ["index.html", "licenses.txt", "css", "js", "i18n", "modules", "pkg", "data"]
-KEEP = {".html", ".txt", ".css", ".js", ".json", ".wasm", ".webp"}
+PAGE = ["index.html", "licenses.txt", "icon.svg", "css", "img", "js", "i18n", "modules", "pkg", "data"]
+TREE = "art-official"
+KEEP = {".html", ".txt", ".css", ".js", ".json", ".wasm", ".webp", ".svg"}
 LIMIT = 25 * 1024 * 1024  # por arquivo, no Cloudflare Pages
 ART_URL = re.compile(r"url\((['\"]?)(?:\.\./)*art/[^)]*\)")
 
@@ -33,23 +36,28 @@ def main():
     ap.add_argument("--with-game-art", action="store_true", help="leva a arte do jogo (só com permissão da GGG)")
     ap.add_argument("--with-trade", action="store_true", help="leva a lista de filtros do trade")
     args = ap.parse_args()
-    missing = [n for n in PAGE if not (UI / n).exists()]
+    page = PAGE + (["art"] if args.with_game_art else [TREE])
+    missing = [n for n in page if not (UI / n).exists()]
     if missing:
-        sys.exit(f"falta {', '.join(missing)}: rode ui/build.ps1 (ou build.sh) antes")
+        sys.exit(f"falta {', '.join(missing)}: rode ui/build.ps1 (ou build.sh) e build_official_tree_art.py antes")
     OUT.mkdir(exist_ok=True)
     for old in OUT.iterdir():  # esvazia em vez de apagar: um servidor pode estar aberto na pasta
         shutil.rmtree(old) if old.is_dir() else old.unlink()
-    for name in PAGE + (["art"] if args.with_game_art else []):
+    for name in page:
         source = UI / name
         for f in [source] if source.is_file() else sorted(source.rglob("*")):
             rel = f.relative_to(UI)
             art = "art" in rel.parts
-            if not f.is_file() or (art and not args.with_game_art):
+            if not f.is_file() or rel.parts[:2] == ("modules", "ai") or (art and not args.with_game_art):
                 continue
             if f.suffix not in KEEP and not (art and f.suffix == ".ttf"):
                 continue
             (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, OUT / rel)
+    main_js = OUT / "js/main.js"
+    text = main_js.read_text(encoding="utf-8")
+    assert text.count("MODULES = ['dummy', 'ai']") == 1
+    main_js.write_text(text.replace("MODULES = ['dummy', 'ai']", "MODULES = ['dummy']"), encoding="utf-8", newline="\n")
     if not args.with_trade:
         (OUT / "data/index/trade.json").unlink(missing_ok=True)
         path = OUT / "data/manifest.json"
@@ -62,7 +70,9 @@ def main():
         site = OUT / "js/site.js"
         text = site.read_text(encoding="utf-8")
         assert text.count("GAME_ART = true") == 1
-        site.write_text(text.replace("GAME_ART = true", "GAME_ART = false"), encoding="utf-8", newline="\n")
+        assert text.count("TREE_ART = 'art/'") == 1
+        text = text.replace("GAME_ART = true", "GAME_ART = false").replace("TREE_ART = 'art/'", f"TREE_ART = '{TREE}/'")
+        site.write_text(text, encoding="utf-8", newline="\n")
     check(args)
 
 
@@ -72,6 +82,9 @@ def check(args):
     if not args.with_game_art:
         bad += [f"{f.relative_to(OUT)} é arte do jogo" for f in files if "art" in f.relative_to(OUT).parts or f.suffix == ".ttf"]
         bad += [f"{f.relative_to(OUT)} ainda aponta para a arte" for f in files if f.suffix == ".css" and ART_URL.search(f.read_text(encoding="utf-8"))]
+    home = str(Path.home()).lower()
+    marks = {home.encode(), home.replace("\\", "/").encode(), home.replace("\\", "\\\\").encode()}
+    bad += [f"{f.relative_to(OUT)} tem um caminho deste PC" for f in files if any(m in f.read_bytes().lower() for m in marks)]
     if "affiliated with or endorsed by Grinding Gear Games" not in (OUT / "index.html").read_text(encoding="utf-8"):
         bad.append("index.html sem o aviso da GGG")
     if bad:

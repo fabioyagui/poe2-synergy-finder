@@ -4,6 +4,7 @@ import { h, fill, num, pct } from '../../js/dom.js';
 import { lang } from '../../js/i18n.js';
 import { GAME_ART } from '../../js/site.js';
 import { state, hooks, engineBuild } from '../../js/state.js';
+import { showView } from '../../js/views.js';
 import { minionArt, gemIcon, gemOf, loadIndex } from '../../js/skills.js';
 import { attacker, timing, kept, Fight, TYPES, DURATION } from './sim.js';
 
@@ -367,7 +368,7 @@ function drawBlow() {
 function drawSparks(c, box) {
   const scale = box.height / 700;
   const scene = el.scene.getBoundingClientRect();
-  const at = (o) => [box.width / 2 + o.x * scene.width, (scene.top - box.top) + o.y * scene.height];
+  const at = (o) => [box.width / 2 + o.x * scene.width * fitted, (scene.top - box.top) + (FEET + (o.y - FEET) * fitted) * scene.height];
   c.save();
   c.globalCompositeOperation = 'lighter';
   c.lineCap = 'round';
@@ -434,6 +435,18 @@ function oneHit() {
 // ---------- o palco ----------
 
 const colour = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+
+/** O boneco encolhe até a cabeça caber embaixo da placa: em tela larga a cena cresce e ele subiria para trás dela. */
+const FEET = 0.88; const HORNS = 0.123; const PLATE = 104; // frações da altura da cena; px da placa com uma linha de estados
+let fitted = 1;
+function fit() {
+  const { clientWidth: w, clientHeight: hh } = el.stage;
+  if (!w || !hh) return;
+  const scene = Math.max(1.07 * hh, w * 105 / 176);
+  const feet = 1.07 * hh - (1 - FEET) * scene;
+  fitted = Math.max(0.55, Math.min(1, (feet - PLATE) / ((FEET - HORNS) * scene)));
+  el.body.style.scale = fitted;
+}
 
 function paint() {
   if (!el.canvas) return;
@@ -515,7 +528,7 @@ function drawBar() {
     const button = h('button', {
       type: 'button', class: `dm-slot${x ? '' : ' dm-empty'}${lit ? ' dm-lit' : ''}${x?.buff && !lit ? ' dm-out' : ''}${x?.auto ? ' dm-auto' : ''}`, dataset: { id: `slot:${i}` }, title, 'aria-label': `${slot.key.toUpperCase()}: ${title}`,
       onclick: () => (ui.edit ? openEditor(i) : press(i, false)), oncontextmenu: (e) => { e.preventDefault(); openEditor(i); },
-    }, slot.gem ? gemIcon(gemOf(slot.gem)) : null, h('i', { class: 'dm-cool' }), h('b', { class: 'dm-count' }), h('kbd', {}, slot.key.toUpperCase()));
+    }, slot.gem ? gemIcon(gemOf(slot.gem)) : null, slot.gem && !GAME_ART ? h('span', { class: 'dm-label' }, gemOf(slot.gem)?.n || slot.gem) : null, h('i', { class: 'dm-cool' }), h('b', { class: 'dm-count' }), h('kbd', {}, slot.key.toUpperCase()));
     return button;
   }) : null);
   el.edit.setAttribute('aria-pressed', String(ui.edit));
@@ -639,13 +652,26 @@ function art(a) {
   return h('span', { class: 'dm-face', 'aria-hidden': 'true' }, found ? h('img', { src: found.file, alt: '', loading: 'lazy' }) : a.name[0]);
 }
 
+/** Companions e minions da build sem dano calculado: aparecem com o motivo, em vez de sumir da lista. */
+function silent() {
+  const on = new Set(attackers.map((a) => a.id));
+  return (state.result?.minions || []).map((m, i) => ({ id: `minion:${i}`, name: m.name || `Minion ${i + 1}` })).filter((m) => !on.has(m.id)).map((m) => {
+    const own = /squire/i.test(m.name) && (state.build.companions || []).find((c) => /squire/i.test(c.skill || ''));
+    const bare = own && !(own.items || []).some((i) => /weapon/i.test(i.slot));
+    return h('div', { class: 'dm-who dm-silent' }, h('span'), art(m), h('span', {}, h('b', {}, m.name),
+      h('small', {}, bare ? t('Sem arma: o código do PoB não traz o equipamento dele.') : t('O motor ainda não calcula o dano dele.')),
+      bare ? h('button', { type: 'button', onclick: () => showView('gear') }, t('Equipar o Squire')) : null));
+  });
+}
+
 function drawControls() {
   if (!root) return;
-  fill(el.who, attackers.length
-    ? attackers.map((a) => h('label', { class: 'dm-who' },
+  const quiet = silent();
+  fill(el.who, attackers.length || quiet.length
+    ? [...attackers.map((a) => h('label', { class: 'dm-who' },
       h('input', { type: 'checkbox', checked: !ui.off.has(a.id), onchange: (e) => { if (e.target.checked) ui.off.delete(a.id); else ui.off.add(a.id); const go = ui.running; restart(); run(go); } }),
       art(a),
-      h('span', {}, h('b', {}, a.count > 1 ? `${a.name} ×${a.count}` : a.name), h('small', {}, `${short(a.combined * a.count)} DPS · ${num(a.speed)}/s`))))
+      h('span', {}, h('b', {}, a.count > 1 ? `${a.name} ×${a.count}` : a.name), h('small', {}, `${short(a.combined * a.count)} DPS · ${num(a.speed)}/s`)))), ...quiet]
     : h('p', { class: 'hint' }, problem || t('O motor não calculou dano para esta build. Escolha uma skill de ataque ou um companion na Calculadora.')));
   const tg = target();
   const life = lifeNow(tg);
@@ -898,7 +924,7 @@ function build(host) {
       h('h2', {}, 'DPS'), h('div', { class: 'dm-dps' }, el.dps, el.expected), chart, el.facts,
       h('h2', {}, t('Maior golpe')), el.best, h('h2', {}, t('Dano por tipo')), el.types, h('h2', {}, t('De onde vem')), el.sources), el.dialog);
   document.fonts?.load('40px dm-figures').catch(() => {});
-  new ResizeObserver(paint).observe(el.stage);
+  new ResizeObserver(() => { fit(); paint(); }).observe(el.stage);
   fetch(`data/${state.result?.data_version || '1.0'}/monster.json`).then((r) => r.json()).then((d) => { lifeTable = d.tables.life; if (!ui.running) measure(); }).catch(() => {});
 }
 

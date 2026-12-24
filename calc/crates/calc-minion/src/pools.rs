@@ -1,6 +1,6 @@
 //! Atributos, Life e Mana de um minion, e os números do bando.
 use crate::{LIFE_UNKNOWN, MANA_UNKNOWN, SUMMON_TYPE};
-use calc_core::{stat, ActorId, ActorKind, Env, Mod, ModKind, Module, StatId, Target};
+use calc_core::{stat, ActorId, ActorKind, Cond, Env, Mod, ModKind, Module, StatId, Target};
 
 /// `round` do PoB (`Modules/Common.lua`): metade para cima.
 pub fn round(v: f64) -> f64 {
@@ -59,6 +59,24 @@ impl Module for Ready {
                 let effect = 1.0 + env.sum(a, StatId::of("BuffEffectOnSelf"), ModKind::Inc) / 100.0;
                 env.add_mod(a, Mod::new(StatId::of("DamageGainAsChaos"), ModKind::Base, 30.0 * effect, "Unholy Might"));
             }
+        }
+        // Onslaught no minion (`doActorMisc`, "if modDB:Flag(nil, "Onslaught")"): 20% increased Attack, Cast e Warcry
+        // Speed e 10% increased Movement Speed, vezes o efeito (`floor(10 x (1 + inc))`, dobrado nas três primeiras).
+        // Quem liga: a config `minionBuffOnslaught` ("Do your minions have Onslaught?") ou um modificador dos minions.
+        let onslaught = StatId::of("Condition:Onslaught");
+        let asked = env.build.config.get("minionBuffOnslaught").and_then(|v| v.as_bool()).unwrap_or(false);
+        let given = env.flag(a, onslaught);
+        if env.flag(a, stat!("Onslaught")) || given || asked {
+            env.actor_mut(a).conditions.insert(stat!("Onslaught"));
+            let inc = env.sum(a, StatId::of("OnslaughtEffect"), ModKind::Inc) + env.sum(a, StatId::of("BuffEffectOnSelf"), ModKind::Inc);
+            let effect = (10.0 * (1.0 + inc / 100.0)).floor();
+            for flag in ["Attack", "Cast"] {
+                let mut m = Mod::new(stat!("Speed"), ModKind::Inc, 2.0 * effect, "Onslaught");
+                m.when = vec![Cond::ModFlag(flag.to_string())];
+                env.add_mod(a, m);
+            }
+            env.add_mod(a, Mod::new(StatId::of("WarcrySpeed"), ModKind::Inc, 2.0 * effect, "Onslaught"));
+            env.add_mod(a, Mod::new(stat!("MovementSpeed"), ModKind::Inc, effect, "Onslaught"));
         }
         // Contador do dono (`actor = "player"` / `actor = "parent"` nas tags `Multiplier` e `PerStat` do PoB: "per Idol
         // in your Equipment", "Every Rage also grants you ...", "1% attack speed per N player Dexterity"): o `per` lê a

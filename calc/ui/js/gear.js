@@ -6,6 +6,7 @@ import { GAME_ART } from './site.js';
 import { state, hooks, engineBuild } from './state.js';
 import * as engineHost from './engine.js';
 import * as itemEditor from './items.js';
+import { kitBar } from './squire-kit.js';
 import { drawGroups } from './skills.js';
 import { fmt, deltaText } from './summary.js';
 import { openMarket } from './market.js';
@@ -240,7 +241,7 @@ function card(r, text) {
   const rare = r.rarity.toLowerCase();
   return h('article', { class: `g-card q-${rare}` },
     h('header', {}, h('strong', { class: `r-${rare}` }, r.name || r.base.name), r.name !== r.base.name ? h('span', { class: `r-${rare}` }, r.base.name) : null),
-    h('div', { class: 'g-card-art' }, picture(itemArt(text, r), r.base.name)),
+    GAME_ART ? h('div', { class: 'g-card-art' }, picture(itemArt(text, r), r.base.name)) : null,
     props.length ? h('ul', { class: 'g-props' }, props) : null,
     group('Implicit').length ? h('ul', { class: 'g-mods' }, group('Implicit').map(li)) : null,
     group('Explicit').length ? h('ul', { class: 'g-mods' }, group('Explicit').map(li)) : null,
@@ -314,7 +315,7 @@ function draw() {
         h('button', { type: 'button', class: 'primary', onclick: () => openTrial() }, t('Testar item do market'))),
       who === 'squire' && !c
         ? h('div', { class: 'empty' }, h('p', {}, t('Esta build não tem Squire.')), h('button', { type: 'button', class: 'primary', onclick: addSquire }, t('Adicionar Summon Squire')))
-        : [doll(), who === 'squire' ? squirePanel(c) : null]),
+        : [doll(), who === 'squire' ? [kitBar(c, draw), squirePanel(c)] : null]),
     h('aside', { class: 'g-side', 'aria-label': t('Item escolhido') }, who === 'squire' && !c ? null : sidePanel()),
     who === 'squire' && !c ? null : numbers());
   root.scrollTop = place;

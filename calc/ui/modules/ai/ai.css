@@ -1,0 +1,15 @@
+/* Aba AI (módulo opcional). */
+.ai { overflow: auto; }
+.ai-page { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 30px 28px 60px; }
+.ai-page h2 + p { margin-top: 8px; }
+.ai-page section > h2:not(:first-child) { margin-top: 32px; }
+.ai-check { display: flex; align-items: center; gap: 10px; margin-top: 14px; cursor: pointer; }
+.ai-check:has(:disabled) { opacity: .5; cursor: default; }
+.ai-state { margin: 16px 0; color: #a89a7c; }
+.ai-state.on { color: #9fd27a; }
+.ai-page pre { margin: 10px 0; padding: 12px 14px; border: 1px solid #4a3c28; background: #0b0908; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.ai-log { list-style: none; margin: 10px 0 0; padding: 0; }
+.ai-log li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 10px 0; border-top: 1px solid #2c2418; }
+.ai-log time { color: #a89a7c; font-variant-numeric: tabular-nums; }
+.ai-log span, .ai-log em { grid-column: 2; color: #c9bb98; overflow-wrap: anywhere; }
+.ai-log .bad span { color: #ee8f7d; }

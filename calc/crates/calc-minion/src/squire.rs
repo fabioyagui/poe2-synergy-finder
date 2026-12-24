@@ -18,7 +18,29 @@ use std::sync::Arc;
 
 /// O stat que marca a skill como "companion com equipamento" (texto: "Squire is one level lower than you").
 const LEVEL_STAT: &str = "mercenary_companion_level_equals_player_level_minus_1";
-const PREFIX: &str = "Squire: ";
+pub(crate) const PREFIX: &str = "Squire: ";
+pub(crate) const SKILL: &str = "SquireCompanionPlayer";
+/// Stats da skill que `equipped_companion` já aplica (ou que são só a permissão de usar slam e warcry, aplicada pela
+/// regra de skills). A passagem da parte Ataque pela mesma skill os anota de novo, sem saber disso.
+pub(crate) const HANDLED: [&str; 13] = [
+    LEVEL_STAT,
+    "active_skill_minion_damage_taken_+%_final",
+    "additional_all_attributes",
+    "allow_minion_to_slam_as_a_player",
+    "allow_minion_to_warcry_as_a_player",
+    "combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%",
+    "display_statset_hide_usage_stats",
+    "does_not_use_item_granted_skills_except_block_parry",
+    "dynamic_minion_skills_used_in_8_seconds_damage_+%_final",
+    "mercenary_companion_attributes_per_socketed_gem_of_attribute",
+    "mercenary_companion_equipment_and_skill_restriction",
+    "minion_elemental_resistance_30%",
+    "skill_desired_amount_override",
+];
+
+pub(crate) fn is_squire(env: &Env, actor: ActorId) -> bool {
+    env.get(actor, StatId::of("SquireDifferentSkills")).is_some()
+}
 /// Maior nível que a própria gem alcança (20, ou 21 corrompida). Acima disso o nível escrito já traz os bônus.
 const MAX_OWN_LEVEL: u32 = 21;
 
@@ -258,6 +280,11 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
     hooks::apply_items(env, id, &by_game_text(&companion.items), PREFIX);
     // A linha da Crown of Eyes é aplicada em `before_skills`: sai da lista do que ficou sem modelo.
     env.unmodelled.retain(|u| !(u.source.starts_with(PREFIX) && u.what.to_lowercase().contains(SPELL_TO_ATTACK)));
+    // "Grants Skill" do equipamento: o Squire não usa (regra da skill, avisada por item logo abaixo).
+    let granted: Vec<StatId> = env.actor(id).mods.stats().filter(|s| s.name().starts_with("ExtraSkill:")).collect();
+    for s in granted {
+        env.actor(id).mods.mark_read(s);
+    }
     // Parcela dos itens em cada atributo, para conferir a conta à mão.
     for attr in attrs {
         let from_items: f64 = env.actor(id).mods.list(StatId::of(attr)).iter()
@@ -309,6 +336,13 @@ fn support_stat(data: &GameData, group: &SkillGroup, id: &str) -> Option<f64> {
     group.gems.iter().skip(1).filter(|g| g.enabled).filter_map(|g| gem_skill(data, &g.name)).find_map(|(_, s)| {
         s.stat_sets.iter().find_map(|set| set.constant_stats.iter().find(|c| c.id == id).map(|c| c.value))
     })
+}
+
+pub(crate) const RAGE_PENALTY: &str = "support_rage_attack_damage_+%_final";
+
+/// O maior corte de dano dos supports de Rage encaixados (0 = nenhum deles tira dano).
+pub(crate) fn rage_penalty(env: &Env, companion: &Companion) -> Option<f64> {
+    companion.skills.iter().filter(|g| g.enabled).filter_map(|g| support_stat(&env.data, g, RAGE_PENALTY)).reduce(|a, b| if b.abs() > a.abs() { b } else { a })
 }
 
 /// O que é do Squire e entra antes do dano. Chamado por `hooks::companion` com as skills já montadas.

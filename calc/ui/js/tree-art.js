@@ -1,8 +1,7 @@
 // A arte do jogo para a árvore: folhas de ui/art (ui/tools/build_tree_art.py, a partir das texturas do PoB instalado).
 // Cada folha tem versões reduzidas, para o desenho afastado não cintilar. Sem ui/art, a árvore usa as formas simples.
-import { GAME_ART } from './site.js';
+import { TREE_ART } from './site.js';
 
-const BASE = 'art/';
 let index = null;
 let started = false;
 const sheets = new Map(); // nome -> [imagem inteira, 1/2, 1/4]
@@ -26,7 +25,7 @@ async function load(name) {
   if (asked.has(name)) return;
   asked.add(name);
   try {
-    const r = await fetch(`${BASE}${name}.webp`);
+    const r = await fetch(`${TREE_ART}${name}.webp`);
     if (!r.ok) return;
     const full = await createImageBitmap(await r.blob());
     const levels = [full, await shrink(full, 2), await shrink(full, 4)];
@@ -39,10 +38,10 @@ async function load(name) {
 /** Começa a baixar a arte; `redraw` é chamado a cada folha pronta. */
 export async function start(redraw) {
   notify = redraw;
-  if (started || !GAME_ART) return;
+  if (started || !TREE_ART) return;
   started = true;
   try {
-    const r = await fetch(`${BASE}art.json`);
+    const r = await fetch(`${TREE_ART}art.json`);
     if (!r.ok) return;
     index = await r.json();
     for (const name of ['frames', 'icons-on', 'patterns', 'ring', 'ring-active']) load(name);

@@ -68,7 +68,12 @@ const PROOFS = {
     };
   },
   /** Tempo para matar um monstro comum. O chefe não entra: a vida dele não está nos dados. */
-  kill(c, { ok, near }) {
+  kill(c, opts) {
+    const p = PROOFS.killNow(c, opts);
+    // O dano principal pode ser o do Squire, que sem arma não ataca: o que se mede sem ele só serve para aprovar.
+    return !c.bare || p.state === 'ok' ? p : { state: 'unknown', name: p.name, text: t('O Squire está sem arma: o dano dele não entrou na conta.') };
+  },
+  killNow(c, { ok, near }) {
     const parts = c.damage;
     const life = c.life;
     if (parts.dps > 0) {
@@ -160,16 +165,22 @@ export const GROUP_NAMES = {
   campaign: () => t('Campanha'), maps: () => t('Mapas'), mechanics: () => t('Mecânicas'), trials: () => t('Trials'), bosses: () => t('Chefes'),
 };
 
+/** Há um Squire na build e ele está sem arma? Aí ele não ataca, e o dano da build está incompleto. */
+export const bareSquire = (build) => (build.companions || []).some((c) => /squire/i.test(c.skill) && c.enabled !== false && !(c.items || []).some((i) => i.slot === 'Weapon 1' && i.text));
+
+const packDps = (r) => r.minions.reduce((sum, m) => sum + (m.output.PackTotalDPS ?? m.output.TotalDPS ?? 0), 0);
+
 /** O dano de cada grupo de skills contra um monstro comum de T15, para avisar quando a skill marcada não é a que mais bate. */
 export function bestGroup(build, runBuild) {
   const config = { ...build.config, enemyLevel: 79, enemyIsBoss: 'Boss', resistancePenalty: -60 };
+  let minions = 0; // com o grupo principal de agora
   const dps = (group, part) => {
-    try { const o = runBuild({ ...build, config, main: { group, part } }).player; return o.CombinedDPS || o.TotalDPS || 0; } catch { return 0; }
+    try { const r = runBuild({ ...build, config, main: { group, part } }); const o = r.player; if (group === build.main.group) minions = packDps(r); return o.CombinedDPS || o.TotalDPS || 0; } catch { return 0; }
   };
   const list = build.skills.map((g, i) => ({ group: i + 1, dps: g.enabled !== false && g.gems.length ? dps(i + 1, i + 1 === build.main.group ? build.main.part : 1) : 0 }));
   const current = list[build.main.group - 1]?.dps || 0;
   const best = list.reduce((a, b) => (b.dps > a.dps ? b : a), { group: 0, dps: 0 });
-  return best.group && best.group !== build.main.group && best.dps > current * 1.1 ? { ...best, current } : null;
+  return best.group && best.group !== build.main.group && best.dps - current > (current + minions) * 0.1 ? { ...best, current } : null;
 }
 
 /** `run(config)` recalcula a build com aquela config e devolve { player, minions }; `tables` = monster.json. */
@@ -180,10 +191,10 @@ export function judge(build, run, tables) {
     const key = JSON.stringify(config);
     if (!cache.has(key)) cache.set(key, run(config));
     const r = cache.get(key);
-    const minions = r.minions.reduce((sum, m) => sum + (m.output.PackTotalDPS ?? m.output.TotalDPS ?? 0), 0);
+    const minions = packDps(r);
     const own = r.player.CombinedDPS || r.player.TotalDPS || 0;
     const context = {
-      build, out: r.player, area: content.area,
+      build, bare: bareSquire(build), out: r.player, area: content.area,
       hit: tables.damage[content.area - 1] * 1.5 * MULT[content.foe],
       life: tables.life[content.area - 1],
       damage: { dps: own + minions, minions, hit: r.player.AverageDamage || 0 },

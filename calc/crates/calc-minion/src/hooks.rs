@@ -51,7 +51,7 @@ impl Module for MinionOffence {
         "minion-offence"
     }
     fn reads(&self) -> &'static [&'static str] {
-        &[READY, "Str", "Dex", "Int", "Life", "Mana"]
+        &[READY, "Str", "Dex", "Int", "Life", "Mana", "MovementSpeedMod"]
     }
     fn writes(&self) -> &'static [&'static str] {
         &["TotalDPS", "AverageDamage", "AverageHit", "Speed", "CritChance", "HitChance"]
@@ -359,6 +359,14 @@ fn companion(env: &mut Env, actor: ActorId, index: usize) {
         at += 1;
         at <= before || !u.what.starts_with("gain_x_rage_on_melee_hit")
     });
+    // "Supported Skills deal N% less Attack Damage" do Rage com N = 0 (Rage III): não muda nada.
+    if crate::squire::rage_penalty(env, comp) == Some(0.0) {
+        let mut at = 0;
+        env.unmodelled.retain(|u| {
+            at += 1;
+            at <= before || u.what != crate::squire::RAGE_PENALTY
+        });
+    }
     let name = env.actor(actor).name.clone();
     for u in &mut env.unmodelled[before..] {
         u.source = format!("{name}: {}", u.source);

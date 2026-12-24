@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Ranger",
+  "config": {
+   "minionBuffOnslaught": true
+  },
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 870
+ },
+ "minion": {
+  "AverageDamage": 19.425,
+  "CritChance": 5,
+  "EffectiveMovementSpeedMod": 1.1,
+  "HitChance": 100,
+  "MovementSpeedMod": 1.1,
+  "Speed": 1.5,
+  "TotalDPS": 29.1375
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1136,5 +1136,114 @@
    "Life"
   ],
   "minion_fields": []
+ },
+ {
+  "name": "minion3-onslaught-config-ataque",
+  "nota": "Do your minions have Onslaught?: ataque de companion",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "minionBuffOnslaught": true
+   }
+  },
+  "fields": [
+   "Life"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "minion3-onslaught-config-cast",
+  "nota": "idem, spell de minion",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Storm Mage",
+       "level": 16
+      }
+     ]
+    }
+   ],
+   "config": {
+    "minionBuffOnslaught": true,
+    "customMods": "+300 to Spirit"
+   },
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Life"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod"
+  ]
+ },
+ {
+  "name": "minion3-onslaught-no-sem-config",
+  "nota": "Bond of the Wolf (5191) sem Killed Recently: o PoB não liga o Onslaught",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {},
+   "passives": [
+    5191
+   ]
+  },
+  "fields": [
+   "Life"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "MovementSpeedMod",
+   "EffectiveMovementSpeedMod"
+  ]
  }
 ]

@@ -11,10 +11,12 @@ mod convert;
 pub mod hooks;
 mod pools;
 mod squire;
+mod tidy;
 pub(crate) mod summon;
 mod wrap;
 
 use calc_core::Module;
+pub use tidy::tidy;
 
 /// Condição ligada no ator de um minion cuja base de monstro (vida, armadura, evasão) não está nos dados: os
 /// campos que dependem dela não são escritos.

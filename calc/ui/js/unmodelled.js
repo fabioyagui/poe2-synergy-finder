@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { tell } from './engine-text.js';
 import { h, fill } from './dom.js';
 import { state } from './state.js';
+import { showView } from './views.js';
 import * as engineHost from './engine.js';
 
 const TYPES = [
@@ -14,6 +15,9 @@ const TYPES = [
   { id: 'choice', title: t('Falta uma escolha na build'), note: t('O motor precisa de uma escolha que a build não tem.') },
   { id: 'text', title: t('Linha de texto não modelada'), note: t('Linha de item, nó ou regra que o motor leu e não calcula.') },
 ];
+TYPES.unshift({ id: 'input', title: t('Falta um número do jogo'), note: t('Estes números do Squire não estão nos dados que o motor lê. O que você medir no painel dele, ponha na Config: a conta passa a usar.') });
+TYPES.push({ id: 'weapon', title: t('Espera a arma do Squire'), note: t('Bônus de ataque do Squire que só entram quando ele tem uma arma.') },
+  { id: 'none', title: t('Não muda os números'), note: t('Animação, alcance para andar até o alvo, mira, efeito visual ou regra já seguida. Fica fora da contagem.') });
 const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 
 let filter = 'all';
@@ -39,8 +43,32 @@ export function wire(handlers) {
   go = { ...go, ...handlers };
 }
 
-function typeOf(u) {
+/** Stats que só dizem como a skill se mostra, se move ou escolhe o alvo. Lista fechada: na dúvida, a linha fica nos avisos. */
+const NO_NUMBER = new Set(`use_scaled_contact_offset projectile_uses_contact_position skill_can_fire_wand_projectiles display_minion_monster_type is_area_damage
+  melee_conditional_step_distance moving_melee_conditional_step_distance action_attack_or_cast_time_uses_animation_length skill_minion_summon_delay_interval_ms
+  suppress_weapon_surges base_is_projectile ground_lightning_art_variation disable_visual_hit_effect display_statset_hide_usage_stats command_minion_target_ally_below_x_life
+  quality_display_arsonist_is_gem grenades_target_at_half_monster_height projectile_ballistic_angle_from_reference_event maintain_projectile_direction_when_using_contact_position
+  attack_maximum_action_distance_+ spell_maximum_action_distance_+% quality_display_active_skill_ground_effect_radius_+%_final_per_second_max_is_gem visual_hit_effect_chaos_is_green
+  check_for_targets_between_initiator_and_projectile_source projectiles_should_collide_with_flying_monsters command_minion_marker_additional_time_ms minion_aggro_radius_+%
+  skill_does_not_pathfind djinn_fire_rune_minimum_target_distance projectiles_fire_at_ground minions_do_not_move_to_skill_target hide_minion_frame link_skills_can_target_minions
+  cascade_aftershock_angle_offset_override display_skill_hits_with_both_weapons_when_dual_wielding cannot_cancel_skill_before_contact_point infernal_cry_explosion_delay_ms
+  movement_speed_acceleration_+%_per_second_while_performing_action movement_speed_while_performing_action_locked_duration_% squish_dynamic_minion_effects_levels_if_level_insufficient`.split(/\s+/));
+
+/** O Squire sem arma não ataca: os bônus de ataque dele são lidos e não têm onde entrar. */
+const isBare = (list) => list.some((u) => /^Squire/.test(u.source || '') && /ator sem arma na mão principal/.test(u.what));
+
+/** As linhas que faltam de verdade: é o que o contador da página mostra. */
+export const missing = (list) => { const bare = isBare(list); return list.filter((u) => typeOf(u, bare) !== 'none'); };
+
+function typeOf(u, bare = false) {
   const what = u.what;
+  if (NO_NUMBER.has(what) || /^skill dada pelo item: o Squire não usa|^atributos por gem encaixada: supports contados|^gem no nível \d+: lido como total/.test(what)) return 'none';
+  if (/config squire\w+/.test(what)) return 'input';
+  if (/^lido e não usado \[minion Squire\]/.test(what)) {
+    if (/\]: (Gear:|StunThreshold|LifeRegen|DamageTaken)/.test(what)) return 'input';
+    if (bare) return 'weapon';
+  }
+  if (bare && /ator sem arma na mão principal/.test(what)) return 'weapon';
   if (/^lido e não usado/.test(what)) return 'unused';
   if (/sem escolha|sem atributo escolhido/.test(what)) return 'choice';
   if (/\((LIST|MAX|CHANCE)\)\s*$/.test(what) || /: \w+ \((LIST|MAX|CHANCE)\)/.test(what)) return 'kind';
@@ -114,10 +142,11 @@ const GROUPS = [
 /** Desenha a seção em `box`. */
 export function drawUnmodelled(box, list) {
   const redraw = () => drawUnmodelled(box, list);
-  const rows = list.map((u) => ({ u, type: typeOf(u), origin: originOf(u) }));
+  const bare = isBare(list);
+  const rows = list.map((u) => ({ u, type: typeOf(u, bare), origin: originOf(u) })).map((r) => (r.type === 'input' ? { ...r, origin: { group: 'minions', key: 'squire-config', label: t('Squire: números da Config'), hint: t('Abrir Config'), go: () => go.section('secConfig') } } : r));
   const count = (id) => rows.filter((r) => r.type === id).length;
   if (filter !== 'all' && !count(filter)) filter = 'all';
-  const shown = filter === 'all' ? rows : rows.filter((r) => r.type === filter);
+  const shown = filter === 'all' ? rows.filter((r) => r.type !== 'none') : rows.filter((r) => r.type === filter);
 
   const groupBox = (g) => {
     const mine = shown.filter((r) => r.origin.group === g.id);
@@ -135,7 +164,7 @@ export function drawUnmodelled(box, list) {
       ontoggle: (e) => { opened.set(g.id, e.target.open); if (g.id === 'tree' && e.target.open) loadNames(redraw); },
     },
       h('summary', {}, h('span', { class: 'un-title' }, g.title), h('span', { class: 'chip' }, String(mine.length)),
-        h('span', { class: 'un-sub' }, `${origins.length} origem${origins.length > 1 ? 's' : ''}`.replace('origems', 'origens'))),
+        h('span', { class: 'un-sub' }, origins.length > 1 ? t`${origins.length} origens` : t`1 origem`)),
       origins.map(({ origin, rows: lines }) => h('div', { class: 'un-origin' },
         origin.go
           ? h('button', { type: 'button', class: 'un-go', title: origin.hint, onclick: origin.go },
@@ -150,10 +179,12 @@ export function drawUnmodelled(box, list) {
   };
 
   fill(box,
-    h('h3', { id: 'unmodelledTitle' }, t`Não modelado (${list.length})`),
+    h('h3', { id: 'unmodelledTitle' }, t`Não modelado (${missing(list).length})`),
     h('p', { class: 'hint' }, t('O motor leu isto na build e não soube calcular. Os números acima não contam com estes efeitos. Clique numa linha para ir ao nó, ao item ou à gem.')),
+    bare ? h('div', { class: 'warn-box' }, h('p', {}, t('O Squire está sem arma, então ele não ataca e os bônus de dano dele aparecem aqui como não usados. O código do PoB não traz o equipamento dele: ponha a arma e a conta passa a usá-los.')),
+      h('button', { type: 'button', onclick: () => showView('gear') }, t('Equipar o Squire'))) : null,
     h('div', { class: 'seg un-filter', role: 'tablist', 'aria-label': t('Tipo') },
-      h('button', { type: 'button', role: 'tab', 'aria-selected': String(filter === 'all'), onclick: () => { filter = 'all'; redraw(); } }, t`Tudo ${rows.length}`),
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(filter === 'all'), onclick: () => { filter = 'all'; redraw(); } }, t`Tudo ${missing(list).length}`),
       TYPES.filter((t) => count(t.id)).map((t) => h('button', {
         type: 'button', role: 'tab', 'aria-selected': String(filter === t.id), title: t.note,
         onclick: () => { filter = t.id; redraw(); },
