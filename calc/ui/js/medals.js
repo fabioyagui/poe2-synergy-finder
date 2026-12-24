@@ -2,6 +2,7 @@
 // As regras ficam em medal-rules.js; aqui só se mede (em segundo plano) e se desenha.
 import { h, fill, num, $ } from './dom.js';
 import { t } from './i18n.js';
+import { GAME_ART } from './site.js';
 import { state, hooks, engineBuild } from './state.js';
 import { fetchIndex } from './engine.js';
 import { FIELDS, GROUP_NAMES, bestGroup, judge } from './medal-rules.js';
@@ -20,8 +21,10 @@ let anchor = null; // a medalha a que o cartão está preso na tela
 let pinned = null; // id da medalha com o cartão preso
 
 function picture(content) {
+  const letter = () => h('span', { class: 'medal-letter' }, content.name().slice(0, 2));
+  if (!GAME_ART) return letter();
   const img = h('img', { src: `${ART}${content.art}.webp`, alt: '', draggable: false });
-  img.addEventListener('error', () => img.replaceWith(h('span', { class: 'medal-letter' }, content.name().slice(0, 2))), { once: true });
+  img.addEventListener('error', () => img.replaceWith(letter()), { once: true });
   return img;
 }
 

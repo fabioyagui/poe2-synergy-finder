@@ -1,2 +1,5 @@
 target/
 oracle/report.json
+
+# Cópia pública da página (ui/tools/publish.py)
+ui/dist/

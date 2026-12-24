@@ -1,6 +1,7 @@
 // Editor de skills: grupos de gems do jogador (e de cada companion), com busca num índice enxuto
 // (ui/data/index/skills.json, gerado no build; o skills.json do motor não é baixado para listar nomes).
 // Quem diz se um support serve é o motor (Engine.skills_info, depois de cada cálculo); aqui só se mostra.
+import { GAME_ART } from './site.js';
 import { t } from './i18n.js';
 import { tell } from './engine-text.js';
 import { h } from './dom.js';
@@ -28,6 +29,7 @@ export async function loadIndex() {
 /** Folha com a imagem de cada gem (tools/build_gem_art.py, fora do git). Sem ela fica a bolinha da cor do atributo. */
 let sheet = null;
 async function loadSheet() {
+  if (!GAME_ART) return;
   try {
     const r = await fetch('art/gems.json');
     if (r.ok) sheet = await r.json();

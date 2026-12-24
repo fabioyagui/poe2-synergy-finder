@@ -2,6 +2,7 @@
 // js/main.js. Nada fora daqui depende dele: lê o resultado do motor, tem estilo e tradução próprios e não muda a build.
 import { h, fill, num, pct } from '../../js/dom.js';
 import { lang } from '../../js/i18n.js';
+import { GAME_ART } from '../../js/site.js';
 import { state, hooks, engineBuild } from '../../js/state.js';
 import { minionArt, gemIcon, gemOf, loadIndex } from '../../js/skills.js';
 import { attacker, timing, kept, Fight, TYPES, DURATION } from './sim.js';
@@ -15,7 +16,7 @@ const t = (s) => dict[s] || s;
 const [enemies, gemEffects] = await Promise.all(['enemies', 'effects'].map((n) => fetch(new URL(`${n}.json`, HERE)).then((r) => r.json())));
 
 /** Ícones de debuff do cliente (build_icons.py, fora do git): nome -> arquivo. Vazio = a página mostra os nomes. */
-const icons = await fetch(new URL('art/icons.json', HERE)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+const icons = GAME_ART ? await fetch(new URL('art/icons.json', HERE)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {};
 const iconImg = (id, cls) => h('img', { src: new URL(`art/${icons[id]}`, HERE).href, alt: '', class: cls, draggable: false });
 
 /** Estado do alvo -> a chave da config do motor. Os nomes são os do jogo. */

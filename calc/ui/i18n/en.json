@@ -838,5 +838,14 @@
  "Esta skill não é uma gem comum: vem de um item ou nó.": "This skill is not a regular gem: it comes from an item or node.",
  "Buscar no mapa inteiro": "Search the whole map",
  "O alvo da link ganha Fire Damage em ataques: o da gem mais 2% da sua Life. O PoB não calcula; os números daqui fecham com o painel do Squire. Vale para o primeiro minion.": "The linked target gains Fire Damage on attacks: the gem's amount plus 2% of your Life. PoB does not calculate this; the numbers here match the Squire's in-game panel. Applies to your first minion.",
- "Link ativa no seu minion": "Link active on your minion"
+ "Link ativa no seu minion": "Link active on your minion",
+ "Créditos e privacidade": "Credits and privacy",
+ "Projeto de fã, gratuito e de código aberto. Path of Exile 2, os nomes, os textos, os dados e a arte do jogo pertencem à Grinding Gear Games.": "A free, open source fan project. Path of Exile 2 and its names, texts, data and art belong to Grinding Gear Games.",
+ "As regras de cálculo foram portadas do": "The calculation rules were ported from",
+ "(licença MIT), que também é o gabarito dos números, e parte dos dados vem do RePoE (repoe-fork, MIT). Este projeto não é afiliado a eles.": "(MIT license), which is also the reference for the numbers, and part of the data comes from RePoE (repoe-fork, MIT). This project is not affiliated with them.",
+ "Fontes: Fontin, de": "Fonts: Fontin, by",
+ ", e Optimus Princeps, de Manfred Klein.": ", and Optimus Princeps, by Manfred Klein.",
+ "A sua build fica guardada só neste navegador: a página não tem conta, não tem rastreador e não envia a build para nenhum servidor. Só a busca no mercado, quando você a abre, leva o item no link.": "Your build is stored only in this browser: the page has no accounts and no trackers, and never sends your build to a server. Only the market search, when you open it, carries the item in its link.",
+ "As imagens dos itens vêm do site image.ggpk.exposed, que recebe o endereço IP de quem abre a aba Equipamento.": "Item images come from image.ggpk.exposed, which receives the IP address of anyone who opens the Equipment tab.",
+ "Licenças de terceiros": "Third-party licenses"
 }

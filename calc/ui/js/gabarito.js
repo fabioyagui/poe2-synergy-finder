@@ -29,11 +29,25 @@ function fieldRow(f) {
   );
 }
 
+function caseTable(c) {
+  return h('table', { class: 'grid-table' },
+    h('thead', {}, h('tr', {},
+      h('th', { scope: 'col' }, t('Campo')), h('th', { scope: 'col', class: 'n' }, t('Gabarito')),
+      h('th', { scope: 'col', class: 'n' }, t('Motor')), h('th', { scope: 'col', class: 'n' }, t('Diferença')),
+      h('th', { scope: 'col' }, t('Estado')), h('th', { scope: 'col' }, t('Fonte')))),
+    h('tbody', {}, (c.campos || []).map(fieldRow)),
+  );
+}
+
 function caseBlock(c) {
   const count = caseStates(c);
   const off = STATES.filter((s) => s !== 'ok' && count[s]);
   const unmodelled = c.sem_modelo || [];
-  return h('details', { class: 'case', open: off.length > 0 },
+  // Dezenas de milhares de linhas no relatório inteiro: a tabela de um caso só é montada quando ele abre.
+  const body = h('div', { class: 'table-wrap' });
+  const fill = () => { if (!body.firstChild) body.append(caseTable(c)); };
+  if (off.length) fill();
+  return h('details', { class: 'case', open: off.length > 0, ontoggle: (e) => { if (e.target.open) fill(); } },
     h('summary', {},
       h('span', { class: 'case-name' }, c.caso),
       h('span', { class: 'case-counts' },
@@ -44,15 +58,7 @@ function caseBlock(c) {
     ),
     c.nota ? h('p', { class: 'hint' }, c.nota) : null,
     c.erro ? h('p', { class: 'error-text' }, c.erro) : null,
-    h('div', { class: 'table-wrap' },
-      h('table', { class: 'grid-table' },
-        h('thead', {}, h('tr', {},
-          h('th', { scope: 'col' }, t('Campo')), h('th', { scope: 'col', class: 'n' }, t('Gabarito')),
-          h('th', { scope: 'col', class: 'n' }, t('Motor')), h('th', { scope: 'col', class: 'n' }, t('Diferença')),
-          h('th', { scope: 'col' }, t('Estado')), h('th', { scope: 'col' }, t('Fonte')))),
-        h('tbody', {}, (c.campos || []).map(fieldRow)),
-      ),
-    ),
+    body,
     unmodelled.length
       ? h('ul', { class: 'plain' }, unmodelled.map((u) => h('li', {}, typeof u === 'string' ? u : `${u.source}: ${u.what}`)))
       : null,

@@ -54,6 +54,8 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
 | `tools/check_i18n.cjs` | acusa texto sem tradução: `node --expose-internals ui/tools/check_i18n.cjs` |
 | `tools/build_ui_art.py` | tira do cliente do jogo as molduras, botões, abas, ícones e a fonte Fontin para `ui/art/ui/` (fora do git) |
 | `tools/build_gem_art.py` | folha com a imagem de cada gem para a vista Skills (`ui/art/gems.webp`, fora do git) |
+| `tools/publish.py` | monta a cópia pública em `ui/dist/`: sem arte do jogo e sem os filtros do trade, salvo `--with-game-art` e `--with-trade`; recusa a cópia sem o aviso da GGG |
+| `tools/build_licenses.py` | regrava `licenses.txt` (Path of Building e crates do motor) quando muda uma dependência |
 | `tools/fetch_trade.py` | atualiza `gamedata/trade.json` (leagues, stats e filtros do trade2) |
 | `css/app.css` | estrutura e cores (um tema só, escuro), larguras de notebook e de monitor grande |
 | `css/game.css` | a cara do jogo por cima: molduras, botões, abas, inventário, cabeçalho de item e medalhas |

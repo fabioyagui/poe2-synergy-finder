@@ -2,6 +2,7 @@
 // lado e o que cada troca muda nos números. O item continua sendo texto; esta tela só o reescreve (sockets.js).
 import { t } from './i18n.js';
 import { h, fill, $, num } from './dom.js';
+import { GAME_ART } from './site.js';
 import { state, hooks, engineBuild } from './state.js';
 import * as engineHost from './engine.js';
 import * as itemEditor from './items.js';
@@ -89,7 +90,7 @@ function itemArt(text, r) {
 }
 /** A arte do jogo; sem ela (ou sem internet) fica o nome. */
 export function picture(a, name) {
-  if (!a) return h('span', { class: 'g-noart' }, name);
+  if (!a || !GAME_ART) return h('span', { class: 'g-noart' }, name);
   const img = h('img', { src: `${ART}${encodeURI(a[0])}.dds?format=png`, alt: '', loading: 'lazy', draggable: false, referrerPolicy: 'no-referrer' });
   img.addEventListener('error', () => img.replaceWith(h('span', { class: 'g-noart' }, name)), { once: true });
   return img;

@@ -19,6 +19,7 @@ import * as medals from './medals.js';
 import { addView, showView, reveal, openFromAddress, refreshOpen } from './views.js';
 import { synergyView } from './synergy.js';
 import { t, lang, LANGS, setLang, translatePage } from './i18n.js';
+import { GAME_ART } from './site.js';
 import { tell } from './engine-text.js';
 
 const STORE = 'calc-ui:v2';
@@ -835,6 +836,10 @@ function wire() {
 
   $('langSelect').replaceChildren(...LANGS.map(([id, name]) => h('option', { value: id, selected: id === lang }, name)));
   $('langSelect').addEventListener('change', (e) => setLang(e.target.value));
+  for (const el of document.querySelectorAll('[data-game-art]')) el.hidden = !GAME_ART;
+  document.body.classList.toggle('no-art', !GAME_ART);
+  $('creditsOpen').addEventListener('click', () => $('creditsDialog').showModal());
+  $('creditsClose').addEventListener('click', () => $('creditsDialog').close());
 
   document.addEventListener('keydown', (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);

@@ -105,6 +105,7 @@ export function open(items, slot, level, redraw, who) {
   $('itemDialogTitle').textContent = `${slot}${who ? ` · ${who}` : ''}`;
   $('itemSlotNote').textContent = SLOT_NOTES[slot] || '';
   $('itemSlotNote').hidden = !SLOT_NOTES[slot];
+  $('itemMarket').hidden = !engineHost.hasIndex('trade');
   $('itemText').value = current ? current.text : '';
   $('itemDialog').showModal();
   $('itemText').focus();

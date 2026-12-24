@@ -1,5 +1,7 @@
 // A arte do jogo para a árvore: folhas de ui/art (ui/tools/build_tree_art.py, a partir das texturas do PoB instalado).
 // Cada folha tem versões reduzidas, para o desenho afastado não cintilar. Sem ui/art, a árvore usa as formas simples.
+import { GAME_ART } from './site.js';
+
 const BASE = 'art/';
 let index = null;
 let started = false;
@@ -37,7 +39,7 @@ async function load(name) {
 /** Começa a baixar a arte; `redraw` é chamado a cada folha pronta. */
 export async function start(redraw) {
   notify = redraw;
-  if (started) return;
+  if (started || !GAME_ART) return;
   started = true;
   try {
     const r = await fetch(`${BASE}art.json`);
