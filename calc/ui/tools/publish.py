@@ -78,6 +78,10 @@ def main():
         assert text.count("TREE_ART = 'art/'") == 1
         text = text.replace("GAME_ART = true", "GAME_ART = false").replace("TREE_ART = 'art/'", f"TREE_ART = '{TREE}/'")
         site.write_text(text, encoding="utf-8", newline="\n")
+        page = OUT / "index.html"  # o autor não divulga o site: quem tem o link abre, os buscadores não listam
+        text = page.read_text(encoding="utf-8")
+        assert text.count("<meta name=\"theme-color\"") == 1
+        page.write_text(text.replace("<meta name=\"theme-color\"", "<meta name=\"robots\" content=\"noindex, nofollow\">\n<meta name=\"theme-color\""), encoding="utf-8", newline="\n")
     if args.squire:
         sys.path.insert(0, str(UI))
         from serve import squire
