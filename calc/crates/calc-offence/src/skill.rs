@@ -239,6 +239,12 @@ fn merge_stat_set(
     for (stat, value) in instance_stats(data, skill, set, level, quality, actor_level) {
         let map = match stat_map(data, skill, set, stat) {
             Some(m) => m,
+            // Radiance (1.0): conversão integral, local à skill. A flag de item
+            // LightRadiusAppliesToAreaOfEffect do PoB tem outro valor (50%).
+            None if set_flags && value != 0.0 && stat == "additive_modifiers_to_light_radius_also_apply_to_area_of_effect" => {
+                out.flags.insert("lightRadiusAsArea".to_string());
+                continue;
+            }
             // Stat sem tradução e com valor 0 não faz nada: não é aviso.
             None if value == 0.0 => continue,
             None => {
@@ -991,6 +997,14 @@ fn build_uncached(
     out.mods.add(Mod::new(StatId::of("GemLevel"), ModKind::Base, out.level as f64, "Max Level"));
     out.mods.add(Mod::new(StatId::of("GemQuality"), ModKind::Base, out.quality as f64, "Gem Quality"));
     merge_stat_set(data, skill, set, out.level, out.quality, actor_level, &source, &mut out, true, dist);
+    // Radiance (1.0) incendeia como se causasse o dano indicado. O hit simulado
+    // só fornece a base do Ignite, sem dano direto. É um efeito contínuo.
+    if skill.id == "RadiancePlayer" {
+        out.flags.insert("fakeHit".to_string());
+        out.flags.insert("alwaysIgnites".to_string());
+        out.fake_hit_ailment = Some("Ignite".to_string());
+        out.data.remove(&stat!("showAverage"));
+    }
     if support_handled {
         // As linhas `SupportedGemProperty` já foram aplicadas acima: saem dos avisos da montagem.
         out.unmodelled.retain(|(_, what)| !what.contains("SupportedGemProperty"));

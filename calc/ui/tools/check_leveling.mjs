@@ -42,6 +42,10 @@ for (const final of builds) {
   const line = R.resolveAll(plan, final, data);
   const ms = performance.now() - t0;
   const who = `${final.class} ${final.level}`;
+  const main = count(final.passives, tree, 'main');
+  const asc = count(final.passives, tree, 'asc');
+  ok(`${who}: árvore final conectada`, linked(final.passives, tree));
+  ok(`${who}: final com ${main} pontos e ${asc} de ascendência`, main <= R.passivePoints(final.level) && asc <= R.ascPoints(final.level));
   ok(`${who}: resolver não mexe na final`, R.canon(final) === before);
   ok(`${who}: rápido (${ms.toFixed(1)} ms)`, ms < 60);
   let smaller = null;
@@ -56,6 +60,7 @@ for (const final of builds) {
     smaller = build.passives;
   }
   // Editar uma etapa: só a parte mexida vira própria, e volta igual.
+  if (line.length < 2) continue;
   const x = line[1];
   const edited = JSON.parse(JSON.stringify(x.build));
   edited.items.push({ slot: 'Ring 1', text: 'Rarity: NORMAL\nSapphire Ring' });
@@ -64,6 +69,8 @@ for (const final of builds) {
   ok(`${who}: edição guarda só itens e config`, Object.keys(plan.stages[1].own).sort().join() === 'config,items', JSON.stringify(Object.keys(plan.stages[1].own)));
   ok(`${who}: edição volta igual`, R.canon(R.resolveAll(plan, final, data)[1].build) === R.canon(edited));
   // Mudar a final muda o que as etapas herdam.
+  // Os cenários a seguir usam as seis etapas até L74 da build de teste.
+  if (line.length < R.DEFAULT_LEVELS.length) continue;
   const better = JSON.parse(JSON.stringify(final));
   better.items = [...better.items.filter((i) => i.slot !== 'Ring 2'), { slot: 'Ring 2', text: 'Rarity: NORMAL\nSapphire Ring' }];
   const again = R.resolveAll(plan, better, data);

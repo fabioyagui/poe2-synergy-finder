@@ -33,10 +33,6 @@ fn radius(base: f64, area_mod: f64, radius_mod: f64) -> f64 {
 /// O que o PoB acrescenta a `AreaOfEffect` por caminhos que o motor não porta: com um deles a área sairia errada.
 fn unported(x: &In) -> Option<&'static str> {
     let (ctx, cfg, skill) = (x.ctx, x.skill_cfg, x.skill);
-    let nil = x.nil();
-    if ctx.flag(&nil, stat!("LightRadiusAppliesToAreaOfEffect")) {
-        return Some("LightRadiusAppliesToAreaOfEffect");
-    }
     if skill.data(stat!("arrowSpeedAppliesToAreaOfEffect")).is_some() {
         return Some("arrowSpeedAppliesToAreaOfEffect (velocidade de flecha vira área)");
     }
@@ -78,9 +74,16 @@ pub(crate) fn write(x: &In, ranges: [Option<f64>; 2], out: &mut SkillOutput) {
         }
     }
     let area = stat!("AreaOfEffect");
+    let light_inc = if skill.has_flag("lightRadiusAsArea") {
+        ctx.inc(cfg, &[stat!("LightRadius")])
+    } else if ctx.flag(&nil, stat!("LightRadiusAppliesToAreaOfEffect")) {
+        ctx.inc(cfg, &[stat!("LightRadius")]) * 0.5
+    } else {
+        0.0
+    };
     let mods = |extra: StatId| {
         let names = [area, extra];
-        (1.0 + (ctx.inc(cfg, &names) + seal_inc) / 100.0, ctx.more(cfg, &names))
+        (1.0 + (ctx.inc(cfg, &names) + seal_inc + light_inc) / 100.0, ctx.more(cfg, &names))
     };
     let (inc, more) = mods(stat!("AreaOfEffectPrimary"));
     let primary = area_mod(inc, more);

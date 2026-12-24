@@ -19,6 +19,10 @@ export const MAIN_BLOCKS = [
     rows: [
       { field: 'TotalDPS', label: 'Total DPS', format: 'dec', big: true },
       { field: 'CombinedDPS', label: 'Combined DPS', format: 'dec', optional: true },
+      { field: 'IgniteDPS', label: 'Ignite DPS', format: 'dec', optional: true, hideZero: true, accent: 'fire' },
+      { field: 'IgniteMagnitudeEffect', label: 'Ignite Magnitude', format: 'mult', optional: true, hideZero: true },
+      { field: 'IgniteChancePerHit', label: 'Ignite Chance', format: 'pct', optional: true, hideZero: true },
+      { field: 'AreaOfEffectRadiusMetres', label: 'Area Radius (m)', format: 'dec', optional: true, hideZero: true },
       { field: 'AverageDamage', label: 'Average Damage', format: 'dec' },
       { field: 'Speed', label: 'Attack/Cast Rate', format: 'dec', extra: { field: 'Time', label: t('tempo'), format: 'sec' } },
       { field: 'CritChance', label: 'Crit Chance', format: 'pct' },

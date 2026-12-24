@@ -754,8 +754,12 @@ fn pass_ailments(
         let more = ctx.more(&cfg, &names) * ctx.enemy_more(nil, &self_chance);
         let mult = game(if i == IGNITE { "IgniteChanceMultiplier" } else { "ShockChanceMultiplier" }).unwrap_or(0.0);
         let scale = |avg: f64| (avg / c.enemy_threshold * mult + base) * (1.0 + inc / 100.0) * more;
-        let (mut hit_chance, mut crit_chance) = (scale(hit_avg), scale(crit_avg));
-        if i == IGNITE {
+        let flammability = if i == IGNITE && ctx.flag(&cfg, stat!("DoubleFlammabilityMagnitude")) { 2.0 } else { 1.0 };
+        let (mut hit_chance, mut crit_chance) = (scale(hit_avg) * flammability, scale(crit_avg) * flammability);
+        if i == IGNITE && skill.has_flag("alwaysIgnites") {
+            hit_chance = 100.0;
+            crit_chance = 100.0;
+        } else if i == IGNITE {
             // Cada hit soma Flammability; a chance de Ignite é a Flammability acumulada nos últimos segundos.
             let hit_rate = p.hit_chance / 100.0 * c.rate * p.dps_multiplier;
             let average = hit_chance * (1.0 - cc / 100.0) + crit_chance * cc / 100.0;
@@ -884,7 +888,14 @@ fn pass_ailments(
             let crit_avg = crit_min + (crit_max - crit_min) * roll / 100.0;
             // Over-stacking stacks increases the chance a critical is present.
             let ailment_crit = 100.0 * (1.0 - (1.0 - cc / 100.0).powf(potential.max(1.0)));
-            let magnitude = ctx.modf(&dot_cfg, &[stat!("AilmentMagnitude")]);
+            let magnitude_stats = [stat!("AilmentMagnitude")];
+            let light_inc = if i == IGNITE && ctx.flag(&dot_cfg, stat!("LightRadiusAppliesToIgniteMagnitude")) {
+                ctx.inc(&dot_cfg, &[stat!("LightRadius")])
+            } else {
+                0.0
+            };
+            let magnitude = (1.0 + (ctx.inc(&dot_cfg, &magnitude_stats) + light_inc) / 100.0)
+                * ctx.more(&dot_cfg, &magnitude_stats);
             out.set(a[i].magnitude_effect, magnitude);
             let percent_base = misc(env, &a[i].percent_base_key, 0.0) * magnitude;
             let (_, application) = ailment_damage(on_hit[i], on_crit[i], cc, (hit_min + hit_max) / 2.0, (crit_min + crit_max) / 2.0);

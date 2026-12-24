@@ -172,6 +172,12 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
     }
 
     let no_spirit = env.flag(actor, stat!("CannotGainSpiritFromEquipment"));
+    // Mystic Attunement: ler o bônus da árvore antes de vestir os itens, para
+    // que a ordem dos slots não altere a escala. Cada linha arredonda sozinha.
+    let jewellery = ["Amulet", "Ring 1", "Ring 2", "Ring 3"].map(|slot| {
+        let stat = StatId::of(&format!("EffectOfBonusesFrom{slot}"));
+        (slot, (1.0 + env.sum(actor, stat, ModKind::Inc) / 100.0) * env.more(actor, stat))
+    });
     let mut keystones: Vec<u32> = if is_player { env.build.passives.iter().copied().collect() } else { Vec::new() };
     for w in &worn {
         let source = format!("Item:{}", w.slot);
@@ -196,8 +202,13 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
                 }
             }
         }
+        let scale = jewellery.iter().find(|(slot, _)| *slot == w.slot).map_or(1.0, |&(_, factor)| factor);
         for m in &w.stats.mods {
-            env.add_mod(actor, Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: m.scale.clone() });
+            let mut modifier = Mod { stat: m.stat, kind: m.kind, value: m.value, when: m.when.clone(), per: m.per.clone(), source: source.clone(), target: m.target, scale: m.scale.clone() };
+            if scale != 1.0 && matches!(m.kind, ModKind::Base | ModKind::Inc | ModKind::More) {
+                calc_core::scale_mod(&mut modifier, scale);
+            }
+            env.add_mod(actor, modifier);
         }
         let base = |name: &str, value: f64| Mod::new(StatId::of(name), ModKind::Base, value, &source);
         if let Some(weapon) = &w.stats.weapon {
@@ -361,7 +372,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
     }
 
     // Efeitos que o PoB aplica refazendo os mods do item com escala (ScaleAddMod): ainda não portados.
-    for (stat_name, kind) in [("EffectOfBonusesFromQuiver", "Quiver"), ("EffectOfBonusesFromAmulet", "Amulet"), ("EffectOfBonusesFromWand", "Wand"), ("EffectOfBonusesFromFocus", "Focus")] {
+    for (stat_name, kind) in [("EffectOfBonusesFromQuiver", "Quiver"), ("EffectOfBonusesFromWand", "Wand"), ("EffectOfBonusesFromFocus", "Focus")] {
         let id = StatId::of(stat_name);
         if worn.iter().any(|w| w.item.base.item_type == kind) && (env.sum(actor, id, ModKind::Inc) != 0.0 || env.more(actor, id) != 1.0) {
             env.note_unmodelled("Item", &format!("{stat_name}: efeito aumentado dos bônus do item não é aplicado"));

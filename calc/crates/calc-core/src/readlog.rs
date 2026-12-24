@@ -26,7 +26,7 @@ pub const EXCEPTIONS: &[(&str, &str)] = &[
     ("DexInt", "idem, ao lado de Dex e Int"),
     ("LootRarity", "raridade dos itens que caem: não entra em nenhum campo de cálculo"),
     ("LootQuantity", "idem, quantidade de itens"),
-    ("LightRadius", "raio de luz: não entra em nenhum campo de cálculo"),
+    ("LightRadius", "só entra no cálculo quando há conversão para área ou magnitude de Ignite"),
     ("GemLevel", "nível da gem que a montagem da skill deixa na lista dela como registro (PoB: skillModList GemLevel); o nível já entrou nos stats"),
     ("GemQuality", "idem, qualidade da gem"),
     ("Multiplier:SupportCount", "contador de supports ligados que a montagem da skill deixa na lista; quem depende dele usa `per` (lê a saída)"),

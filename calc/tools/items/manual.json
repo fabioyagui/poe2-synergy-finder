@@ -1,6 +1,14 @@
 {
- "nota": "Linhas de item que o ModParser do PoB não lê. Só ligação linha -> flag que o motor já usa; nenhum número. Chave = molde (minúsculas).",
+ "nota": "Linhas de item que o ModParser do PoB não lê. Ligação linha -> flag do motor. Chave = molde (minúsculas).",
  "moldes": {
+  "increases and reductions to light radius also apply to ignite magnitude": {
+   "fonte": "Radiant Grief (1.0). Os aumentos e reduções entram na soma aditiva de magnitude só do Ignite.",
+   "mods": [{"kind": "flag", "mult": 1.0, "stat": "LightRadiusAppliesToIgniteMagnitude"}]
+  },
+  "flammability magnitude is doubled": {
+   "fonte": "Candlemaker (1.0). Dobra a Flammability por acerto antes do acúmulo e do limite de chance.",
+   "mods": [{"kind": "flag", "mult": 1.0, "stat": "DoubleFlammabilityMagnitude"}]
+  },
   "chaos damage from hits also contributes to flammability and ignite magnitudes": {
    "fonte": "Texto do item no jogo (também em Data/ModCache.lua, onde o ModParser do PoB 0.27.0 devolve nil). Mesma flag que o PoB usa em \"Your Chaos Damage can Ignite\" (ModParser.lua) e que calcs.offence lê para o Ignite e a Flammability. \"also\": Chill, Freeze ou Shock do tipo continuam valendo.",
    "mods": [

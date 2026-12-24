@@ -157,7 +157,7 @@ pub fn tree_node_mods(data: &GameData, build: &Build, id: u32, small_effect: f64
     }
     if inc > 0.0 {
         let scale = 1.0 + inc / 100.0;
-        out.mods.iter_mut().for_each(|m| scale_node_mod(m, scale));
+        out.mods.iter_mut().for_each(|m| scale_mod(m, scale));
     }
     out
 }
@@ -182,7 +182,7 @@ pub fn small_passive_effect(data: &GameData, build: &Build) -> f64 {
 
 /// `ModStore:ScaleAddMod` sem `roundToNearest`: valor inteiro vira `trunc(round(v × escala, 2))`; valor com casas (ou
 /// stat de `data.highPrecisionMods`) é cortado na precisão (`defaultHighPrecision` = 1). Flags não escalam.
-fn scale_node_mod(m: &mut Mod, scale: f64) {
+pub fn scale_mod(m: &mut Mod, scale: f64) {
     if m.kind == ModKind::Flag {
         return;
     }

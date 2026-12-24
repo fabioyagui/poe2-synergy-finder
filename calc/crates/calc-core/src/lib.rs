@@ -24,7 +24,7 @@ pub use pobdata::{
     StatSetLevel, StatText, StatTextScope, StatTextVariant, WeaponBase,
 };
 pub use module::{Module, Pipeline};
-pub use setup::{build_env, small_passive_effect, tree_node_mods, NodeJewelEffect, NodeMods};
+pub use setup::{build_env, scale_mod, small_passive_effect, tree_node_mods, NodeJewelEffect, NodeMods};
 pub use stat::StatId;
 
 #[cfg(test)]
