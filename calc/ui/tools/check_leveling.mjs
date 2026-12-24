@@ -26,6 +26,20 @@ const treeFor = (cls, asc) => {
 const count = (ids, tree, kind) => ids.filter((i) => tree.kind(i) === kind).length;
 const linked = (ids, tree) => { const have = new Set(ids); const seen = new Set(tree.starts); const q = [...seen]; while (q.length) for (const to of tree.next(q.pop())) if (have.has(to) && !seen.has(to)) { seen.add(to); q.push(to); } return ids.every((i) => seen.has(i) || tree.quest(i)); };
 
+// Rotas em ordem de ID, com um nó gratuito no caminho, um solto e um respec.
+const graph = {
+  starts: [0, 10],
+  next: (id) => ({ 0: [5], 5: [3, 4], 3: [1], 4: [2], 10: [11] }[id] || []),
+  kind: (id) => id === 3 ? 'free' : id === 11 ? 'asc' : 'main',
+};
+const steps = [[4, 5, 11], [1, 2, 3, 4, 5, 11, 99], [1, 3, 5, 11]].map((passives) => ({ passives }));
+const order = R.pointOrder(steps, 0, graph);
+ok('ordem respeita as etapas e só numera pontos alcançáveis', order.get(5) === '1' && order.get(4) === '2' && order.get(2) === '3' && order.get(1) === '4' && !order.has(99));
+ok('ascendência tem ordem própria e nó gratuito não gasta ponto', order.get(11) === 'A1' && !order.has(3) && order.size === 5);
+ok('mudar de etapa mantém a ordem até o respec', R.canon([...order]) === R.canon([...R.pointOrder(steps, 1, graph)]));
+const after = R.pointOrder(steps, 2, graph);
+ok('depois do respec, numera só a rota nova', after.size === 3 && after.get(1) === '2' && !after.has(4));
+
 const file = process.argv[2];
 const cls = 'Monk';
 const grow = (tree, n) => { const got = new Set(); let ring = [tree.starts[0]]; while (got.size < n) { const next = []; for (const id of ring) for (const to of tree.next(id)) if (!got.has(to) && got.size < n) { got.add(to); next.push(to); } ring = next; } return [...got]; };
@@ -42,6 +56,16 @@ for (const final of builds) {
   const line = R.resolveAll(plan, final, data);
   const ms = performance.now() - t0;
   const who = `${final.class} ${final.level}`;
+  const route = [...(final.leveling ? R.resolveAll(final.leveling, final, data) : line).map((x) => x.build), final];
+  const ordered = route.every((build, at) => {
+    const marks = R.pointOrder(route, at, tree);
+    return ['main', 'asc'].every((kind) => {
+      const labels = new Set(build.passives.filter((i) => tree.kind(i) === kind).map((i) => marks.get(i)));
+      for (let j = 1; j <= labels.size; j += 1) if (!labels.has((kind === 'asc' ? 'A' : '') + j)) return false;
+      return labels.size === count(build.passives, tree, kind);
+    });
+  });
+  ok(`${who}: pontos consecutivos nas ${route.length} etapas`, ordered);
   const main = count(final.passives, tree, 'main');
   const asc = count(final.passives, tree, 'asc');
   ok(`${who}: árvore final conectada`, linked(final.passives, tree));

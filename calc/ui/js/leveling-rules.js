@@ -223,6 +223,41 @@ export function resolveAll(plan, final, data, tidy = (b) => b) {
   return out;
 }
 
+/** Ordem de compra a partir da classe e da ascendência. As etapas dão a
+    prioridade. Dentro de uma etapa, a rota salva desempata os ramos acessíveis. */
+export function pointOrder(builds, at, tree) {
+  const order = new Map();
+  if (!tree || !builds[at]) return order;
+  const entered = new Map();
+  let route = new Set();
+  for (const [i, build] of builds.entries()) {
+    const next = new Set(build.passives);
+    // Não misturar na prévia duas rotas que exigem devolver pontos.
+    if (i > at && [...route].some((id) => !next.has(id) && tree.kind(id) !== 'free')) break;
+    for (const id of next) if (!route.has(id)) entered.set(id, i);
+    route = next;
+  }
+  const reached = new Set(tree.starts.filter((id) => id != null));
+  const available = new Set();
+  const expand = (id) => {
+    for (const to of tree.next(id)) if (route.has(to) && !reached.has(to)) available.add(to);
+  };
+  for (const id of reached) expand(id);
+  const priority = [...route].sort((a, b) => entered.get(a) - entered.get(b));
+  let main = 0;
+  let asc = 0;
+  while (available.size) {
+    const id = priority.find((n) => available.has(n));
+    available.delete(id);
+    reached.add(id);
+    const kind = tree.kind(id);
+    if (kind === 'main') order.set(id, String(++main));
+    if (kind === 'asc') order.set(id, `A${++asc}`);
+    expand(id);
+  }
+  return order;
+}
+
 // ---------- o que mudou ----------
 
 const names = (b) => new Map(b.skills.filter((g) => g.enabled !== false && g.gems[0]).map((g) => [g.gems[0].name, g.gems.slice(1).map((x) => x.name)]));

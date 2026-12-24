@@ -291,14 +291,6 @@ function addForm() {
   return h('form', { class: 'lv-add', onsubmit: (e) => { e.preventDefault(); const v = Math.round(Number(input.value)); if (v >= 1 && v <= final.level) add(v); } }, input, h('button', { type: 'submit' }, t('+ Etapa')));
 }
 
-function marks() {
-  if (!isOn()) return null;
-  const out = new Map();
-  for (const x of [...line].reverse()) for (const id of x.build.passives) out.set(id, x.stage.level);
-  for (const id of final.passives) if (!out.has(id)) out.set(id, final.level);
-  return out;
-}
-
 /** A altura da linha do tempo, para a árvore caber embaixo dela. */
 const fit = () => document.documentElement.style.setProperty('--lv', `${$('levelBar').offsetHeight}px`);
 
@@ -310,12 +302,12 @@ export function draw() {
   $('levelHint').hidden = isOn();
   const cur = current();
   for (const id of ['classSelect', 'ascSelect']) { $(id).disabled = Boolean(cur); $(id).title = cur ? t('Classe e ascendência são as da build final.') : ''; }
-  state.nodeLevels = marks();
+  const at = cur ? line.indexOf(cur) : line.length;
+  state.pointOrder = isOn() ? rules.pointOrder([...line.map((x) => x.build), final], at, treeView.cutData()) : null;
   root.hidden = !isOn();
   if (!isOn()) { root.replaceChildren(); return; }
   if (root.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // não apaga o número no meio da digitação
   const all = [...line, { stage: null, build: final }];
-  const at = cur ? line.indexOf(cur) : line.length;
   const focus = document.activeElement?.closest?.('#levelBar [data-stage]')?.dataset.stage;
   fill(root,
     h('div', { class: 'lv-line' },

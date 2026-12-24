@@ -352,7 +352,7 @@ function drawCard() {
   const have = allocated();
   const on = have.has(n.i);
   // O conteúdo só muda com o nó, a build ou o atributo padrão; mexer o mouse sobre o mesmo nó só reposiciona.
-  const key = `${n.i}|${on}|${defaultAttr}|${state.build.passives.length}|${state.build.ascendancy}|${state.build.level}|${state.result ? state.result.micros : ''}`;
+  const key = `${n.i}|${on}|${state.pointOrder?.get(n.i)}|${defaultAttr}|${state.build.passives.length}|${state.build.ascendancy}|${state.build.level}|${state.result ? state.result.micros : ''}`;
   if (key !== cardKey || card.hidden) { cardKey = key; fillCard(n, on); }
   card.hidden = false;
   placeCard(n);
@@ -361,9 +361,11 @@ function drawCard() {
 function fillCard(n, on) {
   const txt = textOf(n);
   const choice = state.build.attribute_choices[n.i];
+  const point = state.pointOrder?.get(n.i);
   const parts = [
     h('div', { class: 'card-head' },
       h('strong', {}, txt.name),
+      point ? h('span', { class: 'chip' }, t`Ponto ${point}`) : null,
       h('span', { class: 'chip' }, KIND_NAMES[n.k] || n.k),
       on ? h('span', { class: 'chip chip-on' }, n.k === 'attribute' && choice ? t`alocado · ${ATTR_NAMES[choice] || choice}` : n.v && !n.v[choice] ? t('alocado · falta escolher') : t('alocado')) : null),
     txt.stats.length ? h('ul', { class: 'card-stats' }, txt.stats.map((s) => h('li', {}, s))) : null,
@@ -737,22 +739,22 @@ function paint() {
     ctx.fillText(name, x, y + 5);
   }
   ctx.globalAlpha = 1;
-  if (state.nodeLevels && s >= 0.09) drawLevels(X, Y, inView, have, col);
+  if (state.pointOrder && s >= 0.09) drawPointOrder(X, Y, inView, have, col);
 }
 
-/** Leveling: ao lado de cada nó do plano, o nível da etapa em que ele entra. Aceso, já está nesta etapa; apagado, vem depois. */
-function drawLevels(X, Y, inView, have, col) {
+/** Ordem dos pontos. Dourado até a etapa atual, apagado nas próximas. */
+function drawPointOrder(X, Y, inView, have, col) {
   ctx.font = '600 13px Fontin, "Palatino Linotype", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (const [id, level] of state.nodeLevels) {
+  for (const [id, point] of state.pointOrder) {
     const n = byId.get(id);
     if (!n || !visible(n) || !inView(n) || !costsOrFree(id)) continue;
     const r = radiusPx(n) * 0.75;
     const x = X(n.x) + r;
     const y = Y(n.y) - r;
     const on = have.has(id);
-    const w = level > 99 ? 28 : 22;
+    const w = Math.max(22, Math.ceil(ctx.measureText(point).width) + 6);
     ctx.globalAlpha = on ? 1 : 0.85;
     ctx.fillStyle = on ? '#4a3512' : '#14110d';
     ctx.strokeStyle = on ? col.gold : col.line;
@@ -762,7 +764,7 @@ function drawLevels(X, Y, inView, have, col) {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = on ? col.hi : col.muted;
-    ctx.fillText(String(level), x, y + 0.5);
+    ctx.fillText(point, x, y + 0.5);
   }
   ctx.globalAlpha = 1;
 }
@@ -835,6 +837,7 @@ function drawSide() {
   if (undoBtn) undoBtn.disabled = undoStack.length === 0;
   if (redoBtn) redoBtn.disabled = redoStack.length === 0;
   fill(side,
+    state.pointOrder?.size ? h('p', { class: 'hint' }, t('Siga os pontos 1, 2, 3… Na ascendência, siga A1, A2… Os pontos em cinza vêm depois.')) : null,
     h('dl', { class: 'rest tree-points' },
       h('dt', {}, t('Pontos de passiva')),
       h('dd', { class: sp.main > bud.total ? 'over' : '' }, t`${sp.main} de ${bud.total}`,

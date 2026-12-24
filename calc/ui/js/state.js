@@ -11,8 +11,8 @@ export const state = {
   previous: null,
   /** Como o motor montou cada grupo de gems no último cálculo (Engine.skills_info). */
   skillsInfo: null,
-  /** Leveling ligado: Map nó -> nível da etapa em que ele entra (a árvore escreve ao lado). */
-  nodeLevels: null,
+  /** Leveling ligado: nó → ordem do ponto de passiva (1, 2…) ou de ascendência (A1, A2…). */
+  pointOrder: null,
   /** { actor: 'player' | 'enemy' | 'minion:N', stat } */
   selected: null,
   filter: '',
