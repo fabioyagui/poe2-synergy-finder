@@ -71,6 +71,9 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
   remetem à etapa anterior e localizam os pontos a devolver. Cinza indica pontos futuros até a próxima
   mudança de rota. O navegador lembra a visibilidade do guia e o último passo consultado da mesma rota.
   A navegação não edita a build nem acompanha o personagem no jogo.
+- Se o personagem já desbloqueou os oito pontos de ascendência, `leveling.fullAscendancyFrom` no JSON
+  informa o primeiro nível com os oito disponíveis. O corte automático e os avisos respeitam esse nível
+  apenas nesse plano. Etapas anteriores e planos sem o campo continuam usando a estimativa padrão.
 - A árvore vem do `TreeData/<versão>/tree.json` do PoB (`data/pob/engine_config.json`, `pob_src_path`); a geometria de
   órbita é a de `Classes/PassiveTree.lua`. Sem o PoB instalado o índice da árvore não é gerado e a aba some.
   Clique aloca com o caminho mais curto; num nó alocado, desaloca e leva junto o que ficaria solto (como o PoB).

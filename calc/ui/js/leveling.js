@@ -256,7 +256,7 @@ const foe = (b) => { const c = b.config || {}; return t`Dano medido contra ${{ N
 /** Botão que pede um segundo clique antes de apagar edição. */
 const twice = (id, label, sure, act) => h('button', { type: 'button', class: confirming === id ? 'danger' : 'ghost', dataset: { sure: id }, onclick: () => { if (confirming === id) act(); else { confirming = id; draw(); $('levelBar').querySelector(`[data-sure="${id}"]`)?.focus(); } } }, confirming === id ? sure : label);
 
-const notesOf = (build, m) => [...(m?.spirit < 0 ? [{ id: 'spirit', kind: 'bad', short: -m.spirit }] : []), ...rules.audit(build, final, data)];
+const notesOf = (build, m) => [...(m?.spirit < 0 ? [{ id: 'spirit', kind: 'bad', short: -m.spirit }] : []), ...rules.audit(build, final, data, plan)];
 
 function detail(cur, prev, build, m) {
   const ch = rules.changes(prev?.build || null, build);
@@ -274,6 +274,8 @@ function detail(cur, prev, build, m) {
         h('button', { type: 'button', title: t('Cria uma etapa no mesmo nível da anterior, já com o que vem depois: dá para comparar antes e depois do respec.'), onclick: () => add(prev.build.level, prev.stage) }, t('Separar o respec'))) : null),
     h('section', {},
       h('h3', {}, t('Avisos')),
+      rules.ascPoints(build.level, plan) > rules.ascPoints(build.level)
+        ? h('p', { class: 'hint' }, t`Plano com 8 pontos de ascendência disponíveis desde o nível ${plan.fullAscendancyFrom}.`) : null,
       notes.length ? h('ul', { class: 'lv-notes' }, notes.map((a) => h('li', { class: `is-${a.kind}` }, NOTES[a.id](a)))) : h('p', { class: 'hint' }, t('Nada fora do que este nível permite.')),
       m?.error ? h('p', { class: 'banner banner-error' }, t`O motor não mediu esta etapa: ${m.error}`) : null,
       h('p', { class: 'hint' }, foe(build), m?.res?.[0] != null ? ` ${t`Resistências: ${m.res.map((v) => `${num(Math.round(v))}%`).join(' / ')} (Fire / Cold / Lightning).`}` : '')),

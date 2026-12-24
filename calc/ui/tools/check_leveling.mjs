@@ -63,6 +63,19 @@ ok('prévia numa etapa vazia e carregamento sem árvore', empty.next === 5 && !e
 const loop = R.pointGuide([{ passives: [5, 3, 4, 1] }], 0,
   { ...graph, next: (id) => id === 4 ? [1, 5] : graph.next(id) });
 ok('um ciclo não substitui a ligação que abriu o ponto', loop.parents.get(1) === 3 && loop.parents.get(5) === 0);
+const unlocked = { fullAscendancyFrom: 18 };
+ok('o desbloqueio vale só para o plano e desde o nível indicado',
+  R.ascPoints(17, unlocked) === 0 && R.ascPoints(18, unlocked) === 8 && R.ascPoints(64, unlocked) === 8 &&
+  R.ascPoints(18) === 0 && R.ascPoints(64) === 6 && R.ascPoints(18, { fullAscendancyFrom: -1 }) === 0);
+const ascTree = { starts: [0], next: id => id < 9 ? [id + 1] : [], kind: () => 'asc', goal: () => true };
+const ascData = { tree: () => ascTree, gemOf: () => null };
+const ascFinal = { level: 64, passives: [1,2,3,4,5,6,7,8], skills: [], items: [], main: { group: 1 } };
+const ascStages = R.resolveAll({ ...unlocked, stages: [17,18,22].map(level => ({ level })) }, ascFinal, ascData);
+ok('o corte automático mantém os oito pontos e o aviso confere o mesmo limite',
+  ascStages.map(x => x.build.passives.length).join() === '0,8,8' &&
+  !R.audit(ascStages[1].build, ascFinal, ascData, unlocked).some(x => x.id === 'ascPoints') &&
+  R.audit(ascStages[1].build, ascFinal, ascData).some(x => x.id === 'ascPoints' && x.over === 8) &&
+  R.audit({ ...ascFinal, passives: [...ascFinal.passives, 9] }, ascFinal, ascData, unlocked).some(x => x.id === 'ascPoints' && x.over === 1));
 
 const file = process.argv[2];
 const cls = 'Monk';

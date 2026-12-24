@@ -14,7 +14,11 @@ export const ACTS = [[65, 24, -60, 0], [61, 20, -50, 6], [54, 16, -40, 5], [46, 
 export const actOf = (level) => ACTS.find(([from]) => level >= from);
 /** Pontos de ascendência pelo nível: método do juiz do Finder (as quatro ascensões), não regra do jogo. */
 const ASCENSIONS = [[75, 8], [60, 6], [38, 4], [22, 2], [1, 0]];
-export const ascPoints = (level) => ASCENSIONS.find(([from]) => level >= from)[1];
+export function ascPoints(level, plan) {
+  const from = plan?.fullAscendancyFrom;
+  if (Number.isInteger(from) && from >= 1 && level >= from) return 8;
+  return ASCENSIONS.find(([min]) => level >= min)[1];
+}
 export const passivePoints = (level) => level - 1 + actOf(level)[1];
 
 /** Nível de personagem que cada nível de gem pede (583 das 587 gems com tabela nos dados da 1.0). */
@@ -89,6 +93,13 @@ export function cutTree(have, main, asc, tree) {
   const kept = new Set();
   const left = { main, asc };
   const start = tree.starts.filter((id) => id !== undefined);
+  // Cada novo alvo revisita as mesmas ligações. A árvore e o conjunto permitido
+  // são fixos durante este corte, inclusive quando já há oito pontos de ascendência.
+  const neighbours = new Map();
+  const next = (id) => {
+    if (!neighbours.has(id)) neighbours.set(id, tree.next(id).filter(to => all.has(to)).sort((a, b) => a - b));
+    return neighbours.get(id);
+  };
   for (;;) {
     const prev = new Map();
     const cost = new Map();
@@ -99,8 +110,8 @@ export function cutTree(have, main, asc, tree) {
     let spare = null;
     for (let d = 1; ring.length && !pick; d += 1) {
       const out = [];
-      for (const id of ring) for (const to of [...tree.next(id)].sort((a, b) => a - b)) {
-        if (!all.has(to) || cost.has(to)) continue;
+      for (const id of ring) for (const to of next(id)) {
+        if (cost.has(to)) continue;
         const kind = tree.kind(to);
         const need = kind === 'free' ? 0 : 1;
         cost.set(to, cost.get(id) + need);
@@ -144,13 +155,13 @@ function groupAt(g, level, isMain, gemOf) {
 }
 
 /** A build `next` cortada para o nível `level`. `data`: { gemOf(nome), reqOf(item) => nível, tree(build) ou null }. */
-export function derive(next, level, data) {
+export function derive(next, level, data, plan) {
   const b = clone(next);
   const campaign = level < MAPS;
   b.level = level;
   const tree = data.tree(next);
   if (tree) {
-    b.passives = cutTree(next.passives, passivePoints(level), ascPoints(level), tree);
+    b.passives = cutTree(next.passives, passivePoints(level), ascPoints(level, plan), tree);
     // Recompensa de missão não tem ligação nem ato nos dados: fica só dos mapas em diante.
     if (!campaign) b.passives = [...b.passives, ...next.passives.filter((id) => tree.quest(id))].sort((x, y) => x - y);
     b.attribute_choices = Object.fromEntries(Object.entries(next.attribute_choices || {}).filter(([id]) => b.passives.includes(Number(id))));
@@ -164,7 +175,7 @@ export function derive(next, level, data) {
   b.items = b.items.filter(fits);
   b.companions = (b.companions || []).filter((c) => {
     const tier = (data.gemOf(c.skill) || {}).r;
-    return tier ? unlockLevel(tier) <= level : ascPoints(level) > 0;
+    return tier ? unlockLevel(tier) <= level : ascPoints(level, plan) > 0;
   }).map((c) => ({
     ...c, level: Math.min(c.level, Math.max(1, maxGemLevel(level))),
     items: campaign ? [] : (c.items || []).filter((i) => data.reqOf(i) <= level),
@@ -215,7 +226,7 @@ export function resolveAll(plan, final, data, tidy = (b) => b) {
   const out = [];
   let next = final;
   for (const stage of activeStages(plan, final).reverse()) {
-    const auto = tidy(derive(next, stage.level, data));
+    const auto = tidy(derive(next, stage.level, data, plan));
     const build = tidy(applyOwn(auto, stage.own));
     out.unshift({ stage, auto, build });
     next = build;
@@ -323,7 +334,7 @@ export const isRespec = (ch) => ch.nodesOut.length > 0 || Boolean(ch.mainFrom);
 // ---------- avisos ----------
 
 /** Avisos da etapa: [{ id, kind: 'bad' | 'info', ... }]; o texto fica com a tela. */
-export function audit(build, final, data) {
+export function audit(build, final, data, plan) {
   const { level } = build;
   const out = [];
   const add = (id, values, kind = 'bad') => out.push({ id, kind, ...values });
@@ -367,7 +378,8 @@ export function audit(build, final, data) {
     const count = { main: 0, asc: 0, free: 0 };
     for (const id of build.passives) count[tree.kind(id)] += 1;
     if (count.main > passivePoints(level)) add('points', { over: count.main - passivePoints(level), of: passivePoints(level) });
-    if (count.asc > ascPoints(level)) add('ascPoints', { over: count.asc - ascPoints(level), of: ascPoints(level) });
+    const limit = ascPoints(level, plan);
+    if (count.asc > limit) add('ascPoints', { over: count.asc - limit, of: limit });
   }
   const off = build.skills.filter((g) => g.enabled === false && g.gems[0] && !(data.gemOf(g.gems[0].name) || {}).r && final.skills.some((f) => f.enabled !== false && f.gems[0]?.name === g.gems[0].name)).map((g) => g.gems[0].name);
   if (off.length && level < MAPS) add('granted', { list: off }, 'info');
