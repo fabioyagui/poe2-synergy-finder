@@ -352,7 +352,8 @@ function drawCard() {
   const have = allocated();
   const on = have.has(n.i);
   // O conteúdo só muda com o nó, a build ou o atributo padrão; mexer o mouse sobre o mesmo nó só reposiciona.
-  const key = `${n.i}|${on}|${state.pointOrder?.get(n.i)}|${defaultAttr}|${state.build.passives.length}|${state.build.ascendancy}|${state.build.level}|${state.result ? state.result.micros : ''}`;
+  const mark = state.pointOrder?.get(n.i);
+  const key = `${n.i}|${on}|${mark?.point}|${mark?.attr}|${defaultAttr}|${state.build.passives.length}|${state.build.ascendancy}|${state.build.level}|${state.result ? state.result.micros : ''}`;
   if (key !== cardKey || card.hidden) { cardKey = key; fillCard(n, on); }
   card.hidden = false;
   placeCard(n);
@@ -361,11 +362,11 @@ function drawCard() {
 function fillCard(n, on) {
   const txt = textOf(n);
   const choice = state.build.attribute_choices[n.i];
-  const point = state.pointOrder?.get(n.i);
+  const { point, attr } = state.pointOrder?.get(n.i) || {};
   const parts = [
     h('div', { class: 'card-head' },
       h('strong', {}, txt.name),
-      point ? h('span', { class: 'chip' }, t`Ponto ${point}`) : null,
+      point ? h('span', { class: 'chip' }, t`Ponto ${point}`, n.k === 'attribute' && attr ? ` · ${ATTR_NAMES[attr]}` : '') : null,
       h('span', { class: 'chip' }, KIND_NAMES[n.k] || n.k),
       on ? h('span', { class: 'chip chip-on' }, n.k === 'attribute' && choice ? t`alocado · ${ATTR_NAMES[choice] || choice}` : n.v && !n.v[choice] ? t('alocado · falta escolher') : t('alocado')) : null),
     txt.stats.length ? h('ul', { class: 'card-stats' }, txt.stats.map((s) => h('li', {}, s))) : null,
@@ -747,24 +748,34 @@ function drawPointOrder(X, Y, inView, have, col) {
   ctx.font = '600 13px Fontin, "Palatino Linotype", Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (const [id, point] of state.pointOrder) {
+  const colors = { Str: col.str, Dex: col.dex, Int: col.int };
+  for (const [id, { point, attr }] of state.pointOrder) {
     const n = byId.get(id);
     if (!n || !visible(n) || !inView(n) || !costsOrFree(id)) continue;
     const r = radiusPx(n) * 0.75;
     const x = X(n.x) + r;
     const y = Y(n.y) - r;
     const on = have.has(id);
-    const w = Math.max(22, Math.ceil(ctx.measureText(point).width) + 6);
+    const label = n.k === 'attribute' && attr ? attr.toUpperCase() : '';
+    const stacked = label && view.s < 0.16;
+    const numberWidth = Math.max(22, Math.ceil(ctx.measureText(point).width) + 6);
+    const attrWidth = label ? Math.ceil(ctx.measureText(label).width) + 7 : 0;
+    const w = stacked ? Math.max(numberWidth, attrWidth) : numberWidth + attrWidth;
+    const height = stacked ? 32 : 18;
     ctx.globalAlpha = on ? 1 : 0.85;
     ctx.fillStyle = on ? '#4a3512' : '#14110d';
     ctx.strokeStyle = on ? col.gold : col.line;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.rect(x - w / 2, y - 9, w, 18);
+    ctx.rect(x - w / 2, y - height / 2, w, height);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = on ? col.hi : col.muted;
-    ctx.fillText(point, x, y + 0.5);
+    ctx.fillText(point, stacked ? x : x - attrWidth / 2, y + (stacked ? -6.5 : 0.5));
+    if (label) {
+      ctx.fillStyle = colors[attr];
+      ctx.fillText(label, stacked ? x : x + numberWidth / 2, y + (stacked ? 7.5 : 0.5));
+    }
   }
   ctx.globalAlpha = 1;
 }

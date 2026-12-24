@@ -251,8 +251,14 @@ export function pointOrder(builds, at, tree) {
     available.delete(id);
     reached.add(id);
     const kind = tree.kind(id);
-    if (kind === 'main') order.set(id, String(++main));
-    if (kind === 'asc') order.set(id, `A${++asc}`);
+    if (kind !== 'free') {
+      const point = kind === 'asc' ? `A${++asc}` : String(++main);
+      // Respeita a edição da etapa atual. Para um ponto futuro, mostra a
+      // escolha de quando ele entra, mesmo que a final troque o atributo.
+      const choice = builds[Math.max(at, entered.get(id))].attribute_choices?.[id];
+      const attr = ['Str', 'Dex', 'Int'].includes(choice) ? choice : null;
+      order.set(id, { point, attr });
+    }
     expand(id);
   }
   return order;

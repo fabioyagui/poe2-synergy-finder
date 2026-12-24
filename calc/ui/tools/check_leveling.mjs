@@ -34,11 +34,20 @@ const graph = {
 };
 const steps = [[4, 5, 11], [1, 2, 3, 4, 5, 11, 99], [1, 3, 5, 11]].map((passives) => ({ passives }));
 const order = R.pointOrder(steps, 0, graph);
-ok('ordem respeita as etapas e só numera pontos alcançáveis', order.get(5) === '1' && order.get(4) === '2' && order.get(2) === '3' && order.get(1) === '4' && !order.has(99));
-ok('ascendência tem ordem própria e nó gratuito não gasta ponto', order.get(11) === 'A1' && !order.has(3) && order.size === 5);
+ok('ordem respeita as etapas e só numera pontos alcançáveis', order.get(5).point === '1' && order.get(4).point === '2' && order.get(2).point === '3' && order.get(1).point === '4' && !order.has(99));
+ok('ascendência tem ordem própria e nó gratuito não gasta ponto', order.get(11).point === 'A1' && !order.has(3) && order.size === 5);
 ok('mudar de etapa mantém a ordem até o respec', R.canon([...order]) === R.canon([...R.pointOrder(steps, 1, graph)]));
 const after = R.pointOrder(steps, 2, graph);
-ok('depois do respec, numera só a rota nova', after.size === 3 && after.get(1) === '2' && !after.has(4));
+ok('depois do respec, numera só a rota nova', after.size === 3 && after.get(1).point === '2' && !after.has(4));
+const choices = [
+  { passives: [5], attribute_choices: { 5: 'Dex' } },
+  { passives: [5, 4], attribute_choices: { 5: 'Int', 4: 'Str' } },
+  { passives: [5, 4, 2], attribute_choices: { 5: 'Int', 4: 'Dex', 2: 'Damage' } },
+];
+const early = R.pointOrder(choices, 0, graph);
+ok('atributo atual e escolha na primeira etapa futura', early.get(5).attr === 'Dex' && early.get(4).attr === 'Str');
+ok('respeita a troca de atributo sem mudar o número', R.pointOrder(choices, 1, graph).get(5).attr === 'Int' && early.get(5).point === '1');
+ok('não inventa atributo para opções diferentes ou ausentes', early.get(2).attr === null && order.get(5).attr === null);
 
 const file = process.argv[2];
 const cls = 'Monk';
@@ -60,7 +69,7 @@ for (const final of builds) {
   const ordered = route.every((build, at) => {
     const marks = R.pointOrder(route, at, tree);
     return ['main', 'asc'].every((kind) => {
-      const labels = new Set(build.passives.filter((i) => tree.kind(i) === kind).map((i) => marks.get(i)));
+      const labels = new Set(build.passives.filter((i) => tree.kind(i) === kind).map((i) => marks.get(i)?.point));
       for (let j = 1; j <= labels.size; j += 1) if (!labels.has((kind === 'asc' ? 'A' : '') + j)) return false;
       return labels.size === count(build.passives, tree, kind);
     });
