@@ -1,7 +1,7 @@
 //! Modificador compilado e o banco de modificadores de um ator.
 use crate::StatId;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use crate::fast::FastSet as HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -127,15 +127,15 @@ impl Mod {
 
 /// O que uma consulta enxerga do ator.
 pub struct Query<'a> {
-    pub conditions: &'a HashSet<StatId>,
+    pub conditions: &'a crate::fast::FastSet<StatId>,
     pub skill_types: &'a HashSet<String>,
-    pub output: &'a HashMap<StatId, f64>,
+    pub output: &'a crate::fast::FastMap<StatId, f64>,
     /// `ModFlag` do cálculo em curso (vazio fora do cálculo de uma skill).
     pub flags: &'a HashSet<String>,
     /// `KeywordFlag` do cálculo em curso.
     pub keywords: &'a HashSet<String>,
     /// Condições ligadas no inimigo.
-    pub enemy_conditions: &'a HashSet<StatId>,
+    pub enemy_conditions: &'a crate::fast::FastSet<StatId>,
 }
 
 impl Query<'_> {
@@ -212,7 +212,7 @@ impl Query<'_> {
 /// Modificadores de um stat mais a marca "alguém consultou este stat" (o registro de leitura: ver `ModDb::unread`).
 #[derive(Default, Debug)]
 struct Slot {
-    mods: Vec<Mod>,
+    mods: crate::fast::Shared<Vec<Mod>>,
     read: AtomicBool,
 }
 
@@ -224,11 +224,11 @@ impl Clone for Slot {
 
 #[derive(Default, Debug)]
 pub struct ModDb {
-    by_stat: HashMap<StatId, Slot>,
+    by_stat: crate::fast::FastMap<StatId, Slot>,
     /// `for_target(Minion)` / `for_target(Enemy)` foi chamado: alguém entregou os modificadores com `target`.
     delivered: [AtomicBool; 2],
     /// Condição `<X>` -> stat `Condition:<X>`, para as flags próprias deste banco que ligam condições.
-    cond_flags: HashMap<StatId, StatId>,
+    cond_flags: crate::fast::FastMap<StatId, StatId>,
 }
 
 impl Clone for ModDb {
@@ -325,8 +325,8 @@ impl ModDb {
         let mut out = Vec::new();
         for slot in self.by_stat.values_mut() {
             if slot.mods.iter().any(|m| m.source == source) {
-                let (gone, kept): (Vec<Mod>, Vec<Mod>) = std::mem::take(&mut slot.mods).into_iter().partition(|m| m.source == source);
-                slot.mods = kept;
+                let (gone, kept): (Vec<Mod>, Vec<Mod>) = std::mem::take(&mut slot.mods).into_inner().into_iter().partition(|m| m.source == source);
+                slot.mods = kept.into();
                 out.extend(gone);
             }
         }

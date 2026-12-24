@@ -130,7 +130,7 @@ pub fn percent_stat(env: &Env, a: ActorId, target: &str) -> f64 {
     let ids = IDS.get_or_init(|| {
         ["StunThreshold", "AilmentThreshold"]
             .iter()
-            .map(|t| (t.to_string(), PERCENT_SOURCES.iter().map(|s| (StatId::of(&format!("PercentStat:{t}:{s}")), StatId::of(s))).collect()))
+            .map(|t| (t.to_string(), PERCENT_SOURCES.iter().map(|s| (StatId::fmt(format_args!("PercentStat:{t}:{s}")), StatId::of(s))).collect()))
             .collect()
     });
     let Some(list) = ids.get(target) else { return 0.0 };

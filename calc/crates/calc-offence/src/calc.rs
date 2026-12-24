@@ -7,12 +7,12 @@ use crate::db::{cfg_num, misc, round, round_dec, Cfg, Ctx};
 use crate::ids::{ids, is_elemental};
 use crate::skill::ActiveSkill;
 use calc_core::{stat, ActorId, Env, ModKind, StatId};
-use std::collections::{HashMap, HashSet};
+use calc_core::fast::FastSet as HashSet;
 
 /// O que `calc_skill` devolve: os campos com o nome do PoB e o que não foi modelado. Nada é escrito no ambiente.
 #[derive(Clone, Debug, Default)]
 pub struct SkillOutput {
-    pub output: HashMap<StatId, f64>,
+    pub output: calc_core::fast::FastMap<StatId, f64>,
     /// (fonte, o quê): o chamador registra com `Env::note_unmodelled` (ou usa `apply`).
     pub unmodelled: Vec<(String, String)>,
 }
@@ -291,7 +291,7 @@ fn bolt_counters() -> [(StatId, f64); 2] {
 /// dano. Quando a skill tem quem os leia, o cálculo recomeça com eles (a velocidade não depende deles).
 fn calc_with_bolts(env: &Env, actor: ActorId, skill: &ActiveSkill, bolts: Option<[f64; 2]>) -> SkillOutput {
     let original = skill;
-    let mut out = SkillOutput { output: HashMap::new(), unmodelled: skill.unmodelled.clone() };
+    let mut out = SkillOutput { output: Default::default(), unmodelled: skill.unmodelled.clone() };
     let source_name: &str = "Skill";
     if let Some(reason) = &skill.disabled {
         out.note(source_name, reason);
@@ -317,7 +317,7 @@ fn calc_with_bolts(env: &Env, actor: ActorId, skill: &ActiveSkill, bolts: Option
     let t = &ids().types;
     let ctx = Ctx::new(env, actor, &skill.mods);
     let actor_ref = env.actor(actor);
-    let base_conds: &HashSet<StatId> = &actor_ref.conditions;
+    let base_conds: &calc_core::fast::FastSet<StatId> = &actor_ref.conditions;
     let skill_cfg = Cfg { conds: base_conds, types: &skill.types, flags: &skill.cfg_flags, keywords: &skill.keywords };
 
     // Custo.
@@ -479,8 +479,8 @@ fn calc_with_bolts(env: &Env, actor: ActorId, skill: &ActiveSkill, bolts: Option
                     }
                     // CalcOffence.lua, passe "Off Hand": `setOffHand<Tipo>Min/Max` da skill trocam o dano da mão.
                     for (i, name) in [(0, "Physical"), (3, "Fire"), (2, "Cold")] {
-                        let lo = skill.data(StatId::of(&format!("setOffHand{name}Min")));
-                        let hi = skill.data(StatId::of(&format!("setOffHand{name}Max")));
+                        let lo = skill.data(StatId::fmt(format_args!("setOffHand{name}Min")));
+                        let hi = skill.data(StatId::fmt(format_args!("setOffHand{name}Max")));
                         if let (Some(lo), Some(hi)) = (lo, hi) {
                             min[i] = lo;
                             max[i] = hi;
@@ -522,10 +522,10 @@ fn calc_with_bolts(env: &Env, actor: ActorId, skill: &ActiveSkill, bolts: Option
     let off_uses_main_accuracy = ctx.flag(&nil_cfg, stat!("Condition:OffHandAccuracyIsMainHandAccuracy"));
     let mut stored_main_accuracy: Option<(f64, f64)> = None;
 
-    let pass_conds: Vec<(HashSet<StatId>, HashSet<StatId>)> = passes
+    let pass_conds: Vec<(calc_core::fast::FastSet<StatId>, calc_core::fast::FastSet<StatId>)> = passes
         .iter()
         .map(|(_, _, cond)| {
-            let mut conds_hit: HashSet<StatId> = base_conds.clone();
+            let mut conds_hit: calc_core::fast::FastSet<StatId> = base_conds.clone();
             if let Some(c) = cond {
                 conds_hit.insert(*c);
             }
@@ -1181,6 +1181,6 @@ const TRIGGER_CONFIG: &[&str] = &[
 /// O PoB lê a evasão do inimigo sem `cfg` (`calcLib.val(enemyDB, "Evasion")`): mesmas condições, sem flags.
 fn skill_cfg_nil<'a>(cfg: &'a Cfg<'a>) -> Cfg<'a> {
     static EMPTY: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
-    let empty = EMPTY.get_or_init(HashSet::new);
+    let empty = EMPTY.get_or_init(HashSet::default);
     Cfg { conds: cfg.conds, types: empty, flags: empty, keywords: empty }
 }

@@ -4,6 +4,7 @@
 //! `calcLib.canGrantedEffectSupportActiveSkill` e `calcLib.doesTypeExpressionMatch` (PoB `Modules/CalcTools.lua`).
 //! Path of Building Community, licença MIT.
 use crate::convert::{convert, Converted};
+use calc_core::fast::Shared;
 use crate::db::{cfg_num, round};
 use calc_core::{
     gem_actives, resolve_part,
@@ -11,7 +12,8 @@ use calc_core::{
     ActorId, ActorKind, Env, GameData, Mod, ModDb, ModKind, PobMod, Skill, SkillGroup, SkillStatMap, StatId, StatSet,
 };
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use calc_core::fast::FastSet as HashSet;
+use std::collections::HashMap;
 use std::sync::{Arc, Weak};
 
 /// Ordem dos tipos de dano no PoB (`dmgTypeList`): é a ordem dos vetores `[f64; 5]` desta crate.
@@ -52,20 +54,20 @@ pub struct ActiveSkill {
     /// StatSet escolhido (base 1).
     pub part: u32,
     /// `skillTypes` do PoB, já com os que os supports acrescentam.
-    pub types: HashSet<String>,
+    pub types: Shared<HashSet<String>>,
     /// `skillFlags` do PoB (`attack`, `spell`, `hit`, `melee`, `projectile`, `area`, `weapon1Attack`...).
-    pub flags: HashSet<String>,
+    pub flags: Shared<HashSet<String>>,
     /// `skillCfg.flags`: as `ModFlag` do cálculo sem escolher a mão.
-    pub cfg_flags: HashSet<String>,
+    pub cfg_flags: Shared<HashSet<String>>,
     /// `weapon1Cfg.flags` e `weapon2Cfg.flags`; `None` = a skill não ataca com essa mão.
-    pub weapon1_flags: Option<HashSet<String>>,
-    pub weapon2_flags: Option<HashSet<String>>,
+    pub weapon1_flags: Option<Shared<HashSet<String>>>,
+    pub weapon2_flags: Option<Shared<HashSet<String>>>,
     /// `skillCfg.keywordFlags`.
-    pub keywords: HashSet<String>,
+    pub keywords: Shared<HashSet<String>>,
     /// `skillModList` do PoB sem o `parent` (o banco do ator entra na consulta).
     pub mods: ModDb,
     /// `skillData` numérico (`FireMin`, `duration`...), pela chave do PoB.
-    pub data: HashMap<StatId, f64>,
+    pub data: calc_core::fast::FastMap<StatId, f64>,
     pub cast_time: Option<f64>,
     /// `grantedEffectLevel` (linha do nível da skill com a do statSet por cima).
     pub crit_chance: Option<f64>,
@@ -288,18 +290,47 @@ fn merge_stat_set(
     }
 }
 
+/// Os stats `Weapon<n>:<campo>` de uma mão, com o nome montado uma vez só.
+struct WeaponStats {
+    n: u32,
+    ids: &'static [(String, StatId)],
+}
+
+impl WeaponStats {
+    fn get(&self, name: &str) -> StatId {
+        self.ids.iter().find(|(k, _)| k == name).map_or_else(|| StatId::fmt(format_args!("Weapon{}:{name}", self.n)), |(_, id)| *id)
+    }
+}
+
+fn weapon_stats(n: u32) -> WeaponStats {
+    static IDS: std::sync::OnceLock<[Vec<(String, StatId)>; 2]> = std::sync::OnceLock::new();
+    let ids = IDS.get_or_init(|| {
+        [1, 2].map(|n| {
+            let names = DMG.iter().flat_map(|t| [format!("{t}Min"), format!("{t}Max")]);
+            let all = ["CritChance", "AttackRate", "Range", "ReloadTime"].into_iter().map(String::from).chain(names);
+            all.map(|k| { let id = StatId::fmt(format_args!("Weapon{n}:{k}")); (k, id) }).collect()
+        })
+    });
+    WeaponStats { n, ids: if n == 1 || n == 2 { &ids[n as usize - 1] } else { &[] } }
+}
+
 /// Arma do ator na mão `n` (1 ou 2), lida dos modificadores `WeaponN:*` e do tipo `WeaponNType:<tipo>` (condição do
 /// ator, ou modificador `flag` com esse nome). Sem arma na mão 1, o jogador usa o `unarmedWeaponData` do PoB.
 pub fn weapon_of(env: &Env, actor: ActorId, n: u32) -> Option<WeaponData> {
     let a = env.actor(actor);
     let q = env.query(actor);
-    let kind = env.data.itemmap.weapon_types.keys().find(|t| {
-        let id = StatId::of(&format!("Weapon{n}Type:{t}"));
-        t.as_str() != "None" && (a.conditions.contains(&id) || a.mods.flag(id, &q))
+    let hand = weapon_stats(n);
+    let types = env.data.itemmap.weapon_type_stats.get(|| {
+        let id = |n: u32, t: &str| StatId::fmt(format_args!("Weapon{n}Type:{t}"));
+        env.data.itemmap.weapon_types.keys().filter(|t| t.as_str() != "None").map(|t| (t.clone(), [id(1, t), id(2, t)])).collect()
+    });
+    let kind = types.iter().find(|(t, ids)| {
+        let id = if n == 1 || n == 2 { ids[n as usize - 1] } else { StatId::fmt(format_args!("Weapon{n}Type:{t}")) };
+        a.conditions.contains(&id) || a.mods.flag(id, &q)
     });
     match kind {
-        Some(kind) => {
-            let get = |name: &str| a.mods.sum(StatId::of(&format!("Weapon{n}:{name}")), ModKind::Base, &q);
+        Some((kind, _)) => {
+            let get = |name: &str| a.mods.sum(hand.get(name), ModKind::Base, &q);
             let mut w = WeaponData {
                 kind: kind.clone(),
                 crit_chance: get("CritChance"),
@@ -386,23 +417,9 @@ pub fn gem_property_bonus(env: &Env, actor: ActorId, skill: &Skill, gem_name: &s
     gem_property_bonus_with(env, actor, &gem_property_stats(env, actor), skill, gem_name)
 }
 
-thread_local! {
-    /// Por `StatId`: o nome começa com `GemProperty:`? O nome de um id não muda, então a resposta fica guardada
-    /// (ler o nome de cada stat do ator a cada gem era o grosso do custo de `gem_property_bonus`).
-    static GEM_PROPERTY_IDS: RefCell<HashMap<StatId, bool>> = RefCell::new(HashMap::new());
-}
-
 /// Os stats `GemProperty:...` que o ator tem, com o nome, na ordem do banco.
-fn gem_property_stats(env: &Env, actor: ActorId) -> Vec<(StatId, String)> {
-    let a = env.actor(actor);
-    GEM_PROPERTY_IDS.with(|memo| {
-        let mut memo = memo.borrow_mut();
-        a.mods
-            .stats()
-            .filter(|s| *memo.entry(*s).or_insert_with(|| s.name().starts_with("GemProperty:")))
-            .map(|s| (s, s.name()))
-            .collect()
-    })
+fn gem_property_stats(env: &Env, actor: ActorId) -> Vec<(StatId, &'static str)> {
+    env.actor(actor).mods.stats().map(|s| (s, s.text())).filter(|(_, n)| n.starts_with("GemProperty:")).collect()
 }
 
 thread_local! {
@@ -437,7 +454,7 @@ fn gem_of_skill<'a>(data: &'a Arc<GameData>, skill: &Skill, gem_name: &str) -> O
     data.skills.gems.get(&key?)
 }
 
-fn gem_property_bonus_with(env: &Env, actor: ActorId, props: &[(StatId, String)], skill: &Skill, gem_name: &str) -> (f64, f64) {
+fn gem_property_bonus_with(env: &Env, actor: ActorId, props: &[(StatId, &'static str)], skill: &Skill, gem_name: &str) -> (f64, f64) {
     if props.is_empty() {
         return (0.0, 0.0);
     }
@@ -573,9 +590,27 @@ thread_local! {
 const SKILL_CACHE_MAX: usize = 512;
 
 /// `CALC_NO_SKILL_CACHE=1` desliga a tabela de montagens (para medir e para conferir que o resultado é o mesmo).
-fn skill_cache_on() -> bool {
+pub fn skill_cache_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| std::env::var("CALC_NO_SKILL_CACHE").map_or(true, |v| v.is_empty() || v == "0"))
+}
+
+/// A arma na chave da montagem: o tipo e os bits de cada número.
+fn weapon_key(key: &mut String, w: Option<&WeaponData>) {
+    use std::fmt::Write;
+    let Some(WeaponData { kind, min, max, crit_chance, attack_rate, range, reload_time }) = w else {
+        key.push_str("-|");
+        return;
+    };
+    let _ = write!(key, "{kind:?}");
+    for v in min.iter().chain(max).chain([crit_chance, attack_rate, range, reload_time]) {
+        if v.to_bits() == 0 {
+            key.push(',');
+        } else {
+            let _ = write!(key, ",{:x}", v.to_bits());
+        }
+    }
+    key.push('|');
 }
 
 /// Monta a skill, reaproveitando a montagem guardada quando tudo de que ela depende é igual.
@@ -598,17 +633,17 @@ fn build_impl(env: &Env, actor: ActorId, group: &SkillGroup, part: u32, summon_t
     let a = env.actor(actor);
     let _ = write!(
         key,
-        "{:p}|{}|{}|{}|{}|{:?}|{}|{:?}|{:?}|",
+        "{:p}|{}|{}|{}|{}|{:?}|{}|",
         Arc::as_ptr(&env.data),
         part,
         main,
         a.conditions.contains(&StatId::of("UsingShield")),
         a.level,
         cfg_num(env, "enemyDistance"),
-        group.enabled,
-        weapon1,
-        weapon2
+        group.enabled
     );
+    weapon_key(&mut key, weapon1.as_ref());
+    weapon_key(&mut key, weapon2.as_ref());
     match summon_types {
         Some(types) => {
             let mut sorted: Vec<&String> = types.iter().collect();
@@ -1035,7 +1070,7 @@ fn build_uncached(
     }
 
     // skillModFlags e skillKeywordFlags.
-    let mut mod_flags: HashSet<String> = HashSet::new();
+    let mut mod_flags: HashSet<String> = HashSet::default();
     let put = |set: &mut HashSet<String>, f: &str| {
         set.insert(f.to_string());
     };
@@ -1061,7 +1096,7 @@ fn build_uncached(
     if out.has_flag("area") {
         put(&mut mod_flags, "Area");
     }
-    let mut keywords: HashSet<String> = HashSet::new();
+    let mut keywords: HashSet<String> = HashSet::default();
     if out.has_flag("hit") {
         put(&mut keywords, "Hit");
     }
@@ -1107,11 +1142,11 @@ fn build_uncached(
     let with = |extra: &Option<Vec<String>>| -> Option<HashSet<String>> {
         extra.as_ref().map(|f| mod_flags.iter().cloned().chain(f.iter().cloned()).collect())
     };
-    out.weapon1_flags = with(&w1_flags);
-    out.weapon2_flags = with(&w2_flags);
+    out.weapon1_flags = with(&w1_flags).map(Shared::from);
+    out.weapon2_flags = with(&w2_flags).map(Shared::from);
     // skillCfg.flags = skillModFlags + flags da arma 1 (ou da 2 quando só ela ataca).
-    out.cfg_flags = out.weapon1_flags.clone().or_else(|| out.weapon2_flags.clone()).unwrap_or(mod_flags);
-    out.keywords = keywords;
+    out.cfg_flags = out.weapon1_flags.clone().or_else(|| out.weapon2_flags.clone()).unwrap_or(mod_flags.into());
+    out.keywords = keywords.into();
 
     // calcCrossbowAmmoStats (CalcOffence.lua): o tiro herda da munição da mesma gem o custo, os virotes e a velocidade
     // de recarga; sem munição, vale pelo menos 1 virote.

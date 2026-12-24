@@ -5,6 +5,7 @@
 //! `Modules/CalcSetup.lua` e de `doActorAttribsConditions` de `Modules/CalcPerform.lua` (PoB, licença MIT).
 //! Dono: parte Itens. Interface e nomes fixos em calc/CONTRATO.md, seção "Itens".
 mod build;
+mod cache;
 mod granted;
 mod parse;
 mod radius;
@@ -20,14 +21,29 @@ pub use text::{antonym, exact_key, template_of};
 
 use calc_core::{stat, ActorId, ActorKind, Env, Item, Mod, ModKind, Module, StatId};
 use std::collections::HashMap;
+use std::ops::Deref;
+use std::rc::Rc;
 
 /// Slots que o motor veste. A ordem é a do PoB (`orderedSlots`), só para mensagens estáveis.
 const SLOTS: [&str; 11] = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt"];
 
 struct Worn {
     slot: String,
-    item: ParsedItem,
-    stats: ItemStats,
+    item: ItemRef,
+    stats: Rc<ItemStats>,
+}
+
+/// Um item lido sem erro, partilhado com o cache (`cache.rs`).
+struct ItemRef(Rc<Result<ParsedItem, String>>);
+
+impl Deref for ItemRef {
+    type Target = ParsedItem;
+    fn deref(&self) -> &ParsedItem {
+        match &*self.0 {
+            Ok(item) => item,
+            Err(why) => unreachable!("item com erro vestido: {why}"),
+        }
+    }
 }
 
 fn slot_number(slot: &str) -> Option<u32> {
@@ -71,7 +87,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
     let set = weapon_set(env, actor);
     if is_player {
         // modDB:NewMod("Condition:WeaponSet" .. env.weaponSet, "FLAG", true, "Weapon Set") (CalcSetup.lua)
-        env.actor_mut(actor).conditions.insert(StatId::of(&format!("WeaponSet{set}")));
+        env.actor_mut(actor).conditions.insert(StatId::fmt(format_args!("WeaponSet{set}")));
     }
     let third_ring = env.flag(actor, stat!("AdditionalRingSlot"));
     let ignore_jewel_limits = config_on(env, "ignoreJewelLimits");
@@ -119,18 +135,15 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
             env.note_unmodelled(&source, "item sem texto");
             continue;
         }
-        let mut item = match parse_item(&data, &entry.text) {
-            Ok(item) => item,
-            Err(why) => {
-                env.note_unmodelled(&source, &why);
-                continue;
-            }
-        };
-        if !entry.saved && is_player {
-            // Item posto na build (colado): o PoB chama `NormaliseQuality` além do `ParseRaw`. Só o jogador: o PoB
-            // não veste outros atores, e o equipamento do Squire é o do jogo (vale a qualidade do texto).
-            item.normalise_quality(DEFAULT_ITEM_QUALITY);
+        // Item posto na build (colado): o PoB chama `NormaliseQuality` além do `ParseRaw`. Só o jogador: o PoB
+        // não veste outros atores, e o equipamento do Squire é o do jogo (vale a qualidade do texto).
+        let pasted = !entry.saved && is_player;
+        let read = cache::parsed(&data, &entry.text, pasted);
+        if let Err(why) = &*read {
+            env.note_unmodelled(&source, why);
+            continue;
         }
+        let item = ItemRef(read);
         let base = &item.base;
         // `IsItemValidForSlot`: joia só em socket de joia, frasco em slot de frasco, charm em slot de charm.
         let fits = match base.item_type.as_str() {
@@ -155,7 +168,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
         }
         let per_hand = base.weapon.is_some() || matches!(base.item_type.as_str(), "Wand" | "Sceptre" | "Staff" | "Ring");
         let slot_num = if per_hand { slot_number(&slot) } else { None };
-        let stats = item_stats(&data, &item, &slot, slot_num, can_use_bonded, level);
+        let stats = cache::stats(&data, &entry.text, pasted, &item, &slot, slot_num, can_use_bonded, level);
         if !item.tied_bases.is_empty() {
             env.note_unmodelled(&source, &format!("bases com o mesmo nome ({}): usada {}", item.base.name, item.base.id));
         }
@@ -175,7 +188,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
     // Mystic Attunement: ler o bônus da árvore antes de vestir os itens, para
     // que a ordem dos slots não altere a escala. Cada linha arredonda sozinha.
     let jewellery = ["Amulet", "Ring 1", "Ring 2", "Ring 3"].map(|slot| {
-        let stat = StatId::of(&format!("EffectOfBonusesFrom{slot}"));
+        let stat = StatId::fmt(format_args!("EffectOfBonusesFrom{slot}"));
         (slot, (1.0 + env.sum(actor, stat, ModKind::Inc) / 100.0) * env.more(actor, stat))
     });
     let mut keystones: Vec<u32> = if is_player { env.build.passives.iter().copied().collect() } else { Vec::new() };
@@ -186,7 +199,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
                 continue;
             }
             // Linha que é só o nome de um keystone: o item o concede, uma vez só (CalcPerform.lua, `mergeKeystones`).
-            let keystone = data.passives.values().find(|n| n.kind == "keystone" && n.name.eq_ignore_ascii_case(line.trim()));
+            let keystone = data.nodes_named("keystone", line.trim()).into_iter().next();
             let Some(node) = keystone.filter(|_| is_player) else {
                 env.note_unmodelled(&source, line);
                 continue;
@@ -256,7 +269,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
             _ => "NormalItem",
         };
         add_output(env, actor, &format!("Multiplier:{key}"), 1.0);
-        env.actor_mut(actor).conditions.insert(StatId::of(&format!("{key}In{}", w.slot)));
+        env.actor_mut(actor).conditions.insert(StatId::fmt(format_args!("{key}In{}", w.slot)));
         add_output(env, actor, if w.item.corrupted { "Multiplier:CorruptedItem" } else { "Multiplier:NonCorruptedItem" }, 1.0);
         // Acréscimo da parte Minions 2. CalcSetup.lua, "Rune / Soul Core / Idol Sockets": cada augment encaixado conta
         // em `IdolsInEquipment` ou `NonIdolAugmentsInEquipment` pelo tipo dele nos dados das runas. Só as runas
@@ -314,7 +327,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
         match class_id.and_then(|id| data.itemmap.unarmed.get(&id).cloned()) {
             Some(u) => {
                 for (name, value) in [("PhysicalMin", u.physical_min), ("PhysicalMax", u.physical_max), ("CritChance", u.crit_chance), ("AttackRate", u.attack_rate)] {
-                    env.add_mod(actor, Mod::new(StatId::of(&format!("Weapon1:{name}")), ModKind::Base, value, "Unarmed"));
+                    env.add_mod(actor, Mod::new(StatId::fmt(format_args!("Weapon1:{name}")), ModKind::Base, value, "Unarmed"));
                 }
                 conditions.push("Weapon1Type:None".into());
             }
@@ -433,7 +446,7 @@ fn apply_flasks(env: &mut Env, actor: ActorId, flasks: &[Worn]) {
                 env.set(actor, id, total);
             }
         }
-        env.set(actor, StatId::of(&format!("Multiplier:{kind}{}MaxCharges", w.slot.replace(' ', ""))), flask.charges_max);
+        env.set(actor, StatId::fmt(format_args!("Multiplier:{kind}{}MaxCharges", w.slot.replace(' ', ""))), flask.charges_max);
         // Acréscimo da parte Defesas (2026-12-24): o `flaskData` do PoB como `Base` em `FlaskData:<slot>:<campo>`,
         // lido por `calc-defence/src/flasks.rs` (recuperação por uso, duração, cargas, guard).
         {
@@ -448,7 +461,7 @@ fn apply_flasks(env: &mut Env, actor: ActorId, flasks: &[Worn]) {
             ];
             for (name, value) in fields {
                 if let Some(v) = value {
-                    env.add_mod(actor, Mod::new(StatId::of(&format!("FlaskData:{}:{name}", w.slot)), ModKind::Base, v, &source));
+                    env.add_mod(actor, Mod::new(StatId::fmt(format_args!("FlaskData:{}:{name}", w.slot)), ModKind::Base, v, &source));
                 }
             }
         }
@@ -465,7 +478,7 @@ fn apply_flasks(env: &mut Env, actor: ActorId, flasks: &[Worn]) {
         let mana = w.item.base.flask.as_ref().is_some_and(|f| f.mana.is_some());
         let set = &mut env.actor_mut(actor).conditions;
         set.insert(stat!("UsingFlask"));
-        set.insert(StatId::of(&format!("Using{}", w.item.base.name.split_whitespace().collect::<String>())));
+        set.insert(StatId::fmt(format_args!("Using{}", w.item.base.name.split_whitespace().collect::<String>())));
         if life {
             set.insert(stat!("UsingLifeFlask"));
         }
@@ -530,7 +543,7 @@ fn apply_charms(env: &mut Env, actor: ActorId, charms: &[Worn]) {
         }
         let set = &mut env.actor_mut(actor).conditions;
         set.insert(stat!("UsingCharm"));
-        set.insert(StatId::of(&format!("Using{}", w.item.base.name.split_whitespace().collect::<String>())));
+        set.insert(StatId::fmt(format_args!("Using{}", w.item.base.name.split_whitespace().collect::<String>())));
         let inc = effect_inc + w.stats.charm.as_ref().map_or(0.0, |c| c.effect_inc) + if w.item.rarity == "MAGIC" { magic_inc } else { 0.0 };
         if inc != 0.0 {
             env.note_unmodelled(&source, &format!("{inc}% de efeito de charm: o efeito e os mods do charm não são aplicados (escala do PoB não portada)"));
@@ -569,8 +582,8 @@ impl Module for Items {
     }
     fn setup(&self, env: &mut Env) {
         // Sem item nenhum o PoB também liga `Unarmed`, `OffHandIsEmpty` e `Unencumbered` e usa o desarmado.
-        let items = env.build.items.clone();
-        apply_items(env, env.player, &items);
+        let build = env.build.clone();
+        apply_items(env, env.player, &build.items);
     }
     fn run(&self, _: &mut Env, _: ActorId) {}
 }

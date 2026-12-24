@@ -1,6 +1,7 @@
 //! Atores (jogador, inimigo, minions, totens) e o ambiente de um cálculo.
 use crate::{Build, GameData, Mod, ModDb, ModKind, Query, StatId};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use crate::fast::FastSet as HashSet;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -23,8 +24,8 @@ pub struct Actor {
     /// Quantos iguais a este existem (bando de minions). O total do bando é saída própria, nunca implícita.
     pub count: u32,
     pub mods: ModDb,
-    pub conditions: HashSet<StatId>,
-    pub output: HashMap<StatId, f64>,
+    pub conditions: crate::fast::FastSet<StatId>,
+    pub output: crate::fast::FastMap<StatId, f64>,
 }
 
 impl Actor {
@@ -36,8 +37,8 @@ impl Actor {
             parent: None,
             count: 1,
             mods: ModDb::default(),
-            conditions: HashSet::new(),
-            output: HashMap::new(),
+            conditions: Default::default(),
+            output: Default::default(),
         }
     }
 }

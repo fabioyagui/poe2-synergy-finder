@@ -41,7 +41,7 @@ pub fn apply(env: &mut Env, actor: ActorId, built: &[Built]) {
         if s.has_type("Bear") {
             conditions.extend(["Shapeshifted", "BearForm"]);
             for elem in ["Fire", "Cold", "Lightning"] {
-                mods.push(Mod { stat: StatId::of(&format!("ArmourAppliesTo{elem}DamageTaken")), value: 30.0, ..form("Bear Form") });
+                mods.push(Mod { stat: StatId::fmt(format_args!("ArmourAppliesTo{elem}DamageTaken")), value: 30.0, ..form("Bear Form") });
             }
             // { type = "Multiplier", var = "Level", base = 10 }: 10 por nível mais 10.
             let level = env.actor(actor).level as f64;

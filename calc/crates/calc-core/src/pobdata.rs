@@ -2,9 +2,10 @@
 //! Os arquivos saem de `tools/export_skills.py`, `export_items.py` e `export_minions.py`, que executam os
 //! `Data/*.lua` do PoB. Aqui não há número digitado: o que o arquivo não traz fica `None` ou vazio.
 //! Campo que o exportador não conhece pelo nome chega em `extra`.
+use crate::fast::{index_by, FastMap as HashMap, KeyIndex, Lazy};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 
 type Extra = BTreeMap<String, Value>;
 
@@ -402,6 +403,17 @@ pub struct SkillsData {
     pub skills: HashMap<String, Skill>,
     #[serde(default)]
     pub gems: HashMap<String, GemData>,
+    /// Índices de `gems` (nome, efeito concedido, nome em minúsculas), montados no primeiro uso.
+    #[serde(skip)]
+    pub index: Lazy<GemIndex>,
+}
+
+/// Índices das gems: listas de chaves de `SkillsData::gems` em ordem de id.
+#[derive(Debug)]
+pub struct GemIndex {
+    by_name: KeyIndex,
+    by_effect: KeyIndex,
+    by_granted_name: KeyIndex,
 }
 
 impl SkillsData {
@@ -411,9 +423,33 @@ impl SkillsData {
 
     /// Gems com esse nome, em ordem de id (o mesmo nome pode ter mais de uma gem, ex.: versão de item).
     pub fn gems_named(&self, name: &str) -> Vec<&GemData> {
-        let mut found: Vec<&GemData> = self.gems.values().filter(|g| g.name == name).collect();
-        found.sort_by(|a, b| a.id.cmp(&b.id));
-        found
+        self.pick(self.index().by_name.get(name))
+    }
+
+    /// Gems cujo efeito principal é `effect`, em ordem de id.
+    pub fn gems_of_effect(&self, effect: &str) -> Vec<&GemData> {
+        self.pick(self.index().by_effect.get(effect))
+    }
+
+    /// Gems pelo nome da skill que concedem, em minúsculas (`gemIdLookup` do ModParser: skill de item usa o nome da
+    /// base), em ordem de id. Só as que têm o efeito nos dados.
+    pub fn gems_granting(&self, lower_name: &str) -> Vec<&GemData> {
+        self.pick(self.index().by_granted_name.get(lower_name))
+    }
+
+    fn pick(&self, keys: Option<&Vec<String>>) -> Vec<&GemData> {
+        keys.map_or(Vec::new(), |k| k.iter().filter_map(|k| self.gems.get(k)).collect())
+    }
+
+    fn index(&self) -> &GemIndex {
+        self.index.get(|| GemIndex {
+            by_name: index_by(self.gems.iter(), |g| &g.id, |g| Some(g.name.clone())),
+            by_effect: index_by(self.gems.iter(), |g| &g.id, |g| Some(g.granted_effect_id.clone())),
+            by_granted_name: index_by(self.gems.iter(), |g| &g.id, |g| {
+                let s = self.skills.get(&g.granted_effect_id)?;
+                Some(if s.from_item { s.base_type_name.as_deref().unwrap_or(&g.name) } else { &g.name }.to_lowercase())
+            }),
+        })
     }
 }
 
@@ -670,14 +706,16 @@ pub struct ItemsData {
     pub mods: HashMap<String, ItemMod>,
     #[serde(default)]
     pub runes: HashMap<String, Rune>,
+    /// Nome -> chaves de `bases`, montado no primeiro uso.
+    #[serde(skip)]
+    pub base_index: Lazy<KeyIndex>,
 }
 
 impl ItemsData {
     /// Bases com esse nome, em ordem de id (nomes se repetem entre bases diferentes).
     pub fn bases_named(&self, name: &str) -> Vec<&ItemBase> {
-        let mut found: Vec<&ItemBase> = self.bases.values().filter(|b| b.name == name).collect();
-        found.sort_by(|a, b| a.id.cmp(&b.id));
-        found
+        let index = self.base_index.get(|| index_by(self.bases.iter(), |b| &b.id, |b| Some(b.name.clone())));
+        index.get(name).map_or(Vec::new(), |k| k.iter().filter_map(|k| self.bases.get(k)).collect())
     }
 
     pub fn item_mod(&self, domain: &str, id: &str) -> Option<&ItemMod> {

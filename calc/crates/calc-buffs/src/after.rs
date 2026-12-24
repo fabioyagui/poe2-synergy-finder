@@ -17,7 +17,7 @@ use crate::skills::{active_skills, Built};
 use calc_core::{stat, ActorId, Cond, Env, Mod, ModKind, Module, StatId, Target};
 use calc_offence::db::{misc, round_dec, Cfg, Ctx};
 use calc_offence::{build_active_skill, calc_skill, ActiveSkill};
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 
 /// Marca posta no `setup` quando a build tem um dos warcries que o trecho de `calcs.offence` procura pelo nome.
 pub const EXERTING_WARCRY: &str = "Buffs:ExertingWarcry";
@@ -95,7 +95,7 @@ struct WarcryTiming {
     stored_uses: f64,
 }
 
-fn timing(env: &Env, actor: ActorId, conds: &HashSet<StatId>, warcry: &ActiveSkill) -> WarcryTiming {
+fn timing(env: &Env, actor: ActorId, conds: &calc_core::fast::FastSet<StatId>, warcry: &ActiveSkill) -> WarcryTiming {
     let ctx = Ctx::new(env, actor, &warcry.mods);
     let cfg = Cfg { conds, types: &warcry.types, flags: &warcry.cfg_flags, keywords: &warcry.keywords };
     WarcryTiming {
@@ -142,7 +142,7 @@ fn exerted_attacks(env: &mut Env, actor: ActorId) {
     let exertable = !["NeverExertable", "Triggered", "OtherThingUsesSkill", "Retaliation"].iter().any(|t| main.has_type(t));
     if exertable && env.flag(actor, StatId::of(EXERTING_WARCRY)) {
         let built: Vec<Built> = active_skills(env, actor);
-        let mut done: HashSet<&str> = HashSet::new();
+        let mut done: HashSet<&str> = HashSet::default();
         for b in built.iter().filter(|b| !b.skill.id.is_empty()) {
             let warcry = &b.skill;
             let (prefix, needs, count_stat, ratio_name) = match warcry.name.as_str() {
@@ -175,9 +175,9 @@ fn exerted_attacks(env: &mut Env, actor: ActorId) {
                 "InfernalCry" => "InfernalEmpoweredCount",
                 _ => "SeismicExertsCount",
             };
-            out.push((StatId::of(&format!("{prefix}Duration")), t.duration));
-            out.push((StatId::of(&format!("{prefix}Cooldown")), t.cooldown));
-            out.push((StatId::of(&format!("{prefix}CastTime")), t.cast_time));
+            out.push((StatId::fmt(format_args!("{prefix}Duration")), t.duration));
+            out.push((StatId::fmt(format_args!("{prefix}Cooldown")), t.cooldown));
+            out.push((StatId::fmt(format_args!("{prefix}CastTime")), t.cast_time));
             out.push((StatId::of(count_name), count));
             out.push((StatId::of(ratio_name), ratio));
             global_ratio += ratio;
@@ -323,7 +323,7 @@ fn mark_no_effect(env: &Env, player: ActorId) {
         .mods
         .stats()
         .filter(|s| {
-            let n = s.name();
+            let n = s.text();
             (n.starts_with("Num") && n.ends_with("Empowers")) || n == "InfernalExtraFireDamage" || n == EXERTING_WARCRY
         })
         .collect();

@@ -22,10 +22,10 @@ struct Ids {
 fn ids() -> &'static Ids {
     static IDS: OnceLock<Ids> = OnceLock::new();
     IDS.get_or_init(|| Ids {
-        convert: RES.map(|from| RES.map(|to| StatId::of(&format!("{from}ConvertTo{to}")))),
-        gain: RES.map(|from| RES.map(|to| StatId::of(&format!("{from}GainAs{to}")))),
-        cannot_convert: RES.map(|r| StatId::of(&format!("{r}CannotBeConverted"))),
-        total: RES.map(|r| StatId::of(&format!("{r}Total"))),
+        convert: RES.map(|from| RES.map(|to| StatId::fmt(format_args!("{from}ConvertTo{to}")))),
+        gain: RES.map(|from| RES.map(|to| StatId::fmt(format_args!("{from}GainAs{to}")))),
+        cannot_convert: RES.map(|r| StatId::fmt(format_args!("{r}CannotBeConverted"))),
+        total: RES.map(|r| StatId::fmt(format_args!("{r}Total"))),
         out: RES.map(|r| StatId::of(r)),
     })
 }
@@ -55,7 +55,7 @@ const DEFENCE_IDX: [usize; 4] = [0, 1, 2, 5];
 /// `when: [{"flag": "SlotName:<slot>"}]` (ou `any` para `slotNameList`) e só vale enquanto a conta daquele slot
 /// liga esta condição. Fora dela (cfg nil no PoB) nunca vale, como em `ModStore:EvalMod`.
 pub fn slot_condition(slot: &str) -> StatId {
-    StatId::of(&format!("SlotName:{slot}"))
+    StatId::fmt(format_args!("SlotName:{slot}"))
 }
 
 /// "Armour defence types for conditionals" e os totais `Gear:*` de `calcs.defence`: o que as peças dão antes dos
@@ -91,7 +91,7 @@ fn gear_totals(env: &mut Env, a: ActorId, slot_base: &[[f64; 6]; SLOTS.len()]) {
                 v *= 2.0;
             }
             on[r] = v;
-            env.set(a, StatId::of(&format!("{name}On{slot}")), v);
+            env.set(a, StatId::fmt(format_args!("{name}On{slot}")), v);
             // Os totais `Gear:*` levam ainda a conversão do corpo para Ward e não contam o ES convertido em Life.
             let counted = match r {
                 0 | 1 if is_body => v * to_ward,
@@ -101,14 +101,14 @@ fn gear_totals(env: &mut Env, a: ActorId, slot_base: &[[f64; 6]; SLOTS.len()]) {
             gear[r] += counted;
         }
         if DEFENCE_IDX.iter().any(|&r| slot_base[i][r] > 0.0) {
-            env.set(a, StatId::of(&format!("LowestOfArmourAndEvasionOn{slot}")), on[0].min(on[1]));
+            env.set(a, StatId::fmt(format_args!("LowestOfArmourAndEvasionOn{slot}")), on[0].min(on[1]));
         }
     }
     for (r, name) in names {
         if all[r] > 0.0 {
-            env.set(a, StatId::of(&format!("{name}OnAllArmourItems")), all[r]);
+            env.set(a, StatId::fmt(format_args!("{name}OnAllArmourItems")), all[r]);
         }
-        env.set(a, StatId::of(&format!("Gear:{name}")), gear[r]);
+        env.set(a, StatId::fmt(format_args!("Gear:{name}")), gear[r]);
     }
 }
 
@@ -142,7 +142,7 @@ fn standard_buff(env: &mut Env, a: ActorId) -> Vec<(usize, f64)> {
     let on = cfg_bool(env, "standardBuffActive");
     let mut out = Vec::new();
     for (s, name, gem, per_ten) in found {
-        let items = env.get(a, StatId::of(&format!("{name}OnAllArmourItems"))).unwrap_or(0.0);
+        let items = env.get(a, StatId::fmt(format_args!("{name}OnAllArmourItems"))).unwrap_or(0.0);
         let value = (items / 10.0).floor() * per_ten;
         if on {
             out.push((s, value));
@@ -256,7 +256,7 @@ impl Module for Primary {
         let mut slot_base = [[0.0f64; 6]; SLOTS.len()];
         for (i, slot) in SLOTS.iter().enumerate() {
             for (r, name) in [(0, "Armour"), (1, "Evasion"), (2, "EnergyShield"), (5, "Ward")] {
-                slot_base[i][r] = base(env, a, &[StatId::of(&format!("Gear:{slot}:{name}"))]);
+                slot_base[i][r] = base(env, a, &[StatId::fmt(format_args!("Gear:{slot}:{name}"))]);
             }
         }
         gear_totals(env, a, &slot_base);

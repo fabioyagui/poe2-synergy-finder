@@ -2,6 +2,7 @@
 mod build;
 mod data;
 mod env;
+pub mod fast;
 mod itemmap;
 mod modifier;
 mod module;
@@ -30,14 +31,14 @@ pub use stat::StatId;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::{HashMap, HashSet};
+    use crate::fast::FastSet as HashSet;
 
-    fn q<'a>(c: &'a HashSet<StatId>, t: &'a HashSet<String>, o: &'a HashMap<StatId, f64>) -> Query<'a> {
+    fn q<'a>(c: &'a crate::fast::FastSet<StatId>, t: &'a HashSet<String>, o: &'a crate::fast::FastMap<StatId, f64>) -> Query<'a> {
         // Sem cálculo de skill em curso e sem inimigo: conjuntos vazios que vivem o programa todo.
         static NAMES: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
-        static IDS: std::sync::OnceLock<HashSet<StatId>> = std::sync::OnceLock::new();
-        let names = NAMES.get_or_init(HashSet::new);
-        Query { conditions: c, skill_types: t, output: o, flags: names, keywords: names, enemy_conditions: IDS.get_or_init(HashSet::new) }
+        static IDS: std::sync::OnceLock<crate::fast::FastSet<StatId>> = std::sync::OnceLock::new();
+        let names = NAMES.get_or_init(HashSet::default);
+        Query { conditions: c, skill_types: t, output: o, flags: names, keywords: names, enemy_conditions: IDS.get_or_init(HashSet::default) }
     }
 
     #[test]
@@ -52,12 +53,12 @@ mod tests {
         let mut enemy = Mod::new(dmg, ModKind::Inc, 40.0, "c");
         enemy.when = vec![Cond::EnemyFlag(shocked)];
         db.extend([attack, element, enemy]);
-        let (c, t, o): (HashSet<StatId>, HashSet<String>, HashMap<StatId, f64>) = Default::default();
+        let (c, t, o): (crate::fast::FastSet<StatId>, HashSet<String>, crate::fast::FastMap<StatId, f64>) = Default::default();
         // Fora do cálculo de uma skill nenhum modificador com flag vale (PoB sem cfg).
         assert_eq!(db.sum(dmg, ModKind::Inc, &q(&c, &t, &o)), 0.0);
         let flags: HashSet<String> = ["Attack", "Melee", "Hit"].iter().map(|s| s.to_string()).collect();
         let keywords: HashSet<String> = ["Cold".to_string()].into_iter().collect();
-        let enemy_conditions: HashSet<StatId> = [shocked].into_iter().collect();
+        let enemy_conditions: crate::fast::FastSet<StatId> = [shocked].into_iter().collect();
         let full = Query { conditions: &c, skill_types: &t, output: &o, flags: &flags, keywords: &keywords, enemy_conditions: &enemy_conditions };
         assert_eq!(db.sum(dmg, ModKind::Inc, &full), 70.0);
         let only_attack: HashSet<String> = ["Attack".to_string()].into_iter().collect();
@@ -148,7 +149,7 @@ mod tests {
         let mut cond = Mod::new(life, ModKind::Base, 1000.0, "x");
         cond.when = vec![Cond::Flag(shocked)];
         db.extend([per, cond]);
-        let (mut c, t, mut o): (HashSet<StatId>, HashSet<String>, HashMap<StatId, f64>) = Default::default();
+        let (mut c, t, mut o): (crate::fast::FastSet<StatId>, HashSet<String>, crate::fast::FastMap<StatId, f64>) = Default::default();
         o.insert(strength, 15.0);
         assert_eq!(db.total(life, &q(&c, &t, &o)), 30.0);
         c.insert(shocked);
@@ -170,7 +171,7 @@ mod tests {
         let mut upper = Mod::new(stun, ModKind::Base, 1000.0, "c");
         upper.when = vec![Cond::StatAtMost { stat: hits, value: 2.0 }];
         db.extend([pct, capped, upper]);
-        let (c, t, mut o): (HashSet<StatId>, HashSet<String>, HashMap<StatId, f64>) = Default::default();
+        let (c, t, mut o): (crate::fast::FastSet<StatId>, HashSet<String>, crate::fast::FastMap<StatId, f64>) = Default::default();
         o.insert(es, 333.0);
         o.insert(hits, 4.0);
         assert_eq!(db.sum(stun, ModKind::Base, &q(&c, &t, &o)), 40.0);

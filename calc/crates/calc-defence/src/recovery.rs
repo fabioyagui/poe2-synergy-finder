@@ -57,10 +57,10 @@ fn ids() -> &'static Ids {
         regen_recovery: each(|r| format!("{r}RegenRecovery")),
         recovery_rate_mod: each(|r| format!("{r}RecoveryRateMod")),
         recovers: RES.map(|from| each(|to| format!("{from}RegenerationRecovers{to}"))),
-        recoup: RECOUP.map(|r| StatId::of(&format!("{r}Recoup"))),
+        recoup: RECOUP.map(|r| StatId::fmt(format_args!("{r}Recoup"))),
         typed_recoup: RECOUP.map(|r| each_dmg(|d| format!("{d}{r}Recoup"))),
-        pseudo_recoup: RECOUP.map(|r| StatId::of(&format!("PhysicalDamageMitigated{r}PseudoRecoup"))),
-        pseudo_recoup_duration: RECOUP.map(|r| StatId::of(&format!("PhysicalDamageMitigated{r}PseudoRecoupDuration"))),
+        pseudo_recoup: RECOUP.map(|r| StatId::fmt(format_args!("PhysicalDamageMitigated{r}PseudoRecoup"))),
+        pseudo_recoup_duration: RECOUP.map(|r| StatId::fmt(format_args!("PhysicalDamageMitigated{r}PseudoRecoupDuration"))),
     })
 }
 

@@ -274,7 +274,6 @@ impl Session {
     }
 
     fn group_info(&self, calc: &Calc, actor: ActorId, group: &SkillGroup, part: u32) -> Value {
-        use std::collections::HashSet;
         let data = &self.data;
         let env = &calc.env;
         let lookup = |name: &str| {
@@ -282,7 +281,7 @@ impl Session {
         };
         let active = calc_offence::build_active_skill(env, actor, group, part);
         let effect = data.skill(&active.id);
-        let types: &HashSet<String> = &active.types;
+        let types: &calc_engine::calc_core::fast::FastSet<String> = &active.types;
         // Uma gem pode ter mais de uma skill ativa, e um grupo mais de uma gem ativa: o support serve se servir em uma.
         let mut others: Vec<calc_offence::ActiveSkill> = Vec::new();
         for g in group.gems.iter().filter(|g| g.enabled && group.enabled) {

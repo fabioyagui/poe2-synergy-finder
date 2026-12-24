@@ -2,9 +2,14 @@
 //! Porta `mergeStatSet`/`calcs.mergeSkillInstanceMods` (só a parte global, que a parte Ataque deixa de fora) e o
 //! trecho "Separate global effect modifiers" de `calcs.buildActiveSkillModList` (PoB `Modules/CalcActiveSkill.lua`).
 //! Path of Building Community, MIT.
+use calc_core::fast::{FastHasher, FastMap};
 use calc_core::{GameData, Mod, ModKind, PobMod, Skill, SkillStatMap, StatSet};
 use calc_offence::{convert, instance_stats, ActiveSkill, Converted};
 use serde_json::Value;
+use std::cell::RefCell;
+use std::hash::Hasher;
+use std::rc::Rc;
+use std::sync::{Arc, Weak};
 
 /// Um modificador de buff, ainda sem a escala do efeito.
 #[derive(Clone, Debug)]
@@ -85,6 +90,92 @@ fn collect<'a>(
     for m in set.base_mods.iter().filter(|m| m.tags.iter().any(is_global)) {
         out.push(Raw { m, value: None, source: source.clone(), from_active, stat: String::new() });
     }
+}
+
+/// `buff_list` e o que ela não traduziu.
+pub type BuffList = (Vec<Buff>, Vec<(String, String)>);
+
+/// Uma lista guardada, com tudo o que `buff_list` lê: ids, níveis e qualidades da skill e dos supports, a parte, o
+/// nível do ator e a distância. (O resto sai dos dados do jogo.)
+struct Cached {
+    id: String,
+    part: u32,
+    level: u32,
+    quality: u32,
+    actor_level: u64,
+    dist: u64,
+    supports: Vec<(String, u32, u32)>,
+    list: Rc<BuffList>,
+}
+
+#[derive(Default)]
+struct BuffCache {
+    data: Weak<GameData>,
+    lists: FastMap<u64, Vec<Cached>>,
+    count: usize,
+}
+
+/// Teto de listas guardadas por thread; ao passar, a tabela é esvaziada.
+const BUFF_CACHE_MAX: usize = 1024;
+
+thread_local! {
+    static BUFF_CACHE: RefCell<BuffCache> = RefCell::default();
+}
+
+/// `buff_list`, reaproveitando a lista de uma skill montada do mesmo jeito. `CALC_NO_SKILL_CACHE=1` desliga.
+pub fn buff_list_shared(data: &Arc<GameData>, skill: &ActiveSkill, actor_level: f64, dist: f64) -> Rc<BuffList> {
+    let make = || {
+        let mut notes = Vec::new();
+        let list = buff_list(data, skill, actor_level, dist, &mut notes);
+        Rc::new((list, notes))
+    };
+    if !calc_offence::skill_cache_on() {
+        return make();
+    }
+    let mut h = FastHasher::default();
+    h.write(skill.id.as_bytes());
+    for v in [skill.part, skill.level, skill.quality] {
+        h.write_u32(v);
+    }
+    for s in &skill.supports {
+        h.write(s.id.as_bytes());
+        h.write_u32(s.level);
+        h.write_u32(s.quality);
+    }
+    let key = h.finish();
+    BUFF_CACHE.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if !std::ptr::eq(cache.data.as_ptr(), Arc::as_ptr(data)) {
+            *cache = BuffCache { data: Arc::downgrade(data), ..Default::default() };
+        }
+        let same = |c: &Cached| {
+            c.id == skill.id
+                && (c.part, c.level, c.quality) == (skill.part, skill.level, skill.quality)
+                && (c.actor_level, c.dist) == (actor_level.to_bits(), dist.to_bits())
+                && c.supports.len() == skill.supports.len()
+                && c.supports.iter().zip(&skill.supports).all(|(a, b)| a.0 == b.id && a.1 == b.level && a.2 == b.quality)
+        };
+        if let Some(c) = cache.lists.get(&key).and_then(|l| l.iter().find(|c| same(c))) {
+            return c.list.clone();
+        }
+        let list = make();
+        if cache.count >= BUFF_CACHE_MAX {
+            cache.lists.clear();
+            cache.count = 0;
+        }
+        cache.count += 1;
+        cache.lists.entry(key).or_default().push(Cached {
+            id: skill.id.clone(),
+            part: skill.part,
+            level: skill.level,
+            quality: skill.quality,
+            actor_level: actor_level.to_bits(),
+            dist: dist.to_bits(),
+            supports: skill.supports.iter().map(|s| (s.id.clone(), s.level, s.quality)).collect(),
+            list: list.clone(),
+        });
+        list
+    })
 }
 
 /// A `buffList` da skill montada. O que não cabe no motor vai para `unmodelled` (fonte, o quê).

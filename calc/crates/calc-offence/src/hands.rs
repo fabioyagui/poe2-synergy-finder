@@ -56,7 +56,7 @@ fn hand_ids(hand: Hand) -> &'static HandIds {
     static IDS: OnceLock<[HandIds; 2]> = OnceLock::new();
     let all = IDS.get_or_init(|| {
         ["MainHand", "OffHand"].map(|h| {
-            let id = |name: &str| StatId::of(&format!("{h}.{name}"));
+            let id = |name: &str| StatId::fmt(format_args!("{h}.{name}"));
             HandIds {
                 accuracy: id("Accuracy"),
                 accuracy_hit_chance: id("AccuracyHitChance"),

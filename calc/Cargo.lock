@@ -31,6 +31,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "calc-build"
+version = "0.1.0"
+dependencies = [
+ "calc-core",
+ "calc-engine",
+ "calc-items",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "calc-cli"
 version = "0.1.0"
 dependencies = [
@@ -102,6 +113,21 @@ name = "calc-offence"
 version = "0.1.0"
 dependencies = [
  "calc-core",
+ "serde_json",
+]
+
+[[package]]
+name = "calc-search"
+version = "0.1.0"
+dependencies = [
+ "calc-base",
+ "calc-buffs",
+ "calc-core",
+ "calc-defence",
+ "calc-engine",
+ "calc-items",
+ "calc-minion",
+ "calc-offence",
  "serde_json",
 ]
 

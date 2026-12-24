@@ -28,7 +28,7 @@ impl Module for Multipliers {
             for stat in db.stats() {
                 let mods = db.peek(stat);
                 let conditional = |m: &calc_core::Mod| m.kind == ModKind::Base && m.target == Target::Own && !m.when.is_empty() && m.per.is_none();
-                if !mods.iter().any(conditional) || !stat.name().starts_with("Multiplier:") {
+                if !mods.iter().any(conditional) || !stat.text().starts_with("Multiplier:") {
                     continue;
                 }
                 let v: f64 = mods.iter().filter(|m| conditional(m)).filter_map(|m| q.value_in(m, Some(db))).sum();

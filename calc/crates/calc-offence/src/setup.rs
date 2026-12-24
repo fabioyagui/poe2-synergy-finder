@@ -215,7 +215,7 @@ impl Module for MainSkill {
         if let Some(group) = main_group(&build) {
             let skill = crate::skill::build_main_skill(env, env.player, group, build.main.part.max(1));
             if !skill.id.is_empty() {
-                env.skill_types = skill.types.clone();
+                env.skill_types = (*skill.types).clone();
             }
         }
     }
@@ -263,9 +263,9 @@ impl Module for MainSkill {
         // `calcs.offence`. O valor de uma peça que não é o corpo é a base da peça (`Gear:<slot>:<Defesa>`), a mesma
         // conta de `calc-defence/src/primary.rs::gear_totals`; aqui só é adiantado quando ainda não foi escrito.
         for name in ["Armour", "Evasion", "EnergyShield"] {
-            let out = StatId::of(&format!("{name}OnWeapon 2"));
+            let out = StatId::fmt(format_args!("{name}OnWeapon 2"));
             if env.get(actor, out).is_none() {
-                let v = env.sum(actor, StatId::of(&format!("Gear:Weapon 2:{name}")), ModKind::Base);
+                let v = env.sum(actor, StatId::fmt(format_args!("Gear:Weapon 2:{name}")), ModKind::Base);
                 if v > 0.0 {
                     env.set(actor, out, v);
                 }

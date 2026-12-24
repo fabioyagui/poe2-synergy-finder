@@ -1,0 +1,13 @@
+[package]
+name = "calc-build"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Protótipo de criador de builds legais sobre o motor (guloso, trocas, evolutivo, MAP-Elites)."
+
+[dependencies]
+calc-core.workspace = true
+calc-engine.workspace = true
+calc-items = { path = "../calc-items" }
+serde.workspace = true
+serde_json.workspace = true

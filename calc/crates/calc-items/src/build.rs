@@ -484,9 +484,9 @@ fn resolve_placeholders(m: &mut ItemModifier, slot: &str, slot_num: Option<u32>)
     fn walk(c: &mut Cond, swap: &dyn Fn(&str) -> String) {
         match c {
             Cond::Flag(id) | Cond::EnemyFlag(id) => {
-                let name = id.name();
+                let name = id.text();
                 if name.contains('{') {
-                    *id = StatId::of(&swap(&name));
+                    *id = StatId::of(&swap(name));
                 }
             }
             Cond::Not(inner) => walk(inner, swap),
@@ -498,9 +498,9 @@ fn resolve_placeholders(m: &mut ItemModifier, slot: &str, slot_num: Option<u32>)
         walk(c, &swap);
     }
     if let Some(per) = m.per.as_mut() {
-        let name = per.stat.name();
+        let name = per.stat.text();
         if name.contains('{') {
-            per.stat = StatId::of(&swap(&name));
+            per.stat = StatId::of(&swap(name));
         }
     }
 }
@@ -671,7 +671,7 @@ pub fn item_stats(data: &GameData, item: &ParsedItem, slot: &str, slot_num: Opti
             m.notags && m.when.iter().all(|c| matches!(c, Cond::ModFlag(_)) || *c == Cond::Keyword("Attack".to_string()))
         };
         for m in local.mods.iter_mut() {
-            let name = m.stat.name();
+            let name = m.stat.text();
             let flags: Vec<String> = mod_flags(m).iter().map(|s| s.to_string()).collect();
             let no_flags = flags.is_empty();
             let attack_flag = flags.len() == 1 && flags[0] == "Attack";
@@ -805,7 +805,7 @@ fn granted_skill(text: &str) -> Option<ItemModifier> {
         None => (1.0, rest),
     };
     Some(ItemModifier {
-        stat: StatId::of(&format!("ExtraSkill:{}", name.trim())),
+        stat: StatId::fmt(format_args!("ExtraSkill:{}", name.trim())),
         kind: ModKind::Base,
         value: level,
         when: Vec::new(),

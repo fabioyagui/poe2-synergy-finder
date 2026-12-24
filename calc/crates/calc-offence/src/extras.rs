@@ -7,7 +7,7 @@ use crate::calc::SkillOutput;
 use crate::db::{round, Cfg, Ctx};
 use crate::skill::ActiveSkill;
 use calc_core::{stat, ActorId, Env, Mod, ModKind, Module, StatId};
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 
 /// O que os extras precisam do cálculo do hit.
 pub(crate) struct In<'a> {
@@ -28,7 +28,7 @@ impl<'a> In<'a> {
     /// `cfg` sem flags, tipos nem palavras-chave (`skillModList:Flag(nil, ...)`).
     pub fn nil(&self) -> Cfg<'a> {
         static EMPTY: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
-        let empty = EMPTY.get_or_init(HashSet::new);
+        let empty = EMPTY.get_or_init(HashSet::default);
         Cfg { conds: self.skill_cfg.conds, types: empty, flags: empty, keywords: empty }
     }
     /// `calcLib.val(skillModList, name, cfg)`.

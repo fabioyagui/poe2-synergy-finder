@@ -3,7 +3,7 @@
 //! que ela mesma não leu, sem saber o que esta parte já entregou ao minion.
 use crate::squire;
 use calc_core::Env;
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 use std::sync::Arc;
 
 pub fn tidy(env: &mut Env) {
@@ -12,7 +12,7 @@ pub fn tidy(env: &mut Env) {
     // Skill que invoca e supports dela: `summon::main_skill_minion` já entregou cada `MinionModifier` ao minion (o que
     // não coube tem aviso próprio, com outro texto). O `SupportedGemProperty` o PoB também não aplica às skills do
     // minion: o nível delas vem do nível dele.
-    let mut given: HashSet<String> = HashSet::new();
+    let mut given: HashSet<String> = HashSet::default();
     if !env.minions.is_empty() {
         if let Some(sm) = crate::summon::summoner(env, &data, &build) {
             given.insert(sm.skill.id.clone());

@@ -22,13 +22,13 @@ mod globals;
 mod reserve;
 mod skills;
 
-pub use globals::{buff_list, Buff, BuffMod};
+pub use globals::{buff_list, buff_list_shared, Buff, BuffMod};
 pub use skills::{active_skills, Built, EXTRA_SKILL};
 
 use calc_core::{stat, ActorId, Env, Mod, ModDb, ModKind, Module, StatId, Target};
 use calc_offence::db::{cfg_num, round_dec, Cfg, Ctx};
 use globals::same_params;
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 
 pub fn modules() -> Vec<Box<dyn Module>> {
     vec![Box::new(Buffs), Box::new(after::AfterSkill)]
@@ -123,7 +123,7 @@ struct Scaled {
 fn scale_mod(b: &BuffMod, scale: f64, nearest: bool) -> Scaled {
     let mut m = b.m.clone();
     if scale != 1.0 && !b.unscalable && m.kind != ModKind::Flag {
-        let name = m.stat.name();
+        let name = m.stat.text();
         let precision = HIGH_PRECISION
             .iter()
             .find(|(n, k, _)| *n == name && *k == m.kind)
@@ -269,7 +269,7 @@ fn minion_effect_on_self(env: &Env, actor: ActorId, q: &calc_core::Query, stats:
 fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
     let mut p = Plan::default();
     let conds = env.actor(actor).conditions.clone();
-    let empty: HashSet<String> = HashSet::new();
+    let empty: HashSet<String> = HashSet::default();
     let no_mods = ModDb::default();
     let nil = Cfg { conds: &conds, types: &empty, flags: &empty, keywords: &empty };
     let actor_ctx = Ctx::new(env, actor, &no_mods);
@@ -347,8 +347,10 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                 }
             }
         }
-        let has_cond = |c: &str| conds.contains(&StatId::of(c)) || ctx.flag(&cfg, StatId::of(&format!("Condition:{c}")));
-        for buff in buff_list(&env.data, skill, actor_level, dist, &mut p.unmodelled) {
+        let has_cond = |c: &str| conds.contains(&StatId::of(c)) || ctx.flag(&cfg, StatId::fmt(format_args!("Condition:{c}")));
+        let shared = buff_list_shared(&env.data, skill, actor_level, dist);
+        p.unmodelled.extend(shared.1.iter().cloned());
+        for buff in &shared.0 {
             let key = buff.name.replace(' ', "");
             let constant = legacy.filter(|_| buff.cond.as_deref() == Some("BannerPlanted"));
             if constant.is_none() && buff.cond.as_deref().is_some_and(|c| !has_cond(c)) {
@@ -369,7 +371,7 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                     if !apply_not_player && !remnants_allies {
                         p.player_conditions.push(format!("AffectedBy{key}"));
                         let inc = store.inc(c, &[stat!("BuffEffect"), stat!("BuffEffectOnSelf"), stat!("BuffEffectOnPlayer")])
-                            + ctx.inc(c, &[StatId::of(&format!("{key}Effect"))]);
+                            + ctx.inc(c, &[StatId::fmt(format_args!("{key}Effect"))]);
                         let more = store.more(c, &[stat!("BuffEffect"), stat!("BuffEffectOnSelf")]) * magnitude;
                         merge_buff(scale_all(&buff.mods, (1.0 + inc / 100.0) * more, false), &mut p.buffs, &buff.name);
                         if data_flag(skill, "thisIsNotABuff") {
@@ -432,7 +434,7 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                             (1.0 + ctx.inc(&cfg, &names) / 100.0) * ctx.more(&cfg, &names) * magnitude
                         }
                     } else {
-                        let specific = ctx.modf(&cfg, &[StatId::of(&format!("{key}Magnitude"))]);
+                        let specific = ctx.modf(&cfg, &[StatId::fmt(format_args!("{key}Magnitude"))]);
                         (1.0 + ctx.inc(&cfg, &[stat!("DebuffEffect")]) / 100.0)
                             * ctx.more(&cfg, &[stat!("DebuffEffect")])
                             * magnitude
@@ -440,7 +442,7 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                     };
                     let mut list = scale_all(&buff.mods, mult * stack_count, false);
                     if skill.data(stat!("stackCount")).is_some() {
-                        let stack = Mod::new(StatId::of(&format!("Multiplier:{}Stack", buff.name)), ModKind::Base, stack_count, &buff.name);
+                        let stack = Mod::new(StatId::fmt(format_args!("Multiplier:{}Stack", buff.name)), ModKind::Base, stack_count, &buff.name);
                         list.push(Scaled { m: stack, limit_var: None });
                     }
                     merge_buff(list, &mut p.debuffs, &buff.name);
@@ -514,11 +516,11 @@ fn warcry(env: &Env, actor: ActorId, ctx: &Ctx, actor_ctx: &Ctx, nil: &Cfg, main
     let name = buff.name.replace(" Cry", "").replace("'s", "").replace(' ', "");
     // Sem `WarcryPowerPer` (Ancestral Cry, Fortifying Cry) a divisão do PoB dá 0/0 e a comparação "> 0" falha:
     // nenhum ataque Empowered. Em f64 a conta é a mesma.
-    let base = (power.min(cap) / per).floor() + ctx.base(main_cfg, &[StatId::of(&format!("{name}EmpoweredAttacks"))]);
+    let base = (power.min(cap) / per).floor() + ctx.base(main_cfg, &[StatId::fmt(format_args!("{name}EmpoweredAttacks"))]);
     if base > 0.0 {
         let total = (base + ctx.base(nil, &[stat!("ExtraEmpoweredAttacks")])) * ctx.more(nil, &[stat!("ExtraEmpoweredAttacks")]);
         if total.is_finite() {
-            p.player_mods.push(Mod::new(StatId::of(&format!("Num{name}Empowers")), ModKind::Base, total, source));
+            p.player_mods.push(Mod::new(StatId::fmt(format_args!("Num{name}Empowers")), ModKind::Base, total, source));
             if !p.player_mods.iter().any(|m| m.stat == stat!("Multiplier:EmpoweringWarcryCount") && m.source == buff.name) {
                 p.player_mods.push(Mod::new(stat!("Multiplier:EmpoweringWarcryCount"), ModKind::Base, 1.0, &buff.name));
             }
@@ -546,7 +548,7 @@ fn finish(env: &Env, actor: ActorId, list: &[Scaled]) -> Vec<Mod> {
         .map(|s| {
             let mut m = s.m.clone();
             if let (Some(var), Some(per)) = (&s.limit_var, m.per.as_mut()) {
-                let id = StatId::of(&format!("Multiplier:{var}"));
+                let id = StatId::fmt(format_args!("Multiplier:{var}"));
                 let own: f64 = list.iter().filter(|o| o.m.stat == id && o.m.kind == ModKind::Base).map(|o| o.m.value).sum();
                 per.limit = Some(own + env.sum(actor, id, ModKind::Base));
             }
@@ -558,7 +560,7 @@ fn finish(env: &Env, actor: ActorId, list: &[Scaled]) -> Vec<Mod> {
 /// `Multiplier:<var>` sem condição também vale como contador (o `per` do motor lê a saída do ator).
 fn add_with_counters(env: &mut Env, actor: ActorId, mods: Vec<Mod>) {
     for m in mods {
-        if m.kind == ModKind::Base && m.when.is_empty() && m.per.is_none() && m.target == Target::Own && m.stat.name().starts_with("Multiplier:") {
+        if m.kind == ModKind::Base && m.when.is_empty() && m.per.is_none() && m.target == Target::Own && m.stat.text().starts_with("Multiplier:") {
             let now = env.get(actor, m.stat).unwrap_or(0.0);
             env.set(actor, m.stat, now + m.value);
             let stat = m.stat;

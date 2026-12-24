@@ -1,0 +1,39 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "Pinnacle"
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: UNIQUE\nThe Coming Calamity\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have no Elemental Resistances"
+   }
+  ],
+  "level": 80,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Skeletal Frost Mage"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "PresenceRadius": 40,
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 99.9,
+  "CritChance": 11,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Life": 707,
+  "Speed": 0.8,
+  "TotalDPS": 79.92
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

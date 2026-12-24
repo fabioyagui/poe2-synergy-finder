@@ -8,7 +8,7 @@ use calc_core::{stat, ActorId, Cond, Env, Mod, ModKind, StatId};
 
 /// Condição do ator: ligada direto ou por um modificador FLAG `Condition:<nome>` (`ModDB:GetCondition`).
 pub fn has_cond(env: &Env, actor: ActorId, name: &str) -> bool {
-    env.flag(actor, StatId::of(&format!("Condition:{name}"))) || env.actor(actor).conditions.contains(&StatId::of(name))
+    env.flag(actor, StatId::fmt(format_args!("Condition:{name}"))) || env.actor(actor).conditions.contains(&StatId::of(name))
 }
 
 /// `modDB:Max(nil, stat)`: no motor um modificador MAX do PoB entra como `Override` e vale o maior (mesma regra da

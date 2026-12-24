@@ -1,0 +1,39 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "enemyIsBoss": "Pinnacle"
+  },
+  "items": [
+   {
+    "slot": "Body Armour",
+    "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have -10% to Fire Resistance"
+   }
+  ],
+  "level": 80,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Raging Spirits"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "PresenceRadius": 40,
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 38.35125,
+  "CritChance": 5,
+  "FireResist": 0,
+  "HitChance": 100,
+  "Life": 392,
+  "Speed": 1.4,
+  "TotalDPS": 53.69175
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -44,7 +44,12 @@ const ORDER: [(&str, &str, bool, bool); 17] = [
 ];
 
 fn id(parts: &[&str]) -> StatId {
-    StatId::of(&parts.concat())
+    match parts {
+        [a] => StatId::of(a),
+        [a, b] => StatId::fmt(format_args!("{a}{b}")),
+        [a, b, c] => StatId::fmt(format_args!("{a}{b}{c}")),
+        _ => StatId::of(&parts.concat()),
+    }
 }
 
 /// Calcula e escreve os custos. `false` quando a skill não tem custo (`HasNoCost`): quem chama escreve os zeros.
@@ -278,7 +283,7 @@ pub(crate) fn write_per_second(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill, out: &
     }
 }
 
-fn empty() -> &'static std::collections::HashSet<String> {
-    static EMPTY: std::sync::OnceLock<std::collections::HashSet<String>> = std::sync::OnceLock::new();
-    EMPTY.get_or_init(std::collections::HashSet::new)
+fn empty() -> &'static calc_core::fast::FastSet<String> {
+    static EMPTY: std::sync::OnceLock<calc_core::fast::FastSet<String>> = std::sync::OnceLock::new();
+    EMPTY.get_or_init(Default::default)
 }

@@ -22,10 +22,8 @@ pub fn allocated_node(data: &GameData, line: &str) -> Option<u32> {
     };
     // `notableMap` não tem os de ascendência; sem notável com o nome, vale o keystone.
     for kind in ["notable", "keystone"] {
-        let mut found: Vec<_> = data.passives.values()
-            .filter(|n| n.kind == kind && (kind == "keystone" || n.ascendancy.is_none()) && n.name.eq_ignore_ascii_case(name))
-            .collect();
-        found.sort_by_key(|n| n.id);
+        let mut found = data.nodes_named(kind, name);
+        found.retain(|n| kind == "keystone" || n.ascendancy.is_none());
         if let Some(first) = found.first() {
             let lines = |n: &calc_core::PassiveNode| n.stats.iter().map(|s| (s.id.clone(), s.text.clone())).collect::<Vec<_>>();
             return found.iter().all(|n| lines(n) == lines(first)).then_some(first.id);

@@ -14,7 +14,7 @@ use crate::ids::{ail, ids, is_elemental, BLEED, CHILL, ELECTROCUTE, FREEZE, HEAV
 use crate::setup::enemy_level;
 use crate::skill::ActiveSkill;
 use calc_core::{stat, ModKind, StatId};
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 
 /// `ScalesFrom` de `data.defaultAilmentDamageTypes` e `data.buildupTypes` (PoB `Modules/Data.lua`), na ordem de
 /// `DMG` (Physical, Lightning, Cold, Fire, Chaos) e de `AILMENTS`.
@@ -43,8 +43,8 @@ const WEAPON_MASK: [&str; 18] = [
 pub(crate) struct PassIn<'a> {
     pub p: &'a Pass,
     pub flags: &'a HashSet<String>,
-    pub conds_hit: &'a HashSet<StatId>,
-    pub conds_crit: &'a HashSet<StatId>,
+    pub conds_hit: &'a calc_core::fast::FastSet<StatId>,
+    pub conds_crit: &'a calc_core::fast::FastSet<StatId>,
 }
 
 /// Saída de um passe que `combineStat` junta em ataques. O resto do passe fica em `local`.
@@ -65,7 +65,7 @@ struct PassOut {
 
 fn empty() -> &'static HashSet<String> {
     static EMPTY: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
-    EMPTY.get_or_init(HashSet::new)
+    EMPTY.get_or_init(HashSet::default)
 }
 
 fn enemy_modf(ctx: &Ctx, cfg: &Cfg, stats: &[StatId]) -> f64 {
@@ -201,7 +201,7 @@ pub(crate) struct Timing {
 pub(crate) fn run(
     ctx: &Ctx,
     skill: &ActiveSkill,
-    base_conds: &HashSet<StatId>,
+    base_conds: &calc_core::fast::FastSet<StatId>,
     passes: &[PassIn],
     is_attack: bool,
     cooldown: Option<f64>,
@@ -289,7 +289,7 @@ pub(crate) fn run(
     let mut can_stack = [false; 3];
     // Em skill que não é ataque o `cfg` do passe é o próprio `skillCfg`: o que o trecho de ailments deixa em
     // `skillCond.CriticalStrike` continua valendo depois.
-    let mut skill_conds: &HashSet<StatId> = base_conds;
+    let mut skill_conds: &calc_core::fast::FastSet<StatId> = base_conds;
     let mut results: Vec<PassOut> = Vec::with_capacity(passes.len());
     for pass in passes {
         let (o, crit_state) = pass_ailments(&common, pass, &nil, base_conds, &mut inflicts, &mut can_stack, out);
@@ -443,7 +443,7 @@ pub(crate) fn run(
     }
 
     // Calculate skill DOT components.
-    let mut dot_flags: HashSet<String> = skill.cfg_flags.clone();
+    let mut dot_flags: HashSet<String> = (*skill.cfg_flags).clone();
     dot_flags.insert("Dot".to_string());
     for (flag, key) in [
         ("Area", stat!("dotIsArea")),
@@ -456,7 +456,7 @@ pub(crate) fn run(
             dot_flags.remove(flag);
         }
     }
-    let mut dot_keywords: HashSet<String> = skill.keywords.clone();
+    let mut dot_keywords: HashSet<String> = (*skill.keywords).clone();
     dot_keywords.remove("Hit");
     let mut taken_flags = dot_flags.clone();
     if skill.data(stat!("dotIsSpell")).is_some() {
@@ -638,7 +638,7 @@ fn pass_ailments(
     c: &Common,
     pass: &PassIn,
     nil: &Cfg,
-    base_conds: &HashSet<StatId>,
+    base_conds: &calc_core::fast::FastSet<StatId>,
     inflicts: &mut [bool; 3],
     can_stack: &mut [bool; 3],
     out: &mut SkillOutput,
@@ -809,7 +809,7 @@ fn pass_ailments(
             if pass.flags.contains("Melee") {
                 flags.insert("MeleeHit".to_string());
             }
-            let mut keywords: HashSet<String> = skill.keywords.clone();
+            let mut keywords: HashSet<String> = (*skill.keywords).clone();
             keywords.remove("Hit");
             keywords.insert(a[i].keyword.clone());
             keywords.insert("Ailment".to_string());

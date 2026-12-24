@@ -117,7 +117,7 @@ impl Module for Ready {
         // `floor(Override(limite) or val(skillModList, limite) + val(skillModList, "ActiveMinionLimit"))`, com o limite
         // do monstro (`minionData.limit`); `val` = base × (1 + inc) × more. Skill `MultipleReservation` (esqueletos,
         // espectros) não tem stat de limite: cada cópia ativa da gem (`count`) é um minion.
-        let limit: Option<String> = env.actor(a).mods.stats().map(|s| s.name()).find(|n| n.starts_with(LIMIT_STAT));
+        let limit: Option<String> = env.actor(a).mods.stats().map(|s| s.text()).find(|n| n.starts_with(LIMIT_STAT)).map(str::to_string);
         let copies = env.sum(a, StatId::of(GEM_COUNT), ModKind::Base);
         let mut count = 0.0;
         if let Some(name) = &limit {
@@ -165,7 +165,7 @@ impl Module for MinionPools {
         // Atributos que o dono empresta (`initMinionModDB`, fim: "StrengthAddedToMinions"...). O jogador já foi
         // calculado: o pipeline roda inimigo, jogador, minions.
         if let Some(owner) = env.actor(a).parent {
-            let companion = env.actor(a).conditions.contains(&StatId::of(&format!("{SUMMON_TYPE}Companion")));
+            let companion = env.actor(a).conditions.contains(&StatId::fmt(format_args!("{SUMMON_TYPE}Companion")));
             let gifts: [(&str, &str, f64, bool, &str); 5] = [
                 ("StrengthAddedToMinions", "Str", 1.0, true, "Player"),
                 ("StrengthAddedToCompanions", "Str", 1.0, companion, "Sturdy Ally"),
@@ -191,7 +191,7 @@ impl Module for MinionPools {
                     Some(v) => {
                         env.add_mod(a, Mod::new(StatId::of(attr), ModKind::Base, round(v * mult), source));
                         // Parcela à parte, para o detalhamento e para o caso do Squire.
-                        let part = StatId::of(&format!("{attr}FromOwner"));
+                        let part = StatId::fmt(format_args!("{attr}FromOwner"));
                         let had = env.get(a, part).unwrap_or(0.0);
                         env.set(a, part, had + round(v * mult));
                     }

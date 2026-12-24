@@ -2,7 +2,7 @@
 //! (`Classes/ModList.lua`, `Classes/ModDB.lua`): a lista da skill mais o banco do ator, com as flags, palavras-chave,
 //! tipos e condições da skill no lugar das do ambiente.
 use calc_core::{ActorId, Env, ModDb, ModKind, Query, StatId};
-use std::collections::{HashMap, HashSet};
+use calc_core::fast::FastSet as HashSet;
 
 /// `round(val)` do PoB (`Modules/Common.lua`): metade para cima.
 pub fn round(v: f64) -> f64 {
@@ -24,7 +24,7 @@ pub fn floor_dec(v: f64, dec: i32) -> f64 {
 /// O `cfg` do PoB: o que o cálculo em curso é. `conds` = condições do ator mais as `skillCond` do passe
 /// (`MainHandAttack`, `CriticalStrike`).
 pub struct Cfg<'a> {
-    pub conds: &'a HashSet<StatId>,
+    pub conds: &'a calc_core::fast::FastSet<StatId>,
     pub types: &'a HashSet<String>,
     pub flags: &'a HashSet<String>,
     pub keywords: &'a HashSet<String>,
@@ -37,10 +37,10 @@ pub struct Ctx<'a> {
     pub actor: ActorId,
     pub actor_mods: &'a ModDb,
     pub skill_mods: &'a ModDb,
-    pub output: &'a HashMap<StatId, f64>,
+    pub output: &'a calc_core::fast::FastMap<StatId, f64>,
     pub enemy_mods: &'a ModDb,
-    pub enemy_conds: &'a HashSet<StatId>,
-    pub enemy_output: &'a HashMap<StatId, f64>,
+    pub enemy_conds: &'a calc_core::fast::FastSet<StatId>,
+    pub enemy_output: &'a calc_core::fast::FastMap<StatId, f64>,
 }
 
 impl<'a> Ctx<'a> {

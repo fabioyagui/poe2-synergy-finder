@@ -79,17 +79,8 @@ fn skill_by_granted_name<'a>(data: &'a GameData, name: &str) -> Option<&'a Skill
         return Some(s);
     }
     let wanted = name.to_lowercase().replace(" skill", "");
-    let mut found: Vec<(&GemData, &Skill)> = data
-        .skills
-        .gems
-        .values()
-        .filter_map(|g| data.skill(&g.granted_effect_id).map(|s| (g, s)))
-        .filter(|(g, s)| {
-            let gem_name = if s.from_item { s.base_type_name.as_deref().unwrap_or(&g.name) } else { &g.name };
-            gem_name.to_lowercase() == wanted
-        })
-        .collect();
-    found.sort_by(|a, b| a.0.id.cmp(&b.0.id));
+    let found: Vec<(&GemData, &Skill)> =
+        data.skills.gems_granting(&wanted).into_iter().filter_map(|g| data.skill(&g.granted_effect_id).map(|s| (g, s))).collect();
     found
         .iter()
         .rev()
@@ -99,9 +90,7 @@ fn skill_by_granted_name<'a>(data: &'a GameData, name: &str) -> Option<&'a Skill
 }
 
 fn gem_of_effect<'a>(data: &'a GameData, effect: &str) -> Option<&'a GemData> {
-    let mut found: Vec<&GemData> = data.skills.gems.values().filter(|g| g.granted_effect_id == effect).collect();
-    found.sort_by(|a, b| a.id.cmp(&b.id));
-    found.into_iter().next()
+    data.skills.gems_of_effect(effect).into_iter().next()
 }
 
 /// A gem de um nome de grupo: a que aceita a arma da mão principal, senão a primeira (como `find_active` da parte
@@ -122,8 +111,8 @@ fn granted(env: &mut Env, actor: ActorId) -> Vec<(String, u32, String, bool)> {
     let mut out: Vec<(String, u32, String, bool)> = Vec::new();
     let a = env.actor(actor);
     let q = env.query(actor);
-    let mut stats: Vec<(String, StatId)> =
-        a.mods.stats().map(|s| (s.name(), s)).filter(|(n, _)| n.starts_with(EXTRA_SKILL)).collect();
+    let mut stats: Vec<(&str, StatId)> =
+        a.mods.stats().map(|s| (s.text(), s)).filter(|(n, _)| n.starts_with(EXTRA_SKILL)).collect();
     stats.sort();
     for (name, id) in stats {
         for m in a.mods.list(id).iter().filter(|m| m.kind == ModKind::Base) {

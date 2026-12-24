@@ -56,7 +56,7 @@ fn flasks(env: &Env, a: ActorId) -> Vec<Flask> {
     slots.dedup();
     let mut out = Vec::new();
     for (_, slot) in slots {
-        let id = |name: &str| StatId::of(&format!("FlaskData:{slot}:{name}"));
+        let id = |name: &str| StatId::fmt(format_args!("FlaskData:{slot}:{name}"));
         let has = |name: &str| !env.actor(a).mods.list(id(name)).is_empty();
         let get = |name: &str| base(env, a, &[id(name)]);
         // `ChargesMax` existe em todo frasco que a parte Itens vestiu.
@@ -142,7 +142,7 @@ impl Module for Flasks {
 
         // CalcOffence.lua: os contadores de `env.itemModDB.multipliers` como saída (a parte Itens grava os contadores).
         for name in ["LifeFlaskRecovery", "LifeFlask1MaxCharges", "LifeFlask2MaxCharges", "ManaFlask1MaxCharges", "ManaFlask2MaxCharges"] {
-            if let Some(v) = env.get(a, StatId::of(&format!("Multiplier:{name}"))) {
+            if let Some(v) = env.get(a, StatId::fmt(format_args!("Multiplier:{name}"))) {
                 env.set(a, StatId::of(name), v);
             }
         }
@@ -163,13 +163,13 @@ impl Module for Flasks {
                 if k == 0 && no_life {
                     continue;
                 }
-                let recovery_stat = StatId::of(&format!("Flask{kind}Recovery"));
+                let recovery_stat = StatId::fmt(format_args!("Flask{kind}Recovery"));
                 let recovery_inc = inc(env, a, &[recovery_stat]);
                 let recovery_more = more(env, a, &[recovery_stat]);
 
                 // addFlaskGuard (primeira passada de mergeFlasks)
                 if !ignored {
-                    let percent = base(env, a, &[StatId::of(&format!("GuardFrom{kind}FlaskRecovery"))]);
+                    let percent = base(env, a, &[StatId::fmt(format_args!("GuardFrom{kind}FlaskRecovery"))]);
                     if percent > 0.0 {
                         // `flaskData.<tipo>Total` = instantâneo + gradual = `<tipo>Base`
                         let recovery = flask_base * (1.0 + recovery_inc / 100.0) * recovery_more * (1.0 + duration_inc / 100.0);
@@ -181,10 +181,10 @@ impl Module for Flasks {
 
                 // calcFlaskRecovery (segunda passada, `onlyRecovery`)
                 let not_removed = if k == 0 { f.life_effect_not_removed } else { f.mana_effect_not_removed };
-                if !not_removed && !flag(env, a, StatId::of(&format!("{kind}FlaskEffectNotRemoved"))) {
+                if !not_removed && !flag(env, a, StatId::fmt(format_args!("{kind}FlaskEffectNotRemoved"))) {
                     continue;
                 }
-                let rate_inc = inc(env, a, &[StatId::of(&format!("Flask{kind}RecoveryRate"))]);
+                let rate_inc = inc(env, a, &[StatId::fmt(format_args!("Flask{kind}RecoveryRate"))]);
                 let mut total = flask_base * (1.0 - f.instant_perc / 100.0) * (1.0 + recovery_inc / 100.0) * recovery_more * (1.0 + duration_inc / 100.0);
                 let duration = f.duration * (1.0 + duration_inc / 100.0) / (1.0 + total_rate_inc / 100.0) / (1.0 + rate_inc / 100.0);
                 if low_life_more > 1.0 && k == 0 {
@@ -194,13 +194,13 @@ impl Module for Flasks {
                 // calcFlaskMods(item, "<Life|Mana>Flask", ...): efeito = global + local do frasco.
                 let scale = 1.0 + (effect_inc + f.effect_inc) / 100.0;
                 let list = &mut buffs[k];
-                if !flag(env, a, StatId::of(&format!("{kind}FlaskDoesNotApply"))) {
-                    merge(list, StatId::of(&format!("{kind}Recovery")), scale_value(per_second, scale), &source);
+                if !flag(env, a, StatId::fmt(format_args!("{kind}FlaskDoesNotApply"))) {
+                    merge(list, StatId::fmt(format_args!("{kind}Recovery")), scale_value(per_second, scale), &source);
                 }
-                if flag(env, a, StatId::of(&format!("{kind}FlaskAppliesToEnergyShield"))) {
+                if flag(env, a, StatId::fmt(format_args!("{kind}FlaskAppliesToEnergyShield"))) {
                     merge(list, stat!("EnergyShieldRecovery"), scale_value(per_second, scale), &source);
                 }
-                if flag(env, a, StatId::of(&format!("{kind}FlaskAppliesToLife"))) {
+                if flag(env, a, StatId::fmt(format_args!("{kind}FlaskAppliesToLife"))) {
                     merge(list, stat!("LifeRecovery"), scale_value(per_second, scale), &source);
                 }
                 if k == 0 {
@@ -262,7 +262,7 @@ impl Module for FlaskStats {
             let key = f.key.clone();
             let set = |env: &mut Env, name: &str, v: f64| {
                 if v.is_finite() {
-                    env.set(a, StatId::of(&format!("{key}:{name}")), v);
+                    env.set(a, StatId::fmt(format_args!("{key}:{name}")), v);
                 }
             };
             let mut life_duration = 0.0;

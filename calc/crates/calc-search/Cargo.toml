@@ -1,0 +1,17 @@
+[package]
+name = "calc-search"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Busca de sinergia em massa sobre o motor: peças sozinhas, pares e cadeias."
+
+[dependencies]
+calc-core.workspace = true
+calc-engine.workspace = true
+calc-base.workspace = true
+calc-items = { path = "../calc-items" }
+calc-defence.workspace = true
+calc-offence.workspace = true
+calc-minion.workspace = true
+calc-buffs = { path = "../calc-buffs" }
+serde_json.workspace = true

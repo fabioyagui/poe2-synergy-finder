@@ -13,7 +13,7 @@
 //! - `Modules/CalcSetup.lua`, `calcs.initModDB`: tetos de resistência e de bloqueio que todo ator tem.
 use crate::{convert, hooks, squire, SUMMON_TYPE};
 use calc_core::{Actor, ActorId, ActorKind, Build, Cond, Env, GameData, GemData, Mod, ModKind, Module, PobMod, Skill, StatId, StatLine, Target};
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 use std::sync::Arc;
 
 pub struct Summon;
@@ -345,7 +345,7 @@ fn minion_modifier(m: &PobMod, value: f64, source: &str) -> Option<Result<Mod, S
     Some(match calc_offence::convert(&inner, Some(value), source, 20.0) {
         calc_offence::Converted::Mod(mut m) => {
             if let (true, Some(per)) = (of_owner, m.per.as_mut()) {
-                per.stat = StatId::of(&format!("Owner:{}", per.stat.name()));
+                per.stat = StatId::fmt(format_args!("Owner:{}", per.stat.name()));
             }
             Ok(m)
         }
@@ -389,7 +389,7 @@ fn main_skill_minion(env: &mut Env) {
     actor.parent = Some(env.player);
     actor.output.insert(StatId::of("Level"), level as f64);
     for t in &skill.skill_types {
-        actor.conditions.insert(StatId::of(&format!("{SUMMON_TYPE}{t}")));
+        actor.conditions.insert(StatId::fmt(format_args!("{SUMMON_TYPE}{t}")));
     }
     let round = crate::pools::round;
     // `skillFlags.summonBeast` (baseFlags do statSet de "Companion: {0}"): resistências de companion.
@@ -518,7 +518,7 @@ fn main_skill_minion(env: &mut Env) {
         actor.mods.add(Mod::new(StatId::of(crate::pools::GEM_COUNT), ModKind::Base, sm.count as f64, &source));
     }
     if let Some(l) = &monster.limit {
-        actor.mods.add(Mod::new(StatId::of(&format!("{}{l}", crate::pools::LIMIT_STAT)), ModKind::Flag, 1.0, &source));
+        actor.mods.add(Mod::new(StatId::fmt(format_args!("{}{l}", crate::pools::LIMIT_STAT)), ModKind::Flag, 1.0, &source));
     }
     if env.flag(env.player, StatId::of("MinionAccuracyEqualsAccuracy")) {
         env.note_unmodelled(&source, "MinionAccuracyEqualsAccuracy: accuracy do minion igual à do dono");

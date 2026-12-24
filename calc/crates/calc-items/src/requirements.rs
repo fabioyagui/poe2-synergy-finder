@@ -21,7 +21,7 @@ pub(crate) fn note_item(env: &mut Env, actor: ActorId, slot: &str, item: &Parsed
     };
     for (i, attr) in ATTRS.iter().enumerate() {
         if stats.requirements[i] > 0.0 {
-            env.add_mod(actor, Mod::new(StatId::of(&format!("{family}:{attr}")), ModKind::Base, stats.requirements[i], &format!("Item:{slot}")));
+            env.add_mod(actor, Mod::new(StatId::fmt(format_args!("{family}:{attr}")), ModKind::Base, stats.requirements[i], &format!("Item:{slot}")));
         }
     }
 }
@@ -90,7 +90,7 @@ impl Module for Requirements {
         let mut on_slot: Vec<(String, f64)> = Vec::new();
         for (family, mult, melee) in [("ItemAttributeRequirement", mult_item, false), ("WeaponAttributeRequirement", mult_weapon, false), ("MeleeWeaponAttributeRequirement", mult_weapon, true)] {
             for (i, attr) in ATTRS.iter().enumerate() {
-                for m in env.actor(actor).mods.list(StatId::of(&format!("{family}:{attr}"))) {
+                for m in env.actor(actor).mods.list(StatId::fmt(format_args!("{family}:{attr}"))) {
                     let req = (m.value * mult).floor();
                     let mut source = Source { req: [0.0; 3], melee, gem: false };
                     source.req[i] = req;
@@ -162,7 +162,7 @@ impl Module for Requirements {
             }
             // O PoB só escreve `Req<Attr>` quando algum requisito passa de zero.
             if out > 0.0 {
-                env.set(actor, StatId::of(&format!("Req{attr}")), out);
+                env.set(actor, StatId::fmt(format_args!("Req{attr}")), out);
             }
         }
 

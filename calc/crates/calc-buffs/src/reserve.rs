@@ -85,8 +85,8 @@ pub fn skill_reservation(env: &Env, ctx: &Ctx, cfg: &Cfg, b: &Built, out: &mut V
     }
     let multiple = skill.has_type("MultipleReservation");
     for pool in [mana, life, spirit] {
-        let own = StatId::of(&format!("{}Reserved", pool.name));
-        let own_eff = StatId::of(&format!("{}ReservationEfficiency", pool.name));
+        let own = StatId::fmt(format_args!("{}Reserved", pool.name));
+        let own_eff = StatId::fmt(format_args!("{}ReservationEfficiency", pool.name));
         let more = ctx.more(cfg, &[own, stat!("Reserved")]);
         let inc = ctx.inc(cfg, &[own, stat!("Reserved")]);
         let efficiency = ctx.inc(cfg, &[own_eff, stat!("ReservationEfficiency")]).max(-100.0);
@@ -103,10 +103,10 @@ pub fn skill_reservation(env: &Env, ctx: &Ctx, cfg: &Cfg, b: &Built, out: &mut V
             flat *= (count - free).max(0.0);
         }
         if flat != 0.0 {
-            out.push(Mod::new(StatId::of(&format!("Reserved:{}Base", pool.name)), ModKind::Base, flat, &source));
+            out.push(Mod::new(StatId::fmt(format_args!("Reserved:{}Base", pool.name)), ModKind::Base, flat, &source));
         }
         if percent != 0.0 {
-            out.push(Mod::new(StatId::of(&format!("Reserved:{}Percent", pool.name)), ModKind::Base, percent, &source));
+            out.push(Mod::new(StatId::fmt(format_args!("Reserved:{}Percent", pool.name)), ModKind::Base, percent, &source));
         }
     }
 }

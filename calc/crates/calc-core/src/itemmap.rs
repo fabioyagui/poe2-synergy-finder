@@ -1,8 +1,8 @@
 //! `itemmap.json` (parte Itens, `tools/items/build_itemmap.py`): linha de mod de item -> modificadores do motor.
 //! Formato em CONTRATO.md, seção "Itens". Quem usa é a crate `calc-items`.
+use crate::fast::FastMap as HashMap;
 use crate::{Cond, ModKind, Per, Scale, StatId, Target};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 /// Um modificador de um molde. Valor = `mult` × o número `arg` da linha (ou só `mult` sem `arg`).
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -102,6 +102,9 @@ pub struct ItemMap {
     /// `data.defaultHighPrecision` do PoB.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_high_precision: Option<u32>,
+    /// Tipo de arma -> stats `Weapon1Type:<tipo>` e `Weapon2Type:<tipo>`, montado no primeiro uso.
+    #[serde(skip)]
+    pub weapon_type_stats: crate::fast::Lazy<Vec<(String, [StatId; 2])>>,
 }
 
 /// Uma linha de `data.jewelRadius` do PoB (`Modules/Data.lua`), com os quadrados que ele compara.

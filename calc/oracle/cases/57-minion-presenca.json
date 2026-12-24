@@ -1,0 +1,318 @@
+[
+ {
+  "name": "minion-presenca-base",
+  "nota": "controle, Pinnacle (50% de resistência elemental); sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Frost Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle"
+   }
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-calamity",
+  "nota": "The Coming Calamity vestida: o inimigo fica com 0 de resistência elemental também para o minion; sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Frost Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle"
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: UNIQUE\nThe Coming Calamity\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have no Elemental Resistances"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-calamity-raio",
+  "nota": "a mesma linha com um minion de raio; sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Storm Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle"
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have no Elemental Resistances"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-calamity-chefe",
+  "nota": "a mesma linha contra Boss (30%); sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Frost Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Boss"
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have no Elemental Resistances"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-fora",
+  "nota": "inimigo a 6 m, Presence do jogador menor: a linha não vale; sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Frost Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle",
+    "enemyDistance": 60
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have no Elemental Resistances"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-fora-area",
+  "nota": "inimigo a 6 m, só o jogador tem a Presence aumentada e o alcança: a condição é a do jogador, não a do minion; sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Frost Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle",
+    "enemyDistance": 60
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have no Elemental Resistances\n300% increased Presence Area of Effect"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-menos-fogo",
+  "nota": "linha BASE em vez de OVERRIDE (a de fogo é a que existe em item); sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Raging Spirits",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle"
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have -10% to Fire Resistance"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ },
+ {
+  "name": "minion-presenca-exposure",
+  "nota": "Exposure pela Presence; sem árvore; um minion (mainOutput.Minion)",
+  "build": {
+   "class": "Witch",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Frost Mage",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "config": {
+    "enemyIsBoss": "Pinnacle"
+   },
+   "items": [
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: RARE\nTeste\nHeroic Armour\nImplicits: 0\nEnemies in your Presence have Exposure"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "PresenceRadius"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance",
+   "FireResist"
+  ]
+ }
+]

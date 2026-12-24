@@ -1,9 +1,9 @@
 //! Formato dos dados do jogo que o motor lê (`gamedata/<versão>/*.json`).
 //! Os arquivos são gerados por `tools/export_data.py`; nada aqui é digitado à mão.
 //! Campos novos entram com `#[serde(default)]`: quem lê um arquivo antigo não quebra.
+use crate::fast::{FastMap, FastMap as HashMap, Lazy};
 use crate::{Mod, ModKind, StatId};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 use std::path::Path;
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
@@ -109,6 +109,12 @@ pub struct GameData {
     /// PoB, stat do jogo -> mods, para o stat que a skill não traduz no próprio `stat_map`.
     #[serde(default)]
     pub skillstatmap: SkillStatMapData,
+    /// Nome em minúsculas (ASCII) -> notáveis e keystones, montado no primeiro uso (ver `nodes_named`).
+    #[serde(skip)]
+    pub node_index: Lazy<FastMap<String, Vec<u32>>>,
+    /// Nó -> valores de "increased effect of Small Passive Skills" (`setup::small_passive_effect`).
+    #[serde(skip)]
+    pub small_effect: Lazy<FastMap<u32, Vec<f64>>>,
 }
 
 /// `skillstatmap.json`: só `stats` é lido aqui (o arquivo traz também `weapon_types` e `unarmed`).
@@ -203,7 +209,23 @@ impl GameData {
             monster: read(dir, "monster.json", false)?.unwrap_or_default(),
             itemmap: read(dir, "itemmap.json", false)?.unwrap_or_default(),
             skillstatmap: read(dir, "skillstatmap.json", false)?.unwrap_or_default(),
+            node_index: Lazy::default(),
+            small_effect: Lazy::default(),
         })
+    }
+
+    /// Notáveis ou keystones (`kind`) com esse nome, sem olhar maiúsculas ASCII, em ordem de id.
+    pub fn nodes_named(&self, kind: &str, name: &str) -> Vec<&PassiveNode> {
+        let index = self.node_index.get(|| {
+            let mut found: FastMap<String, Vec<u32>> = FastMap::default();
+            for n in self.passives.values().filter(|n| n.kind == "notable" || n.kind == "keystone") {
+                found.entry(n.name.to_ascii_lowercase()).or_default().push(n.id);
+            }
+            found.values_mut().for_each(|ids| ids.sort_unstable());
+            found
+        });
+        let ids = index.get(&name.to_ascii_lowercase()).map_or(&[][..], |v| v.as_slice());
+        ids.iter().filter_map(|id| self.passives.get(id)).filter(|n| n.kind == kind).collect()
     }
 
     /// Como `load`, mas a partir de textos JSON já lidos (WASM, testes): `(nome do arquivo, conteúdo)`.
@@ -277,14 +299,20 @@ impl GameData {
         format!("texto:{}", text.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase())
     }
 
-    /// Compila uma linha de stat do jogo. `None` = o statmap não conhece o id (fica como não modelado).
-    /// Linha sem id (`id` vazio) é procurada pelo texto (`text_key`), com o valor que a linha traz.
-    pub fn compile(&self, line: &StatLine, source: &str) -> Option<Vec<Mod>> {
+    /// As entradas do statmap para uma linha, sem compilar (ver `compile`).
+    pub fn entries_of(&self, line: &StatLine) -> Option<&[StatMapEntry]> {
         let entries = if line.id.is_empty() && !line.text.is_empty() {
             self.statmap.get(&Self::text_key(&line.text))?
         } else {
             self.statmap.get(&line.id)?
         };
+        Some(entries)
+    }
+
+    /// Compila uma linha de stat do jogo. `None` = o statmap não conhece o id (fica como não modelado).
+    /// Linha sem id (`id` vazio) é procurada pelo texto (`text_key`), com o valor que a linha traz.
+    pub fn compile(&self, line: &StatLine, source: &str) -> Option<Vec<Mod>> {
+        let entries = self.entries_of(line)?;
         Some(
             entries
                 .iter()

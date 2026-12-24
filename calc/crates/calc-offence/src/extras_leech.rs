@@ -75,26 +75,26 @@ impl Hand {
 fn leech_percent(x: &In, cfg: &Cfg, res: &str, i: usize) -> Option<f64> {
     let ctx = x.ctx;
     let ty = DMG[i];
-    let id = |s: String| StatId::of(&s);
-    let cond = |name: String| ctx.flag(cfg, id(format!("Condition:{name}"))) || cfg.conds.contains(&id(name));
-    if cond(format!("No{res}LeechFrom{ty}Damage")) || (is_elemental(i) && ctx.flag(cfg, id(format!("No{res}LeechFromElementalDamage")))) {
+    let id = |s: std::fmt::Arguments| StatId::fmt(s);
+    let cond = |name: std::fmt::Arguments| ctx.flag(cfg, id(format_args!("Condition:{name}"))) || cfg.conds.contains(&id(name));
+    if cond(format_args!("No{res}LeechFrom{ty}Damage")) || (is_elemental(i) && ctx.flag(cfg, id(format_args!("No{res}LeechFromElementalDamage")))) {
         return Some(0.0);
     }
-    if (is_elemental(i) && ctx.flag(cfg, id(format!("{res}LeechBasedOnElementalDamage")))) || ctx.flag(cfg, id(format!("{res}LeechBasedOn{ty}Damage"))) {
+    if (is_elemental(i) && ctx.flag(cfg, id(format_args!("{res}LeechBasedOnElementalDamage")))) || ctx.flag(cfg, id(format_args!("{res}LeechBasedOn{ty}Damage"))) {
         return None;
     }
-    let mut names = vec![id(format!("Damage{res}Leech")), id(format!("{ty}Damage{res}Leech"))];
+    let mut names = vec![id(format_args!("Damage{res}Leech")), id(format_args!("{ty}Damage{res}Leech"))];
     if is_elemental(i) {
-        names.push(id(format!("ElementalDamage{res}Leech")));
+        names.push(id(format_args!("ElementalDamage{res}Leech")));
     }
-    Some(ctx.base(cfg, &names) + ctx.enemy_sum(cfg, ModKind::Base, &[id(format!("SelfDamage{res}Leech"))]) / 100.0)
+    Some(ctx.base(cfg, &names) + ctx.enemy_sum(cfg, ModKind::Base, &[id(format_args!("SelfDamage{res}Leech"))]) / 100.0)
 }
 
 pub(crate) fn write(x: &In, out: &mut SkillOutput) {
     let (ctx, skill_cfg, skill) = (x.ctx, x.skill_cfg, x.skill);
     let env = ctx.env;
     let nil = x.nil();
-    let id = |s: String| StatId::of(&s);
+    let id = |s: std::fmt::Arguments| StatId::fmt(s);
     let has_hit = skill.has_flag("hit");
     let fake_hit = skill.has_flag("fakeHit");
     let totem = skill.has_flag("totem");
@@ -118,9 +118,9 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
                 .iter()
                 .map(|res| {
                     fake_hit
-                        || ctx.flag(&cfg, id(format!("CannotLeech{res}")))
-                        || ctx.enemy_flag(&nil, id(format!("CannotLeech{res}FromSelf")))
-                        || ctx.flag(&cfg, id(format!("CannotGain{res}")))
+                        || ctx.flag(&cfg, id(format_args!("CannotLeech{res}")))
+                        || ctx.enemy_flag(&nil, id(format_args!("CannotLeech{res}FromSelf")))
+                        || ctx.flag(&cfg, id(format_args!("CannotGain{res}")))
                 })
                 .collect();
             let (avgs, mins, maxs) = if is_crit { (&p.crit_avg, &p.crit_min, &p.crit_max) } else { (&p.hit_avg, &p.min, &p.max) };
@@ -180,8 +180,8 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
         let hit_rate = p.hit_chance / 100.0 * rate * p.dps_multiplier;
         let hand_hit_rate = if x.both() && !x.combines { hit_rate / 2.0 } else { hit_rate };
         for (r, res) in RES.iter().enumerate() {
-            h.instant[r] = ctx.base(&cfg, &[id(format!("Instant{res}Leech"))]).clamp(0.0, 100.0) / 100.0;
-            let rate_mod = ctx.modf(&cfg, &[id(format!("{res}LeechRate"))]).max(0.01);
+            h.instant[r] = ctx.base(&cfg, &[id(format_args!("Instant{res}Leech"))]).clamp(0.0, 100.0) / 100.0;
+            let rate_mod = ctx.modf(&cfg, &[id(format_args!("{res}LeechRate"))]).max(0.01);
             h.duration[r] = base_duration / rate_mod;
             h.instances[r] = if show_average { 1.0 } else { h.duration[r] * hand_hit_rate };
             h.amount_avg[r] = h.crit_chance * h.crit[r][0] + (1.0 - h.crit_chance) * h.hit[r][0];
@@ -196,16 +196,16 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
             }
         }
         // Ganho por hit e por morte.
-        let cannot_gain: Vec<bool> = RES.iter().map(|res| ctx.flag(&cfg, id(format!("CannotGain{res}")))).collect();
+        let cannot_gain: Vec<bool> = RES.iter().map(|res| ctx.flag(&cfg, id(format_args!("CannotGain{res}")))).collect();
         let outside_leech = ctx.flag(&cfg, stat!("CannotRecoverLifeOutsideLeech"));
         for (r, res) in RES.iter().enumerate() {
             let blocked = cannot_gain[r] || (r == 0 && outside_leech);
             if !(totem || fake_hit) && !blocked {
-                h.on_hit[r] = ctx.base(&cfg, &[id(format!("{res}OnHit"))]) + ctx.enemy_sum(&cfg, ModKind::Base, &[id(format!("Self{res}OnHit"))]);
+                h.on_hit[r] = ctx.base(&cfg, &[id(format_args!("{res}OnHit"))]) + ctx.enemy_sum(&cfg, ModKind::Base, &[id(format_args!("Self{res}OnHit"))]);
             }
             h.on_hit_rate[r] = h.on_hit[r] * hit_rate;
             if !totem && !blocked {
-                h.on_kill[r] = ctx.base(&cfg, &[id(format!("{res}OnKill"))]).floor();
+                h.on_kill[r] = ctx.base(&cfg, &[id(format_args!("{res}OnKill"))]).floor();
             }
         }
         hands.push(h);
@@ -229,13 +229,13 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
     let mh = hands[0];
     let oh = hands.get(1).copied();
     for (r, res) in RES.iter().enumerate() {
-        let amount_mod = ctx.modf(skill_cfg, &[id(format!("{res}LeechAmount"))]).max(0.0);
+        let amount_mod = ctx.modf(skill_cfg, &[id(format_args!("{res}LeechAmount"))]).max(0.0);
         // `output[res .. "RecoveryRateMod"]` é da Defesa (CalcDefence.lua, "Recovery modifiers"), que no PoB já rodou.
-        let recovery = ctx.output.get(&id(format!("{res}RecoveryRateMod"))).copied().unwrap_or_else(|| {
+        let recovery = ctx.output.get(&id(format_args!("{res}RecoveryRateMod"))).copied().unwrap_or_else(|| {
             if r == 0 && ctx.actor_mods.flag(stat!("CannotRecoverLifeOutsideLeech"), &actor_q) {
                 1.0
             } else {
-                actor_mod(id(format!("{res}RecoveryRate")))
+                actor_mod(id(format_args!("{res}RecoveryRate")))
             }
         });
         let mut instant = mh.instant[r];
@@ -325,9 +325,9 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
         rate_total[r] = instant_rate + over_time_rate;
         amount_per_hit[r] =
             instant_per_hit + if show_average { over_time_amount * active.min(1.0) } else { hit_avg_scaled * (1.0 - instant) } * recovery;
-        out.set(id(format!("{res}LeechInstantProportion")), instant);
-        out.set(id(format!("{res}LeechAmountAvg")), amount_avg);
-        out.set(id(format!("{res}LeechDuration")), duration);
+        out.set(id(format_args!("{res}LeechInstantProportion")), instant);
+        out.set(id(format_args!("{res}LeechAmountAvg")), amount_avg);
+        out.set(id(format_args!("{res}LeechDuration")), duration);
     }
     // Disable non-instant life leech if necessary.
     if ctx.flag(&nil, stat!("UnaffectedByNonInstantLifeLeech")) {
@@ -350,27 +350,27 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
         let per_hand = |f: fn(&Hand) -> [f64; 3]| x.combine_dps(&hands.iter().map(|h| f(h)[r]).collect::<Vec<_>>());
         let on_hit = per_hand(|h| h.on_hit);
         let on_hit_rate = per_hand(|h| h.on_hit_rate);
-        out.set(id(format!("{res}LeechInstances")), instances_out[r]);
-        out.set(id(format!("{res}LeechAmountInstant")), amount_instant[r]);
-        out.set(id(format!("{res}LeechRateInstant")), rate_instant[r]);
-        out.set(id(format!("{res}LeechRateOverTime")), rate_over_time[r]);
-        out.set(id(format!("{res}LeechAmountTotal")), amount_total[r]);
-        out.set(id(format!("{res}LeechRateTotal")), rate_total[r]);
-        out.set(id(format!("{res}LeechAmountPerHit")), amount_per_hit[r]);
-        out.set(id(format!("{res}OnHit")), on_hit);
-        out.set(id(format!("{res}OnHitRate")), on_hit_rate);
-        out.set(id(format!("{res}OnKill")), per_hand(|h| h.on_kill));
+        out.set(id(format_args!("{res}LeechInstances")), instances_out[r]);
+        out.set(id(format_args!("{res}LeechAmountInstant")), amount_instant[r]);
+        out.set(id(format_args!("{res}LeechRateInstant")), rate_instant[r]);
+        out.set(id(format_args!("{res}LeechRateOverTime")), rate_over_time[r]);
+        out.set(id(format_args!("{res}LeechAmountTotal")), amount_total[r]);
+        out.set(id(format_args!("{res}LeechRateTotal")), rate_total[r]);
+        out.set(id(format_args!("{res}LeechAmountPerHit")), amount_per_hit[r]);
+        out.set(id(format_args!("{res}OnHit")), on_hit);
+        out.set(id(format_args!("{res}OnHitRate")), on_hit_rate);
+        out.set(id(format_args!("{res}OnKill")), per_hand(|h| h.on_kill));
         if show_average {
-            out.set(id(format!("{res}LeechGainPerHit")), amount_per_hit[r] + on_hit);
+            out.set(id(format_args!("{res}LeechGainPerHit")), amount_per_hit[r] + on_hit);
         } else {
-            out.set(id(format!("{res}LeechGainRate")), rate_total[r] + on_hit_rate);
+            out.set(id(format_args!("{res}LeechGainRate")), rate_total[r] + on_hit_rate);
         }
         if !x.is_attack {
             // Campos que o PoB só tem por passe.
             let (e, active, crit_active) = mh.effective(r);
-            out.set(id(format!("{res}LeechActiveInstances")), active);
-            out.set(id(format!("{res}LeechCritActiveChance")), crit_active);
-            out.set(id(format!("{res}LeechBaseEffective")), if mh.instant[r] >= 1.0 { mh.amount_avg[r] } else { e });
+            out.set(id(format_args!("{res}LeechActiveInstances")), active);
+            out.set(id(format_args!("{res}LeechCritActiveChance")), crit_active);
+            out.set(id(format_args!("{res}LeechBaseEffective")), if mh.instant[r] >= 1.0 { mh.amount_avg[r] } else { e });
             let (hit, crit) = (mh.hit[r], mh.crit[r]);
             let (base_min, base_max) = if mh.crit_chance >= 1.0 || (hit[2] <= 0.0 && crit[2] > 0.0) {
                 (crit[1], crit[2])
@@ -379,16 +379,16 @@ pub(crate) fn write(x: &In, out: &mut SkillOutput) {
             } else {
                 (hit[1].min(crit[1]), hit[2].max(crit[2]))
             };
-            out.set(id(format!("{res}LeechBaseMin")), base_min);
-            out.set(id(format!("{res}LeechBaseMax")), base_max);
+            out.set(id(format_args!("{res}LeechBaseMin")), base_min);
+            out.set(id(format_args!("{res}LeechBaseMax")), base_max);
             for (k, tag) in ["Avg", "Min", "Max"].iter().enumerate() {
-                out.set(id(format!("{res}LeechAmountHit{tag}")), hit[k]);
-                out.set(id(format!("{res}LeechAmountCrit{tag}")), crit[k]);
+                out.set(id(format_args!("{res}LeechAmountHit{tag}")), hit[k]);
+                out.set(id(format_args!("{res}LeechAmountCrit{tag}")), crit[k]);
             }
             if has_hit {
                 for i in 0..5 {
                     if can_deal[i] {
-                        out.set(id(format!("{res}LeechFrom{}", DMG[i])), mh.from[r][i]);
+                        out.set(id(format_args!("{res}LeechFrom{}", DMG[i])), mh.from[r][i]);
                     }
                 }
             }

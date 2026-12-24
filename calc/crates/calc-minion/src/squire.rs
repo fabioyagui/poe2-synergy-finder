@@ -115,7 +115,7 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
     actor.parent = Some(env.player);
     actor.output.insert(StatId::of("Level"), level as f64);
     for t in &skill.skill_types {
-        actor.conditions.insert(StatId::of(&format!("{SUMMON_TYPE}{t}")));
+        actor.conditions.insert(StatId::fmt(format_args!("{SUMMON_TYPE}{t}")));
     }
     actor.mods.extend(init_mods(env));
     // O que vale para todo minion do jogador (`player_minion_intrinsic_stats` de minions.json): acerta sempre
@@ -273,7 +273,7 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
     }
     actor.output.insert(StatId::of("AttributesFromGemLevel"), from_level);
     for (i, attr) in attrs.iter().enumerate() {
-        actor.output.insert(StatId::of(&format!("{attr}FromSocketedGems")), from_gems[i]);
+        actor.output.insert(StatId::fmt(format_args!("{attr}FromSocketedGems")), from_gems[i]);
     }
 
     let id = env.add_actor(actor);
@@ -281,7 +281,7 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
     // A linha da Crown of Eyes é aplicada em `before_skills`: sai da lista do que ficou sem modelo.
     env.unmodelled.retain(|u| !(u.source.starts_with(PREFIX) && u.what.to_lowercase().contains(SPELL_TO_ATTACK)));
     // "Grants Skill" do equipamento: o Squire não usa (regra da skill, avisada por item logo abaixo).
-    let granted: Vec<StatId> = env.actor(id).mods.stats().filter(|s| s.name().starts_with("ExtraSkill:")).collect();
+    let granted: Vec<StatId> = env.actor(id).mods.stats().filter(|s| s.text().starts_with("ExtraSkill:")).collect();
     for s in granted {
         env.actor(id).mods.mark_read(s);
     }
@@ -291,7 +291,7 @@ fn equipped_companion(env: &mut Env, data: &GameData, index: usize, companion: &
             .filter(|m| m.kind == ModKind::Base && m.source.starts_with("Item:"))
             .map(|m| m.value)
             .sum();
-        env.set(id, StatId::of(&format!("{attr}FromItems")), from_items);
+        env.set(id, StatId::fmt(format_args!("{attr}FromItems")), from_items);
     }
     for item in &companion.items {
         if item.text.lines().any(|l| l.trim().starts_with("Grants Skill:")) {

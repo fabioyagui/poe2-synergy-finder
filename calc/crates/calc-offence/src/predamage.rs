@@ -212,7 +212,7 @@ pub(crate) fn covers(skill: &ActiveSkill) -> bool {
 /// (`skillStageCount` do XML) não existe na `Build` do motor: vale o padrão do PoB, 1.
 fn stage_mods(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill) -> (Vec<Mod>, Option<String>) {
     let name: String = skill.name.split_whitespace().collect();
-    let key = |suffix: &str| StatId::of(&format!("Multiplier:{name}{suffix}"));
+    let key = |suffix: &str| StatId::fmt(format_args!("Multiplier:{name}{suffix}"));
     let mut mods = Vec::new();
     let per_projectile = ctx.base(cfg, &[stat!("MaxStagesPerAdditionalProjectile")]);
     let mut limit = ctx.base(cfg, &[key("MaxStages")]);

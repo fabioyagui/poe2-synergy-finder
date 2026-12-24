@@ -3,7 +3,7 @@
 //! do inimigo (`getSkillExposureEffect` e o laço por elemento). Path of Building Community, licença MIT.
 use crate::skill::ActiveSkill;
 use calc_core::{stat, ActorId, Env, Mod, ModKind, Query, StatId};
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 
 /// `calcBuffRadius(actor, "Presence")` e `condList["EnemyInPresence"]`. Roda no `run` de `offence-inherent`.
 pub fn presence(env: &mut Env, actor: ActorId) {
@@ -33,7 +33,7 @@ pub fn presence(env: &mut Env, actor: ActorId) {
 
 fn empty() -> &'static HashSet<String> {
     static EMPTY: std::sync::OnceLock<HashSet<String>> = std::sync::OnceLock::new();
-    EMPTY.get_or_init(HashSet::new)
+    EMPTY.get_or_init(HashSet::default)
 }
 
 fn plain_query(env: &Env, actor: ActorId) -> Query<'_> {
@@ -80,13 +80,13 @@ pub fn apply(env: &mut Env, player: ActorId, main: &ActiveSkill) {
     // As outras skills ativas do jogador (`env.player.activeSkillList`), montadas só se preciso.
     let mut others: Option<Vec<(Vec<String>, ActiveSkill)>> = None;
     for element in ["Fire", "Cold", "Lightning"] {
-        let exposure = StatId::of(&format!("{element}Exposure"));
-        let effect = StatId::of(&format!("{element}ExposureEffect"));
-        let chance = StatId::of(&format!("{element}ExposureChance"));
+        let exposure = StatId::fmt(format_args!("{element}Exposure"));
+        let effect = StatId::fmt(format_args!("{element}ExposureEffect"));
+        let chance = StatId::fmt(format_args!("{element}ExposureChance"));
         if env.flag(player, stat!("ElementalEquilibrium")) {
             // Com Elemental Equilibrium a Exposure só vale no elemento que não acertou o inimigo.
-            let hit = StatId::of(&format!("HitBy{element}Damage"));
-            if env.actor(enemy).conditions.contains(&hit) || env.flag(enemy, StatId::of(&format!("Condition:HitBy{element}Damage"))) {
+            let hit = StatId::fmt(format_args!("HitBy{element}Damage"));
+            if env.actor(enemy).conditions.contains(&hit) || env.flag(enemy, StatId::fmt(format_args!("Condition:HitBy{element}Damage"))) {
                 continue;
             }
         }
@@ -97,7 +97,7 @@ pub fn apply(env: &mut Env, player: ActorId, main: &ActiveSkill) {
             let eq = plain_query(env, enemy);
             let pdb = &env.actor(player).mods;
             let edb = &env.actor(enemy).mods;
-            let extra = env.sum(player, stat!("ExtraExposure"), ModKind::Base) + env.sum(player, StatId::of(&format!("Extra{element}Exposure")), ModKind::Base);
+            let extra = env.sum(player, stat!("ExtraExposure"), ModKind::Base) + env.sum(player, StatId::fmt(format_args!("Extra{element}Exposure")), ModKind::Base);
             let global = env.sum(player, effect, ModKind::Inc);
             let on_self = env.more(enemy, stat!("ExposureEffectOnSelf"));
             // `skillModList:Sum("INC", { source = "Skill" }, ...)`: só os mods cuja fonte é uma skill.
@@ -149,9 +149,9 @@ pub fn apply(env: &mut Env, player: ActorId, main: &ActiveSkill) {
             env.note_unmodelled("Exposure", &n);
         }
         if magnitude > 0.0 {
-            env.actor_mut(enemy).conditions.insert(StatId::of(&format!("Has{element}Exposure")));
+            env.actor_mut(enemy).conditions.insert(StatId::fmt(format_args!("Has{element}Exposure")));
             env.actor_mut(enemy).conditions.insert(stat!("HasExposure"));
-            env.add_mod(enemy, Mod::new(StatId::of(&format!("{element}Resist")), ModKind::Base, -magnitude, &source));
+            env.add_mod(enemy, Mod::new(StatId::fmt(format_args!("{element}Resist")), ModKind::Base, -magnitude, &source));
             env.actor_mut(player).conditions.insert(stat!("AppliedExposureRecently"));
         }
     }
@@ -232,7 +232,7 @@ pub fn debuffs(env: &mut Env, player: ActorId) {
 pub fn ailments(env: &mut Env, player: ActorId, main: &ActiveSkill) {
     let enemy = env.enemy;
     for (ailment, cond, default_max) in [("Chill", "Chilled", None), ("Shock", "Shocked", Some(100.0))] {
-        let id = |suffix: &str| StatId::of(&format!("{ailment}{suffix}"));
+        let id = |suffix: &str| StatId::fmt(format_args!("{ailment}{suffix}"));
         let (base_id, override_id, minimum_id, max_id, val_id) = (id("Base"), id("Override"), id("Minimum"), id("Max"), id("Val"));
         let cond_id = StatId::of(cond);
         let ailment_max = default_max.unwrap_or_else(|| env.data.game_constant("ChillMaxEffect").unwrap_or(50.0));
@@ -247,9 +247,9 @@ pub fn ailments(env: &mut Env, player: ActorId, main: &ActiveSkill) {
             let ctx = crate::db::Ctx::new(env, player, &main.mods);
             let conds = &env.actor(player).conditions;
             let cfg = crate::db::Cfg { conds, types: &main.types, flags: &main.cfg_flags, keywords: &main.keywords };
-            let magnitude = ctx.modf(&cfg, &[StatId::of(&format!("Enemy{ailment}Magnitude")), stat!("AilmentMagnitude")])
+            let magnitude = ctx.modf(&cfg, &[StatId::fmt(format_args!("Enemy{ailment}Magnitude")), stat!("AilmentMagnitude")])
                 * {
-                    let names = [StatId::of(&format!("Self{ailment}Magnitude")), stat!("AilmentMagnitude")];
+                    let names = [StatId::fmt(format_args!("Self{ailment}Magnitude")), stat!("AilmentMagnitude")];
                     let inc: f64 = names.iter().map(|&n| edb.sum(n, ModKind::Inc, &eq)).sum();
                     let more: f64 = names.iter().map(|&n| crate::db::round_dec(edb.more(n, &eq), 2)).product();
                     (1.0 + inc / 100.0) * more
@@ -289,11 +289,11 @@ pub fn ailments(env: &mut Env, player: ActorId, main: &ActiveSkill) {
             let val = edb.sum(val_id, ModKind::Base, &eq);
             // `+ 0.0`: sem efeito nenhum a soma do banco pode vir como -0.
             current = over.max(val).min(maximum).floor() + 0.0;
-            let can_stack = pdb.flag(StatId::of(&format!("{ailment}CanStack")), &pq);
+            let can_stack = pdb.flag(StatId::fmt(format_args!("{ailment}CanStack")), &pq);
             stacks = if can_stack {
-                let stacks_max_id = StatId::of(&format!("{ailment}StacksMax"));
+                let stacks_max_id = StatId::fmt(format_args!("{ailment}StacksMax"));
                 let limit = pdb.override_value(stacks_max_id, &pq).unwrap_or_else(|| pdb.sum(stacks_max_id, ModKind::Base, &pq));
-                Some((edb.sum(StatId::of(&format!("Multiplier:{ailment}Stacks")), ModKind::Base, &eq).min(limit), limit))
+                Some((edb.sum(StatId::fmt(format_args!("Multiplier:{ailment}Stacks")), ModKind::Base, &eq).min(limit), limit))
             } else {
                 None
             };
@@ -336,10 +336,10 @@ pub fn ailments(env: &mut Env, player: ActorId, main: &ActiveSkill) {
                 env.add_mod(enemy, when(Mod::new(stat!("DamageTaken"), ModKind::Inc, current, "Asphyxia's Wrath")));
             }
         }
-        env.set(player, StatId::of(&format!("Maximum{ailment}")), maximum);
-        env.set(player, StatId::of(&format!("Current{ailment}")), shown);
+        env.set(player, StatId::fmt(format_args!("Maximum{ailment}")), maximum);
+        env.set(player, StatId::fmt(format_args!("Current{ailment}")), shown);
         // "Update chill and shock multipliers".
-        let effect_id = StatId::of(&format!("Multiplier:{ailment}Effect"));
+        let effect_id = StatId::fmt(format_args!("Multiplier:{ailment}Effect"));
         let have = env.sum(enemy, effect_id, ModKind::Base);
         if have < shown {
             env.add_mod(enemy, Mod::new(effect_id, ModKind::Base, shown - have, ""));

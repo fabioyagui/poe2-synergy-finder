@@ -1,6 +1,6 @@
 //! Monta o ambiente inicial: jogador e inimigo com o que não depende de módulo nenhum.
+use crate::fast::{FastMap, FastSet as HashSet};
 use crate::{Actor, ActorKind, Build, Env, GameData, Mod, ModKind, StatId};
-use std::collections::HashSet;
 use std::sync::Arc;
 
 fn base(stat: &str, value: f64, source: &str) -> Mod {
@@ -34,9 +34,9 @@ pub fn build_env(data: Arc<GameData>, build: Build) -> Result<Env, String> {
         player: crate::ActorId(0),
         enemy: crate::ActorId(1),
         minions: Vec::new(),
-        skill_types: HashSet::new(),
-        skill_flags: HashSet::new(),
-        skill_keywords: HashSet::new(),
+        skill_types: HashSet::default(),
+        skill_flags: HashSet::default(),
+        skill_keywords: HashSet::default(),
         unmodelled: Vec::new(),
         // Ligado por padrão; `CALC_NO_READLOG=1` desliga para buscas em massa (ou mude o campo depois de `build_env`).
         track_reads: std::env::var_os("CALC_NO_READLOG").is_none(),
@@ -74,15 +74,15 @@ fn support_colours(env: &mut Env) {
         if count[i] == 0.0 {
             continue;
         }
-        let stat = StatId::of(&format!("Multiplier:{colour}SupportGems"));
+        let stat = StatId::fmt(format_args!("Multiplier:{colour}SupportGems"));
         let player = &mut env.actors[0];
         player.mods.extend([Mod::new(stat, ModKind::Base, count[i], "Support Gems")]);
         player.mods.mark_read(stat); // contador: a build pode não ter quem o leia
         player.output.insert(stat, count[i]);
         if count[i] == most {
-            player.conditions.insert(StatId::of(&format!("MostNumerous{colour}SocketedSupports")));
+            player.conditions.insert(StatId::fmt(format_args!("MostNumerous{colour}SocketedSupports")));
             if count.iter().filter(|c| **c == most).count() == 1 {
-                player.conditions.insert(StatId::of(&format!("Majority{colour}SocketedSupports")));
+                player.conditions.insert(StatId::fmt(format_args!("Majority{colour}SocketedSupports")));
             }
         }
     }
@@ -165,16 +165,24 @@ pub fn tree_node_mods(data: &GameData, build: &Build, id: u32, small_effect: f64
 /// Soma dos INC de `SmallPassiveSkillEffect` nos nós alocados (o PoB soma sem condição: `node.modList:Sum`).
 /// O efeito vindo de joias (`JewelSmallPassiveSkillEffect`, por raio) não entra aqui: vai em `NodeJewelEffect`.
 pub fn small_passive_effect(data: &GameData, build: &Build) -> f64 {
-    let stat = crate::stat!("SmallPassiveSkillEffect");
-    let mut inc = 0.0;
-    for id in &build.passives {
-        let Some(node) = data.passives.get(id) else { continue };
-        for line in &node.stats {
-            for m in data.compile(line, "Tree").unwrap_or_default() {
-                if m.stat == stat && m.kind == ModKind::Inc {
-                    inc += m.value;
+    let by_node = data.small_effect.get(|| {
+        let stat = crate::stat!("SmallPassiveSkillEffect");
+        let mut found: FastMap<u32, Vec<f64>> = FastMap::default();
+        for (id, node) in &data.passives {
+            for line in &node.stats {
+                for e in data.entries_of(line).unwrap_or_default() {
+                    if e.stat == stat && e.kind == ModKind::Inc {
+                        found.entry(*id).or_default().push(line.value * e.mult);
+                    }
                 }
             }
+        }
+        found
+    });
+    let mut inc = 0.0;
+    for id in &build.passives {
+        for value in by_node.get(id).into_iter().flatten() {
+            inc += value;
         }
     }
     inc
@@ -186,10 +194,10 @@ pub fn scale_mod(m: &mut Mod, scale: f64) {
     if m.kind == ModKind::Flag {
         return;
     }
-    let name = m.stat.name();
+    let name = m.stat.text();
     let high = if m.kind != ModKind::Base {
         None
-    } else if matches!(name.as_str(), "CritChance" | "SelfCritChance") || name.ends_with("RegenPercent")
+    } else if matches!(name, "CritChance" | "SelfCritChance") || name.ends_with("RegenPercent")
         || name.ends_with("DegenPercent") || name.ends_with("Leech")
     {
         Some(2)

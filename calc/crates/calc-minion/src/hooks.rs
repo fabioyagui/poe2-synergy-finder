@@ -7,7 +7,7 @@
 //!   e grava o resultado no ator. O `setup` marca no ator o que calcular; o módulo `minion-offence` calcula no `run`,
 //!   depois dos atributos e dos mods do dono.
 use crate::pools::READY;
-use calc_core::{stat, ActorId, ActorKind, Cond, Env, Gem, Item, Mod, ModKind, Module, SkillGroup, StatId};
+use calc_core::{stat, ActorId, ActorKind, Cond, Env, Gem, Item, Mod, ModDb, ModKind, Module, SkillGroup, StatId};
 use calc_offence::{build_active_skill, build_active_skill_for, calc_skill, WeaponData};
 
 /// Condição no ator: o tipo do monstro (`minions.json`) de um minion comum.
@@ -30,7 +30,7 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item], prefix: &str) 
 
 /// Marca o minion comum para o cálculo da skill dele (a primeira de `Minion::skill_list`).
 pub fn minion_skills(env: &mut Env, actor: ActorId, kind: &str) {
-    env.actor_mut(actor).conditions.insert(StatId::of(&format!("{MINION_TYPE}{kind}")));
+    env.actor_mut(actor).conditions.insert(StatId::fmt(format_args!("{MINION_TYPE}{kind}")));
 }
 
 /// Marca o companion com equipamento: qual entrada de `build.companions` e quais grupos ele pode usar (índices).
@@ -39,7 +39,7 @@ pub fn companion_skills(env: &mut Env, actor: ActorId, companion: usize, groups:
     env.set(actor, StatId::of(COMPANION), companion as f64 + 1.0);
     env.set(actor, StatId::of(COMPANION_COUNT), groups.len() as f64);
     for (n, g) in groups.iter().enumerate() {
-        env.set(actor, StatId::of(&format!("{COMPANION_GROUP}{}", n + 1)), *g as f64 + 1.0);
+        env.set(actor, StatId::fmt(format_args!("{COMPANION_GROUP}{}", n + 1)), *g as f64 + 1.0);
     }
 }
 
@@ -60,16 +60,69 @@ impl Module for MinionOffence {
         kind == ActorKind::Minion
     }
     fn run(&self, env: &mut Env, actor: ActorId) {
+        let enemy_as_is = enemy_seen_from_owner(env);
         flame_link(env, actor);
         if let Some(index) = env.get(actor, StatId::of(COMPANION)) {
             companion(env, actor, index as usize - 1);
         } else {
-            let kind = env.actor(actor).conditions.iter().map(|c| c.name()).find_map(|n| n.strip_prefix(MINION_TYPE).map(str::to_string));
+            let kind = env.actor(actor).conditions.iter().map(|c| c.text()).find_map(|n| n.strip_prefix(MINION_TYPE).map(str::to_string));
             if let Some(kind) = kind {
                 common(env, actor, &kind);
             }
         }
+        if let Some(mut mods) = enemy_as_is {
+            // Volta o banco do inimigo e passa para ele as marcas de leitura feitas no cálculo do minion.
+            let enemy = env.actor_mut(env.enemy);
+            std::mem::swap(&mut enemy.mods, &mut mods);
+            for stat in mods.stats().filter(|&s| mods.was_read(s)) {
+                enemy.mods.mark_read(stat);
+            }
+        }
     }
+}
+
+/// `ActorCondition` com `actor = "enemy"` num modificador do inimigo ("Enemies in your Presence have no Elemental
+/// Resistances", The Coming Calamity). No PoB o inimigo do inimigo é sempre o jogador (CalcSetup.lua, `calcs.initEnv`:
+/// `env.enemy.enemy = env.player`), também quando quem bate é o minion: vale a Presence do dono, não a do minion
+/// (casos `57-minion-presenca`). `calc-offence` avalia `Cond::EnemyFlag` dos modificadores do inimigo com as condições
+/// de quem bate; por isso, durante o cálculo do minion, eles entram já resolvidos pelas condições do jogador.
+/// Devolve o banco original do inimigo, para repor depois; `None` quando não há nada a resolver.
+fn enemy_seen_from_owner(env: &mut Env) -> Option<ModDb> {
+    fn asks(c: &Cond) -> bool {
+        match c {
+            Cond::EnemyFlag(_) => true,
+            Cond::Not(inner) => asks(inner),
+            Cond::Any(list) => list.iter().any(asks),
+            _ => false,
+        }
+    }
+    /// Verdadeiro = `Not(Any([]))`, falso = `Any([])`.
+    fn resolve(c: &mut Cond, on: &dyn Fn(StatId) -> bool) {
+        match c {
+            Cond::EnemyFlag(id) => {
+                let never = Cond::Any(Vec::new());
+                *c = if on(*id) { Cond::Not(Box::new(never)) } else { never };
+            }
+            Cond::Not(inner) => resolve(inner, on),
+            Cond::Any(list) => list.iter_mut().for_each(|c| resolve(c, on)),
+            _ => {}
+        }
+    }
+    let original = &env.actor(env.enemy).mods;
+    if !original.stats().any(|s| original.peek(s).iter().any(|m| m.when.iter().any(asks))) {
+        return None;
+    }
+    let owner = env.query(env.player);
+    let owner_mods = &env.actor(env.player).mods;
+    let on = |id: StatId| owner.conditions.contains(&id) || owner_mods.condition_flag(id, &owner);
+    let mut seen = ModDb::default();
+    for stat in original.stats() {
+        seen.extend(original.peek(stat).iter().cloned().map(|mut m| {
+            m.when.iter_mut().for_each(|c| resolve(c, &on));
+            m
+        }));
+    }
+    Some(std::mem::replace(&mut env.actor_mut(env.enemy).mods, seen))
 }
 
 /// Holyflame Link (The Hallowed Monarch), que o PoB 0.27.0 não calcula: "Linked target gains X to Y Added Fire Damage
@@ -96,7 +149,7 @@ fn flame_link(env: &mut Env, actor: ActorId) {
 
 /// Prefixo dos campos por skill do minion: `Skill<n>:TotalDPS` (n = posição, base 1, na lista de skills dele).
 pub fn skill_field(index: usize, field: &str) -> StatId {
-    StatId::of(&format!("Skill{}:{field}", index + 1))
+    StatId::fmt(format_args!("Skill{}:{field}", index + 1))
 }
 
 /// Campos de `calc_skill` que são copiados para `Skill<n>:*` de cada skill do minion.
@@ -176,9 +229,9 @@ fn common(env: &mut Env, actor: ActorId, kind: &str) {
     // A arma do monstro entra pelo caminho da parte Itens (`WeaponN:*` + tipo), para a montagem da skill a ver.
     let named = weapon.kind != "None";
     if named {
-        env.actor_mut(actor).conditions.insert(StatId::of(&format!("Weapon1Type:{}", weapon.kind)));
+        env.actor_mut(actor).conditions.insert(StatId::fmt(format_args!("Weapon1Type:{}", weapon.kind)));
         for (name, value) in [("PhysicalMin", weapon.min[0]), ("PhysicalMax", weapon.max[0]), ("CritChance", weapon.crit_chance), ("AttackRate", weapon.attack_rate), ("Range", weapon.range)] {
-            env.add_mod(actor, Mod::new(StatId::of(&format!("Weapon1:{name}")), ModKind::Base, value, &source));
+            env.add_mod(actor, Mod::new(StatId::fmt(format_args!("Weapon1:{name}")), ModKind::Base, value, &source));
         }
     }
     let chosen = (sm.minion_skill as usize).clamp(1, skills.len()) - 1;
@@ -198,7 +251,7 @@ fn common(env: &mut Env, actor: ActorId, kind: &str) {
         let flag_source = env.actor(actor).mods.list(gain).iter().rev().find(|m| env.query(actor).value(m).is_some()).map(|m| m.source.clone());
         if let (Some(src), true) = (flag_source, env.flag(actor, gain)) {
             let pct: f64 = env.actor(owner).mods.list(StatId::of("Multiplier:MainHandDamageToAllies")).iter().filter(|m| m.source == src && m.kind == ModKind::Base).map(|m| m.value).sum();
-            let armed = env.actor(owner).conditions.iter().any(|c| c.name().starts_with("Weapon1Type:") && c.name() != "Weapon1Type:None");
+            let armed = env.actor(owner).conditions.iter().any(|c| c.text().starts_with("Weapon1Type:") && c.text() != "Weapon1Type:None");
             if let (Some(w), true) = (calc_offence::weapon_of(env, owner, 1), armed) {
                 for i in 0..5 {
                     if w.min[i] != 0.0 || w.max[i] != 0.0 {
@@ -249,8 +302,8 @@ fn common(env: &mut Env, actor: ActorId, kind: &str) {
         }
         if active.has_type("Attack") {
             for (i, min, max, src) in &from_owner {
-                active.mods.add(Mod::new(StatId::of(&format!("{}Min", calc_offence::DMG[*i])), ModKind::Base, *min, src));
-                active.mods.add(Mod::new(StatId::of(&format!("{}Max", calc_offence::DMG[*i])), ModKind::Base, *max, src));
+                active.mods.add(Mod::new(StatId::fmt(format_args!("{}Min", calc_offence::DMG[*i])), ModKind::Base, *min, src));
+                active.mods.add(Mod::new(StatId::fmt(format_args!("{}Max", calc_offence::DMG[*i])), ModKind::Base, *max, src));
             }
         }
         if let Some(why) = &active.disabled {
@@ -320,7 +373,7 @@ fn companion(env: &mut Env, actor: ActorId, index: usize) {
     let Some(comp) = build.companions.get(index) else { return };
     let count = env.get(actor, StatId::of(COMPANION_COUNT)).unwrap_or(0.0) as usize;
     let groups: Vec<&SkillGroup> = (1..=count)
-        .filter_map(|n| env.get(actor, StatId::of(&format!("{COMPANION_GROUP}{n}"))).and_then(|g| comp.skills.get(g as usize - 1)))
+        .filter_map(|n| env.get(actor, StatId::fmt(format_args!("{COMPANION_GROUP}{n}"))).and_then(|g| comp.skills.get(g as usize - 1)))
         .collect();
     if groups.is_empty() {
         return;

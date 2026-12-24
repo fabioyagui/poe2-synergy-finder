@@ -17,7 +17,7 @@ use crate::db::{cfg_str, misc, round, Cfg, Ctx};
 use crate::skill::{build_active_skill, ActiveSkill, DMG};
 use crate::trigger_default::DEFAULT_SKILLS;
 use calc_core::{stat, ActorId, ActorKind, Build, Env, Gem, ModKind, Module, SkillGroup, StatId};
-use std::collections::HashSet;
+use calc_core::fast::FastSet as HashSet;
 
 const SOURCE: &str = "Gatilho";
 
@@ -202,25 +202,25 @@ pub(crate) fn write_stored(ctx: &Ctx, skill_cfg: &Cfg, skill: &ActiveSkill, is_a
             if is_attack {
                 let hand = if off_hands.get(n).copied().unwrap_or(false) { "OffHand" } else { "MainHand" };
                 if crit != 0.0 {
-                    out.set(StatId::of(&format!("{hand}.{name}StoredCritAvg")), crit);
+                    out.set(StatId::fmt(format_args!("{hand}.{name}StoredCritAvg")), crit);
                 }
                 if combined != 0.0 {
-                    out.set(StatId::of(&format!("{hand}.{name}StoredCombinedAvg")), combined);
+                    out.set(StatId::fmt(format_args!("{hand}.{name}StoredCombinedAvg")), combined);
                 }
             } else {
-                out.set(StatId::of(&format!("{name}StoredCritAvg")), crit);
+                out.set(StatId::fmt(format_args!("{name}StoredCritAvg")), crit);
             }
         }
         if results.len() == 2 && !combines {
             combined_sum /= 2.0;
         }
-        out.set(StatId::of(&format!("{name}StoredCombinedAvg")), combined_sum);
+        out.set(StatId::fmt(format_args!("{name}StoredCombinedAvg")), combined_sum);
     }
 }
 
 /// `unmitigatedDamage`: dano do hit antes da mitigação, como os ailments o leem.
 fn unmitigated(out: &SkillOutput, kind: &str, source: &ActiveSkill) -> f64 {
-    let sum = |prefix: &str| -> f64 { DMG.iter().map(|t| out.get(StatId::of(&format!("{prefix}{t}Stored{kind}"))).unwrap_or(0.0)).sum() };
+    let sum = |prefix: &str| -> f64 { DMG.iter().map(|t| out.get(StatId::fmt(format_args!("{prefix}{t}Stored{kind}"))).unwrap_or(0.0)).sum() };
     if source.has_flag("attack") {
         let (main, off) = (sum("MainHand."), sum("OffHand."));
         if main > 0.0 && off > 0.0 && source.data(stat!("combinesHitsWhenDualWielding")).is_none() {
@@ -374,7 +374,7 @@ fn source_output(env: &mut Env, actor: ActorId, main: &ActiveSkill, source: &Act
     let saved = env.actor(actor).conditions.clone();
     let (leave, enter) = (combat_conditions(main), combat_conditions(source));
     for c in leave {
-        if !enter.contains(&c) && !env.flag(actor, StatId::of(&format!("Condition:{}", c.name()))) {
+        if !enter.contains(&c) && !env.flag(actor, StatId::fmt(format_args!("Condition:{}", c.name()))) {
             env.actor_mut(actor).conditions.remove(&c);
         }
     }
@@ -557,7 +557,7 @@ fn dodge_energy(env: &Env, actor: ActorId, meta: &ActiveSkill) -> Result<Event, 
     // cfg = { skillCond = { DodgeRolledRecently = true } }: consulta do banco do jogador com essa condição ligada.
     let mut conds = env.actor(actor).conditions.clone();
     conds.insert(stat!("DodgeRolledRecently"));
-    let empty: HashSet<String> = HashSet::new();
+    let empty: HashSet<String> = HashSet::default();
     let none = calc_core::ModDb::default();
     let ctx = Ctx::new(env, actor, &none);
     let cfg = Cfg { conds: &conds, types: &empty, flags: &empty, keywords: &empty };
