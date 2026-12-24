@@ -876,6 +876,7 @@
  "Summon Squire: equipamento lido do arquivo do PoB ({0} peças, personagem nível {1}).": "Summon Squire: equipment read from the PoB file ({0} pieces, level {1} character).",
  "Tem Squire? Traga o equipamento dele junto": "Have a Squire? Bring his equipment too",
  "Summon Squire: equipamento da última importação da conta no seu PoB ({0}, personagem nível {1}). Trocou alguma peça? Importe o personagem no PoB e importe aqui de novo.": "Summon Squire: equipment from the last account import in your PoB ({0}, level {1} character). Changed a piece? Import the character in PoB, then import here again.",
+ "O código não traz o Summon Squire: a gem e os supports vieram da sua conta, no nível {0}, sem os níveis extras do equipamento e da árvore. O código do poe.ninja traz o nível final.": "The code does not carry Summon Squire: the gem and its supports came from your account, at level {0}, without the extra levels from equipment and tree. The poe.ninja code carries the final level.",
  "{0} origens": "{0} sources",
  "1 origem": "1 source",
  "Equipar o Squire": "Equip the Squire",

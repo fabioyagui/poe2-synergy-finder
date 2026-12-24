@@ -19,12 +19,13 @@ POB_FILE = pathlib.Path(os.environ.get("APPDATA", "")) / "Path of Building Commu
 
 
 def squire():
-    """As peças do Squire do último personagem importado no PoB, ou None."""
+    """As peças e as gems do Squire do último personagem importado no PoB, ou None."""
     try:
         c = json.loads(POB_FILE.read_text(encoding="utf-8")).get("character") or {}
         if not c.get("squire"):
             return None
-        return {"character": {k: c.get(k) for k in ("class", "level", "squire")}, "saved": int(POB_FILE.stat().st_mtime * 1000)}
+        gems = [g for g in c.get("skills") or [] if g.get("typeLine") == "Summon Squire"]
+        return {"character": {**{k: c.get(k) for k in ("class", "level", "squire")}, "skills": gems}, "saved": int(POB_FILE.stat().st_mtime * 1000)}
     except (OSError, ValueError, AttributeError):
         return None
 

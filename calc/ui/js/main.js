@@ -729,10 +729,16 @@ async function importFromPob(text) {
   const before = forB ? null : (state.build.companions || []).find((c) => /squire/i.test(c.skill));
   const kept = before && (before.items || []).length ? before.items : null;
   const at = (r.build.skills || []).findIndex((g) => g.gems && g.gems[0] && g.gems[0].name === 'Summon Squire');
-  if (at >= 0 && !(r.build.companions || []).some((c) => /squire/i.test(c.skill))) {
-    const [group] = r.build.skills.splice(at, 1);
-    if (typeof r.build.main?.group === 'number' && r.build.main.group > at + 1) r.build.main.group -= 1;
+  // Um arquivo escolhido vale mais; senão, na versão local, o que o PoB já baixou, se for da mesma classe.
+  const local = importKit || forB ? null : await squireKit.fromLocal();
+  const fromPob = importKit || (local && local.cls === r.build.class ? local : null);
+  // O PoB às vezes salva a build sem a Summon Squire: a resposta da conta tem a gem e o que está encaixado nela.
+  const own = at < 0 && r.build.ascendancy === 'Knight' ? fromPob?.summon : null;
+  if ((at >= 0 || own) && !(r.build.companions || []).some((c) => /squire/i.test(c.skill))) {
+    const [group] = own ? [{ gems: [own, ...own.gems] }] : r.build.skills.splice(at, 1);
+    if (!own && typeof r.build.main?.group === 'number' && r.build.main.group > at + 1) r.build.main.group -= 1;
     const [summon, ...rest] = group.gems;
+    if (own) warnings.push(t`O código não traz o Summon Squire: a gem e os supports vieram da sua conta, no nível ${own.level}, sem os níveis extras do equipamento e da árvore. O código do poe.ninja traz o nível final.`);
     const groups = [];
     for (const gem of rest) {
       const info = skills.gemOf(gem.name);
@@ -740,9 +746,6 @@ async function importFromPob(text) {
     }
     // Sem Squire equipado na página, vale o último que este navegador guardou.
     const sameChar = kept && r.build.class === state.build.class && r.build.ascendancy === state.build.ascendancy;
-    // Um arquivo escolhido vale mais; senão, na versão local, o que o PoB já baixou, se for da mesma classe.
-    const local = importKit || forB ? null : await squireKit.fromLocal();
-    const fromPob = importKit || (local && local.cls === r.build.class ? local : null);
     const last = fromPob ? fromPob.items : sameChar ? kept : (!forB && !kept && squireKit.recall()) || [];
     r.build.companions = [...(r.build.companions || []), { skill: 'Summon Squire', level: summon.level, quality: summon.quality || 0, skills: groups, items: JSON.parse(JSON.stringify(last)) }];
     if (fromPob?.saved) warnings.push(t`Summon Squire: equipamento da última importação da conta no seu PoB (${squireKit.savedAt(fromPob)}, personagem nível ${fromPob.level}). Trocou alguma peça? Importe o personagem no PoB e importe aqui de novo.`);

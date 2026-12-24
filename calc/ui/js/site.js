@@ -5,3 +5,6 @@ export const GAME_ART = true;
 
 /** Pasta da arte da árvore. Na cópia pública é a do pacote oficial da GGG (tools/build_official_tree_art.py). */
 export const TREE_ART = 'art/';
+
+/** Equipamento do Squire que a página já traz (publish.py --squire, só numa cópia privada). null = não traz. */
+export const OWN_SQUIRE = null;

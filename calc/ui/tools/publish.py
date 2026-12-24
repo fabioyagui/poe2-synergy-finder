@@ -1,12 +1,14 @@
 """Monta a cópia pública da página em ui/dist, pronta para uma hospedagem de arquivos estáticos.
 
-Uso: python ui/tools/publish.py [--with-game-art] [--with-trade]   (depois de ui/build.ps1 ou ui/build.sh)
+Uso: python ui/tools/publish.py [--with-game-art] [--with-trade] [--squire]   (depois de ui/build.ps1 ou ui/build.sh)
 
 Por padrão sai sem nada que dependa de permissão da GGG além dos textos e números do jogo:
 - sem a arte e as fontes do cliente (ui/art, modules/*/art), sem as imagens de itens de terceiros (js/site.js);
 - a árvore usa só a arte do pacote que a GGG publica (ui/art-official, de build_official_tree_art.py);
 - sem a lista de filtros do trade: os botões de busca no mercado somem.
 O conector de IA (modules/ai) nunca vai: ele fala com um programa neste PC.
+--squire leva o equipamento do Squire do último personagem importado no PoB deste PC: só para uma cópia privada, e por
+isso exige --with-game-art, que o site público nunca usa.
 A pasta é refeita a cada vez; nada é enviado para lugar nenhum.
 """
 import argparse
@@ -35,7 +37,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--with-game-art", action="store_true", help="leva a arte do jogo (só com permissão da GGG)")
     ap.add_argument("--with-trade", action="store_true", help="leva a lista de filtros do trade")
+    ap.add_argument("--squire", action="store_true", help="leva o equipamento do seu Squire (só para uma cópia privada)")
     args = ap.parse_args()
+    if args.squire and not args.with_game_art:
+        sys.exit("--squire é só para a cópia privada: use com --with-game-art")
     page = PAGE + (["art"] if args.with_game_art else [TREE])
     missing = [n for n in page if not (UI / n).exists()]
     if missing:
@@ -73,6 +78,15 @@ def main():
         assert text.count("TREE_ART = 'art/'") == 1
         text = text.replace("GAME_ART = true", "GAME_ART = false").replace("TREE_ART = 'art/'", f"TREE_ART = '{TREE}/'")
         site.write_text(text, encoding="utf-8", newline="\n")
+    if args.squire:
+        sys.path.insert(0, str(UI))
+        from serve import squire
+        kit = squire() or sys.exit("o arquivo do PoB não tem equipamento de Squire")
+        (OUT / "data/squire.json").write_text(json.dumps(kit, ensure_ascii=False), encoding="utf-8")
+        site = OUT / "js/site.js"
+        text = site.read_text(encoding="utf-8")
+        assert text.count("OWN_SQUIRE = null") == 1
+        site.write_text(text.replace("OWN_SQUIRE = null", "OWN_SQUIRE = 'data/squire.json'"), encoding="utf-8", newline="\n")
     check(args)
 
 

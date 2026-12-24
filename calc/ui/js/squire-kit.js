@@ -4,6 +4,7 @@
 import { t } from './i18n.js';
 import { h } from './dom.js';
 import { hooks } from './state.js';
+import { OWN_SQUIRE } from './site.js';
 import { COMPANION_SLOTS } from './items.js';
 
 const KEY = 'calc-ui:squire';
@@ -74,6 +75,14 @@ function itemText(i) {
   ].map((b) => b.filter(Boolean)).filter((b) => b.length).map((b) => b.join('\n')).join('\n--------\n');
 }
 
+/** A gem Summon Squire da resposta da conta, com as encaixadas: { level, quality, gems }. null se não veio. */
+function summonOf(c) {
+  const number = (g, name) => Number(String((g.properties || []).find((p) => plain(p.name) === name)?.values?.[0]?.[0] ?? '').match(/\d+/)?.[0]) || 0;
+  const gem = (g) => ({ name: g.typeLine, level: number(g, 'Level') || 1, quality: number(g, 'Quality'), enabled: true });
+  const own = (c.skills || []).find((g) => g.typeLine === 'Summon Squire');
+  return own ? { ...gem(own), gems: [...(own.socketedItems || [])].sort((a, b) => a.socket - b.socket).map(gem) } : null;
+}
+
 /** O equipamento do Squire no arquivo do PoB: { items, level }. Lança o motivo quando não dá. */
 export function fromPobFile(text) {
   let data;
@@ -83,14 +92,15 @@ export function fromPobFile(text) {
   if (!c) throw new Error(t('Este não é o arquivo poe_api_response.json do PoB.'));
   const items = (c.squire || []).map((i) => ({ slot: API_SLOT[String(i.inventoryId).replace('MercenaryCompanion', '')], text: itemText(i) })).filter((i) => i.slot);
   if (!items.length) throw new Error(t('O personagem deste arquivo não tem equipamento de Squire.'));
-  return { items, level: c.level, cls: String(c.class || '').replace(/\d+$/, ''), saved: data.saved };
+  return { items, level: c.level, summon: summonOf(c), cls: String(c.class || '').replace(/\d+$/, ''), saved: data.saved };
 }
 
-/** Na versão local, o serve.py lê o arquivo do PoB sozinho. Fora dela (site público), null. */
+/** Na versão local, o serve.py lê o arquivo do PoB sozinho; uma cópia privada pode trazer as peças. No site público, null. */
 export async function fromLocal() {
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) return null;
+  const url = OWN_SQUIRE || (['localhost', '127.0.0.1'].includes(location.hostname) ? '/local/squire' : null);
+  if (!url) return null;
   try {
-    const r = await fetch('/local/squire');
+    const r = await fetch(url);
     const data = r.ok ? await r.json() : null;
     return data && fromPobFile(JSON.stringify(data));
   } catch { return null; }
