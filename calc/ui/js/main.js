@@ -20,7 +20,7 @@ import * as medals from './medals.js';
 import { addView, showView, reveal, openFromAddress, refreshOpen } from './views.js';
 import { synergyView } from './synergy.js';
 import { t, lang, LANGS, setLang, translatePage } from './i18n.js';
-import { GAME_ART } from './site.js';
+import { GAME_ART, OWN_BUILD } from './site.js';
 import { tell } from './engine-text.js';
 
 const STORE = 'calc-ui:v2';
@@ -886,9 +886,22 @@ function wire() {
   });
 }
 
+/** Página sem build abre a da cópia privada, se houver; Squire sem peças recebe as que a página ou o PoB têm. */
+async function fillIn() {
+  const b = state.build;
+  if (OWN_BUILD && !b.skills?.length && !b.items?.length && !b.passives?.length) {
+    try { state.build = normalise(await (await fetch(OWN_BUILD)).json()); state.resultView = 'minions'; } catch { /* fica a vazia */ }
+  }
+  const squire = (state.build.companions || []).find((c) => /squire/i.test(c.skill));
+  if (!squire || squire.items?.length) return;
+  const kit = await squireKit.fromLocal();
+  if (kit && kit.cls === state.build.class) squire.items = kit.items;
+}
+
 async function main() {
   translatePage();
   restore();
+  await fillIn();
   hooks.changed = changed;
   hooks.engine = () => engine;
   hooks.select = select;

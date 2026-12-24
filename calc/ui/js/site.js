@@ -8,3 +8,6 @@ export const TREE_ART = 'art/';
 
 /** Equipamento do Squire que a página já traz (publish.py --squire, só numa cópia privada). null = não traz. */
 export const OWN_SQUIRE = null;
+
+/** Build que abre quando este navegador ainda não tem nenhuma (publish.py --build, só numa cópia privada). null = vazia. */
+export const OWN_BUILD = null;
