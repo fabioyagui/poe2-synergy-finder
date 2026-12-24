@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit"
+  },
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Warlord Leader\n+6 to all Attributes\n+40 to maximum Life\n"
+   }
+  ],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 922,
+  "Str": 13
+ },
+ "minion": {
+  "AverageDamage": 23.49375,
+  "CritChance": 5,
+  "HitChance": 100,
+  "Life": 1246,
+  "Speed": 1,
+  "TotalDPS": 23.49375
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -128,6 +128,13 @@ fn items_match_pob() {
                 }
             }
         }
+        // tools/items/manual.json: linha que o PoB 0.27.0 não lê e o motor lê. Tem de dar a flag, e só ela.
+        if f["text"].as_str().unwrap().contains("Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes") {
+            match ours.iter().position(|m| m.starts_with("ColdCanIgnite ")) {
+                Some(at) => drop(ours.remove(at)),
+                None => fail("sem ColdCanIgnite da linha das Blueflame Bracers".to_string()),
+            }
+        }
         ours.sort();
         theirs.sort();
         if ours != theirs {

@@ -36,7 +36,10 @@ impl Calc {
     }
 }
 
-pub fn calculate(data: Arc<GameData>, build: Build, pipeline: &Pipeline) -> Result<Calc, String> {
+pub fn calculate(data: Arc<GameData>, mut build: Build, pipeline: &Pipeline) -> Result<Calc, String> {
+    // Amuleto ungido e uniques que alocam um notável: o nó entra na árvore antes de tudo, como no PoB.
+    let granted = calc_items::granted_passives(&data, &build);
+    build.passives.extend(granted);
     let mut env = build_env(data.clone(), build)?;
     pipeline.run(&mut env);
     // Acréscimo da parte Ataque 3: Full DPS (`calcs.calcFullDPS`), um cálculo inteiro por grupo marcado.

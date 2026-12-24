@@ -5,7 +5,7 @@ import { GROUPS, OTHER, groupOf, label, accent, byImportance } from './groups.js
 import * as engineHost from './engine.js';
 import { showGabarito } from './gabarito.js';
 import { state, hooks, blankBuild, normalise, engineBuild, describe } from './state.js';
-import { drawSummary } from './summary.js';
+import { drawSummary, drawMinions } from './summary.js';
 import * as skills from './skills.js';
 import * as items from './items.js';
 import * as gearView from './gear.js';
@@ -16,6 +16,8 @@ import * as unmodelledView from './unmodelled.js';
 import { drawCompareView, bothBreakdown } from './compare.js';
 import * as market from './market.js';
 import * as medals from './medals.js';
+import { addView, showView, reveal, openFromAddress, refreshOpen } from './views.js';
+import { synergyView } from './synergy.js';
 import { t, lang, LANGS, setLang, translatePage } from './i18n.js';
 import { tell } from './engine-text.js';
 
@@ -53,7 +55,7 @@ function restore() {
       state.build = normalise(saved.build);
       if (saved.baseline) state.baseline = { build: saved.baseline, result: null, label: describe(saved.baseline) };
       if (saved.names) Object.assign(names, { a: String(saved.names.a || t('Atual')), b: String(saved.names.b || t('Fixada')) });
-      if (saved.view === 'all' || saved.view === 'compare') state.resultView = saved.view;
+      if (['all', 'compare', 'minions'].includes(saved.view)) state.resultView = saved.view;
       if (Array.isArray(saved.warnings)) importWarnings = saved.warnings;
       if (Array.isArray(saved.baselineWarnings)) baselineWarnings = saved.baselineWarnings;
     }
@@ -474,19 +476,25 @@ function draw() {
   if (!$('itemsEditor').contains(document.activeElement)) drawItems();
   gearView.refresh();
 
-  const main = state.resultView === 'main';
-  const comparing = state.resultView === 'compare';
-  $('summary').hidden = !main;
-  medals.refresh(main);
-  $('actors').hidden = main || comparing;
-  $('filterBox').hidden = main || comparing;
+  // Sem minion na build a aba some, e quem estava nela vê Principais (a escolha volta quando houver minion).
+  const pack = r.minions || [];
+  $('tabMinions').hidden = !pack.length;
+  $('tabMinions').textContent = pack.length > 1 ? `Companions (${pack.length})` : 'Companions';
+  const view = shownView();
+  markResultTab(view);
+  const comparing = view === 'compare';
+  const cards = view === 'main' || view === 'minions';
+  $('summary').hidden = !cards;
+  medals.refresh(cards);
+  $('actors').hidden = view !== 'all';
+  $('filterBox').hidden = view !== 'all';
   $('compareView').hidden = !comparing;
   $('compareBar').hidden = comparing; // na aba Comparar os mesmos botões estão no cabeçalho das duas builds
   $('summary').classList.remove('stale');
   if (comparing) {
     drawCompareView($('compareView'), r, base, names, compareActions, baselineWarnings);
-  } else if (main) {
-    drawSummary($('summary'), r, base, was);
+  } else if (cards) {
+    (view === 'main' ? drawSummary : drawMinions)($('summary'), r, base, was);
   } else {
     const sections = [actorSection('player', t`Jogador · ${describe(engineBuild())}`, r.player, base && base.player, was && was.player)];
     const minions = r.minions || [];
@@ -501,6 +509,7 @@ function draw() {
   skills.mark();
   markChoices();
   treeView.refresh();
+  refreshOpen();
   drawUnmodelled();
   $('statNames').replaceChildren(...[...new Set([...(r.player.stats || []), ...Object.keys(r.player.output || {})])].sort()
     .map((n) => h('option', { value: n })));
@@ -664,25 +673,28 @@ function focusStat(s) {
 
 // ---------- tema, vistas, arquivos ----------
 
-function showView(view) {
-  for (const b of document.querySelectorAll('.views button')) {
-    if (b.dataset.view === view) b.setAttribute('aria-current', 'page');
-    else b.removeAttribute('aria-current');
-  }
-  $('viewCalc').hidden = view !== 'calc';
-  $('viewGear').hidden = view !== 'gear';
-  $('viewTree').hidden = view !== 'tree';
-  $('viewGabarito').hidden = view !== 'gabarito';
-  if (view === 'gabarito') showGabarito($('viewGabarito'));
-  if (view === 'tree') treeView.showTree($('viewTree'));
-  if (view === 'gear') gearView.show($('viewGear'));
-  if (view === 'calc') { drawItems(); drawCompanions(); }
-  try { history.replaceState(null, '', view === 'calc' ? location.pathname : `#${view}`); } catch { /* arquivo local */ }
+addView({ id: 'calc', show: () => { drawItems(); drawCompanions(); } });
+addView({ id: 'gear', available: () => engineHost.hasIndex('gear'), show: (el) => gearView.show(el) });
+addView({ id: 'tree', available: () => engineHost.hasIndex('tree'), show: (el) => treeView.showTree(el) });
+addView({ id: 'gabarito', show: (el) => showGabarito(el) });
+addView(synergyView);
+
+/** Módulos opcionais: cada nome é uma pasta em ui/modules/. Para tirar um, apague a pasta e o nome daqui. */
+const MODULES = ['dummy'];
+for (const name of MODULES) {
+  try { addView((await import(`../modules/${name}/index.js`)).default); } catch (e) { console.warn(`módulo ${name} fora:`, e); }
+}
+
+/** A aba que aparece de fato: Companions sem nenhum minion cai em Principais. */
+const shownView = () => (state.resultView === 'minions' && !(state.result?.minions || []).length ? 'main' : state.resultView);
+
+function markResultTab(view) {
+  for (const b of document.querySelectorAll('[data-result]')) b.setAttribute('aria-selected', String(b.dataset.result === view));
 }
 
 function setResultView(view) {
   state.resultView = view;
-  for (const b of document.querySelectorAll('[data-result]')) b.setAttribute('aria-selected', String(b.dataset.result === view));
+  markResultTab(view);
   save();
   draw();
 }
@@ -823,7 +835,6 @@ function wire() {
 
   $('langSelect').replaceChildren(...LANGS.map(([id, name]) => h('option', { value: id, selected: id === lang }, name)));
   $('langSelect').addEventListener('change', (e) => setLang(e.target.value));
-  for (const b of document.querySelectorAll('.views button')) b.addEventListener('click', () => showView(b.dataset.view));
 
   document.addEventListener('keydown', (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -851,29 +862,25 @@ async function main() {
   hooks.select = select;
   hooks.redrawItems = drawItems;
   hooks.redrawEditors = drawForm;
+  hooks.goNode = goNode;
   unmodelledView.wire({ node: goNode, item: goItem, gem: goGem, section: goSection });
   wire();
-  for (const b of document.querySelectorAll('[data-result]')) b.setAttribute('aria-selected', String(b.dataset.result === state.resultView));
+  markResultTab(state.resultView);
   drawCompare();
   $('compareBar').hidden = state.resultView === 'compare';
   drawDetail();
   try {
     await engineHost.start();
     classes = await engineHost.classes();
-    const hasTree = engineHost.hasIndex('tree');
-    $('treeTab').hidden = !hasTree;
-    const hasGear = engineHost.hasIndex('gear');
-    $('gearTab').hidden = !hasGear;
-    $('treeRow').hidden = !hasTree;
+    reveal();
+    $('treeRow').hidden = !engineHost.hasIndex('tree');
     drawForm();
     await recalc();
     // Tempo da navegação até o primeiro resultado na tela (baixar e compilar o .wasm, ler os dados, calcular).
     performance.mark('first-calc');
     firstCalcMs = performance.getEntriesByName('first-calc')[0].startTime;
     draw();
-    if (location.hash === '#gabarito') showView('gabarito');
-    if (location.hash === '#tree' && hasTree) showView('tree');
-    if (location.hash === '#gear' && hasGear) showView('gear');
+    openFromAddress();
   } catch (e) {
     $('timing').textContent = t('motor não carregou');
     $('calcError').hidden = false;

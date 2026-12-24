@@ -49,6 +49,14 @@ export const CONFIG = [
     ],
   },
   {
+    title: 'Holyflame Link',
+    when: (b) => (b.skills || []).some((g) => (g.gems || []).some((x) => x.name === 'Holyflame Link')),
+    note: t('O alvo da link ganha Fire Damage em ataques: o da gem mais 2% da sua Life. O PoB não calcula; os números daqui fecham com o painel do Squire. Vale para o primeiro minion.'),
+    fields: [
+      { key: 'linkedToMinion', label: t('Link ativa no seu minion'), type: 'check' },
+    ],
+  },
+  {
     title: 'EHP',
     closed: true,
     fields: [

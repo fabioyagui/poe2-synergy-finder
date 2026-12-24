@@ -29,6 +29,8 @@ export const hooks = {
   engine: () => null,
   /** Abre o detalhamento de um campo. */
   select: () => {},
+  /** Abre a árvore num nó. */
+  goNode: () => {},
   /** Redesenha a lista de itens do jogador. */
   redrawItems: () => {},
 };

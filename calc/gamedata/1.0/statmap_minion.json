@@ -81,6 +81,76 @@
    "target": "minion"
   }
  ],
+ "allies_in_presence_accuracy_rating": [
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "aliados",
+   "stat": "Accuracy",
+   "target": "minion"
+  }
+ ],
+ "allies_in_presence_attack_speed_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "aliados",
+   "stat": "Speed",
+   "target": "minion",
+   "when": [
+    {
+     "mod_flag": "Attack"
+    }
+   ]
+  }
+ ],
+ "allies_in_presence_cast_speed_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "aliados",
+   "stat": "Speed",
+   "target": "minion",
+   "when": [
+    {
+     "mod_flag": "Cast"
+    }
+   ]
+  }
+ ],
+ "allies_in_presence_damage_+%": [
+  {
+   "kind": "inc",
+   "mult": 1.0,
+   "origem": "aliados",
+   "stat": "Damage",
+   "target": "minion"
+  }
+ ],
+ "allies_in_presence_life_regeneration_rate_per_minute_equal_to_your_maximum_life_%": [
+  {
+   "kind": "base",
+   "mult": 0.016666666666666666,
+   "origem": "aliados",
+   "stat": "LifeRegenPercent",
+   "target": "minion"
+  }
+ ],
+ "aura_grant_%_base_main_hand_attack_damage_to_nearby_allies": [
+  {
+   "kind": "flag",
+   "mult": 1.0,
+   "origem": "aliados",
+   "stat": "GainMainHandDmgFromParent",
+   "target": "minion"
+  },
+  {
+   "kind": "base",
+   "mult": 1.0,
+   "origem": "aliados",
+   "stat": "Multiplier:MainHandDamageToAllies"
+  }
+ ],
  "base_number_of_living_lightning_allowed": [
   {
    "kind": "base",
@@ -568,7 +638,7 @@
   {
    "kind": "base",
    "mult": 1.0,
-   "origem": "skill",
+   "origem": "companheiro",
    "scale": {
     "percent_of": {
      "percent": 1.0,

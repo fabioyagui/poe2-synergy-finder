@@ -1,10 +1,10 @@
 {
- "candidatas": 18003,
- "moldes": 8224,
- "moldes_modelados": 2925,
+ "candidatas": 18011,
+ "moldes": 8227,
+ "moldes_modelados": 2928,
  "linhas_exatas": 157,
  "motivos": {
-  "o PoB não lê a linha": 2502,
+  "o PoB não lê a linha": 2505,
   "tipo LIST": 1533,
   "o PoB lê só parte da linha": 927,
   "molde não confirmado: só as linhas exatas": 98,
@@ -35,47 +35,47 @@
  },
  "recusados_mais_frequentes": [
   [
-   786,
+   815,
    "item level: #",
    "o PoB não lê a linha"
   ],
   [
-   698,
+   732,
    "--------",
    "o PoB não lê a linha"
   ],
   [
-   644,
+   660,
    "levelreq: #",
    "o PoB não lê a linha"
   ],
   [
-   644,
+   660,
    "implicits: #",
    "o PoB não lê a linha"
   ],
   [
-   401,
+   424,
    "rarity: rare",
    "o PoB não lê a linha"
   ],
   [
-   382,
+   392,
    "quality: #",
    "o PoB não lê a linha"
   ],
   [
-   336,
+   343,
    "rarity: normal",
    "o PoB não lê a linha"
   ],
   [
-   182,
+   191,
    "quality: +#%",
    "o PoB não lê a linha"
   ],
   [
-   147,
+   149,
    "grants skill: parry",
    "tipo LIST (ExtraSkill)"
   ],
@@ -95,37 +95,37 @@
    "o PoB não lê a linha"
   ],
   [
+   115,
+   "sockets: s",
+   "o PoB não lê a linha"
+  ],
+  [
    109,
    "rarity: magic",
    "o PoB não lê a linha"
   ],
   [
-   108,
-   "sockets: s",
-   "o PoB não lê a linha"
-  ],
-  [
-   99,
+   105,
    "evasion: #",
    "o PoB não lê a linha"
   ],
   [
-   80,
+   85,
    "rune: greater iron rune",
    "o PoB não lê a linha"
   ],
   [
-   68,
+   69,
    "rarity: unique",
    "o PoB não lê a linha"
   ],
   [
-   52,
+   53,
    "charm slots: #",
    "o PoB não lê a linha"
   ],
   [
-   48,
+   49,
    "sockets: s s",
    "o PoB não lê a linha"
   ],
@@ -141,6 +141,11 @@
   ],
   [
    26,
+   "rune: greater robust rune",
+   "o PoB não lê a linha"
+  ],
+  [
+   26,
    "#% increased quantity of gold dropped by slain enemies",
    "o PoB lê só parte da linha"
   ],
@@ -151,17 +156,17 @@
   ],
   [
    24,
-   "rune: greater robust rune",
+   "wrapped quarterstaff",
+   "o PoB não lê a linha"
+  ],
+  [
+   24,
+   "stellar amulet",
    "o PoB não lê a linha"
   ],
   [
    24,
    "breaks # armour on hit",
-   "o PoB não lê a linha"
-  ],
-  [
-   23,
-   "stellar amulet",
    "o PoB não lê a linha"
   ],
   [
@@ -175,13 +180,13 @@
    "tipo LIST (ExtraSkill)"
   ],
   [
-   21,
-   "wrapped quarterstaff",
+   23,
+   "felled greatclub",
    "o PoB não lê a linha"
   ],
   [
    21,
-   "felled greatclub",
+   "ultimate life flask",
    "o PoB não lê a linha"
   ],
   [
@@ -191,7 +196,7 @@
   ],
   [
    20,
-   "ultimate life flask",
+   "ultimate mana flask",
    "o PoB não lê a linha"
   ],
   [
@@ -206,12 +211,12 @@
   ],
   [
    20,
-   "#% chance to gain a charge when you kill an enemy",
+   "emerald",
    "o PoB não lê a linha"
   ],
   [
-   19,
-   "ultimate mana flask",
+   20,
+   "#% chance to gain a charge when you kill an enemy",
    "o PoB não lê a linha"
   ],
   [
@@ -226,17 +231,17 @@
   ],
   [
    18,
-   "emerald",
-   "o PoB não lê a linha"
-  ],
-  [
-   17,
    "lab coil",
    "o PoB não lê a linha"
   ],
   [
-   16,
+   17,
    "topaz ring",
+   "o PoB não lê a linha"
+  ],
+  [
+   17,
+   "lab stride",
    "o PoB não lê a linha"
   ],
   [
@@ -251,7 +256,27 @@
   ],
   [
    16,
-   "lab stride",
+   "lab loop",
+   "o PoB não lê a linha"
+  ],
+  [
+   16,
+   "lab grip",
+   "o PoB não lê a linha"
+  ],
+  [
+   16,
+   "lab girdle",
+   "o PoB não lê a linha"
+  ],
+  [
+   16,
+   "lab charm",
+   "o PoB não lê a linha"
+  ],
+  [
+   16,
+   "fine belt",
    "o PoB não lê a linha"
   ],
   [
@@ -276,27 +301,7 @@
   ],
   [
    15,
-   "lab loop",
-   "o PoB não lê a linha"
-  ],
-  [
-   15,
-   "lab grip",
-   "o PoB não lê a linha"
-  ],
-  [
-   15,
-   "lab girdle",
-   "o PoB não lê a linha"
-  ],
-  [
-   15,
-   "lab charm",
-   "o PoB não lê a linha"
-  ],
-  [
-   15,
-   "fine belt",
+   "lab crown",
    "o PoB não lê a linha"
   ],
   [
@@ -351,7 +356,7 @@
   ],
   [
    14,
-   "lab crown",
+   "lab shell",
    "o PoB não lê a linha"
   ],
   [
@@ -401,11 +406,6 @@
   ],
   [
    13,
-   "lab shell",
-   "o PoB não lê a linha"
-  ],
-  [
-   13,
    "#% increased archon buff duration",
    "o PoB lê só parte da linha"
   ],
@@ -431,7 +431,7 @@
   ],
   [
    12,
-   "heavy belt",
+   "lab emerald",
    "o PoB não lê a linha"
   ]
  ]

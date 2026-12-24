@@ -138,8 +138,8 @@ input[type="number"] { font-variant-numeric: tabular-nums; }
 .pane { padding: 22px 24px 40px; min-width: 0; }
 .build { padding-left: 18px; padding-right: 18px; }
 .build { border-right: 1px solid var(--line); background: var(--panel); }
-.detail { border-left: 1px solid var(--line); background: var(--panel); }
-.build, .detail { position: sticky; top: var(--bar); align-self: start; max-height: calc(100vh - var(--bar)); overflow: auto; min-height: calc(100vh - var(--bar)); }
+.side { border-left: 1px solid var(--line); background: var(--panel); }
+.build, .side { position: sticky; top: var(--bar); align-self: start; max-height: calc(100vh - var(--bar)); overflow: auto; min-height: calc(100vh - var(--bar)); }
 
 .build > * + * { margin-top: 16px; }
 .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
@@ -298,10 +298,14 @@ dialog::backdrop { background: rgb(6 10 16 / 60%); }
 /* Notebook estreito: o detalhamento vira uma folha à direita, por cima do resultado (mesma célula da grade). */
 @media (max-width: 1239px) {
   .calc { grid-template-columns: 360px minmax(0, 1fr); }
-  .results { grid-column: 2; grid-row: 1; }
+  .side { display: contents; }
+  .build { grid-row: 1 / span 2; }
+  .medals { grid-column: 2; grid-row: 1; }
+  .results { grid-column: 2; grid-row: 2; }
   .detail { display: none; }
   .detail.open {
-    display: block; grid-column: 2; grid-row: 1; justify-self: end; z-index: 8;
+    display: block; grid-column: 2; grid-row: 1 / span 2; justify-self: end; z-index: 8;
+    position: sticky; top: var(--bar); align-self: start; max-height: calc(100vh - var(--bar)); overflow: auto; background: var(--panel);
     width: min(380px, 100%);
     box-shadow: var(--shadow);
   }
@@ -311,7 +315,8 @@ dialog::backdrop { background: rgb(6 10 16 / 60%); }
   .topbar { flex-wrap: wrap; gap: 8px 16px; padding: 8px 14px; position: static; }
   .calc { grid-template-columns: minmax(0, 1fr); }
   .build, .detail.open { position: static; max-height: none; min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
-  .results, .detail.open { grid-column: 1; grid-row: auto; }
+  .results, .medals, .build, .detail.open { grid-column: 1; grid-row: auto; }
+  .results { order: 1; } .medals { order: 2; } .detail.open { order: 3; } .build { order: 0; }
   .detail.open { width: auto; justify-self: stretch; border-left: 0; border-top: 2px solid var(--gold); box-shadow: none; }
   .pane { padding: 18px 14px 28px; }
   .compare { margin-left: 0; }
@@ -480,11 +485,8 @@ dialog.wide { width: min(1080px, 96vw); }
 .m-delta { grid-column: 1 / -1; justify-self: end; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .m-delta.up { color: var(--up); } .m-delta.down { color: var(--down); }
 .m-delta .was { color: var(--muted); }
-.m-minions { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
-.m-title { font: 600 22px/1.2 var(--serif); }
-.m-minion { margin-top: 16px; }
-.m-minion .actor-head h3 { font-size: 18px; }
-.m-minion .m-grid { margin-top: 8px; }
+.cp { margin-top: 16px; }
+.cp .m-grid { margin-top: 12px; }
 
 /* ---------- árvore ---------- */
 

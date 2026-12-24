@@ -1,0 +1,46 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "Your Cold Damage can Ignite"
+  },
+  "items": [
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\nItem Level: 79\nImplicits: 0\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\nCold Damage from Hits also Contributes to Flammability and Ignite Magnitudes\n"
+   }
+  ],
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fireball"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 79.715,
+  "CombinedAvg": 66.429166666667,
+  "CombinedDPS": 66.628898933386,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "FreezeBuildupAvg": 0.0012555414143825,
+  "HitChance": 100,
+  "IgniteChance": 0.29812677353454,
+  "IgniteDPS": 0.19973226671934,
+  "IgniteDuration": 5,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 66.429166666667,
+  "TotalDot": 0,
+  "TotalDotDPS": 0.19973226671934,
+  "WithBleedDPS": 66.429166666667,
+  "WithIgniteDPS": 66.628898933386,
+  "WithPoisonDPS": 66.429166666667
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

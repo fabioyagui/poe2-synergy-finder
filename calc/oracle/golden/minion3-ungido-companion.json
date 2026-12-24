@@ -1,0 +1,32 @@
+{
+ "build": {
+  "class": "Ranger",
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Unspoken Bond\n+6 to all Attributes\n+40 to maximum Life\n"
+   }
+  ],
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Wolf Pack"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 922
+ },
+ "minion": {
+  "ChaosResist": 30,
+  "ColdResist": 30,
+  "FireResist": 30,
+  "Life": 1728
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

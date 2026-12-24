@@ -1,6 +1,6 @@
 // Carrega o motor (WASM) e os dados do jogo. Arquivo grande só é baixado quando a build precisa dele.
 import { t } from './i18n.js';
-import init, { Engine, data_files } from '../pkg/calc_wasm.js';
+import init, { Engine, reads_data_file } from '../pkg/calc_wasm.js';
 
 const DATA = 'data/';
 /** Até este tamanho o arquivo é baixado sempre; acima, só quando a build usa aquela parte. */
@@ -17,10 +17,11 @@ export let problems = [];
 
 export async function start() {
   await init();
-  known = new Set(data_files());
   const r = await fetch(`${DATA}manifest.json`);
   if (!r.ok) throw new Error(t('Falta ui/data/manifest.json: rode ui/build.ps1 (ou build.sh).'));
   manifest = await r.json();
+  // Arquivo que o motor lê e a página não baixa vira linha sem efeito: quem decide é o motor, não uma lista daqui.
+  known = new Set(manifest.files.map((f) => f.name).filter((n) => reads_data_file(n)));
   return manifest;
 }
 

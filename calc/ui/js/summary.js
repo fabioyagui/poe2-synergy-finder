@@ -6,6 +6,7 @@ import { h, fill, num, signed } from './dom.js';
 import { label as words } from './groups.js';
 import { MAIN_BLOCKS, MINION_ROWS, SQUIRE_ROWS } from './main-fields.js';
 import { state, hooks, engineBuild } from './state.js';
+import { minionArt } from './skills.js';
 
 /** Valor de um campo no formato pedido em main-fields.js. */
 export function fmt(value, format) {
@@ -92,11 +93,16 @@ function minionCard(m, i, before, was) {
   const isSquire = /squire/i.test(m.name);
   const unknown = [];
   if (isSquire && out.Life === undefined) unknown.push('Life');
-  return h('section', { class: 'm-minion', 'aria-label': m.name },
-    h('header', { class: 'actor-head' },
-      h('h3', {}, m.name),
-      h('span', { class: 'chip' }, t`nível ${m.level}`),
-      m.count > 1 ? h('span', { class: 'chip' }, t`×${m.count} no bando`) : null),
+  const build = engineBuild();
+  const main = (build.skills || [])[(build.main?.group || 1) - 1];
+  const art = minionArt(m.name, main?.gems?.[0]?.name);
+  return h('section', { class: 'cp', 'aria-label': m.name },
+    h('header', { class: `cp-head ${art ? (art.portrait ? 'is-portrait' : 'is-skill') : ''}`, style: art ? `--art:url(../${art.file})` : null },
+      art && !art.portrait ? h('img', { src: art.file, alt: '', width: 88, height: 88 }) : null,
+      h('div', {},
+        h('h3', {}, m.name),
+        h('span', { class: 'chip' }, t`nível ${m.level}`),
+        m.count > 1 ? h('span', { class: 'chip' }, t`×${m.count} no bando`) : null)),
     h('div', { class: 'm-grid' },
       block(key, { id: 'minion', title: t('Dano e defesa'), rows: MINION_ROWS }, out, before, was),
       isSquire ? block(key, { id: 'squire', title: t('De onde vêm os atributos'), rows: SQUIRE_ROWS }, out, before, was,
@@ -110,16 +116,17 @@ export function drawSummary(root, result, base, was) {
   const out = result.player.output || {};
   const before = base && base.player ? base.player.output : null;
   const prev = was && was.player ? was.player.output : null;
-  const minions = result.minions || [];
   fill(root,
     h('div', { class: 'm-grid' }, MAIN_BLOCKS.map((b) => block('player', b, out, before, prev, b.id === 'offence' ? offenceHint(result, build) : b.note))),
-    minions.length
-      ? h('div', { class: 'm-minions' },
-        h('h3', { class: 'm-title' }, t('Minions e companions')),
-        h('p', { class: 'hint' }, t('Cada um é um ator completo, com modificadores, equipamento e skills próprios. O total do bando é campo separado.')),
-        minions.map((m, i) => minionCard(m, i,
-          base && base.minions && base.minions[i] && base.minions[i].name === m.name ? base.minions[i].output : null,
-          was && was.minions && was.minions[i] ? was.minions[i].output : null)))
-      : null,
+  );
+}
+
+/** Desenha a vista Companions em `root`: um cartão por minion ou companion. */
+export function drawMinions(root, result, base, was) {
+  fill(root,
+    h('p', { class: 'hint' }, t('Cada um é um ator completo, com modificadores, equipamento e skills próprios. O total do bando é campo separado.')),
+    (result.minions || []).map((m, i) => minionCard(m, i,
+      base && base.minions && base.minions[i] && base.minions[i].name === m.name ? base.minions[i].output : null,
+      was && was.minions && was.minions[i] ? was.minions[i].output : null)),
   );
 }

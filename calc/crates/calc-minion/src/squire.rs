@@ -19,6 +19,8 @@ use std::sync::Arc;
 /// O stat que marca a skill como "companion com equipamento" (texto: "Squire is one level lower than you").
 const LEVEL_STAT: &str = "mercenary_companion_level_equals_player_level_minus_1";
 const PREFIX: &str = "Squire: ";
+/// Maior nível que a própria gem alcança (20, ou 21 corrompida). Acima disso o nível escrito já traz os bônus.
+const MAX_OWN_LEVEL: u32 = 21;
 
 fn cfg_num(env: &Env, key: &str) -> Option<f64> {
     let v = env.build.config.get(key)?;
@@ -65,7 +67,20 @@ pub fn setup(env: &mut Env) {
         }
         // "SquireCompanionSupport": as regras de quais skills ele usa.
         let rules = gem.additional_granted_effect_ids.iter().find_map(|id| data.skill(id));
-        equipped_companion(env, &data, index, companion, skill, rules);
+        // "+N to Level of all Minion Skills" do equipamento do dono, como nos outros minions. Medido no painel de
+        // 2026-12-24: com o cetro (+4) o Squire tem 208 de Dex e Int; sem ele, 184 = 4 níveis x 6.
+        let mut companion = companion.clone();
+        let (level, quality) = calc_offence::gem_property_bonus(env, env.player, skill, &gem.name);
+        if companion.level <= MAX_OWN_LEVEL {
+            companion.level = (companion.level as f64 + level).max(1.0) as u32;
+            companion.quality = (companion.quality as f64 + quality).max(0.0) as u32;
+        } else {
+            env.note_unmodelled(
+                &format!("{PREFIX}Skill:{}", skill.id),
+                &format!("gem no nível {}: lido como total, já com os bônus do equipamento; ponha o nível da própria gem para o bônus seguir a troca de armas", companion.level),
+            );
+        }
+        equipped_companion(env, &data, index, &companion, skill, rules);
     }
 }
 

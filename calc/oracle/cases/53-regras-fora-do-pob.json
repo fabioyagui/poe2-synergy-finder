@@ -1,0 +1,256 @@
+[
+ {
+  "name": "fora-enduring-legacy-jogador",
+  "nota": "Enduring Legacy 18 (enduring_legacy_aura_effect -52%): War Banner 18 dá 25% more Attack Damage, 25% Attack Speed e 50% Accuracy × 0,48 = 12, 12 e 24; Defiance Banner 18 dá 30% more Armour e Evasion e 30% Movement Speed × 0,48 = 14 (truncado); no jogador, com Boneshatter",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 8
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Enduring Legacy",
+       "level": 18
+      },
+      {
+       "name": "War Banner",
+       "level": 18
+      },
+      {
+       "name": "Defiance Banner",
+       "level": 18
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\n12% more Attack Damage\n12% increased Attack Speed\n24% increased Accuracy Rating\n14% more Armour\n14% more Evasion Rating\n14% increased Movement Speed"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    },
+    {
+     "slot": "Body Armour",
+     "text": "Rarity: Normal\nLamellar Mail\nItem Level: 80\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "Armour",
+   "Evasion",
+   "MovementSpeedMod"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "fora-enduring-legacy-minion",
+  "nota": "Enduring Legacy 18 (enduring_legacy_aura_effect -52%): War Banner 18 dá 25% more Attack Damage, 25% Attack Speed e 50% Accuracy × 0,48 = 12, 12 e 24; Defiance Banner 18 dá 30% more Armour e Evasion e 30% Movement Speed × 0,48 = 14 (truncado); a mesma aura no Skeletal Warrior 14 (aliado por perto)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Enduring Legacy",
+       "level": 18
+      },
+      {
+       "name": "War Banner",
+       "level": 18
+      },
+      {
+       "name": "Defiance Banner",
+       "level": 18
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit\nMinions deal 12% more Damage\nMinions have 12% increased Attack Speed\nMinions have 24% increased Accuracy Rating"
+   }
+  },
+  "fields": [
+   "Life"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "fora-blueflame-ignite",
+  "nota": "Blueflame Bracers com Fireball: 'Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes'. O PoB recebe 'Your Cold Damage can Ignite' (a mesma flag ColdCanIgnite)",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Your Cold Damage can Ignite"
+   },
+   "items": [
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\nItem Level: 79\nImplicits: 0\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\nCold Damage from Hits also Contributes to Flammability and Ignite Magnitudes\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "IgniteChance",
+   "IgniteDPS",
+   "IgniteDuration",
+   "FreezeBuildupAvg",
+   "TotalDotDPS",
+   "WithIgniteDPS",
+   "CombinedDPS",
+   "CombinedAvg"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "fora-blueflame-sem-a-linha",
+  "nota": "Controle: as mesmas luvas sem a linha do Ignite; o hit virou Cold e não dá Ignite",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Gloves",
+     "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\nItem Level: 79\nImplicits: 0\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "fora-holyflame-link",
+  "nota": "Holyflame Link 18 + Fire Mastery (nível 19: 46 a 64) + 2% da Life do jogador (floor), linkedToMinion, no Skeletal Warrior 14. Life travada em 3361 (a do painel de 2026-12-24): 2% = 67, então 113 a 131",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Holyflame Link",
+       "level": 18
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Life",
+     "kind": "override",
+     "value": 3361,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Minions deal 113 to 131 additional Attack Fire Damage",
+    "linkedToMinion": true
+   }
+  },
+  "fields": [],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ }
+]

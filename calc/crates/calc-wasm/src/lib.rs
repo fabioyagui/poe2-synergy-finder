@@ -227,7 +227,28 @@ impl Session {
     /// Como o motor montou cada grupo de gems no último cálculo: a skill ativa, as partes dela e, por gem, se o
     /// support serve (com o motivo quando não serve). Grupos do jogador e de cada companion.
     pub fn skills_info(&self) -> Result<Value, String> {
-        let calc = self.last.as_ref().ok_or("nenhum cálculo feito ainda")?;
+        Ok(self.skills_of(self.last.as_ref().ok_or("nenhum cálculo feito ainda")?))
+    }
+
+    /// Um teste de "e se": a build inteira com a peça nova. Como `preview`, não troca o último cálculo, e devolve também
+    /// o que o motor não calculou e como montou os grupos de gems (para dizer por que uma peça não mudou nada).
+    pub fn trial(&self, build_json: &str, fields: &[String]) -> Result<Value, String> {
+        let build: Build = serde_json::from_str(build_json).map_err(|e| format!("build: {e}"))?;
+        let calc = calc_engine::calculate(self.data.clone(), build, &self.pipeline)?;
+        let env = &calc.env;
+        let pick = |id: ActorId| -> Value {
+            let all = env.output_of(id);
+            Value::Object(fields.iter().filter_map(|f| all.get(f).map(|v| (f.clone(), json!(v)))).collect())
+        };
+        Ok(json!({
+            "player": pick(env.player),
+            "minions": env.minions.iter().map(|&id| json!({"name": env.actor(id).name, "output": pick(id)})).collect::<Vec<_>>(),
+            "unmodelled": env.unmodelled.iter().map(|u| json!({"source": u.source, "what": u.what})).collect::<Vec<_>>(),
+            "skills": self.skills_of(&calc),
+        }))
+    }
+
+    fn skills_of(&self, calc: &Calc) -> Value {
         let env = &calc.env;
         let build = &env.build;
         let main_group = build.main.group.max(1) as usize;
@@ -248,7 +269,7 @@ impl Session {
                 json!({"skill": c.skill, "has_actor": actor.is_some(), "groups": groups})
             })
             .collect();
-        Ok(json!({"player": player, "companions": companions}))
+        json!({"player": player, "companions": companions})
     }
 
     fn group_info(&self, calc: &Calc, actor: ActorId, group: &SkillGroup, part: u32) -> Value {
@@ -389,6 +410,13 @@ pub fn data_files() -> Vec<String> {
     }
 }
 
+/// O motor lê este arquivo de dados? Além dos campos de `GameData` valem os `statmap_*.json`, que
+/// `GameData::from_json_parts` junta ao `statmap` (linhas de Companion, custo e parte da defesa).
+#[wasm_bindgen]
+pub fn reads_data_file(name: &str) -> bool {
+    (name.starts_with("statmap_") && name.ends_with(".json")) || data_files().iter().any(|f| f == name)
+}
+
 fn js_err(e: String) -> JsError {
     JsError::new(&e)
 }
@@ -438,6 +466,12 @@ impl Engine {
 
     pub fn skills_info(&self) -> Result<String, JsError> {
         self.session.skills_info().map(|v| v.to_string()).map_err(js_err)
+    }
+
+    /// `fields`: nomes de campo separados por vírgula.
+    pub fn trial(&self, build_json: &str, fields: &str) -> Result<String, JsError> {
+        let list: Vec<String> = fields.split(',').filter(|f| !f.is_empty()).map(str::to_string).collect();
+        self.session.trial(build_json, &list).map(|v| v.to_string()).map_err(js_err)
     }
 
     pub fn export_pob(&self, build_json: &str) -> Result<String, JsError> {
@@ -491,7 +525,7 @@ mod tests {
         for entry in std::fs::read_dir(dir).unwrap() {
             let path = entry.unwrap().path();
             let name = path.file_name().unwrap().to_string_lossy().to_string();
-            if data_files().contains(&name) || name.starts_with("statmap_") {
+            if reads_data_file(&name) {
                 parts.push((name, std::fs::read_to_string(&path).unwrap()));
             }
         }

@@ -182,6 +182,40 @@ struct Curse {
     mods: Vec<Scaled>,
 }
 
+/// Enduring Legacy (The Fallen Formation), que o PoB 0.27.0 não calcula: "Applies the Auras of socketed Banner Skills
+/// around you, affecting you and nearby allies constantly without placing the Banners". O banner apoiado por ela dá a
+/// aura sem `BannerPlanted`, com o efeito de `enduring_legacy_aura_effect_+%_final` no nível dela. Devolve o
+/// multiplicador, ou `None` para banner fora dela. Quem lê "placed banner" (Valour) continua dependendo da config.
+fn enduring_legacy(env: &Env, skill: &calc_offence::ActiveSkill) -> Option<f64> {
+    let support = skill.supports.iter().find(|s| s.id == "SupportEnduringLegacyReservationPlayer")?;
+    let set = env.data.skill(&support.id)?.stat_sets.first()?;
+    let column = set.stats.iter().position(|s| s == ENDURING_LEGACY_EFFECT)?;
+    Some(1.0 + set.level(support.level)?.values.get(column)? / 100.0)
+}
+/// Holyflame Link: os números do nível final da gem viram modificadores do jogador, que `calc-minion` aplica ao alvo
+/// (a Life ainda não existe aqui). Só com `linkedToMinion` (a mesma opção do PoB para as outras links); sem ela, um aviso.
+fn flame_link(env: &Env, skill: &calc_offence::ActiveSkill, out: &mut Plan) -> bool {
+    let Some(set) = env.data.skill(&skill.id).and_then(|s| s.stat_sets.first()) else { return false };
+    let value = |id: &str| {
+        let at = set.stats.iter().position(|s| s == id)?;
+        set.level(skill.level)?.values.get(at).copied()
+    };
+    let Some((min, max)) = value(LINK_STATS[0]).zip(value(LINK_STATS[1])) else { return false };
+    let on = env.build.config.get("linkedToMinion").is_some_and(|v| v.as_bool() == Some(true) || v.as_f64().is_some_and(|n| n != 0.0));
+    if !on {
+        return false;
+    }
+    let percent = set.constant_stats.iter().find(|c| c.id == LINK_STATS[2]).map_or(0.0, |c| c.value);
+    for (name, v) in [("LinkFireMin", min), ("LinkFireMax", max), ("LinkFireLifePercent", percent)] {
+        out.player_mods.push(Mod::new(StatId::of(name), ModKind::Base, v, &format!("Skill:{}", skill.id)));
+    }
+    true
+}
+const LINK_STATS: [&str; 3] =
+    ["flame_link_minimum_fire_attack_damage", "flame_link_maximum_fire_attack_damage", "flame_link_added_fire_attack_damage_from_life_%"];
+
+const ENDURING_LEGACY_EFFECT: &str = "enduring_legacy_aura_effect_+%_final";
+
 /// O que o `setup` decide com o ambiente só para leitura, e depois grava.
 #[derive(Default)]
 struct Plan {
@@ -282,12 +316,15 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
             let gain = ctx.base(main_cfg.as_ref().unwrap_or(&nil), &[stat!("InfernalExtraFireDamageMultiplier")]);
             p.player_mods.push(Mod::new(stat!("InfernalExtraFireDamage"), ModKind::Base, gain, &source));
         }
+        // Com o banner também plantado (config) a aura entra inteira: o efeito reduzido é o de quem não o planta.
+        let linked = flame_link(env, skill, &mut p);
+        let legacy = enduring_legacy(env, skill).filter(|_| !conds.contains(&stat!("BannerPlanted")));
         if !b.main {
             // O que a montagem da skill não traduziu (a da skill principal a parte Ataque já anota).
             for (what_source, what) in &skill.unmodelled {
                 let note = (what_source.clone(), what.clone());
                 // Os dois avisos da montagem que esta parte resolve: efeitos globais e nível dado por support.
-                let handled = what.contains("efeito global") || what.contains("SupportedGemProperty");
+                let handled = what.contains("efeito global") || (legacy.is_some() && what.as_str() == ENDURING_LEGACY_EFFECT) || (linked && LINK_STATS.contains(&what.as_str())) || what.contains("SupportedGemProperty");
                 if !handled && !p.unmodelled.contains(&note) {
                     p.unmodelled.push(note);
                 }
@@ -296,7 +333,8 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
         let has_cond = |c: &str| conds.contains(&StatId::of(c)) || ctx.flag(&cfg, StatId::of(&format!("Condition:{c}")));
         for buff in buff_list(&env.data, skill, actor_level, dist, &mut p.unmodelled) {
             let key = buff.name.replace(' ', "");
-            if buff.cond.as_deref().is_some_and(|c| !has_cond(c)) {
+            let constant = legacy.filter(|_| buff.cond.as_deref() == Some("BannerPlanted"));
+            if constant.is_none() && buff.cond.as_deref().is_some_and(|c| !has_cond(c)) {
                 continue;
             }
             if buff.enemy_cond.as_deref().is_some_and(|c| !enemy.conditions.contains(&StatId::of(c))) {
@@ -334,7 +372,7 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                     }
                 }
                 "Aura" => {
-                    let magnitude = ctx.modf(&cfg, &[stat!("Magnitude")]);
+                    let magnitude = ctx.modf(&cfg, &[stat!("Magnitude")]) * constant.unwrap_or(1.0);
                     if ctx.sum(&cfg, ModKind::Base, &[stat!("ExtraAuraEffect")]) != 0.0 {
                         p.unmodelled.push((source.clone(), format!("Aura {}: ExtraAuraEffect", buff.name)));
                     }
@@ -368,7 +406,7 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
                     }
                     p.enemy_conditions.push(format!("AffectedBy{key}"));
                     p.player_conditions.push(format!("AffectedBy{key}"));
-                    let magnitude = ctx.modf(&cfg, &[stat!("Magnitude")]);
+                    let magnitude = ctx.modf(&cfg, &[stat!("Magnitude")]) * constant.unwrap_or(1.0);
                     let mult = if buff.kind == "AuraDebuff" {
                         if self_auras_only {
                             0.0

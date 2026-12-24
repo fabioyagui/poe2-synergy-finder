@@ -37,10 +37,13 @@ report=false
 if [ -f "$calc/oracle/report.json" ]; then cp "$calc/oracle/report.json" "$ui/data/report.json"; report=true; fi
 # Índices enxutos (busca de gems e árvore desenhada): ui/tools/build_index.py.
 python "$ui/tools/build_index.py" "$calc/gamedata/$version" "$ui/data/index"
+# Mapa de âncoras do Finder (src/economy.py), para a aba Synergy. Sem o banco do Finder a aba não aparece.
+python "$ui/tools/build_synergy.py" "$ui/data/index" || echo "mapa do Synergy não gerado: a aba Synergy não aparece"
 # Arte da árvore (texturas do PoB instalado, fora do git). Sem ela a árvore aparece com formas simples.
 python "$ui/tools/build_tree_art.py" "$ui/art" || echo "arte da árvore não gerada: a árvore usa as formas simples"
 # Molduras, botões, ícones e fontes da interface do jogo (cliente instalado, fora do git). Sem eles o CSS usa cores e fontes de reserva.
 python "$ui/tools/build_ui_art.py" "$ui/art" || echo "arte da interface não gerada: a página usa o visual de reserva"
+python "$ui/tools/build_gem_art.py" "$calc/gamedata/$version" "$ui/art" || echo "arte das gems não gerada: Skills mostra só a cor do atributo"
 index=""
 for f in "$ui/data/index"/*.json; do [ -f "$f" ] && index="$index${index:+,}\"$(basename "$f" .json)\""; done
 printf '{"version":"%s","files":[%s],"report":%s,"index":[%s]}\n' "$version" "$files" "$report" "$index" > "$ui/data/manifest.json"

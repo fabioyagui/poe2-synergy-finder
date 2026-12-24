@@ -106,18 +106,33 @@ function measured(better) {
       h('button', { type: 'button', onclick: () => { state.build.main = { group: better.group, part: 1 }; hooks.redrawEditors(); hooks.changed(); } }, t`Usar como principal`)] : null);
 }
 
+const OPEN = 'calc-ui:medals-open';
+let open = false;
+try { open = localStorage.getItem(OPEN) === '1'; } catch { /* sem armazenamento: começa fechado */ }
+
+/** Fechado: só os ícones. Aberto: nomes, motivos e como é medido. */
+function toggle() {
+  open = !open;
+  try { localStorage.setItem(OPEN, open ? '1' : '0'); } catch { /* vale só até recarregar */ }
+  hide(true);
+  draw($('medals'), last.results, last.better);
+  $('medalsToggle').focus();
+}
+
 function draw(root, results, better) {
   const good = results.filter((r) => r.state !== 'no');
   // "Ainda cedo" é só falta de nível: não vira uma lista de defeitos da build.
   const early = results.filter((r) => r.state === 'no' && r.proofs.some((p) => p.id === 'level' && p.state === 'bad'));
   const no = results.filter((r) => r.state === 'no' && !early.includes(r));
   const count = results.filter((r) => r.state === 'yes').length;
+  root.classList.toggle('is-open', open);
   fill(root,
     h('header', { class: 'medals-head' },
       h('h3', {}, t('Para que esta build serve')),
       h('span', { class: 'medals-count' }, count === 1 ? t('1 medalha') : t`${count} medalhas`),
-      h('ul', { class: 'medals-key' }, ['yes', 'near', 'unknown'].map((s) => h('li', { class: `st-${s}` }, STATE_NAMES[s]())))),
-    measured(better),
+      h('button', { type: 'button', class: 'ghost', id: 'medalsToggle', 'aria-expanded': String(open), 'aria-controls': 'medals', onclick: toggle }, open ? t('Recolher') : t('Detalhes'))),
+    open ? h('ul', { class: 'medals-key' }, ['yes', 'near', 'unknown'].map((s) => h('li', { class: `st-${s}` }, STATE_NAMES[s]()))) : null,
+    open || better ? measured(better) : null,
     good.length
       ? h('div', { class: 'medal-rows' }, Object.keys(GROUP_NAMES).map((g) => {
         const list = good.filter((r) => r.content.group === g);
@@ -126,11 +141,13 @@ function draw(root, results, better) {
       : h('p', { class: 'hint' }, t('Nenhuma medalha ainda: veja abaixo o que falta para cada conteúdo.')),
     no.length ? h('section', { class: 'medal-no' },
       h('h4', {}, t('Não indicado')),
-      h('ul', {}, no.map((r) => h('li', {}, h('button', { type: 'button', class: 'medal-row', ...handlers(r) },
-        h('span', { class: 'medal-art' }, picture(r.content)), h('span', {}, h('strong', {}, r.content.name()), h('small', {}, reason(r)))))))) : null,
-    early.length ? h('p', { class: 'hint' }, t`Ainda cedo pelo nível do personagem: ${early.map((r) => r.content.name()).join(', ')}.`) : null,
-    h('details', { class: 'medal-how' }, h('summary', {}, t('Como é medido')),
-      h('p', { class: 'hint' }, t('O motor recalcula a build contra o monstro de cada conteúdo, com a penalidade de resistência daquela etapa; o tipo de inimigo da Config não entra. O dano é o da skill principal marcada em Skills, mais o dos minions: outras skills que você usa não somam. Vida e dano dos monstros vêm dos dados do jogo; os limites de "serve" e "quase" são critério deste projeto, não regra do jogo.'))));
+      open
+        ? h('ul', {}, no.map((r) => h('li', {}, h('button', { type: 'button', class: 'medal-row', ...handlers(r) },
+          h('span', { class: 'medal-art' }, picture(r.content)), h('span', {}, h('strong', {}, r.content.name()), h('small', {}, reason(r)))))))
+        : h('div', { class: 'medal-line' }, no.map(medal))) : null,
+    early.length && open ? h('p', { class: 'hint' }, t`Ainda cedo pelo nível do personagem: ${early.map((r) => r.content.name()).join(', ')}.`) : null,
+    open ? h('details', { class: 'medal-how' }, h('summary', {}, t('Como é medido')),
+      h('p', { class: 'hint' }, t('O motor recalcula a build contra o monstro de cada conteúdo, com a penalidade de resistência daquela etapa; o tipo de inimigo da Config não entra. O dano é o da skill principal marcada em Skills, mais o dos minions: outras skills que você usa não somam. Vida e dano dos monstros vêm dos dados do jogo; os limites de "serve" e "quase" são critério deste projeto, não regra do jogo.'))) : null);
 }
 
 /** Chamado a cada resultado novo. Mede com folga, para não atrasar quem está digitando. */

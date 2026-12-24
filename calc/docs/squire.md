@@ -95,6 +95,51 @@ da build do XML antigo vinha do Strength do jogador (637), não do modelo do Squ
 Energy Shield 384 (jogo 461). A página ainda tinha a importação anterior às variantes de nó; com o nó 61963 (30%
 increased Armour, Evasion and Energy Shield) a conta 256 x 1,8 dá 460,8. Falta reimportar para confirmar.
 
+**2026-12-24, painel da Sunder do Squire (capturas do autor), conjunto de armas 1, sem inimigo.** Painel: média por hit
+120.912,78; crítico 7,41%; resistências 75/75/75/30; Main Hand Physical 7.993–12.256, Cold 55.154–108.774, Chaos
+14.858–28.478; Off Hand Physical 6.690–10.302, Cold 54.921–108.426, Chaos 14.497–27.936.
+
+O que faltava chegar ao Squire e entrou (cada peça conferida com o PoB em outro minion, casos `minion3-ungido-*`):
+
+- `Allocates Gigantic Following` do amuleto ungido: 20% more Damage e Life para os minions. Vale para todo nó ungido.
+- "Allies in your Presence ..." dos nós da árvore (nos itens já entrava).
+- Na página, os arquivos `statmap_minion`, `statmap_custo` e `statmap_defesa2` não eram baixados.
+
+Com a build do poe.ninja na página, conjunto 1, Sunder 20, 2 skills usadas e Rage 0: Cold da Main Hand 46.296–91.305.
+Crítico e resistências iguais ao painel. O que continua aberto:
+
+- **A maior parte do fator geral de 1,19 era a War Banner** (achado depois, no mesmo dia). A Enduring Legacy mantém os
+  banners encaixados sempre ativos, com -52% de efeito no nível 18, e nem o PoB nem o motor a calculavam: 25% more Attack
+  Damage x 0,48 x 1,12 (nó 65439) = 13% more. Casos `fora-enduring-legacy-*`. Na build da página, conjunto 1, Sunder 20,
+  2 skills, Rage 0, `enemyIsBoss: None`: Cold 52.359-103.262 na Main Hand, contra 55.154-108.774 no jogo. Sobram 5,3%.
+- **Os 5,3%:** com o alvo Rare ou Unique o motor dá 54.958-108.389 (0,4% abaixo), porque liga a runa "50% increased Attack
+  Damage against Rare or Unique Enemies". Se o painel do jogo conta essa linha não está confirmado. Teste: tirar o
+  martelo com essa runa, ou trocar a runa, e reler o painel. As contas do caso do XML deste dia usavam o alvo padrão
+  (Pinnacle) e por isso já incluíam a runa.
+- **Skills usadas:** com 0 skills o motor daria 37.399-73.759; as duas contam no painel mesmo fora de combate.
+- **Ignite: fecha.** Com o dano e os Ailments do mesmo momento, o Ignite por segundo é 20% do Cold, exato, nas três
+  leituras novas (45.740 x 0,2 = 9.148; 56.682 x 0,2 = 11.336,4; 67.437 x 0,2 = 13.487,4). A sobra de 14% anotada antes
+  vinha de comparar capturas de estados diferentes.
+- **Quatro leituras no mesmo dia** (com e sem o cetro, com e sem Holyflame Link; Main Hand Cold mínimo e máximo):
+  cetro 55.154-108.774; nenhum 45.740-90.888; link 56.682-103.574; cetro e link 67.437-123.015. Resolvendo as doze faixas
+  de cada uma (erro de 0,003%): Chaos = 28% e Cold = Fire + 18% do dano base, como o motor; o fogo base é 495-982,
+  460-920, 573-1051 e 608-1113; e o Physical tem **1% de "Extra Physical" a mais**, igual nas quatro, sem origem
+  achada nos dados (explica só parte do que falta no Physical).
+- **Holyflame Link:** soma 113-131 nas duas armas, com e sem cetro = 46-64 (gem 18 + Fire Mastery = 19) + 67 (2% da Life
+  do jogador, truncado; 3.361 e 3.389 dão 67). Implementada com a config `linkedToMinion`; caso `fora-holyflame-link`.
+- **O nível da gem segue o cetro:** painel com cetro Str 1.210, Dex e Int 208; sem cetro 1.173, 184 e 184. São os 4 níveis
+  do "+4 to Level of all Minion Skills" (6 atributos cada) e, no Strength, mais 13 do escudo. O motor passou a somar os
+  bônus do equipamento ao nível da própria gem (20 no código do poe.ninja). Nível acima de 21 na build é lido como total.
+- **"Increased" fecha exato:** com esses dois Strength, os dois painéis dão a mesma soma fixa de 211%, a do motor.
+- **Aberto:** sobra um só multiplicador, 1,0543, igual com e sem cetro. Nenhuma combinação de nível da Sunder, skills,
+  banner e Rage dá esse número. Uma quinta leitura, em combate e com Rage (Main Hand Cold 70.852-140.826, crítico
+  6,5%), tem 48 passos de Strength sem o Fire do cetro: o painel misturava os dois conjuntos. O multiplicador dela é
+  1,455 vez o de parado (com Str 1.210), sem ler quanta Rage havia; mais que os 30% de 30 de Rage. Falta uma leitura com
+  a Rage conhecida e o conjunto de armas parado.
+- **Physical 7 a 11% acima da razão do Cold:** parece dano físico fixo na arma. As linhas Bonded não explicam no motor
+  (ligar `CanUseBonded` no Squire não mudou nada no cálculo). Sem causa.
+- Level 91 contra 92, Life, regeneração, Armour e Evasion: seguem sem base conhecida.
+
 ## 1. Fontes lidas
 
 | Fonte | O que tem |

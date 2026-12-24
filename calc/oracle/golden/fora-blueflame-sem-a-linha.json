@@ -1,0 +1,33 @@
+{
+ "build": {
+  "class": "Witch",
+  "items": [
+   {
+    "slot": "Gloves",
+    "text": "Rarity: Unique\nBlueflame Bracers\nGoldcast Cuffs\nItem Level: 79\nImplicits: 0\n100% of Fire Damage Converted to Cold Damage\n+29% to Fire Resistance\n"
+   }
+  ],
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fireball"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 79.715,
+  "CombinedDPS": 66.429166666667,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 66.429166666667
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

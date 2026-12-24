@@ -966,5 +966,175 @@
    "minion.PackCount": 10,
    "minion.PackCombinedDPS": 148.83749999999998
   }
+ },
+ {
+  "name": "minion3-ungido-aliados",
+  "nota": "Amuleto com 'Allocates Warlord Leader': nó 14761, 'Allies in your Presence deal 40% increased Damage' (ExtraAura onlyAllies), no Skeletal Warrior 14. O nó do amuleto vale como alocado (CalcSetup.lua, 'Add granted passives')",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "items": [
+    {
+     "slot": "Amulet",
+     "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Warlord Leader\n+6 to all Attributes\n+40 to maximum Life\n"
+    }
+   ]
+  },
+  "fields": [
+   "Life",
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-ungido-gigante",
+  "nota": "Amuleto com 'Allocates Gigantic Following': nó 46365, 'Your Minions are Gigantic' (20% more Life e Damage, doActorMisc), no Skeletal Warrior 14. O nó do amuleto vale como alocado (CalcSetup.lua, 'Add granted passives')",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit"
+   },
+   "items": [
+    {
+     "slot": "Amulet",
+     "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Gigantic Following\n+6 to all Attributes\n+40 to maximum Life\n"
+    }
+   ]
+  },
+  "fields": [
+   "Life",
+   "Str"
+  ],
+  "minion_fields": [
+   "Life",
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "minion3-ungido-companion",
+  "nota": "Amuleto com 'Allocates Unspoken Bond' (nó 33585: Companions have +30% to Chaos e a all Elemental Resistances) no Wolf Pack 15",
+  "build": {
+   "class": "Ranger",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Wolf Pack",
+       "level": 15
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Unspoken Bond\n+6 to all Attributes\n+40 to maximum Life\n"
+    }
+   ]
+  },
+  "fields": [
+   "Life"
+  ],
+  "minion_fields": [
+   "Life",
+   "FireResist",
+   "ColdResist",
+   "ChaosResist"
+  ]
+ },
+ {
+  "name": "minion3-ungido-jogador",
+  "nota": "Amuleto com 'Allocates Beef' (nó 25482, +25 to Strength): o nó ungido vale para o jogador",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [],
+   "items": [
+    {
+     "slot": "Amulet",
+     "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Beef\n+6 to all Attributes\n+40 to maximum Life\n"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "minion3-ungido-ja-alocado",
+  "nota": "O mesmo amuleto com o nó 25482 já alocado na árvore: conta uma vez só",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [],
+   "passives": [
+    25482
+   ],
+   "items": [
+    {
+     "slot": "Amulet",
+     "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Beef\n+6 to all Attributes\n+40 to maximum Life\n"
+    }
+   ]
+  },
+  "fields": [
+   "Str",
+   "Life"
+  ],
+  "minion_fields": []
  }
 ]

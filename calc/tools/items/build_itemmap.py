@@ -443,6 +443,14 @@ def main() -> None:
                     continue
                 exact[re.sub(r"\s+", " ", antonym(s)).strip().lower()] = [dict({k: v for k, v in e.items() if k != "value"}, mult=e["value"]) for e in got]
 
+    # Linhas que o ModParser não lê e o jogo resolve com uma flag que o motor já tem (tools/items/manual.json, cada uma
+    # com a fonte). Se o PoB passar a ler a linha, vale a leitura dele.
+    manual = json.loads((HERE / "manual.json").read_text(encoding="utf-8"))["moldes"]
+    for key, item in manual.items():
+        if key not in templates:
+            templates[key] = item["mods"]
+            rejected.pop(key, None)
+
     out = {
         "source": {"pob": pob.parent.name, "mods": "Modules/ModParser.lua do PoB, lido por tools/items/pob_oracle.lua",
                    "linhas": "Data/ModCache.lua, Data/Uniques, gamedata items.json, oracle/builds, tools/items/extra_lines.txt",

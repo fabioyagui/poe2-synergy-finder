@@ -147,6 +147,23 @@ def cases() -> list[dict]:
          "CombinedDPS por espírito do PoB (14.88375)",
          build("Witch", 70, gems([("Raging Spirits", 8)])), ["ActiveMinionLimit"], ["CombinedDPS", "PackCount", "PackCombinedDPS"],
          {"minion.PackCount": 10, "minion.PackCombinedDPS": 10 * 14.88375})
+
+    # 11. O que o dono dá aos aliados pela árvore e por nó ungido no amuleto (2026-12-24). Só o nó, sem caminho: o
+    #     laboratório o mantém ligado porque a build é montada pela lista de nós.
+    amulet = "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates %s\n+6 to all Attributes\n+40 to maximum Life\n"
+    warrior = gems([("Skeletal Warrior", 14)])
+    for key, node, what in (("aliados", "Warlord Leader", "nó 14761, 'Allies in your Presence deal 40% increased Damage' (ExtraAura onlyAllies), no Skeletal Warrior 14"),
+                            ("gigante", "Gigantic Following", "nó 46365, 'Your Minions are Gigantic' (20% more Life e Damage, doActorMisc), no Skeletal Warrior 14"),):
+        case("ungido-" + key, f"Amuleto com 'Allocates {node}': {what}. O nó do amuleto vale como alocado (CalcSetup.lua, 'Add granted passives')",
+             build("Witch", 70, warrior, [SPIRIT], ["+300 to Spirit"], items=[{"slot": "Amulet", "text": amulet % node}]),
+             ["Life", "Str"], ["Life"] + DAMAGE)
+    case("ungido-companion", "Amuleto com 'Allocates Unspoken Bond' (nó 33585: Companions have +30% to Chaos e a all Elemental Resistances) no Wolf Pack 15",
+         build("Ranger", 70, gems([("Wolf Pack", 15)]), items=[{"slot": "Amulet", "text": amulet % "Unspoken Bond"}]),
+         ["Life"], ["Life", "FireResist", "ColdResist", "ChaosResist"])
+    case("ungido-jogador", "Amuleto com 'Allocates Beef' (nó 25482, +25 to Strength): o nó ungido vale para o jogador",
+         build("Witch", 70, [], items=[{"slot": "Amulet", "text": amulet % "Beef"}]), ["Str", "Life"], [])
+    case("ungido-ja-alocado", "O mesmo amuleto com o nó 25482 já alocado na árvore: conta uma vez só",
+         build("Witch", 70, [], passives=[25482], items=[{"slot": "Amulet", "text": amulet % "Beef"}]), ["Str", "Life"], [])
     return out
 
 

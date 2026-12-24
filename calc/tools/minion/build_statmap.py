@@ -3,8 +3,11 @@
 Uso: python calc/tools/minion/build_statmap.py [--versao 1.0]
 
 O arquivo tem o mesmo formato do statmap.json e é carregado junto (`GameData::load` junta os `statmap_*.json`;
-chave que já existe no statmap.json não é trocada). Três origens, nada digitado fora de `manual.json`:
+chave que já existe no statmap.json não é trocada). Quatro origens, nada digitado fora de `manual.json`:
 
+0. `aliados`: linhas da árvore "Allies in your Presence ..." (`ExtraAura` LIST com `onlyAllies` no PoB): não valem para
+   o jogador e o PoB as põe no minion (`Modules/CalcPerform.lua`, "Check for extra auras"). Mesma regra das linhas de
+   item em `tools/items/build_itemmap.py` (`ally_aura`).
 1. `companheiro`: linhas da árvore que o PoB lê como `MinionModifier` com a tag `SkillType` no mod de fora
    ("Companions deal 12% increased Damage": só vale para o minion de uma skill do tipo Companion). A tag de fora
    vira a condição `{"flag": "SummonSkillType:<tipo>"}`, que `calc-minion` liga no ator do minion para cada tipo da
@@ -62,6 +65,18 @@ def inner_mod(conv: Converter, inner: dict) -> dict:
     return out
 
 
+def ally_mod(conv: Converter, mod: dict) -> dict:
+    """"Allies in your Presence ...": o mod de dentro, dado aos minions. Com condição em quem dá, ou que também valha
+    para o jogador ("You and Allies ..."), não cabe aqui."""
+    value = mod.get("value")
+    if (mod.get("type") != "LIST" or mod.get("_tags") or mod.get("flags") or mod.get("keywordFlags") or not isinstance(value, dict)
+            or value.get("onlyAllies") is not True or set(value) != {"mod", "onlyAllies"} or value["mod"].get("type") == "LIST"):
+        raise NoFit("ExtraAura que não é só de aliados, sem condição")
+    inner = conv.convert(value["mod"])
+    inner["target"] = "minion"
+    return inner
+
+
 def companion_entries(conv: Converter, mods: list[dict]) -> list[dict] | None:
     """Entradas da linha, ou None quando ela não é desta origem: MinionModifier com tag de fora, com contador do dono
     ou com `PercentStat` (as duas últimas o conversor do statmap geral recusa)."""
@@ -80,6 +95,10 @@ def companion_entries(conv: Converter, mods: list[dict]) -> list[dict] | None:
             inner["target"] = "minion"
             out.append(inner)
             mine = mine or special
+        elif mod.get("name") == "ExtraAura":
+            inner = ally_mod(conv, mod)
+            out.append(inner)
+            mine = True
         else:
             out.append(conv.convert(mod))
     return out if mine else None
@@ -99,7 +118,7 @@ def from_tree(passives: list[dict], taken: set[str], cache: dict, conv: Converte
             try:
                 entries = companion_entries(conv, entry[0])
             except NoFit as why:
-                if "MinionModifier" in json.dumps(entry[0]):
+                if "MinionModifier" in json.dumps(entry[0]) or "ExtraAura" in json.dumps(entry[0]):
                     report["fora"][text] = str(why)
                 continue
             if entries is not None:
@@ -120,8 +139,15 @@ def from_tree(passives: list[dict], taken: set[str], cache: dict, conv: Converte
         if not consistent:
             report["fora"][samples[0][2]] = "o valor do mod não acompanha o valor do stat em todos os nós"
             continue
-        out[stat_id] = [dict(e, origem="companheiro") for e in first]
-        report["companheiro"][stat_id] = samples[0][2]
+        origin = "aliados" if samples[0][2].startswith("Allies in your Presence") else "companheiro"
+        for e in first:
+            # Em `percent_of` o motor arredonda para cima: a fração fica toda no percentual, sem dízima no `mult`.
+            pct = (e.get("scale") or {}).get("percent_of")
+            if pct and e["mult"] != 1.0:
+                e["scale"] = {**e["scale"], "percent_of": {**pct, "percent": round(pct["percent"] * e["mult"], 9)}}
+                e["mult"] = 1.0
+        out[stat_id] = [dict(e, origem=origin) for e in first]
+        report[origin][stat_id] = samples[0][2]
     return out
 
 
@@ -204,7 +230,7 @@ def main() -> None:
     cache = json.loads(dump.stdout.decode("utf-8"))
     conv = Converter((pob / "Data" / "Global.lua").read_text(encoding="utf-8"))
     conv.allow_scale = True
-    report = {"companheiro": {}, "skill": [], "manual": [], "fora": {}}
+    report = {"aliados": {}, "companheiro": {}, "skill": [], "manual": [], "fora": {}}
 
     out = from_tree(passives, taken, cache, conv, report)
     ssm_path = data / "skillstatmap.json"
@@ -222,7 +248,7 @@ def main() -> None:
     (data / "statmap_minion.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     report["fonte"] = {"pob": pob.parent.name, "arquivos": ["Data/ModCache.lua", "gamedata/skillstatmap.json", "tools/minion/manual.json"]}
     (HERE / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    print(f"statmap_minion.json: {len(out)} chaves ({len(report['companheiro'])} de Companion, {len(report['skill'])} de skill, "
+    print(f"statmap_minion.json: {len(out)} chaves ({len(report['companheiro'])} de Companion, {len(report['aliados'])} de aliados, {len(report['skill'])} de skill, "
           f"{len(report['manual'])} manuais); {len(report['fora'])} de fora (tools/minion/report.json)")
 
 

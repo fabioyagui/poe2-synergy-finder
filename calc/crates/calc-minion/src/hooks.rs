@@ -60,6 +60,7 @@ impl Module for MinionOffence {
         kind == ActorKind::Minion
     }
     fn run(&self, env: &mut Env, actor: ActorId) {
+        flame_link(env, actor);
         if let Some(index) = env.get(actor, StatId::of(COMPANION)) {
             companion(env, actor, index as usize - 1);
         } else {
@@ -68,6 +69,28 @@ impl Module for MinionOffence {
                 common(env, actor, &kind);
             }
         }
+    }
+}
+
+/// Holyflame Link (The Hallowed Monarch), que o PoB 0.27.0 não calcula: "Linked target gains X to Y Added Fire Damage
+/// to Attacks" + `flame_link_added_fire_attack_damage_from_life_%` da Life de quem usa. Os três números vêm da parte
+/// Buffs (nível da gem com os supports, `LinkFireMin/Max/LifePercent` no jogador) só com `linkedToMinion` na config.
+/// O link é de um alvo: vale para o primeiro minion. Truncar os 2% da Life fecha com o painel (docs/squire.md).
+fn flame_link(env: &mut Env, actor: ActorId) {
+    if env.minions.first() != Some(&actor) {
+        return;
+    }
+    let player = env.player;
+    let sum = |env: &Env, s: &str| env.actor(player).mods.list(StatId::of(s)).iter().map(|m| m.value).sum::<f64>();
+    let (min, max) = (sum(env, "LinkFireMin"), sum(env, "LinkFireMax"));
+    if max <= 0.0 {
+        return;
+    }
+    let life = (env.get(player, stat!("Life")).unwrap_or(0.0) * sum(env, "LinkFireLifePercent") / 100.0).floor();
+    for (name, value) in [("FireMin", min + life), ("FireMax", max + life)] {
+        let mut m = Mod::new(StatId::of(name), ModKind::Base, value, "Skill:HolyflameLinkPlayer");
+        m.when = vec![Cond::Keyword("Attack".to_string())];
+        env.add_mod(actor, m);
     }
 }
 

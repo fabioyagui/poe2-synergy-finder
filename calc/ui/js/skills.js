@@ -15,13 +15,41 @@ let indexError = null;
 export async function loadIndex() {
   if (index || indexError) return index;
   try {
-    index = (await engineHost.fetchIndex('skills')).gems;
+    const [list] = await Promise.all([engineHost.fetchIndex('skills'), loadSheet()]);
+    index = list.gems;
     byName = new Map(index.map((g) => [g.n, g]));
     byEffect = new Map(index.map((g) => [g.e, g]));
   } catch (e) {
     indexError = e.message || String(e);
   }
   return index;
+}
+
+/** Folha com a imagem de cada gem (tools/build_gem_art.py, fora do git). Sem ela fica a bolinha da cor do atributo. */
+let sheet = null;
+async function loadSheet() {
+  try {
+    const r = await fetch('art/gems.json');
+    if (r.ok) sheet = await r.json();
+  } catch { /* sem a arte: vale a cor */ }
+}
+export function gemIcon(g) {
+  const at = g && sheet ? sheet.gems[g.n] : undefined;
+  if (at === undefined) return h('span', { class: `gem-dot a-${colourOf(g)}`, 'aria-hidden': 'true' });
+  const x = (at % sheet.columns) / (sheet.columns - 1) * 100;
+  const y = Math.floor(at / sheet.columns) / Math.max(1, sheet.rows - 1) * 100;
+  return h('span', { class: 'gem-art', 'aria-hidden': 'true', style: `background-size:${sheet.columns * 100}% ${sheet.rows * 100}%;background-position:${x}% ${y}%` });
+}
+
+/**
+ * Imagem de um minion: { file, portrait }. Pela lista de minions da skill; monstro sem lista (Spectre, Companion) fica
+ * com a ilustração da gem principal, se ela invoca. null quando não dá para saber.
+ */
+export function minionArt(name, mainGem) {
+  if (!sheet || !sheet.summons) return null;
+  const squire = /squire/i.test(name);
+  const file = squire ? sheet.summons['Summon Squire'] : sheet.minions[name] || sheet.summons[gemOf(mainGem)?.n];
+  return file ? { file: `art/minions/${file}.webp`, portrait: squire } : null;
 }
 
 /** A gem do índice pelo nome ou pelo id do efeito (uma build importada pode trazer o id). */
@@ -80,7 +108,7 @@ function picker(wantSupport, onPick, onCancel) {
       onmousedown: (e) => { e.preventDefault(); onPick(g); },
       onmousemove: () => { if (active !== i) { active = i; draw(); } },
     },
-      h('span', { class: `gem-dot a-${colourOf(g)}`, 'aria-hidden': 'true' }),
+      gemIcon(g),
       h('span', { class: 'pick-name' }, g.n),
       h('span', { class: 'pick-kind' }, g.s ? (g.l ? 'Lineage support' : 'Support') : g.t),
       h('small', { class: 'pick-tags' }, [g.g, g.w].filter(Boolean).join(' · ')))));
@@ -116,7 +144,7 @@ function gemRow(scope, groups, gi, xi, redraw) {
   const max = g ? Math.max(g.m || 1, 1) : 40;
   const oneLevel = g && g.s && max === 1;
   return h('div', { class: `gem ${gem.enabled ? '' : 'is-off'}`, dataset: { gem: `${scope}:${gi}:${xi}` } },
-    h('span', { class: `gem-dot a-${colourOf(g)}`, 'aria-hidden': 'true' }),
+    gemIcon(g),
     h('span', { class: 'gem-name', title: g ? [g.t, g.g, g.w].filter(Boolean).join(' · ') : gem.name }, g ? g.n : gem.name),
     oneLevel
       ? h('span', { class: 'gem-fixed', title: t('Este support tem um nível só') }, '—')

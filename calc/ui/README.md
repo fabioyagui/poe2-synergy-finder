@@ -33,7 +33,7 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
 | `js/export.js` | janela **Exportar**: código de importação do PoB e XML, com a lista do que não foi |
 | `js/unmodelled.js` | "Não modelado" agrupado por origem (árvore, itens, skills, minions) e por tipo; "lido e não usado" é um tipo próprio |
 | `js/main-fields.js` | **a lista da vista "Principais"**: blocos, campos, rótulos e formato. Editar aqui muda a tela |
-| `js/summary.js` | desenha a vista "Principais" e os cartões de minions e companions |
+| `js/summary.js` | desenha a vista "Principais" e a vista "Companions" (um cartão por minion ou companion) |
 | `js/skills.js` | editor de grupos de gems com busca no índice; support recusado aparece com o motivo do motor |
 | `js/items.js` | slots do jogador (três conjuntos de armas com a troca, frascos e charms com liga/desliga, uma joia por Jewel Socket alocado), os do companion e a janela "como o motor leu" |
 | `js/config.js` | Config: só as chaves do PoB que o motor lê; as outras aparecem listadas como não lidas |
@@ -45,13 +45,20 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
 | `js/trade.js`, `js/market.js` | link de busca do trade2 a partir de um item (league, tipo de venda com Instant Buyout por padrão, mínimo por linha) e a janela que o monta |
 | `js/medal-rules.js` | **as regras das medalhas**: o que cada conteúdo exige e os limites de "serve" e "quase" (critério do projeto, não regra do jogo) |
 | `js/medals.js` | mede (em segundo plano) e desenha as medalhas, o "Não indicado" e o cartão com o porquê |
+| `js/views.js` | **registro das abas de cima**. Aba nova = um arquivo que exporta `{ id, label, available, show, refresh }` e uma linha `addView(...)` em `main.js` |
+| `js/synergy.js`, `css/synergy.css` | aba **Synergy**: o mapa de âncoras do Finder cruzado com a build aberta; "Medir" recalcula a build com a peça (`Engine.trial`) |
+| `modules/` | **módulos opcionais**, uma pasta cada (código, estilo, tradução e teste). Para tirar um, apague a pasta e o nome dela em `MODULES`, em `js/main.js` |
+| `modules/dummy/` | aba **Dummy**: sorteia golpes com as faixas do motor (`sim.js`); `node ui/modules/dummy/check.mjs` prova que a média é o `CombinedDPS` |
+| `tools/build_synergy.py` | gera `data/index/synergy.json` a partir de `src/economy.py` do Finder (precisa do banco do Finder; sem ele a aba some) |
 | `js/i18n.js`, `i18n/en.json` | idioma: a chave é o texto em português; `js/engine-text.js` traduz os avisos do motor por padrão de frase |
 | `tools/check_i18n.cjs` | acusa texto sem tradução: `node --expose-internals ui/tools/check_i18n.cjs` |
 | `tools/build_ui_art.py` | tira do cliente do jogo as molduras, botões, abas, ícones e a fonte Fontin para `ui/art/ui/` (fora do git) |
+| `tools/build_gem_art.py` | folha com a imagem de cada gem para a vista Skills (`ui/art/gems.webp`, fora do git) |
 | `tools/fetch_trade.py` | atualiza `gamedata/trade.json` (leagues, stats e filtros do trade2) |
 | `css/app.css` | estrutura e cores (um tema só, escuro), larguras de notebook e de monitor grande |
 | `css/game.css` | a cara do jogo por cima: molduras, botões, abas, inventário, cabeçalho de item e medalhas |
 
+- **Companions** fica ao lado de Principais e só aparece quando a build tem minion ou companion.
 - **Principais** é a tela padrão. Campo listado que o motor não devolveu aparece como "não calculado", nunca 0.
   **Todos os campos** continua dirigida pelos dados: campo novo de um módulo aparece sozinho.
 - A lista de gems vem do índice (cerca de 400 KB), não do `skills.json` (8,8 MB), que só é lido quando a build tem skill.
@@ -93,7 +100,8 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
   calcula a build com cada conjunto de nós a mais e devolve `{results:[{campo:valor}|null], count, ms}`.
 - `engine.breakdown_of(buildJson, actor, stat)`: detalhamento de um campo em outra build, sem trocar o último cálculo.
 - `engine.skills_info()` devolve também o `id` do efeito de cada gem (o "Não modelado" acha a gem por ele).
-- `data_files()`: arquivos de dados que o motor sabe ler.
+- `data_files()`: arquivos de dados que o motor sabe ler. `reads_data_file(nome)`: o mesmo, um a um, com os
+  `statmap_*.json` incluídos (custo, defesa, minions); é por ele que a página escolhe o que baixar.
 
 Teclado: `/` vai para a busca (da árvore, ou dos campos em "Todos"), `Esc` fecha o detalhamento ou a busca de gems,
 setas e Enter escolhem na busca; na árvore, setas movem, `+`/`-` dão zoom, `0` enquadra, Enter aloca ou desaloca o

@@ -80,14 +80,14 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 12px; heigh
 .views button[aria-current] { color: #ffeec2; font-weight: 400; background-image: url(../art/ui/tab-on.webp); }
 
 /* ---------- colunas ---------- */
-.build, .detail, .tree-side, .g-side, .g-numbers { background: linear-gradient(rgb(8 7 6 / 72%), rgb(8 7 6 / 72%)), url(../art/ui/popup.webp) center / 100% 100%; border-color: #000; }
+.build, .side, .tree-side, .g-side, .g-numbers { background: linear-gradient(rgb(8 7 6 / 72%), rgb(8 7 6 / 72%)), url(../art/ui/popup.webp) center / 100% 100%; border-color: #000; }
 .build { box-shadow: 1px 0 0 #4a3c28, 8px 0 30px rgb(0 0 0 / 60%); }
-.detail, .tree-side, .g-side { box-shadow: -1px 0 0 #4a3c28, -8px 0 30px rgb(0 0 0 / 60%); }
+.side, .tree-side, .g-side { box-shadow: -1px 0 0 #4a3c28, -8px 0 30px rgb(0 0 0 / 60%); }
 .results { background: linear-gradient(rgb(5 4 3 / 35%), rgb(5 4 3 / 55%)); }
-details.block, .actor + .actor, .m-minions { border-top: 0; background: url(../art/ui/divider.webp) center top / 100% 8px no-repeat; padding-top: 18px; }
+details.block, .actor + .actor { border-top: 0; background: url(../art/ui/divider.webp) center top / 100% 8px no-repeat; padding-top: 18px; }
 details.block > summary h3 { font: 400 19px/1.2 var(--serif); color: #ecd6a2; }
 .block > * + * { margin-top: 10px; }
-.actor-head h3, .m-title, .detail-name, .dialog-form h2, .un-title { font-weight: 400; font-family: var(--serif); color: #ecd6a2; }
+.actor-head h3, .detail-name, .dialog-form h2, .un-title { font-weight: 400; font-family: var(--serif); color: #ecd6a2; }
 
 /* blocos de números */
 .m-block, .stats, .skills .group, .cfg-group, .companion, .formula, .item-reading, .g-panel, .case, .c-card, .un-group {
@@ -114,7 +114,13 @@ details.block > summary h3 { font: 400 19px/1.2 var(--serif); color: #ecd6a2; }
 .gem.is-bad .gem-name { filter: none; }
 .gem-dot { width: 16px; height: 16px; margin-left: -4px; background: url(../art/ui/support-white.webp) center / 100%; border-radius: 0; }
 .gem-dot.a-str { background: url(../art/ui/support-red.webp) center / 100%; } .gem-dot.a-dex { background: url(../art/ui/support-green.webp) center / 100%; } .gem-dot.a-int { background: url(../art/ui/support-blue.webp) center / 100%; }
-.gem, .gem-cols, .gem + .gem { grid-template-columns: 14px minmax(0, 1fr) 42px 42px 22px 24px; }
+.gem-art { display: block; width: 38px; height: 38px; background-image: url(../art/gems.webp); background-repeat: no-repeat; }
+.gem-dot { justify-self: center; margin-left: 0; }
+.gem, .gem-cols, .gem + .gem { grid-template-columns: 38px minmax(0, 1fr) 42px 42px 22px 24px; gap: 2px 6px; }
+.gem + .gem .gem-art { width: 32px; height: 32px; justify-self: center; }
+.gem-cols + .gem .gem-art { width: 38px; height: 38px; }
+.gem.is-off .gem-art { filter: grayscale(1) brightness(.6); }
+.pick { grid-template-columns: 32px minmax(0, 1fr) auto; } .pick .gem-art { width: 32px; height: 32px; grid-row: 1 / span 2; }
 
 /* ---------- janelas: moldura ornada ---------- */
 dialog, .medal-card, .tree-card, .tree-menu {
@@ -157,12 +163,12 @@ button.g-socket:hover { background: url(../art/ui/support-empty.webp) center / 1
 .g-numbers dd { font-weight: 400; color: #fff6dc; } .g-numbers dt { font-size: 15px; }
 
 /* ---------- medalhas ---------- */
-.medals { margin-bottom: 22px; border: solid transparent; border-width: 14px; padding: 6px 12px 10px; background: rgb(8 7 5 / 80%) url(../art/ui/leather.webp) center / cover; background-clip: padding-box; border-image: url(../art/ui/frame.webp) 56 / 40px / 6px stretch; transition: opacity .15s; }
+.medals { padding: 18px 20px 14px; transition: opacity .15s; }
 .medals.is-old { opacity: .6; }
 .medals-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.medals-head h3 { font: 400 23px/1.2 var(--serif); color: #f3dca6; text-shadow: 0 2px 4px #000; }
+.medals-head h3 { font: 400 19px/1.2 var(--serif); color: #f3dca6; text-shadow: 0 2px 4px #000; }
 .medals-count { color: var(--gold); }
-.medals-key { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+.medals-key { margin-top: 6px; display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
 .medals-key li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--m); }
 .medals-key .st-yes, .st-yes { --m: #e8bd62; } .st-near { --m: #9c6a34; } .st-unknown { --m: #6d7f99; } .st-no { --m: #a5362b; }
 .medal-rows { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 12px; }
@@ -200,6 +206,20 @@ button.g-socket:hover { background: url(../art/ui/support-empty.webp) center / 1
 .tree-tools button, .tree-tools button:not(:disabled) { background: #17130d; background-clip: padding-box; border: solid transparent; border-width: 5px 9px; border-radius: 0; padding: 2px 6px; box-shadow: 0 2px 8px #000; backdrop-filter: none; }
 .tree-legend { border-radius: 0; border-color: #4a3c28; background: rgb(8 7 6 / 92%); }
 
+#medalsToggle { margin-left: auto; font-size: 13px; }
+/* fechado: só os ícones, como insígnias no peito; o nome e o porquê vêm no cartão */
+.medals:not(.is-open) .medal-rows { gap: 10px 22px; margin-top: 8px; }
+.medals:not(.is-open) .medal-group h4 { border: 0; padding: 0; font-size: 13px; }
+.medals:not(.is-open) .medal-line { margin-top: 5px; gap: 8px; }
+.medals:not(.is-open) .medal { width: auto; padding: 3px; }
+.medals:not(.is-open) .medal-name { display: none; }
+.medals:not(.is-open) .medal-art { width: 42px; height: 42px; } .medals:not(.is-open) .medal-art img { width: 36px; height: 36px; }
+.medals:not(.is-open) .medal-no { margin-top: 10px; padding-top: 10px; } .medals:not(.is-open) .medal-no h4 { font-size: 14px; }
+.medal-no .medal .medal-art { width: 32px; height: 32px; } .medals:not(.is-open) .medal-no .medal-art { width: 32px; height: 32px; }
+.medals:not(.is-open) .medal-no .medal-art img { width: 26px; height: 26px; filter: grayscale(.8) brightness(.65); }
+.medals.is-open .medal { width: 84px; } .medals.is-open .medal-no ul { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1240px) { .side .detail { border-top: 0; background: url(../art/ui/divider.webp) center top / 100% 8px no-repeat; } }
+@media (max-width: 1239px) { .medals { background: rgb(8 7 6 / 72%); } .medals:not(.is-open) .medal-no { background: none; } }
 @media (max-width: 760px) { .topbar { padding: 8px 14px; } .views { flex-wrap: wrap; } .views button { min-width: 0; padding: 6px 18px 0; font-size: 16px; } .medals-key { margin-left: 0; } }
 .medals-skill { margin-top: 6px; color: var(--muted); } .medals-skill button { margin-left: 6px; }
 .build-head { flex-wrap: wrap; } .build-head > h2 { flex: 1 0 100%; } .build-head .actions { gap: 4px; } .build-head .actions button { padding: 2px 4px; }
@@ -207,3 +227,38 @@ button.g-socket:hover { background: url(../art/ui/support-empty.webp) center / 1
 .gear h3.eyebrow { font: 400 17px/1.2 var(--serif); } .gear h3 { font: 400 20px/1.2 var(--serif); color: #ecd6a2; }
 .tree-menu { width: min(320px, calc(100vw - 16px)); }
 .tree-menu button { text-align: left; }
+.medals-head { gap: 2px 12px; } .medals-head h3 { flex: 1 0 100%; }
+.medals-skill button { margin: 6px 0 0; display: block; }
+.gem-name { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+.medals:not(.is-open) .medal { padding: 2px; } .medals:not(.is-open) .medal-line { gap: 7px 6px; }
+.medals:not(.is-open) .medal-rows .medal-art { width: 40px; height: 40px; }
+.brand { white-space: nowrap; }
+@media (max-width: 1239px) {
+  .topbar { padding: 0 18px; gap: 14px; }
+  .views button, .views button:hover { min-width: 0; padding: 6px 20px 0; font-size: 16px; }
+}
+/* notebook: o painel das medalhas continua do lado, mais estreito; os números seguem na frente */
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .calc { grid-template-columns: 330px minmax(0, 1fr) 216px; }
+  .medals { grid-column: 3; grid-row: 1; padding: 18px 12px; border-left: 1px solid #4a3c28; }
+  .results { grid-row: 1; padding-inline: 16px; }
+  .build { grid-row: 1; }
+  .detail.open { grid-column: 2 / span 2; grid-row: 1; }
+  .m-grid { grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); }
+  .medals.is-open .medal { width: 60px; } .medals.is-open .medal-line .medal-art { width: 46px; height: 46px; } .medals.is-open .medal-line .medal-art img { width: 40px; height: 40px; }
+}
+@media (max-width: 760px) { .topbar { padding: 8px 14px; } .medals { order: 1; } .results { order: 2; } }
+@media (max-width: 760px) { .top-status { flex-wrap: wrap; margin-left: 0; } #timing { display: none; } }
+
+/* cartão do companion: retrato (Squire) ou ilustração da skill que invoca, sumindo para o lado do nome */
+.cp-head { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 14px 18px; border: 1px solid #4a3c28; background: #0a0807; }
+.cp-head h3 { font: 400 24px/1.15 var(--serif); color: #ecd6a2; margin-bottom: 6px; text-shadow: 0 1px 4px #000; }
+.cp-head .chip + .chip { margin-left: 6px; }
+.cp-head img { border: 1px solid #8b6c36; flex: none; }
+.cp-head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--art) right 25% / auto no-repeat; mask-image: linear-gradient(90deg, transparent 25%, #000 75%); -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 75%); }
+.cp-head.is-portrait { min-height: 230px; align-items: flex-end; }
+.cp-head.is-portrait::before { background-size: 340px auto; background-position: right 12px top 18%; mask-image: linear-gradient(90deg, transparent calc(100% - 350px), #000 calc(100% - 230px), #000 calc(100% - 90px), transparent calc(100% - 12px)); -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 350px), #000 calc(100% - 230px), #000 calc(100% - 90px), transparent calc(100% - 12px)); }
+.cp-head.is-skill::before { background-size: cover; background-position: center 35%; filter: blur(7px) brightness(.55); transform: scale(1.06); }
+.cp-head, .cp-head.is-skill { justify-content: flex-start; } .cp-head > div { margin: 0; flex: 1; min-width: 0; }
+.cp-head.is-skill::before { filter: blur(5px) brightness(.8); }
+@media (max-width: 760px) { .cp-head.is-portrait { min-height: 200px; } .cp-head.is-portrait::before { background-size: 260px auto; background-position: right top 15%; } }

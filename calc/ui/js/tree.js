@@ -1099,23 +1099,42 @@ function zoom(factor, px, py) {
   schedule();
 }
 
-/** Mostra a vista da árvore em `el` (monta na primeira vez). */
-export async function showTree(el) {
-  root = el;
-  if (!tree) {
-    el.replaceChildren(h('p', { class: 'hint tree-loading' }, t('Carregando a árvore…')));
-    try {
-      tree = await engineHost.fetchIndex('tree');
-    } catch (e) {
-      el.replaceChildren(h('div', { class: 'banner banner-error' }, t`Não consegui carregar a árvore: ${e.message || e}`));
-      return;
-    }
-    byId = new Map(tree.nodes.map((n) => [n.i, n]));
-    for (const [a, b] of tree.links) {
+let loading = null;
+/** Baixa o índice da árvore e as ligações, sem desenhar (a aba Synergy usa só isto). */
+export function load() {
+  loading ||= engineHost.fetchIndex('tree').then((data) => {
+    byId = new Map(data.nodes.map((n) => [n.i, n]));
+    for (const [a, b] of data.links) {
       if (!links.has(a)) links.set(a, []);
       if (!links.has(b)) links.set(b, []);
       links.get(a).push(b);
       links.get(b).push(a);
+    }
+    tree = data;
+    return data;
+  }).catch((e) => { loading = null; throw e; });
+  return loading;
+}
+
+/** Pôr (com o caminho até ele) ou tirar (com o que cai junto) um nó: a build resultante e quantos pontos isso mexe. */
+export function plan(id) {
+  const n = byId.get(id);
+  if (!n || !visible(n)) return null;
+  const on = !allocated().has(id);
+  const ids = on ? pathTo(n) : removalOf(n);
+  return { on, ids, points: ids.filter((i) => costs(byId.get(i))).length, choice: hasChoice(n), build: withNodes(ids, on) };
+}
+
+/** Mostra a vista da árvore em `el` (monta na primeira vez). */
+export async function showTree(el) {
+  root = el;
+  if (!canvas) {
+    el.replaceChildren(h('p', { class: 'hint tree-loading' }, t('Carregando a árvore…')));
+    try {
+      await load();
+    } catch (e) {
+      el.replaceChildren(h('div', { class: 'banner banner-error' }, t`Não consegui carregar a árvore: ${e.message || e}`));
+      return;
     }
     build(el);
   }

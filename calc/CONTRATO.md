@@ -466,7 +466,8 @@ a partir do `Data/ModCache.lua` do PoB, com o `Converter` de `tools/statmap/buil
 **Fora por enquanto** (vai para `unmodelled` quando aparece, nunca aproximado): terceiro conjunto de armas e
 pontos de árvore por conjunto de armas (o PoB marca os mods do nó com `Condition WeaponSet<N>`, CalcSetup.lua; a
 build do motor não diz em que conjunto o nó foi alocado e o laboratório do Finder não os aloca); joias de raio;
-`Allocates <nó>` (mod LIST do PoB); linhas com faixa `(a-b)` sem valor rolado ou com `{range:}`; variantes por
+`Allocates N Sinister Jewel sockets` e Forbidden Flame/Flesh (o `Allocates <notável>` do amuleto ungido entra desde
+2026-12-24: `calc_items::granted_passives` põe o nó na árvore antes de `build_env`); linhas com faixa `(a-b)` sem valor rolado ou com `{range:}`; variantes por
 versão/grupo e cópia avançada do jogo (`{ Prefix Modifier ... }`); efeito aumentado de runas/soul cores encaixados
 e itens que mudam o tipo de encaixe; `EffectOfBonusesFrom<Quiver|Amulet|Wand|Focus>`; `{range}` de catalisadores.
 
@@ -936,3 +937,13 @@ Notas da parte Ataque para quem escreve casos:
 - A tag `DistanceRamp` do PoB (Close Combat, Longshot) é resolvida na montagem da skill com `config.enemyDistance`
   (padrão 20, o placeholder do PoB). Não fazem parte da saída: totems, traps, minas (`CombinedDPS`, ailments e DoT: ver "Ailments"),
   skills Triggered/Channel, as 20 skills com `preDamageFunc` (só o custo sai) e buffs de skill (`GlobalEffect`).
+
+### Regras do jogo que o PoB 0.27.0 não calcula (2026-12-24)
+
+Casos em `oracle/cases/53-regras-fora-do-pob.json`; o PoB recebe a linha equivalente em `customMods`.
+
+- **Enduring Legacy:** os banners do grupo dão a aura sem `bannerPlanted`, com `enduring_legacy_aura_effect_+%_final`.
+- **Holyflame Link:** com `linkedToMinion`, o primeiro minion ganha Fire em ataques (nível final da gem + 2% da Life do
+  jogador). Buffs escreve `LinkFireMin`, `LinkFireMax`, `LinkFireLifePercent` no jogador; Minions aplica. O "less Damage
+  taken" do minion segue em `unmodelled`.
+- **Linhas de item:** `tools/items/manual.json` entra no `itemmap.json` só onde o PoB não lê a linha.

@@ -1,4 +1,12 @@
 {
+ "aliados": {
+  "allies_in_presence_accuracy_rating": "Allies in your Presence have +100 to Accuracy Rating",
+  "allies_in_presence_attack_speed_+%": "Allies in your Presence have 6% increased Attack Speed",
+  "allies_in_presence_cast_speed_+%": "Allies in your Presence have 6% increased Cast Speed",
+  "allies_in_presence_damage_+%": "Allies in your Presence deal 8% increased Damage",
+  "allies_in_presence_life_regeneration_rate_per_minute_equal_to_your_maximum_life_%": "Allies in your Presence Regenerate 2% of your Maximum Life per second",
+  "aura_grant_%_base_main_hand_attack_damage_to_nearby_allies": "Allies in your Presence gain added Attack Damage equal to 25% of your main hand Weapon's damage"
+ },
  "companheiro": {
   "companion_%_damage_as_chaos": "Companions gain 4% Damage as Extra Chaos Damage",
   "companion_%_damage_as_cold": "Companions gain 2% Damage as Extra Cold Damage",
@@ -14,6 +22,7 @@
   "companion_movement_speed_%": "Companions have 20% increased Movement Speed",
   "companion_onslaught_on_kill_%": "Companions have 50% chance to gain Onslaught on Kill",
   "minion_damage_+%_per_rage": "Every Rage also grants you 1% increased Minion Damage",
+  "minion_maximum_life_%_to_gain_as_maximum_energy_shield": "Minions gain 15% of their maximum Life as Extra maximum Energy Shield",
   "weapon_damage_%_granted_to_companions": "Companions gain added Attack damage equal to 60% of your main hand Weapon's damage"
  },
  "fonte": {
@@ -24,7 +33,11 @@
   ],
   "pob": "PathOfBuilding-PoE2-0.27.0"
  },
- "fora": {},
+ "fora": {
+  "4% increased Magnitude of Unholy Might Buffs you grant per 100 maximum Mana": "ExtraAura que não é só de aliados, sem condição",
+  "Banners also grant +25% to all Elemental Resistances for affected targets": "tipo LIST (ExtraAuraEffect)",
+  "While you are not on Low Mana, you and Allies in your Presence have Unholy Might": "ExtraAura que não é só de aliados, sem condição"
+ },
  "manual": [
   "skill_wolf_pack_size"
  ],
@@ -60,7 +73,6 @@
   "minion_damage_taken_+%",
   "minion_gain_unholy_might_for_X_ms_on_command",
   "minion_life_leech_from_elemental_damage_permyriad",
-  "minion_maximum_life_%_to_gain_as_maximum_energy_shield",
   "minion_melee_damage_+%",
   "minion_skill_physical_damage_%_to_convert_to_fire",
   "minions_cannot_be_damaged",

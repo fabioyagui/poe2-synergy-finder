@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "+300 to Spirit\nMinions deal 12% more Damage\nMinions have 12% increased Attack Speed\nMinions have 24% increased Accuracy Rating"
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 18,
+      "name": "Enduring Legacy"
+     },
+     {
+      "level": 18,
+      "name": "War Banner"
+     },
+     {
+      "level": 18,
+      "name": "Defiance Banner"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Life": 870
+ },
+ "minion": {
+  "AverageDamage": 18.76875,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Life": 1246,
+  "Speed": 1.12,
+  "TotalDPS": 21.021
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

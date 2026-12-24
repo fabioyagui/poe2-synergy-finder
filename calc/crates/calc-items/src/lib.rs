@@ -5,6 +5,7 @@
 //! `Modules/CalcSetup.lua` e de `doActorAttribsConditions` de `Modules/CalcPerform.lua` (PoB, licença MIT).
 //! Dono: parte Itens. Interface e nomes fixos em calc/CONTRATO.md, seção "Itens".
 mod build;
+mod granted;
 mod parse;
 mod radius;
 mod range;
@@ -12,6 +13,7 @@ mod requirements;
 mod text;
 
 pub use build::{item_stats, socket_info, translate, ArmourData, CharmData, FlaskData, ItemModifier, ItemStats, WeaponData, DAMAGE_TYPES};
+pub use granted::{allocated_node, granted_passives};
 pub use parse::{parse_item, LineKind, ModLine, ParsedItem, Reported, DEFAULT_AFFIX_RANGE, DEFAULT_ITEM_QUALITY};
 pub use range::{apply_range, has_range, is_zero_value_line, lua_number};
 pub use text::{antonym, exact_key, template_of};
@@ -45,6 +47,11 @@ fn weapon_set(env: &Env, actor: ActorId) -> u32 {
 /// Frasco ou charm ligado: config `activeFlask<N>` / `activeCharm<N>` (no PoB é a caixa do slot, `active` no XML).
 fn slot_active(env: &Env, slot: &str) -> bool {
     config_on(env, &format!("active{}", slot.replace(' ', "")))
+}
+
+/// "Allocates <nó>" que já entrou na conta: `granted_passives` pôs o nó na árvore desta build (ou ela já o tinha).
+fn granted_here(env: &Env, line: &str) -> bool {
+    granted::allocated_node(&env.data, line).is_some_and(|id| env.build.passives.contains(&id))
 }
 
 fn add_output(env: &mut Env, actor: ActorId, name: &str, value: f64) {
@@ -169,6 +176,9 @@ pub fn apply_items(env: &mut Env, actor: ActorId, items: &[Item]) {
     for w in &worn {
         let source = format!("Item:{}", w.slot);
         for line in &w.stats.unmodelled {
+            if granted_here(env, line) {
+                continue;
+            }
             // Linha que é só o nome de um keystone: o item o concede, uma vez só (CalcPerform.lua, `mergeKeystones`).
             let keystone = data.passives.values().find(|n| n.kind == "keystone" && n.name.eq_ignore_ascii_case(line.trim()));
             let Some(node) = keystone.filter(|_| is_player) else {
@@ -369,7 +379,7 @@ fn apply_jewels(env: &mut Env, actor: ActorId, jewels: &[Worn]) {
         let source = format!("Item:{}", w.slot);
         for line in &w.stats.unmodelled {
             let key = line.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
-            if !plan.handled.contains(&key) {
+            if !plan.handled.contains(&key) && !granted_here(env, line) {
                 env.note_unmodelled(&source, line);
             }
         }

@@ -1,0 +1,22 @@
+{
+ "build": {
+  "class": "Witch",
+  "items": [
+   {
+    "slot": "Amulet",
+    "text": "Rarity: RARE\nHorror Medallion\nStellar Amulet\nItem Level: 80\nImplicits: 2\n{enchant}Allocates Beef\n+6 to all Attributes\n+40 to maximum Life\n"
+   }
+  ],
+  "level": 70,
+  "passives": [
+   25482
+  ],
+  "skills": []
+ },
+ "fields": {
+  "Life": 972,
+  "Str": 38
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

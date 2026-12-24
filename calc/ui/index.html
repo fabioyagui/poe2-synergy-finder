@@ -6,6 +6,7 @@
 <title>Motor de builds · PoE 2</title>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/synergy.css">
 </head>
 <body>
 <a class="skip" href="#results">Ir para o resultado</a>
@@ -114,6 +115,7 @@
       <h2 id="resultsTitle" class="eyebrow">Resultado</h2>
       <div class="seg" role="tablist" aria-label="O que mostrar">
         <button type="button" role="tab" id="tabMain" data-result="main" aria-selected="true">Principais</button>
+        <button type="button" role="tab" id="tabMinions" data-result="minions" aria-selected="false" hidden>Companions</button>
         <button type="button" role="tab" id="tabAll" data-result="all" aria-selected="false">Todos os campos</button>
         <button type="button" role="tab" id="tabCompare" data-result="compare" aria-selected="false">Comparar</button>
       </div>
@@ -125,14 +127,16 @@
     </div>
     <div id="dataProblems"></div>
     <div id="calcError" class="banner banner-error" role="alert" hidden></div>
-    <section id="medals" class="medals" aria-label="Para que esta build serve" hidden></section>
     <div id="summary" class="summary"></div>
     <div id="actors" aria-live="off" hidden></div>
     <div id="compareView" class="compare-view" hidden></div>
     <section id="unmodelled" class="unmodelled" aria-labelledby="unmodelledTitle" hidden tabindex="-1"></section>
   </section>
 
-  <aside class="pane detail" id="detail" aria-labelledby="detailTitle"></aside>
+  <div class="side">
+    <section id="medals" class="medals" aria-label="Para que esta build serve" hidden></section>
+    <aside class="pane detail" id="detail" aria-labelledby="detailTitle"></aside>
+  </div>
 </main>
 
 <main id="viewGear" class="gear" hidden></main>

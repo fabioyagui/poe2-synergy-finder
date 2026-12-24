@@ -30,8 +30,7 @@ SINGLE = {
     "tab-hover": "ingame/inventorypanel/tabinventoryactivehover",
     "medal-frame": "ingame/worldpanelquestframe", "popup": "common/popupframe", "charms": "ingame/inventorypanel/inventorypanelcharmslots3x1",
     "flask-life": "ingame/inventorypanel/inventorypanelpotionlifeleft", "flask-mana": "ingame/inventorypanel/inventorypanelpotionmanaright",
-    "act1": "common/romannumeral1", "act2": "common/romannumeral2", "act3": "common/romannumeral3", "act4": "common/romannumeral4",
-    "waypoint": "ingame/worldpanelwaypointicon",
+    "act1": "common/romannumeral1", "act2": "common/romannumeral2", "act3": "common/romannumeral3", "act4": "common/romannumeral4", "act5": "common/romannumeral5",
 }
 SINGLE.update({f"socket-{c}": f"ingame/skillpanel/skillssocket{c}" for c in ("red", "green", "blue", "white", "empty")})
 SINGLE.update({f"support-{c}": f"ingame/skillpanel/supportsocket{c}" for c in ("red", "green", "blue", "white")})
@@ -102,6 +101,17 @@ def main() -> int:
         for name, p in items.items():
             if (im := load(p)):
                 save(name, im)
+        # o cliente só tem algarismos até V; o do Ato 6 junta o V e o I dele
+        five, one = (Image.open(out / f"{n}.webp").convert("RGBA") for n in ("act5", "act1"))
+        parts = [im.crop(im.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()) for im in (five, one)]
+        height = max(im.height for im in parts)
+        six = Image.new("RGBA", (sum(im.width for im in parts), height))
+        six.paste(parts[0], (0, height - parts[0].height))
+        six.paste(parts[1], (parts[0].width, height - parts[1].height))
+        canvas = Image.new("RGBA", five.size)
+        six.thumbnail(five.size, Image.LANCZOS)
+        canvas.paste(six, ((five.width - six.width) // 2, (five.height - six.height) // 2))
+        save("act6", canvas)
         slices = {}
         for name, p in ROWS.items():
             parts = [load(f"{UI}{p}{s}.dds", True) for s in sides]

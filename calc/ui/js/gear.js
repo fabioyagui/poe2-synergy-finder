@@ -88,7 +88,7 @@ function itemArt(text, r) {
   return (unique && artOf('uniques', head.name)) || artOf('bases', base) || null;
 }
 /** A arte do jogo; sem ela (ou sem internet) fica o nome. */
-function picture(a, name) {
+export function picture(a, name) {
   if (!a) return h('span', { class: 'g-noart' }, name);
   const img = h('img', { src: `${ART}${encodeURI(a[0])}.dds?format=png`, alt: '', loading: 'lazy', draggable: false, referrerPolicy: 'no-referrer' });
   img.addEventListener('error', () => img.replaceWith(h('span', { class: 'g-noart' }, name)), { once: true });
@@ -538,7 +538,18 @@ function trial() {
     h('div', { class: 'g-trial-cards' }, cards.length ? cards : h('p', { class: 'hint' }, t`Nenhum slot livre para ${r.base.type} nesta build.`)));
 }
 
-function openTrial(text = '') {
+/** Um unique (texto do catálogo) em cada slot onde cabe: [{ slot, build }], com as runas e a qualidade da peça que sai. */
+export function tryItem(text) {
+  const r = JSON.parse(hooks.engine().inspect_item('Weapon 1', text, state.build.level));
+  const list = places(r.base.type).filter((p) => p.actor === 'player').map((place) => {
+    const build = JSON.parse(JSON.stringify(engineBuild()));
+    putIn(build, place, trialText(text, r, place, true));
+    return { slot: place.slot, build };
+  });
+  return { list, missing: r.lines.filter((l) => l.state === 'unmodelled').map((l) => l.text) };
+}
+
+export function openTrial(text = '') {
   $('trialText').value = text;
   if (!$('trialDialog').open) $('trialDialog').showModal();
   if (!text) $('trialText').focus();

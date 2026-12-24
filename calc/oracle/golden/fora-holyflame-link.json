@@ -1,0 +1,71 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "customMods": "Minions deal 113 to 131 additional Attack Fire Damage",
+   "linkedToMinion": true
+  },
+  "level": 70,
+  "mods": [
+   {
+    "kind": "override",
+    "source": "Custom",
+    "stat": "Life",
+    "value": 3361
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 18,
+      "name": "Holyflame Link"
+     },
+     {
+      "level": 1,
+      "name": "Fire Mastery"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "AverageHit": 0,
+  "CombinedDPS": 0,
+  "CritChance": 0,
+  "FrenzyCharges": 0,
+  "HitChance": 100,
+  "Life": 870,
+  "Mana": 340,
+  "ManaCost": 0,
+  "PowerCharges": 0,
+  "PowerChargesMax": 3,
+  "RemovableFrenzyCharges": 0,
+  "RemovablePowerCharges": 0,
+  "Speed": 0,
+  "TotalDPS": 0,
+  "TotalDot": 0,
+  "WithBleedDPS": 0,
+  "WithIgniteDPS": 0,
+  "WithPoisonDPS": 0
+ },
+ "minion": {
+  "AverageDamage": 61.6875,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Life": 1246,
+  "Speed": 1,
+  "TotalDPS": 61.6875
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}
