@@ -891,5 +891,14 @@
  "Relatar um erro": "Report a problem",
  "Versão beta": "Beta version",
  "Calculadora de builds feita por fã para Path of Exile 2. Nem tudo do jogo é calculado ainda, e algumas builds dão números diferentes dos do Path of Building.": "A fan-made build calculator for Path of Exile 2. Not everything in the game is calculated yet, and some builds give numbers that differ from Path of Building's.",
- "O que a sua build tem e o motor não calcula aparece em \"não modelados\", no alto da página. A aba Gabarito mostra os casos conferidos contra o Path of Building.": "Anything in your build that the engine does not calculate is listed under \"not modelled\", at the top of the page. The Reference tab shows the cases checked against Path of Building."
+ "O que a sua build tem e o motor não calcula aparece em \"não modelados\", no alto da página. A aba Gabarito mostra os casos conferidos contra o Path of Building.": "Anything in your build that the engine does not calculate is listed under \"not modelled\", at the top of the page. The Reference tab shows the cases checked against Path of Building.",
+ "Você pode ligar": "You can turn on",
+ "O motor calcula estes efeitos, mas só quando você diz na Config que eles estão ativos em combate.": "The engine works these effects out, but only when you say in Config that they are active in combat.",
+ "Espera a sua skill principal": "Waits for your main skill",
+ "A skill principal escolhida não pode ser usada com as armas deste conjunto, então o motor não calcula ataque seu e estes bônus não têm onde entrar. Não afeta o minion.": "The chosen main skill cannot be used with the weapons in this set, so the engine works out no attack of yours and these bonuses have nowhere to go. It does not affect the minion.",
+ "Efeito real sem conta": "Real effect, no formula",
+ "O efeito existe no jogo, mas nem o PoB nem este motor têm a conta dele (Glory, explosões ao matar, chão, alcance de banner).": "The effect exists in the game, but neither PoB nor this engine has a formula for it (Glory, explosions on kill, ground effects, banner reach).",
+ "Ligar": "Turn on",
+ "O Warcry Intimidate deixa os inimigos por perto Intimidated por 8 segundos: 10% increased Damage taken, também do seu minion.": "The Intimidate warcry leaves nearby enemies Intimidated for 8 seconds: 10% increased Damage taken, from your minion too.",
+ "Inimigo está Intimidated": "Enemy is Intimidated"
 }

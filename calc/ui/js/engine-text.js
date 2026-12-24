@@ -25,6 +25,8 @@ const EN = [
   [/^(Str|Dex|Int) de base do Squire desconhecid[oa] .*: contado 0; config (\w+)$/, 'Squire base $1 unknown [to be tested in game]: counted as 0; config $2'],
   [/^(Life|Mana) de base do Squire desconhecida .*; config (\w+)$/, 'Squire base $1 unknown [to be tested in game]: $1 not written; config $2'],
   [/^Armour e Evasion de base do Squire desconhecidas.*$/s, 'Squire base Armour and Evasion unknown [to be tested in game]: Armour, Evasion and Energy Shield count only what the gear gives'],
+  [/^Holyflame Link desligada na Config.*$/s, 'Holyflame Link is off in Config (linkedToMinion): the Fire Damage it gives the minion is not counted'],
+  [/^Intimidate do Warcry desligado na Config.*$/s, 'The Warcry Intimidate is off in Config (conditionEnemyIntimidated): the 10% increased Damage taken of the enemy is not counted'],
   [/^Rage do Squire.*$/s, 'Squire Rage (Rage support): how much Rage it keeps is not in the data [to be tested in game]'],
   [/^Infernal Cry do Squire.*$/s, 'Squire Infernal Cry: how many of its hits are empowered is not in the data [to be tested in game]: not applied; config squireInfernalCryUptime (0 to 100)'],
   [/^skill dada pelo item: o Squire não usa.*$/s, 'skill granted by the item: the Squire does not use equipment skills (a rule of the skill)'],

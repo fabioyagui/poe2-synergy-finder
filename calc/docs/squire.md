@@ -397,3 +397,12 @@ Cada teste diz o que anotar. O resultado entra em `build.config` (os parâmetros
 - **Avisos falsos** (`calc-minion/src/tidy.rs`): stats que o Squire já aplicava e `MinionModifier` já entregue ao minion
   saem de `unmodelled`.
 - `squireRage` e `squireInfernalCryUptime` ganharam controle na Config da página; antes só pelo build.json.
+
+## 8. Subjugation e efeitos de ligar, 2026-12-24
+
+- **Subjugation** (Exposure de 2% por 1000 de Armour do jogador, teto 80) sai da parte Buffs para o inimigo e vale para o Squire.
+  Casos `subjugation-*` contra o PoB. Com a Enduring Legacy ela entra sem `bannerPlanted` e com o efeito reduzido do banner:
+  é leitura nossa do texto da skill (o PoB não calcula a Enduring Legacy) [pendente de teste no jogo].
+- **Chefes:** Exposure e Slow têm 50% less efeito em inimigo único (`enemyIsBoss`); o motor não aplicava.
+- **Spirit:** com a Enduring Legacy o motor soma a reserva de cada banner; o stat "Reserves 60 Spirit per socketed Banner skill"
+  não é lido. Na build real dá mais Spirit reservado do que existe: falta o número do painel do jogo.

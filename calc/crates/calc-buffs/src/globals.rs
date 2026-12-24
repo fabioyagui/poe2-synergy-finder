@@ -137,8 +137,16 @@ pub fn buff_list(data: &GameData, skill: &ActiveSkill, actor_level: f64, dist: f
                 }
             }
         }
+        // Debuff no inimigo que depende de quem o põe (Subjugation: `BannerPlanted` e a Armour do jogador): a condição
+        // vira a do efeito, e o "por Armour" lê a saída que `calc_offence::exposure` deixa no inimigo.
+        let owner = if kind.ends_with("Debuff") { from_owner(&mut plain) } else { Owner::default() };
         let converted = match convert(&plain, raw.value, &raw.source, dist) {
-            Converted::Mod(m) => m,
+            Converted::Mod(mut m) => {
+                if let Some(limit) = owner.limit_total {
+                    m.scale = Some(calc_core::Scale { percent_of: None, limit_total: Some(limit) });
+                }
+                m
+            }
             Converted::Data(key, _) => {
                 unmodelled.push((raw.source, format!("{kind} {name}: SkillData {} como efeito global", key.name())));
                 continue;
@@ -155,7 +163,7 @@ pub fn buff_list(data: &GameData, skill: &ActiveSkill, actor_level: f64, dist: f
                 buffs.push(Buff {
                     kind: kind.clone(),
                     name: name.clone(),
-                    cond: text("effectCond"),
+                    cond: text("effectCond").or(owner.cond),
                     enemy_cond: text("effectEnemyCond"),
                     active_skill_buff: raw.from_active,
                     remnant: on("remnant"),
@@ -178,7 +186,35 @@ pub fn buff_list(data: &GameData, skill: &ActiveSkill, actor_level: f64, dist: f
     buffs
 }
 
+/// O que as tags `actor = "player"` de um debuff dizem.
+#[derive(Default)]
+struct Owner {
+    cond: Option<String>,
+    limit_total: Option<f64>,
+}
+
+/// Tira de `m` a `ActorCondition` do jogador (uma só) e troca o `PerStat` de Armour dele por
+/// `calc_offence::OWNER_ARMOUR`. Qualquer outra forma fica como está, e `convert` a recusa com aviso.
+fn from_owner(m: &mut PobMod) -> Owner {
+    let mut owner = Owner::default();
+    let text = |t: &Value, key: &str| t.get(key).and_then(|v| v.as_str()).map(str::to_string);
+    let of_player = |t: &Value, ty: &str| text(t, "type").as_deref() == Some(ty) && text(t, "actor").as_deref() == Some("player");
+    if let Some(i) = m.tags.iter().position(|t| of_player(t, "ActorCondition") && t.get("neg").is_none() && t.get("var").is_some()) {
+        owner.cond = text(&m.tags[i], "var");
+        m.tags.remove(i);
+    }
+    for t in m.tags.iter_mut().filter(|t| of_player(t, "PerStat") && text(t, "stat").as_deref() == Some("Armour")) {
+        let Some(tag) = t.as_object_mut() else { continue };
+        tag.remove("actor");
+        tag.insert("stat".into(), calc_offence::OWNER_ARMOUR.into());
+        if tag.remove("limitTotal").is_some() {
+            owner.limit_total = tag.remove("limit").and_then(|v| v.as_f64());
+        }
+    }
+    owner
+}
+
 /// `modLib.compareModParams`: mesmo nome, tipo, flags e tags.
 pub fn same_params(a: &Mod, b: &Mod) -> bool {
-    a.stat == b.stat && a.kind == b.kind && a.when == b.when && a.per == b.per && a.target == b.target
+    a.stat == b.stat && a.kind == b.kind && a.when == b.when && a.per == b.per && a.scale == b.scale && a.target == b.target
 }

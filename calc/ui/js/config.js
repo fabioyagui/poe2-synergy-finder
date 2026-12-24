@@ -57,6 +57,14 @@ export const CONFIG = [
     ],
   },
   {
+    title: 'Intimidate',
+    when: (b) => (b.skills || []).some((g) => (g.gems || []).some((x) => x.name === 'Intimidate')),
+    note: t('O Warcry Intimidate deixa os inimigos por perto Intimidated por 8 segundos: 10% increased Damage taken, também do seu minion.'),
+    fields: [
+      { key: 'conditionEnemyIntimidated', label: t('Inimigo está Intimidated'), type: 'check' },
+    ],
+  },
+  {
     title: 'EHP',
     closed: true,
     fields: [

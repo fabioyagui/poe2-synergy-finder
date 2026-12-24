@@ -600,6 +600,7 @@ button.un-go:hover { background: var(--gold-soft); }
 .un-lines li { display: flex; align-items: baseline; gap: 8px; padding: 0 12px; border-top: 1px solid var(--line); font-size: 15.5px; }
 .un-line { flex: 1; min-width: 0; padding: 4px 0; text-align: left; color: var(--text); overflow-wrap: anywhere; border-radius: 0; }
 button.un-line:hover { background: none; color: var(--gold); text-decoration: underline; }
+.un-turn { flex: none; padding: 4px 14px; }
 .un-type { flex: none; font-size: 13.5px; color: var(--muted); }
 .un-lines li.un-unused .un-line { color: var(--muted); }
 .jump-flash { animation: jump-flash 1.6s ease-out 1; }

@@ -201,8 +201,7 @@ fn flame_link(env: &Env, skill: &calc_offence::ActiveSkill, out: &mut Plan) -> b
         set.level(skill.level)?.values.get(at).copied()
     };
     let Some((min, max)) = value(LINK_STATS[0]).zip(value(LINK_STATS[1])) else { return false };
-    let on = env.build.config.get("linkedToMinion").is_some_and(|v| v.as_bool() == Some(true) || v.as_f64().is_some_and(|n| n != 0.0));
-    if !on {
+    if !cfg_on(env, "linkedToMinion") {
         return false;
     }
     let percent = set.constant_stats.iter().find(|c| c.id == LINK_STATS[2]).map_or(0.0, |c| c.value);
@@ -211,8 +210,17 @@ fn flame_link(env: &Env, skill: &calc_offence::ActiveSkill, out: &mut Plan) -> b
     }
     true
 }
+/// Opção de ligar da Config.
+fn cfg_on(env: &Env, key: &str) -> bool {
+    env.build.config.get(key).is_some_and(|v| v.as_bool() == Some(true) || v.as_f64().is_some_and(|n| n != 0.0))
+}
+const LINK_MAX: &str = "flame_link_maximum_fire_attack_damage";
+const LINK_OFF: &str = "Holyflame Link desligada na Config (linkedToMinion): o Fire Damage que ela dá ao minion não entra";
+const WARCRY_INTIMIDATE: &str = "warcry_intimidate_for_ms";
+const INTIMIDATE_OFF: &str =
+    "Intimidate do Warcry desligado na Config (conditionEnemyIntimidated): os 10% increased Damage taken do inimigo não entram";
 const LINK_STATS: [&str; 3] =
-    ["flame_link_minimum_fire_attack_damage", "flame_link_maximum_fire_attack_damage", "flame_link_added_fire_attack_damage_from_life_%"];
+    ["flame_link_minimum_fire_attack_damage", LINK_MAX, "flame_link_added_fire_attack_damage_from_life_%"];
 
 const ENDURING_LEGACY_EFFECT: &str = "enduring_legacy_aura_effect_+%_final";
 
@@ -324,7 +332,16 @@ fn plan(env: &Env, actor: ActorId, built: &[Built]) -> Plan {
             for (what_source, what) in &skill.unmodelled {
                 let note = (what_source.clone(), what.clone());
                 // Os dois avisos da montagem que esta parte resolve: efeitos globais e nível dado por support.
-                let handled = what.contains("efeito global") || (legacy.is_some() && what.as_str() == ENDURING_LEGACY_EFFECT) || (linked && LINK_STATS.contains(&what.as_str())) || what.contains("SupportedGemProperty");
+                let switch = match what.as_str() {
+                    LINK_MAX if !linked => Some(LINK_OFF),
+                    WARCRY_INTIMIDATE => Some(INTIMIDATE_OFF),
+                    _ => None,
+                };
+                // Efeito que o motor calcula, mas só com a opção da Config ligada: diz qual opção, em vez dos ids do jogo.
+                if let Some(text) = switch.filter(|t| *t != INTIMIDATE_OFF || !cfg_on(env, "conditionEnemyIntimidated")) {
+                    p.unmodelled.push((what_source.clone(), text.to_string()));
+                }
+                let handled = switch.is_some() || LINK_STATS.contains(&what.as_str()) || what.contains("efeito global") || (legacy.is_some() && what.as_str() == ENDURING_LEGACY_EFFECT) || what.contains("SupportedGemProperty");
                 if !handled && !p.unmodelled.contains(&note) {
                     p.unmodelled.push(note);
                 }

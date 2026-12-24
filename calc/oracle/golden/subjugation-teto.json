@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "bannerPlanted": true,
+   "customMods": "+60000 to Armour\n+500 to Spirit"
+  },
+  "level": 75,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Armour",
+    "value": 60000
+   },
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 500
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "Fireball",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 15,
+      "name": "War Banner",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Subjugation"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Armour": 60000,
+  "AverageDamage": 165.1545,
+  "CombinedDPS": 138.10504546648,
+  "Life": 930,
+  "TotalDPS": 137.62875
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

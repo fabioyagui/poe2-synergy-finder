@@ -777,6 +777,7 @@ impl Module for LateTrigger {
             "EffectiveAttackDodgeChance",
             "MovementSpeedMod",
             "ActionSpeedMod",
+            "Armour",
         ]
     }
     fn writes(&self) -> &'static [&'static str] {
@@ -795,9 +796,23 @@ impl Module for LateTrigger {
     }
     fn run(&self, env: &mut Env, actor: ActorId) {
         let build = env.build.clone();
-        let Some(group) = build.skills.get(build.main.group.max(1) as usize - 1) else { return };
-        let mut skill = build_active_skill(env, actor, group, build.main.part.max(1));
-        if !is_deferred(env, group, &skill) {
+        let armour = crate::exposure::waits_for_armour(env);
+        let Some(group) = build.skills.get(build.main.group.max(1) as usize - 1) else {
+            if armour {
+                crate::exposure::apply(env, actor, &ActiveSkill::default());
+                crate::exposure::ailments(env, actor, &ActiveSkill::default());
+            }
+            return;
+        };
+        let mut skill = if armour {
+            crate::skill::build_main_skill(env, actor, group, build.main.part.max(1))
+        } else {
+            build_active_skill(env, actor, group, build.main.part.max(1))
+        };
+        if armour {
+            crate::exposure::apply(env, actor, &skill);
+            crate::exposure::ailments(env, actor, &skill);
+        } else if !is_deferred(env, group, &skill) {
             return;
         }
         let trigger = resolve(env, actor, &mut skill, true);

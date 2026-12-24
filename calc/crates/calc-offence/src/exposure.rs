@@ -49,6 +49,18 @@ fn plain_query(env: &Env, actor: ActorId) -> Query<'_> {
     }
 }
 
+/// Saída que o inimigo recebe com a Armour do jogador, para os debuffs "por 1000 Armour" dele (Subjugation).
+pub const OWNER_ARMOUR: &str = "Player:Armour";
+
+/// Há Exposure no inimigo que depende da Armour do jogador? No PoB `calcs.defence` roda antes desta conta; aqui a
+/// skill principal espera pelo módulo `offence-trigger`, que roda depois das defesas.
+pub fn waits_for_armour(env: &Env) -> bool {
+    let id = StatId::of(OWNER_ARMOUR);
+    [stat!("FireExposure"), stat!("ColdExposure"), stat!("LightningExposure")]
+        .iter()
+        .any(|s| env.actor(env.enemy).mods.list(*s).iter().any(|m| m.per.as_ref().is_some_and(|p| p.stat == id)))
+}
+
 /// Exposure do inimigo: a maior de cada elemento vira `<Elemento>Resist` negativo no inimigo. Roda uma vez, antes
 /// do cálculo da skill principal. O efeito de Exposure próprio de uma skill (`<Elemento>ExposureEffect` com fonte
 /// `Skill:`) vale para a Exposure que essa skill (ou um support dela) põe: a skill principal já vem montada; as
@@ -61,6 +73,10 @@ pub fn apply(env: &mut Env, player: ActorId, main: &ActiveSkill) {
         v
     };
     let main_sources = sources_of(main);
+    if waits_for_armour(env) {
+        let armour = env.get(player, stat!("Armour")).unwrap_or(0.0);
+        env.set(enemy, StatId::of(OWNER_ARMOUR), armour);
+    }
     // As outras skills ativas do jogador (`env.player.activeSkillList`), montadas só se preciso.
     let mut others: Option<Vec<(Vec<String>, ActiveSkill)>> = None;
     for element in ["Fire", "Cold", "Lightning"] {

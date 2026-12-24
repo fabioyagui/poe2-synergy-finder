@@ -33,6 +33,7 @@ pub use charges::apply_charges;
 // Acréscimo da parte Buffs: quem monta buffs traduz os mods `GlobalEffect` com o mesmo conversor.
 pub use convert::{convert, Converted};
 // Acréscimo da parte Ataque 3: Full DPS (quem roda cada cálculo é `calc_engine::calculate`).
+pub use exposure::OWNER_ARMOUR;
 pub use fulldps::{full_dps, write as write_full_dps, FullDps, FullDpsLine};
 pub use setup::{enemy_level, Boss};
 pub use skill::{additional_actives, 

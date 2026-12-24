@@ -231,6 +231,8 @@ fn merge_stat_set(
     for (stat, value) in instance_stats(data, skill, set, level, quality, actor_level) {
         let map = match stat_map(data, skill, set, stat) {
             Some(m) => m,
+            // Stat sem tradução e com valor 0 não faz nada: não é aviso.
+            None if value == 0.0 => continue,
             None => {
                 out.unmodelled.push((source.to_string(), stat.to_string()));
                 continue;

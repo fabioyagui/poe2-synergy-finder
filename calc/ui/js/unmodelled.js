@@ -4,7 +4,7 @@
 import { t } from './i18n.js';
 import { tell } from './engine-text.js';
 import { h, fill } from './dom.js';
-import { state } from './state.js';
+import { state, hooks } from './state.js';
 import { showView } from './views.js';
 import * as engineHost from './engine.js';
 
@@ -16,6 +16,9 @@ const TYPES = [
   { id: 'text', title: t('Linha de texto não modelada'), note: t('Linha de item, nó ou regra que o motor leu e não calcula.') },
 ];
 TYPES.unshift({ id: 'input', title: t('Falta um número do jogo'), note: t('Estes números do Squire não estão nos dados que o motor lê. O que você medir no painel dele, ponha na Config: a conta passa a usar.') });
+TYPES.unshift({ id: 'switch', title: t('Você pode ligar'), note: t('O motor calcula estes efeitos, mas só quando você diz na Config que eles estão ativos em combate.') });
+TYPES.push({ id: 'idle', title: t('Espera a sua skill principal'), note: t('A skill principal escolhida não pode ser usada com as armas deste conjunto, então o motor não calcula ataque seu e estes bônus não têm onde entrar. Não afeta o minion.') },
+  { id: 'nopob', title: t('Efeito real sem conta'), note: t('O efeito existe no jogo, mas nem o PoB nem este motor têm a conta dele (Glory, explosões ao matar, chão, alcance de banner).') });
 TYPES.push({ id: 'weapon', title: t('Espera a arma do Squire'), note: t('Bônus de ataque do Squire que só entram quando ele tem uma arma.') },
   { id: 'none', title: t('Não muda os números'), note: t('Animação, alcance para andar até o alvo, mira, efeito visual ou regra já seguida. Fica fora da contagem.') });
 const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -52,16 +55,44 @@ const NO_NUMBER = new Set(`use_scaled_contact_offset projectile_uses_contact_pos
   check_for_targets_between_initiator_and_projectile_source projectiles_should_collide_with_flying_monsters command_minion_marker_additional_time_ms minion_aggro_radius_+%
   skill_does_not_pathfind djinn_fire_rune_minimum_target_distance projectiles_fire_at_ground minions_do_not_move_to_skill_target hide_minion_frame link_skills_can_target_minions
   cascade_aftershock_angle_offset_override display_skill_hits_with_both_weapons_when_dual_wielding cannot_cancel_skill_before_contact_point infernal_cry_explosion_delay_ms
-  movement_speed_acceleration_+%_per_second_while_performing_action movement_speed_while_performing_action_locked_duration_% squish_dynamic_minion_effects_levels_if_level_insufficient`.split(/\s+/));
+  movement_speed_acceleration_+%_per_second_while_performing_action movement_speed_while_performing_action_locked_duration_% squish_dynamic_minion_effects_levels_if_level_insufficient
+  curse_apply_as_aura curse_supported_by_blasphemy cultural_standard_limit skill_desired_amount_override base_cultural_banner_spawned_object_limit
+  secondary_skill_triggered_by_primary_skill_of_gem skill_triggered_by_support_which_grants_it triggerable_in_any_set display_skill_deals_secondary_damage
+  display_charge_speed_is_move_speed skill_curses_cannot_apply_to_targets_above_level number_of_marks_allowed_per_type link_grace_period_ms_override
+  warcry_minimum_benefit_if_monster_power_present insulting_cry_max_triggered_shockwaves_per_action active_skill_on_start_gain_pushiness_+ attack_is_melee_override
+  channel_skill_start_animation_duration_override_ms is_mobile_banner replace_off_hand_unarmed_attack_stats_with_shield_wieldable_type shield_charge_extra_distance
+  armour_broken_skill_event_variation damage_cannot_be_reflected number_of_tornados_allowed precise_cursor_targeting_uses_contact_point_height_offset
+  tornado_failled_pull_cooldown_ms tornado_movement_speed_+%_final tornado_pull_interval_ms tornado_pull_strength_% tornado_pushiness
+  cascade_aftershock_spacing_area_%_override sunder_shockwave_limit_per_cascade sunder_wave_max_steps sunder_wave_radius_+_per_step`.split(/\s+/));
+
+/** Efeitos que existem no jogo e que o PoB também não calcula. Lista fechada: o resto continua como stat sem tradução. */
+const NO_POB = new Set(`base_cultural_banner_initial_spawned_object_count cooldown_recovery_modifiers_also_apply_to_repeat_interval
+  active_skill_can_generate_glory_even_if_an_instance_of_this_skill_is_active active_skill_generates_mp_%_glory_per_attack_hit active_skill_requires_X_glory
+  glory_generated_from_unique_monsters_+%_final glory_generation_+%_for_banners skill_glory_gain_per_2_seconds mounted_charge_buff_cultural_banner_cooldown_speed_+%
+  mounted_charge_movement_speed_+% active_block_cannot_be_stunned active_skill_does_not_decay_heavy_stun_during_action active_skill_heavy_stun_decay_after_action_delay_ms
+  cannot_be_empowered_by_warcries support_trigger_shocked_ground_on_mark_activate chance_to_trigger_shocked_ground_on_mark_activated_% marks_avoid_consumption_when_first_activated
+  support_trigger_empowered_fire_explosion_on_kill infernal_cry_explosion_fire_damage_+%_final_per_corpse_power enduring_legacy_banner_area_of_effect_+%_final
+  jagged_ground_enemy_damage_taken_+% tornado_slow_%_at_max_range active_skill_base_elemental_damage_to_deal_per_minute chance_for_exerted_attacks_to_not_reduce_count_%`.split(/\s+/));
+
+/** Opção da Config que liga o efeito, ou null. */
+const switchOf = (what) => (/^buff do .* Standard desligado na Config/.test(what) ? 'standardBuffActive' : (/deslig\w+ na Config \((\w+)\)/.exec(what) || [])[1]) || null;
+
+/** A skill principal do jogador não pode ser usada (arma ou escudo que falta): os bônus dele não têm onde entrar. */
+const isIdle = (list) => list.some((u) => u.source === 'Skill' && /^This skill (requires|cannot)/i.test(u.what));
 
 /** O Squire sem arma não ataca: os bônus de ataque dele são lidos e não têm onde entrar. */
 const isBare = (list) => list.some((u) => /^Squire/.test(u.source || '') && /ator sem arma na mão principal/.test(u.what));
 
 /** As linhas que faltam de verdade: é o que o contador da página mostra. */
-export const missing = (list) => { const bare = isBare(list); return list.filter((u) => typeOf(u, bare) !== 'none'); };
+export const missing = (list) => { const bare = isBare(list), idle = isIdle(list); return list.filter((u) => typeOf(u, bare, idle) !== 'none'); };
 
-function typeOf(u, bare = false) {
+function typeOf(u, bare = false, idle = false) {
   const what = u.what;
+  if (switchOf(what)) return 'switch';
+  if (NO_POB.has(what)) return 'nopob';
+  // O efeito global já é aplicado pela parte Buffs; a montagem da skill só repete a marca.
+  if (/efeito global (Condition:CanArmourBreak|Condition:CanGainRage|UsesWarcryPower) \(buff\/debuff\)$/.test(what)) return 'none';
+  if (idle && ((/^lido e não usado: /.test(what) && !/^Squire/.test(u.source || '')) || u.source === 'Skill')) return 'idle';
   if (NO_NUMBER.has(what) || /^skill dada pelo item: o Squire não usa|^atributos por gem encaixada: supports contados|^gem no nível \d+: lido como total/.test(what)) return 'none';
   if (/config squire\w+/.test(what)) return 'input';
   if (/^lido e não usado \[minion Squire\]/.test(what)) {
@@ -142,8 +173,8 @@ const GROUPS = [
 /** Desenha a seção em `box`. */
 export function drawUnmodelled(box, list) {
   const redraw = () => drawUnmodelled(box, list);
-  const bare = isBare(list);
-  const rows = list.map((u) => ({ u, type: typeOf(u, bare), origin: originOf(u) })).map((r) => (r.type === 'input' ? { ...r, origin: { group: 'minions', key: 'squire-config', label: t('Squire: números da Config'), hint: t('Abrir Config'), go: () => go.section('secConfig') } } : r));
+  const bare = isBare(list), idle = isIdle(list);
+  const rows = list.map((u) => ({ u, type: typeOf(u, bare, idle), origin: originOf(u) })).map((r) => (r.type === 'input' ? { ...r, origin: { group: 'minions', key: 'squire-config', label: t('Squire: números da Config'), hint: t('Abrir Config'), go: () => go.section('secConfig') } } : r));
   const count = (id) => rows.filter((r) => r.type === id).length;
   if (filter !== 'all' && !count(filter)) filter = 'all';
   const shown = filter === 'all' ? rows.filter((r) => r.type !== 'none') : rows.filter((r) => r.type === filter);
@@ -175,6 +206,7 @@ export function drawUnmodelled(box, list) {
           origin.go
             ? h('button', { type: 'button', class: 'ghost un-line', title: origin.hint, onclick: origin.go }, r.type === 'skillstat' ? h('code', {}, r.u.what) : tell(r.u.what))
             : h('span', { class: 'un-line' }, tell(r.u.what)),
+          r.type === 'switch' ? h('button', { type: 'button', class: 'un-turn', onclick: () => { state.build.config[switchOf(r.u.what)] = true; hooks.changed(); } }, t('Ligar')) : null,
           filter === 'all' ? h('small', { class: 'un-type' }, TYPE_BY_ID[r.type].title.toLowerCase()) : null))))));
   };
 

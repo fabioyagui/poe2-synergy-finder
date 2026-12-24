@@ -128,6 +128,10 @@ impl Module for Inherent {
             for v in [500.0, if kind == Boss::Boss { 213.0 } else { 838.0 }] {
                 env.add_mod(enemy, Mod::new(stat!("PoiseThreshold"), ModKind::More, v, "Config"));
             }
+            // "MonsterUnique14" e vizinhos: metade do efeito de Exposure e de Slow (a parte da curse está em `calc-buffs`).
+            for halved in [stat!("ExposureEffectOnSelf"), stat!("SlowEffectOnSelf")] {
+                env.add_mod(enemy, Mod::new(halved, ModKind::More, -50.0, "Unique"));
+            }
         } else if env.build.config.get("conditionEnemyRareOrUnique").and_then(|v| v.as_bool()) == Some(true) {
             env.actor_mut(enemy).conditions.insert(stat!("RareOrUnique"));
         }
@@ -233,6 +237,9 @@ impl Module for MainSkill {
         let group = match main_group(&build) {
             Some(g) => g,
             None => {
+                if crate::exposure::waits_for_armour(env) {
+                    return;
+                }
                 // Sem skill do jogador (só um companion): o Shock e o Chill da config valem mesmo assim.
                 crate::exposure::ailments(env, actor, &crate::skill::ActiveSkill::default());
                 return;
@@ -268,6 +275,12 @@ impl Module for MainSkill {
         // CalcPerform.lua, "calculate Gem Level of MainSkill".
         if let Some(level) = skill.gem_level {
             env.set(actor, stat!("GemLevel"), level);
+        }
+        if crate::exposure::waits_for_armour(env) {
+            // Exposure pela Armour do jogador: `offence-trigger` termina daqui depois das defesas. As cargas ficam
+            // prontas antes, porque as defesas as leem.
+            crate::charges::apply_charges(env, actor, Some(&skill));
+            return;
         }
         // Exposure do inimigo (CalcPerform.lua, antes de calcs.offence).
         crate::exposure::apply(env, actor, &skill);

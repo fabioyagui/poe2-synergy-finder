@@ -1,0 +1,664 @@
+[
+ {
+  "name": "subjugation-plantado",
+  "nota": "Subjugation: 2% de Exposure por 1000 de Armour do jogador, banner plantado; War Banner 15",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit",
+    "bannerPlanted": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-sem-plantar",
+  "nota": "sem bannerPlanted o PoB não aplica",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit"
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-dois-banners",
+  "nota": "dois banners com o mesmo support: vale a maior Exposure, não a soma",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Defiance Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit",
+    "bannerPlanted": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-pouca-armour",
+  "nota": "menos de 1000 de Armour: nada",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+700 to Armour\n+500 to Spirit",
+    "bannerPlanted": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 700,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-teto",
+  "nota": "acima do teto de 80 (limitTotal)",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+60000 to Armour\n+500 to Spirit",
+    "bannerPlanted": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 60000,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-efeito-de-aura",
+  "nota": "com 50% increased effect of Auras: a escala do efeito (2 vira 3 por 1000)",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit\n50% increased Aura Effect",
+    "bannerPlanted": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    },
+    {
+     "stat": "AuraEffect",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-e-exposure-da-config",
+  "nota": "Exposure de fogo da config (20) e a do banner: a maior",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+16300 to Armour\n+500 to Spirit",
+    "bannerPlanted": true,
+    "conditionEnemyFireExposure": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 16300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-inimigo-normal",
+  "nota": "inimigo comum: Exposure inteira (sem os 50% less do chefe)",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit",
+    "bannerPlanted": true,
+    "enemyIsBoss": "None"
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "subjugation-dois-banners-normal",
+  "nota": "dois banners, inimigo comum",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Defiance Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit",
+    "bannerPlanted": true,
+    "enemyIsBoss": "None"
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "exposure-da-config-chefe",
+  "nota": "Exposure de fogo da config contra Pinnacle: metade do efeito",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit",
+    "conditionEnemyFireExposure": true
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ },
+ {
+  "name": "exposure-da-config-normal",
+  "nota": "Exposure de fogo da config contra inimigo comum",
+  "build": {
+   "class": "Sorceress",
+   "level": 75,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 15,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "War Banner",
+       "level": 15,
+       "quality": 0
+      },
+      {
+       "name": "Subjugation",
+       "level": 1
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "+9300 to Armour\n+500 to Spirit",
+    "conditionEnemyFireExposure": true,
+    "enemyIsBoss": "None"
+   },
+   "mods": [
+    {
+     "stat": "Armour",
+     "kind": "base",
+     "value": 9300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 500,
+     "source": "Custom"
+    }
+   ]
+  },
+  "fields": [
+   "Armour",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "Life"
+  ]
+ }
+]
