@@ -83,8 +83,21 @@ export function fromPobFile(text) {
   if (!c) throw new Error(t('Este não é o arquivo poe_api_response.json do PoB.'));
   const items = (c.squire || []).map((i) => ({ slot: API_SLOT[String(i.inventoryId).replace('MercenaryCompanion', '')], text: itemText(i) })).filter((i) => i.slot);
   if (!items.length) throw new Error(t('O personagem deste arquivo não tem equipamento de Squire.'));
-  return { items, level: c.level };
+  return { items, level: c.level, cls: String(c.class || '').replace(/\d+$/, ''), saved: data.saved };
 }
+
+/** Na versão local, o serve.py lê o arquivo do PoB sozinho. Fora dela (site público), null. */
+export async function fromLocal() {
+  if (!['localhost', '127.0.0.1'].includes(location.hostname)) return null;
+  try {
+    const r = await fetch('/local/squire');
+    const data = r.ok ? await r.json() : null;
+    return data && fromPobFile(JSON.stringify(data));
+  } catch { return null; }
+}
+
+/** Quando o PoB gravou o arquivo, no formato da pessoa. */
+export const savedAt = (kit) => new Date(kit.saved).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
 
 /** Campo de arquivo (escolher ou arrastar). `onKit({ items, level })` recebe as peças; o arquivo não sai do navegador. */
 export function filePicker(onKit) {
@@ -125,7 +138,10 @@ export function kitBar(c, done) {
   return h('div', { class: 'kit' },
     h('div', { class: 'actions' },
       last ? h('button', { type: 'button', class: 'primary', onclick: () => wear(last) }, t`Usar o último equipamento (${last.length} peças)`) : null,
-      h('button', { type: 'button', class: c.items.length || last ? '' : 'primary', onclick: () => { file.el.hidden = !file.el.hidden; } }, t('Ler do arquivo do PoB')),
+      h('button', { type: 'button', class: c.items.length || last ? '' : 'primary', onclick: async () => {
+        const local = await fromLocal();
+        if (local) put(local.items); else file.el.hidden = !file.el.hidden;
+      } }, t('Ler do arquivo do PoB')),
       h('button', { type: 'button', onclick: () => { box.hidden = !box.hidden; if (!box.hidden) area.focus(); } }, t('Colar várias peças')),
       c.items.length ? h('button', { type: 'button', onclick: async () => {
         const text = toText(c.items);

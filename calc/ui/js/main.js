@@ -740,9 +740,13 @@ async function importFromPob(text) {
     }
     // Sem Squire equipado na página, vale o último que este navegador guardou.
     const sameChar = kept && r.build.class === state.build.class && r.build.ascendancy === state.build.ascendancy;
-    const last = importKit ? importKit.items : sameChar ? kept : (!forB && !kept && squireKit.recall()) || [];
+    // Um arquivo escolhido vale mais; senão, na versão local, o que o PoB já baixou, se for da mesma classe.
+    const local = importKit || forB ? null : await squireKit.fromLocal();
+    const fromPob = importKit || (local && local.cls === r.build.class ? local : null);
+    const last = fromPob ? fromPob.items : sameChar ? kept : (!forB && !kept && squireKit.recall()) || [];
     r.build.companions = [...(r.build.companions || []), { skill: 'Summon Squire', level: summon.level, quality: summon.quality || 0, skills: groups, items: JSON.parse(JSON.stringify(last)) }];
-    if (importKit) warnings.push(t`Summon Squire: equipamento lido do arquivo do PoB (${last.length} peças, personagem nível ${importKit.level}).`);
+    if (fromPob?.saved) warnings.push(t`Summon Squire: equipamento da última importação da conta no seu PoB (${squireKit.savedAt(fromPob)}, personagem nível ${fromPob.level}). Trocou alguma peça? Importe o personagem no PoB e importe aqui de novo.`);
+    else if (fromPob) warnings.push(t`Summon Squire: equipamento lido do arquivo do PoB (${last.length} peças, personagem nível ${fromPob.level}).`);
     else warnings.push(!sameChar && last.length
       ? t('Summon Squire: skills lidas do código; o código não traz o equipamento dele, então entrou o último usado neste navegador (confira na seção Companions).')
       : sameChar
