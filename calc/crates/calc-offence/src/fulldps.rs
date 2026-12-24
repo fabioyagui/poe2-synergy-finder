@@ -201,39 +201,42 @@ pub fn full_dps(main: &Env, mut run: impl FnMut(Build) -> Result<Env, String>) -
             continue;
         }
         let is_main = entry.group == build.main.group.max(1);
-        let part = entry.part.unwrap_or(if is_main { build.main.part } else { 1 }).max(1);
-        let name = actives[0].clone();
-        let h = if is_main && part == build.main.part.max(1) {
-            if minion_skill(main) {
-                missing.push(format!("grupo {} ({name}): dano de minion não somado ao Full DPS", entry.group));
-                continue;
-            }
-            harvest(main)
-        } else {
-            let mut other = build.clone();
-            other.main = calc_core::MainSkill { group: entry.group, part };
-            other.full_dps.clear();
-            match run(other) {
-                Ok(env) => {
-                    if minion_skill(&env) {
-                        missing.push(format!("grupo {} ({name}): dano de minion não somado ao Full DPS", entry.group));
-                        continue;
-                    }
-                    for u in &env.unmodelled {
-                        // Só o que é da skill daquele cálculo: o resto já está nos avisos do cálculo principal.
-                        if !main.unmodelled.iter().any(|m| m.source == u.source && m.what == u.what) {
-                            notes.push((u.source.clone(), format!("Full DPS, grupo {}: {}", entry.group, u.what)));
-                        }
-                    }
-                    harvest(&env)
-                }
-                Err(e) => {
-                    missing.push(format!("grupo {} ({name}): {e}", entry.group));
+        let chosen = entry.part.unwrap_or(if is_main { build.main.part } else { 1 }).max(1);
+        // Cada skill ativa da gem é uma skill da lista do PoB (a colocação e o tiro de uma balista): a escolhida vai
+        // com a parte pedida, as outras com o primeiro statSet.
+        for (name, part) in gem_parts(main, &actives[0], chosen) {
+            let h = if is_main && part == build.main.part.max(1) {
+                if minion_skill(main) {
+                    missing.push(format!("grupo {} ({name}): dano de minion não somado ao Full DPS", entry.group));
                     continue;
                 }
-            }
-        };
-        harvested.push((name, entry.count.max(1), h));
+                harvest(main)
+            } else {
+                let mut other = build.clone();
+                other.main = calc_core::MainSkill { group: entry.group, part };
+                other.full_dps.clear();
+                match run(other) {
+                    Ok(env) => {
+                        if minion_skill(&env) {
+                            missing.push(format!("grupo {} ({name}): dano de minion não somado ao Full DPS", entry.group));
+                            continue;
+                        }
+                        for u in &env.unmodelled {
+                            // Só o que é da skill daquele cálculo: o resto já está nos avisos do cálculo principal.
+                            if !main.unmodelled.iter().any(|m| m.source == u.source && m.what == u.what) {
+                                notes.push((u.source.clone(), format!("Full DPS, grupo {}: {}", entry.group, u.what)));
+                            }
+                        }
+                        harvest(&env)
+                    }
+                    Err(e) => {
+                        missing.push(format!("grupo {} ({name}): {e}", entry.group));
+                        continue;
+                    }
+                }
+            };
+            harvested.push((name, entry.count.max(1), h));
+        }
     }
     let cap = crate::db::misc(main, "DotDpsCap", 35791394.0);
     let mut out = merge(&harvested, cap);
@@ -258,6 +261,24 @@ pub fn write(env: &mut Env, full: FullDps) {
     let out = &mut env.actor_mut(player).output;
     out.insert(stat!("FullDPS"), full.combined);
     out.insert(stat!("FullDotDPS"), full.total_dot);
+}
+
+/// (nome, parte) de cada skill ativa da gem, na ordem do PoB.
+fn gem_parts(env: &Env, gem: &str, chosen: u32) -> Vec<(String, u32)> {
+    let effect = env.data.skill(gem).map(|s| s.id.clone()).or_else(|| {
+        let named = env.data.skills.gems_named(gem);
+        named.iter().map(|g| &g.granted_effect_id).find(|id| env.data.skill(id).is_some_and(|s| !s.support)).cloned()
+    });
+    let actives = effect.map_or(Vec::new(), |id| calc_core::gem_actives(&env.data, gem, &id));
+    let Some((_, _, chosen_at)) = calc_core::resolve_part(&actives, chosen) else { return vec![(gem.to_string(), chosen)] };
+    let mut before = 0;
+    let mut out = Vec::new();
+    for (i, s) in actives.iter().enumerate() {
+        let part = if before == chosen_at { chosen } else { before as u32 + 1 };
+        out.push((if i == 0 { gem.to_string() } else { s.name.clone() }, part));
+        before += s.stat_sets.len().max(1);
+    }
+    out
 }
 
 /// Nomes das gems de skill ativa ligadas do grupo.

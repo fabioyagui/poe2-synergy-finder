@@ -1,0 +1,44 @@
+/* Farm > Minha build. Prefixo ft-. Uma lista por veredito; o motivo na linha, as provas ao abrir. */
+.ft-root { max-width: 1320px; padding: 18px 24px 40px; font-size: 16.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.ft-root.is-old { opacity: .6; }
+.ft-root small { font-size: 15px; color: var(--muted); }
+.ft-root .ft-head h2 { margin-bottom: 4px; font-size: 27px; }
+.ft-note { max-width: 110ch; margin-top: 6px; font-size: 15.5px; color: var(--muted); }
+
+.ft-is-ok { --ft: var(--up); } .ft-is-near { --ft: var(--warn); } .ft-is-bad { --ft: var(--down); } .ft-is-unknown { --ft: var(--int); } .ft-is-free { --ft: var(--gold); }
+.ft-mark { flex: none; width: 18px; font-weight: 700; text-align: center; color: var(--ft); }
+.ft-tiers { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 14px 0 12px; }
+.ft-tiers li { display: flex; gap: 6px; } .ft-tiers small { display: block; color: var(--ft); }
+
+.ft-group { margin-top: 26px; }
+.ft-root .ft-group > h3 { display: flex; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #4a3c28; font-size: 20px; color: var(--ft); }
+.ft-list > li { border-bottom: 1px solid #2f281f; }
+.ft-list summary { display: grid; grid-template-columns: 40px minmax(180px, 300px) minmax(0, 1fr) 14px; gap: 4px 16px; align-items: start; padding: 11px 8px; cursor: pointer; list-style: none; }
+.ft-list summary::-webkit-details-marker { display: none; }
+.ft-list summary::after { content: ""; grid-column: -2; grid-row: 1; width: 8px; height: 8px; margin-top: 6px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ft-list details[open] > summary::after { transform: rotate(225deg); margin-top: 10px; }
+.ft-list summary:hover { background: rgb(223 184 104 / 7%); }
+.ft-common { margin: 10px 0 4px; padding: 10px 14px; border-left: 3px solid var(--ft); background: rgb(0 0 0 / 30%); font-size: 17.5px; }
+.ft-common strong { font-weight: 400; color: var(--gold-hi); } .ft-common .ft-fix { display: block; }
+.ft-icon { width: 40px; height: 40px; object-fit: contain; }
+.ft-letter { display: grid; place-items: center; border: 1px solid #4a3c28; background: #0a0806; color: var(--muted); font: 400 20px/1 var(--serif); }
+.ft-name, .ft-why { display: grid; gap: 3px; min-width: 0; grid-row: 1; }
+.ft-name { grid-column: 2; } .ft-why { grid-column: 3; }
+.ft-name strong { font-weight: 400; color: var(--gold-hi); } .ft-why strong { font-weight: 400; color: var(--gold); }
+.ft-rate b { font-weight: 400; color: var(--up); } .ft-rate small { display: block; } .ft-root .ft-own { color: var(--gold); }
+
+.ft-more { padding: 4px 8px 18px 64px; }
+.ft-proofs li { display: flex; gap: 8px; padding: 5px 0; } .ft-proofs small { display: block; }
+.ft-proofs strong, .ft-test strong { font-weight: 400; color: var(--gold); }
+.ft-test { max-width: 85ch; margin-top: 8px; padding-left: 26px; }
+.ft-start { margin-top: 12px; padding-left: 26px; }
+.ft-start li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; max-width: 760px; padding: 4px 0; }
+.ft-start button { font-size: 15.5px; }
+.ft-empty { max-width: 62ch; padding: 36px 0; } .ft-empty p { margin-bottom: 16px; }
+
+@media (max-width: 760px) {
+  .ft-root { padding: 14px 14px 32px; }
+  .ft-list summary { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 6px 12px; padding: 11px 2px; }
+  .ft-why { grid-row: 2; grid-column: 1 / -1; }
+  .ft-more { padding: 4px 2px 18px; } .ft-test, .ft-start { padding-left: 0; }
+}

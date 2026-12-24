@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Spell Totem",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 150.965,
+  "AverageHit": 150.965,
+  "ChaosHitAverage": 0,
+  "ColdHitAverage": 0,
+  "CombinedDPS": 102.93068181818,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "FireHitAverage": 0,
+  "HitChance": 100,
+  "LightningHitAverage": 138.5,
+  "ManaCost": 44,
+  "ManaPerSecondCost": 73.333333333333,
+  "PhysicalHitAverage": 0,
+  "ProjectileCount": 1,
+  "Speed": 0.68181818181818,
+  "TotalDPS": 102.93068181818,
+  "TotalDotDPS": 0,
+  "TotemArmour": 0,
+  "TotemBlockChance": 0,
+  "TotemDuration": 0,
+  "TotemDurationMod": 1,
+  "TotemEnergyShield": 0,
+  "TotemLife": 83,
+  "TotemLifeMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

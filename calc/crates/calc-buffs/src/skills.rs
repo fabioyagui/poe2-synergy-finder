@@ -243,8 +243,7 @@ pub fn active_skills(env: &mut Env, actor: ActorId) -> Vec<Built> {
             match (data.skill(&gem.name), gem_data) {
                 (Some(s), _) => ids.push(&s.id),
                 (None, Some(g)) => {
-                    ids.push(&g.granted_effect_id);
-                    ids.extend(g.additional_granted_effect_ids.iter().map(|s| s.as_str()));
+                    ids.extend(g.granted_effects());
                 }
                 (None, None) => {
                     env.note_unmodelled("Skill", &format!("gem desconhecida: {}", gem.name));
@@ -260,6 +259,13 @@ pub fn active_skills(env: &mut Env, actor: ActorId) -> Vec<Built> {
             }
         }
         let first_active_gem = actives.first().map(|a| a.from_gem);
+        // A parte escolhida vale para a primeira gem ativa do grupo principal, e diz qual skill dela é a medida.
+        let measured: Option<(String, u32)> = first_active_gem.and_then(|index| {
+            let name = &group.gems[index].name;
+            let effect = data.skill(name).map(|s| s.id.as_str()).or_else(|| gem_named(&data, name, weapon.as_deref()).map(|g| g.granted_effect_id.as_str()))?;
+            let (skill, set, _) = calc_offence::resolve_part(&calc_offence::gem_actives(&data, name, effect), group.part)?;
+            Some((skill.id.clone(), set as u32 + 1))
+        });
         let mut built: Vec<(Built, usize)> = Vec::new();
         for active in &actives {
             let mut gems = vec![Gem { name: active.skill.id.clone(), level: active.gem.level, quality: active.gem.quality, enabled: true }];
@@ -270,8 +276,8 @@ pub fn active_skills(env: &mut Env, actor: ActorId) -> Vec<Built> {
                 enabled: true,
             }));
             let synthetic = SkillGroup { gems, enabled: true, slot: group.slot.clone(), source: None };
-            // A parte (statSet) escolhida vale para a primeira gem ativa do grupo principal.
-            let part = if Some(active.from_gem) == first_active_gem && active.skill.id == actives[0].skill.id { group.part } else { 1 };
+            let chosen = measured.as_ref().filter(|(id, _)| Some(active.from_gem) == first_active_gem && active.skill.id == *id);
+            let part = chosen.map_or(1, |(_, set)| *set);
             let mut skill = build_active_skill(env, actor, &synthetic, part);
             // "Apply gem/quality modifiers from support gems" (`getSourceGemPropertyInfo`, CalcActiveSkill.lua): os
             // supports que aceitaram a skill somam nível e qualidade à gem ativa; a skill é remontada com eles.
@@ -291,7 +297,7 @@ pub fn active_skills(env: &mut Env, actor: ActorId) -> Vec<Built> {
                     slot: group.slot.clone(),
                     source: group.source.clone(),
                     meta_instances: 0,
-                    main: group.main && Some(active.from_gem) == first_active_gem && active.skill.id == actives[0].skill.id,
+                    main: group.main && chosen.is_some(),
                     group: group.index,
                 },
                 active.from_gem,

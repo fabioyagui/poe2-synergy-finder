@@ -282,6 +282,18 @@ impl ModDb {
             .collect()
     }
 
+    /// `ModList:ReplaceMod` do PoB: troca o primeiro modificador sem condição de mesmo stat, tipo e fonte; sem ele, soma
+    /// um novo.
+    pub fn replace(&mut self, m: Mod) {
+        let same = self.by_stat.get_mut(&m.stat).and_then(|s| {
+            s.mods.iter_mut().find(|o| o.kind == m.kind && o.target == m.target && o.source == m.source && o.when.is_empty())
+        });
+        match same {
+            Some(old) => *old = m,
+            None => self.add(m),
+        }
+    }
+
     pub fn extend(&mut self, mods: impl IntoIterator<Item = Mod>) {
         for m in mods {
             self.add(m);

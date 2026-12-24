@@ -3,7 +3,7 @@
 // Desligada, a página não procura ninguém. Mudar a build pede uma segunda permissão.
 import { h, fill } from '../../js/dom.js';
 import { lang } from '../../js/i18n.js';
-import { state, hooks, engineBuild, normalise, describe } from '../../js/state.js';
+import { state, hooks, engineBuild, normalise, describe, suggestedPart } from '../../js/state.js';
 import { TREE_FIELDS, TREE_MINION_FIELDS } from '../../js/main-fields.js';
 import { loadIndex, gemOf } from '../../js/skills.js';
 import * as engineHost from '../../js/engine.js';
@@ -98,8 +98,8 @@ async function changed(changes) {
       need(g.gems[c.gem - 1], `there is no gem ${c.gem} in this group`);
       did.push(`removed ${g.gems.splice(c.gem - 1, 1)[0].name}`);
     } else if (c.op === 'set_main') {
-      build.main = { group: c.group, part: c.part || 1 };
-      did.push(`main skill: group ${c.group}, part ${c.part || 1}`);
+      build.main = { group: c.group, part: c.part || suggestedPart(c.group - 1) };
+      did.push(`main skill: group ${c.group}, part ${build.main.part}`);
     } else if (c.op === 'set_level') {
       build.level = c.level;
       did.push(`level ${c.level}`);

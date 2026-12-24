@@ -453,7 +453,10 @@ fn main_skill_minion(env: &mut Env) {
     // Stats da skill que invoca e dos supports dela (`addMinionModifiers` sobre o `skillModList`): o que é para o
     // minion vai para ele; o limite dá a quantidade (somada ao que o dono tiver no mesmo limite quando o minion for
     // calculado: `pools::Ready`).
-    let part = build.main.part.max(1) as usize - 1;
+    let gem = build.skills.get(sm.group as usize - 1).and_then(|g| g.gems.first()).map_or("", |g| g.name.as_str());
+    let part = calc_offence::resolve_part(&calc_offence::gem_actives(&data, gem, &skill.id), build.main.part)
+        .filter(|(s, _, _)| s.id == skill.id)
+        .map_or(0, |(_, set, _)| set);
     let limit = monster.limit.as_deref().map(StatId::of);
     let mut count = 0.0;
     let mut stats: Vec<(String, String, f64, Option<&calc_core::SkillStatMap>)> = Vec::new();

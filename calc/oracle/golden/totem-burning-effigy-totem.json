@@ -1,0 +1,52 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Burning Effigy",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "AverageHit": 0,
+  "ChaosHitAverage": 0,
+  "ColdHitAverage": 0,
+  "CombinedDPS": 0,
+  "CritChance": 0,
+  "CritMultiplier": 2,
+  "FireHitAverage": 0,
+  "HitChance": 100,
+  "LightningHitAverage": 0,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "PhysicalHitAverage": 0,
+  "Speed": 1,
+  "TotalDPS": 0,
+  "TotalDotDPS": 0,
+  "TotemArmour": 0,
+  "TotemBlockChance": 0,
+  "TotemDuration": 8.019,
+  "TotemDurationMod": 1,
+  "TotemEnergyShield": 0,
+  "TotemLife": 1417,
+  "TotemLifeMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fragmentation Rounds",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 1.83744,
+  "BoltCount": 1,
+  "ChanceToNotConsumeAmmo": 0,
+  "ChanceToReloadInstantly": 0,
+  "CombinedDPS": 1.2457220338983,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "EffectiveBoltCount": 1,
+  "EffectiveReloadTime": 0.85,
+  "FiringRate": 1.6,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 10,
+  "ReloadRate": 1.1764705882353,
+  "ReloadTime": 0.85,
+  "Speed": 0.67796610169492,
+  "TotalDPS": 1.2457220338983,
+  "TotalDotDPS": 0,
+  "TotalFiringTime": 0.625,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

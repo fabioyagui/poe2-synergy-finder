@@ -4,7 +4,7 @@ import { h, fill, num, $ } from './dom.js';
 import { t } from './i18n.js';
 import { GAME_ART } from './site.js';
 import { glyph } from './glyphs.js';
-import { state, hooks, engineBuild } from './state.js';
+import { state, hooks, engineBuild, suggestedPart } from './state.js';
 import { fetchIndex } from './engine.js';
 import { showView } from './views.js';
 import { FIELDS, GROUP_NAMES, bareSquire, bestGroup, judge } from './medal-rules.js';
@@ -112,7 +112,7 @@ function measured(better) {
   if (!state.build.skills.length) return null;
   return h('p', { class: 'medals-skill' }, t`Dano medido: ${skillName(main)}.`,
     better ? [' ', t`${skillName(better.group)} rende mais: ${num(Math.round(better.dps))} de DPS contra ${num(Math.round(better.current))}.`, ' ',
-      h('button', { type: 'button', onclick: () => { state.build.main = { group: better.group, part: 1 }; hooks.redrawEditors(); hooks.changed(); } }, t`Usar como principal`)] : null);
+      h('button', { type: 'button', onclick: () => { state.build.main = { group: better.group, part: suggestedPart(better.group - 1) }; hooks.redrawEditors(); hooks.changed(); } }, t`Usar como principal`)] : null);
 }
 
 const OPEN = 'calc-ui:medals-open';
@@ -175,7 +175,7 @@ export function refresh(visible) {
       const engine = hooks.engine();
       if (!engine || key !== JSON.stringify(engineBuild())) return;
       const run = (config) => JSON.parse(engine.preview(JSON.stringify({ ...build, config: { ...build.config, ...config } }), FIELDS));
-      last = { key, results: judge(build, run, tables), better: bestGroup(build, (b) => JSON.parse(engine.preview(JSON.stringify(b), 'CombinedDPS,TotalDPS,PackTotalDPS'))) };
+      last = { key, results: judge(build, run, tables), better: bestGroup(build, (b) => JSON.parse(engine.preview(JSON.stringify(b), 'CombinedDPS,TotalDPS,PackTotalDPS')), suggestedPart) };
       hide(true);
       draw(root, last.results, last.better);
     } catch (e) {

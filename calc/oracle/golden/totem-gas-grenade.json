@@ -1,0 +1,49 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Gas Grenade",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 18,
+  "AverageDamage": 3.67488,
+  "CombinedDPS": 1.22496,
+  "Cooldown": 3,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "HitChance": 88,
+  "ManaCost": 53,
+  "ManaPerSecondCost": 17.666666666667,
+  "ProjectileCount": 1,
+  "Speed": 0.33333333333333,
+  "TotalDPS": 1.22496,
+  "TotalDotDPS": 0,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

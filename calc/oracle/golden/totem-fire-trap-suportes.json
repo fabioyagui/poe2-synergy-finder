@@ -1,0 +1,57 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n40% increased Trap Damage\n20% increased Trap Throwing Speed\n30% increased Cooldown Recovery Rate"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fire Trap",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Calculated Traps",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Fire Mastery",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 24,
+  "AverageDamage": 20.63054,
+  "CombinedDPS": 20.63054,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "HitChance": 86,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "Speed": 1.65,
+  "TotalDPS": 34.040391,
+  "TotalDotDPS": 2.6730495171042,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

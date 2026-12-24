@@ -693,7 +693,7 @@ addView({ id: 'gabarito', show: (el) => showGabarito(el) });
 addView(synergyView);
 
 /** Módulos opcionais: cada nome é uma pasta em ui/modules/. Para tirar um, apague a pasta e o nome daqui. */
-const MODULES = ['dummy', 'farm', 'ai'];
+const MODULES = ['dummy', 'craft', 'farm', 'ai'];
 for (const name of MODULES) {
   try { addView((await import(`../modules/${name}/index.js`)).default); } catch (e) { console.warn(`módulo ${name} fora:`, e); }
 }

@@ -1,0 +1,62 @@
+{
+ "build": {
+  "class": "Sorceress",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 80
+  },
+  "items": [
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n+800 to maximum Mana"
+   }
+  ],
+  "level": 80,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Arc",
+      "quality": 0
+     }
+    ]
+   },
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Archmage",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 217.455,
+  "AverageHit": 217.455,
+  "ChaosHitAverage": 0,
+  "ColdHitAverage": 0,
+  "CombinedDPS": 197.68636363636,
+  "CritChance": 9,
+  "CritMultiplier": 2,
+  "FireHitAverage": 0,
+  "HitChance": 100,
+  "LightningHitAverage": 199.5,
+  "ManaCost": 124,
+  "ManaPerSecondCost": 112.72727272727,
+  "PhysicalHitAverage": 0,
+  "ProjectileCount": 1,
+  "Speed": 0.90909090909091,
+  "TotalDPS": 197.68636363636,
+  "TotalDotDPS": 0,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

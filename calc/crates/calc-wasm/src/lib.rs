@@ -287,8 +287,7 @@ impl Session {
         let mut others: Vec<calc_offence::ActiveSkill> = Vec::new();
         for g in group.gems.iter().filter(|g| g.enabled && group.enabled) {
             let Some(s) = lookup(&g.name).filter(|s| !s.support) else { continue };
-            let ids = std::iter::once(s).chain(calc_offence::additional_actives(data, &g.name, &s.id));
-            for s in ids.filter(|s| s.id != active.id) {
+            for s in calc_offence::gem_actives(data, &g.name, &s.id).into_iter().filter(|s| s.id != active.id) {
                 let mut alone = group.clone();
                 alone.gems.retain(|x| lookup(&x.name).is_some_and(|x| x.support));
                 alone.gems.insert(0, Gem { name: s.id.clone(), ..g.clone() });
@@ -298,15 +297,22 @@ impl Session {
         let first_gem = group.gems.iter().filter(|g| g.enabled).find_map(|g| lookup(&g.name).filter(|s| !s.support).map(|s| (g, s)));
         let parts: Vec<String> = first_gem
             .map(|(g, s)| {
-                let extra = calc_offence::additional_actives(data, &g.name, &s.id);
+                let actives = calc_offence::gem_actives(data, &g.name, &s.id);
                 let label = |s: &calc_engine::calc_core::Skill, l: &str| if l.is_empty() || l == s.name { s.name.clone() } else { format!("{}: {l}", s.name) };
-                let mut out: Vec<String> = s.stat_sets.iter().map(|x| x.label.clone()).collect();
-                for e in extra {
+                let mut out: Vec<String> = actives[0].stat_sets.iter().map(|x| x.label.clone()).collect();
+                for e in &actives[1..] {
                     out.extend(e.stat_sets.iter().map(|x| label(e, &x.label)));
                 }
                 out
             })
             .unwrap_or_default();
+        // Totem cuja colocação é uma skill à parte (Siege Ballista): a parte 1, como no PoB, não tem dano; o dano começa
+        // na skill seguinte.
+        let suggested_part = first_gem.map_or(1, |(g, s)| {
+            let actives = calc_offence::gem_actives(data, &g.name, &s.id);
+            let deploys = actives.len() > 1 && actives[0].skill_types.iter().any(|t| t == "SummonsTotem");
+            if deploys { actives[0].stat_sets.len() as u32 + 1 } else { 1 }
+        });
         let mut seen_active = false;
         let gems: Vec<Value> = group
             .gems
@@ -351,7 +357,7 @@ impl Session {
         type_list.sort();
         json!({
             "id": active.id, "name": active.name, "level": active.level, "part": active.part,
-            "parts": parts,
+            "parts": parts, "suggested_part": suggested_part,
             "disabled": active.disabled, "custom_logic": active.custom_logic, "types": type_list,
             "gems": gems,
         })

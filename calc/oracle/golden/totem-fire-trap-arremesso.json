@@ -1,0 +1,41 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fire Trap",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 0,
+  "CombinedDPS": 0,
+  "Cooldown": 6,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "HitChance": 86,
+  "ManaCost": 31,
+  "ManaPerSecondCost": 5.1666666666667,
+  "Speed": 0.16666666666667,
+  "TotalDPS": 0,
+  "TotalDotDPS": 0,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

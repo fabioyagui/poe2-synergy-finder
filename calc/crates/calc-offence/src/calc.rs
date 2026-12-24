@@ -263,8 +263,34 @@ fn cooldown(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill) -> Option<f64> {
     }
 }
 
+struct Reload {
+    bolts: f64,
+    time: f64,
+}
+
+/// `calcCrossbowAmmoStats` e `calcCrossbowReloadTime`: virotes por pente e tempo de recarga do tiro de besta. `None`
+/// quando a skill não gasta virote ou a arma não recarrega.
+fn crossbow_reload(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill) -> Option<Reload> {
+    let min = skill.min_bolts?;
+    let base = skill.weapon1.as_ref().map(|w| w.reload_time).filter(|t| *t > 0.0)?;
+    let time = base / ctx.modf(cfg, &[stat!("ReloadSpeed"), stat!("Speed")]);
+    Some(Reload { bolts: ctx.base(cfg, &[stat!("CrossbowBoltCount")]).max(min), time })
+}
+
 /// Calcula a skill para o ator. Lê o banco do ator e o do inimigo; não escreve nada no ambiente.
 pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput {
+    calc_with_bolts(env, actor, skill, None)
+}
+
+/// Contadores de Fresh Clip e Rapid Clip: virotes recarregados nos últimos 8 e 4 segundos.
+fn bolt_counters() -> [(StatId, f64); 2] {
+    [(stat!("Multiplier:BoltsReloadedPastFourSeconds"), 4.0), (stat!("Multiplier:BoltsReloadedPastEightSeconds"), 8.0)]
+}
+
+/// `bolts`: os contadores de virotes recarregados, que o PoB põe na lista da skill depois da velocidade e antes do
+/// dano. Quando a skill tem quem os leia, o cálculo recomeça com eles (a velocidade não depende deles).
+fn calc_with_bolts(env: &Env, actor: ActorId, skill: &ActiveSkill, bolts: Option<[f64; 2]>) -> SkillOutput {
+    let original = skill;
     let mut out = SkillOutput { output: HashMap::new(), unmodelled: skill.unmodelled.clone() };
     let source_name: &str = "Skill";
     if let Some(reason) = &skill.disabled {
@@ -298,7 +324,15 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     crate::cost::write(&ctx, &skill_cfg, skill, &mut out);
     // No PoB o custo já está em `output` quando o dano é calculado ("with Spells that cost Life" lê `LifeCost`):
     // daqui em diante as consultas enxergam a saída do ator mais o custo desta skill (`predamage_cost.rs`).
-    let output_with_costs = crate::predamage_cost::output_with_costs(&actor_ref.output, &mut out);
+    
+    let mut output_with_costs = crate::predamage_cost::output_with_costs(&actor_ref.output, &mut out);
+    if let Some(counts) = bolts {
+        for ((id, _), n) in bolt_counters().iter().zip(counts) {
+            if n > 0.0 {
+                output_with_costs.insert(*id, n);
+            }
+        }
+    }
     let ctx = Ctx { output: &output_with_costs, ..ctx };
 
     if !skill.custom_logic.is_empty() && !crate::predamage::covers(skill) {
@@ -330,8 +364,8 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         out.note(source_name, "skillData de gatilho (triggered, triggerTime, triggerRate): dano não calculado");
         return out;
     }
-    if skill.data(stat!("timeOverride")).is_some() || skill.data(stat!("fixedCastTime")).is_some() || skill.data(stat!("castTimeOverridesAttackTime")).is_some() {
-        out.note(source_name, "tempo de uso fixado pela skill (timeOverride, fixedCastTime, castTimeOverridesAttackTime): dano não calculado");
+    if skill.data(stat!("timeOverride")).is_some() || skill.data(stat!("fixedCastTime")).is_some() || (skill.data(stat!("castTimeOverridesAttackTime")).is_some() && skill.data(stat!("castTimeOverride")).is_none()) {
+        out.note(source_name, "tempo de uso fixado pela skill (timeOverride, fixedCastTime, castTimeOverridesAttackTime sem o tempo): dano não calculado");
         return out;
     }
     let warcry_time = if skill.has_flag("warcry") {
@@ -359,6 +393,9 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     let action_speed = action_speed_of(env, actor);
     // Totem (CalcOffence.lua, "if skillFlags.totem then"): tempo de colocação e limite de totens.
     let mut totem_action_speed = 1.0;
+    // O PoB escreve o modificador em toda skill (CalcOffence.lua, "Totem duration").
+    let totem_duration_mod = ctx.modf(&skill_cfg, &[stat!("TotemDuration")]).max(0.0);
+    out.set(stat!("TotemDurationMod"), totem_duration_mod);
     if totem {
         let time = if skill.has_flag("ballista") { stat!("BallistaPlacementTime") } else { stat!("TotemPlacementTime") };
         let placement = 1.0 / ctx.base(&skill_cfg, &[time]) * ctx.modf(&skill_cfg, &[stat!("TotemPlacementSpeed")]) * action_speed;
@@ -373,7 +410,19 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
         out.set(stat!("TotemsSummoned"), ctx.over(&skill_cfg_nil(&skill_cfg), stat!("TotemsSummoned")).unwrap_or(limit));
         totem_action_speed = 1.0 + env.sum(actor, stat!("TotemActionSpeed"), ModKind::Inc) / 100.0;
         out.set(stat!("TotemActionSpeed"), totem_action_speed);
-        out.note(source_name, "vida e defesas do totem (TotemLife, TotemArmour...) não escritas");
+        let life_mod = ctx.modf(&skill_cfg, &[stat!("TotemLife")]);
+        out.set(stat!("TotemLifeMod"), life_mod);
+        match skill.totem_base_life {
+            Some(life) => out.set(stat!("TotemLife"), round(life * life_mod)),
+            None => out.note(source_name, "vida do totem (TotemLife): nível ou tipo do totem fora dos dados"),
+        }
+        for id in [stat!("TotemEnergyShield"), stat!("TotemBlockChance"), stat!("TotemArmour")] {
+            out.set(id, ctx.base(&skill_cfg, &[id]));
+        }
+        let duration = stat!("TotemDuration");
+        let server_tick = misc(env, "ServerTickRate", 1.0 / 0.033);
+        let base = ctx.base(&skill_cfg, &[duration]) + 0.0;
+        out.set(duration, (base * totem_duration_mod * server_tick).ceil() / server_tick);
     }
     // Seals (Unleash e parecidos). CalcOffence.lua, bloco `HasSeals`: tempo por Seal, máximo e o more de DPS do
     // uso contínuo (um Seal a cada `SealCooldown`, 10% de tempo a mais por uso). O modo "full unleash"
@@ -541,7 +590,10 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
             p.speed = 0.0;
         } else {
             let speed = stat!("Speed");
-            let base_time = if is_attack {
+            let fixed = skill.data(stat!("castTimeOverridesAttackTime")).and(skill.data(stat!("castTimeOverride")));
+            let base_time = if let Some(time) = fixed.filter(|_| is_attack) {
+                time
+            } else if is_attack {
                 let asm = skill.attack_speed_multiplier.unwrap_or(0.0) + skill.data(stat!("attackSpeedFinal")).unwrap_or(0.0);
                 let rate = source.attack_rate.unwrap_or(1.0) * (1.0 + asm / 100.0);
                 let extra = skill.additional_attack_time.unwrap_or(0.0) / (1.0 + asm / 100.0);
@@ -566,11 +618,13 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
             if totem {
                 p.speed *= totem_action_speed;
             }
-            if let Some(mult) = skill.data(stat!("channelTimeMultiplier")) {
+            let channel_time = |speed: f64| {
+                let mult = skill.data(stat!("channelTimeMultiplier"))?;
                 let min_time = skill.data(stat!("minChannelTime")).unwrap_or(0.0);
-                let channel = skill.data(stat!("channelTimeOverride")).map_or(p.speed, |t| 1.0 / t);
-                p.channel_time = Some((mult / channel).max(min_time));
-            }
+                let channel = skill.data(stat!("channelTimeOverride")).map_or(speed, |t| 1.0 / t);
+                Some((mult / channel).max(min_time))
+            };
+            p.channel_time = channel_time(p.speed);
             if let Some(cd) = cd {
                 if cd > 0.0 && !ctx.flag(&skill_cfg, stat!("CooldownDoesNotLimitSkillSpeed")) {
                     p.speed = p.speed.min(1.0 / cd);
@@ -578,6 +632,40 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
             }
             if !skill.has_type("Channel") {
                 p.speed = p.speed.min(tick);
+            }
+            // Besta: a velocidade vira a média de um pente inteiro mais a recarga (CalcOffence.lua, "Crossbows").
+            if let Some(reload) = crossbow_reload(&ctx, &skill_cfg, skill) {
+                let firing_rate = p.speed;
+                let empty = ctx.base(&skill_cfg, &[stat!("ChanceToNotConsumeAmmo")]);
+                let instant = ctx.base(&skill_cfg, &[stat!("InstantReloadChance")]).min(100.0);
+                let endless = empty >= 100.0;
+                let effective = if empty > 0.0 { if endless { f64::INFINITY } else { reload.bolts / (1.0 - empty / 100.0) } } else { reload.bolts };
+                let firing_time = if endless { 0.0 } else { 1.0 / firing_rate * effective };
+                let reload_time = reload.time * (1.0 - instant / 100.0);
+                if !endless {
+                    p.speed = 1.0 / ((firing_time + reload_time) / effective);
+                }
+                p.channel_time = channel_time(p.speed).or(p.channel_time);
+                let counts = bolt_counters().map(|(id, seconds)| {
+                    ctx.over(&skill_cfg, id).unwrap_or(if endless { 0.0 } else { reload.bolts * seconds / (firing_time + reload_time) })
+                });
+                let is_read = |id: StatId| {
+                    skill.mods.stats().any(|s| skill.mods.peek(s).iter().any(|m| m.per.as_ref().is_some_and(|p| p.stat == id)))
+                };
+                if bolts.is_none() && bolt_counters().iter().any(|(id, _)| is_read(*id)) {
+                    return calc_with_bolts(env, actor, original, Some(counts));
+                }
+                out.set(stat!("FiringRate"), firing_rate);
+                out.set(stat!("BoltCount"), reload.bolts);
+                if effective.is_finite() {
+                    out.set(stat!("EffectiveBoltCount"), effective);
+                }
+                out.set(stat!("ChanceToNotConsumeAmmo"), empty);
+                out.set(stat!("ChanceToReloadInstantly"), instant);
+                out.set(stat!("TotalFiringTime"), firing_time);
+                out.set(stat!("ReloadRate"), 1.0 / reload.time);
+                out.set(stat!("ReloadTime"), reload.time);
+                out.set(stat!("EffectiveReloadTime"), reload_time);
             }
         }
 
@@ -771,10 +859,10 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
                     lo *= all;
                     hi *= all;
                 }
-                let lucky = if ctx.flag(&skill_cfg, stat!("LuckyHits")) || (is_crit && ctx.flag(&skill_cfg, stat!("CritLucky"))) {
+                let lucky = if ctx.flag(&skill_cfg, stat!("LuckyHits")) || (is_crit && ctx.flag(&skill_cfg, stat!("CritLucky"))) || (is_elemental(i) && ctx.flag(&skill_cfg, stat!("ElementalLuckHits"))) {
                     1.0
                 } else {
-                    ctx.base(&skill_cfg, &[stat!("LuckyHitsChance")]).min(100.0) / 100.0
+                    ctx.base(&skill_cfg, &[t[i].lucky_chance, stat!("LuckyHitsChance")]).min(100.0) / 100.0
                 };
                 let mut avg = (lo / 2.0 + hi / 2.0) * (1.0 - lucky) + (lo / 3.0 + 2.0 * hi / 3.0) * lucky;
                 // Store pre-resist/armour/penetration hit damage for ailment calculations.
@@ -832,7 +920,12 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
                         }
                     }
                     // calcHitResist / calcPenResist.
-                    let effective = if i == 0 {
+                    let ignored = ctx.flag(c, t[i].ignore_resistance)
+                        || (is_elemental(i) && ctx.flag(c, stat!("IgnoreElementalResistances")))
+                        || ctx.enemy_flag(&nil_cfg, t[i].self_ignore_resistance);
+                    let effective = if ignored {
+                        0.0
+                    } else if i == 0 {
                         resist
                     } else if resist > min_pen {
                         (resist - pen).max(min_pen)
@@ -934,11 +1027,13 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
     }
     // `skillData.showAverage` cai quando a skill tem recarga e uso próprio, ou ritmo de hit próprio.
     let mut show_average = skill.data(stat!("showAverage")).is_some_and(|v| v != 0.0);
-    if (cd.is_some() && !is_attack && skill.has_flag("selfCast"))
+    if (cd.is_some() && skill.has_flag("selfCast"))
         || trigger_rate.is_some()
         || max_rate.is_some()
         || skill.data(stat!("hitTimeOverride")).is_some()
         || skill.data(stat!("hitRateLimitedByDetonation")).is_some()
+        // Tiro de besta nunca mostra a média ("doesn't make sense for PoB (e.g. Explosive Shot)").
+        || (is_attack && skill.has_type("CrossbowSkill") && !skill.has_type("Grenade"))
     {
         show_average = false;
     }

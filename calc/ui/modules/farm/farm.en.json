@@ -1,1 +1,6 @@
-{ "Sessão": "Session", "Estratégias": "Strategies", "Preços": "Prices" }
+{
+ "Sessão": "Session",
+ "Estratégias": "Strategies",
+ "Preços": "Prices",
+ "Minha build": "My build"
+}

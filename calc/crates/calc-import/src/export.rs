@@ -280,11 +280,21 @@ pub fn export_build(build: &Build, data: &GameData) -> Result<Exported, String> 
     let mut unknown: Vec<String> = Vec::new();
     let mut part_lost = false;
     for (gi, group) in build.skills.iter().enumerate() {
+        // A parte medida (`main.part`) é uma skill ativa da primeira gem ativa ligada do grupo e um statSet dela.
+        let measured = (gi + 1 == main_group && build.main.part > 1).then(|| {
+            let ids = group.gems.iter().filter(|g| g.enabled).find_map(|g| gem_ids(data, g, group.source.is_some()).filter(|i| !i.support).map(|i| (g, i)));
+            ids.and_then(|(g, i)| {
+                let actives = calc_core::gem_actives(data, &g.name, &i.skill_id);
+                let (skill, set, _) = calc_core::resolve_part(&actives, build.main.part)?;
+                Some((actives.iter().position(|s| s.id == skill.id)? + 1, skill.id.clone(), set + 1))
+            })
+        }).flatten();
         x.push_str("\t\t\t<Skill");
         attr(&mut x, "enabled", if group.enabled { "true" } else { "false" });
         attr(&mut x, "label", "");
-        attr(&mut x, "mainActiveSkill", "1");
-        attr(&mut x, "mainActiveSkillCalcs", "1");
+        let active_index = measured.as_ref().map_or(1, |m| m.0).to_string();
+        attr(&mut x, "mainActiveSkill", &active_index);
+        attr(&mut x, "mainActiveSkillCalcs", &active_index);
         attr(&mut x, "set1", "true");
         attr(&mut x, "set2", "true");
         attr(&mut x, "set3", "true");
@@ -331,7 +341,12 @@ pub fn export_build(build: &Build, data: &GameData) -> Result<Exported, String> 
             let takes_part = part_pending && gem.enabled && ids.as_ref().is_some_and(|i| !i.support);
             if takes_part {
                 part_pending = false;
-                let _ = write!(x, ">\n\t\t\t\t\t<StatSetIndex grantedEffect=\"{}\" index=\"{}\"/>\n\t\t\t\t</Gem>\n", esc(&ids.as_ref().map(|i| i.skill_id.clone()).unwrap_or_default(), true), build.main.part);
+                let (effect, set) = measured.as_ref().map_or((String::new(), 1), |(_, id, set)| (id.clone(), *set));
+                if set > 1 {
+                    let _ = write!(x, ">\n\t\t\t\t\t<StatSetIndex grantedEffect=\"{}\" index=\"{set}\"/>\n\t\t\t\t</Gem>\n", esc(&effect, true));
+                } else {
+                    x.push_str("/>\n");
+                }
             } else {
                 x.push_str("/>\n");
             }

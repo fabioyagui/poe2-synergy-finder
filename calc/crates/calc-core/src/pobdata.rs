@@ -317,6 +317,56 @@ pub struct GemData {
     pub extra: Extra,
 }
 
+impl GemData {
+    /// `gemData.grantedEffectList` do PoB (`Modules/Data.lua`, `setupGem`): o efeito principal e os adicionais, na
+    /// ordem de `grantedEffectDisplayOrder` (numa gem de besta ou de trap o tiro vem antes da munição ou do arremesso).
+    /// É a ordem em que as skills da gem entram na lista do grupo, e a que `mainActiveSkill` conta.
+    pub fn granted_effects(&self) -> Vec<&str> {
+        let list: Vec<&str> = std::iter::once(self.granted_effect_id.as_str()).chain(self.additional_granted_effect_ids.iter().map(String::as_str)).collect();
+        let mut used = vec![false; list.len()];
+        let mut out = Vec::with_capacity(list.len());
+        for (i, order) in self.granted_effect_display_order.iter().enumerate() {
+            let index = *order as usize;
+            let pick = if index < list.len() && !used[index] { index } else { i };
+            if let Some(id) = list.get(pick) {
+                out.push(*id);
+                used[pick] = true;
+            }
+        }
+        out.extend(list.iter().zip(&used).filter(|(_, u)| !**u).map(|(id, _)| *id));
+        out
+    }
+}
+
+/// As skills ativas da gem `name` (a de efeito principal `effect_id`) na ordem do PoB (`GemData::granted_effects`):
+/// Siege Ballista = a colocação e a Artillery; Explosive Shot = o tiro e a munição; Fire Trap = a trap e o arremesso.
+/// Um nome que é o id de um efeito vale só por ele. Efeito sem statSet não entra na lista de skills do PoB.
+pub fn gem_actives<'a>(data: &'a crate::GameData, name: &str, effect_id: &str) -> Vec<&'a Skill> {
+    let gem = data.skills.gems_named(name).into_iter().find(|g| g.granted_effect_id == effect_id);
+    let list: Vec<&Skill> = gem.map_or(Vec::new(), |g| data.effects_of(g));
+    if list.is_empty() {
+        data.skill(effect_id).into_iter().collect()
+    } else {
+        list
+    }
+}
+
+/// A skill e o statSet (base 0) de uma `parte` da gem: as partes numeram os statSets de cada skill ativa dela, na
+/// ordem de `gem_actives`. O terceiro valor é quantas partes vêm antes da skill. Parte além da última: a última da
+/// primeira skill.
+pub fn resolve_part<'a>(actives: &[&'a Skill], part: u32) -> Option<(&'a Skill, usize, usize)> {
+    let index = part.max(1) as usize - 1;
+    let mut before = 0;
+    for s in actives {
+        let sets = s.stat_sets.len().max(1);
+        if index < before + sets {
+            return Some((s, index - before, before));
+        }
+        before += sets;
+    }
+    actives.first().map(|s| (*s, s.stat_sets.len().saturating_sub(1), 0))
+}
+
 /// Tipo de custo (`Data/Costs.lua`): liga o recurso de `SkillLevel::cost` ao stat do jogo.
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 pub struct CostType {

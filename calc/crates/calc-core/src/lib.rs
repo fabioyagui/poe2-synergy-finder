@@ -18,6 +18,7 @@ pub use env::{Actor, ActorId, ActorKind, Env, Unmodelled};
 pub use itemmap::{ItemMap, ItemMapEntry, JewelRadius, JewelRadiusData, UnarmedWeapon, WeaponTypeInfo};
 pub use modifier::{Cond, Mod, ModDb, ModKind, Per, PercentOf, Query, Scale, Target};
 pub use pobdata::{
+    gem_actives, resolve_part,
     ArmourBase, CharmBase, CostType, FlaskBase, GemData, ItemBase, ItemMod, ItemReq, ItemsData, Minion, MinionsData, PobMod,
     Rune, RuneBonded, RuneSlot, Skill, SkillLevel, SkillStat, SkillStatMap, SkillTexts, SkillsData, StatSet,
     StatSetLevel, StatText, StatTextScope, StatTextVariant, WeaponBase,

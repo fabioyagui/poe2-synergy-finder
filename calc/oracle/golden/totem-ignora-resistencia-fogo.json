@@ -1,0 +1,52 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fireball",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Fire Penetration II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 159.43,
+  "AverageHit": 159.43,
+  "ChaosHitAverage": 0,
+  "ColdHitAverage": 0,
+  "CombinedDPS": 136.95130928214,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "FireHitAverage": 149,
+  "HitChance": 100,
+  "LightningHitAverage": 0,
+  "ManaCost": 67,
+  "ManaPerSecondCost": 55.833333333333,
+  "PhysicalHitAverage": 0,
+  "ProjectileCount": 1,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 132.85833333333,
+  "TotalDotDPS": 4.0929759488113,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

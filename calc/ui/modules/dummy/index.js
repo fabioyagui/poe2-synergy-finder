@@ -3,10 +3,11 @@
 import { h, fill, num, pct } from '../../js/dom.js';
 import { lang } from '../../js/i18n.js';
 import { GAME_ART } from '../../js/site.js';
-import { state, hooks, engineBuild } from '../../js/state.js';
+import { state, hooks, engineBuild, suggestedPart } from '../../js/state.js';
 import { showView } from '../../js/views.js';
 import { minionArt, gemIcon, gemOf, loadIndex } from '../../js/skills.js';
 import { attacker, timing, kept, Fight, TYPES, DURATION } from './sim.js';
+import { endure } from './endure.js';
 
 const HERE = new URL('.', import.meta.url);
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('dummy.css', HERE).href }));
@@ -39,13 +40,13 @@ const SPEEDS = [1, 2, 5, 10];
 const STORE = 'calc-ui:dummy';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const ui = { place: 'config', rank: 'boss', boss: '', lifeMode: 'game', life: 0, slots: null, off: new Set(), speed: 1, running: false, edit: false };
+const ui = { mode: 'attack', place: 'config', rank: 'boss', boss: '', lifeMode: 'game', life: 0, slots: null, off: new Set(), speed: 1, running: false, edit: false };
 try {
   const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
-  for (const k of ['place', 'rank', 'boss', 'lifeMode', 'life', 'slots']) if (saved[k] !== undefined) ui[k] = saved[k];
+  for (const k of ['mode', 'place', 'rank', 'boss', 'lifeMode', 'life', 'slots']) if (saved[k] !== undefined) ui[k] = saved[k];
   if (!Array.isArray(ui.slots) || ui.slots.length !== KEYS.length) ui.slots = null;
 } catch { /* sem armazenamento: começa do padrão */ }
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ place: ui.place, rank: ui.rank, boss: ui.boss, lifeMode: ui.lifeMode, life: ui.life, slots: ui.slots })); } catch { /* idem */ } };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({ mode: ui.mode, place: ui.place, rank: ui.rank, boss: ui.boss, lifeMode: ui.lifeMode, life: ui.life, slots: ui.slots })); } catch { /* idem */ } };
 
 let root = null;
 let el = {};
@@ -88,6 +89,10 @@ const firstBoss = (act, list) => list.find((b) => b.name === (act ? FIRST[act.ac
 const pinnacle = () => ui.place === 'pinnacle' || ui.place === 'uber';
 const rankOf = () => (pinnacle() ? 'boss' : ui.rank);
 
+/** Quanto o ataque básico do alvo multiplica a tabela de dano do nível: variedade × raridade. Boss sem nome: a mediana dos de mapa. */
+const middle = [...enemies.maps.bosses].map((b) => b.damage).sort((a, b) => a - b);
+const damageOf = (rank, boss) => (rank === 'boss' ? (1 + enemies.rarity.Unique.damage / 100) * (boss ? boss.damage : middle[middle.length >> 1]) / 100 : rank === 'rare' ? 1 + enemies.rarity.Rare.damage / 100 : 1);
+
 /** O alvo escolhido: nível, Life pelos dados do jogo e a config que o motor lê. */
 function target() {
   if (ui.place === 'config') {
@@ -98,22 +103,24 @@ function target() {
     // A Config não diz a Life: vale a do boss de mapa típico, ou a do The Arbiter of Ash para Pinnacle e Uber.
     const times = boss === 'Boss' ? enemies.maps.typical : firstBoss(null, bossesOf('pinnacle')).life;
     const factor = rank === 'boss' ? (1 + enemies.rarity.Unique.life / 100) * times / 100 : rank === 'rare' ? 1 + enemies.rarity.Rare.life / 100 : 1;
-    return { level, rank, name: t('Alvo da Config'), life: lifeTable ? Math.round(lifeTable[level - 1] * factor) : 0, config: {} };
+    return { level, rank, name: t('Alvo da Config'), damage: damageOf(rank, boss === 'Boss' ? null : firstBoss(null, bossesOf('pinnacle'))), life: lifeTable ? Math.round(lifeTable[level - 1] * factor) : 0, config: {} };
   }
   const act = actOf(ui.place);
   const rank = rankOf();
   let level = act ? act.max : pinnacle() ? 82 : 64 + Number(ui.place.slice(4));
   let name = rank === 'rare' ? t('Monstro raro') : t('Monstro normal');
   let factor = rank === 'rare' ? 1 + enemies.rarity.Rare.life / 100 : 1;
+  let damage = damageOf(rank, null);
   if (rank === 'boss') {
     const list = bossesOf(ui.place);
     const chosen = list.find((b) => b.name === ui.boss) || (act || pinnacle() ? firstBoss(act, list) : null);
     if (act && chosen) level = chosen.level;
     name = chosen ? chosen.name : t('Boss de mapa típico');
+    damage = damageOf(rank, chosen);
     factor = (1 + enemies.rarity.Unique.life / 100) * (chosen ? chosen.life : enemies.maps.typical) / 100;
   }
   const kind = rank !== 'boss' ? 'None' : ui.place === 'uber' ? 'Uber' : ui.place === 'pinnacle' ? 'Pinnacle' : 'Boss';
-  return { level, rank, name, life: lifeTable ? Math.round(lifeTable[level - 1] * factor) : 0,
+  return { level, rank, name, damage, life: lifeTable ? Math.round(lifeTable[level - 1] * factor) : 0,
     config: { enemyLevel: level, enemyIsBoss: kind, conditionEnemyRareOrUnique: rank !== 'normal' } };
 }
 
@@ -142,7 +149,7 @@ function preview(change) {
 function measureGroup(index, config = {}, set = undefined, also = () => {}) {
   const own = Boolean(base.config?.useSecondWeaponSet);
   for (const second of set === undefined ? [own, !own] : [set]) {
-    const out = outputOf(preview((b) => { b.main = { group: index + 1, part: 1 }; b.config = { ...b.config, ...config, useSecondWeaponSet: second }; also(b); }).player);
+    const out = outputOf(preview((b) => { b.main = { group: index + 1, part: suggestedPart(index) }; b.config = { ...b.config, ...config, useSecondWeaponSet: second }; also(b); }).player);
     if (out.Speed > 0 || out.CombinedDPS > 0 || out.Cooldown > 0 || set !== undefined) return { out, second };
   }
   return { out: {}, second: own };
@@ -214,6 +221,7 @@ function measure() {
   const tg = target();
   base = engineBuild();
   base.config = { ...base.config, ...tg.config };
+  if (taking()) { drawTarget(); guard.measure(); return; }
   try {
     if (state.result && hooks.engine()) {
       readSlots();
@@ -439,13 +447,14 @@ const colour = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 /** O boneco encolhe até a cabeça caber embaixo da placa: em tela larga a cena cresce e ele subiria para trás dela. */
 const FEET = 0.88; const HORNS = 0.123; const PLATE = 104; // frações da altura da cena; px da placa com uma linha de estados
 let fitted = 1;
-function fit() {
-  const { clientWidth: w, clientHeight: hh } = el.stage;
+function fit(stage = el.stage, body = el.body) {
+  const { clientWidth: w, clientHeight: hh } = stage;
   if (!w || !hh) return;
   const scene = Math.max(1.07 * hh, w * 105 / 176);
   const feet = 1.07 * hh - (1 - FEET) * scene;
-  fitted = Math.max(0.55, Math.min(1, (feet - PLATE) / ((FEET - HORNS) * scene)));
-  el.body.style.scale = fitted;
+  const scale = Math.max(0.55, Math.min(1, (feet - PLATE) / ((FEET - HORNS) * scene)));
+  if (body === el.body) fitted = scale;
+  body.style.scale = scale;
 }
 
 function paint() {
@@ -627,7 +636,7 @@ function openEditor(i) {
 }
 
 const slotOfKey = (e) => {
-  if (!root || root.hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return -1;
+  if (!root || root.hidden || taking() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return -1;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'checkbox') return -1;
   return ui.slots ? ui.slots.findIndex((s) => s.key === e.key.toLowerCase()) : -1;
 };
@@ -664,6 +673,17 @@ function silent() {
   });
 }
 
+/** O alvo escolhido, nos dois modos. */
+function drawTarget(tg = target()) {
+  el.place.value = ui.place;
+  for (const b of el.ranks.children) { b.setAttribute('aria-checked', String(b.dataset.rank === (ui.place === 'config' ? tg.rank : rankOf()))); b.disabled = ui.place === 'config' || pinnacle(); }
+  const list = ui.place !== 'config' && rankOf() === 'boss' ? bossesOf(ui.place) : [];
+  el.boss.hidden = !list.length;
+  fill(el.boss, ui.place.startsWith('map:') ? h('option', { value: '' }, t('Boss de mapa típico')) : null, list.map((b) => h('option', { value: b.name, selected: b.name === tg.name }, `${b.name} · ${b.area}`)));
+  el.level.textContent = `${t('Nível')} ${tg.level}${tg.life ? ` · Life ${num(tg.life)}` : ''}`;
+  el.uber.hidden = !pinnacle();
+}
+
 function drawControls() {
   if (!root) return;
   const quiet = silent();
@@ -675,13 +695,7 @@ function drawControls() {
     : h('p', { class: 'hint' }, problem || t('O motor não calculou dano para esta build. Escolha uma skill de ataque ou um companion na Calculadora.')));
   const tg = target();
   const life = lifeNow(tg);
-  el.place.value = ui.place;
-  for (const b of el.ranks.children) { b.setAttribute('aria-checked', String(b.dataset.rank === (ui.place === 'config' ? tg.rank : rankOf()))); b.disabled = ui.place === 'config' || pinnacle(); }
-  const list = ui.place !== 'config' && rankOf() === 'boss' ? bossesOf(ui.place) : [];
-  el.boss.hidden = !list.length;
-  fill(el.boss, ui.place.startsWith('map:') ? h('option', { value: '' }, t('Boss de mapa típico')) : null, list.map((b) => h('option', { value: b.name, selected: b.name === tg.name }, `${b.name} · ${b.area}`)));
-  el.level.textContent = `${t('Nível')} ${tg.level}${tg.life ? ` · Life ${num(tg.life)}` : ''}`;
-  el.uber.hidden = !pinnacle();
+  drawTarget(tg);
   for (const b of el.lives.children) if (b.dataset.life) { b.setAttribute('aria-checked', String(b.dataset.life === ui.lifeMode || (b.dataset.life === 'infinite' && !life))); b.disabled = b.dataset.life === 'game' && !tg.life; }
   el.lifeInput.value = ui.lifeMode === 'custom' && ui.life ? ui.life : '';
   for (const b of el.speeds.children) b.setAttribute('aria-checked', String(Number(b.dataset.speed) === ui.speed));
@@ -874,9 +888,30 @@ function drawHistory() {
   drawImpact();
 }
 
+// ---------- os dois modos ----------
+
+const taking = () => ui.mode === 'endure';
+const guard = endure({ t, short, typeName, art, target, sheet, MOVE, calm, HERE,
+  preview: (change) => preview(change), ready: () => Boolean(hooks.engine()), visible: () => Boolean(root) && !root.hidden && taking(),
+  key: () => JSON.stringify(base), fit: (stage, body) => fit(stage, body) });
+const go = (on) => (taking() ? guard.run(on) : run(on));
+const moving = () => (taking() ? guard.running : ui.running);
+
+function setMode(mode) {
+  if (fight) run(false);
+  guard.run(false);
+  silenced.clear();
+  ui.mode = mode;
+  for (const b of el.modes.children) b.setAttribute('aria-checked', String(b.dataset.mode === mode));
+  for (const s of el.attack) s.hidden = taking();
+  for (const s of el.endure) s.hidden = !taking();
+  // O alvo é o mesmo nos dois: os controles mudam de coluna.
+  (taking() ? guard.slot() : el.targetHome).append(el.target);
+}
+
 function build(host) {
   root = host;
-  const again = (f) => () => { const go = ui.running; f(); save(); measure(); run(go); };
+  const again = (f) => () => { const on = moving(); f(); save(); measure(); go(on); };
   const radio = (label, items, data, click) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label }, items.map(([id, name]) => h('button', { type: 'button', role: 'radio', dataset: { [data]: id }, onclick: () => click(id) }, name)));
   el = {
     who: h('div', { class: 'dm-list' }), level: h('p', { class: 'hint' }), impact: h('div', { class: 'dm-impact' }), log: h('ol', { class: 'dm-log' }),
@@ -907,9 +942,12 @@ function build(host) {
   const chart = document.createElement('div');
   chart.innerHTML = '<svg class="dm-chart" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path/><polyline/></svg>';
   el.line = chart.querySelector('polyline'); el.mean = chart.querySelector('path');
-  fill(host,
+  el.target = h('div', {}, h('h2', {}, t('Alvo')), h('div', { class: 'dm-list' }, el.place, el.ranks, el.boss), el.level, el.uber);
+  el.targetHome = h('div', {}, el.target);
+  el.modes = radio(t('Modo'), [['attack', t('Atacar')], ['endure', t('Aguentar')]], 'mode', (mode) => { if (mode !== ui.mode) { setMode(mode); save(); measure(); } });
+  el.attack = [
     h('section', { class: 'pane dm-controls' },
-      h('h2', {}, t('Alvo')), h('div', { class: 'dm-list' }, el.place, el.ranks, el.boss), el.level, el.uber,
+      el.targetHome,
       h('h2', {}, t('Life do alvo')), h('div', { class: 'dm-life-row' }, el.lives, el.lifeInput),
       h('p', { class: 'hint' }, t('Nível, Life e raridade vêm dos dados do jogo 1.0. Resistências e Armour são as que o PoB usa para cada tipo de alvo. Modificadores de mapa e de monstro raro não entram.')),
       h('h2', {}, t('Quem ataca sozinho')), el.who),
@@ -922,15 +960,18 @@ function build(host) {
         h('section', {}, h('h2', {}, t('Histórico de golpes')), el.log, h('p', { class: 'hint' }, t('Clique num golpe para pausar e ver quanto ele daria sem cada debuff.'))))),
     h('section', { class: 'pane dm-readings', 'aria-label': t('Leituras') },
       h('h2', {}, 'DPS'), h('div', { class: 'dm-dps' }, el.dps, el.expected), chart, el.facts,
-      h('h2', {}, t('Maior golpe')), el.best, h('h2', {}, t('Dano por tipo')), el.types, h('h2', {}, t('De onde vem')), el.sources), el.dialog);
+      h('h2', {}, t('Maior golpe')), el.best, h('h2', {}, t('Dano por tipo')), el.types, h('h2', {}, t('De onde vem')), el.sources)];
+  el.endure = guard.build();
+  fill(host, h('div', { class: 'dm-modes' }, el.modes), el.attack, el.endure, el.dialog);
+  setMode(ui.mode === 'endure' ? 'endure' : 'attack');
   document.fonts?.load('40px dm-figures').catch(() => {});
-  new ResizeObserver(() => { fit(); paint(); }).observe(el.stage);
-  fetch(`data/${state.result?.data_version || '1.0'}/monster.json`).then((r) => r.json()).then((d) => { lifeTable = d.tables.life; if (!ui.running) measure(); }).catch(() => {});
+  new ResizeObserver(() => { fit(); if (fight) paint(); }).observe(el.stage);
+  fetch(`data/${state.result?.data_version || '1.0'}/monster.json`).then((r) => r.json()).then((d) => { lifeTable = d.tables.life; guard.table(d.tables.damage); if (!moving()) measure(); }).catch(() => {});
 }
 
 export default {
   id: 'dummy', label: 'Dummy', before: 'gabarito',
   // Sem o índice de gems a barra não sabe o nome nem o ícone das skills.
   async show(host) { await loadIndex(); if (!root) build(host); measure(); },
-  refresh() { if (!root) return; const go = ui.running; silenced.clear(); measure(); run(go); },
+  refresh() { if (!root) return; const on = moving(); silenced.clear(); measure(); go(on); },
 };

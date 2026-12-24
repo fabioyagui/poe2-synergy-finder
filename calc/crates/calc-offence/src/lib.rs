@@ -36,7 +36,8 @@ pub use convert::{convert, Converted};
 pub use exposure::OWNER_ARMOUR;
 pub use fulldps::{full_dps, write as write_full_dps, FullDps, FullDpsLine};
 pub use setup::{enemy_level, Boss};
-pub use skill::{additional_actives, 
+pub use calc_core::{gem_actives, resolve_part};
+pub use skill::{
     build_active_skill, build_active_skill_for, build_main_skill, can_support, gem_property_bonus, instance_stats, type_expression_matches, weapon_of, ActiveSkill, SupportRef,
     WeaponData, DMG,
 };

@@ -1,0 +1,47 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nCorroded Longsword\nCorroded Longsword"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 3
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Cyclone",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 25,
+  "AverageDamage": 5.157635,
+  "CombinedDPS": 19.617257035275,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "HitChance": 86,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 30,
+  "Speed": 1.6129032258065,
+  "TotalDPS": 8.3187661290323,
+  "TotalDotDPS": 11.298490906242,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

@@ -1,0 +1,67 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n50% increased Totem Life\n30% increased Totem Duration\n40% increased Totem Damage\n+20% to Totem Block Chance"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Siege Ballista",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Hardy Totems I",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Urgent Totems II",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 9.07236,
+  "CombinedDPS": 3.628944,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 3,
+  "Speed": 0.4,
+  "TotalDPS": 3.628944,
+  "TotalDotDPS": 0,
+  "TotemArmour": 0,
+  "TotemBlockChance": 0,
+  "TotemDuration": 0,
+  "TotemDurationMod": 1.3,
+  "TotemEnergyShield": 0,
+  "TotemLife": 1382,
+  "TotemLifeMod": 1.5
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

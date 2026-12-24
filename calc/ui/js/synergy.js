@@ -288,7 +288,10 @@ function plans(p) {
     const supports = (main?.gems || []).filter((x) => skills.gemOf(x.name)?.s);
     copy.skills.push({ enabled: true, gems: [{ name: g.n, level, quality: 0, enabled: true }, ...clone(supports)] });
     copy.main = { group: copy.skills.length, part: 1 };
-    return { tries: [{ build: copy, main: true, group: copy.skills.length - 1, how: t`Como skill principal, nível ${level}, com os mesmos supports de hoje.` }], usable: true };
+    const one = { build: copy, main: true, group: copy.skills.length - 1, how: t`Como skill principal, nível ${level}, com os mesmos supports de hoje.` };
+    // Ballista e outros totens: a parte 1 pode ser só a colocação, sem dano. Mede também a 2; vale a que der mais.
+    const placed = /totem/i.test(`${g.g} ${g.t} ${g.w || ''}`) ? [{ ...one, build: { ...copy, main: { ...copy.main, part: 2 } } }] : [];
+    return { tries: [one, ...placed], usable: true };
   }
   if (['PASSIVE', 'NOTABLE', 'KEYSTONE', 'ASCENDANCY_NODE'].includes(p.kind)) {
     const list = nodesOf(p).map((n) => ({ n, plan: treeView.plan(n.i) })).filter((x) => x.plan && (where ? !x.plan.on : x.plan.on));

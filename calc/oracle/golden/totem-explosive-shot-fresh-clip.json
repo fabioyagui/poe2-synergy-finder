@@ -1,0 +1,62 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Explosive Shot",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Fresh Clip",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 28,
+  "AverageDamage": 36.1746,
+  "BoltCount": 1,
+  "ChanceToNotConsumeAmmo": 0,
+  "ChanceToReloadInstantly": 0,
+  "CombinedDPS": 17.167606779661,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "EffectiveBoltCount": 1,
+  "EffectiveReloadTime": 1.2142857142857,
+  "FiringRate": 1.12,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 1,
+  "ReloadRate": 0.82352941176471,
+  "ReloadTime": 1.2142857142857,
+  "Speed": 0.47457627118644,
+  "TotalDPS": 17.167606779661,
+  "TotalDotDPS": 0,
+  "TotalFiringTime": 0.89285714285714,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

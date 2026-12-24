@@ -1,0 +1,60 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "full_dps": [
+   {
+    "group": 1
+   }
+  ],
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Siege Ballista",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 6.43104,
+  "CombinedDPS": 2.572416,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "FullDPS": 2.572416,
+  "FullDotDPS": 0,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 3,
+  "Speed": 0.4,
+  "TotalDPS": 2.572416,
+  "TotalDotDPS": 0,
+  "TotemArmour": 0,
+  "TotemBlockChance": 0,
+  "TotemDuration": 0,
+  "TotemDurationMod": 1,
+  "TotemEnergyShield": 0,
+  "TotemLife": 921,
+  "TotemLifeMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

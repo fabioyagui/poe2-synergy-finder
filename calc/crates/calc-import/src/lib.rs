@@ -64,9 +64,79 @@ pub struct Imported {
     pub granted_groups: Vec<usize>,
     /// Nós alocados só para um conjunto de armas que não é o ativo: ficam fora de `build.passives`.
     pub inactive_weapon_set_nodes: Vec<u32>,
+    /// `mainActiveSkill` e as partes do grupo principal como o XML os guarda; [`Imported::resolve_gems`] os traduz
+    /// para `build.main.part` (só com os dados se sabe quantas skills cada gem concede).
+    pub(crate) pending_main: Option<PendingMain>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct PendingMain {
+    /// `mainActiveSkill` (base 1).
+    pub active: usize,
+    /// Por gem do grupo, na ordem de `build.skills`: a posição dela no XML e os `<StatSetIndex>` (efeito, parte).
+    pub gems: Vec<(usize, Vec<(String, u32)>)>,
+    /// Avisos da leitura sem dados, que a resolução substitui.
+    pub warnings: Vec<String>,
 }
 
 impl Imported {
+    /// CalcSetup do PoB: a lista de skills do grupo principal tem uma entrada por skill ativa de cada gem ligada, e
+    /// `mainActiveSkill` (preso ao tamanho da lista) escolhe uma; o statSet é o `<StatSetIndex>` daquele efeito.
+    fn resolve_main(&mut self, data: &calc_core::GameData) {
+        let Some(pending) = self.pending_main.take() else { return };
+        self.warnings.retain(|w| !pending.warnings.contains(w));
+        let index = self.build.main.group.max(1);
+        let g = index as usize - 1;
+        let (Some(group), Some(refs)) = (self.build.skills.get_mut(g), self.gem_refs.get_mut(g)) else { return };
+        let mut order: Vec<usize> = (0..group.gems.len().min(pending.gems.len())).collect();
+        order.sort_by_key(|i| pending.gems[*i].0);
+        // (posição da gem, efeito, partes da gem antes dele, é a gem de um support)
+        let mut list: Vec<(usize, String, usize, bool)> = Vec::new();
+        for i in order {
+            let gem = &group.gems[i];
+            if !gem.enabled {
+                continue;
+            }
+            let granted = refs.get(i).is_some_and(|r| r.granted);
+            let named = data.skills.gems_named(&gem.name);
+            let is_support = |id: &str| data.skill(id).is_some_and(|s| s.support);
+            let pick = named.iter().find(|g| !granted || !is_support(&g.granted_effect_id)).or(named.first());
+            let (effects, support) = match (data.skill(&gem.name), pick) {
+                (Some(s), _) => (if s.support { Vec::new() } else { vec![s] }, s.support),
+                (None, Some(g)) => (data.effects_of(g), is_support(&g.granted_effect_id)),
+                (None, None) => continue,
+            };
+            let mut before = 0;
+            for s in effects {
+                list.push((i, s.id.clone(), before, support));
+                before += s.stat_sets.len().max(1);
+            }
+        }
+        let Some((at, effect, before, support)) = list.get(pending.active.min(list.len()).max(1) - 1).cloned() else { return };
+        if support {
+            self.warnings.push(format!(
+                "grupo principal ({index}): a skill medida no PoB ({effect}) é concedida por um support; o motor mede a primeira gem ativa"
+            ));
+            return;
+        }
+        let set = pending.gems[at].1.iter().find(|(id, _)| *id == effect).map_or(1, |(_, n)| (*n).max(1));
+        let sets = data.skill(&effect).map_or(1, |s| s.stat_sets.len().max(1)) as u32;
+        self.build.main.part = before as u32 + set.min(sets);
+        // O motor mede a primeira gem ativa do grupo: a escolhida vai para a frente.
+        let first = (0..group.gems.len()).find(|i| list.iter().any(|(p, _, _, support)| p == i && !support));
+        if first.is_some_and(|f| f != at) {
+            let gem = group.gems.remove(at);
+            self.warnings.push(format!("grupo principal ({index}): a gem \"{}\" foi posta em primeiro para ser a medida (mainActiveSkill = {})", gem.name, pending.active));
+            group.gems.insert(0, gem);
+            let r = refs.remove(at);
+            refs.insert(0, r);
+            for choice in self.build.minions.iter_mut().filter(|c| c.group == index) {
+                let p = choice.gem as usize - 1;
+                choice.gem = if p == at { 1 } else if p < at { choice.gem + 1 } else { choice.gem };
+            }
+        }
+    }
+
     /// Troca o nome da gem pelo `skillId` do XML onde `ambiguous(nome, skillId)` for verdadeiro. Devolve quantas
     /// mudaram. Prefira [`Imported::resolve_gems`], que faz o que o PoB faz.
     pub fn pin_ambiguous(&mut self, ambiguous: impl Fn(&str, &str) -> bool) -> usize {
@@ -163,6 +233,7 @@ impl Imported {
                 }
             }
         }
+        self.resolve_main(data);
         if !renamed.is_empty() {
             renamed.sort();
             renamed.dedup();

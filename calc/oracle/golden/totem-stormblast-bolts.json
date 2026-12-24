@@ -1,0 +1,58 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Stormblast Bolts",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 8,
+  "AverageDamage": 4.82328,
+  "BoltCount": 5,
+  "ChanceToNotConsumeAmmo": 0,
+  "ChanceToReloadInstantly": 0,
+  "CombinedDPS": 6.0670188679245,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "Duration": 10.032,
+  "EffectiveBoltCount": 5,
+  "EffectiveReloadTime": 0.85,
+  "FiringRate": 1.6,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 3,
+  "ReloadRate": 1.1764705882353,
+  "ReloadTime": 0.85,
+  "Speed": 1.2578616352201,
+  "TotalDPS": 6.0670188679245,
+  "TotalDotDPS": 0,
+  "TotalFiringTime": 3.125,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

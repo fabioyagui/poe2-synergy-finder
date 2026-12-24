@@ -94,3 +94,6 @@ export function describe(build) {
   if (mods) parts.push(`${mods} mod${mods > 1 ? 's' : ''}`);
   return parts.join(' · ');
 }
+
+/** A parte que dá dano no grupo `gi` do jogador, segundo o último cálculo. */
+export const suggestedPart = (gi) => state.skillsInfo?.player?.[gi]?.suggested_part || 1;

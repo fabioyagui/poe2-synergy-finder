@@ -63,8 +63,8 @@ def main():
             shutil.copyfile(f, OUT / rel)
     main_js = OUT / "js/main.js"
     text = main_js.read_text(encoding="utf-8")
-    assert text.count("MODULES = ['dummy', 'farm', 'ai']") == 1
-    main_js.write_text(text.replace("MODULES = ['dummy', 'farm', 'ai']", "MODULES = ['dummy', 'farm']"), encoding="utf-8", newline="\n")
+    assert text.count("MODULES = ['dummy', 'craft', 'farm', 'ai']") == 1
+    main_js.write_text(text.replace("MODULES = ['dummy', 'craft', 'farm', 'ai']", "MODULES = ['dummy', 'craft', 'farm']"), encoding="utf-8", newline="\n")
     if not args.with_trade:
         (OUT / "data/index/trade.json").unlink(missing_ok=True)
         path = OUT / "data/manifest.json"

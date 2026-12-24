@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nWooden Club\nWooden Club"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 3
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Shockwave Totem",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 30,
+  "AverageDamage": 4.1485325,
+  "CombinedDPS": 3.0076860625,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "HitChance": 86,
+  "ManaCost": 19,
+  "ManaPerSecondCost": 31.666666666667,
+  "Speed": 0.725,
+  "TotalDPS": 3.0076860625,
+  "TotalDotDPS": 0,
+  "TotemArmour": 0,
+  "TotemBlockChance": 0,
+  "TotemDuration": 0,
+  "TotemDurationMod": 1,
+  "TotemEnergyShield": 0,
+  "TotemLife": 1417,
+  "TotemLifeMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

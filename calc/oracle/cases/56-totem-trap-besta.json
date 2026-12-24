@@ -1,0 +1,2938 @@
+[
+ {
+  "name": "totem-explosive-shot-p1",
+  "nota": "Explosive Shot parte 1 (ExplosiveShotPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Shot",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-explosive-shot-p2",
+  "nota": "Explosive Shot parte 2 (ExplosiveShotPlayer, statSet 2); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Shot",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-explosive-shot-p3",
+  "nota": "Explosive Shot parte 3 (ExplosiveShotAmmoPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Shot",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 3
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod"
+  ]
+ },
+ {
+  "name": "totem-explosive-shot-fresh-clip",
+  "nota": "Explosive Shot parte 2 (ExplosiveShotPlayer, statSet 2): o \"more\" por virote recarregado nos ultimos 8 s le a propria recarga; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Shot",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Fresh Clip",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-explosive-shot-recarga",
+  "nota": "Explosive Shot parte 1 (ExplosiveShotPlayer, statSet 1): velocidade de recarga, virotes a mais e recarga instantanea; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Shot",
+       "level": 14,
+       "quality": 20
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n30% increased Crossbow Reload Speed\n15% increased Attack Speed\n+2 to maximum number of loaded Bolts\n20% chance when you Reload a Crossbow to be immediate"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-rapid-shot",
+  "nota": "Rapid Shot parte 1 (RapidShotPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Rapid Shot",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-rapid-shot-rapid-clip",
+  "nota": "Rapid Shot parte 1 (RapidShotPlayer, statSet 1): contador de 4 s; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Rapid Shot",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Rapid Clip",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-rapid-shot-ammo-conservation",
+  "nota": "Rapid Shot parte 1 (RapidShotPlayer, statSet 1): chance de nao gastar virote; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Rapid Shot",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Ammo Conservation I",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-armour-piercing-rounds",
+  "nota": "Armour Piercing Rounds parte 1 (ArmourPiercingBoltsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Armour Piercing Rounds",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-galvanic-rounds",
+  "nota": "Galvanic Rounds parte 1 (GalvanicRoundsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Galvanic Rounds",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-high-velocity-rounds",
+  "nota": "High Velocity Rounds parte 1 (HighVelocityRoundsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "High Velocity Rounds",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-fragmentation-rounds",
+  "nota": "Fragmentation Rounds parte 1 (FragmentationRoundsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fragmentation Rounds",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-permafrost-bolts",
+  "nota": "Permafrost Bolts parte 1 (PermafrostBoltsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Permafrost Bolts",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-incendiary-shot",
+  "nota": "Incendiary Shot parte 1 (IncendiaryShotPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Incendiary Shot",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-ice-shards",
+  "nota": "Ice Shards parte 1 (IceShardsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Ice Shards",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-glacial-bolt",
+  "nota": "Glacial Bolt parte 1 (GlacialBoltPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Glacial Bolt",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-hailstorm-rounds",
+  "nota": "Hailstorm Rounds parte 1 (HailstormRoundsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Hailstorm Rounds",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-shockburst-shards",
+  "nota": "Shockburst Shards parte 1 (ShockburstShardsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shockburst Shards",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-stormblast-bolts",
+  "nota": "Stormblast Bolts parte 1 (StormblastBoltsPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Stormblast Bolts",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "Duration",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-siege-cascade",
+  "nota": "Siege Cascade parte 1 (SiegeCascadePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Siege Cascade",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-plasma-blast",
+  "nota": "Plasma Blast parte 1 (PlasmaBlastPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Plasma Blast",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "ChannelTime",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-plasma-blast-explosao",
+  "nota": "Plasma Blast parte 2 (PlasmaBlastPlayer, statSet 2); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Plasma Blast",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "ChannelTime",
+   "FiringRate",
+   "BoltCount",
+   "EffectiveBoltCount",
+   "ChanceToReloadInstantly",
+   "ChanceToNotConsumeAmmo",
+   "TotalFiringTime",
+   "ReloadRate",
+   "ReloadTime",
+   "EffectiveReloadTime",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-gas-grenade",
+  "nota": "Gas Grenade parte 1 (ToxicGrenadePlayer, statSet 1): ataque com recarga nao mostra a media; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Gas Grenade",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "Cooldown",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-fire-trap",
+  "nota": "Fire Trap parte 1 (FireTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fire Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-cluster-trap",
+  "nota": "Cluster Trap parte 1 (ClusterTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Cluster Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-freezing-trap",
+  "nota": "Freezing Trap parte 1 (FreezingTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Freezing Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-null-trap",
+  "nota": "Null Trap parte 1 (NullTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Null Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-concussive-trap",
+  "nota": "Concussive Trap parte 1 (ConcussiveTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Concussive Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-electrocution-trap",
+  "nota": "Electrocution Trap parte 1 (ElectrocutionTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Electrocution Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-shrapnel-trap",
+  "nota": "Shrapnel Trap parte 1 (ShrapnelTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shrapnel Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-fire-trap-arremesso",
+  "nota": "Fire Trap parte 2 (FireTrapThrowPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fire Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "Cooldown",
+   "TotemDurationMod"
+  ]
+ },
+ {
+  "name": "totem-fire-trap-suportes",
+  "nota": "Fire Trap parte 1 (FireTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fire Trap",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Calculated Traps",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Fire Mastery",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n40% increased Trap Damage\n20% increased Trap Throwing Speed\n30% increased Cooldown Recovery Rate"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-freezing-trap-fragmentos",
+  "nota": "Freezing Trap parte 3 (IceFragmentsFreezingTrapPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Freezing Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 3
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-siege-ballista-p1",
+  "nota": "Siege Ballista parte 1 (SiegeBallistaPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Siege Ballista",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-siege-ballista-p2",
+  "nota": "Siege Ballista parte 2 (SiegeBallistaProjectilePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Siege Ballista",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-siege-ballista-p3",
+  "nota": "Siege Ballista parte 3 (SiegeBallistaProjectilePlayer, statSet 2); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Siege Ballista",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 3
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-artillery-ballista",
+  "nota": "Artillery Ballista parte 2 (ArtilleryBallistaProjectilePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Artillery Ballista",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-siege-ballista-suportes",
+  "nota": "Siege Ballista parte 2 (SiegeBallistaProjectilePlayer, statSet 1): vida, duracao e velocidade de totem; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Siege Ballista",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Hardy Totems I",
+       "level": 1,
+       "quality": 0
+      },
+      {
+       "name": "Urgent Totems II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n50% increased Totem Life\n30% increased Totem Duration\n40% increased Totem Damage\n+20% to Totem Block Chance"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount"
+  ]
+ },
+ {
+  "name": "totem-shockwave-totem-p2",
+  "nota": "Shockwave Totem parte 2 (ShockwaveTotemQuakePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shockwave Totem",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nWooden Club\nWooden Club"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-shockwave-totem-p3",
+  "nota": "Shockwave Totem parte 3 (ShockwaveTotemQuakePlayer, statSet 2); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Shockwave Totem",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 3
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nWooden Club\nWooden Club"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-burning-effigy",
+  "nota": "Burning Effigy parte 2 (FlameEffigyProjectilePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Burning Effigy",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "AreaOfEffectRadius",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-burning-effigy-totem",
+  "nota": "Burning Effigy parte 1 (FlameEffigyPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Burning Effigy",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-dark-effigy",
+  "nota": "Dark Effigy parte 2 (DarkEffigyProjectilePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Dark Effigy",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "AreaOfEffectRadius",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-spell-totem-arc",
+  "nota": "Arc parte 1 (ArcPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Spell Totem",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-spell-totem-fireball",
+  "nota": "Fireball parte 1 (FireballPlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Spell Totem",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n25% increased Totem Life"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-ancestral-earthquake",
+  "nota": "Earthquake parte 1 (EarthquakePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Earthquake",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Ancestral Warrior Totem",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nWooden Club\nWooden Club"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-mortar-explosive-grenade",
+  "nota": "Explosive Grenade parte 1 (ExplosiveGrenadePlayer, statSet 1); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Explosive Grenade",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Mortar Cannon",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "Cooldown",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-cyclone-p1",
+  "nota": "Cyclone parte 1 (CyclonePlayer, statSet 1): golpe, discos de areia e ondas de sangue; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Cyclone",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nCorroded Longsword\nCorroded Longsword"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod"
+  ]
+ },
+ {
+  "name": "totem-cyclone-p2",
+  "nota": "Cyclone parte 2 (CyclonePlayer, statSet 2): golpe, discos de areia e ondas de sangue; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Cyclone",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nCorroded Longsword\nCorroded Longsword"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "Duration",
+   "HitSpeed",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-cyclone-p3",
+  "nota": "Cyclone parte 3 (CyclonePlayer, statSet 3): golpe, discos de areia e ondas de sangue; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Cyclone",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 3
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nCorroded Longsword\nCorroded Longsword"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-cyclone-discos-duracao",
+  "nota": "Cyclone parte 2 (CyclonePlayer, statSet 2); medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Cyclone",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nShortsword\nShortsword"
+    },
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n50% increased Skill Effect Duration\n20% increased Attack Speed"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "Duration",
+   "HitSpeed",
+   "TotemDurationMod",
+   "AreaOfEffectRadius"
+  ]
+ },
+ {
+  "name": "totem-archmage-arc",
+  "nota": "Arc parte 1 (ArcPlayer, statSet 1): o custo a mais do Archmage: 1% do Mana maximo por ponto, arredondado para cima; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Sorceress",
+   "level": 80,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Arc",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    },
+    {
+     "gems": [
+      {
+       "name": "Archmage",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 80,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Ring 1",
+     "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n+800 to maximum Mana"
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-ignora-resistencia-fogo",
+  "nota": "Fireball parte 1 (FireballPlayer, statSet 1): support que faz ignorar a resistencia a fogo; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14,
+       "quality": 0
+      },
+      {
+       "name": "Fire Penetration II",
+       "level": 1,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "AverageHit",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "ProjectileCount",
+   "PhysicalHitAverage",
+   "FireHitAverage",
+   "ColdHitAverage",
+   "LightningHitAverage",
+   "ChaosHitAverage"
+  ]
+ },
+ {
+  "name": "totem-full-dps-siege-ballista",
+  "nota": "Siege Ballista parte 2 (SiegeBallistaProjectilePlayer, statSet 1): Full DPS soma a colocacao (0) e o tiro; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Mercenary",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Siege Ballista",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 2
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+    }
+   ],
+   "full_dps": [
+    {
+     "group": 1
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemLife",
+   "TotemLifeMod",
+   "TotemEnergyShield",
+   "TotemBlockChance",
+   "TotemArmour",
+   "TotemDurationMod",
+   "TotemDuration",
+   "ProjectileCount",
+   "FullDPS",
+   "FullDotDPS"
+  ]
+ },
+ {
+  "name": "totem-full-dps-fire-trap",
+  "nota": "Freezing Trap parte 1 (FreezingTrapPlayer, statSet 1): Full DPS soma a trap, os fragmentos e o arremesso; medido no PoB 0.27.0 com a skill ativa e o statSet daquele efeito",
+  "build": {
+   "class": "Warrior",
+   "level": 60,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Freezing Trap",
+       "level": 14,
+       "quality": 0
+      }
+     ]
+    }
+   ],
+   "main": {
+    "group": 1,
+    "part": 1
+   },
+   "config": {
+    "enemyLevel": 60,
+    "enemyIsBoss": "None"
+   },
+   "full_dps": [
+    {
+     "group": 1
+    }
+   ]
+  },
+  "fields": [
+   "Speed",
+   "HitChance",
+   "CritChance",
+   "CritMultiplier",
+   "AverageDamage",
+   "TotalDPS",
+   "CombinedDPS",
+   "TotalDotDPS",
+   "ManaCost",
+   "ManaPerSecondCost",
+   "TotemDurationMod",
+   "AreaOfEffectRadius",
+   "FullDPS",
+   "FullDotDPS"
+  ]
+ }
+]

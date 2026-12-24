@@ -140,13 +140,31 @@ fn infernal_step(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill) -> Pre {
     pre
 }
 
+/// Data/Skills/act_str.lua, `cycloneSandDiskHitTime` (Cyclone e Arctic Cyclone): os discos de areia batem no intervalo
+/// de criação × intervalo de hit / `output.Duration`. Só o statSet dos discos traz os dois intervalos.
+fn sand_disks(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill) -> Pre {
+    let (Some(spawn), Some(hit)) = (skill.data(stat!("sandDiskSpawnInterval")), skill.data(stat!("sandDiskHitInterval"))) else {
+        return Pre::default();
+    };
+    let names = [stat!("Duration"), stat!("PrimaryDuration"), stat!("DamagingAilmentDuration")];
+    let base = skill.data(stat!("duration")).unwrap_or(0.0) + ctx.base(cfg, &names[..2]);
+    if skill.data(stat!("debuff")).is_some() {
+        let mut pre = Pre::default();
+        pre.notes.push("Cyclone: duração de debuff no intervalo dos discos de areia não portada".to_string());
+        return pre;
+    }
+    let tick = crate::db::misc(ctx.env, "ServerTickRate", 1.0 / 0.033);
+    let duration = (base * ctx.modf(cfg, &names).max(0.0) * tick).ceil() / tick;
+    if duration > 0.0 {
+        Pre::default().data("hitTimeOverride", spawn * hit / duration)
+    } else {
+        Pre::default()
+    }
+}
+
 /// Registro: id da skill -> função. Fonte de cada uma: o `preDamageFunc` da skill no arquivo indicado.
 /// São 18 no PoB 0.27.0, e não há outro tipo de função de skill nele (`python tools/predamage/list_funcs.py`).
 /// Fora do registro, com o motivo:
-/// - `PlasmaBlastPlayer` (act_str.lua, `channelTimeMultiplier = 1`): a função é uma linha, mas o caso não fecha por
-///   outra causa: a gem concede o efeito de munição (`PlasmaBlastAmmoPlayer`) e o do disparo, o motor mede o de
-///   munição, e o tempo de recarga da besta não entra no tempo de uso (PoB 3,425 s = 2,625 s + 0,8 s de recarga).
-///   Com o id do efeito e esta função o `AverageDamage` bate (147,7) e o `Speed` não; fica sem dano escrito;
 /// - `ChaosFrogExplosionPlayer` (sup_int.lua, Dark Consequences do support Doedre's Undoing): skill concedida por
 ///   support e disparada (`Triggered`), que o motor não monta como skill principal; sem caso, não entra;
 /// - `EnemyExplode` (other.lua): lê os mods `ExplodeMod` (tipo LIST) e a fonte da explosão escolhida, que o motor
@@ -169,6 +187,9 @@ const REGISTRY: &[(&str, Func)] = &[
     ("SuperchargedSlamPlayer", |ctx, cfg, _| Pre::both(sum(ctx, cfg, "Multiplier:SuperchargedSlamStage"))),
     ("EvisceratePlayer", eviscerate),
     ("PerforatePlayer", perforate),
+    ("PlasmaBlastPlayer", |_, _, _| Pre::channel_only(1.0)),
+    ("CyclonePlayer", sand_disks),
+    ("ArcticCyclonePlayer", sand_disks),
     // Data/Skills/other.lua
     ("TemperWeaponPlayer", |ctx, cfg, _| Pre::channel_only(sum(ctx, cfg, "Multiplier:TemperWeaponStage"))),
     ("InfernalStepPlayer", infernal_step),

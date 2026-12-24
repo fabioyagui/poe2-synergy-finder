@@ -5,7 +5,7 @@ import { GAME_ART } from './site.js';
 import { t } from './i18n.js';
 import { tell } from './engine-text.js';
 import { h } from './dom.js';
-import { state, hooks } from './state.js';
+import { state, hooks, suggestedPart } from './state.js';
 import * as engineHost from './engine.js';
 
 let index = null;
@@ -137,6 +137,8 @@ function picker(wantSupport, onPick, onCancel) {
 
 /** Onde está aberta a busca: `${scope}:${grupo}` ou null. */
 let pickingAt = null;
+/** A skill medida acabou de mudar: o próximo cálculo diz por qual parte começar (ballista: a 1 é só a colocação, sem dano). */
+let newSkill = false;
 const roots = new Map();
 
 function gemRow(scope, groups, gi, xi, redraw) {
@@ -181,7 +183,7 @@ function groupBox(el, scope, groups, gi, redraw, isPlayer) {
       ? h('label', { class: 'group-main', title: t('A skill deste grupo é a medida em Ataque') },
         h('input', {
           type: 'radio', name: 'mainGroup', checked: isMain,
-          onchange: () => { main.group = gi + 1; main.part = 1; redraw(); hooks.changed(); },
+          onchange: () => { main.group = gi + 1; main.part = suggestedPart(gi); newSkill = true; redraw(); hooks.changed(); },
         }), h('span', {}, isMain ? t('Principal') : t`Grupo ${gi + 1}`))
       : h('span', { class: 'group-main' }, t`Grupo ${gi + 1}`),
     h('span', { class: 'group-part', dataset: { part: key } }),
@@ -207,7 +209,7 @@ function groupBox(el, scope, groups, gi, redraw, isPlayer) {
     foot = picker(hasActive, (g) => {
       group.gems.push({ name: g.n, level: g.s ? 1 : defaultLevel(g), quality: 0, enabled: true });
       // A skill ativa vai na frente: é a primeira gem ativa que o motor mede.
-      if (!g.s && !hasActive) group.gems.unshift(group.gems.pop());
+      if (!g.s && !hasActive) { group.gems.unshift(group.gems.pop()); if (isMain) { main.part = 1; newSkill = true; } }
       // A busca continua aberta para os supports; Esc (ou sair dela) fecha.
       engineHost.need('skills');
       redraw(); hooks.changed();
@@ -257,6 +259,11 @@ export function drawGroups(el, scope, groups, isPlayer) {
 /** Depois de cada cálculo: marca os supports que o motor recusou e mostra as partes da skill. */
 export function mark() {
   const info = state.skillsInfo;
+  if (newSkill && info?.player?.[state.build.main.group - 1]?.gems.length) {
+    newSkill = false;
+    const part = suggestedPart(state.build.main.group - 1);
+    if (part !== state.build.main.part) { state.build.main.part = part; hooks.changed(); }
+  }
   for (const [scope, root] of roots) {
     if (!root.el.isConnected) { roots.delete(scope); continue; }
     const list = !info ? null : scope === 'p' ? info.player : (info.companions[Number(scope.slice(1))] || {}).groups;

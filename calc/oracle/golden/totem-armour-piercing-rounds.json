@@ -1,0 +1,56 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Armour Piercing Rounds",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 2.18196,
+  "BoltCount": 18,
+  "ChanceToNotConsumeAmmo": 0,
+  "ChanceToReloadInstantly": 0,
+  "CombinedDPS": 11.230946341463,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "EffectiveBoltCount": 18,
+  "EffectiveReloadTime": 0.85,
+  "FiringRate": 6.8,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 1,
+  "ReloadRate": 1.1764705882353,
+  "ReloadTime": 0.85,
+  "Speed": 5.1471825063078,
+  "TotalDPS": 11.230946341463,
+  "TotalDotDPS": 0,
+  "TotalFiringTime": 2.6470588235294,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

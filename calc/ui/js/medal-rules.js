@@ -171,13 +171,13 @@ export const bareSquire = (build) => (build.companions || []).some((c) => /squir
 const packDps = (r) => r.minions.reduce((sum, m) => sum + (m.output.PackTotalDPS ?? m.output.TotalDPS ?? 0), 0);
 
 /** O dano de cada grupo de skills contra um monstro comum de T15, para avisar quando a skill marcada não é a que mais bate. */
-export function bestGroup(build, runBuild) {
+export function bestGroup(build, runBuild, partOf = () => 1) {
   const config = { ...build.config, enemyLevel: 79, enemyIsBoss: 'Boss', resistancePenalty: -60 };
   let minions = 0; // com o grupo principal de agora
   const dps = (group, part) => {
     try { const r = runBuild({ ...build, config, main: { group, part } }); const o = r.player; if (group === build.main.group) minions = packDps(r); return o.CombinedDPS || o.TotalDPS || 0; } catch { return 0; }
   };
-  const list = build.skills.map((g, i) => ({ group: i + 1, dps: g.enabled !== false && g.gems.length ? dps(i + 1, i + 1 === build.main.group ? build.main.part : 1) : 0 }));
+  const list = build.skills.map((g, i) => ({ group: i + 1, dps: g.enabled !== false && g.gems.length ? dps(i + 1, i + 1 === build.main.group ? build.main.part : partOf(i)) : 0 }));
   const current = list[build.main.group - 1]?.dps || 0;
   const best = list.reduce((a, b) => (b.dps > a.dps ? b : a), { group: 0, dps: 0 });
   return best.group && best.group !== build.main.group && best.dps - current > (current + minions) * 0.1 ? { ...best, current } : null;

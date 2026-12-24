@@ -92,6 +92,7 @@ pub fn convert(m: &PobMod, value: Option<f64>, source: &str, dist: f64) -> Conve
         when.push(c);
     }
     let mut per: Option<Per> = None;
+    let mut scale: Option<calc_core::Scale> = None;
     for tag in &m.tags {
         let ty = tag_str(tag, "type").unwrap_or("");
         let skip = |what: &str| Converted::Skip(format!("{} com a tag {ty}{what}", m.name));
@@ -149,6 +150,18 @@ pub fn convert(m: &PobMod, value: Option<f64>, source: &str, dist: f64) -> Conve
                 }
                 per = Some(Per { stat: StatId::of(&name), div: tag_num(tag, "div").unwrap_or(1.0), limit: tag_num(tag, "limit") });
             }
+            // ModStore.lua, EvalMod, "PercentStat": `ceil(valor × saída × percent / 100)` (o custo do Archmage).
+            "PercentStat" => {
+                let (Some(name), Some(percent)) = (tag_str(tag, "stat"), tag_num(tag, "percent")) else {
+                    return skip(" (lista de stats ou percent variável)");
+                };
+                if per.is_some() || scale.is_some() || ["actor", "base", "limitTotal", "limitVar", "limitStat"].iter().any(|k| tag.get(k).is_some()) {
+                    return skip(" (outro ator, base, teto variável ou dois multiplicadores)");
+                }
+                let floor = tag.get("floor").and_then(|f| f.as_bool()).unwrap_or(false);
+                let percent_of = calc_core::PercentOf { stats: vec![StatId::of(name)], percent, floor, limit: tag_num(tag, "limit") };
+                scale = Some(calc_core::Scale { percent_of: Some(percent_of), limit_total: None });
+            }
             "MultiplierThreshold" | "StatThreshold" => {
                 let name = if ty == "MultiplierThreshold" {
                     tag_str(tag, "var").map(|v| format!("Multiplier:{v}"))
@@ -201,6 +214,7 @@ pub fn convert(m: &PobMod, value: Option<f64>, source: &str, dist: f64) -> Conve
     let mut out = Mod::new(StatId::of(&m.name), kind, v, source);
     out.when = when;
     out.per = per;
+    out.scale = scale;
     Converted::Mod(out)
 }
 

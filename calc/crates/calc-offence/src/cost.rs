@@ -240,8 +240,6 @@ pub(crate) fn write_per_second(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill, out: &
         Some("repetições (RepeatCount)")
     } else if skill.has_flag("trap") || skill.has_flag("mine") {
         Some("trap ou mine")
-    } else if skill.has_type("CrossbowAmmoSkill") || skill.has_type("CrossbowSkill") {
-        Some("recarga de besta")
     } else {
         None
     };
@@ -252,6 +250,9 @@ pub(crate) fn write_per_second(ctx: &Ctx, cfg: &Cfg, skill: &ActiveSkill, out: &
     };
     let use_speed = if skill.has_flag("totem") {
         per_cooldown(out.get(stat!("TotemPlacementSpeed")).unwrap_or(0.0))
+    } else if let Some(reload) = out.get(stat!("EffectiveReloadTime")) {
+        // Besta: o custo é pago na recarga, uma vez por pente.
+        1.0 / (out.get(stat!("TotalFiringTime")).unwrap_or(0.0) + reload)
     } else {
         per_cooldown(speed)
     };

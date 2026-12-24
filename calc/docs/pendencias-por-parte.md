@@ -59,8 +59,20 @@ Ainda sem leitor:
 
 - `ExtraEmpoweredAttacks`, `EmpoweredIncrease`: warcry e ataque empowered (CalcPerform.lua:2461, CalcOffence.lua:3995),
   não portado.
-- `Weapon1:ReloadTime`: munição e recarga de besta mudam `Speed` no meio do cálculo (CalcOffence.lua:388-430 e
-  3242-3260), não portado.
+- Resolvido em 2026-12-24: `Weapon1:ReloadTime`, virotes, recarga instantânea e chance de não gastar virote entram no
+  `Speed` da besta, e o custo do tiro é o da munição (`crossbow_reload` em `calc.rs`, casos `totem-*` do arquivo 56).
+- Partes da gem (2026-12-24): seguem `grantedEffectDisplayOrder` (`calc_core::gem_actives`). Em besta e trap a parte 1 é
+  o tiro ou a trap, e a munição ou o arremesso vêm depois; em Siege Ballista, Artillery Ballista, Shockwave Totem e nas
+  Effigies a parte 1 continua a colocação do totem, sem dano também no PoB. `group_info` devolve `suggested_part` com a
+  primeira parte de dano; a página ainda não a usa.
+- `oracle/parity.py --refresh` mede errado os casos `totem-*` de skill adicional da gem: ele seleciona sempre a skill
+  ativa 1 e grava o `<StatSetIndex>` no efeito principal. Os gabaritos foram medidos com `mainActiveSkill` e o statSet do
+  efeito certo; falta o `parity.py` fazer o mesmo.
+- Veneno de nuvem de gás e necrótico (Gas Grenade parte 2, Poison Trap parte 1): `PoisonDPS` não escrito, com aviso.
+- Ritmo limitado pela detonação (`hitRateLimitedByDetonation`): o aftershock do Earthquake (parte 2), direto ou por
+  totem, fica sem DPS, com aviso.
+- Dano por tipo de munição usado (nó 33887), Focus e culling do Witchhunter (nós 46535 e 61973): sem linha no statmap.
+- `config.customMods` não é lido pelo motor.
 - `Multiplier:MainHandDamageToAllies`: lido pelo minion a partir do dono (CalcOffence.lua:984).
 - `EnergyGeneratedFromSkill`: só CalcTriggers.lua (gatilhos por energia).
 - `AftershockChance`, `Damage`, `Speed`, `CritChance` do jogador: só nas builds em que a skill principal não é calculada
@@ -188,6 +200,7 @@ parênteses):
 - Squire: o PoB não o calcula. Pendências dele em `docs/squire.md` (base do monstro, Life, nível no painel).
 - Manifest Weapon: o PoB não devolve minion para a gem (precisa da arma manifestada); sem gabarito.
 - Totens: no PoB não são ator, são flags da skill do jogador (`skillFlags.totem`); não cabem em `calc-minion`.
+  Vida, energy shield, block, armour e duração do totem são escritos por `calc-offence` desde 2026-12-24 (`TotemLife`...).
 
 ### Sem dono claro (não afetam número do painel)
 

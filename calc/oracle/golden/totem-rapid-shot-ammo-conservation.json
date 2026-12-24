@@ -1,0 +1,61 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Rapid Shot",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Ammo Conservation I",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 5.97168,
+  "BoltCount": 100,
+  "ChanceToNotConsumeAmmo": 20,
+  "ChanceToReloadInstantly": 0,
+  "CombinedDPS": 49.988678133882,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "EffectiveBoltCount": 125,
+  "EffectiveReloadTime": 0.85,
+  "FiringRate": 8.8,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 1,
+  "ReloadRate": 1.1764705882353,
+  "ReloadTime": 0.85,
+  "Speed": 8.3031400966184,
+  "TotalDPS": 49.583695652174,
+  "TotalDotDPS": 0.40498248170798,
+  "TotalFiringTime": 14.204545454545,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

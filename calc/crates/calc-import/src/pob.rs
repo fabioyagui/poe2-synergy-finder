@@ -345,6 +345,7 @@ pub fn import(root: &Node) -> Result<Imported, String> {
     // --- <Skills>: o SkillSet ativo --------------------------------------------------------------------------
     let main_group = num(b, "mainSocketGroup").map(|n| n as u32).unwrap_or(1).max(1);
     let mut gem_refs: Vec<Vec<GemRef>> = Vec::new();
+    let mut pending_main: Option<crate::PendingMain> = None;
     let mut granted: Vec<usize> = Vec::new();
     let mut main_part = 1u32;
     if let Some(skills) = root.child("Skills") {
@@ -374,6 +375,9 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                 build.full_dps.push(calc_core::FullDpsGroup { group: index, count, part: None });
             }
             let mut gem_nodes: Vec<&Node> = group.all("Gem").collect();
+            let xml_order = gem_nodes.clone();
+            let warned = warn.len();
+            let mut pending = crate::PendingMain::default();
             // mainActiveSkill: qual das skills ativas do grupo é a medida. Na build a ativa é a primeira gem.
             let main_active = num(group, "mainActiveSkill").map(|n| n as usize).unwrap_or(1).max(1);
             if is_main && main_active > 1 {
@@ -398,6 +402,7 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                     )),
                 }
             }
+            pending.warnings.extend(warn[warned..].iter().cloned());
             let mut out = SkillGroup {
                 gems: Vec::new(),
                 enabled: is_true(group, "enabled") || is_true(group, "active"),
@@ -442,8 +447,14 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                     enabled: gem.attr("enabled") != Some("false"),
                 });
                 group_ids.push(gem_ref);
+                if is_main {
+                    let at = xml_order.iter().position(|n| std::ptr::eq(*n, *gem)).unwrap_or(0);
+                    let sets = gem.all("StatSetIndex").filter_map(|i| Some((i.attr("grantedEffect")?.to_string(), num(i, "index")? as u32)));
+                    pending.gems.push((at, sets.collect()));
+                }
             }
             if is_main {
+                pending.active = main_active;
                 // Parte (statSet): só <StatSetIndex grantedEffect index> vale; o atributo statSetIndex da gem é
                 // descartado pelo PoB 0.27 ao abrir (SkillsTab:LoadSkill).
                 if let Some(first) = gem_nodes.iter().find(|g| !is_support(g) && g.attr("enabled") != Some("false")) {
@@ -455,6 +466,7 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                     let foreign = indexes.iter().filter(|i| i.attr("grantedEffect") != Some(own)).count();
                     if foreign > 0 {
                         warn.push(format!("grupo principal: {foreign} escolhas de parte (StatSetIndex) de efeitos adicionais da gem não importadas"));
+                        pending.warnings.extend(warn.last().cloned());
                     }
                     if main_part == 1 && num(first, "statSetIndex").is_some_and(|n| n > 1.0) {
                         warn.push(format!(
@@ -471,6 +483,9 @@ pub fn import(root: &Node) -> Result<Imported, String> {
                 // calcula as skills dele com as armas desse conjunto. A `Build` não guarda a que conjunto um grupo
                 // pertence: fica o aviso com os grupos.
                 other_set_groups.push(index);
+            }
+            if is_main {
+                pending_main = Some(pending);
             }
             build.skills.push(out);
             gem_refs.push(group_ids);
@@ -589,5 +604,5 @@ pub fn import(root: &Node) -> Result<Imported, String> {
         }
     }
 
-    Ok(Imported { build, warnings: warn, tree_version, weapon_set, gem_refs, granted_groups: granted, inactive_weapon_set_nodes: inactive_nodes })
+    Ok(Imported { build, warnings: warn, tree_version, weapon_set, gem_refs, granted_groups: granted, inactive_weapon_set_nodes: inactive_nodes, pending_main })
 }

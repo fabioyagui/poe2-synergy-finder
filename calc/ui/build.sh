@@ -51,6 +51,7 @@ python "$ui/tools/build_gem_art.py" "$calc/gamedata/$version" "$ui/art" || echo 
 # Ícones de debuff do jogo para o módulo Dummy (se ele existir). Sem eles a aba mostra os nomes.
 [ ! -f "$ui/modules/dummy/build_icons.py" ] || python "$ui/modules/dummy/build_icons.py" || echo "ícones de debuff não gerados: o Dummy mostra os nomes"
 # Aba Farm (se existir): preços guardados pelo Finder, mecânicas e as estratégias do autor. Tudo fora do git; nada vai à rede.
+[ ! -f "$ui/modules/craft/build_craft.py" ] || python "$ui/modules/craft/build_craft.py" || echo "mods não gerados: a aba Craft explica como"
 [ ! -f "$ui/modules/farm/build_prices.py" ] || python "$ui/modules/farm/build_prices.py" || echo "preços não gerados: a parte Preços explica como"
 [ ! -f "$ui/modules/farm/build_strategies.py" ] || python "$ui/modules/farm/build_strategies.py" || echo "mecânicas não geradas: Estratégias fica sem o catálogo"
 index=""

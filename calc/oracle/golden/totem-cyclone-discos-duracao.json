@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nShortsword\nShortsword"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n50% increased Skill Effect Duration\n20% increased Attack Speed"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 2
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Cyclone",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AreaOfEffectRadius": 9,
+  "AverageDamage": 0.5606125,
+  "CombinedDPS": 20.370604354354,
+  "CritChance": 4.3,
+  "CritMultiplier": 2,
+  "Duration": 1.815,
+  "HitChance": 86,
+  "HitSpeed": 36.336336336336,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 30,
+  "Speed": 6.138,
+  "TotalDPS": 20.370604354354,
+  "TotalDotDPS": 0,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

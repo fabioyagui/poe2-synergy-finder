@@ -64,6 +64,10 @@ if (Test-Path "$ui\modules\dummy\build_icons.py") {
     python "$ui\modules\dummy\build_icons.py"
     if ($LASTEXITCODE -ne 0) { Write-Host 'ícones de debuff não gerados: o Dummy mostra os nomes' }
 }
+if (Test-Path "$ui\modules\craft\build_craft.py") {
+    python "$ui\modules\craft\build_craft.py"
+    if ($LASTEXITCODE -ne 0) { Write-Host 'mods nao gerados: a aba Craft explica como' }
+}
 # Aba Farm (se existir): precos guardados pelo Finder, mecanicas e as estrategias do autor. Nada vai a rede.
 foreach ($part in 'build_prices.py', 'build_strategies.py') {
     $script = "$ui\modules\farm\$part"

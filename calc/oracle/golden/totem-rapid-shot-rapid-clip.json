@@ -1,0 +1,61 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Rapid Shot",
+      "quality": 0
+     },
+     {
+      "level": 1,
+      "name": "Rapid Clip",
+      "quality": 0
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 10.22076,
+  "BoltCount": 100,
+  "ChanceToNotConsumeAmmo": 0,
+  "ChanceToReloadInstantly": 0,
+  "CombinedDPS": 84.858049207279,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "EffectiveBoltCount": 100,
+  "EffectiveReloadTime": 0.85,
+  "FiringRate": 8.8,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 1,
+  "ReloadRate": 1.1764705882353,
+  "ReloadTime": 0.85,
+  "Speed": 8.1875697804243,
+  "TotalDPS": 83.683185708969,
+  "TotalDotDPS": 1.1748634983095,
+  "TotalFiringTime": 11.363636363636,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

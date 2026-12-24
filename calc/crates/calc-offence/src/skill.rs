@@ -6,6 +6,8 @@
 use crate::convert::{convert, Converted};
 use crate::db::{cfg_num, round};
 use calc_core::{
+    gem_actives, resolve_part,
+    stat,
     ActorId, ActorKind, Env, GameData, Mod, ModDb, ModKind, PobMod, Skill, SkillGroup, SkillStatMap, StatId, StatSet,
 };
 use std::cell::RefCell;
@@ -27,6 +29,8 @@ pub struct WeaponData {
     /// Ataques por segundo.
     pub attack_rate: f64,
     pub range: f64,
+    /// Tempo de recarga em segundos (só besta; 0 nas outras).
+    pub reload_time: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -90,6 +94,10 @@ pub struct ActiveSkill {
     /// `output.GemLevel` do PoB (CalcPerform.lua, "calculate Gem Level of MainSkill"): nível da gem + nível dado por
     /// supports + nível dado por itens. Só `build_main_skill` preenche.
     pub gem_level: Option<f64>,
+    /// Tiro de besta (`CrossbowSkill` fora de granada e munição): o mínimo de virotes (`calcCrossbowAmmoStats`).
+    pub min_bolts: Option<f64>,
+    /// Vida de base do totem no nível e no tipo dele (`monsterAllyLifeTable` x `totemLifeMult`, arredondada para baixo).
+    pub totem_base_life: Option<f64>,
     /// O que a montagem leu e não soube traduzir: (fonte, o quê). `calc_skill` devolve junto.
     pub unmodelled: Vec<(String, String)>,
 }
@@ -291,6 +299,7 @@ pub fn weapon_of(env: &Env, actor: ActorId, n: u32) -> Option<WeaponData> {
                 crit_chance: get("CritChance"),
                 attack_rate: get("AttackRate"),
                 range: get("Range"),
+                reload_time: get("ReloadTime"),
                 ..WeaponData::default()
             };
             for (i, t) in DMG.iter().enumerate() {
@@ -359,19 +368,6 @@ fn additional_supports<'a>(data: &'a GameData, name: &str, effect_id: &str) -> V
         .flat_map(|g| g.additional_granted_effect_ids.iter())
         .filter_map(|id| data.skill(id))
         .filter(|s| s.support)
-        .collect()
-}
-
-/// Skills ativas que a gem `name` (a de efeito principal `effect_id`) concede além da principal, na ordem dos dados
-/// (Karui Standard: o buff e a Earthen Protrusion, que é o que bate e aceita os supports de Slam).
-pub fn additional_actives<'a>(data: &'a GameData, name: &str, effect_id: &str) -> Vec<&'a Skill> {
-    data.skills
-        .gems_named(name)
-        .into_iter()
-        .filter(|g| g.granted_effect_id == effect_id)
-        .flat_map(|g| g.additional_granted_effect_ids.iter())
-        .filter_map(|id| data.skill(id))
-        .filter(|s| !s.support && !s.stat_sets.is_empty())
         .collect()
 }
 
@@ -726,21 +722,9 @@ fn build_uncached(
             return out;
         }
     };
-    // As partes seguem depois dos statSets da skill principal com as das outras skills ativas da mesma gem.
-    let mut skill = skill;
-    let main_sets = skill.stat_sets.len().max(1);
-    let mut offset = 0;
-    if out.part as usize > main_sets {
-        let mut before = main_sets;
-        for extra in additional_actives(data, &gem.name, &skill.id) {
-            if out.part as usize <= before + extra.stat_sets.len() {
-                skill = extra;
-                offset = before;
-                break;
-            }
-            before += extra.stat_sets.len();
-        }
-    }
+    // As partes seguem as skills ativas da gem na ordem do PoB; a parte 1 é a `mainActiveSkill` 1.
+    let actives = gem_actives(data, &gem.name, &skill.id);
+    let (skill, set_index, offset) = resolve_part(&actives, out.part).unwrap_or((skill, 0, 0));
     let mut supports = best_supports(supports);
     out.id = skill.id.clone();
     out.name = skill.name.clone();
@@ -750,7 +734,6 @@ fn build_uncached(
     out.quality = (gem.quality as f64 + quality_bonus).max(0.0) as u32;
     out.custom_logic = skill.has_custom_logic.clone();
     let source = format!("Skill:{}", skill.id);
-    let set_index = (out.part as usize - 1 - offset).min(skill.stat_sets.len().saturating_sub(1));
     out.part = (offset + set_index) as u32 + 1;
     let set = match skill.stat_sets.get(set_index) {
         Some(s) => s,
@@ -1115,5 +1098,60 @@ fn build_uncached(
     // skillCfg.flags = skillModFlags + flags da arma 1 (ou da 2 quando só ela ataca).
     out.cfg_flags = out.weapon1_flags.clone().or_else(|| out.weapon2_flags.clone()).unwrap_or(mod_flags);
     out.keywords = keywords;
+
+    // calcCrossbowAmmoStats (CalcOffence.lua): o tiro herda da munição da mesma gem o custo, os virotes e a velocidade
+    // de recarga; sem munição, vale pelo menos 1 virote.
+    if summon_types.is_none() && out.has_type("CrossbowSkill") && !out.has_type("Grenade") && !out.has_type("CrossbowAmmoSkill") {
+        let bolts = stat!("CrossbowBoltCount");
+        let mut before = 0;
+        let mut ammo_part = None;
+        for s in &actives {
+            if s.skill_types.iter().any(|t| t == "CrossbowAmmoSkill") {
+                ammo_part = Some(before as u32 + 1);
+                break;
+            }
+            before += s.stat_sets.len().max(1);
+        }
+        match ammo_part {
+            Some(part) => {
+                let ammo = build_uncached(env, actor, group, part, None, main, out.weapon1.clone(), out.weapon2.clone(), bonus);
+                for m in [bolts, stat!("ReloadSpeed")].iter().flat_map(|s| ammo.mods.peek(*s)) {
+                    out.mods.replace(Mod::new(m.stat, m.kind, m.value, &m.source));
+                }
+                out.cost = ammo.cost;
+                out.min_bolts = Some(0.0);
+            }
+            None => {
+                out.mods.replace(Mod::new(bolts, ModKind::Base, 1.0, &out.name));
+                out.min_bolts = Some(1.0);
+            }
+        }
+    }
+
+    // CalcActiveSkill.lua, "Find totem base stats": nível e tipo do totem (a vida dele sai dos dois).
+    if out.has_flag("totem") {
+        let base_of = |effect: &Skill, name: &str| data.skills.gems_named(name).into_iter().find(|g| g.granted_effects().contains(&effect.id.as_str())).and_then(|g| data.skill(&g.granted_effect_id));
+        let used_by_totem = |types: &[String]| types.iter().any(|t| t == "UsedByTotem");
+        let (level, base) = if out.has_type("SummonsTotem") {
+            (Some(out.level), Some(skill))
+        } else if used_by_totem(&skill.skill_types) {
+            (Some(out.level), base_of(skill, &gem.name))
+        } else {
+            match effects.iter().zip(&effect_gems).find(|((s, _, _), _)| used_by_totem(&s.add_skill_types)) {
+                Some(((s, level, _), name)) => (Some(*level), base_of(s, name)),
+                None => (None, None),
+            }
+        };
+        let table = data.minions.tables.get("minion_level");
+        let monster_level = level.and_then(|l| table?.get((l.max(1) - 1) as usize).copied()).unwrap_or(1.0);
+        let id = skill.skill_totem_id.or(base.and_then(|b| b.skill_totem_id)).unwrap_or(match skill.color {
+            Some(c) if c as u32 == 2 => 2,
+            Some(c) if c as u32 == 3 => 3,
+            _ => 1,
+        });
+        let life = data.minions.at_level("monster_ally_life", monster_level as u32);
+        let mult = data.minions.by_key.get("totem_life_mult").and_then(|t| t.get(&id.to_string())).copied();
+        out.totem_base_life = life.zip(mult).map(|(l, m)| (l * m).floor());
+    }
     out
 }

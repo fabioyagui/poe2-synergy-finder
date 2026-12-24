@@ -183,6 +183,11 @@ fn read<T: for<'de> Deserialize<'de>>(dir: &Path, file: &str, required: bool) ->
 }
 
 impl GameData {
+    /// Skills ativas que a gem concede, na ordem do PoB (vazia num support que só apoia).
+    pub fn effects_of(&self, gem: &crate::GemData) -> Vec<&crate::Skill> {
+        gem.granted_effects().into_iter().filter_map(|id| self.skill(id)).filter(|s| !s.support && !s.stat_sets.is_empty()).collect()
+    }
+
     /// Lê a pasta de uma versão. Só `character.json` é obrigatório.
     pub fn load(dir: &Path) -> Result<GameData, String> {
         let version = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();

@@ -5,7 +5,7 @@ import { style, load, store, translator } from './common.js';
 
 style('farm.css');
 const t = await translator('farm');
-const PARTS = ['session', 'strategies', 'prices'];
+const PARTS = ['session', 'strategies', 'prices', 'fits'];
 const parts = [];
 for (const name of PARTS) {
   try { parts.push((await import(`./${name}.js`)).default); } catch (e) { console.warn(`farm: ${name} fora:`, e); }

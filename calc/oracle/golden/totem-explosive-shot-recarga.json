@@ -1,0 +1,60 @@
+{
+ "build": {
+  "class": "Mercenary",
+  "config": {
+   "enemyIsBoss": "None",
+   "enemyLevel": 60
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: NORMAL\nTense Crossbow\nTense Crossbow"
+   },
+   {
+    "slot": "Ring 1",
+    "text": "Rarity: RARE\nTest Loop\nSapphire Ring\nItem Level: 80\nImplicits: 0\n30% increased Crossbow Reload Speed\n15% increased Attack Speed\n+2 to maximum number of loaded Bolts\n20% chance when you Reload a Crossbow to be immediate"
+   }
+  ],
+  "level": 60,
+  "main": {
+   "group": 1,
+   "part": 1
+  },
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Explosive Shot",
+      "quality": 20
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 19.74930084507,
+  "BoltCount": 1,
+  "ChanceToNotConsumeAmmo": 0,
+  "ChanceToReloadInstantly": 20,
+  "CombinedDPS": 15.221389387772,
+  "CritChance": 4.4,
+  "CritMultiplier": 2,
+  "EffectiveBoltCount": 1,
+  "EffectiveReloadTime": 0.52107279693487,
+  "FiringRate": 1.288,
+  "HitChance": 88,
+  "ManaCost": 0,
+  "ManaPerSecondCost": 0,
+  "ProjectileCount": 1,
+  "ReloadRate": 1.5352941176471,
+  "ReloadTime": 0.65134099616858,
+  "Speed": 0.77073054419398,
+  "TotalDPS": 15.221389387772,
+  "TotalDotDPS": 0,
+  "TotalFiringTime": 0.77639751552795,
+  "TotemDurationMod": 1
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}
