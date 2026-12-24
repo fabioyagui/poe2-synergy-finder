@@ -1,0 +1,45 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "conditionEnemyArmourBroken": true,
+   "customMods": "Break Armour equal to 10% of Hit Damage dealt\n40% increased effect of Fully Broken Armour"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "FullyBrokenArmourEffect",
+    "value": 40
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Boneshatter"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 35.730963,
+  "CombinedDPS": 27.842308831169,
+  "CritChance": 3.55,
+  "CritMultiplier": 2,
+  "HitChance": 71,
+  "Speed": 0.77922077922078,
+  "TotalDPS": 27.842308831169
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

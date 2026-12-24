@@ -163,6 +163,7 @@ impl Session {
         };
         Ok(json!({
             "player": pick(env.player),
+            "enemy": {"Armour": env.total(env.enemy, calc_engine::calc_core::stat!("Armour"))},
             "minions": env.minions.iter().map(|&id| json!({"name": env.actor(id).name, "output": pick(id)})).collect::<Vec<_>>(),
         }))
     }

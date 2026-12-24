@@ -1,0 +1,55 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "conditionEnemyLowLife": true,
+   "customMods": "50% increased Damage with Hits against Enemies that are on Low Life\n+300 to Spirit"
+  },
+  "items": [],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   },
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "value": 50,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "enemy_flag": "LowLife"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 16.8,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1,
+  "TotalDPS": 16.8
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

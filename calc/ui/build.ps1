@@ -57,6 +57,10 @@ python "$ui\tools\build_gem_art.py" "$calc\gamedata\$version" "$ui\art"
 if ($LASTEXITCODE -ne 0) { Write-Warning 'arte das gems não gerada: Skills mostra só a cor do atributo' }
 python "$ui\tools\build_tree_art.py" "$ui\art"
 if ($LASTEXITCODE -ne 0) { Write-Host 'arte da árvore não gerada: a árvore usa as formas simples' }
+if (Test-Path "$ui\modules\dummy\build_icons.py") {
+    python "$ui\modules\dummy\build_icons.py"
+    if ($LASTEXITCODE -ne 0) { Write-Host 'ícones de debuff não gerados: o Dummy mostra os nomes' }
+}
 $index = @(Get-ChildItem "$ui\data\index\*.json" | ForEach-Object { '"' + $_.BaseName + '"' })
 $manifest = '{"version":"' + $version + '","files":[' + ($files -join ',') + '],"report":' + $report + ',"index":[' + ($index -join ',') + ']}'
 [IO.File]::WriteAllText("$ui\data\manifest.json", $manifest)   # sem BOM

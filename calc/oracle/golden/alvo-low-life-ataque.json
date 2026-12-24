@@ -1,0 +1,53 @@
+{
+ "build": {
+  "class": "Warrior",
+  "config": {
+   "conditionEnemyLowLife": true,
+   "customMods": "50% increased Damage with Hits against Enemies that are on Low Life"
+  },
+  "items": [
+   {
+    "slot": "Weapon 1",
+    "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+   }
+  ],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "inc",
+    "source": "Custom",
+    "stat": "Damage",
+    "value": 50,
+    "when": [
+     {
+      "mod_flag": "Hit"
+     },
+     {
+      "enemy_flag": "LowLife"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Boneshatter"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 9.9252675,
+  "CombinedDPS": 7.7339746753247,
+  "CritChance": 3.55,
+  "CritMultiplier": 2,
+  "HitChance": 71,
+  "Speed": 0.77922077922078,
+  "TotalDPS": 7.7339746753247
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

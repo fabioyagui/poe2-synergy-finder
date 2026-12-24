@@ -1,0 +1,40 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "conditionEnemyArmourBroken": true,
+   "customMods": "Break Armour equal to 10% of Hit Damage dealt\nFully Broken Armour you inflict increases all Damage Taken from Hits instead"
+  },
+  "items": [],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "flag",
+    "source": "Custom",
+    "stat": "FullyBrokenArmourIncreasesAllDamageFromHits",
+    "value": 1
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fireball"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 99.64375,
+  "CombinedDPS": 83.236190600053,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 83.036458333333
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

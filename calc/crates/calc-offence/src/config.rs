@@ -302,6 +302,15 @@ fn build_plan(env: &Env) -> Plan {
             let tags: Vec<Value> =
                 m.get("tags").and_then(|v| v.as_array()).map(|l| l.iter().filter(|t| !always_true(t)).cloned().collect()).unwrap_or_default();
             let kind = m.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+            // A Armour da quebra é um debuff global: quem a aplica é `exposure::debuffs` (quebra total) ou aqui (parcial).
+            if name == "Armour" && enemy && var.as_str() == "conditionEnemyArmourBroken" {
+                continue;
+            }
+            let tags: Vec<Value> = if name == "Armour" && var.as_str() == "multiplierArmourBreak" {
+                tags.into_iter().filter(|t| t.get("type").and_then(|v| v.as_str()) != Some("GlobalEffect")).collect()
+            } else {
+                tags
+            };
             let is_deferred = deferred(name, kind, &tags);
             // Valor zero em BASE/INC não muda nada (opção numérica posta em 0). Num mod adiado o PoB também não
             // aplica nada, mas a tag é conferida antes (mantém a ordem da versão sem plano).

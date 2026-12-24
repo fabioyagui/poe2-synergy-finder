@@ -1,0 +1,31 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "conditionEnemyIntimidated": true
+  },
+  "items": [],
+  "level": 70,
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Fireball"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "AverageDamage": 87.6865,
+  "CombinedDPS": 73.291788826725,
+  "CritChance": 7,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 0.83333333333333,
+  "TotalDPS": 73.072083333333
+ },
+ "minion": {},
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}

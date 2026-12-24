@@ -44,6 +44,8 @@ python "$ui/tools/build_tree_art.py" "$ui/art" || echo "arte da árvore não ger
 # Molduras, botões, ícones e fontes da interface do jogo (cliente instalado, fora do git). Sem eles o CSS usa cores e fontes de reserva.
 python "$ui/tools/build_ui_art.py" "$ui/art" || echo "arte da interface não gerada: a página usa o visual de reserva"
 python "$ui/tools/build_gem_art.py" "$calc/gamedata/$version" "$ui/art" || echo "arte das gems não gerada: Skills mostra só a cor do atributo"
+# Ícones de debuff do jogo para o módulo Dummy (se ele existir). Sem eles a aba mostra os nomes.
+[ ! -f "$ui/modules/dummy/build_icons.py" ] || python "$ui/modules/dummy/build_icons.py" || echo "ícones de debuff não gerados: o Dummy mostra os nomes"
 index=""
 for f in "$ui/data/index"/*.json; do [ -f "$f" ] && index="$index${index:+,}\"$(basename "$f" .json)\""; done
 printf '{"version":"%s","files":[%s],"report":%s,"index":[%s]}\n' "$version" "$files" "$report" "$index" > "$ui/data/manifest.json"

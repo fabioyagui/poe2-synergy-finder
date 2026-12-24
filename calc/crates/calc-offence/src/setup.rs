@@ -106,6 +106,13 @@ impl Module for Inherent {
 
         // Opções da aba Configuration (ConfigOptions.lua), das que nenhum trecho do motor lê à mão.
         crate::config::apply(env);
+        // ConfigOptions.lua, `multiplierArmourBreak`: com um valor de quebra digitado a armadura não está toda quebrada.
+        if cfg_num(env, "multiplierArmourBreak").is_some_and(|v| v >= 1.0) {
+            let enemy = env.enemy;
+            let conditions = &mut env.actor_mut(enemy).conditions;
+            conditions.remove(&stat!("ArmourFullyBroken"));
+            conditions.remove(&stat!("ArmourBrokenBelowZeroMax"));
+        }
 
         // Inimigo: o que a config dá, senão o que o PoB sugere pelo tipo de inimigo.
         let enemy = env.enemy;
@@ -222,9 +229,14 @@ impl Module for MainSkill {
         }
         // Rage (CalcPerform.lua, doActorMisc): depois da config, antes de montar a skill.
         crate::rage::apply(env, actor);
+        crate::exposure::debuffs(env, actor);
         let group = match main_group(&build) {
             Some(g) => g,
-            None => return,
+            None => {
+                // Sem skill do jogador (só um companion): o Shock e o Chill da config valem mesmo assim.
+                crate::exposure::ailments(env, actor, &crate::skill::ActiveSkill::default());
+                return;
+            }
         };
         // CalcPerform.lua: accuracy por Dexterity (depois dos atributos, por isso aqui e não no setup).
         // "Add attribute bonuses": `NoAttributeBonuses`, `NoDexterityAttributeBonuses` e `NoDexBonusToAccuracy` tiram

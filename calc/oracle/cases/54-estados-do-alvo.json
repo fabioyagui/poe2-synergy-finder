@@ -1,0 +1,1516 @@
+[
+ {
+  "name": "alvo-quebra-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-spell",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-normal-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True, 'enemyIsBoss': 'None'} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true,
+    "enemyIsBoss": "None"
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-normal-spell",
+  "nota": "{'conditionEnemyArmourBroken': True, 'enemyIsBoss': 'None'} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true,
+    "enemyIsBoss": "None"
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-efeito-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', '40% increased effect of Fully Broken Armour']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FullyBrokenArmourEffect",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\n40% increased effect of Fully Broken Armour",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-efeito-spell",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', '40% increased effect of Fully Broken Armour']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FullyBrokenArmourEffect",
+     "kind": "inc",
+     "value": 40,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\n40% increased effect of Fully Broken Armour",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-fogo-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', 'Fully Broken Armour you inflict also increases Fire Damage Taken from Hits']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ArmourBreakFireDamageTaken",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\nFully Broken Armour you inflict also increases Fire Damage Taken from Hits",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-fogo-spell",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', 'Fully Broken Armour you inflict also increases Fire Damage Taken from Hits']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "ArmourBreakFireDamageTaken",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\nFully Broken Armour you inflict also increases Fire Damage Taken from Hits",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-todo-dano-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', 'Fully Broken Armour you inflict increases all Damage Taken from Hits instead']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FullyBrokenArmourIncreasesAllDamageFromHits",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\nFully Broken Armour you inflict increases all Damage Taken from Hits instead",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-todo-dano-spell",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', 'Fully Broken Armour you inflict increases all Damage Taken from Hits instead']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "FullyBrokenArmourIncreasesAllDamageFromHits",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\nFully Broken Armour you inflict increases all Damage Taken from Hits instead",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-abaixo-de-zero-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', 'You can Break Enemy Armour to below 0']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "CanArmourBreakBelowZero",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\nYou can Break Enemy Armour to below 0",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-abaixo-de-zero-spell",
+  "nota": "{'conditionEnemyArmourBroken': True} com ['Break Armour equal to 10% of Hit Damage dealt', 'You can Break Enemy Armour to below 0']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "CanArmourBreakBelowZero",
+     "kind": "flag",
+     "value": 1,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\nYou can Break Enemy Armour to below 0",
+    "conditionEnemyArmourBroken": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-parcial-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True, 'multiplierArmourBreak': 150, 'enemyArmour': 200} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true,
+    "multiplierArmourBreak": 150,
+    "enemyArmour": 200
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-parcial-spell",
+  "nota": "{'conditionEnemyArmourBroken': True, 'multiplierArmourBreak': 150, 'enemyArmour': 200} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true,
+    "multiplierArmourBreak": 150,
+    "enemyArmour": 200
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-quebra-parcial-minion",
+  "nota": "{'conditionEnemyArmourBroken': True, 'multiplierArmourBreak': 150, 'enemyArmour': 200} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt\n+300 to Spirit",
+    "conditionEnemyArmourBroken": true,
+    "multiplierArmourBreak": 150,
+    "enemyArmour": 200
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-armadura-zero-ataque",
+  "nota": "{'enemyArmour': 0} com nenhuma linha",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "config": {
+    "enemyArmour": 0
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-armadura-zero-spell",
+  "nota": "{'enemyArmour': 0} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [],
+   "config": {
+    "enemyArmour": 0
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-armadura-zero-minion",
+  "nota": "{'enemyArmour': 0} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit",
+    "enemyArmour": 0
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-intimidated-ataque",
+  "nota": "{'conditionEnemyIntimidated': True} com nenhuma linha",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "config": {
+    "conditionEnemyIntimidated": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-intimidated-spell",
+  "nota": "{'conditionEnemyIntimidated': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [],
+   "config": {
+    "conditionEnemyIntimidated": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-intimidated-minion",
+  "nota": "{'conditionEnemyIntimidated': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit",
+    "conditionEnemyIntimidated": true
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-unnerved-ataque",
+  "nota": "{'conditionEnemyUnnerved': True} com nenhuma linha",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "config": {
+    "conditionEnemyUnnerved": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-unnerved-spell",
+  "nota": "{'conditionEnemyUnnerved': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [],
+   "config": {
+    "conditionEnemyUnnerved": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-unnerved-minion",
+  "nota": "{'conditionEnemyUnnerved': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit",
+    "conditionEnemyUnnerved": true
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-crushed-ataque",
+  "nota": "{'conditionEnemyCrushed': True} com nenhuma linha",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "config": {
+    "conditionEnemyCrushed": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-crushed-spell",
+  "nota": "{'conditionEnemyCrushed': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [],
+   "config": {
+    "conditionEnemyCrushed": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-crushed-minion",
+  "nota": "{'conditionEnemyCrushed': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit",
+    "conditionEnemyCrushed": true
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-maimed-ataque",
+  "nota": "{'conditionEnemyMaimed': True, 'enemyIsBoss': 'None'} com nenhuma linha",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "config": {
+    "conditionEnemyMaimed": true,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-maimed-spell",
+  "nota": "{'conditionEnemyMaimed': True, 'enemyIsBoss': 'None'} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [],
+   "config": {
+    "conditionEnemyMaimed": true,
+    "enemyIsBoss": "None"
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-maimed-minion",
+  "nota": "{'conditionEnemyMaimed': True, 'enemyIsBoss': 'None'} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit",
+    "conditionEnemyMaimed": true,
+    "enemyIsBoss": "None"
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-shocked-ataque",
+  "nota": "{'conditionEnemyShocked': True} com nenhuma linha",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ],
+   "config": {
+    "conditionEnemyShocked": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-shocked-spell",
+  "nota": "{'conditionEnemyShocked': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "items": [],
+   "config": {
+    "conditionEnemyShocked": true
+   }
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-shocked-minion",
+  "nota": "{'conditionEnemyShocked': True} com nenhuma linha",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    }
+   ],
+   "config": {
+    "customMods": "+300 to Spirit",
+    "conditionEnemyShocked": true
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-low-life-ataque",
+  "nota": "{'conditionEnemyLowLife': True} com ['50% increased Damage with Hits against Enemies that are on Low Life']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "enemy_flag": "LowLife"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "50% increased Damage with Hits against Enemies that are on Low Life",
+    "conditionEnemyLowLife": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-low-life-spell",
+  "nota": "{'conditionEnemyLowLife': True} com ['50% increased Damage with Hits against Enemies that are on Low Life']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "enemy_flag": "LowLife"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "50% increased Damage with Hits against Enemies that are on Low Life",
+    "conditionEnemyLowLife": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-low-life-minion",
+  "nota": "{'conditionEnemyLowLife': True} com ['50% increased Damage with Hits against Enemies that are on Low Life']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Skeletal Warrior",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "mods": [
+    {
+     "stat": "Spirit",
+     "kind": "base",
+     "value": 300,
+     "source": "Custom"
+    },
+    {
+     "stat": "Damage",
+     "kind": "inc",
+     "value": 50,
+     "source": "Custom",
+     "when": [
+      {
+       "mod_flag": "Hit"
+      },
+      {
+       "enemy_flag": "LowLife"
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "50% increased Damage with Hits against Enemies that are on Low Life\n+300 to Spirit",
+    "conditionEnemyLowLife": true
+   },
+   "items": []
+  },
+  "fields": [
+   "Str"
+  ],
+  "minion_fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance"
+  ]
+ },
+ {
+  "name": "alvo-tudo-ataque",
+  "nota": "{'conditionEnemyArmourBroken': True, 'conditionEnemyIntimidated': True, 'conditionEnemyShocked': True} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Warrior",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Boneshatter",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true,
+    "conditionEnemyIntimidated": true,
+    "conditionEnemyShocked": true
+   },
+   "items": [
+    {
+     "slot": "Weapon 1",
+     "text": "Rarity: Normal\nFelled Greatclub\n--------\nQuality: +20% (augmented)\n--------\nItem Level: 60\n"
+    }
+   ]
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ },
+ {
+  "name": "alvo-tudo-spell",
+  "nota": "{'conditionEnemyArmourBroken': True, 'conditionEnemyIntimidated': True, 'conditionEnemyShocked': True} com ['Break Armour equal to 10% of Hit Damage dealt']",
+  "build": {
+   "class": "Witch",
+   "level": 70,
+   "skills": [
+    {
+     "gems": [
+      {
+       "name": "Fireball",
+       "level": 14
+      }
+     ]
+    }
+   ],
+   "config": {
+    "customMods": "Break Armour equal to 10% of Hit Damage dealt",
+    "conditionEnemyArmourBroken": true,
+    "conditionEnemyIntimidated": true,
+    "conditionEnemyShocked": true
+   },
+   "items": []
+  },
+  "fields": [
+   "TotalDPS",
+   "AverageDamage",
+   "Speed",
+   "CritChance",
+   "CritMultiplier",
+   "HitChance",
+   "CombinedDPS"
+  ],
+  "minion_fields": []
+ }
+]

@@ -797,7 +797,8 @@ pub fn calc_skill(env: &Env, actor: ActorId, skill: &ActiveSkill) -> SkillOutput
                         let armour = if ctx.flag(c, stat!("IgnoreEnemyArmour")) { 0.0 } else { armour };
                         let raw = avg * ctx.more(c, &[stat!("CalcArmourAsThoughDealing")]);
                         // calcs.armourReductionF (PoB Modules/CalcDefence.lua).
-                        let denom = armour + raw * misc(env, "ArmourRatio", 10.0);
+                        // Armour negativa ("Break Enemy Armour to below 0") aumenta o dano pela mesma conta.
+                        let denom = armour.abs() + raw * misc(env, "ArmourRatio", 10.0);
                         let reduction = if denom > 0.0 { armour / denom * 100.0 } else { 0.0 };
                         let ignore_pdr = ctx.base(c, &[stat!("ChanceToIgnoreEnemyPhysicalDamageReduction")]).min(100.0);
                         if ctx.flag(c, stat!("IgnoreEnemyPhysicalDamageReduction")) || ignore_pdr >= 100.0 {

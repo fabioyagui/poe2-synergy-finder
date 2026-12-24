@@ -141,6 +141,69 @@ pub fn apply(env: &mut Env, player: ActorId, main: &ActiveSkill) {
     }
 }
 
+/// Os debuffs do inimigo que não dependem da skill principal: Fully Broken Armour (PoB `Modules/CalcPerform.lua`,
+/// `Condition:ArmourFullyBroken`) e os inerentes de todo ator (`calcs.initModDB`: Intimidated, Unnerved, Debilitated,
+/// Crushed, Maimed). Ficam no inimigo, que é um só: valem para o jogador e para os minions.
+///
+/// Diferença de propósito para o PoB 0.27.0: lá o trecho da quebra roda em `doActorMisc` do jogador e de novo no do
+/// minion, no mesmo inimigo, e o dano do minion recebe o efeito duas vezes (+50% em vez de +25%). Aqui ele entra uma vez,
+/// como no texto do jogo ("non-player targets with Fully Broken Armour take 25% increased Physical damage from Hits").
+///
+/// Sundered Armour (Sunder), que o PoB não calcula: "increases the Physical damage they take from Hits by an additional
+/// 25%. This effect stacks with the target's normal Fully Broken Armour". Chave própria do motor na config,
+/// `conditionEnemyArmourSundered`; só vale com a armadura quebrada.
+pub fn debuffs(env: &mut Env, player: ActorId) {
+    let enemy = env.enemy;
+    let when = |stat: StatId, kind: ModKind, value: f64, cond: StatId| {
+        let mut m = Mod::new(stat, kind, value, "Base");
+        m.when.push(calc_core::Cond::Flag(cond));
+        m
+    };
+    let mut unnerved = when(stat!("DamageTaken"), ModKind::Inc, 10.0, stat!("Unnerved"));
+    unnerved.when.push(calc_core::Cond::ModFlag("Spell".to_string()));
+    for m in [
+        when(stat!("DamageTaken"), ModKind::Inc, 10.0, stat!("Intimidated")),
+        when(stat!("Damage"), ModKind::Inc, -10.0, stat!("Intimidated")),
+        unnerved,
+        when(stat!("Damage"), ModKind::More, -10.0, stat!("Debilitated")),
+        when(stat!("PhysicalDamageReduction"), ModKind::Base, -15.0, stat!("Crushed")),
+        when(stat!("Evasion"), ModKind::Inc, -15.0, stat!("Maimed")),
+    ] {
+        env.add_mod(enemy, m);
+    }
+    if !env.actor(enemy).conditions.contains(&stat!("ArmourFullyBroken")) {
+        return;
+    }
+    // ConfigOptions.lua, `conditionEnemyArmourBroken`: a Armour vai a 0, ou ao negativo da base com "You can Break
+    // Enemy Armour to below 0".
+    let below = [stat!("CanArmourBreakBelowZero"), stat!("Condition:CanArmourBreakBelowZero")];
+    let below_zero = below.iter().any(|f| env.flag(player, *f) || env.actor(player).conditions.contains(f));
+    let floor = if below_zero { -env.sum(enemy, stat!("Armour"), ModKind::Base) } else { 0.0 };
+    env.add_mod(enemy, Mod::new(stat!("Armour"), ModKind::Override, floor, "ArmourBreak"));
+    let sundered = env.build.config.get("conditionEnemyArmourSundered").and_then(|v| v.as_bool()) == Some(true);
+    let effect = if sundered { 50.0 } else { 25.0 } * (1.0 + env.sum(player, stat!("FullyBrokenArmourEffect"), ModKind::Inc) / 100.0);
+    let mut taken = Vec::new();
+    if env.flag(player, stat!("FullyBrokenArmourIncreasesAllDamageFromHits")) {
+        taken.push(stat!("DamageTaken"));
+    } else {
+        taken.push(stat!("PhysicalDamageTaken"));
+        for (flag, stat) in [
+            (stat!("ArmourBreakColdDamageTaken"), stat!("ColdDamageTaken")),
+            (stat!("ArmourBreakFireDamageTaken"), stat!("FireDamageTaken")),
+            (stat!("ArmourBreakLightningDamageTaken"), stat!("LightningDamageTaken")),
+        ] {
+            if env.flag(player, flag) {
+                taken.push(stat);
+            }
+        }
+    }
+    for stat in taken {
+        let mut m = Mod::new(stat, ModKind::Inc, effect, "Fully Broken Armour");
+        m.when.push(calc_core::Cond::ModFlag("Hit".to_string()));
+        env.add_mod(enemy, m);
+    }
+}
+
 /// Shock e Chill no inimigo (PoB `Modules/CalcPerform.lua`, "Calculate maximum and apply the strongest non-damaging
 /// ailments"; as bases vêm de `calcs.initModDB`, CalcSetup.lua). Roda uma vez, antes do cálculo da skill principal.
 ///

@@ -712,6 +712,18 @@ Estado e limites no relatório da parte e nos casos `oracle/cases/40-ataque-*.js
   do registro continua sem dano escrito, com aviso.
 - Casos: `oracle/cases/42-ataque2-*.json`, gerados por `tools/offence/make_ataque2_cases.py`.
 
+#### Estados do alvo (2026-12-24)
+
+`exposure::debuffs`, uma vez no inimigo: Fully Broken Armour, Intimidated, Unnerved, Debilitated, Crushed e Maimed valem
+para o jogador e para os minions, inclusive numa build em que só o companion bate. Gabarito: `54-estados-do-alvo.json`.
+
+- **Diferença de propósito para o PoB 0.27.0**: ele soma os 25% da armadura quebrada duas vezes no dano do minion (o
+  trecho roda no jogador e no minion, no mesmo inimigo). O motor soma uma vez, como o texto do jogo. Prova:
+  `calc-engine/tests/alvo.rs`; os casos de minion com a armadura quebrada ficam fora do gabarito.
+- **Sundered Armour** (Sunder) não existe no PoB. Chave própria do motor na config: `conditionEnemyArmourSundered`, mais
+  25% somados aos da quebra, só com a armadura quebrada. Fonte: texto do jogo 1.0.
+- O teto de 30% / 50% a menos de Exposure em Rare / Unique (texto do jogo) não está no PoB nem aqui.
+
 #### PreDamage (2026-12-24)
 
 - Registro de `preDamageFunc` em `calc-offence/src/predamage.rs`: 14 das 18 skills do PoB 0.27.0 (não há outro tipo de

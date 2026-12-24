@@ -1,0 +1,42 @@
+{
+ "build": {
+  "class": "Witch",
+  "config": {
+   "conditionEnemyMaimed": true,
+   "customMods": "+300 to Spirit",
+   "enemyIsBoss": "None"
+  },
+  "items": [],
+  "level": 70,
+  "mods": [
+   {
+    "kind": "base",
+    "source": "Custom",
+    "stat": "Spirit",
+    "value": 300
+   }
+  ],
+  "skills": [
+   {
+    "gems": [
+     {
+      "level": 14,
+      "name": "Skeletal Warrior"
+     }
+    ]
+   }
+  ]
+ },
+ "fields": {
+  "Str": 7
+ },
+ "minion": {
+  "AverageDamage": 17.252104208417,
+  "CritChance": 5,
+  "CritMultiplier": 2,
+  "HitChance": 100,
+  "Speed": 1,
+  "TotalDPS": 17.252104208417
+ },
+ "pob": "PathOfBuilding-PoE2-0.27.0"
+}
