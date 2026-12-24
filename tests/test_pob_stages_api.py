@@ -130,6 +130,13 @@ GUIDE = """<PathOfBuilding2><Build level="90" className="Witch" mainSocketGroup=
 
 
 class PureTests(unittest.TestCase):
+    def setUp(self):
+        # Use a small item catalog even without a configured PoB installation.
+        for patch in (mock.patch.object(judge, "_bases_ok", return_value=True),
+                      mock.patch.object(judge.data, "all_bases", return_value=["Hunting Spear", "Rogue Armour"])):
+            patch.start()
+            self.addCleanup(patch.stop)
+
     def test_title_level_and_md_parsing(self):
         self.assertEqual(pob_api.title_level("L45 respec - dano", 1), 45)
         self.assertEqual(pob_api.title_level("A1 Nome (L12)", 1), 12)

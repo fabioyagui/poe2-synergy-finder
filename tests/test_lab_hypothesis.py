@@ -5,6 +5,7 @@ devolve o número exato do PoB.
 """
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from src.lab import hypothesis
@@ -15,8 +16,10 @@ class PureTests(unittest.TestCase):
     def tearDown(self):
         hypothesis.set_active(None)
 
-    def test_normalize_validates_fields(self):
+    @mock.patch("src.lab.data.gem_info", return_value=None)
+    def test_normalize_validates_fields(self, gem_info):
         out = hypothesis.normalize({"nome": "x", "gems": [{"skill": "FallingThunderPlayer", "set": {"cooldown": 2}}], "mods": [" 20% more Damage "]})
+        self.assertEqual(out["gems"][0]["skill"], "FallingThunderPlayer")
         self.assertEqual(out["gems"][0]["set"], {"cooldown": 2})
         self.assertEqual(out["mods"], ["20% more Damage"])
         with self.assertRaises(ValueError):

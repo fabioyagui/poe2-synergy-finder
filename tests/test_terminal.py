@@ -2,6 +2,7 @@
 import io
 import json
 import os
+from pathlib import Path
 import threading
 import unittest
 import urllib.request
@@ -105,7 +106,7 @@ class HttpTests(unittest.TestCase):
             data = json.load(r)
         self.assertEqual(data["token"], terminal.TOKEN)
         self.assertEqual(set(data["clis"]), {"claude", "codex"})
-        self.assertTrue(data["cwd"].endswith("poe2-synergy-finder"))
+        self.assertEqual(Path(data["cwd"]).resolve(), Path(__file__).resolve().parents[1])
 
     def test_websocket_without_token_or_origin_is_refused(self):
         req = urllib.request.Request(self.base + "/ws/terminal?cli=claude&token=errado", headers={
