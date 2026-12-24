@@ -41,7 +41,16 @@ python calc\ui\serve.py    # http://127.0.0.1:8790/
 | `js/groups.js` | regras que escolhem o grupo de cada campo em "Todos os campos" |
 | `js/gabarito.js` | vista do relatório do `parity.py` |
 | `tools/build_index.py` | gera `data/index/skills.json` (nomes, tags e partes das gems) e `tree.json` (posições, ligações e texto dos nós) |
-| `css/app.css` | tema claro e escuro (paleta do Finder), larguras de notebook e de monitor grande |
+| `js/compare-build.js` | dentro de **Comparar**: de onde vem a diferença (A com só uma parte de B), equipamento lado a lado, árvore, "Usar em A" |
+| `js/trade.js`, `js/market.js` | link de busca do trade2 a partir de um item (league, tipo de venda com Instant Buyout por padrão, mínimo por linha) e a janela que o monta |
+| `js/medal-rules.js` | **as regras das medalhas**: o que cada conteúdo exige e os limites de "serve" e "quase" (critério do projeto, não regra do jogo) |
+| `js/medals.js` | mede (em segundo plano) e desenha as medalhas, o "Não indicado" e o cartão com o porquê |
+| `js/i18n.js`, `i18n/en.json` | idioma: a chave é o texto em português; `js/engine-text.js` traduz os avisos do motor por padrão de frase |
+| `tools/check_i18n.cjs` | acusa texto sem tradução: `node --expose-internals ui/tools/check_i18n.cjs` |
+| `tools/build_ui_art.py` | tira do cliente do jogo as molduras, botões, abas, ícones e a fonte Fontin para `ui/art/ui/` (fora do git) |
+| `tools/fetch_trade.py` | atualiza `gamedata/trade.json` (leagues, stats e filtros do trade2) |
+| `css/app.css` | estrutura e cores (um tema só, escuro), larguras de notebook e de monitor grande |
+| `css/game.css` | a cara do jogo por cima: molduras, botões, abas, inventário, cabeçalho de item e medalhas |
 
 - **Principais** é a tela padrão. Campo listado que o motor não devolveu aparece como "não calculado", nunca 0.
   **Todos os campos** continua dirigida pelos dados: campo novo de um módulo aparece sozinho.
@@ -106,3 +115,8 @@ modificadores, calcula a build com o item em cada slot onde ele cabe e mostra a 
 `js/tree-art.js` desenha com elas, nos tamanhos que o PoB usa. A arte é da Grinding Gear Games: a pasta fica fora do git e
 cada máquina gera a sua (Python 3.14 e Pillow). Sem ela, a árvore usa formas simples. A ascendência da build aparece no
 centro, como no jogo.
+
+## Visual do jogo
+
+A arte e as fontes são da Grinding Gear Games: saem do cliente instalado na máquina, ficam em `ui/art/` (fora do git) e não
+devem ser publicadas. Sem o cliente a página funciona com cores e fontes de reserva.

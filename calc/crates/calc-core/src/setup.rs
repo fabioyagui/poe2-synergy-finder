@@ -132,6 +132,10 @@ pub fn tree_node_mods(data: &GameData, build: &Build, id: u32, small_effect: f64
             out.unmodelled.push("+5 to any Attribute sem escolha em attribute_choices".to_string());
             return out;
         }
+        None if node.stats.is_empty() && !node.options.is_empty() && node.options.keys().all(|k| k.bytes().all(|b| b.is_ascii_digit())) => {
+            out.unmodelled.push(format!("{}: nó de escolha sem opção em attribute_choices, não dá nada", node.name));
+            return out;
+        }
         None => build.ascendancy.as_ref().and_then(|a| node.options.get(a)).or_else(|| node.options.get(&build.class)).unwrap_or(&node.stats),
     };
     for line in stats {

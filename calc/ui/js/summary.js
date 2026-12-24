@@ -1,5 +1,7 @@
 // A vista "Principais": o resumo em blocos (como a barra lateral do PoB) e os cartões de minions e companions.
 // Quais campos aparecem está em main-fields.js; aqui só se desenha.
+import { t } from './i18n.js';
+import { tell } from './engine-text.js';
 import { h, fill, num, signed } from './dom.js';
 import { label as words } from './groups.js';
 import { MAIN_BLOCKS, MINION_ROWS, SQUIRE_ROWS } from './main-fields.js';
@@ -45,18 +47,18 @@ function row(actorKey, r, output, before, was) {
   }
   const delta = now !== undefined && prev !== undefined ? deltaText(now, prev, r.format) : null;
   return h('button', {
-    type: 'button', class: `m-row ${r.accent ? `a-${r.accent}` : ''} ${r.big ? 'm-big' : ''}`, title: `${r.field}: abrir o detalhamento`,
+    type: 'button', class: `m-row ${r.accent ? `a-${r.accent}` : ''} ${r.big ? 'm-big' : ''}`, title: t`${r.field}: abrir o detalhamento`,
     'aria-pressed': String(Boolean(selected)), dataset: { actor: actorKey, stat: r.field },
     onclick: () => hooks.select(actorKey, r.field),
   },
     h('span', { class: 'm-name' }, r.label || words(r.field)),
     h('span', { class: 'm-val' },
       now === undefined
-        ? h('span', { class: 'm-none' }, 'não calculado')
+        ? h('span', { class: 'm-none' }, t('não calculado'))
         : h('span', { class: `m-num ${flash ? 'flash' : ''}` }, fmt(now, r.format)),
       extra),
-    delta ? h('span', { class: `m-delta ${now > prev ? 'up' : 'down'}` }, delta, h('span', { class: 'was' }, ` antes ${fmt(prev, r.format)}`)) : null,
-    now === undefined && prev !== undefined ? h('span', { class: 'm-delta' }, `antes ${fmt(prev, r.format)}`) : null,
+    delta ? h('span', { class: `m-delta ${now > prev ? 'up' : 'down'}` }, delta, h('span', { class: 'was' }, t` antes ${fmt(prev, r.format)}`)) : null,
+    now === undefined && prev !== undefined ? h('span', { class: 'm-delta' }, t`antes ${fmt(prev, r.format)}`) : null,
   );
 }
 
@@ -73,15 +75,15 @@ function offenceHint(result, build) {
   if (result.player.output.TotalDPS !== undefined) {
     const info = state.skillsInfo && state.skillsInfo.player[(build.main.group || 1) - 1];
     if (!info || !info.name) return null;
-    const part = info.parts && info.parts.length > 1 ? ` · ${info.parts[info.part - 1] || `parte ${info.part}`}` : '';
+    const part = info.parts && info.parts.length > 1 ? ` · ${info.parts[info.part - 1] || t`parte ${info.part}`}` : '';
     return `${info.name} ${info.level}${part}`;
   }
   const groups = (build.skills || []).filter((g) => g.gems.length);
-  if (!groups.length) return 'A build não tem skills: escolha a skill principal em Skills para o motor calcular o ataque.';
+  if (!groups.length) return t('A build não tem skills: escolha a skill principal em Skills para o motor calcular o ataque.');
   const info = state.skillsInfo && state.skillsInfo.player[(build.main.group || 1) - 1];
-  if (info && info.disabled) return `O motor não calculou a skill principal: ${info.disabled}.`;
-  if (info && info.custom_logic && info.custom_logic.length) return `${info.name}: o dano desta skill usa uma regra que o motor ainda não tem (só o custo sai).`;
-  return 'O motor não escreveu o dano da skill principal (veja "Não modelado" abaixo).';
+  if (info && info.disabled) return t`O motor não calculou a skill principal: ${tell(info.disabled)}.`;
+  if (info && info.custom_logic && info.custom_logic.length) return t`${info.name}: o dano desta skill usa uma regra que o motor ainda não tem (só o custo sai).`;
+  return t('O motor não escreveu o dano da skill principal (veja "Não modelado" abaixo).');
 }
 
 function minionCard(m, i, before, was) {
@@ -93,12 +95,12 @@ function minionCard(m, i, before, was) {
   return h('section', { class: 'm-minion', 'aria-label': m.name },
     h('header', { class: 'actor-head' },
       h('h3', {}, m.name),
-      h('span', { class: 'chip' }, `nível ${m.level}`),
-      m.count > 1 ? h('span', { class: 'chip' }, `×${m.count} no bando`) : null),
+      h('span', { class: 'chip' }, t`nível ${m.level}`),
+      m.count > 1 ? h('span', { class: 'chip' }, t`×${m.count} no bando`) : null),
     h('div', { class: 'm-grid' },
-      block(key, { id: 'minion', title: 'Dano e defesa', rows: MINION_ROWS }, out, before, was),
-      isSquire ? block(key, { id: 'squire', title: 'De onde vêm os atributos', rows: SQUIRE_ROWS }, out, before, was,
-        unknown.length ? 'A base do Squire (Life, Mana, defesas e atributos do monstro) não está nos dados do PoB: informe em Config → Squire.' : null) : null),
+      block(key, { id: 'minion', title: t('Dano e defesa'), rows: MINION_ROWS }, out, before, was),
+      isSquire ? block(key, { id: 'squire', title: t('De onde vêm os atributos'), rows: SQUIRE_ROWS }, out, before, was,
+        unknown.length ? t('A base do Squire (Life, Mana, defesas e atributos do monstro) não está nos dados do PoB: informe em Config → Squire.') : null) : null),
   );
 }
 
@@ -113,8 +115,8 @@ export function drawSummary(root, result, base, was) {
     h('div', { class: 'm-grid' }, MAIN_BLOCKS.map((b) => block('player', b, out, before, prev, b.id === 'offence' ? offenceHint(result, build) : b.note))),
     minions.length
       ? h('div', { class: 'm-minions' },
-        h('h3', { class: 'm-title' }, 'Minions e companions'),
-        h('p', { class: 'hint' }, 'Cada um é um ator completo, com modificadores, equipamento e skills próprios. O total do bando é campo separado.'),
+        h('h3', { class: 'm-title' }, t('Minions e companions')),
+        h('p', { class: 'hint' }, t('Cada um é um ator completo, com modificadores, equipamento e skills próprios. O total do bando é campo separado.')),
         minions.map((m, i) => minionCard(m, i,
           base && base.minions && base.minions[i] && base.minions[i].name === m.name ? base.minions[i].output : null,
           was && was.minions && was.minions[i] ? was.minions[i].output : null)))

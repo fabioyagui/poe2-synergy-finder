@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // O estado da página, num lugar só. Os editores (skills, itens, árvore, config) mudam `state.build` e chamam
 // `hooks.changed()`; quem desenha lê daqui. `main.js` preenche os ganchos.
 
@@ -42,10 +43,10 @@ export function blankBuild() {
 
 /** Aceita uma build vinda de fora e garante os campos que os editores mexem. */
 export function normalise(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Esperava um objeto de build (não uma lista).');
-  if (typeof raw.class !== 'string') throw new Error('Falta "class" (nome da classe).');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(t('Esperava um objeto de build (não uma lista).'));
+  if (typeof raw.class !== 'string') throw new Error(t('Falta "class" (nome da classe).'));
   const level = Number(raw.level);
-  if (!Number.isFinite(level)) throw new Error('Falta "level" (número).');
+  if (!Number.isFinite(level)) throw new Error(t('Falta "level" (número).'));
   const list = (v) => (Array.isArray(v) ? v : []);
   const groups = (v) => list(v).map((g) => ({
     ...g,
@@ -86,7 +87,7 @@ export function engineBuild(build = state.build) {
 export function describe(build) {
   const parts = [`${build.ascendancy || build.class} ${build.level}`];
   const n = (build.passives || []).length;
-  if (n) parts.push(`${n} nós`);
+  if (n) parts.push(t`${n} nós`);
   const mods = (build.mods || []).filter(validMod).length;
   if (mods) parts.push(`${mods} mod${mods > 1 ? 's' : ''}`);
   return parts.join(' · ');

@@ -1,5 +1,6 @@
 // Exportar para o Path of Building 2: a build atual como código de importação e como XML (Engine.export_pob,
 // crate calc-import). Só o que a build do motor guarda vai: um loadout (árvore, itens, skills, config).
+import { t, locale } from './i18n.js';
 import { h, fill, $ } from './dom.js';
 import { engineBuild } from './state.js';
 import * as engineHost from './engine.js';
@@ -29,12 +30,12 @@ function setStatus(text, error = false) {
 
 function draw(r) {
   $('exportCode').value = r.code;
-  const kb = (n) => `${(n / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} KB`;
-  $('exportSize').textContent = `Código: ${r.code.length.toLocaleString('pt-BR')} caracteres · XML: ${kb(new Blob([r.xml]).size)}`;
+  const kb = (n) => `${(n / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} KB`;
+  $('exportSize').textContent = t`Código: ${r.code.length.toLocaleString(locale)} caracteres · XML: ${kb(new Blob([r.xml]).size)}`;
   fill($('exportWarnings'),
     r.warnings.length
-      ? [h('h3', { class: 'eyebrow' }, `Não foi para o PoB (${r.warnings.length})`), h('ul', { class: 'plain' }, r.warnings.map((w) => h('li', {}, w)))]
-      : h('p', { class: 'hint' }, 'Tudo o que a build guarda coube no arquivo do PoB.'));
+      ? [h('h3', { class: 'eyebrow' }, t`Não foi para o PoB (${r.warnings.length})`), h('ul', { class: 'plain' }, r.warnings.map((w) => h('li', {}, w)))]
+      : h('p', { class: 'hint' }, t('Tudo o que a build guarda coube no arquivo do PoB.')));
 }
 
 async function open() {
@@ -48,7 +49,7 @@ async function open() {
     $('exportCode').select();
   } catch (e) {
     last = null;
-    setStatus(`Não exportei: ${e.message || e}`, true);
+    setStatus(t`Não exportei: ${e.message || e}`, true);
   }
   for (const id of ['exportCopy', 'exportDownload']) $(id).disabled = !last;
 }
@@ -58,10 +59,10 @@ async function copy() {
   $('exportCode').select();
   try {
     await navigator.clipboard.writeText(last.code);
-    setStatus('Código copiado. No PoB: Import/Export Build → Import from website or code → colar → Import.');
+    setStatus(t('Código copiado. No PoB: Import/Export Build → Import from website or code → colar → Import.'));
   } catch {
     // Sem permissão de área de transferência: o texto fica selecionado para Ctrl+C.
-    setStatus('O navegador não deixou copiar sozinho: o código está selecionado, use Ctrl+C.');
+    setStatus(t('O navegador não deixou copiar sozinho: o código está selecionado, use Ctrl+C.'));
   }
 }
 
@@ -70,7 +71,7 @@ function download() {
   const a = h('a', { href: URL.createObjectURL(new Blob([last.xml], { type: 'application/xml' })), download: last.name });
   a.click();
   URL.revokeObjectURL(a.href);
-  setStatus(`${last.name} baixado. No PoB: abra o arquivo na lista de builds (ou copie para a pasta Builds).`);
+  setStatus(t`${last.name} baixado. No PoB: abra o arquivo na lista de builds (ou copie para a pasta Builds).`);
 }
 
 export function wire() {

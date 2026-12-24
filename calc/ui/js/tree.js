@@ -2,6 +2,7 @@
 // posições pela geometria de órbita do PoB, ligações e texto de cada nó) com a arte do jogo (tree-art.js); de longe, ou sem a arte, círculos por tipo.
 // Passar o mouse num nó mostra o texto e o que alocar (ou tirar) aquele nó muda nos campos principais: o motor
 // recalcula a build inteira para responder (Engine.preview).
+import { t } from './i18n.js';
 import { h, fill, num, signed } from './dom.js';
 import { state, hooks, engineBuild } from './state.js';
 import * as engineHost from './engine.js';
@@ -20,7 +21,7 @@ const FRAME = { small: ['PSSkillFrame', 'PSSkillFrameHighlighted', 'PSSkillFrame
 const ASC_STATE = ['Normal', 'CanAllocate', 'Allocated'];
 const ATTR_ICON = { Str: 'plusstrength', Dex: 'plusdexterity', Int: 'plusintelligence' };
 const FAR = 0.045; // abaixo disto um ícone teria uns 3 px: círculos simples
-const KIND_NAMES = { small: 'Passiva', attribute: '+5 to any Attribute', notable: 'Notable', keystone: 'Keystone', socket: 'Jewel Socket', start: 'Início da classe', ascstart: 'Início da ascendência' };
+const KIND_NAMES = { small: t('Passiva'), attribute: '+5 to any Attribute', notable: 'Notable', keystone: 'Keystone', socket: 'Jewel Socket', start: t('Início da classe'), ascstart: t('Início da ascendência') };
 const ATTR_NAMES = { Str: 'Strength', Dex: 'Dexterity', Int: 'Intelligence' };
 
 let tree = null;      // índice
@@ -75,9 +76,18 @@ function visible(n) {
 
 /** Nome e texto do nó como valem para a classe e a ascendência da build (nós que trocam: isSwitchable). */
 function textOf(n) {
+  const picked = n.v && n.v[state.build.attribute_choices[n.i]];
+  if (picked) return { name: picked.name, stats: picked.stats };
   const alt = n.alt && (n.alt[state.build.ascendancy] || n.alt[state.build.class]);
   return { name: (alt && alt.name) || n.n, stats: (alt && alt.stats) || n.s || [] };
 }
+
+/** Nó de escolha: +5 de atributo, ou uma das variantes (Tattoos, Karui Lesson, Bannerlord...). */
+const hasChoice = (n) => n.k === 'attribute' || Boolean(n.v);
+const choicesOf = (n) => (n.v ? Object.keys(n.v) : Object.keys(ATTR_NAMES).filter((o) => (n.o || []).includes(o)));
+const choiceName = (n, o) => (n.v && n.v[o] ? n.v[o].stats.join(' · ') || n.v[o].name : ATTR_NAMES[o] || o);
+/** Nós de escolha alocados e sem opção: não dão nada no motor. */
+export const missingChoices = () => (byId.size ? state.build.passives.map((i) => byId.get(i)).filter((n) => n && n.v && !n.v[state.build.attribute_choices[n.i]]) : []);
 
 const allocated = () => new Set(state.build.passives);
 const startId = () => tree.starts[state.build.class];
@@ -150,8 +160,8 @@ function runSearch() {
   if (!q) return;
   for (const n of tree.nodes) {
     if (!visible(n)) continue;
-    const t = textOf(n);
-    if (t.name.toLowerCase().includes(q) || t.stats.some((s) => s.toLowerCase().includes(q))) matches.add(n.i);
+    const txt = textOf(n);
+    if (txt.name.toLowerCase().includes(q) || txt.stats.some((s) => s.toLowerCase().includes(q))) matches.add(n.i);
   }
 }
 
@@ -301,7 +311,7 @@ function deltaRows(p) {
       const cfg = rowsByField.get(f) || {};
       const name = (who ? `${who}: ` : '') + (cfg.label || words(f));
       if (a === undefined || b === undefined) {
-        rows.push(h('li', {}, h('span', {}, name), h('span', { class: 'd-val' }, b === undefined ? 'deixa de ser calculado' : `passa a ${fmt(b, cfg.format)}`)));
+        rows.push(h('li', {}, h('span', {}, name), h('span', { class: 'd-val' }, b === undefined ? t('deixa de ser calculado') : t`passa a ${fmt(b, cfg.format)}`)));
         continue;
       }
       const d = b - a;
@@ -325,11 +335,11 @@ function deltaRows(p) {
 function deltaBlock(title, key, build) {
   const p = preview(key, build);
   if (!p) return null;
-  if (p.error) return h('p', { class: 'error-text' }, `O motor recusou: ${p.error}`);
+  if (p.error) return h('p', { class: 'error-text' }, t`O motor recusou: ${p.error}`);
   const rows = deltaRows(p);
   return h('div', { class: 'd-block' },
     h('h4', { class: 'eyebrow' }, title),
-    rows.length ? h('ul', { class: 'd-list' }, rows) : h('p', { class: 'hint' }, 'Nenhum campo principal muda.'),
+    rows.length ? h('ul', { class: 'd-list' }, rows) : h('p', { class: 'hint' }, t('Nenhum campo principal muda.')),
   );
 }
 
@@ -349,48 +359,47 @@ function drawCard() {
 }
 
 function fillCard(n, on) {
-  const t = textOf(n);
+  const txt = textOf(n);
   const choice = state.build.attribute_choices[n.i];
   const parts = [
     h('div', { class: 'card-head' },
-      h('strong', {}, t.name),
+      h('strong', {}, txt.name),
       h('span', { class: 'chip' }, KIND_NAMES[n.k] || n.k),
-      on ? h('span', { class: 'chip chip-on' }, n.k === 'attribute' && choice ? `alocado · ${ATTR_NAMES[choice] || choice}` : 'alocado') : null),
-    t.stats.length ? h('ul', { class: 'card-stats' }, t.stats.map((s) => h('li', {}, s))) : null,
+      on ? h('span', { class: 'chip chip-on' }, n.k === 'attribute' && choice ? t`alocado · ${ATTR_NAMES[choice] || choice}` : n.v && !n.v[choice] ? t('alocado · falta escolher') : t('alocado')) : null),
+    txt.stats.length ? h('ul', { class: 'card-stats' }, txt.stats.map((s) => h('li', {}, s))) : null,
   ];
   if (n.k === 'start' || n.k === 'ascstart') {
-    parts.push(h('p', { class: 'hint' }, n.k === 'start' ? (n.i === startId() ? 'O começo da árvore desta classe.' : 'Começo de outra classe.') : 'O começo da ascendência.'));
+    parts.push(h('p', { class: 'hint' }, n.k === 'start' ? (n.i === startId() ? t('O começo da árvore desta classe.') : t('Começo de outra classe.')) : t('O começo da ascendência.')));
   } else {
-    const points = (k) => `${k} ponto${k === 1 ? '' : 's'}`;
+    const points = (k) => t`${k} ponto${k === 1 ? '' : 's'}`;
     if (on) {
       const gone = removalOf(n);
       const back = gone.filter((id) => costs(byId.get(id))).length;
       const isLoose = loose().includes(n.i);
-      if (isLoose) parts.push(h('p', { class: 'banner' }, 'Solto: não chega ao início da classe. O jogo não deixaria este nó alocado.'));
-      parts.push(h('p', { class: 'card-cost' }, `Desalocar devolve ${points(back)}`,
-        gone.length > 1 ? h('small', {}, ` · leva junto ${gone.length - 1} nó${gone.length > 2 ? 's' : ''} que ficaria${gone.length > 2 ? 'm' : ''} solto${gone.length > 2 ? 's' : ''}`) : null));
-      parts.push(deltaBlock('Se desalocar', `off:${n.i}`, withNodes(gone, false)));
+      if (isLoose) parts.push(h('p', { class: 'banner' }, t('Solto: não chega ao início da classe. O jogo não deixaria este nó alocado.')));
+      parts.push(h('p', { class: 'card-cost' }, t`Desalocar devolve ${points(back)}`,
+        gone.length > 1 ? h('small', {}, t` · leva junto ${gone.length - 1} nó${gone.length > 2 ? 's' : ''} que ficaria${gone.length > 2 ? 'm' : ''} solto${gone.length > 2 ? 's' : ''}`) : null));
+      parts.push(deltaBlock(t('Se desalocar'), `off:${n.i}`, withNodes(gone, false)));
     } else {
       const path = pathTo(n);
       const cost = path.filter((id) => costs(byId.get(id))).length;
       const sp = spent();
       const left = ascOf(n) ? ASC_POINTS - sp.asc : budget().total - sp.main;
-      parts.push(h('p', { class: `card-cost ${cost > left ? 'over' : ''}` }, `Custa ${points(cost)}`,
-        h('small', {}, path.length > 1 ? ` · caminho de ${path.length} nós` : ' · vizinho da árvore alocada',
-          cost > left ? ` · você tem ${Math.max(0, left)} livre${left === 1 ? '' : 's'}` : '')));
-      if (n.k === 'attribute') {
-        const options = Object.keys(ATTR_NAMES).filter((o) => (n.o || []).includes(o));
-        parts.push(...options.map((o) => deltaBlock(`Se alocar como ${ATTR_NAMES[o]}`, `on:${n.i}:${o}:${defaultAttr}`, withNodes(path, true, o, n.i))));
+      parts.push(h('p', { class: `card-cost ${cost > left ? 'over' : ''}` }, t`Custa ${points(cost)}`,
+        h('small', {}, path.length > 1 ? t` · caminho de ${path.length} nós` : t(' · vizinho da árvore alocada'),
+          cost > left ? t` · você tem ${Math.max(0, left)} livre${left === 1 ? '' : 's'}` : '')));
+      if (hasChoice(n)) {
+        parts.push(...choicesOf(n).map((o) => deltaBlock(t`Se alocar como ${choiceName(n, o)}`, `on:${n.i}:${o}:${defaultAttr}`, withNodes(path, true, o, n.i))));
       } else if (n.k === 'socket' && path.length === 1) {
-        parts.push(h('p', { class: 'hint' }, 'Um socket vazio não muda números; a joia dele se põe em Itens, na calculadora.'));
+        parts.push(h('p', { class: 'hint' }, t('Um socket vazio não muda números; a joia dele se põe em Itens, na calculadora.')));
       } else {
-        parts.push(deltaBlock(path.length > 1 ? 'Se alocar com o caminho' : 'Se alocar', `on:${n.i}:${defaultAttr}`, withNodes(path, true)));
+        parts.push(deltaBlock(path.length > 1 ? t('Se alocar com o caminho') : t('Se alocar'), `on:${n.i}:${defaultAttr}`, withNodes(path, true)));
       }
     }
     const p = [...previewCache.values()].filter(Boolean).pop();
     parts.push(h('p', { class: 'hint' },
-      n.k === 'attribute' ? 'Clique: escolher o atributo.' : on ? 'Clique: desalocar.' : 'Clique: alocar com o caminho mais curto.',
-      p && p.ms !== undefined ? ` Motor: ${num(p.ms)} ms por prévia.` : ''));
+      n.v ? t('Clique: escolher a opção.') : n.k === 'attribute' ? t('Clique: escolher o atributo.') : on ? t('Clique: desalocar.') : t('Clique: alocar com o caminho mais curto.'),
+      p && p.ms !== undefined ? t` Motor: ${num(p.ms)} ms por prévia.` : ''));
   }
   card.replaceChildren(...parts.filter(Boolean));
 }
@@ -418,16 +427,17 @@ function openAttrMenu(n) {
   const have = allocated();
   const on = have.has(n.i);
   const current = state.build.attribute_choices[n.i];
-  const options = [...Object.keys(ATTR_NAMES).filter((o) => (n.o || []).includes(o)), ...(current && !ATTR_NAMES[current] ? [current] : [])];
+  const options = [...choicesOf(n), ...(current && !choicesOf(n).includes(current) ? [current] : [])];
+  const title = n.v ? n.n : '+5 to any Attribute';
   const at = toScreen(n);
-  menu = h('div', { class: 'tree-menu', role: 'menu', 'aria-label': '+5 to any Attribute' },
-    h('p', { class: 'eyebrow' }, '+5 to any Attribute'),
+  menu = h('div', { class: 'tree-menu', role: 'menu', 'aria-label': title },
+    h('p', { class: 'eyebrow' }, title),
     options.map((o) => h('button', {
-      type: 'button', role: 'menuitemradio', 'aria-checked': String(on && current === o), class: `a-${o.toLowerCase()}`,
+      type: 'button', role: 'menuitemradio', 'aria-checked': String(on && current === o), class: n.v ? 'a-variant' : `a-${o.toLowerCase()}`,
       onclick: () => apply(on ? [n.i] : pathTo(n), true, o, n.i),
-    }, ATTR_NAMES[o] || o)),
-    on ? h('button', { type: 'button', role: 'menuitem', class: 'ghost', onclick: () => apply(removalOf(n), false) }, 'Desalocar') : null,
-    h('button', { type: 'button', role: 'menuitem', class: 'ghost', onclick: () => { closeMenu(); canvas.focus(); drawCard(); } }, 'Fechar'));
+    }, choiceName(n, o))),
+    on ? h('button', { type: 'button', role: 'menuitem', class: 'ghost', onclick: () => apply(removalOf(n), false) }, t('Desalocar')) : null,
+    h('button', { type: 'button', role: 'menuitem', class: 'ghost', onclick: () => { closeMenu(); canvas.focus(); drawCard(); } }, t('Fechar')));
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); canvas.focus(); } });
   canvas.parentElement.append(menu);
   const box = canvas.getBoundingClientRect();
@@ -440,7 +450,7 @@ function openAttrMenu(n) {
 /** Clique: aloca com o caminho mais curto; num nó alocado, desaloca e poda o que ficou solto (como o PoB). */
 function click(n) {
   if (!n || n.k === 'start' || n.k === 'ascstart') return;
-  if (n.k === 'attribute') return openAttrMenu(n);
+  if (hasChoice(n)) return openAttrMenu(n);
   if (allocated().has(n.i)) return apply(removalOf(n), false);
   apply(pathTo(n), true);
 }
@@ -719,7 +729,7 @@ function paint() {
     const name = n.k === 'start' ? (n.i === startId() ? state.build.class : '') : textOf(n).name;
     if (!name) continue;
     ctx.globalAlpha = searching && !matches.has(n.i) && !have.has(n.i) ? 0.3 : 1;
-    ctx.font = `${have.has(n.i) ? 600 : 500} ${labelPx}px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`;
+    ctx.font = `${have.has(n.i) ? 600 : 500} ${labelPx}px Fontin, "Palatino Linotype", Georgia, serif`;
     ctx.lineWidth = 4;
     ctx.strokeStyle = c('--tree-bg');
     ctx.strokeText(name, x, y + 5);
@@ -791,37 +801,40 @@ function drawSide() {
   const sp = spent(have);
   const bud = budget();
   const adrift = loose(have);
+  const undecided = missingChoices();
   const undoBtn = root.querySelector('.tool-undo');
   const redoBtn = root.querySelector('.tool-redo');
   if (undoBtn) undoBtn.disabled = undoStack.length === 0;
   if (redoBtn) redoBtn.disabled = redoStack.length === 0;
   fill(side,
     h('dl', { class: 'rest tree-points' },
-      h('dt', {}, 'Pontos de passiva'),
-      h('dd', { class: sp.main > bud.total ? 'over' : '' }, `${sp.main} de ${bud.total}`,
-        h('small', {}, sp.main > bud.total ? ` · ${sp.main - bud.total} a mais` : ` · ${bud.total - sp.main} livre${bud.total - sp.main === 1 ? '' : 's'}`)),
-      h('dt', {}, 'Pontos de ascendência'),
-      h('dd', { class: sp.asc > ASC_POINTS ? 'over' : asc || state.build.ascendancy ? '' : 'muted' }, state.build.ascendancy ? `${sp.asc} de ${ASC_POINTS}` : 'sem ascendência'),
-      h('dt', {}, 'Nós +5 de atributo'), h('dd', { class: attrs.length ? '' : 'muted' }, attrs.length ? `${count.Str} Str · ${count.Dex} Dex · ${count.Int} Int` : '0')),
-    h('p', { class: 'hint' }, `Nível ${state.build.level}: ${bud.level} do nível + ${bud.quest} de missões (o PoB conta até 24, pelo ato do nível). Ascendência: até ${ASC_POINTS}. Passar do limite só avisa; o motor calcula o que estiver alocado.`),
-    adrift.length ? h('p', { class: 'banner banner-warn' }, `${adrift.length} nó${adrift.length > 1 ? 's' : ''} solto${adrift.length > 1 ? 's' : ''}: não chega${adrift.length > 1 ? 'm' : ''} ao início da classe (contorno tracejado). `,
+      h('dt', {}, t('Pontos de passiva')),
+      h('dd', { class: sp.main > bud.total ? 'over' : '' }, t`${sp.main} de ${bud.total}`,
+        h('small', {}, sp.main > bud.total ? t` · ${sp.main - bud.total} a mais` : t` · ${bud.total - sp.main} livre${bud.total - sp.main === 1 ? '' : 's'}`)),
+      h('dt', {}, t('Pontos de ascendência')),
+      h('dd', { class: sp.asc > ASC_POINTS ? 'over' : asc || state.build.ascendancy ? '' : 'muted' }, state.build.ascendancy ? t`${sp.asc} de ${ASC_POINTS}` : t('sem ascendência')),
+      h('dt', {}, t('Nós +5 de atributo')), h('dd', { class: attrs.length ? '' : 'muted' }, attrs.length ? `${count.Str} Str · ${count.Dex} Dex · ${count.Int} Int` : '0')),
+    h('p', { class: 'hint' }, t`Nível ${state.build.level}: ${bud.level} do nível + ${bud.quest} de missões (o PoB conta até 24, pelo ato do nível). Ascendência: até ${ASC_POINTS}. Passar do limite só avisa; o motor calcula o que estiver alocado.`),
+    adrift.length ? h('p', { class: 'banner banner-warn' }, t`${adrift.length} nó${adrift.length > 1 ? 's' : ''} solto${adrift.length > 1 ? 's' : ''}: não chega${adrift.length > 1 ? 'm' : ''} ao início da classe (contorno tracejado). `,
       h('span', { class: 'actions' },
-        h('button', { type: 'button', onclick: () => goTo(byId.get(adrift[0])) }, 'Ver o primeiro'),
-        h('button', { type: 'button', onclick: dropLoose }, 'Tirar os soltos'))) : null,
-    count.none ? h('p', { class: 'banner' }, `${count.none} nó${count.none > 1 ? 's' : ''} +5 sem atributo escolhido: não dão nada. `,
-      h('button', { type: 'button', onclick: () => { for (const n of attrs) if (!state.build.attribute_choices[n.i]) state.build.attribute_choices[n.i] = defaultAttr; previewCache = new Map(); hooks.changed(); } }, `Definir como ${ATTR_NAMES[defaultAttr]}`)) : null,
-    unknown ? h('p', { class: 'banner' }, `${unknown} id${unknown > 1 ? 's' : ''} da build não existe${unknown > 1 ? 'm' : ''} nesta árvore.`) : null,
+        h('button', { type: 'button', onclick: () => goTo(byId.get(adrift[0])) }, t('Ver o primeiro')),
+        h('button', { type: 'button', onclick: dropLoose }, t('Tirar os soltos')))) : null,
+    count.none ? h('p', { class: 'banner' }, t`${count.none} nó${count.none > 1 ? 's' : ''} +5 sem atributo escolhido: não dão nada. `,
+      h('button', { type: 'button', onclick: () => { for (const n of attrs) if (!state.build.attribute_choices[n.i]) state.build.attribute_choices[n.i] = defaultAttr; previewCache = new Map(); hooks.changed(); } }, t`Definir como ${ATTR_NAMES[defaultAttr]}`)) : null,
+    undecided.length ? h('p', { class: 'banner banner-warn' }, t`${undecided.length} nó${undecided.length > 1 ? 's' : ''} de escolha sem opção: não ${undecided.length > 1 ? t('dão') : t('dá')} bônus até você escolher. Importar a build de novo traz as escolhas do jogo. `,
+      h('span', { class: 'actions' }, undecided.map((n) => h('button', { type: 'button', onclick: () => { goTo(n); openAttrMenu(n); } }, n.n)))) : null,
+    unknown ? h('p', { class: 'banner' }, t`${unknown} id${unknown > 1 ? 's' : ''} da build não existe${unknown > 1 ? 'm' : ''} nesta árvore.`) : null,
     query.trim()
       ? h('div', { class: 'tree-results' },
-        h('h4', { class: 'eyebrow' }, `${matches.size} nó${matches.size === 1 ? '' : 's'} com "${query.trim()}"`),
+        h('h4', { class: 'eyebrow' }, t`${matches.size} nó${matches.size === 1 ? '' : 's'} com "${query.trim()}"`),
         h('ul', {}, list.slice(0, 40).map((n) => h('li', {}, h('button', {
-          type: 'button', class: `ghost ${have.has(n.i) ? 'is-on' : ''}`, title: 'Levar a vista até o nó',
+          type: 'button', class: `ghost ${have.has(n.i) ? 'is-on' : ''}`, title: t('Levar a vista até o nó'),
           onclick: () => goTo(n),
-        }, h('span', {}, textOf(n).name), h('small', {}, `${KIND_NAMES[n.k]}${have.has(n.i) ? ' · alocado' : ''}`))))),
-        list.length > 40 ? h('p', { class: 'hint' }, `Mais ${list.length - 40} acesos no desenho.`) : null)
+        }, h('span', {}, textOf(n).name), h('small', {}, `${KIND_NAMES[n.k]}${have.has(n.i) ? t(' · alocado') : ''}`))))),
+        list.length > 40 ? h('p', { class: 'hint' }, t`Mais ${list.length - 40} acesos no desenho.`) : null)
       : null,
     bestPanel(),
-    h('h4', { class: 'eyebrow' }, 'Campos principais'),
+    h('h4', { class: 'eyebrow' }, t('Campos principais')),
     h('dl', { class: 'rest tree-fields' }, TREE_FIELDS.filter((f) => out[f] !== undefined).flatMap((f) => {
       const cfg = rowsByField.get(f) || {};
       return [h('dt', {}, cfg.label || words(f)), h('dd', {}, fmt(out[f], cfg.format))];
@@ -849,7 +862,7 @@ async function runBest() {
   best.busy = true;
   best.cancel = false;
   best.result = null;
-  best.progress = 'Calculando…';
+  best.progress = t('Calculando…');
   drawSide();
   const pause = () => new Promise((r) => setTimeout(r, 0));
   await pause();
@@ -862,13 +875,13 @@ async function runBest() {
     const jobs = new Map(); // assinatura -> { add, choices, out }
     for (const cand of reachable(depth)) {
       if (cand.node.k === 'socket') continue; // socket vazio não tem texto: nunca é o alvo
-      const options = cand.node.k === 'attribute' ? Object.keys(ATTR_NAMES).filter((o) => (cand.node.o || []).includes(o)) : [null];
+      const options = hasChoice(cand.node) ? choicesOf(cand.node) : [null];
       for (const o of options) {
         const choices = {};
         const parts = [];
         for (const id of cand.path) {
           const n = byId.get(id);
-          const pick = n.k === 'attribute' ? (id === cand.node.i ? o : defaultAttr) : '';
+          const pick = !hasChoice(n) ? '' : id === cand.node.i ? o : n.v ? '' : defaultAttr;
           if (pick) choices[id] = pick;
           parts.push(`${nodeSig(n)}${pick ? `=${pick}` : ''}`);
         }
@@ -886,7 +899,7 @@ async function runBest() {
       const r = JSON.parse(engine.preview_many(buildJson, JSON.stringify(part.map((x) => ({ add: x.add, choices: x.choices }))), field));
       ms += r.ms;
       part.forEach((x, i) => { x.out = r.results[i]; });
-      best.progress = `${Math.min(at + BATCH, list.length)} de ${list.length} builds…`;
+      best.progress = t`${Math.min(at + BATCH, list.length)} de ${list.length} builds…`;
       const el = root.querySelector('.best-progress');
       if (el) el.textContent = best.progress;
       await pause();
@@ -931,43 +944,43 @@ function bestPanel() {
   const cfg = r && !r.error ? rowsByField.get(r.field) || {} : {};
   const sp = spent();
   const left = { main: budget().total - sp.main, asc: ASC_POINTS - sp.asc };
-  return h('section', { class: 'tree-best', 'aria-label': 'Melhor próximo nó' },
-    h('h4', { class: 'eyebrow' }, 'Melhor próximo nó'),
+  return h('section', { class: 'tree-best', 'aria-label': t('Melhor próximo nó') },
+    h('h4', { class: 'eyebrow' }, t('Melhor próximo nó')),
     h('div', { class: 'best-form' },
-      h('label', { class: 'field' }, h('span', {}, 'Campo'),
+      h('label', { class: 'field' }, h('span', {}, t('Campo')),
         h('select', { disabled: best.busy, onchange: (e) => { best.field = e.target.value; best.result = null; drawSide(); } },
           BEST_FIELDS.map((f) => h('option', { value: f, selected: f === best.field }, fieldLabel(f))))),
-      h('label', { class: 'field best-depth' }, h('span', {}, 'Até quantos pontos'),
-        h('input', { type: 'number', min: 1, max: 5, step: 1, value: best.depth, disabled: best.busy, title: 'De 1 a 5. Cada ponto a mais multiplica as builds a calcular.', oninput: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 5) { best.depth = v; best.result = null; } } })),
+      h('label', { class: 'field best-depth' }, h('span', {}, t('Até quantos pontos')),
+        h('input', { type: 'number', min: 1, max: 5, step: 1, value: best.depth, disabled: best.busy, title: t('De 1 a 5. Cada ponto a mais multiplica as builds a calcular.'), oninput: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 5) { best.depth = v; best.result = null; } } })),
       best.busy
-        ? h('button', { type: 'button', onclick: () => { best.cancel = true; } }, 'Cancelar')
-        : h('button', { type: 'button', class: 'primary', disabled: !state.result, onclick: runBest }, 'Avaliar')),
+        ? h('button', { type: 'button', onclick: () => { best.cancel = true; } }, t('Cancelar'))
+        : h('button', { type: 'button', class: 'primary', disabled: !state.result, onclick: runBest }, t('Avaliar'))),
     best.busy ? h('p', { class: 'best-count best-progress', role: 'status' }, best.progress) : null,
-    h('p', { class: 'hint' }, 'Amostra limitada, não um otimizador: testa cada nó a até N pontos da árvore alocada, sozinho com o caminho mais curto, e ordena por ganho por ponto. Não combina dois ramos nem olha além de N.'),
-    r && r.error ? h('p', { class: 'error-text' }, `O motor recusou: ${r.error}`) : null,
+    h('p', { class: 'hint' }, t('Amostra limitada, não um otimizador: testa cada nó a até N pontos da árvore alocada, sozinho com o caminho mais curto, e ordena por ganho por ponto. Não combina dois ramos nem olha além de N.')),
+    r && r.error ? h('p', { class: 'error-text' }, t`O motor recusou: ${r.error}`) : null,
     r && !r.error
       ? [
-        h('p', { class: 'best-count', role: 'status' }, h('strong', {}, `${r.builds} builds`), ` calculadas em ${num(Math.round(r.ms))} ms`,
-          h('small', {}, ` (${num(Math.round(r.wall))} ms com o JSON e as pausas) · ${r.cands} candidatos a até ${r.depth} ponto${r.depth > 1 ? 's' : ''}; caminhos de texto igual contam uma build só · nós +5 no caminho como ${ATTR_NAMES[r.attr]}`,
-            r.refused ? ` · ${r.refused} recusados pelo motor` : '')),
+        h('p', { class: 'best-count', role: 'status' }, h('strong', {}, `${r.builds} builds`), t` calculadas em ${num(Math.round(r.ms))} ms`,
+          h('small', {}, t` (${num(Math.round(r.wall))} ms com o JSON e as pausas) · ${r.cands} candidatos a até ${r.depth} ponto${r.depth > 1 ? 's' : ''}; caminhos de texto igual contam uma build só · nós +5 no caminho como ${ATTR_NAMES[r.attr]}`,
+            r.refused ? t` · ${r.refused} recusados pelo motor` : '')),
         r.base === undefined
-          ? h('p', { class: 'banner' }, `O motor não escreve ${fieldLabel(r.field)} nesta build: não há o que comparar.`)
+          ? h('p', { class: 'banner' }, t`O motor não escreve ${fieldLabel(r.field)} nesta build: não há o que comparar.`)
           : r.rows.length
             ? h('ol', { class: 'best-list' }, r.rows.slice(0, 15).map((x) => {
               const over = x.cost > (ascOf(x.node) ? left.asc : left.main);
               const via = x.path.slice(1).reverse().map((id) => textOf(byId.get(id)).name);
               return h('li', {},
-                h('button', { type: 'button', class: 'ghost best-go', title: 'Levar a vista até o nó', onclick: () => goTo(x.node) },
+                h('button', { type: 'button', class: 'ghost best-go', title: t('Levar a vista até o nó'), onclick: () => goTo(x.node) },
                   h('span', { class: 'best-name' }, textOf(x.node).name, x.choice ? ` (${x.choice})` : ''),
-                  h('span', { class: 'best-gain up' }, `${signed(cfg.format === 'mult' ? x.per * 100 : Math.abs(x.per) >= 10 ? Math.round(x.per) : x.per)} por ponto`),
-                  h('small', {}, `${KIND_NAMES[x.node.k]}${ascOf(x.node) ? ' · ascendência' : ''} · ${x.cost} ponto${x.cost > 1 ? 's' : ''} · ${fmt(r.base, cfg.format)} → ${fmt(x.value, cfg.format)}`,
-                    over ? h('span', { class: 'warn-text' }, ' · passa dos pontos livres') : null),
-                  via.length ? h('small', { class: 'best-via' }, `caminho: ${via.join(' → ')} → ${textOf(x.node).name}`) : null,
-                  x.same ? h('small', { class: 'best-via' }, `mais ${x.same} lugar${x.same > 1 ? 'es' : ''} com o mesmo texto e custo`) : null),
-                h('button', { type: 'button', title: `Alocar ${textOf(x.node).name} com o caminho`, onclick: () => apply(x.path, true, x.choice || undefined, x.node.i) }, 'Alocar'));
+                  h('span', { class: 'best-gain up' }, t`${signed(cfg.format === 'mult' ? x.per * 100 : Math.abs(x.per) >= 10 ? Math.round(x.per) : x.per)} por ponto`),
+                  h('small', {}, t`${KIND_NAMES[x.node.k]}${ascOf(x.node) ? t(' · ascendência') : ''} · ${x.cost} ponto${x.cost > 1 ? 's' : ''} · ${fmt(r.base, cfg.format)} → ${fmt(x.value, cfg.format)}`,
+                    over ? h('span', { class: 'warn-text' }, t(' · passa dos pontos livres')) : null),
+                  via.length ? h('small', { class: 'best-via' }, t`caminho: ${via.join(' → ')} → ${textOf(x.node).name}`) : null,
+                  x.same ? h('small', { class: 'best-via' }, t`mais ${x.same} lugar${x.same > 1 ? 'es' : ''} com o mesmo texto e custo`) : null),
+                h('button', { type: 'button', title: t`Alocar ${textOf(x.node).name} com o caminho`, onclick: () => apply(x.path, true, x.choice || undefined, x.node.i) }, t('Alocar')));
             }))
-            : h('p', { class: 'hint' }, `Nenhum nó a até ${r.depth} ponto${r.depth > 1 ? 's' : ''} aumenta ${fieldLabel(r.field)}.`),
-        r.rows.length > 15 ? h('p', { class: 'hint' }, `Mais ${r.rows.length - 15} nós com ganho menor por ponto.`) : null,
+            : h('p', { class: 'hint' }, t`Nenhum nó a até ${r.depth} ponto${r.depth > 1 ? 's' : ''} aumenta ${fieldLabel(r.field)}.`),
+        r.rows.length > 15 ? h('p', { class: 'hint' }, t`Mais ${r.rows.length - 15} nós com ganho menor por ponto.`) : null,
       ]
       : null,
   );
@@ -976,12 +989,12 @@ function bestPanel() {
 // ---------- montagem ----------
 
 function build(el) {
-  canvas = h('canvas', { class: 'tree-canvas', tabindex: 0, role: 'application', 'aria-label': 'Árvore de passivas. Setas movem, + e − aproximam, 0 enquadra, Enter aloca ou desaloca o nó em destaque, Ctrl+Z desfaz. Use a busca ao lado para chegar a um nó pelo teclado.' });
+  canvas = h('canvas', { class: 'tree-canvas', tabindex: 0, role: 'application', 'aria-label': t('Árvore de passivas. Setas movem, + e − aproximam, 0 enquadra, Enter aloca ou desaloca o nó em destaque, Ctrl+Z desfaz. Use a busca ao lado para chegar a um nó pelo teclado.') });
   ctx = canvas.getContext('2d');
   card = h('div', { class: 'tree-card', hidden: true, role: 'status' });
-  const searchInput = h('input', { type: 'search', placeholder: 'Nome ou texto do nó', autocomplete: 'off', 'aria-label': 'Buscar nós', value: query });
+  const searchInput = h('input', { type: 'search', placeholder: t('Nome ou texto do nó'), autocomplete: 'off', 'aria-label': t('Buscar nós'), value: query });
   searchInput.addEventListener('input', () => { query = searchInput.value; runSearch(); drawSide(); schedule(); });
-  const attrPick = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Atributo dos novos nós +5' },
+  const attrPick = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': t('Atributo dos novos nós +5') },
     Object.keys(ATTR_NAMES).map((a) => h('button', {
       type: 'button', role: 'radio', 'aria-checked': String(a === defaultAttr), class: `a-${a.toLowerCase()}`,
       onclick: (e) => { defaultAttr = a; for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); previewCache = new Map(); drawSide(); },
@@ -990,26 +1003,26 @@ function build(el) {
     h('div', { class: 'tree-stage' },
       canvas, card,
       h('div', { class: 'tree-tools' },
-        h('button', { type: 'button', title: 'Enquadrar os nós alocados (0)', onclick: () => fit() }, 'Enquadrar'),
-        h('button', { type: 'button', title: 'Ver a árvore inteira', onclick: () => fit(tree.nodes.filter((n) => !ascOf(n)).map((n) => n.i)) }, 'Árvore inteira'),
-        h('button', { type: 'button', class: 'tool-asc', title: 'Ir para a ascendência', onclick: () => { const a = state.build.ascendancy; fit(tree.nodes.filter((n) => ascOf(n) && visible(n) && a).map((n) => n.i)); } }, 'Ascendência'),
-        h('button', { type: 'button', class: 'tool-undo', title: 'Desfazer a última mudança na árvore (Ctrl+Z)', disabled: true, onclick: undo }, 'Desfazer'),
-        h('button', { type: 'button', class: 'tool-redo', title: 'Refazer (Ctrl+Y)', disabled: true, onclick: redo }, 'Refazer'),
-        h('button', { type: 'button', class: 'icon', title: 'Aproximar (+)', 'aria-label': 'Aproximar', onclick: () => zoom(1.4) }, '+'),
-        h('button', { type: 'button', class: 'icon', title: 'Afastar (−)', 'aria-label': 'Afastar', onclick: () => zoom(1 / 1.4) }, '−')),
-      h('ul', { class: 'tree-legend', 'aria-label': 'Legenda' },
-        h('li', {}, h('i', { class: 'lg lg-small' }), 'Passiva'),
+        h('button', { type: 'button', title: t('Enquadrar os nós alocados (0)'), onclick: () => fit() }, t('Enquadrar')),
+        h('button', { type: 'button', title: t('Ver a árvore inteira'), onclick: () => fit(tree.nodes.filter((n) => !ascOf(n)).map((n) => n.i)) }, t('Árvore inteira')),
+        h('button', { type: 'button', class: 'tool-asc', title: t('Ir para a ascendência'), onclick: () => { const a = state.build.ascendancy; fit(tree.nodes.filter((n) => ascOf(n) && visible(n) && a).map((n) => n.i)); } }, t('Ascendência')),
+        h('button', { type: 'button', class: 'tool-undo', title: t('Desfazer a última mudança na árvore (Ctrl+Z)'), disabled: true, onclick: undo }, t('Desfazer')),
+        h('button', { type: 'button', class: 'tool-redo', title: t('Refazer (Ctrl+Y)'), disabled: true, onclick: redo }, t('Refazer')),
+        h('button', { type: 'button', class: 'icon', title: t('Aproximar (+)'), 'aria-label': t('Aproximar'), onclick: () => zoom(1.4) }, '+'),
+        h('button', { type: 'button', class: 'icon', title: t('Afastar (−)'), 'aria-label': t('Afastar'), onclick: () => zoom(1 / 1.4) }, '−')),
+      h('ul', { class: 'tree-legend', 'aria-label': t('Legenda') },
+        h('li', {}, h('i', { class: 'lg lg-small' }), t('Passiva')),
         h('li', {}, h('i', { class: 'lg lg-notable' }), 'Notable'),
         h('li', {}, h('i', { class: 'lg lg-keystone' }), 'Keystone'),
         h('li', {}, h('i', { class: 'lg lg-socket' }), 'Jewel Socket'),
-        h('li', {}, h('i', { class: 'lg lg-on' }), 'Alocado'),
-        h('li', {}, h('i', { class: 'lg lg-loose' }), 'Solto'),
-        h('li', {}, h('i', { class: 'lg lg-hit' }), 'Busca'))),
-    h('aside', { class: 'tree-side', 'aria-label': 'Árvore: busca e resumo' },
-      h('h2', { class: 'eyebrow' }, 'Árvore de passivas'),
+        h('li', {}, h('i', { class: 'lg lg-on' }), t('Alocado')),
+        h('li', {}, h('i', { class: 'lg lg-loose' }), t('Solto')),
+        h('li', {}, h('i', { class: 'lg lg-hit' }), t('Busca')))),
+    h('aside', { class: 'tree-side', 'aria-label': t('Árvore: busca e resumo') },
+      h('h2', { class: 'eyebrow' }, t('Árvore de passivas')),
       h('p', { class: 'tree-who' }),
-      h('label', { class: 'field' }, h('span', {}, 'Buscar ( / )'), searchInput),
-      h('div', { class: 'field' }, h('span', {}, 'Novos nós "+5 to any Attribute" entram como'), attrPick),
+      h('label', { class: 'field' }, h('span', {}, t('Buscar ( / )')), searchInput),
+      h('div', { class: 'field' }, h('span', {}, t('Novos nós "+5 to any Attribute" entram como')), attrPick),
       h('div', { class: 'tree-side-live' })),
   );
 
@@ -1090,11 +1103,11 @@ function zoom(factor, px, py) {
 export async function showTree(el) {
   root = el;
   if (!tree) {
-    el.replaceChildren(h('p', { class: 'hint tree-loading' }, 'Carregando a árvore…'));
+    el.replaceChildren(h('p', { class: 'hint tree-loading' }, t('Carregando a árvore…')));
     try {
       tree = await engineHost.fetchIndex('tree');
     } catch (e) {
-      el.replaceChildren(h('div', { class: 'banner banner-error' }, `Não consegui carregar a árvore: ${e.message || e}`));
+      el.replaceChildren(h('div', { class: 'banner banner-error' }, t`Não consegui carregar a árvore: ${e.message || e}`));
       return;
     }
     byId = new Map(tree.nodes.map((n) => [n.i, n]));
@@ -1124,7 +1137,7 @@ export function refresh(buildReplaced = false) {
   if (best.result && !best.busy && state.result && best.result.base !== state.result.player.output[best.result.field]) best.result = null;
   runSearch();
   const who = root.querySelector('.tree-who');
-  if (who) who.textContent = `${state.build.class}${state.build.ascendancy ? ` · ${state.build.ascendancy}` : ' · sem ascendência'} · nível ${state.build.level}`;
+  if (who) who.textContent = t`${state.build.class}${state.build.ascendancy ? ` · ${state.build.ascendancy}` : t(' · sem ascendência')} · nível ${state.build.level}`;
   const ascButton = root.querySelector('.tool-asc');
   if (ascButton) ascButton.hidden = !state.build.ascendancy;
   drawSide();

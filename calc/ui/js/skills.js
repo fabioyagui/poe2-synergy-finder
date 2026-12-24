@@ -1,6 +1,8 @@
 // Editor de skills: grupos de gems do jogador (e de cada companion), com busca num índice enxuto
 // (ui/data/index/skills.json, gerado no build; o skills.json do motor não é baixado para listar nomes).
 // Quem diz se um support serve é o motor (Engine.skills_info, depois de cada cálculo); aqui só se mostra.
+import { t } from './i18n.js';
+import { tell } from './engine-text.js';
 import { h } from './dom.js';
 import { state, hooks } from './state.js';
 import * as engineHost from './engine.js';
@@ -67,8 +69,8 @@ function picker(wantSupport, onPick, onCancel) {
   const input = h('input', {
     type: 'search', class: 'pick-input', autocomplete: 'off', spellcheck: false, role: 'combobox',
     'aria-expanded': 'true', 'aria-controls': list.id, 'aria-autocomplete': 'list',
-    placeholder: wantSupport ? 'Support: nome ou tag (ex.: fire, attack)' : 'Skill: nome ou tag (ex.: slam, mace)',
-    'aria-label': wantSupport ? 'Buscar support' : 'Buscar skill',
+    placeholder: wantSupport ? t('Support: nome ou tag (ex.: fire, attack)') : t('Skill: nome ou tag (ex.: slam, mace)'),
+    'aria-label': wantSupport ? t('Buscar support') : t('Buscar skill'),
   });
   const status = h('p', { class: 'hint', role: 'status' });
 
@@ -83,7 +85,7 @@ function picker(wantSupport, onPick, onCancel) {
       h('span', { class: 'pick-kind' }, g.s ? (g.l ? 'Lineage support' : 'Support') : g.t),
       h('small', { class: 'pick-tags' }, [g.g, g.w].filter(Boolean).join(' · ')))));
     input.setAttribute('aria-activedescendant', results.length ? `${list.id}-${active}` : '');
-    status.textContent = results.length ? '' : 'Nenhuma gem com esse texto.';
+    status.textContent = results.length ? '' : t('Nenhuma gem com esse texto.');
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   };
   const run = () => { results = search(input.value, wantSupport); active = 0; draw(); };
@@ -117,21 +119,21 @@ function gemRow(scope, groups, gi, xi, redraw) {
     h('span', { class: `gem-dot a-${colourOf(g)}`, 'aria-hidden': 'true' }),
     h('span', { class: 'gem-name', title: g ? [g.t, g.g, g.w].filter(Boolean).join(' · ') : gem.name }, g ? g.n : gem.name),
     oneLevel
-      ? h('span', { class: 'gem-fixed', title: 'Este support tem um nível só' }, '—')
+      ? h('span', { class: 'gem-fixed', title: t('Este support tem um nível só') }, '—')
       : h('input', {
-        type: 'number', class: 'gem-num', min: 1, max: 40, step: 1, value: gem.level, 'aria-label': `Nível de ${gem.name}`, title: 'Nível da gem',
+        type: 'number', class: 'gem-num', min: 1, max: 40, step: 1, value: gem.level, 'aria-label': t`Nível de ${gem.name}`, title: t('Nível da gem'),
         oninput: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 40) { gem.level = v; hooks.changed(); } },
       }),
     h('input', {
-      type: 'number', class: 'gem-num', min: 0, max: 40, step: 1, value: gem.quality, 'aria-label': `Qualidade de ${gem.name}`, title: 'Qualidade (%)',
+      type: 'number', class: 'gem-num', min: 0, max: 40, step: 1, value: gem.quality, 'aria-label': t`Qualidade de ${gem.name}`, title: t('Qualidade (%)'),
       oninput: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 0 && v <= 40) { gem.quality = v; hooks.changed(); } },
     }),
     h('input', {
-      type: 'checkbox', checked: gem.enabled, 'aria-label': `${gem.name} ligada`, title: 'Ligar ou desligar a gem',
+      type: 'checkbox', checked: gem.enabled, 'aria-label': t`${gem.name} ligada`, title: t('Ligar ou desligar a gem'),
       onchange: (e) => { gem.enabled = e.target.checked; e.target.closest('.gem').classList.toggle('is-off', !gem.enabled); hooks.changed(); },
     }),
     h('button', {
-      type: 'button', class: 'ghost icon', title: 'Remover a gem', 'aria-label': `Remover ${gem.name}`,
+      type: 'button', class: 'ghost icon', title: t('Remover a gem'), 'aria-label': t`Remover ${gem.name}`,
       onclick: () => { group.gems.splice(xi, 1); redraw(); hooks.changed(); },
     }, '×'),
     h('small', { class: 'gem-mark', dataset: { mark: `${scope}:${gi}:${xi}` } }),
@@ -146,18 +148,18 @@ function groupBox(el, scope, groups, gi, redraw, isPlayer) {
   const key = `${scope}:${gi}`;
   const head = h('div', { class: 'group-head' },
     isPlayer
-      ? h('label', { class: 'group-main', title: 'A skill deste grupo é a medida em Ataque' },
+      ? h('label', { class: 'group-main', title: t('A skill deste grupo é a medida em Ataque') },
         h('input', {
           type: 'radio', name: 'mainGroup', checked: isMain,
           onchange: () => { main.group = gi + 1; main.part = 1; redraw(); hooks.changed(); },
-        }), h('span', {}, isMain ? 'Principal' : `Grupo ${gi + 1}`))
-      : h('span', { class: 'group-main' }, `Grupo ${gi + 1}`),
+        }), h('span', {}, isMain ? t('Principal') : t`Grupo ${gi + 1}`))
+      : h('span', { class: 'group-main' }, t`Grupo ${gi + 1}`),
     h('span', { class: 'group-part', dataset: { part: key } }),
-    h('label', { class: 'group-on', title: 'Ligar ou desligar o grupo inteiro' },
+    h('label', { class: 'group-on', title: t('Ligar ou desligar o grupo inteiro') },
       h('input', { type: 'checkbox', checked: group.enabled !== false, onchange: (e) => { group.enabled = e.target.checked; hooks.changed(); } }),
-      h('span', { class: 'sr-only' }, `Grupo ${gi + 1} ligado`)),
+      h('span', { class: 'sr-only' }, t`Grupo ${gi + 1} ligado`)),
     h('button', {
-      type: 'button', class: 'ghost icon', title: 'Remover o grupo', 'aria-label': `Remover o grupo ${gi + 1}`,
+      type: 'button', class: 'ghost icon', title: t('Remover o grupo'), 'aria-label': t`Remover o grupo ${gi + 1}`,
       onclick: () => {
         groups.splice(gi, 1);
         if (isPlayer) {
@@ -167,7 +169,7 @@ function groupBox(el, scope, groups, gi, redraw, isPlayer) {
       },
     }, '×'));
   const body = h('div', { class: 'gems' },
-    group.gems.length ? h('div', { class: 'gem-cols', 'aria-hidden': 'true' }, h('span'), h('span'), h('span', {}, 'nível'), h('span', {}, 'qual.'), h('span'), h('span')) : null,
+    group.gems.length ? h('div', { class: 'gem-cols', 'aria-hidden': 'true' }, h('span'), h('span'), h('span', {}, t('nível')), h('span', {}, 'qual.'), h('span'), h('span')) : null,
     group.gems.map((_, xi) => gemRow(scope, groups, gi, xi, redraw)));
   const note = h('p', { class: 'hint group-note', dataset: { note: key } });
   let foot;
@@ -191,7 +193,7 @@ function groupBox(el, scope, groups, gi, redraw, isPlayer) {
       onclick: () => { pickingAt = key; redraw(); },
     }, hasActive ? '+ Support' : '+ Skill');
   }
-  return h('div', { class: `group ${isMain ? 'is-main' : ''}`, role: 'group', 'aria-label': `Grupo de gems ${gi + 1}` }, head, body, note, foot);
+  return h('div', { class: `group ${isMain ? 'is-main' : ''}`, role: 'group', 'aria-label': t`Grupo de gems ${gi + 1}` }, head, body, note, foot);
 }
 
 /** Desenha o editor de um conjunto de grupos em `el`. `scope`: 'p' (jogador) ou 'c<N>' (companion N). */
@@ -203,7 +205,7 @@ export function drawGroups(el, scope, groups, isPlayer) {
     return;
   }
   if (!index) {
-    el.replaceChildren(h('p', { class: 'hint' }, 'Carregando a lista de gems…'));
+    el.replaceChildren(h('p', { class: 'hint' }, t('Carregando a lista de gems…')));
     loadIndex().then(redraw);
     return;
   }
@@ -217,7 +219,7 @@ export function drawGroups(el, scope, groups, isPlayer) {
         if (isPlayer && groups.length === 1) state.build.main = { group: 1, part: 1 };
         redraw();
       },
-    }, groups.length ? 'Novo grupo' : isPlayer ? 'Adicionar a primeira skill' : 'Adicionar uma skill'),
+    }, groups.length ? t('Novo grupo') : isPlayer ? t('Adicionar a primeira skill') : t('Adicionar uma skill')),
   );
   mark();
 }
@@ -241,9 +243,10 @@ export function mark() {
         let text = '';
         let bad = false;
         if (gi_gem) {
-          if (gi_gem.role === 'unknown') { text = gi_gem.reason; bad = true; }
-          else if (gi_gem.role === 'extra' && gi_gem.reason) { text = gi_gem.reason; bad = true; }
-          else if (gi_gem.role === 'support' && gi_gem.accepted === false) { text = `Incompatível: ${gi_gem.reason}`; bad = true; }
+          if (gi_gem.role === 'unknown') { text = tell(gi_gem.reason); bad = true; }
+          else if (gi_gem.role === 'extra' && gi_gem.reason) text = tell(gi_gem.reason);
+          else if (gi_gem.role === 'support' && gi_gem.accepted === false) { text = t`Incompatível: ${tell(gi_gem.reason)}`; bad = true; }
+          else if (gi_gem.applies_to) text = t`Vale para ${gi_gem.applies_to}`;
         }
         el.textContent = text;
         row.classList.toggle('is-bad', bad);
@@ -251,8 +254,8 @@ export function mark() {
       const note = root.el.querySelector(`[data-note="${key}"]`);
       if (note) {
         const lines = [];
-        if (gi_info && gi_info.disabled && group.gems.length && group.enabled !== false) lines.push(`O motor não usa este grupo: ${gi_info.disabled}.`);
-        if (gi_info && gi_info.custom_logic && gi_info.custom_logic.length) lines.push('Esta skill tem uma regra de dano que o motor ainda não calcula.');
+        if (gi_info && gi_info.disabled && group.gems.length && group.enabled !== false) lines.push(t`O motor não usa este grupo: ${tell(gi_info.disabled)}.`);
+        if (gi_info && gi_info.custom_logic && gi_info.custom_logic.length) lines.push(t('Esta skill tem uma regra de dano que o motor ainda não calcula.'));
         note.textContent = lines.join(' ');
         note.hidden = !lines.length;
       }
@@ -265,9 +268,9 @@ export function mark() {
           if (part.dataset.sig !== parts.join('|') + current) {
             part.dataset.sig = parts.join('|') + current;
             part.replaceChildren(h('select', {
-              'aria-label': 'Parte da skill', title: 'Parte da skill medida',
+              'aria-label': t('Parte da skill'), title: t('Parte da skill medida'),
               onchange: (e) => { state.build.main.part = Number(e.target.value); hooks.changed(); },
-            }, parts.map((p, i) => h('option', { value: i + 1, selected: i + 1 === current }, p || `Parte ${i + 1}`))));
+            }, parts.map((p, i) => h('option', { value: i + 1, selected: i + 1 === current }, p || t`Parte ${i + 1}`))));
           }
         } else if (part.firstChild) {
           part.dataset.sig = '';

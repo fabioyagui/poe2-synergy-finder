@@ -1,16 +1,18 @@
 // "Não modelado": o que o motor leu na build e não calcula, agrupado por origem (árvore, item por slot, skill,
 // minion ou companion) e por tipo. Clicar numa linha leva ao nó, ao item ou à gem que a causou.
 // As linhas "lido e não usado: <stat>" (o motor traduziu o modificador, mas nenhum módulo lê o stat) são um grupo próprio.
+import { t } from './i18n.js';
+import { tell } from './engine-text.js';
 import { h, fill } from './dom.js';
 import { state } from './state.js';
 import * as engineHost from './engine.js';
 
 const TYPES = [
-  { id: 'unused', title: 'Lido e não usado', note: 'O motor traduziu o modificador para um stat, mas nenhum módulo lê esse stat: o efeito existe no banco e não entra em nenhuma conta.' },
-  { id: 'skillstat', title: 'Stat do jogo sem tradução', note: 'Stat da gem ou do nó (id do jogo) que o motor não sabe transformar em modificador.' },
-  { id: 'kind', title: 'Tipo de modificador que não cabe', note: 'O PoB lê a linha como um tipo de modificador que o motor ainda não representa (LIST, MAX...).' },
-  { id: 'choice', title: 'Falta uma escolha na build', note: 'O motor precisa de uma escolha que a build não tem.' },
-  { id: 'text', title: 'Linha de texto não modelada', note: 'Linha de item, nó ou regra que o motor leu e não calcula.' },
+  { id: 'unused', title: t('Lido e não usado'), note: t('O motor traduziu o modificador para um stat, mas nenhum módulo lê esse stat: o efeito existe no banco e não entra em nenhuma conta.') },
+  { id: 'skillstat', title: t('Stat do jogo sem tradução'), note: t('Stat da gem ou do nó (id do jogo) que o motor não sabe transformar em modificador.') },
+  { id: 'kind', title: t('Tipo de modificador que não cabe'), note: t('O PoB lê a linha como um tipo de modificador que o motor ainda não representa (LIST, MAX...).') },
+  { id: 'choice', title: t('Falta uma escolha na build'), note: t('O motor precisa de uma escolha que a build não tem.') },
+  { id: 'text', title: t('Linha de texto não modelada'), note: t('Linha de item, nó ou regra que o motor leu e não calcula.') },
 ];
 const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 
@@ -66,10 +68,10 @@ function originOf(u) {
   const src = u.source || '';
   let m;
   if ((m = /^Tree:(\d+)/.exec(src))) {
-    return { group: 'tree', key: src, label: nodeName(Number(m[1])) ? `${nodeName(Number(m[1]))}` : `nó ${m[1]}`, code: nodeName(Number(m[1])) ? m[1] : undefined, hint: 'Ver o nó na árvore', go: () => go.node(Number(m[1])) };
+    return { group: 'tree', key: src, label: nodeName(Number(m[1])) ? `${nodeName(Number(m[1]))}` : t`nó ${m[1]}`, code: nodeName(Number(m[1])) ? m[1] : undefined, hint: t('Ver o nó na árvore'), go: () => go.node(Number(m[1])) };
   }
   if ((m = /^Item:(.+)$/.exec(src))) {
-    return { group: 'items', key: src, label: m[1], hint: 'Abrir o item deste slot', go: () => go.item(m[1]) };
+    return { group: 'items', key: src, label: m[1], hint: t('Abrir o item deste slot'), go: () => go.item(m[1]) };
   }
   if (/^Squire:/.test(src) || /^Minion:/.test(src) || /^Companion/.test(src)) {
     const skill = /Skill:(\w+)/.exec(src);
@@ -77,7 +79,7 @@ function originOf(u) {
     const label = src.replace(/^Minion:(\w+): skill (\d+): Skill:(\w+)$/, '$1 · skill $2 · $3').replace(/^Squire:\s*/, 'Squire · ');
     return {
       group: 'minions', key: src, label,
-      hint: at ? 'Ver a gem' : /^Squire:/.test(src) ? 'Abrir Companions' : 'Abrir Skills',
+      hint: at ? t('Ver a gem') : /^Squire:/.test(src) ? t('Abrir Companions') : t('Abrir Skills'),
       go: () => (at ? go.gem(at.scope, at.gi, at.xi) : go.section(/^Squire:/.test(src) ? 'secCompanions' : 'secSkills')),
     };
   }
@@ -85,13 +87,13 @@ function originOf(u) {
     const at = findGem(m[1]);
     return {
       group: 'skills', key: src, label: at ? gemLabel(at) || m[1] : m[1], code: m[1],
-      hint: at ? 'Ver a gem' : 'Skill concedida ou fora dos grupos: abrir Skills',
+      hint: at ? t('Ver a gem') : t('Skill concedida ou fora dos grupos: abrir Skills'),
       go: () => (at ? go.gem(at.scope, at.gi, at.xi) : go.section('secSkills')),
     };
   }
-  if (src === 'Skill') return { group: 'skills', key: src, label: 'Skill principal', hint: 'Abrir Skills', go: () => go.section('secSkills') };
-  if (/^Config/.test(src)) return { group: 'other', key: src, label: 'Config', hint: 'Abrir Config', go: () => go.section('secConfig') };
-  return { group: 'other', key: src || 'sem origem', label: src || 'sem origem', hint: '', go: null };
+  if (src === 'Skill') return { group: 'skills', key: src, label: t('Skill principal'), hint: t('Abrir Skills'), go: () => go.section('secSkills') };
+  if (/^Config/.test(src)) return { group: 'other', key: src, label: 'Config', hint: t('Abrir Config'), go: () => go.section('secConfig') };
+  return { group: 'other', key: src || t('sem origem'), label: src || t('sem origem'), hint: '', go: null };
 }
 
 function gemLabel(at) {
@@ -102,11 +104,11 @@ function gemLabel(at) {
 }
 
 const GROUPS = [
-  { id: 'tree', title: 'Árvore' },
-  { id: 'items', title: 'Itens' },
+  { id: 'tree', title: t('Árvore') },
+  { id: 'items', title: t('Itens') },
   { id: 'skills', title: 'Skills' },
-  { id: 'minions', title: 'Minions e companions' },
-  { id: 'other', title: 'Config e regras gerais' },
+  { id: 'minions', title: t('Minions e companions') },
+  { id: 'other', title: t('Config e regras gerais') },
 ];
 
 /** Desenha a seção em `box`. */
@@ -142,16 +144,16 @@ export function drawUnmodelled(box, list) {
           : h('p', { class: 'un-go is-static' }, h('span', {}, origin.label), h('span', { class: 'un-count' }, String(lines.length))),
         h('ul', { class: 'un-lines' }, lines.map((r) => h('li', { class: `un-${r.type}` },
           origin.go
-            ? h('button', { type: 'button', class: 'ghost un-line', title: origin.hint, onclick: origin.go }, r.type === 'skillstat' ? h('code', {}, r.u.what) : r.u.what)
-            : h('span', { class: 'un-line' }, r.u.what),
+            ? h('button', { type: 'button', class: 'ghost un-line', title: origin.hint, onclick: origin.go }, r.type === 'skillstat' ? h('code', {}, r.u.what) : tell(r.u.what))
+            : h('span', { class: 'un-line' }, tell(r.u.what)),
           filter === 'all' ? h('small', { class: 'un-type' }, TYPE_BY_ID[r.type].title.toLowerCase()) : null))))));
   };
 
   fill(box,
-    h('h3', { id: 'unmodelledTitle' }, `Não modelado (${list.length})`),
-    h('p', { class: 'hint' }, 'O motor leu isto na build e não soube calcular. Os números acima não contam com estes efeitos. Clique numa linha para ir ao nó, ao item ou à gem.'),
-    h('div', { class: 'seg un-filter', role: 'tablist', 'aria-label': 'Tipo' },
-      h('button', { type: 'button', role: 'tab', 'aria-selected': String(filter === 'all'), onclick: () => { filter = 'all'; redraw(); } }, `Tudo ${rows.length}`),
+    h('h3', { id: 'unmodelledTitle' }, t`Não modelado (${list.length})`),
+    h('p', { class: 'hint' }, t('O motor leu isto na build e não soube calcular. Os números acima não contam com estes efeitos. Clique numa linha para ir ao nó, ao item ou à gem.')),
+    h('div', { class: 'seg un-filter', role: 'tablist', 'aria-label': t('Tipo') },
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(filter === 'all'), onclick: () => { filter = 'all'; redraw(); } }, t`Tudo ${rows.length}`),
       TYPES.filter((t) => count(t.id)).map((t) => h('button', {
         type: 'button', role: 'tab', 'aria-selected': String(filter === t.id), title: t.note,
         onclick: () => { filter = t.id; redraw(); },

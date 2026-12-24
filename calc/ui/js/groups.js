@@ -1,28 +1,29 @@
+import { t } from './i18n.js';
 // Como a página arruma os campos que o motor devolve. Nenhum campo é listado aqui pelo nome para existir:
 // tudo o que vier aparece; estas regras só escolhem o grupo. O que nenhuma regra reconhece vai para "Outros".
 // A primeira regra que casa ganha.
 
 export const GROUPS = [
-  { id: 'attributes', title: 'Atributos', test: /^(Level|Str|Dex|Int|Omni)$|^Req(Str|Dex|Int)|Attribute/ },
+  { id: 'attributes', title: t('Atributos'), test: /^(Level|Str|Dex|Int|Omni)$|^Req(Str|Dex|Int)|Attribute/ },
   {
     id: 'defence',
-    title: 'Defesas',
+    title: t('Defesas'),
     test: /Resist|Armour|Evasion|Evade|Block|Deflect|Suppress|Dodge|EHP|MaximumHitTaken|Taken|Mitigation|DamageReduction|Threshold|Avoid|Immun|Guard/,
   },
   {
     id: 'pools',
-    title: 'Reservas e custos',
+    title: t('Reservas e custos'),
     test: /^(Life|Mana|EnergyShield|Spirit|Ward|Rage)|Regen|Recovery|Recharge|Leech|Recoup|Reserv|Cost|Flask/,
   },
-  { id: 'utility', title: 'Movimento e utilidade', test: /Movement|LightRadius|Rarity|Quantity/ },
+  { id: 'utility', title: t('Movimento e utilidade'), test: /Movement|LightRadius|Rarity|Quantity/ },
   {
     id: 'offence',
-    title: 'Ataque',
+    title: t('Ataque'),
     test: /DPS|Damage|Crit|Speed|Hit|Accuracy|Dot|Bleed|Poison|Ignite|Shock|Chill|Freeze|Electrocut|Ailment|Stun|Projectile|AreaOfEffect|Duration|Cooldown|Impale|Penetrat|Cull|Exposure|Combo/,
   },
 ];
 
-export const OTHER = { id: 'other', title: 'Outros' };
+export const OTHER = { id: 'other', title: t('Outros') };
 
 export function groupOf(name) {
   return GROUPS.find((g) => g.test.test(name)) || OTHER;

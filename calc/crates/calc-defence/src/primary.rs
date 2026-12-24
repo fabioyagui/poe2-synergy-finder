@@ -112,6 +112,47 @@ fn gear_totals(env: &mut Env, a: ActorId, slot_base: &[[f64; 6]; SLOTS.len()]) {
     }
 }
 
+/// Buff do Karui Standard (Armour) e do Maraketh Standard (Evasion): "Buff grants +4 to Total Armour per 10 Item
+/// Armour on your Equipped Armour Items". O PoB 0.27.0 não lê esses stats (não estão no SkillStatMap). Vem de um
+/// Warcry perto do que o Standard cria e dura 8 s, então só conta com `standardBuffActive` na config; desligado, sai
+/// um aviso com o valor. O texto diz "Buffs Allies": se vale para quem usa é [pendente de teste no jogo].
+fn standard_buff(env: &mut Env, a: ActorId) -> Vec<(usize, f64)> {
+    const STATS: [(usize, &str, &str); 2] = [
+        (0, "Armour", "cultural_banner_karui_buff_base_total_armour_+_per_10_base_armour_on_equipped_armour_items"),
+        (1, "Evasion", "cultural_banner_maraketh_buff_base_total_evasion_+_per_10_base_evasion_rating_on_equipped_armour_items"),
+    ];
+    if a != env.player {
+        return Vec::new();
+    }
+    let data = env.data.clone();
+    let mut found: Vec<(usize, &str, String, f64)> = Vec::new();
+    for gem in env.build.skills.iter().filter(|g| g.enabled).flat_map(|g| g.gems.iter()).filter(|g| g.enabled) {
+        for gd in data.skills.gems_named(&gem.name) {
+            for skill in gd.additional_granted_effect_ids.iter().filter_map(|id| data.skill(id)) {
+                for c in skill.stat_sets.iter().flat_map(|s| s.constant_stats.iter()) {
+                    if let Some((s, name, _)) = STATS.iter().find(|(_, _, id)| *id == c.id) {
+                        if !found.iter().any(|f| f.0 == *s) {
+                            found.push((*s, *name, gem.name.clone(), c.value));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let on = cfg_bool(env, "standardBuffActive");
+    let mut out = Vec::new();
+    for (s, name, gem, per_ten) in found {
+        let items = env.get(a, StatId::of(&format!("{name}OnAllArmourItems"))).unwrap_or(0.0);
+        let value = (items / 10.0).floor() * per_ten;
+        if on {
+            out.push((s, value));
+        } else if value > 0.0 {
+            env.note_unmodelled("Defence", &format!("buff do {gem} desligado na Config: daria +{value} de {name}"));
+        }
+    }
+    out
+}
+
 /// `calcs.monsterHitChance`.
 pub fn monster_hit_chance(evasion: f64, accuracy: f64) -> f64 {
     if accuracy < 0.0 {
@@ -239,6 +280,9 @@ impl Module for Primary {
             // No PoB o ajuste das taxas acima de 100% não tem efeito (ipairs numa tabela por nome): só o total é preso.
             total_conv[s] = total_conv[s].min(100.0);
             total_base[s] = base(env, a, &[ids.total[s]]);
+        }
+        for (s, v) in standard_buff(env, a) {
+            total_base[s] += v;
         }
         for s in 0..6 {
             let names = mod_names(s);

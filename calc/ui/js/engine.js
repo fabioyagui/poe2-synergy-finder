@@ -1,4 +1,5 @@
 // Carrega o motor (WASM) e os dados do jogo. Arquivo grande só é baixado quando a build precisa dele.
+import { t } from './i18n.js';
 import init, { Engine, data_files } from '../pkg/calc_wasm.js';
 
 const DATA = 'data/';
@@ -18,7 +19,7 @@ export async function start() {
   await init();
   known = new Set(data_files());
   const r = await fetch(`${DATA}manifest.json`);
-  if (!r.ok) throw new Error('Falta ui/data/manifest.json: rode ui/build.ps1 (ou build.sh).');
+  if (!r.ok) throw new Error(t('Falta ui/data/manifest.json: rode ui/build.ps1 (ou build.sh).'));
   manifest = await r.json();
   return manifest;
 }
@@ -96,7 +97,7 @@ const indexes = new Map();
 export function fetchIndex(name) {
   if (!indexes.has(name)) {
     indexes.set(name, fetch(`${DATA}index/${name}.json`).then((r) => {
-      if (!r.ok) throw new Error(`Falta ui/data/index/${name}.json: rode ui/build.ps1 (ou build.sh).`);
+      if (!r.ok) throw new Error(t`Falta ui/data/index/${name}.json: rode ui/build.ps1 (ou build.sh).`);
       return r.json();
     }).catch((e) => { indexes.delete(name); throw e; }));
   }

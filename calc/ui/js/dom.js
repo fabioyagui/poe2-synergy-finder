@@ -1,4 +1,5 @@
 // Ajudas pequenas de DOM e de formato. Sem framework: a página é pouca e os dados mandam nela.
+import { locale } from './i18n.js';
 
 /** Cria um elemento. `attrs`: atributos, `class`, `dataset`, `on<evento>`; filhos: nós, textos, listas, nulos. */
 export function h(tag, attrs, ...children) {
@@ -22,8 +23,8 @@ export function fill(el, ...children) {
 
 export const $ = (id) => document.getElementById(id);
 
-const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
-const nfLong = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6 });
+const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+const nfLong = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
 
 /** Número como a página mostra: até 2 casas; `long` para o detalhamento (até 6). */
 export function num(v, long = false) {

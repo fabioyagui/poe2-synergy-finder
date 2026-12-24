@@ -35,7 +35,7 @@ pub use convert::{convert, Converted};
 // Acréscimo da parte Ataque 3: Full DPS (quem roda cada cálculo é `calc_engine::calculate`).
 pub use fulldps::{full_dps, write as write_full_dps, FullDps, FullDpsLine};
 pub use setup::{enemy_level, Boss};
-pub use skill::{
+pub use skill::{additional_actives, 
     build_active_skill, build_active_skill_for, build_main_skill, can_support, gem_property_bonus, instance_stats, type_expression_matches, weapon_of, ActiveSkill, SupportRef,
     WeaponData, DMG,
 };

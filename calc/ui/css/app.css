@@ -2,102 +2,22 @@
    Direção: a paleta do Finder (ardósia azulada, ouro, cores de Str/Dex/Int do jogo), com cantos mais secos,
    números tabulares grandes e títulos em serifa. Sem biblioteca de componentes: página estática, elementos nativos. */
 
+/* Um tema só, escuro como o jogo. As molduras e as fontes do cliente entram em game.css. */
 :root {
-  color-scheme: light;
-  --bg: #f3f0e9;
-  --panel: #fcfaf5;
-  --raised: #ece7dc;
-  --line: #d8d1c2;
-  --line-strong: #b9b09d;
-  --text: #1a222d;
-  --muted: #5a6573;
-  --gold: #86600f;
-  --gold-soft: #f1e6c8;
-  --gold-hi: #b98a2c;
-  --tree-bg: #ebe5d8;
-  --tree-bg-2: #fbf8f1;
-  --tree-edge: #ac9f84;
-  --tree-node: #fdfbf6;
-  --tree-node-line: #a2977f;
-  --tree-notable: #55606f;
-  --tree-socket: #147a70;
-  --str: #b4343c;
-  --dex: #1c7650;
-  --int: #1d5fae;
-  --up: #1c7650;
-  --down: #b4343c;
-  --warn: #8a5a00;
-  --warn-bg: #fbf0d2;
-  --error-bg: #fbe3e2;
-  --shadow: 0 12px 40px rgb(40 32 12 / 18%);
-  --bar: 60px;
-  --r-s: 6px;
-  --r-m: 10px;
-  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
-  --serif: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
-  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #090c12;
-    --panel: #10161f;
-    --raised: #18212e;
-    --line: #222d3c;
-    --line-strong: #34435a;
-    --text: #e8edf4;
-    --muted: #9aaac0;
-    --gold: #e6bd6a;
-    --gold-soft: #2a2416;
-    --gold-hi: #f8e2a8;
-    --tree-bg: #05070c;
-    --tree-bg-2: #111b2b;
-    --tree-edge: #5d7399;
-    --tree-node: #131c29;
-    --tree-node-line: #53678a;
-    --tree-notable: #a9bcd6;
-    --tree-socket: #5fd3c6;
-    --str: #f08085;
-    --dex: #74cba1;
-    --int: #79b7fb;
-    --up: #74cba1;
-    --down: #f08085;
-    --warn: #e9c46a;
-    --warn-bg: #2a2314;
-    --error-bg: #321a1e;
-    --shadow: 0 16px 60px rgb(0 0 0 / 55%);
-  }
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #090c12;
-  --panel: #10161f;
-  --raised: #18212e;
-  --line: #222d3c;
-  --line-strong: #34435a;
-  --text: #e8edf4;
-  --muted: #9aaac0;
-  --gold: #e6bd6a;
-  --gold-soft: #2a2416;
-  --gold-hi: #f8e2a8;
-  --tree-bg: #05070c;
-  --tree-bg-2: #111b2b;
-  --tree-edge: #5d7399;
-  --tree-node: #131c29;
-  --tree-node-line: #53678a;
-  --tree-notable: #a9bcd6;
-  --tree-socket: #5fd3c6;
-  --str: #f08085;
-  --dex: #74cba1;
-  --int: #79b7fb;
-  --up: #74cba1;
-  --down: #f08085;
-  --warn: #e9c46a;
-  --warn-bg: #2a2314;
-  --error-bg: #321a1e;
-  --shadow: 0 16px 60px rgb(0 0 0 / 55%);
+  --bg: #0a0908; --panel: #12100e; --raised: #1f1b16; --line: #2f281f; --line-strong: #5a4a34;
+  --text: #d9cdb6; --muted: #a39578; --gold: #dfb868; --gold-soft: #2b2113; --gold-hi: #fbe7b0;
+  --tree-bg: #070706; --tree-bg-2: #16130f; --tree-edge: #5d7399; --tree-node: #14110e; --tree-node-line: #5a4a34;
+  --tree-notable: #d5cbb0; --tree-socket: #5fd3c6;
+  --str: #e0716a; --dex: #7fc587; --int: #7fa8f0;
+  --up: #8fce86; --down: #ec7b6f; --warn: #e6b653; --warn-bg: #241b0d; --error-bg: #2b1412;
+  --fire: #e8705a; --cold: #6fa9ee; --lightning: #f0cf5c; --chaos: #d272cf;
+  --r-normal: #c8c8c8; --r-magic: #8d8dff; --r-rare: #ffff77; --r-unique: #d0743a;
+  --shadow: 0 16px 60px rgb(0 0 0 / 75%);
+  --bar: 64px; --r-s: 0px; --r-m: 0px;
+  --ui: Fontin, "Palatino Linotype", Palatino, Georgia, serif;
+  --serif: FontinSC, Fontin, "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -400,15 +320,6 @@ dialog::backdrop { background: rgb(6 10 16 / 60%); }
 /* ====================================================================================================
    Segunda entrega: vista Principais, editores (skills, itens, config), importação e árvore.
    ==================================================================================================== */
-
-:root {
-  --fire: #b4343c; --cold: #1d5fae; --lightning: #9a6a00; --chaos: #8a3aa8;
-  --r-normal: var(--text); --r-magic: #2a5fc0; --r-rare: #8a6a00; --r-unique: #a3521b;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --fire: #f08085; --cold: #79b7fb; --lightning: #e9c46a; --chaos: #cf8ee8; --r-magic: #8fb4ff; --r-rare: #f2d675; --r-unique: #e8935a; }
-}
-:root[data-theme="dark"] { --fire: #f08085; --cold: #79b7fb; --lightning: #e9c46a; --chaos: #cf8ee8; --r-magic: #8fb4ff; --r-rare: #f2d675; --r-unique: #e8935a; }
 
 button:disabled { opacity: .5; cursor: default; }
 .spacer { flex: 1; }
@@ -748,7 +659,7 @@ summary.wset-name { cursor: pointer; display: list-item; }
 .c-block .c-table thead th:first-child { width: 32%; }
 .c-block .c-table thead th:last-child { width: 15%; }
 .tree-side .banner .actions { margin-top: 6px; } .tree-side .banner .actions button { margin-top: 0; }
-.build-head .actions { flex-wrap: nowrap; }
+.build-head .actions { flex-wrap: nowrap;  flex-wrap: wrap; }
 .build-head .actions button { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
 @media (max-width: 1239px) { .build-head { flex-wrap: wrap; } }
 
@@ -882,3 +793,44 @@ button.g-socket:hover { border-color: var(--gold-hi); background: radial-gradien
 .tree-canvas { --gold: #e6bd6a; --gold-hi: #f8e2a8; --muted: #9aaac0; --int: #79b7fb; --str: #f08085; --dex: #74cba1; --down: #f08085; --tree-bg: #05070c; --tree-edge: #5d7399; --tree-node: #131c29; --tree-node-line: #53678a; --tree-notable: #d5cbb0; --tree-socket: #5fd3c6; }
 .tree-stage { background: radial-gradient(circle at 50% 45%, #131310, #070706 75%); }
 .tree-tools button:not(:disabled), .tree-legend { background: color-mix(in srgb, var(--panel) 95%, transparent); }
+
+/* ---------- buscar no mercado ---------- */
+a.button { display: inline-flex; align-items: center; padding: 6px 12px; border: 1px solid var(--gold); border-radius: var(--r-s); background: var(--gold); color: var(--bg); font-weight: 600; text-decoration: none; }
+.market-dialog { width: min(760px, 94vw); }
+.mk-body { display: grid; gap: 14px; max-height: min(64vh, 660px); overflow: auto; padding-right: 6px; }
+.mk-body > *, .mk-top > * { min-width: 0; }
+.mk-top { display: grid; grid-template-columns: 1.2fr 1.4fr .8fr 1.1fr; gap: 10px; }
+.mk-top select, .mk-top input { width: 100%; }
+.mk-name { font: 600 17px/1.3 var(--serif); }
+.mk-lines { list-style: none; margin: 6px 0 0; padding: 0; }
+.mk-lines li { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.mk-lines li.is-off { color: var(--muted); }
+.mk-pick { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+.mk-pick small { display: block; font-size: 12px; color: var(--muted); }
+.mk-num { width: 100%; }
+.mk-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.mk-add { margin-top: 8px; } .mk-add input { width: 100%; }
+.mk-found { display: grid; } .mk-found button { text-align: left; }
+.mk-more summary { cursor: pointer; } .mk-opts { display: grid; gap: 8px; margin-top: 8px; justify-items: start; }
+@media (max-width: 700px) { .mk-top { grid-template-columns: 1fr 1fr; } .mk-lines li { grid-template-columns: minmax(0, 1fr) 68px 68px; } }
+
+/* ---------- comparar: de onde vem a diferença e peças lado a lado ---------- */
+.cb { display: grid; gap: 22px; margin-top: 18px; }
+.cb > * { min-width: 0; }
+.cb-whole { list-style: none; margin: 8px 0 0; padding: 0; }
+.cb-whole li { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.cb-nums { display: inline-flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.cb-num small { margin-right: 6px; color: var(--muted); }
+.cb .up { color: var(--up); } .cb .down { color: var(--down); }
+.cb-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cb-row header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.cb-row header strong { min-width: 110px; } .cb-row header button { margin-left: auto; }
+.cb-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 6px; }
+.cb-pair > .c-a { border-top: 2px solid var(--gold); padding-top: 6px; } .cb-pair > .c-b { border-top: 2px solid var(--int); padding-top: 6px; }
+.cb-piece { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.cb-piece summary { cursor: pointer; } .cb-piece summary small { margin-left: 8px; color: var(--muted); }
+.cb-piece > button { flex: none; }
+.cb-nodes, .cb-skills { list-style: none; margin: 6px 0 0; padding: 0; }
+.cb-nodes { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; } .cb-nodes .keystone { color: var(--gold); font-weight: 600; }
+.cb-skills li { padding: 4px 0; } .cb-skills li > span { display: block; font-size: 12px; color: var(--muted); } .cb-skills .is-main strong { color: var(--gold); }
+@media (max-width: 700px) { .cb-pair { grid-template-columns: minmax(0, 1fr); } }

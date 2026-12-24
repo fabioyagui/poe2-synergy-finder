@@ -1,9 +1,10 @@
 // Vista "Gabarito": o relatório de oracle/parity.py --json, caso a caso, PoB contra motor.
+import { t } from './i18n.js';
 import { h, num, signed, pct } from './dom.js';
 import { label } from './groups.js';
 import { fetchReport, hasReport } from './engine.js';
 
-const STATES = ['ok', 'difere', 'falta', 'sem gabarito'];
+const STATES = ['ok', 'difere', 'falta', t('sem gabarito')];
 const ui = { state: 'todos', text: '' };
 let report = null;
 
@@ -21,7 +22,7 @@ function fieldRow(f) {
   return h('tr', { class: f.estado === 'ok' ? '' : 'row-off' },
     h('th', { scope: 'row', title: f.campo }, label(f.campo)),
     h('td', { class: 'n' }, num(ref, true)),
-    h('td', { class: 'n' }, f.motor == null ? h('span', { class: 'muted' }, 'não escreve') : num(f.motor, true)),
+    h('td', { class: 'n' }, f.motor == null ? h('span', { class: 'muted' }, t('não escreve')) : num(f.motor, true)),
     h('td', { class: 'n' }, both && f.motor !== ref ? `${signed(f.motor - ref, true)} ${pct(f.motor, ref) && `(${pct(f.motor, ref)})`}` : ''),
     h('td', {}, h('span', { class: stateClass(f.estado) }, f.estado)),
     h('td', { class: 'muted' }, f.fonte || ''),
@@ -37,7 +38,7 @@ function caseBlock(c) {
       h('span', { class: 'case-name' }, c.caso),
       h('span', { class: 'case-counts' },
         STATES.filter((s) => count[s]).map((s) => h('span', { class: stateClass(s) }, `${count[s]} ${s}`)),
-        unmodelled.length ? h('span', { class: 'st st-warn' }, `${unmodelled.length} não modelado`) : null,
+        unmodelled.length ? h('span', { class: 'st st-warn' }, t`${unmodelled.length} não modelado`) : null,
         c.micros != null ? h('span', { class: 'muted' }, `${num(c.micros)} µs`) : null,
       ),
     ),
@@ -46,9 +47,9 @@ function caseBlock(c) {
     h('div', { class: 'table-wrap' },
       h('table', { class: 'grid-table' },
         h('thead', {}, h('tr', {},
-          h('th', { scope: 'col' }, 'Campo'), h('th', { scope: 'col', class: 'n' }, 'Gabarito'),
-          h('th', { scope: 'col', class: 'n' }, 'Motor'), h('th', { scope: 'col', class: 'n' }, 'Diferença'),
-          h('th', { scope: 'col' }, 'Estado'), h('th', { scope: 'col' }, 'Fonte'))),
+          h('th', { scope: 'col' }, t('Campo')), h('th', { scope: 'col', class: 'n' }, t('Gabarito')),
+          h('th', { scope: 'col', class: 'n' }, t('Motor')), h('th', { scope: 'col', class: 'n' }, t('Diferença')),
+          h('th', { scope: 'col' }, t('Estado')), h('th', { scope: 'col' }, t('Fonte')))),
         h('tbody', {}, (c.campos || []).map(fieldRow)),
       ),
     ),
@@ -60,27 +61,27 @@ function caseBlock(c) {
 
 function draw(root) {
   root.replaceChildren();
-  root.append(h('h2', { class: 'eyebrow' }, 'Gabarito'));
+  root.append(h('h2', { class: 'eyebrow' }, t('Gabarito')));
   if (!report) {
     root.append(h('div', { class: 'empty' },
-      h('p', {}, 'Nenhum relatório do gabarito nesta cópia da página.'),
-      h('p', { class: 'hint' }, 'Gere e copie: ', h('code', {}, 'python calc/oracle/parity.py --json'), ' e depois ',
+      h('p', {}, t('Nenhum relatório do gabarito nesta cópia da página.')),
+      h('p', { class: 'hint' }, t('Gere e copie: '), h('code', {}, 'python calc/oracle/parity.py --json'), t(' e depois '),
         h('code', {}, 'calc/ui/build.ps1 -DataOnly'), '.')));
     return;
   }
   const totals = report.totais || {};
   root.append(
-    h('p', { class: 'lead' }, 'Cada caso é uma build montada no ', h('strong', {}, report.pob || 'PoB'),
-      ' e no motor, comparada campo a campo. Onde o PoB não modela, o gabarito é o valor esperado do caso, com a fonte.'),
+    h('p', { class: 'lead' }, t('Cada caso é uma build montada no '), h('strong', {}, report.pob || 'PoB'),
+      t(' e no motor, comparada campo a campo. Onde o PoB não modela, o gabarito é o valor esperado do caso, com a fonte.')),
     h('div', { class: 'totals' },
       STATES.map((s) => h('button', {
         type: 'button', class: `total ${ui.state === s ? 'on' : ''}`, 'aria-pressed': String(ui.state === s),
         onclick: () => { ui.state = ui.state === s ? 'todos' : s; draw(root); },
       }, h('strong', { class: stateClass(s) }, num(totals[s] ?? 0)), h('span', {}, s))),
       h('label', { class: 'filter' },
-        h('span', { class: 'sr-only' }, 'Filtrar casos'),
+        h('span', { class: 'sr-only' }, t('Filtrar casos')),
         h('input', {
-          type: 'search', placeholder: 'Filtrar casos ou campos', value: ui.text,
+          type: 'search', placeholder: t('Filtrar casos ou campos'), value: ui.text,
           oninput: (e) => { ui.text = e.target.value; drawCases(root); },
         })),
     ),
@@ -98,19 +99,19 @@ function drawCases(root) {
     return c.caso.toLowerCase().includes(text) || (c.campos || []).some((f) => f.campo.toLowerCase().includes(text));
   });
   list.replaceChildren(
-    h('p', { class: 'hint' }, `${cases.length} de ${(report.casos || []).length} casos`
-      + (ui.state !== 'todos' ? ` com algum campo em "${ui.state}"` : '') + '. Casos com diferença abrem sozinhos.'),
+    h('p', { class: 'hint' }, t`${cases.length} de ${(report.casos || []).length} casos`
+      + (ui.state !== 'todos' ? t` com algum campo em "${ui.state}"` : '') + t('. Casos com diferença abrem sozinhos.')),
     ...cases.map(caseBlock),
   );
 }
 
 export async function showGabarito(root) {
   if (!report && hasReport()) {
-    root.replaceChildren(h('p', { class: 'hint' }, 'Lendo o relatório…'));
+    root.replaceChildren(h('p', { class: 'hint' }, t('Lendo o relatório…')));
     try {
       report = await fetchReport();
     } catch (e) {
-      root.replaceChildren(h('div', { class: 'banner banner-error' }, `Não consegui ler o relatório: ${e.message}`));
+      root.replaceChildren(h('div', { class: 'banner banner-error' }, t`Não consegui ler o relatório: ${e.message}`));
       return;
     }
   }

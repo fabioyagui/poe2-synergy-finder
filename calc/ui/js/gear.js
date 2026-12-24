@@ -1,11 +1,13 @@
 // A vista Equipamento: o jogador e o Squire como no inventário do jogo (arte, sockets e runas), o item escolhido ao
 // lado e o que cada troca muda nos números. O item continua sendo texto; esta tela só o reescreve (sockets.js).
+import { t } from './i18n.js';
 import { h, fill, $, num } from './dom.js';
 import { state, hooks, engineBuild } from './state.js';
 import * as engineHost from './engine.js';
 import * as itemEditor from './items.js';
 import { drawGroups } from './skills.js';
 import { fmt, deltaText } from './summary.js';
+import { openMarket } from './market.js';
 import { withSockets, withQuality, rolls, rollText, withRoll, variants, withVariant } from './sockets.js';
 
 const ART = 'https://image.ggpk.exposed/poe2/Art/';
@@ -32,7 +34,7 @@ const PLAYER_ROWS = [
   { field: 'Str', label: 'Strength' }, { field: 'Dex', label: 'Dexterity' }, { field: 'Int', label: 'Intelligence' },
 ];
 const SQUIRE_ROWS = [
-  { field: 'TotalDPS', label: 'DPS do Squire', big: true, format: 'dec' }, { field: 'AverageDamage', label: 'Average Damage', format: 'dec' },
+  { field: 'TotalDPS', label: t('DPS do Squire'), big: true, format: 'dec' }, { field: 'AverageDamage', label: 'Average Damage', format: 'dec' },
   { field: 'Speed', label: 'Attack Rate', format: 'dec' }, { field: 'CritChance', label: 'Crit Chance', format: 'pct' },
   { field: 'Str', label: 'Strength' }, { field: 'Dex', label: 'Dexterity' }, { field: 'Int', label: 'Intelligence' },
   { field: 'Armour', label: 'Armour' }, { field: 'FireResist', label: 'Fire Res', format: 'pct' }, { field: 'ColdResist', label: 'Cold Res', format: 'pct' },
@@ -40,7 +42,7 @@ const SQUIRE_ROWS = [
 ];
 const METRICS = {
   player: [['TotalDPS', 'Total DPS'], ['TotalEHP', 'Total EHP'], ['Life', 'Life'], ['EnergyShield', 'Energy Shield'], ['Str', 'Strength']],
-  squire: [['TotalDPS', 'DPS do Squire'], ['Str', 'Strength do Squire']],
+  squire: [['TotalDPS', t('DPS do Squire')], ['Str', t('Strength do Squire')]],
 };
 
 let root = null;
@@ -119,7 +121,7 @@ function setRunes(actor, slot, runes) {
 function socketRow(actor, slot, r) {
   const runes = socketed(r);
   return h('span', { class: 'g-sockets' }, runes.map((name, i) => h('button', {
-    type: 'button', class: `g-socket ${name ? 'is-full' : ''}`, title: name || 'Socket vazio: escolher runa', 'aria-label': `${slot}, socket ${i + 1}: ${name || 'vazio'}`,
+    type: 'button', class: `g-socket ${name ? 'is-full' : ''}`, title: name || t('Socket vazio: escolher runa'), 'aria-label': t`${slot}, socket ${i + 1}: ${name || 'vazio'}`,
     onclick: () => { picked = slot; draw(); pickRune(actor, slot, i); },
   }, name ? picture(artOf('runes', name), name.slice(0, 2)) : null)));
 }
@@ -130,15 +132,15 @@ function cell(slot, area, label) {
   const head = item ? itemEditor.headOf(item.text) : null;
   const toggle = /^(Flask|Charm) \d$/.test(slot) ? `active${slot.replace(' ', '')}` : null;
   const on = toggle && state.build.config[toggle];
-  return h('div', { class: `g-cell ${item ? `q-${head.rarity}` : 'is-empty'} ${picked === slot ? 'is-picked' : ''}`, style: area ? `grid-area:${area}` : '' },
+  return h('div', { class: `g-cell ${item ? `q-${head.rarity}` : 'is-empty'} ${picked === slot ? 'is-picked' : ''} ${area ? `at-${area}` : ''}` },
     h('button', {
-      type: 'button', class: 'g-item', 'aria-pressed': String(picked === slot), title: item ? `${head.name}${head.base ? ` · ${head.base}` : ''}` : `${slot}: vazio`,
+      type: 'button', class: 'g-item', 'aria-pressed': String(picked === slot), title: item ? `${head.name}${head.base ? ` · ${head.base}` : ''}` : t`${slot}: vazio`,
       onclick: () => { picked = slot; draw(); },
       ondblclick: () => pickItem(who, slot),
     }, item ? picture(itemArt(item.text, r), head.name) : h('span', { class: 'g-slot' }, label || slot)),
     r && !r.error && r.sockets ? socketRow(who, slot, r) : null,
-    toggle && item ? h('label', { class: 'g-on', title: 'Ligado: o efeito entra no cálculo' },
-      h('input', { type: 'checkbox', checked: Boolean(on), 'aria-label': `${slot} ligado`, onchange: (e) => { if (e.target.checked) state.build.config[toggle] = true; else delete state.build.config[toggle]; hooks.changed(); } })) : null);
+    toggle && item ? h('label', { class: 'g-on', title: t('Ligado: o efeito entra no cálculo') },
+      h('input', { type: 'checkbox', checked: Boolean(on), 'aria-label': t`${slot} ligado`, onchange: (e) => { if (e.target.checked) state.build.config[toggle] = true; else delete state.build.config[toggle]; hooks.changed(); } })) : null);
 }
 
 function doll() {
@@ -161,14 +163,14 @@ function doll() {
     hooks.changed(); draw();
   };
   return [
-    h('div', { class: 'g-sets' }, h('span', { class: 'hint' }, 'Armas na mão'),
-      h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Conjunto de armas' }, [false, true].map((two) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(second === two), onclick: () => useSet(two) }, two ? 'Conjunto 2' : 'Conjunto 1')))),
+    h('div', { class: 'g-sets' }, h('span', { class: 'hint' }, t('Armas na mão')),
+      h('div', { class: 'seg', role: 'radiogroup', 'aria-label': t('Conjunto de armas') }, [false, true].map((two) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(second === two), onclick: () => useSet(two) }, two ? t('Conjunto 2') : t('Conjunto 1'))))),
     h('div', { class: 'g-doll' }, main),
     has('Ring 3') ? h('div', { class: 'g-line' }, cell('Ring 3')) : null,
-    h('h3', { class: 'eyebrow' }, 'Flasks e charms'),
+    h('h3', { class: 'eyebrow' }, t('Flasks e charms')),
     h('div', { class: 'g-line' }, ['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'].map((s) => cell(s))),
     h('h3', { class: 'eyebrow' }, 'Jewels'),
-    jewels.size ? h('div', { class: 'g-line' }, [...jewels].map((s) => cell(s, null, 'Jewel'))) : h('p', { class: 'hint' }, 'Nenhum Jewel Socket alocado na árvore.'),
+    jewels.size ? h('div', { class: 'g-line' }, [...jewels].map((s) => cell(s, null, 'Jewel'))) : h('p', { class: 'hint' }, t('Nenhum Jewel Socket alocado na árvore.')),
   ];
 }
 
@@ -182,21 +184,21 @@ function socketEditor(actor, slot, item, r) {
   return h('section', { class: 'g-panel' },
     h('div', { class: 'g-row' }, h('h4', { class: 'eyebrow' }, 'Sockets'),
       h('div', { class: 'g-step' },
-        h('button', { type: 'button', class: 'icon', disabled: !runes.length || locked, 'aria-label': 'Tirar um socket', onclick: () => grow(runes.length - 1) }, '−'),
+        h('button', { type: 'button', class: 'icon', disabled: !runes.length || locked, 'aria-label': t('Tirar um socket'), onclick: () => grow(runes.length - 1) }, '−'),
         h('strong', { 'aria-live': 'polite' }, String(runes.length)),
-        h('button', { type: 'button', class: 'icon', disabled: runes.length >= MAX_SOCKETS || locked, 'aria-label': 'Aumentar um socket', onclick: () => grow(runes.length + 1) }, '+'))),
+        h('button', { type: 'button', class: 'icon', disabled: runes.length >= MAX_SOCKETS || locked, 'aria-label': t('Aumentar um socket'), onclick: () => grow(runes.length + 1) }, '+'))),
     h('p', { class: `hint ${limit && runes.length > limit ? 'warn-text' : ''}` }, limit
-      ? (runes.length > limit ? `Acima do limite da base nos dados do PoB (${limit}): bom para testar, talvez não exista no jogo.` : `Limite da base nos dados do PoB: ${limit}.`)
-      : 'A base não tem limite de sockets nos dados.'),
-    locked ? h('p', { class: 'hint warn-text' }, 'O motor não reconheceu a runa deste item pelo texto. Para não perder as linhas dela, os sockets ficam travados; edite o texto se quiser trocar.') : null,
+      ? (runes.length > limit ? t`Acima do limite da base nos dados do PoB (${limit}): bom para testar, talvez não exista no jogo.` : t`Limite da base nos dados do PoB: ${limit}.`)
+      : t('A base não tem limite de sockets nos dados.')),
+    locked ? h('p', { class: 'hint warn-text' }, t('O motor não reconheceu a runa deste item pelo texto. Para não perder as linhas dela, os sockets ficam travados; edite o texto se quiser trocar.')) : null,
     h('ul', { class: 'g-runes' }, runes.map((name, i) => {
       const info = name && gear.runes.find((x) => x.n === name);
       const lines = info ? (r.socket_types || []).flatMap((t) => (info.s[t] ? info.s[t].l : [])) : [];
       return h('li', {},
         h('button', { type: 'button', class: 'g-rune', disabled: locked, onclick: () => pickRune(actor, slot, i) },
           h('span', { class: `g-socket ${name ? 'is-full' : ''}` }, name ? picture(artOf('runes', name), name.slice(0, 2)) : null),
-          h('span', {}, h('strong', {}, name || 'Vazio'), h('small', {}, name ? lines.join(' · ') || 'sem efeito neste tipo de item' : 'escolher runa'))),
-        name ? h('button', { type: 'button', class: 'ghost icon', 'aria-label': `Tirar ${name}`, onclick: () => setRunes(actor, slot, runes.map((x, j) => (j === i ? null : x))) }, '×') : null);
+          h('span', {}, h('strong', {}, name || t('Vazio')), h('small', {}, name ? lines.join(' · ') || t('sem efeito neste tipo de item') : t('escolher runa')))),
+        name ? h('button', { type: 'button', class: 'ghost icon', 'aria-label': t`Tirar ${name}`, onclick: () => setRunes(actor, slot, runes.map((x, j) => (j === i ? null : x))) }, '×') : null);
     })));
 }
 
@@ -205,8 +207,8 @@ function rollEditor(actor, slot, item) {
   const list = rolls(item.text);
   if (!v && !list.length) return null;
   return h('details', { class: 'g-panel', open: list.length > 0 && list.length <= 8 },
-    h('summary', { class: 'eyebrow' }, v ? 'Variante e rolls' : 'Rolls'),
-    v ? h('label', { class: 'field' }, h('span', {}, 'Variante'),
+    h('summary', { class: 'eyebrow' }, v ? t('Variante e rolls') : 'Rolls'),
+    v ? h('label', { class: 'field' }, h('span', {}, t('Variante')),
       h('select', { onchange: (e) => put(actor, slot, withVariant(item.text, Number(e.target.value))) }, v.names.map((n, i) => h('option', { value: i + 1, selected: i + 1 === v.selected }, n)))) : null,
     list.map((x) => {
       const label = h('span', {}, rollText(x.line, x.roll));
@@ -219,8 +221,8 @@ function rollEditor(actor, slot, item) {
 }
 
 function card(r, text) {
-  if (!r) return h('p', { class: 'hint' }, 'Lendo o item…');
-  if (r.error) return h('p', { class: 'error-text' }, `O motor não leu este item: ${r.error}`);
+  if (!r) return h('p', { class: 'hint' }, t('Lendo o item…'));
+  if (r.error) return h('p', { class: 'error-text' }, t`O motor não leu este item: ${r.error}`);
   const props = [];
   const add = (n, v) => props.push(h('li', {}, `${n}: `, h('b', {}, v)));
   if (r.quality) add('Quality', `+${num(r.quality)}%`);
@@ -233,7 +235,7 @@ function card(r, text) {
   if (r.spirit != null) add('Spirit', num(r.spirit));
   const lines = r.lines.filter((l) => l.kind !== 'Rune');
   const group = (kind) => lines.filter((l) => (kind === 'Explicit') === (l.kind === 'Explicit'));
-  const li = (l) => h('li', { class: l.state === 'unmodelled' ? 'is-out' : '', title: l.state === 'unmodelled' ? 'O motor leu esta linha e ainda não a calcula' : '' }, l.text);
+  const li = (l) => h('li', { class: l.state === 'unmodelled' ? 'is-out' : '', title: l.state === 'unmodelled' ? t('O motor leu esta linha e ainda não a calcula') : '' }, l.text);
   const rare = r.rarity.toLowerCase();
   return h('article', { class: `g-card q-${rare}` },
     h('header', {}, h('strong', { class: `r-${rare}` }, r.name || r.base.name), r.name !== r.base.name ? h('span', { class: `r-${rare}` }, r.base.name) : null),
@@ -242,7 +244,7 @@ function card(r, text) {
     group('Implicit').length ? h('ul', { class: 'g-mods' }, group('Implicit').map(li)) : null,
     group('Explicit').length ? h('ul', { class: 'g-mods' }, group('Explicit').map(li)) : null,
     r.corrupted ? h('p', { class: 'error-text' }, 'Corrupted') : null,
-    lines.some((l) => l.state === 'unmodelled') ? h('p', { class: 'hint' }, 'Linhas riscadas: o motor lê e ainda não calcula.') : null);
+    lines.some((l) => l.state === 'unmodelled') ? h('p', { class: 'hint' }, t('Linhas riscadas: o motor lê e ainda não calcula.')) : null);
 }
 
 function sidePanel() {
@@ -253,16 +255,17 @@ function sidePanel() {
   const paste = () => itemEditor.open(listOf(who), picked, level, draw, who === 'squire' ? 'Squire' : null);
   const r = item ? read(picked, item.text) : null;
   return [
-    h('div', { class: 'g-row' }, h('h3', {}, picked.replace(' Swap', ' · conjunto 2')),
+    h('div', { class: 'g-row' }, h('h3', {}, picked.replace(' Swap', t(' · conjunto 2'))),
       h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'primary', onclick: () => pickItem(who, picked) }, item ? 'Trocar' : 'Escolher item'),
-        h('button', { type: 'button', onclick: paste }, item ? 'Editar texto' : 'Colar texto'))),
-    item ? card(r, item.text) : h('p', { class: 'hint' }, 'Vazio. Escolha no catálogo, ou copie um item no jogo ou no market e aperte Ctrl+V nesta tela.'),
+        h('button', { type: 'button', class: 'primary', onclick: () => pickItem(who, picked) }, item ? t('Trocar') : t('Escolher item')),
+        h('button', { type: 'button', onclick: paste }, item ? t('Editar texto') : t('Colar texto')))),
+    item ? card(r, item.text) : h('p', { class: 'hint' }, t('Vazio. Escolha no catálogo, ou copie um item no jogo ou no market e aperte Ctrl+V nesta tela.')),
     item && canSocket(r) ? socketEditor(who, picked, item, r) : null,
     item ? rollEditor(who, picked, item) : null,
     item ? h('div', { class: 'actions' },
-      shared ? h('button', { type: 'button', onclick: () => { put(other, picked, item.text); } }, other === 'squire' ? 'Copiar para o Squire' : 'Copiar para o jogador') : null,
-      h('button', { type: 'button', class: 'ghost', onclick: () => put(who, picked, null) }, 'Remover')) : null,
+      r && !r.error && engineHost.hasIndex('trade') ? h('button', { type: 'button', title: t('Abre a busca do mercado com as linhas deste item; compra imediata por padrão'), onclick: () => openMarket(picked, item.text) }, t('Buscar no mercado')) : null,
+      shared ? h('button', { type: 'button', onclick: () => { put(other, picked, item.text); } }, other === 'squire' ? t('Copiar para o Squire') : t('Copiar para o jogador')) : null,
+      h('button', { type: 'button', class: 'ghost', onclick: () => put(who, picked, null) }, t('Remover'))) : null,
   ];
 }
 
@@ -272,16 +275,16 @@ function numbers() {
   const now = outputOf(state.result, who) || {};
   const base = outputOf(state.baseline ? state.baseline.result : reference, who) || {};
   const rows = who === 'player' ? PLAYER_ROWS : SQUIRE_ROWS;
-  return h('section', { class: 'g-numbers', 'aria-label': 'Números' },
-    h('div', { class: 'g-row' }, h('h3', { class: 'eyebrow' }, who === 'player' ? 'Jogador' : 'Squire'),
-      h('button', { type: 'button', class: 'ghost', title: 'As diferenças passam a contar a partir de agora', disabled: Boolean(state.baseline), onclick: () => { reference = state.result; draw(); } }, 'Zerar diferenças')),
+  return h('section', { class: 'g-numbers', 'aria-label': t('Números') },
+    h('div', { class: 'g-row' }, h('h3', { class: 'eyebrow' }, who === 'player' ? t('Jogador') : 'Squire'),
+      h('button', { type: 'button', class: 'ghost', title: t('As diferenças passam a contar a partir de agora'), disabled: Boolean(state.baseline), onclick: () => { reference = state.result; draw(); } }, t('Zerar diferenças'))),
     h('dl', {}, rows.filter((x) => now[x.field] !== undefined || x.big).map((x) => {
       const v = now[x.field];
       const d = v !== undefined && base[x.field] !== undefined ? deltaText(v, base[x.field], x.format) : null;
       return h('div', { class: x.big ? 'is-big' : '' }, h('dt', {}, x.label),
-        h('dd', {}, v === undefined ? h('span', { class: 'muted' }, 'não calculado') : fmt(v, x.format), d ? h('small', { class: v > base[x.field] ? 'up' : 'down' }, d) : null));
+        h('dd', {}, v === undefined ? h('span', { class: 'muted' }, t('não calculado')) : fmt(v, x.format), d ? h('small', { class: v > base[x.field] ? 'up' : 'down' }, d) : null));
     })),
-    h('p', { class: 'hint' }, state.baseline ? 'Diferença contra a build fixada em Comparar.' : 'Diferença desde que você abriu esta tela.'));
+    h('p', { class: 'hint' }, state.baseline ? t('Diferença contra a build fixada em Comparar.') : t('Diferença desde que você abriu esta tela.')));
 }
 
 function squirePanel(c) {
@@ -289,13 +292,13 @@ function squirePanel(c) {
   const i = state.build.companions.indexOf(c);
   const field = (key, label, min) => h('label', { class: 'mini' }, h('span', {}, label), h('input', { type: 'number', min, max: 40, value: c[key], onchange: (e) => { const v = Math.round(Number(e.target.value)); if (v >= min && v <= 40) { c[key] = v; hooks.changed(); } } }));
   drawGroups(box, `c${i}`, c.skills, false);
-  return h('section', { class: 'g-squire' }, h('div', { class: 'g-row' }, h('h3', { class: 'eyebrow' }, 'Skills do Squire'), h('div', { class: 'actions' }, field('level', 'Nível da gem', 1), field('quality', 'Quality', 0))), box);
+  return h('section', { class: 'g-squire' }, h('div', { class: 'g-row' }, h('h3', { class: 'eyebrow' }, t('Skills do Squire')), h('div', { class: 'actions' }, field('level', t('Nível da gem'), 1), field('quality', 'Quality', 0))), box);
 }
 
 function draw() {
   if (!isOpen()) return;
   if (error) { fill(root, h('p', { class: 'error-text' }, error)); return; }
-  if (!gear || !hooks.engine()) { fill(root, h('p', { class: 'hint' }, 'Carregando o equipamento…')); return; }
+  if (!gear || !hooks.engine()) { fill(root, h('p', { class: 'hint' }, t('Carregando o equipamento…'))); return; }
   const c = squire();
   const tab = (id, label) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(who === id), onclick: () => { who = id; if (id === 'squire' && !itemEditor.COMPANION_SLOTS.includes(picked)) picked = 'Weapon 1'; draw(); } }, label);
   const addSquire = () => {
@@ -306,12 +309,12 @@ function draw() {
   const place = root.scrollTop;
   fill(root,
     h('section', { class: 'g-stage' },
-      h('div', { class: 'g-row' }, h('div', { class: 'seg', role: 'tablist', 'aria-label': 'De quem é o equipamento' }, tab('player', state.build.ascendancy || state.build.class), tab('squire', 'Squire')),
-        h('button', { type: 'button', class: 'primary', onclick: () => openTrial() }, 'Testar item do market')),
+      h('div', { class: 'g-row' }, h('div', { class: 'seg', role: 'tablist', 'aria-label': t('De quem é o equipamento') }, tab('player', state.build.ascendancy || state.build.class), tab('squire', 'Squire')),
+        h('button', { type: 'button', class: 'primary', onclick: () => openTrial() }, t('Testar item do market'))),
       who === 'squire' && !c
-        ? h('div', { class: 'empty' }, h('p', {}, 'Esta build não tem Squire.'), h('button', { type: 'button', class: 'primary', onclick: addSquire }, 'Adicionar Summon Squire'))
+        ? h('div', { class: 'empty' }, h('p', {}, t('Esta build não tem Squire.')), h('button', { type: 'button', class: 'primary', onclick: addSquire }, t('Adicionar Summon Squire')))
         : [doll(), who === 'squire' ? squirePanel(c) : null]),
-    h('aside', { class: 'g-side', 'aria-label': 'Item escolhido' }, who === 'squire' && !c ? null : sidePanel()),
+    h('aside', { class: 'g-side', 'aria-label': t('Item escolhido') }, who === 'squire' && !c ? null : sidePanel()),
     who === 'squire' && !c ? null : numbers());
   root.scrollTop = place;
 }
@@ -330,7 +333,7 @@ async function measure(actor, slot, cells, metric, done) {
   const at = list.findIndex((i) => i.slot === slot);
   const entry = { slot, text: at >= 0 ? list[at].text : '' };
   if (at >= 0) list[at] = entry; else list.push(entry);
-  const value = (b) => { const o = outputOf(JSON.parse(engine.calculate(JSON.stringify(b), 1)), actor); return o ? o[metric] : undefined; };
+  const value = (b) => { const p = JSON.parse(engine.preview(JSON.stringify(b), metric)); const o = outputOf({ player: { output: p.player }, minions: p.minions }, actor); return o ? o[metric] : undefined; };
   const before = value(at >= 0 ? build : { ...build, ...(actor === 'player' ? { items: list.slice(0, -1) } : {}) });
   let pause = performance.now();
   for (const c of cells) {
@@ -344,7 +347,7 @@ async function measure(actor, slot, cells, metric, done) {
 function openPicker(title, note, actor, slot, options, tabs) {
   const metrics = METRICS[actor];
   choose = { text: '', tab: tabs ? tabs[0][0] : null, metric: null };
-  const search = h('input', { type: 'search', placeholder: 'Buscar por nome ou efeito', 'aria-label': 'Buscar', autocomplete: 'off' });
+  const search = h('input', { type: 'search', placeholder: t('Buscar por nome ou efeito'), 'aria-label': t('Buscar'), autocomplete: 'off' });
   const grid = $('pickGrid');
   let shown = [];
   const paint = () => {
@@ -355,8 +358,8 @@ function openPicker(title, note, actor, slot, options, tabs) {
       h('span', { class: 'g-option-art' }, picture(o.art, o.name)),
       h('span', { class: 'g-option-text' }, h('strong', { class: `r-${o.rarity || 'normal'}` }, o.name), o.sub ? h('small', {}, o.sub) : null, o.lines.slice(0, 7).map((l) => h('span', {}, l))),
       best && Number.isFinite(o.gain) ? h('span', { class: `g-gain ${o.gain > 0 ? 'up' : o.gain < 0 ? 'down' : ''}` }, `${o.gain > 0 ? '+' : ''}${num(Math.abs(o.gain) >= 10 ? Math.round(o.gain) : o.gain)} ${label}`) : null)),
-    list.length ? null : h('p', { class: 'hint' }, 'Nada com essa busca.'));
-    $('pickNote').textContent = `${note}${list.length > 160 ? ` Mostrando 160 de ${list.length}; refine a busca.` : ''}`;
+    list.length ? null : h('p', { class: 'hint' }, t('Nada com essa busca.')));
+    $('pickNote').textContent = `${note}${list.length > 160 ? t` Mostrando 160 de ${list.length}; refine a busca.` : ''}`;
   };
   const filter = () => {
     job += 1;
@@ -364,7 +367,7 @@ function openPicker(title, note, actor, slot, options, tabs) {
     shown = options.filter((o) => (!choose.tab || o.tab === choose.tab) && q.every((w) => o.find.includes(w)));
     paint();
     if (choose.metric) {
-      $('pickNote').textContent = `Calculando ${shown.length} opções…`;
+      $('pickNote').textContent = t`Calculando ${shown.length} opções…`;
       measure(actor, slot, shown, choose.metric, paint);
     }
   };
@@ -372,8 +375,8 @@ function openPicker(title, note, actor, slot, options, tabs) {
   search.addEventListener('input', () => { choose.text = search.value; clearTimeout(timer); timer = setTimeout(filter, 180); });
   const seg = tabs ? h('div', { class: 'seg', role: 'tablist' }, tabs.map(([id, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === choose.tab), onclick: (e) => { choose.tab = id; for (const b of seg.children) b.setAttribute('aria-selected', String(b === e.currentTarget)); filter(); } }, label))) : null;
   fill($('pickTools'), seg, search,
-    h('label', { class: 'mini' }, h('span', {}, 'Ordenar por ganho em'), h('select', { onchange: (e) => { choose.metric = e.target.value || null; filter(); } },
-      h('option', { value: '' }, 'sem ordenar'), metrics.map(([v, t]) => h('option', { value: v }, t)))));
+    h('label', { class: 'mini' }, h('span', {}, t('Ordenar por ganho em')), h('select', { onchange: (e) => { choose.metric = e.target.value || null; filter(); } },
+      h('option', { value: '' }, t('sem ordenar')), metrics.map(([v, t]) => h('option', { value: v }, t)))));
   $('pickTitle').textContent = title;
   $('pickDialog').showModal();
   filter();
@@ -393,7 +396,7 @@ function pickRune(actor, slot, index) {
     const bonded = slots.flatMap((s) => s.b).map((l) => `Bonded: ${l}`);
     return { name: x.n, art: x.a, sub: `${slots[0].k}${slots[0].r ? ` · level ${slots[0].r}` : ''}`, lines: [...lines, ...bonded], text: make(x.n), find: `${x.n} ${lines.join(' ')} ${slots[0].k}`.toLowerCase(), pick: () => put(actor, slot, make(x.n)) };
   }).filter(Boolean);
-  openPicker(`Socket ${index + 1} · ${slot}`, `${options.length} augments servem neste item.`, actor, slot, options);
+  openPicker(`Socket ${index + 1} · ${slot}`, t`${options.length} augments servem neste item.`, actor, slot, options);
 }
 
 function pickItem(actor, slot) {
@@ -409,7 +412,7 @@ function pickItem(actor, slot) {
     const req = b.q.map((v, i) => (v ? `${v} ${['Str', 'Dex', 'Int'][i]}` : '')).filter(Boolean).join(', ');
     return { tab: 'b', rarity: 'normal', name: b.n, sub: [b.s || b.t, b.r ? `level ${b.r}` : ''].filter(Boolean).join(' · '), art: b.a, lines: req ? [req] : [], text, find: `${b.n} ${b.t} ${b.s || ''}`.toLowerCase(), pick: () => put(actor, slot, text) };
   }).reverse();
-  openPicker(`${slot}${actor === 'squire' ? ' · Squire' : ''}`, 'Uniques entram com os rolls no meio da faixa; ajuste depois. O motor não confere se você cumpre os requisitos.', actor, slot, [...uniques, ...bases], [['u', `Uniques (${uniques.length})`], ['b', `Bases (${bases.length})`]]);
+  openPicker(`${slot}${actor === 'squire' ? ' · Squire' : ''}`, t('Uniques entram com os rolls no meio da faixa; ajuste depois. O motor não confere se você cumpre os requisitos.'), actor, slot, [...uniques, ...bases], [['u', `Uniques (${uniques.length})`], ['b', `Bases (${bases.length})`]]);
 }
 
 // ---------- item do market: comparar antes de trocar ----------
@@ -479,7 +482,7 @@ function changes(before, after, actor) {
     && !(f.field === 'CombinedDPS' && Math.abs((a.CombinedDPS || 0) - (a.TotalDPS || 0)) < 1 && Math.abs((b.CombinedDPS || 0) - (b.TotalDPS || 0)) < 1)).map((f) => {
     const x = a[f.field];
     const y = b[f.field];
-    if (x === undefined || y === undefined) return h('li', {}, h('span', {}, f.label), h('b', { class: 'muted' }, y === undefined ? 'deixa de ser calculado' : fmt(y, f.format)));
+    if (x === undefined || y === undefined) return h('li', {}, h('span', {}, f.label), h('b', { class: 'muted' }, y === undefined ? t('deixa de ser calculado') : fmt(y, f.format)));
     const d = deltaText(y, x, f.format);
     return d ? h('li', {}, h('span', {}, f.label), h('span', { class: 'muted' }, `${fmt(x, f.format)} → ${fmt(y, f.format)}`), h('b', { class: y > x ? 'up' : 'down' }, d)) : null;
   }).filter(Boolean);
@@ -489,18 +492,19 @@ function trial() {
   const mine = ++trialSeq;
   const out = $('trialResult');
   const text = `${$('trialText').value.replace(/\r\n/g, '\n').trim()}\n`;
-  if (!text.trim()) { fill(out, h('p', { class: 'hint' }, 'No market, use o botão de copiar do item; no jogo, Ctrl+C com o mouse sobre ele. Depois cole aqui.')); return; }
+  if (!text.trim()) { fill(out, h('p', { class: 'hint' }, t('No market, use o botão de copiar do item; no jogo, Ctrl+C com o mouse sobre ele. Depois cole aqui.'))); return; }
   const engine = hooks.engine();
   let r;
   try { r = JSON.parse(engine.inspect_item('Weapon 1', text, state.build.level)); } catch (e) {
-    fill(out, h('p', { class: 'error-text' }, `Não li este texto como item: ${e.message || e}`));
+    fill(out, h('p', { class: 'error-text' }, t`Não li este texto como item: ${e.message || e}`));
     return;
   }
   const spots = places(r.base.type);
   const missing = r.lines.filter((l) => l.state === 'unmodelled').length;
   const price = /^Note:\s*(?:~(?:b\/o|price)\s*)?(.+)$/m.exec(text);
   const build = engineBuild();
-  const run = (b) => JSON.parse(engine.calculate(JSON.stringify(b), 1));
+  // `preview` não troca o último cálculo guardado, que é o do detalhamento.
+  const run = (b) => { const p = JSON.parse(engine.preview(JSON.stringify(b), '')); return { player: { output: p.player }, minions: p.minions }; };
   const before = run(build);
   const fair = $('trialFair').checked;
   const cards = spots.map((place) => {
@@ -514,24 +518,24 @@ function trial() {
     const own = changes(before, after, 'player');
     const his = squire() ? changes(before, after, 'squire') : [];
     return h('section', { class: 'g-panel' },
-      h('div', { class: 'g-row' }, h('h3', {}, `${name} · ${place.slot.replace(' Swap', ' (conjunto 2)')}`),
+      h('div', { class: 'g-row' }, h('h3', {}, `${name} · ${place.slot.replace(' Swap', t(' (conjunto 2)'))}`),
         h('button', { type: 'button', class: 'primary', onclick: () => {
           const list = listOf(place.actor);
           if (place.drop) { const at = list.findIndex((i) => i.slot === place.drop); if (at >= 0) list.splice(at, 1); }
           who = place.actor; picked = place.slot;
           $('trialDialog').close();
           put(place.actor, place.slot, mineText);
-        } }, 'Usar aqui')),
-      h('p', { class: 'hint' }, old ? `No lugar de ${itemEditor.headOf(old.text).name}${place.drop ? `, e sem a ${place.drop} (arma de duas mãos)` : ''}.` : 'Slot vazio hoje.'),
-      own.length || his.length ? null : h('p', {}, 'Nenhum dos números acompanhados muda.'),
-      own.length ? [h('h4', { class: 'eyebrow' }, 'Você'), h('ul', { class: 'g-changes' }, own)] : null,
+        } }, t('Usar aqui'))),
+      h('p', { class: 'hint' }, old ? t`No lugar de ${itemEditor.headOf(old.text).name}${place.drop ? t`, e sem a ${place.drop} (arma de duas mãos)` : ''}.` : t('Slot vazio hoje.')),
+      own.length || his.length ? null : h('p', {}, t('Nenhum dos números acompanhados muda.')),
+      own.length ? [h('h4', { class: 'eyebrow' }, t('Você')), h('ul', { class: 'g-changes' }, own)] : null,
       his.length ? [h('h4', { class: 'eyebrow' }, 'Squire'), h('ul', { class: 'g-changes' }, his)] : null);
   });
   if (mine !== trialSeq) return;
   fill(out,
-    h('div', { class: 'g-trial-item' }, card(r, text), price ? h('p', { class: 'chip' }, `Preço: ${price[1]}`) : null,
-      missing ? h('p', { class: 'hint warn-text' }, `${missing} linha${missing > 1 ? 's' : ''} deste item não entra${missing > 1 ? 'm' : ''} no cálculo: o ganho real pode ser diferente.`) : null),
-    h('div', { class: 'g-trial-cards' }, cards.length ? cards : h('p', { class: 'hint' }, `Nenhum slot livre para ${r.base.type} nesta build.`)));
+    h('div', { class: 'g-trial-item' }, card(r, text), price ? h('p', { class: 'chip' }, t`Preço: ${price[1]}`) : null,
+      missing ? h('p', { class: 'hint warn-text' }, t`${missing} linha${missing > 1 ? 's' : ''} deste item não entra${missing > 1 ? 'm' : ''} no cálculo: o ganho real pode ser diferente.`) : null),
+    h('div', { class: 'g-trial-cards' }, cards.length ? cards : h('p', { class: 'hint' }, t`Nenhum slot livre para ${r.base.type} nesta build.`)));
 }
 
 function openTrial(text = '') {

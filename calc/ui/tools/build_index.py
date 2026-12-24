@@ -127,6 +127,11 @@ def tree_index(gamedata, finder_root):
         opts = n.get("options")
         if kind == "attribute" and p:
             row["o"] = list((p.get("options") or {}).keys())
+        elif n.get("isMultipleChoiceVariant") and isinstance(opts, list):
+            # nó de escolha (Tattoos, Karui Lesson, Bannerlord...): effectId -> nome e texto, como em attribute_choices
+            known = (p or {}).get("options") or {}
+            row["v"] = {str(o["effectId"]): {"name": o.get("name") or row["n"], "stats": o.get("stats") or []}
+                        for o in opts if str(o.get("effectId")) in known}
         elif isinstance(opts, dict) and opts:
             # nó que troca por classe ou ascendência (isSwitchable): nome e texto de cada troca
             row["alt"] = {k: {kk: v[kk] for kk in ("name", "stats", "icon") if kk in v} for k, v in opts.items()}
@@ -249,6 +254,10 @@ def main():
     sizes = {}
     if (gamedata / "skills.json").exists():
         sizes["skills.json"] = write(out / "skills.json", skills_index(gamedata))
+    # vida e dano do monstro por nível: é o que as medalhas de conteúdo usam
+    if (gamedata / "monster.json").exists():
+        tables = json.loads((gamedata / "monster.json").read_text(encoding="utf-8"))["tables"]
+        sizes["monster.json"] = write(out / "monster.json", {k: tables[k] for k in ("life", "damage")})
     finder_root = pathlib.Path(__file__).resolve().parents[3]
     try:
         sizes["tree.json"] = write(out / "tree.json", tree_index(gamedata, finder_root))
@@ -258,6 +267,9 @@ def main():
         sizes["gear.json"] = write(out / "gear.json", gear_index(gamedata, finder_root))
     except (OSError, KeyError) as e:
         print(f"equipamento: sem índice ({e}); a vista Equipamento não aparece", file=sys.stderr)
+    trade = gamedata.parent / "trade.json"  # ui/tools/fetch_trade.py
+    if trade.exists():
+        sizes["trade.json"] = write(out / "trade.json", json.loads(trade.read_text(encoding="utf-8")))
     for name, size in sizes.items():
         print(f"indice {name}: {size} bytes")
 

@@ -5,17 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Motor de builds · PoE 2</title>
 <link rel="stylesheet" href="css/app.css">
-<script>
-  // Tema antes da primeira pintura, para não piscar.
-  try { const t = localStorage.getItem('calc-ui:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
-</script>
+<link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 <a class="skip" href="#results">Ir para o resultado</a>
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark" aria-hidden="true">◆</span>
     <div>
       <strong>Motor de builds</strong>
       <small id="dataVersion">Path of Exile 2</small>
@@ -30,7 +26,7 @@
   <div class="top-status">
     <a class="chip chip-warn" id="unmodelledChip" href="#unmodelled" hidden></a>
     <span class="chip" id="timing" title="Média de vários cálculos seguidos no navegador; não conta ler nem escrever JSON.">motor carregando</span>
-    <button type="button" class="ghost" id="themeToggle" title="Trocar o tema"></button>
+    <select id="langSelect" aria-label="Idioma"></select>
   </div>
 </header>
 
@@ -40,6 +36,7 @@
       <h2 id="buildTitle" class="eyebrow">Build</h2>
       <div class="actions">
         <button type="button" id="importPob" class="primary">Importar do PoB</button>
+        <button type="button" id="importCompare" title="Cole o código de outra build e veja a sua ao lado dela">Comparar com outro PoB</button>
         <button type="button" id="exportPob" title="Leva a build para o Path of Building: código de importação ou XML">Exportar</button>
         <button type="button" id="newBuild" class="ghost" title="Começa uma build vazia">Nova</button>
       </div>
@@ -128,6 +125,7 @@
     </div>
     <div id="dataProblems"></div>
     <div id="calcError" class="banner banner-error" role="alert" hidden></div>
+    <section id="medals" class="medals" aria-label="Para que esta build serve" hidden></section>
     <div id="summary" class="summary"></div>
     <div id="actors" aria-live="off" hidden></div>
     <div id="compareView" class="compare-view" hidden></div>
@@ -204,6 +202,8 @@
       </div>
     </div>
     <div class="actions end">
+      <button type="button" id="itemMarket">Buscar no mercado</button>
+      <span class="spacer"></span>
       <button type="button" id="itemCancel">Cancelar</button>
       <button type="button" id="itemApply" class="primary">Usar neste slot</button>
     </div>
@@ -233,6 +233,25 @@
     <div id="trialResult" class="g-trial"></div>
   </div>
 </dialog>
+
+<dialog id="marketDialog" class="wide market-dialog" aria-labelledby="marketTitle">
+  <div class="dialog-form">
+    <div class="pick-head">
+      <h2 id="marketTitle">Buscar no mercado</h2>
+      <button type="button" id="marketClose" class="ghost icon" aria-label="Fechar">×</button>
+    </div>
+    <div id="marketBody" class="mk-body"></div>
+    <input type="text" id="marketUrl" readonly hidden aria-label="Link da busca">
+    <div class="actions end">
+      <span id="marketNote" class="hint" role="status" aria-live="polite"></span>
+      <span class="spacer"></span>
+      <button type="button" id="marketCopy">Copiar link</button>
+      <a id="marketOpen" class="button primary" target="_blank" rel="noopener noreferrer">Abrir no mercado</a>
+    </div>
+  </div>
+</dialog>
+
+<div id="medalCard" class="medal-card" role="tooltip" hidden></div>
 
 <script type="module" src="js/main.js"></script>
 </body>

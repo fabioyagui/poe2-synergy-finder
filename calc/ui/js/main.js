@@ -14,28 +14,34 @@ import * as treeView from './tree.js';
 import * as exporter from './export.js';
 import * as unmodelledView from './unmodelled.js';
 import { drawCompareView, bothBreakdown } from './compare.js';
+import * as market from './market.js';
+import * as medals from './medals.js';
+import { t, lang, LANGS, setLang, translatePage } from './i18n.js';
+import { tell } from './engine-text.js';
 
 const STORE = 'calc-ui:v2';
 const KINDS = [['base', 'base'], ['inc', 'increased'], ['more', 'more'], ['override', 'override'], ['flag', 'flag']];
-const KIND_TITLES = { base: 'Base', inc: 'Increased', more: 'More', override: 'Override', flag: 'Flag' };
+const KIND_TITLES = { base: t('Base'), inc: 'Increased', more: 'More', override: 'Override', flag: 'Flag' };
 
 let classes = [];
 let engine = null;
 let token = 0;
 /** Avisos da última importação do PoB (ficam à vista até a próxima build). */
 let importWarnings = [];
+/** Os da build B. */
+let baselineWarnings = [];
 /** Para onde vai a próxima importação do PoB: 'a' (o formulário) ou 'b' (a build fixada da comparação). */
 let firstCalcMs = null;
 let importTarget = 'a';
 /** Nomes das duas builds da comparação. */
-const names = { a: 'Atual', b: 'Fixada' };
+const names = { a: t('Atual'), b: t('Fixada') };
 
 // ---------- build ----------
 
 function save() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      build: state.build, baseline: state.baseline && state.baseline.build, view: state.resultView, warnings: importWarnings, names,
+      build: state.build, baseline: state.baseline && state.baseline.build, view: state.resultView, warnings: importWarnings, baselineWarnings, names,
     }));
   } catch { /* sem armazenamento: a página funciona igual, só não lembra */ }
 }
@@ -46,9 +52,10 @@ function restore() {
     if (saved && saved.build && typeof saved.build.class === 'string') {
       state.build = normalise(saved.build);
       if (saved.baseline) state.baseline = { build: saved.baseline, result: null, label: describe(saved.baseline) };
-      if (saved.names) Object.assign(names, { a: String(saved.names.a || 'Atual'), b: String(saved.names.b || 'Fixada') });
+      if (saved.names) Object.assign(names, { a: String(saved.names.a || t('Atual')), b: String(saved.names.b || t('Fixada')) });
       if (saved.view === 'all' || saved.view === 'compare') state.resultView = saved.view;
       if (Array.isArray(saved.warnings)) importWarnings = saved.warnings;
+      if (Array.isArray(saved.baselineWarnings)) baselineWarnings = saved.baselineWarnings;
     }
   } catch { /* estado guardado ilegível: começa do padrão */ }
 }
@@ -68,38 +75,38 @@ function fillAscendancies() {
   const current = state.build.ascendancy;
   const all = current && !list.includes(current) ? [...list, current] : list;
   $('ascSelect').replaceChildren(
-    h('option', { value: '', selected: !current }, 'Nenhuma'),
+    h('option', { value: '', selected: !current }, t('Nenhuma')),
     ...all.map((n) => h('option', { value: n, selected: n === current }, n)),
   );
 }
 
 function modRow(mod, index) {
   const conditional = (mod.when && mod.when.length) || mod.per;
-  return h('div', { class: 'mod-row', role: 'group', 'aria-label': `Modificador ${index + 1}` },
+  return h('div', { class: 'mod-row', role: 'group', 'aria-label': t`Modificador ${index + 1}` },
     h('input', {
-      type: 'text', class: 'mod-stat', value: mod.stat || '', placeholder: 'Stat (ex.: Life)', 'aria-label': 'Stat',
+      type: 'text', class: 'mod-stat', value: mod.stat || '', placeholder: t('Stat (ex.: Life)'), 'aria-label': 'Stat',
       autocomplete: 'off', spellcheck: false, list: 'statNames', dataset: { mod: index },
       oninput: (e) => { mod.stat = e.target.value; changed(); },
     }),
-    h('select', { 'aria-label': 'Tipo', onchange: (e) => { mod.kind = e.target.value; changed(); } },
+    h('select', { 'aria-label': t('Tipo'), onchange: (e) => { mod.kind = e.target.value; changed(); } },
       KINDS.map(([value, text]) => h('option', { value, selected: (mod.kind || 'base') === value }, text))),
     h('input', {
       type: 'number', class: 'mod-value', step: 'any', value: Number.isFinite(mod.value) ? mod.value : '', placeholder: '0',
-      'aria-label': 'Valor', dataset: { modValue: index },
+      'aria-label': t('Valor'), dataset: { modValue: index },
       oninput: (e) => { mod.value = e.target.value === '' ? NaN : Number(e.target.value); changed(); },
     }),
     h('button', {
-      type: 'button', class: 'ghost icon', title: 'Remover modificador', 'aria-label': `Remover modificador ${index + 1}`,
+      type: 'button', class: 'ghost icon', title: t('Remover modificador'), 'aria-label': t`Remover modificador ${index + 1}`,
       onclick: () => { state.build.mods.splice(index, 1); drawMods(); changed(); $('addMod').focus(); },
     }, '×'),
-    conditional ? h('small', { class: 'mod-note' }, 'Tem condição ou "por X" (veio do build.json; mantido).') : null,
+    conditional ? h('small', { class: 'mod-note' }, t('Tem condição ou "por X" (veio do build.json; mantido).')) : null,
   );
 }
 
 function drawMods() {
   const list = $('modList');
   list.replaceChildren(...state.build.mods.map(modRow));
-  if (!state.build.mods.length) list.append(h('p', { class: 'hint' }, 'Nenhum. Exemplo: Life, increased, 20.'));
+  if (!state.build.mods.length) list.append(h('p', { class: 'hint' }, t('Nenhum. Exemplo: Life, increased, 20.')));
 }
 
 function addMod(stat = '') {
@@ -117,13 +124,13 @@ function companionBox(c, ci, redraw) {
   const box = h('div', { class: 'companion', role: 'group', 'aria-label': c.skill },
     h('div', { class: 'companion-head' },
       h('strong', {}, c.skill),
-      h('label', { class: 'mini' }, h('span', {}, 'Nível da gem'),
+      h('label', { class: 'mini' }, h('span', {}, t('Nível da gem')),
         h('input', { type: 'number', min: 1, max: 40, step: 1, value: c.level, oninput: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 40) { c.level = v; changed(); } } })),
-      h('label', { class: 'mini' }, h('span', {}, 'Qualidade'),
+      h('label', { class: 'mini' }, h('span', {}, t('Qualidade')),
         h('input', { type: 'number', min: 0, max: 40, step: 1, value: c.quality, oninput: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 0 && v <= 40) { c.quality = v; changed(); } } })),
-      h('button', { type: 'button', class: 'ghost icon', title: 'Remover o companion', 'aria-label': `Remover ${c.skill}`, onclick: () => { state.build.companions.splice(ci, 1); redraw(); changed(); } }, '×')),
-    h('h4', { class: 'eyebrow' }, 'Skills dele'), groupsEl,
-    h('h4', { class: 'eyebrow' }, 'Equipamento dele'), slotsEl);
+      h('button', { type: 'button', class: 'ghost icon', title: t('Remover o companion'), 'aria-label': t`Remover ${c.skill}`, onclick: () => { state.build.companions.splice(ci, 1); redraw(); changed(); } }, '×')),
+    h('h4', { class: 'eyebrow' }, t('Skills dele')), groupsEl,
+    h('h4', { class: 'eyebrow' }, t('Equipamento dele')), slotsEl);
   skills.drawGroups(groupsEl, `c${ci}`, c.skills, false);
   items.drawSlots(slotsEl, c.items, items.COMPANION_SLOTS, state.build.level, c.skill);
   return box;
@@ -140,7 +147,7 @@ function drawCompanions() {
         engineHost.need('skills', 'items', 'minions');
         drawCompanions(); drawConfigEditor(); changed();
       },
-    }, 'Adicionar Summon Squire'),
+    }, t('Adicionar Summon Squire')),
   );
 }
 
@@ -159,15 +166,26 @@ function drawSums() {
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   $('sumChar').textContent = `${b.ascendancy || b.class} ${b.level}`;
   const groups = b.skills.filter((g) => g.gems.length).length;
-  $('sumSkills').textContent = groups ? plural(groups, 'grupo', 'grupos') : 'nenhuma';
-  $('sumItems').textContent = b.items.length ? plural(b.items.length, 'item', 'itens') : 'nenhum';
-  $('sumCompanions').textContent = b.companions.length ? b.companions.map((c) => c.skill).join(', ') : 'nenhum';
+  $('sumSkills').textContent = groups ? plural(groups, t('grupo'), t('grupos')) : t('nenhuma');
+  $('sumItems').textContent = b.items.length ? plural(b.items.length, t('item'), t('itens')) : t('nenhum');
+  $('sumCompanions').textContent = b.companions.length ? b.companions.map((c) => c.skill).join(', ') : t('nenhum');
   const cfg = Object.keys(b.config).length;
-  $('sumConfig').textContent = cfg ? plural(cfg, 'chave', 'chaves') : 'padrão';
+  $('sumConfig').textContent = cfg ? plural(cfg, t('chave'), t('chaves')) : t('padrão');
   const mods = b.mods.length;
-  $('sumMods').textContent = mods ? String(mods) : 'nenhum';
+  $('sumMods').textContent = mods ? String(mods) : t('nenhum');
   const nodes = b.passives.length;
-  $('treeCount').textContent = nodes ? `Árvore: ${plural(nodes, 'nó alocado', 'nós alocados')}` : 'Árvore: nenhum nó alocado';
+  $('treeCount').textContent = nodes ? t`Árvore: ${plural(nodes, t('nó alocado'), t('nós alocados'))}` : t('Árvore: nenhum nó alocado');
+  markChoices();
+}
+
+/** Nós de escolha (Tattoos, Karui Lesson...) sem opção não dão bônus: o aviso fica ao lado da contagem. */
+function markChoices() {
+  const n = ((state.result && state.result.unmodelled) || []).filter((u) => / sem opção em attribute_choices/.test(u.what)).length;
+  let el = $('treeMissing');
+  if (!n) { if (el) el.remove(); return; }
+  if (!el) { el = h('span', { id: 'treeMissing', class: 'chip chip-warn' }); $('treeCount').after(el); }
+  el.textContent = t`${n} sem escolha`;
+  el.title = t('Nós de escolha sem opção não dão bônus. Abra a árvore para escolher, ou importe a build de novo.');
 }
 
 function drawWarnings() {
@@ -175,9 +193,9 @@ function drawWarnings() {
   box.hidden = importWarnings.length === 0;
   if (!importWarnings.length) return;
   box.replaceChildren(
-    h('summary', {}, `${importWarnings.length} aviso${importWarnings.length > 1 ? 's' : ''} da importação do PoB`),
-    h('p', { class: 'hint' }, 'O que o PoB tinha e a build do motor não representa:'),
-    h('ul', { class: 'plain' }, importWarnings.map((w) => h('li', {}, w))));
+    h('summary', {}, t`${importWarnings.length} aviso${importWarnings.length > 1 ? 's' : ''} da importação do PoB`),
+    h('p', { class: 'hint' }, t('O que o PoB tinha e a build do motor não representa:')),
+    h('ul', { class: 'plain' }, importWarnings.map((w) => h('li', {}, tell(w)))));
 }
 
 function drawForm() {
@@ -245,7 +263,7 @@ async function recalc() {
   } catch (e) {
     if (mine !== token) return;
     $('calcError').hidden = false;
-    $('calcError').textContent = `O motor recusou esta build: ${e.message || e}. O resultado abaixo é o último válido.`;
+    $('calcError').textContent = t`O motor recusou esta build: ${e.message || e}. O resultado abaixo é o último válido.`;
     $('actors').classList.add('stale');
     $('summary').classList.add('stale');
   }
@@ -272,13 +290,13 @@ function statCell(key, name, now, before, was) {
     onclick: () => select(key, name),
   },
     h('span', { class: 'stat-name' }, label(name)),
-    h('span', { class: `stat-value ${flash ? 'flash' : ''}` }, now === undefined ? h('span', { class: 'muted' }, 'sem valor') : num(now)),
-    hasBefore && now === undefined ? h('span', { class: 'stat-delta' }, `antes ${num(before)}; agora o motor não escreve`) : null,
+    h('span', { class: `stat-value ${flash ? 'flash' : ''}` }, now === undefined ? h('span', { class: 'muted' }, t('sem valor')) : num(now)),
+    hasBefore && now === undefined ? h('span', { class: 'stat-delta' }, t`antes ${num(before)}; agora o motor não escreve`) : null,
     hasBefore && now !== undefined && diff !== 0
       ? h('span', { class: `stat-delta ${diff > 0 ? 'up' : 'down'}` }, `${signed(diff)} ${pct(now, before) && `(${pct(now, before)})`}`,
-        h('span', { class: 'was' }, ` antes ${num(before)}`))
+        h('span', { class: 'was' }, t` antes ${num(before)}`))
       : null,
-    !hasBefore && state.baseline && now !== undefined ? h('span', { class: 'stat-delta' }, 'não existia antes') : null,
+    !hasBefore && state.baseline && now !== undefined ? h('span', { class: 'stat-delta' }, t('não existia antes')) : null,
   );
 }
 
@@ -302,7 +320,7 @@ function actorSection(key, title, actor, beforeActor, wasActor, note) {
   return h('section', { class: 'actor', 'aria-label': title },
     h('header', { class: 'actor-head' },
       h('h3', {}, title),
-      actor.count > 1 ? h('span', { class: 'chip' }, `×${actor.count} no bando`) : null,
+      actor.count > 1 ? h('span', { class: 'chip' }, t`×${actor.count} no bando`) : null,
       note ? h('span', { class: 'hint' }, note) : null,
     ),
     groups.map(({ g, names: list }) => h('div', { class: 'group' },
@@ -310,17 +328,17 @@ function actorSection(key, title, actor, beforeActor, wasActor, note) {
       h('div', { class: 'stats' }, list.map((n) => statCell(key, n, output[n], before ? before[n] : undefined, was[n]))),
     )),
     !groups.length && !noOutput.length && !hidden.length
-      ? h('p', { class: 'hint' }, filter ? 'Nenhum campo com esse filtro.' : 'O motor ainda não escreve nenhum campo para este ator.')
+      ? h('p', { class: 'hint' }, filter ? t('Nenhum campo com esse filtro.') : t('O motor ainda não escreve nenhum campo para este ator.'))
       : null,
     hidden.length || (!state.hideZeros && !filter && all.some(zero))
       ? h('p', { class: 'zeros' }, h('button', {
         type: 'button', class: 'ghost', onclick: () => { state.hideZeros = !state.hideZeros; draw(); },
-      }, state.hideZeros ? `Mostrar ${hidden.length} campo${hidden.length > 1 ? 's' : ''} em zero` : 'Recolher os campos em zero'))
+      }, state.hideZeros ? t`Mostrar ${hidden.length} campo${hidden.length > 1 ? 's' : ''} em zero` : t('Recolher os campos em zero')))
       : null,
     noOutput.length
       ? h('div', { class: 'group' },
-        h('h4', { class: 'eyebrow' }, 'Com modificadores, sem resultado'),
-        h('p', { class: 'hint' }, 'Nenhum módulo calcula estes campos ainda. Não são zero: só não existem na saída. O detalhamento mostra os modificadores.'),
+        h('h4', { class: 'eyebrow' }, t('Com modificadores, sem resultado')),
+        h('p', { class: 'hint' }, t('Nenhum módulo calcula estes campos ainda. Não são zero: só não existem na saída. O detalhamento mostra os modificadores.')),
         h('div', { class: 'tags' }, noOutput.map((n) => h('button', {
           type: 'button', class: 'tag', title: n, dataset: { actor: key, stat: n },
           'aria-pressed': String(Boolean(state.selected && state.selected.actor === key && state.selected.stat === n)),
@@ -334,20 +352,21 @@ function drawCompare() {
   const bar = $('compareBar');
   if (!state.baseline) {
     bar.replaceChildren(h('button', {
-      type: 'button', title: 'Guarda a build atual como B; continue mexendo e veja a diferença em cada número (aba Comparar: lado a lado)', onclick: pin,
-    }, 'Fixar para comparar'));
+      type: 'button', title: t('Guarda a build atual como B; continue mexendo e veja a diferença em cada número (aba Comparar: lado a lado)'), onclick: pin,
+    }, t('Fixar para comparar')));
     return;
   }
   bar.replaceChildren(
     h('span', { class: 'chip chip-before', title: state.baseline.label }, `B: ${names.b}`),
-    h('button', { type: 'button', onclick: pin, title: 'Troca B pela build atual' }, 'Fixar a atual'),
-    h('button', { type: 'button', class: 'ghost', onclick: swap, title: 'A build atual vira B e B vai para o formulário' }, 'Trocar'),
-    h('button', { type: 'button', class: 'ghost', onclick: dropBaseline }, 'Soltar'),
+    h('button', { type: 'button', onclick: pin, title: t('Troca B pela build atual') }, t('Fixar a atual')),
+    h('button', { type: 'button', class: 'ghost', onclick: swap, title: t('A build atual vira B e B vai para o formulário') }, t('Trocar')),
+    h('button', { type: 'button', class: 'ghost', onclick: dropBaseline }, t('Soltar')),
   );
 }
 
 function dropBaseline() {
   state.baseline = null;
+  baselineWarnings = [];
   save();
   draw();
 }
@@ -355,6 +374,7 @@ function dropBaseline() {
 function pin() {
   const build = JSON.parse(JSON.stringify(engineBuild()));
   state.baseline = { build, result: state.result, label: describe(build) };
+  baselineWarnings = [];
   save();
   draw();
 }
@@ -364,6 +384,7 @@ function swap() {
   const before = state.baseline.build;
   state.baseline = { build: current, result: state.result, label: describe(current) };
   [names.a, names.b] = [names.b, names.a];
+  [importWarnings, baselineWarnings] = [baselineWarnings, importWarnings];
   state.build = normalise(before);
   drawForm();
   changed();
@@ -372,7 +393,7 @@ function swap() {
 
 function openImport(target) {
   importTarget = target;
-  $('importDialogTitle').textContent = target === 'b' ? 'Importar do PoB para B' : 'Importar do PoB';
+  $('importDialogTitle').textContent = target === 'b' ? t('Comparar com outro PoB') : t('Importar do PoB');
   $('importError').textContent = '';
   $('importDialog').showModal();
   $('importText').select();
@@ -381,7 +402,7 @@ function openImport(target) {
 const compareActions = {
   pin, swap, drop: dropBaseline,
   importB: () => openImport('b'),
-  rename: (which, text) => { names[which] = text || (which === 'a' ? 'Atual' : 'Fixada'); save(); draw(); },
+  rename: (which, text) => { names[which] = text || (which === 'a' ? t('Atual') : t('Fixada')); save(); draw(); },
 };
 
 // ---------- não modelado: ir à origem ----------
@@ -427,14 +448,14 @@ function drawUnmodelled() {
   const chip = $('unmodelledChip');
   box.hidden = chip.hidden = list.length === 0;
   if (!list.length) return;
-  chip.textContent = `${list.length} não modelado${list.length > 1 ? 's' : ''}`;
+  chip.textContent = t`${list.length} não modelado${list.length > 1 ? 's' : ''}`;
   unmodelledView.drawUnmodelled(box, list);
 }
 
 function drawProblems() {
   $('dataProblems').replaceChildren(...engineHost.problems.map((p) => h('div', { class: 'banner banner-warn', role: 'alert' },
-    h('strong', {}, `${p.file} não foi lido pelo motor. `),
-    'O cálculo segue sem esse arquivo, então o que depende dele falta no resultado. ',
+    h('strong', {}, t`${p.file} não foi lido pelo motor. `),
+    t('O cálculo segue sem esse arquivo, então o que depende dele falta no resultado. '),
     h('code', {}, p.error))));
 }
 
@@ -444,9 +465,9 @@ function draw() {
   const base = state.baseline && state.baseline.result;
   const was = state.previous;
   $('actors').classList.remove('stale');
-  $('timing').textContent = `${num(r.micros)} µs por cálculo`;
-  $('timing').title = `Média de ${r.repeat} cálculos seguidos no navegador (WASM); não conta ler nem escrever JSON. Módulos: ${r.modules.join(', ')}.${firstCalcMs == null ? '' : ` Primeiro cálculo desta página: ${num(Math.round(firstCalcMs))} ms depois de abrir.`}`;
-  $('dataVersion').textContent = `Path of Exile 2 · dados ${r.data_version}`;
+  $('timing').textContent = t`${num(r.micros)} µs por cálculo`;
+  $('timing').title = t`Média de ${r.repeat} cálculos seguidos no navegador (WASM); não conta ler nem escrever JSON. Módulos: ${r.modules.join(', ')}.${firstCalcMs == null ? '' : t` Primeiro cálculo desta página: ${num(Math.round(firstCalcMs))} ms depois de abrir.`}`;
+  $('dataVersion').textContent = t`Path of Exile 2 · dados ${r.data_version}`;
   drawCompare();
   drawProblems();
   // As marcas "N fora" dos slots vêm do resultado: refaz a lista depois do cálculo (sem roubar o foco de quem está nela).
@@ -456,27 +477,29 @@ function draw() {
   const main = state.resultView === 'main';
   const comparing = state.resultView === 'compare';
   $('summary').hidden = !main;
+  medals.refresh(main);
   $('actors').hidden = main || comparing;
   $('filterBox').hidden = main || comparing;
   $('compareView').hidden = !comparing;
   $('compareBar').hidden = comparing; // na aba Comparar os mesmos botões estão no cabeçalho das duas builds
   $('summary').classList.remove('stale');
   if (comparing) {
-    drawCompareView($('compareView'), r, base, names, compareActions);
+    drawCompareView($('compareView'), r, base, names, compareActions, baselineWarnings);
   } else if (main) {
     drawSummary($('summary'), r, base, was);
   } else {
-    const sections = [actorSection('player', `Jogador · ${describe(engineBuild())}`, r.player, base && base.player, was && was.player)];
+    const sections = [actorSection('player', t`Jogador · ${describe(engineBuild())}`, r.player, base && base.player, was && was.player)];
     const minions = r.minions || [];
     minions.forEach((m, i) => sections.push(actorSection(actorKey('minion', i), m.name, m,
       base && base.minions && base.minions[i] && base.minions[i].name === m.name ? base.minions[i] : null,
-      was && was.minions ? was.minions[i] : null, `nível ${m.level}`)));
+      was && was.minions ? was.minions[i] : null, t`nível ${m.level}`)));
     if (r.enemy && (Object.keys(r.enemy.output || {}).length || (r.enemy.stats || []).length)) {
-      sections.push(actorSection('enemy', 'Inimigo', r.enemy, base && base.enemy, was && was.enemy, `nível ${r.enemy.level}`));
+      sections.push(actorSection('enemy', t('Inimigo'), r.enemy, base && base.enemy, was && was.enemy, t`nível ${r.enemy.level}`));
     }
     $('actors').replaceChildren(...sections);
   }
   skills.mark();
+  markChoices();
   treeView.refresh();
   drawUnmodelled();
   $('statNames').replaceChildren(...[...new Set([...(r.player.stats || []), ...Object.keys(r.player.output || {})])].sort()
@@ -497,7 +520,7 @@ function select(actor, stat) {
 
 function condText(c) {
   if (c.flag !== undefined) return c.flag;
-  if (c.not !== undefined) return `não ${condText(c.not)}`;
+  if (c.not !== undefined) return t`não ${condText(c.not)}`;
   if (c.skill_type !== undefined) return `skill ${c.skill_type}`;
   if (c.stat_at_least !== undefined) return `${c.stat_at_least.stat} ≥ ${num(c.stat_at_least.value)}`;
   return JSON.stringify(c);
@@ -507,15 +530,15 @@ function modLine(m) {
   const unit = m.kind === 'inc' || m.kind === 'more' ? '%' : '';
   const notes = [];
   if (m.per) {
-    const cur = m.per.current == null ? 'sem valor' : num(m.per.current);
-    notes.push(`${num(m.value, true)}${unit} por ${m.per.div !== 1 ? `${num(m.per.div)} ` : ''}${m.per.stat} (${cur})`
-      + (m.per.limit != null ? `, até ${num(m.per.limit)} vezes` : ''));
+    const cur = m.per.current == null ? t('sem valor') : num(m.per.current);
+    notes.push(t`${num(m.value, true)}${unit} por ${m.per.div !== 1 ? `${num(m.per.div)} ` : ''}${m.per.stat} (${cur})`
+      + (m.per.limit != null ? t`, até ${num(m.per.limit)} vezes` : ''));
   }
-  if (m.when && m.when.length) notes.push(`${m.applies ? 'vale' : 'não vale'}: ${m.when.map(condText).join(' e ')}`);
+  if (m.when && m.when.length) notes.push(`${m.applies ? t('vale') : t('não vale')}: ${m.when.map(condText).join(t(' e '))}`);
   return h('li', { class: m.applies ? '' : 'off' },
-    h('span', { class: 'src' }, m.source || 'sem origem'),
-    h('span', { class: 'val' }, m.kind === 'flag' ? (m.applies ? 'ligado' : 'desligado')
-      : m.applies ? `${m.kind === 'base' || m.kind === 'override' ? num(m.effective, true) : signed(m.effective, true)}${unit}` : 'não vale'),
+    h('span', { class: 'src' }, m.source || t('sem origem')),
+    h('span', { class: 'val' }, m.kind === 'flag' ? (m.applies ? t('ligado') : t('desligado'))
+      : m.applies ? `${m.kind === 'base' || m.kind === 'override' ? num(m.effective, true) : signed(m.effective, true)}${unit}` : t('não vale')),
     notes.length ? h('small', {}, notes.join(' · ')) : null,
   );
 }
@@ -525,19 +548,19 @@ function drawDetail(focus = false) {
   pane.classList.toggle('open', Boolean(state.selected));
   if (!state.selected || !engine || !state.result) {
     fill(pane, 
-      h('h2', { id: 'detailTitle', class: 'eyebrow' }, 'Detalhamento'),
-      h('p', { class: 'hint' }, 'Clique num número do resultado para ver de onde vem cada parcela.'));
+      h('h2', { id: 'detailTitle', class: 'eyebrow' }, t('Detalhamento')),
+      h('p', { class: 'hint' }, t('Clique num número do resultado para ver de onde vem cada parcela.')));
     return;
   }
   const { actor, stat } = state.selected;
   const who = actorOf(state.result, actor);
   let b;
   try {
-    if (!who) throw new Error('este ator não existe mais na build');
+    if (!who) throw new Error(t('este ator não existe mais na build'));
     b = JSON.parse(engine.breakdown(actor, stat));
   } catch (e) {
-    fill(pane, h('h2', { id: 'detailTitle', class: 'eyebrow' }, 'Detalhamento'),
-      h('p', { class: 'error-text' }, `Sem detalhamento: ${e.message || e}.`), closeButton());
+    fill(pane, h('h2', { id: 'detailTitle', class: 'eyebrow' }, t('Detalhamento')),
+      h('p', { class: 'error-text' }, t`Sem detalhamento: ${e.message || e}.`), closeButton());
     return;
   }
   // Com uma build fixada, o detalhamento mostra as parcelas das duas (o minion de B é casado pelo nome).
@@ -549,24 +572,24 @@ function drawDetail(focus = false) {
       const at = (state.baseline.result.minions || []).findIndex((m) => m.name === who.name);
       otherActor = at < 0 ? null : `minion:${at}`;
     }
-    if (!otherActor) otherNote = `${names.b} não tem ${who.name}.`;
+    if (!otherActor) otherNote = t`${names.b} não tem ${who.name}.`;
     else {
-      try { other = JSON.parse(engine.breakdown_of(JSON.stringify(engineBuild(state.baseline.build)), otherActor, stat)); } catch (e) { otherNote = `Sem as parcelas de ${names.b}: ${e.message || e}.`; }
+      try { other = JSON.parse(engine.breakdown_of(JSON.stringify(engineBuild(state.baseline.build)), otherActor, stat)); } catch (e) { otherNote = t`Sem as parcelas de ${names.b}: ${e.message || e}.`; }
     }
   }
   if (other) {
     fill(pane,
       h('div', { class: 'detail-head' },
         h('div', {},
-          h('h2', { id: 'detailTitle', class: 'eyebrow' }, `Detalhamento · ${actor === 'player' ? 'jogador' : actor === 'enemy' ? 'inimigo' : who.name} · A e B`),
+          h('h2', { id: 'detailTitle', class: 'eyebrow' }, t`Detalhamento · ${actor === 'player' ? 'jogador' : actor === 'enemy' ? 'inimigo' : who.name} · A e B`),
           h('p', { class: 'detail-name' }, label(stat), label(stat) !== stat ? [' ', h('code', {}, stat)] : null)),
         closeButton()),
       b.output != null && other.output != null && b.output !== other.output
         ? h('p', { class: `stat-delta ${b.output > other.output ? 'up' : 'down'}` }, `A − B: ${signed(b.output - other.output, true)}${pct(b.output, other.output) ? ` (${pct(b.output, other.output)})` : ''}`)
-        : h('p', { class: 'hint' }, b.output != null && other.output != null ? 'Igual nas duas builds.' : null),
+        : h('p', { class: 'hint' }, b.output != null && other.output != null ? t('Igual nas duas builds.') : null),
       bothBreakdown(b, other, { a: `A · ${names.a}`, b: `B · ${names.b}` }),
       actor === 'player'
-        ? h('button', { type: 'button', onclick: () => addMod(stat), title: 'Cria um modificador direto neste stat, na lista da build A' }, `Testar um modificador em ${label(stat)}`)
+        ? h('button', { type: 'button', onclick: () => addMod(stat), title: t('Cria um modificador direto neste stat, na lista da build A') }, t`Testar um modificador em ${label(stat)}`)
         : null);
     if (focus) {
       pane.scrollTop = 0;
@@ -583,15 +606,15 @@ function drawDetail(focus = false) {
   fill(pane, 
     h('div', { class: 'detail-head' },
       h('div', {},
-        h('h2', { id: 'detailTitle', class: 'eyebrow' }, `Detalhamento · ${actor === 'player' ? 'jogador' : actor === 'enemy' ? 'inimigo' : who.name}`),
+        h('h2', { id: 'detailTitle', class: 'eyebrow' }, t`Detalhamento · ${actor === 'player' ? 'jogador' : actor === 'enemy' ? 'inimigo' : who.name}`),
         h('p', { class: 'detail-name' }, label(stat), label(stat) !== stat ? [' ', h('code', {}, stat)] : null)),
       closeButton()),
-    h('p', { class: 'detail-value' }, b.output == null ? h('span', { class: 'muted' }, 'sem resultado') : num(b.output, true)),
-    b.output == null ? h('p', { class: 'hint' }, 'Nenhum módulo grava este campo. Ele não é zero: não existe na saída.') : null,
+    h('p', { class: 'detail-value' }, b.output == null ? h('span', { class: 'muted' }, t('sem resultado')) : num(b.output, true)),
+    b.output == null ? h('p', { class: 'hint' }, t('Nenhum módulo grava este campo. Ele não é zero: não existe na saída.')) : null,
     otherNote ? h('p', { class: 'hint' }, otherNote) : null,
     beforeValue !== undefined && b.output != null && beforeValue !== b.output
       ? h('p', { class: `stat-delta ${b.output > beforeValue ? 'up' : 'down'}` },
-        `${signed(b.output - beforeValue, true)} contra o antes (${num(beforeValue, true)})`)
+        t`${signed(b.output - beforeValue, true)} contra o antes (${num(beforeValue, true)})`)
       : null,
 
     hasMods
@@ -600,12 +623,12 @@ function drawDetail(focus = false) {
           ? h('p', {}, h('code', {}, `override = ${num(b.override, true)}`))
           : h('p', {}, h('code', {}, `${num(b.base, true)} × (1 + ${num(b.inc, true)}%) × ${num(b.more, true)} = ${num(b.total, true)}`)),
         h('dl', { class: 'parts' },
-          h('dt', {}, 'Base'), h('dd', {}, num(b.base, true)),
+          h('dt', {}, t('Base')), h('dd', {}, num(b.base, true)),
           h('dt', {}, 'Increased'), h('dd', {}, `${signed(b.inc, true)}%`),
           h('dt', {}, 'More'), h('dd', {}, `× ${num(b.more, true)}`),
-          h('dt', {}, 'Fórmula'), h('dd', {}, num(b.total, true))),
-        rounded ? h('p', { class: 'hint' }, `O módulo gravou ${num(b.output, true)}; a fórmula dá ${num(b.total, true)}. A diferença é arredondamento ou regra própria do módulo.`) : null)
-      : h('p', { class: 'hint' }, 'Nenhum modificador com este nome: o módulo calcula o valor a partir de outros campos.'),
+          h('dt', {}, t('Fórmula')), h('dd', {}, num(b.total, true))),
+        rounded ? h('p', { class: 'hint' }, t`O módulo gravou ${num(b.output, true)}; a fórmula dá ${num(b.total, true)}. A diferença é arredondamento ou regra própria do módulo.`) : null)
+      : h('p', { class: 'hint' }, t('Nenhum modificador com este nome: o módulo calcula o valor a partir de outros campos.')),
 
     KINDS.map(([kind]) => {
       const lines = b.mods.filter((m) => m.kind === kind);
@@ -614,8 +637,8 @@ function drawDetail(focus = false) {
     }),
 
     actor === 'player'
-      ? h('button', { type: 'button', onclick: () => addMod(stat), title: 'Cria um modificador direto neste stat, na lista da build' },
-        `Testar um modificador em ${label(stat)}`)
+      ? h('button', { type: 'button', onclick: () => addMod(stat), title: t('Cria um modificador direto neste stat, na lista da build') },
+        t`Testar um modificador em ${label(stat)}`)
       : null,
   );
   if (focus) {
@@ -628,7 +651,7 @@ function drawDetail(focus = false) {
 
 function closeButton() {
   return h('button', {
-    type: 'button', class: 'ghost icon close', title: 'Fechar o detalhamento (Esc)', 'aria-label': 'Fechar o detalhamento',
+    type: 'button', class: 'ghost icon close', title: t('Fechar o detalhamento (Esc)'), 'aria-label': t('Fechar o detalhamento'),
     onclick: () => { const s = state.selected; if (s) { select(s.actor, s.stat); focusStat(s); } },
   }, '×');
 }
@@ -640,18 +663,6 @@ function focusStat(s) {
 }
 
 // ---------- tema, vistas, arquivos ----------
-
-const THEMES = ['auto', 'light', 'dark'];
-const THEME_NAMES = { auto: 'Tema: sistema', light: 'Tema: claro', dark: 'Tema: escuro' };
-
-function setTheme(theme) {
-  if (theme === 'auto') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('calc-ui:theme', theme); } catch { /* idem */ }
-  $('themeToggle').textContent = THEME_NAMES[theme];
-  $('themeToggle').dataset.theme = theme;
-  treeView.refresh();
-}
 
 function showView(view) {
   for (const b of document.querySelectorAll('.views button')) {
@@ -677,27 +688,20 @@ function setResultView(view) {
 }
 
 async function importFromPob(text) {
-  if (!text.trim()) throw new Error('cole o código de importação ou o XML');
+  if (!text.trim()) throw new Error(t('cole o código de importação ou o XML'));
   // O importador confere nomes de gem repetidos contra os dados de skills: garante que estão carregados.
   engineHost.need('skills');
   const host = await engineHost.engineFor(engineBuild());
   const r = JSON.parse(host.import_pob(text));
   const warnings = [...r.warnings];
-  if (r.tree_version && r.tree_version !== '1_0') warnings.unshift(`A build usa a árvore ${r.tree_version}; os dados do motor são da 1_0.`);
+  if (r.tree_version && r.tree_version !== '1_0') warnings.unshift(t`A build usa a árvore ${r.tree_version}; os dados do motor são da 1_0.`);
   engineHost.need('skills', 'items', 'passives', 'minions');
-  if (importTarget === 'b') {
-    const build = JSON.parse(JSON.stringify(engineBuild(normalise(r.build))));
-    state.baseline = { build, result: null, label: describe(build) };
-    names.b = 'Importada';
-    save();
-    $('buildStatus').textContent = `Importado do PoB para B: ${describe(build)}.${warnings.length ? ` ${warnings.length} aviso${warnings.length > 1 ? 's' : ''} da importação (importe em A para ver a lista).` : ''}`;
-    await recalc();
-    return;
-  }
   // Summon Squire: o poe.ninja exporta as gems dele num grupo de skill do jogador (as do Squire junto com a gem que
   // o invoca), mas não o equipamento. O grupo vira um companion; o equipamento vem do que já estava na página.
   await skills.loadIndex();
-  const before = (state.build.companions || []).find((c) => /squire/i.test(c.skill));
+  // Em B não se completa nada com o que está em A: seria comparar com um equipamento que B não tem.
+  const forB = importTarget === 'b';
+  const before = forB ? null : (state.build.companions || []).find((c) => /squire/i.test(c.skill));
   const at = (r.build.skills || []).findIndex((g) => g.gems && g.gems[0] && g.gems[0].name === 'Summon Squire');
   if (at >= 0 && !(r.build.companions || []).some((c) => /squire/i.test(c.skill))) {
     const [group] = r.build.skills.splice(at, 1);
@@ -711,13 +715,24 @@ async function importFromPob(text) {
     const sameChar = before && r.build.class === state.build.class && r.build.ascendancy === state.build.ascendancy;
     r.build.companions = [...(r.build.companions || []), { skill: 'Summon Squire', level: summon.level, quality: summon.quality || 0, skills: groups, items: sameChar ? JSON.parse(JSON.stringify(before.items || [])) : [] }];
     warnings.push(sameChar && (before.items || []).length
-      ? 'Summon Squire: skills lidas do código; o código não traz o equipamento dele, mantido o que já estava na página (confira na seção Companions).'
-      : 'Summon Squire: skills lidas do código, mas o código não traz o equipamento dele. Cole cada peça na seção Companions (no jogo, Ctrl+C sobre o item).');
+      ? t('Summon Squire: skills lidas do código; o código não traz o equipamento dele, mantido o que já estava na página (confira na seção Companions).')
+      : t('Summon Squire: skills lidas do código, mas o código não traz o equipamento dele. Cole cada peça na seção Companions (no jogo, Ctrl+C sobre o item).'));
   } else if (before && !(r.build.companions || []).length && r.build.class === state.build.class && r.build.ascendancy === state.build.ascendancy) {
     r.build.companions = [JSON.parse(JSON.stringify(before))];
-    warnings.push('O código não traz o Summon Squire: mantido o que já estava na página (confira na seção Companions).');
+    warnings.push(t('O código não traz o Summon Squire: mantido o que já estava na página (confira na seção Companions).'));
   }
-  useBuild(r.build, 'Importado do PoB', warnings);
+  if (forB) {
+    const build = JSON.parse(JSON.stringify(engineBuild(normalise(r.build))));
+    state.baseline = { build, result: null, label: describe(build) };
+    baselineWarnings = warnings;
+    names.b = `${build.ascendancy || build.class} ${build.level}`;
+    $('buildStatus').textContent = t`Comparando com ${describe(build)}.`;
+    showView('calc');
+    setResultView('compare');
+    await recalc();
+    return;
+  }
+  useBuild(r.build, t('Importado do PoB'), warnings);
 }
 
 function wire() {
@@ -738,14 +753,17 @@ function wire() {
     const b = blankBuild();
     b.class = state.build.class;
     b.level = state.build.level;
-    useBuild(b, 'Build nova');
+    useBuild(b, t('Build nova'));
   });
   items.wire();
   exporter.wire();
   gearView.wire();
+  market.wire();
+  medals.wire();
   $('secItems').addEventListener('toggle', () => { if ($('secItems').open) drawItems(); });
 
   $('importPob').addEventListener('click', () => openImport('a'));
+  $('importCompare').addEventListener('click', () => openImport('b'));
   $('importCancel').addEventListener('click', () => $('importDialog').close());
   $('importFile').addEventListener('click', () => $('importFileInput').click());
   $('importFileInput').addEventListener('change', async (e) => {
@@ -762,7 +780,7 @@ function wire() {
       $('importDialog').close();
       $('importText').value = '';
     } catch (err) {
-      $('importError').textContent = `Não importei: ${err.message || err}`;
+      $('importError').textContent = t`Não importei: ${err.message || err}`;
     } finally {
       $('importApply').disabled = false;
     }
@@ -775,9 +793,9 @@ function wire() {
     e.target.value = '';
     if (!file) return;
     try {
-      useBuild(JSON.parse(await file.text()), `Aberto ${file.name}`);
+      useBuild(JSON.parse(await file.text()), t`Aberto ${file.name}`);
     } catch (err) {
-      $('buildStatus').textContent = `Não abri ${file.name}: ${err.message}`;
+      $('buildStatus').textContent = t`Não abri ${file.name}: ${err.message}`;
     }
   });
   $('downloadJson').addEventListener('click', () => {
@@ -785,7 +803,7 @@ function wire() {
     const a = h('a', { href: URL.createObjectURL(blob), download: 'build.json' });
     a.click();
     URL.revokeObjectURL(a.href);
-    $('buildStatus').textContent = 'build.json baixado.';
+    $('buildStatus').textContent = t('build.json baixado.');
   });
   $('pasteJson').addEventListener('click', () => {
     $('jsonText').value = JSON.stringify(engineBuild(), null, 1);
@@ -796,14 +814,15 @@ function wire() {
   $('jsonCancel').addEventListener('click', () => $('jsonDialog').close());
   $('jsonApply').addEventListener('click', () => {
     try {
-      useBuild(JSON.parse($('jsonText').value), 'Build colada');
+      useBuild(JSON.parse($('jsonText').value), t('Build colada'));
       $('jsonDialog').close();
     } catch (err) {
-      $('jsonError').textContent = `Não é uma build válida: ${err.message}`;
+      $('jsonError').textContent = t`Não é uma build válida: ${err.message}`;
     }
   });
 
-  $('themeToggle').addEventListener('click', (e) => setTheme(THEMES[(THEMES.indexOf(e.currentTarget.dataset.theme) + 1) % THEMES.length]));
+  $('langSelect').replaceChildren(...LANGS.map(([id, name]) => h('option', { value: id, selected: id === lang }, name)));
+  $('langSelect').addEventListener('change', (e) => setLang(e.target.value));
   for (const b of document.querySelectorAll('.views button')) b.addEventListener('click', () => showView(b.dataset.view));
 
   document.addEventListener('keydown', (e) => {
@@ -825,14 +844,13 @@ function wire() {
 }
 
 async function main() {
-  let theme = 'auto';
-  try { theme = localStorage.getItem('calc-ui:theme') || 'auto'; } catch { /* idem */ }
-  setTheme(THEMES.includes(theme) ? theme : 'auto');
+  translatePage();
   restore();
   hooks.changed = changed;
   hooks.engine = () => engine;
   hooks.select = select;
   hooks.redrawItems = drawItems;
+  hooks.redrawEditors = drawForm;
   unmodelledView.wire({ node: goNode, item: goItem, gem: goGem, section: goSection });
   wire();
   for (const b of document.querySelectorAll('[data-result]')) b.setAttribute('aria-selected', String(b.dataset.result === state.resultView));
@@ -857,9 +875,9 @@ async function main() {
     if (location.hash === '#tree' && hasTree) showView('tree');
     if (location.hash === '#gear' && hasGear) showView('gear');
   } catch (e) {
-    $('timing').textContent = 'motor não carregou';
+    $('timing').textContent = t('motor não carregou');
     $('calcError').hidden = false;
-    $('calcError').textContent = `Não consegui carregar o motor: ${e.message || e}`;
+    $('calcError').textContent = t`Não consegui carregar o motor: ${e.message || e}`;
   }
 }
 

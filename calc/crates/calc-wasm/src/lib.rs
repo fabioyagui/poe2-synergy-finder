@@ -1,6 +1,6 @@
 //! O motor no navegador. Tudo entra e sai como texto JSON: a página não depende do formato interno.
 //! A lógica fica em `Session` (Rust puro, testável fora do navegador); `Engine` é só a casca do wasm-bindgen.
-use calc_engine::calc_core::{ActorId, Build, GameData, Pipeline, SkillGroup};
+use calc_engine::calc_core::{ActorId, Build, GameData, Gem, Pipeline, SkillGroup};
 use calc_engine::{Breakdown, Calc};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -261,6 +261,30 @@ impl Session {
         let active = calc_offence::build_active_skill(env, actor, group, part);
         let effect = data.skill(&active.id);
         let types: &HashSet<String> = &active.types;
+        // Uma gem pode ter mais de uma skill ativa, e um grupo mais de uma gem ativa: o support serve se servir em uma.
+        let mut others: Vec<calc_offence::ActiveSkill> = Vec::new();
+        for g in group.gems.iter().filter(|g| g.enabled && group.enabled) {
+            let Some(s) = lookup(&g.name).filter(|s| !s.support) else { continue };
+            let ids = std::iter::once(s).chain(calc_offence::additional_actives(data, &g.name, &s.id));
+            for s in ids.filter(|s| s.id != active.id) {
+                let mut alone = group.clone();
+                alone.gems.retain(|x| lookup(&x.name).is_some_and(|x| x.support));
+                alone.gems.insert(0, Gem { name: s.id.clone(), ..g.clone() });
+                others.push(calc_offence::build_active_skill(env, actor, &alone, 1));
+            }
+        }
+        let first_gem = group.gems.iter().filter(|g| g.enabled).find_map(|g| lookup(&g.name).filter(|s| !s.support).map(|s| (g, s)));
+        let parts: Vec<String> = first_gem
+            .map(|(g, s)| {
+                let extra = calc_offence::additional_actives(data, &g.name, &s.id);
+                let label = |s: &calc_engine::calc_core::Skill, l: &str| if l.is_empty() || l == s.name { s.name.clone() } else { format!("{}: {l}", s.name) };
+                let mut out: Vec<String> = s.stat_sets.iter().map(|x| x.label.clone()).collect();
+                for e in extra {
+                    out.extend(e.stat_sets.iter().map(|x| label(e, &x.label)));
+                }
+                out
+            })
+            .unwrap_or_default();
         let mut seen_active = false;
         let gems: Vec<Value> = group
             .gems
@@ -275,12 +299,14 @@ impl Session {
                         seen_active = true;
                     }
                     return json!({"name": g.name, "id": s.id, "role": if first { "active" } else { "extra" },
-                        "reason": if first || !g.enabled || !group.enabled { Value::Null } else { json!("o grupo já tem uma skill ativa: o motor mede a primeira") }});
+                        "reason": if first || !g.enabled || !group.enabled { Value::Null } else { json!("o dano medido é o da primeira gem do grupo; buffs e curses desta também contam") }});
                 }
                 if !g.enabled || !group.enabled || active.disabled.is_some() && active.id.is_empty() {
                     return json!({"name": g.name, "id": s.id, "role": "support", "accepted": Value::Null});
                 }
-                let accepted = active.supports.iter().any(|x| x.id == s.id);
+                let own = active.supports.iter().any(|x| x.id == s.id);
+                let other = if own { None } else { others.iter().find(|o| o.supports.iter().any(|x| x.id == s.id)).map(|o| o.name.clone()) };
+                let accepted = own || other.is_some();
                 let reason = if accepted {
                     None
                 } else if effect.is_some_and(|e| e.cannot_be_supported) {
@@ -296,14 +322,14 @@ impl Session {
                         Some("o motor não aceitou este support nesta skill".to_string())
                     }
                 };
-                json!({"name": g.name, "id": s.id, "role": "support", "accepted": accepted, "reason": reason})
+                json!({"name": g.name, "id": s.id, "role": "support", "accepted": accepted, "applies_to": other, "reason": reason})
             })
             .collect();
         let mut type_list: Vec<&String> = types.iter().collect();
         type_list.sort();
         json!({
             "id": active.id, "name": active.name, "level": active.level, "part": active.part,
-            "parts": effect.map(|e| e.stat_sets.iter().map(|s| s.label.clone()).collect::<Vec<_>>()).unwrap_or_default(),
+            "parts": parts,
             "disabled": active.disabled, "custom_logic": active.custom_logic, "types": type_list,
             "gems": gems,
         })

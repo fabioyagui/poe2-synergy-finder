@@ -360,6 +360,19 @@ fn additional_supports<'a>(data: &'a GameData, name: &str, effect_id: &str) -> V
         .collect()
 }
 
+/// Skills ativas que a gem `name` (a de efeito principal `effect_id`) concede além da principal, na ordem dos dados
+/// (Karui Standard: o buff e a Earthen Protrusion, que é o que bate e aceita os supports de Slam).
+pub fn additional_actives<'a>(data: &'a GameData, name: &str, effect_id: &str) -> Vec<&'a Skill> {
+    data.skills
+        .gems_named(name)
+        .into_iter()
+        .filter(|g| g.granted_effect_id == effect_id)
+        .flat_map(|g| g.additional_granted_effect_ids.iter())
+        .filter_map(|id| data.skill(id))
+        .filter(|s| !s.support && !s.stat_sets.is_empty())
+        .collect()
+}
+
 /// Bônus de nível e de qualidade que os modificadores `GemProperty:<key>:<palavras>[:<req>]` do ator dão a uma gem
 /// (acréscimo da parte Itens 2; os mods saem de `itemmap.json`, linhas "+# to Level of all ... Skills").
 /// Porta `applyGemMods` (Modules/CalcSetup.lua) e `calcLib.gemIsType` (Modules/CalcTools.lua) do PoB: todas as
@@ -711,6 +724,21 @@ fn build_uncached(
             return out;
         }
     };
+    // As partes seguem depois dos statSets da skill principal com as das outras skills ativas da mesma gem.
+    let mut skill = skill;
+    let main_sets = skill.stat_sets.len().max(1);
+    let mut offset = 0;
+    if out.part as usize > main_sets {
+        let mut before = main_sets;
+        for extra in additional_actives(data, &gem.name, &skill.id) {
+            if out.part as usize <= before + extra.stat_sets.len() {
+                skill = extra;
+                offset = before;
+                break;
+            }
+            before += extra.stat_sets.len();
+        }
+    }
     let mut supports = best_supports(supports);
     out.id = skill.id.clone();
     out.name = skill.name.clone();
@@ -720,8 +748,8 @@ fn build_uncached(
     out.quality = (gem.quality as f64 + quality_bonus).max(0.0) as u32;
     out.custom_logic = skill.has_custom_logic.clone();
     let source = format!("Skill:{}", skill.id);
-    let set_index = (out.part as usize - 1).min(skill.stat_sets.len().saturating_sub(1));
-    out.part = set_index as u32 + 1;
+    let set_index = (out.part as usize - 1 - offset).min(skill.stat_sets.len().saturating_sub(1));
+    out.part = (offset + set_index) as u32 + 1;
     let set = match skill.stat_sets.get(set_index) {
         Some(s) => s,
         None => {

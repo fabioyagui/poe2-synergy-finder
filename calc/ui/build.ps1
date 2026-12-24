@@ -47,6 +47,9 @@ if (Test-Path "$calc\oracle\report.json") { Copy-Item "$calc\oracle\report.json"
 python "$ui\tools\build_index.py" "$calc\gamedata\$version" "$ui\data\index"
 if ($LASTEXITCODE -ne 0) { throw 'build_index.py falhou' }
 # Arte da árvore (texturas do PoB instalado, fora do git). Sem ela a árvore aparece com formas simples.
+# Molduras, botões, ícones e fontes da interface do jogo (cliente instalado, fora do git); sem eles vale o visual de reserva.
+python "$ui\tools\build_ui_art.py" "$ui\art"
+if ($LASTEXITCODE -ne 0) { Write-Warning 'arte da interface não gerada: a página usa o visual de reserva' }
 python "$ui\tools\build_tree_art.py" "$ui\art"
 if ($LASTEXITCODE -ne 0) { Write-Host 'arte da árvore não gerada: a árvore usa as formas simples' }
 $index = @(Get-ChildItem "$ui\data\index\*.json" | ForEach-Object { '"' + $_.BaseName + '"' })
