@@ -737,6 +737,34 @@ function paint() {
     ctx.fillText(name, x, y + 5);
   }
   ctx.globalAlpha = 1;
+  if (state.nodeLevels && s >= 0.09) drawLevels(X, Y, inView, have, col);
+}
+
+/** Leveling: ao lado de cada nó do plano, o nível da etapa em que ele entra. Aceso, já está nesta etapa; apagado, vem depois. */
+function drawLevels(X, Y, inView, have, col) {
+  ctx.font = '600 13px Fontin, "Palatino Linotype", Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [id, level] of state.nodeLevels) {
+    const n = byId.get(id);
+    if (!n || !visible(n) || !inView(n) || !costsOrFree(id)) continue;
+    const r = radiusPx(n) * 0.75;
+    const x = X(n.x) + r;
+    const y = Y(n.y) - r;
+    const on = have.has(id);
+    const w = level > 99 ? 28 : 22;
+    ctx.globalAlpha = on ? 1 : 0.85;
+    ctx.fillStyle = on ? '#4a3512' : '#14110d';
+    ctx.strokeStyle = on ? col.gold : col.line;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.rect(x - w / 2, y - 9, w, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = on ? col.hi : col.muted;
+    ctx.fillText(String(level), x, y + 0.5);
+  }
+  ctx.globalAlpha = 1;
 }
 
 function fit(ids) {
@@ -1123,6 +1151,33 @@ export function plan(id) {
   const on = !allocated().has(id);
   const ids = on ? pathTo(n) : removalOf(n);
   return { on, ids, points: ids.filter((i) => costs(byId.get(i))).length, choice: hasChoice(n), build: withNodes(ids, on) };
+}
+
+/** O que o corte do leveling precisa saber da árvore, para a classe e a ascendência da build na tela; null antes de carregar. */
+export function cutData() {
+  if (!tree) return null;
+  return {
+    starts: [startId(), ascStartId()],
+    next: (id) => (links.get(id) || []).filter((to) => walkable(byId.get(id), byId.get(to)) && costsOrFree(to)),
+    kind: (id) => { const n = byId.get(id); return !n || !visible(n) || !costs(n) ? 'free' : ascOf(n) ? 'asc' : 'main'; },
+    goal: (id) => ['notable', 'keystone', 'socket'].includes(byId.get(id).k),
+    quest: (id) => Boolean(byId.get(id)?.q),
+  };
+}
+
+/** Nome do nó, só dos que se reconhece pelo nome (notable, keystone). */
+export function nodeName(id) {
+  const n = byId.get(id);
+  return n && (n.k === 'notable' || n.k === 'keystone') ? textOf(n).name : '';
+}
+
+/** Outra etapa da mesma build na tela: esquece o desfazer e o ranking, sem mexer na câmera. */
+export function swapped() {
+  undoStack = [];
+  redoStack = [];
+  best.result = null;
+  closeMenu();
+  refresh();
 }
 
 /** Mostra a vista da árvore em `el` (monta na primeira vez). */

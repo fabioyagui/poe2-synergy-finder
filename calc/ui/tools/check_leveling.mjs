@@ -1,0 +1,85 @@
+// Confere as regras do leveling com a árvore e as gems reais. Uso, em ui/: node tools/check_leveling.mjs [build.json]
+import fs from 'node:fs';
+import * as R from '../js/leveling-rules.js';
+const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
+const T = read('../data/index/tree.json');
+const gems = new Map(read('../data/index/skills.json').gems.map((g) => [g.n, g]));
+const bases = read('../data/index/gear.json').bases;
+let bad = 0;
+const ok = (name, pass, more = '') => { console.log(`${pass ? 'OK ' : 'FALHA'} ${name}${pass ? '' : ` ${more}`}`); if (!pass) bad += 1; };
+
+const byId = new Map(T.nodes.map((n) => [n.i, n]));
+const links = new Map();
+for (const [a, b] of T.links) for (const [x, y] of [[a, b], [b, a]]) links.set(x, [...(links.get(x) || []), y]);
+const treeFor = (cls, asc) => {
+  const start = T.starts[cls]; const ascStart = T.asc_starts[asc];
+  const ascOf = (n) => (n.a === undefined ? null : T.ascendancies[n.a]);
+  const real = (n) => n && n.k !== 'start' && n.k !== 'ascstart' && n.k !== 'image';
+  return {
+    starts: [start, ascStart],
+    next: (id) => (links.get(id) || []).filter((to) => real(byId.get(to)) && Boolean(ascOf(byId.get(id))) === Boolean(ascOf(byId.get(to))) && (!ascOf(byId.get(to)) || ascOf(byId.get(to)) === asc)),
+    kind: (id) => { const n = byId.get(id); return !real(n) || n.free ? 'free' : ascOf(n) ? 'asc' : 'main'; },
+    goal: (id) => ['notable', 'keystone', 'socket'].includes(byId.get(id).k),
+    quest: (id) => Boolean(byId.get(id)?.q),
+  };
+};
+const count = (ids, tree, kind) => ids.filter((i) => tree.kind(i) === kind).length;
+const linked = (ids, tree) => { const have = new Set(ids); const seen = new Set(tree.starts); const q = [...seen]; while (q.length) for (const to of tree.next(q.pop())) if (have.has(to) && !seen.has(to)) { seen.add(to); q.push(to); } return ids.every((i) => seen.has(i) || tree.quest(i)); };
+
+const file = process.argv[2];
+const cls = 'Monk';
+const grow = (tree, n) => { const got = new Set(); let ring = [tree.starts[0]]; while (got.size < n) { const next = []; for (const id of ring) for (const to of tree.next(id)) if (!got.has(to) && got.size < n) { got.add(to); next.push(to); } ring = next; } return [...got]; };
+const builds = [{ class: cls, ascendancy: 'Invoker', level: 90, passives: grow(treeFor(cls, 'Invoker'), 110), attribute_choices: {}, main: { group: 1, part: 1 }, mods: [], config: { useFrenzyCharges: true, enemyIsBoss: 'Pinnacle' },
+  items: [{ slot: 'Weapon 1', text: 'Rarity: NORMAL\nWooden Club' }], companions: [],
+  skills: [{ enabled: true, gems: [{ name: 'Tornado', level: 20, quality: 0, enabled: true }, { name: 'Mobility', level: 1 }, { name: 'Deliberation', level: 1 }, { name: 'Overabundance II', level: 1 }] }, { enabled: true, gems: [{ name: 'Engage', level: 16 }] }] }];
+if (file) builds.push(JSON.parse(fs.readFileSync(file, 'utf8')));
+for (const final of builds) {
+  const tree = treeFor(final.class, final.ascendancy);
+  const data = { gemOf: (n) => gems.get(n), reqOf: (i) => bases.find((b) => i.text.includes(b.n))?.r || 1, tree: () => tree };
+  const plan = { on: true, at: null, stages: R.DEFAULT_LEVELS.map((level, order) => ({ id: `s${level}`, level, order, own: {} })) };
+  const before = R.canon(final);
+  const t0 = performance.now();
+  const line = R.resolveAll(plan, final, data);
+  const ms = performance.now() - t0;
+  const who = `${final.class} ${final.level}`;
+  ok(`${who}: resolver não mexe na final`, R.canon(final) === before);
+  ok(`${who}: rápido (${ms.toFixed(1)} ms)`, ms < 60);
+  let smaller = null;
+  for (const { stage, build } of line) {
+    const m = count(build.passives, tree, 'main'); const a = count(build.passives, tree, 'asc');
+    ok(`${who} L${stage.level}: ${m}/${R.passivePoints(stage.level)} pontos, ${a}/${R.ascPoints(stage.level)} de ascendência`, m <= R.passivePoints(stage.level) && a <= R.ascPoints(stage.level) && m >= Math.min(R.passivePoints(stage.level), count(final.passives, tree, 'main')) - 1, 'fora do orçamento ou pontos sobrando');
+    ok(`${who} L${stage.level}: nenhum nó solto`, linked(build.passives, tree));
+    ok(`${who} L${stage.level}: cresce sobre a anterior`, !smaller || smaller.every((i) => build.passives.includes(i)));
+    ok(`${who} L${stage.level}: gems no nível`, build.skills.every((g) => g.gems.every((x) => gems.get(x.name)?.s || x.level <= R.maxGemLevel(stage.level))));
+    ok(`${who} L${stage.level}: sem aviso de erro no automático`, R.audit(build, final, data).filter((x) => x.kind === 'bad' && !['needSkill', 'noSkill', 'supportGems'].includes(x.id)).length === 0, JSON.stringify(R.audit(build, final, data)));
+    ok(`${who} L${stage.level}: automático não vira edição`, Object.keys(R.ownOf(R.applyOwn(line.find((x) => x.stage === stage).auto, {}), line.find((x) => x.stage === stage).auto)).length === 0);
+    smaller = build.passives;
+  }
+  // Editar uma etapa: só a parte mexida vira própria, e volta igual.
+  const x = line[1];
+  const edited = JSON.parse(JSON.stringify(x.build));
+  edited.items.push({ slot: 'Ring 1', text: 'Rarity: NORMAL\nSapphire Ring' });
+  edited.config.enemyIsBoss = 'Boss';
+  plan.stages[1].own = R.ownOf(edited, x.auto);
+  ok(`${who}: edição guarda só itens e config`, Object.keys(plan.stages[1].own).sort().join() === 'config,items', JSON.stringify(Object.keys(plan.stages[1].own)));
+  ok(`${who}: edição volta igual`, R.canon(R.resolveAll(plan, final, data)[1].build) === R.canon(edited));
+  // Mudar a final muda o que as etapas herdam.
+  const better = JSON.parse(JSON.stringify(final));
+  better.items = [...better.items.filter((i) => i.slot !== 'Ring 2'), { slot: 'Ring 2', text: 'Rarity: NORMAL\nSapphire Ring' }];
+  const again = R.resolveAll(plan, better, data);
+  ok(`${who}: anel novo da final chega ao L74 e não à campanha`, again[5].build.items.some((i) => i.slot === 'Ring 2') && !again[2].build.items.some((i) => i.slot === 'Ring 2'));
+  // Respec: etapa no mesmo nível.
+  plan.stages.push({ id: 'r', level: 45, order: 2.5, own: {} });
+  const names = R.resolveAll(plan, final, data).map((s) => s.stage.id).join();
+  ok(`${who}: respec fica logo depois da etapa do mesmo nível`, names === 's15,s32,s45,r,s59,s64,s74', names);
+  ok(`${who}: final abaixo do nível guarda a etapa fora da linha`, R.resolveAll(plan, { ...final, level: 50 }, data).length === 4 && plan.stages.length === 7);
+}
+ok('tier 11 libera no nível 41', R.unlockLevel(11) === 41);
+ok('níveis de gem', R.maxGemLevel(15) === 5 && R.maxGemLevel(90) === 20 && R.maxGemLevel(1) === 1);
+ok('gems brutas de support', R.supportsShort([{ name: 'a', tier: 4 }, { name: 'b', tier: 4 }, { name: 'c', tier: 4 }], 50).length === 1 && R.supportsShort([{ name: 'a', tier: 2 }], 20).length === 1);
+const w = R.whiteBase('Shrine Sceptre', 33, bases);
+ok(`base branca do sceptre no 33: ${w?.n}`, w && w.t === 'Sceptre' && (w.r || 1) <= 33);
+ok('salto do 33 na maça', R.jumps('One Hand Mace', 32, 45).some((j) => j.level === 33 && j.value === 40));
+for (const [type, table] of Object.entries(R.WEAPON_JUMPS)) for (const [l, v] of Object.entries(table)) if (v < 15 || l < 1 || l > 100) ok(`${type} ${l}`, false);
+console.log(bad ? `${bad} falha(s)` : 'tudo certo');
+process.exitCode = bad ? 1 : 0;

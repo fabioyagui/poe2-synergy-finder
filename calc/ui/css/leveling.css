@@ -1,0 +1,40 @@
+/* A linha do tempo do leveling, entre o topo e a aba aberta. */
+.levelbar { position: relative; z-index: 5; padding: 10px 24px 12px; background: linear-gradient(#17130e, #0d0b09); border-bottom: 1px solid #000; box-shadow: 0 1px 0 #4a3c28; }
+.lv-line { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.lv-title { font: 400 20px/1 var(--serif); color: #ecd6a2; }
+.lv-line ol { flex: 1 1 520px; display: flex; min-width: 0; margin: 0; padding: 4px 2px; list-style: none; overflow-x: auto; }
+.lv-line li { position: relative; flex: 1 0 128px; max-width: 180px; }
+/* o fio que liga as etapas passa por trás dos botões */
+.lv-line li + li::before { content: ""; position: absolute; left: -10px; top: 19px; width: 20px; height: 2px; background: #8b6c36; }
+.lv-stage, .lv-stage:hover { position: relative; display: grid; gap: 1px; width: calc(100% - 12px); margin: 0 6px; padding: 7px 6px 8px; border: 1px solid #46392a; border-image: none; border-radius: 0; background: #0a0806; color: var(--muted); text-align: center; box-shadow: none; text-shadow: none; }
+.lv-stage:hover { border-color: #8b6c36; color: var(--text); }
+.lv-stage b { white-space: nowrap; font: 400 18px/1.2 var(--serif); color: #ecd6a2; }
+.lv-stage small { font-size: 15px; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lv-stage[aria-current] { border-color: var(--gold); background: linear-gradient(#2e2413, #4a3718); color: #fff6dc; box-shadow: 0 0 0 1px #000, 0 0 12px rgb(223 184 104 / 30%); }
+.lv-stage[aria-current] b { color: #ffeec2; }
+.lv-bad { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 5px; border: 1px solid #8a6420; background: var(--warn-bg); color: var(--warn); font: 600 14px/18px var(--ui); vertical-align: 2px; }
+.lv-line .actions { flex-wrap: nowrap; }
+.lv-add { display: flex; gap: 6px; }
+.lv-add input { width: 76px; }
+.lv-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 32px; max-height: 38vh; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2f281f; overflow: auto; }
+.lv-detail h3 { margin-bottom: 4px; font: 400 17px/1.3 var(--serif); color: #ecd6a2; }
+.lv-detail section { min-width: 0; font-size: 15.5px; line-height: 1.45; }
+.lv-detail .actions { margin-top: 10px; flex-wrap: wrap; }
+.lv-detail .hint { margin-top: 4px; }
+.lv-changes li { display: grid; grid-template-columns: 16px minmax(0, 1fr); color: var(--muted); }
+.lv-changes strong { font-weight: 600; color: var(--text); }
+.lv-changes .up b { color: var(--up); }
+.lv-changes .down b { color: var(--down); }
+.lv-notes li { padding-left: 14px; border-left: 3px solid #5a4a34; }
+.lv-notes li + li { margin-top: 4px; }
+.lv-notes .is-bad { border-color: var(--warn); }
+.lv-tips li { display: grid; grid-template-columns: 34px minmax(0, 1fr); }
+.lv-tips b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.levelbar button.danger { border-color: var(--down); color: var(--down); }
+/* a árvore ocupa a tela que sobra embaixo da linha do tempo */
+.levelbar:not([hidden]) ~ .tree { height: max(420px, calc(100vh - var(--bar) - var(--lv, 0px))); }
+@media (max-width: 1000px) {
+  .levelbar { padding: 10px 14px; }
+  .lv-detail { grid-template-columns: minmax(0, 1fr); max-height: none; }
+  .lv-line .actions { flex-wrap: wrap; }
+}

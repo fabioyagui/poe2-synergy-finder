@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/plain.css">
 <link rel="stylesheet" href="css/synergy.css">
+<link rel="stylesheet" href="css/leveling.css">
 </head>
 <body>
 <a class="skip" href="#results">Ir para o resultado</a>
@@ -35,6 +36,8 @@
     <select id="langSelect" aria-label="Idioma"></select>
   </div>
 </header>
+
+<section id="levelBar" class="levelbar" aria-label="Leveling" hidden></section>
 
 <main id="viewCalc" class="calc">
   <section class="pane build" aria-labelledby="buildTitle">
@@ -68,6 +71,10 @@
           <input id="levelInput" type="number" min="1" max="100" step="1" inputmode="numeric">
           <input id="levelRange" type="range" min="1" max="100" step="1" aria-label="Nível">
         </div>
+      </div>
+      <div class="tree-row" id="levelRow">
+        <span id="levelHint">Etapas do nível 1 até a build final</span>
+        <button type="button" id="levelOn">Ligar o leveling</button>
       </div>
       <div class="tree-row" id="treeRow" hidden>
         <span id="treeCount"></span>

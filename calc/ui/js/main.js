@@ -17,6 +17,7 @@ import * as unmodelledView from './unmodelled.js';
 import { drawCompareView, bothBreakdown } from './compare.js';
 import * as market from './market.js';
 import * as medals from './medals.js';
+import * as leveling from './leveling.js';
 import { addView, showView, reveal, openFromAddress, refreshOpen } from './views.js';
 import { synergyView } from './synergy.js';
 import { t, lang, LANGS, setLang, translatePage } from './i18n.js';
@@ -49,7 +50,7 @@ function save() {
   squireKit.remember(state.build);
   try {
     localStorage.setItem(STORE, JSON.stringify({
-      build: state.build, baseline: state.baseline && state.baseline.build, view: state.resultView, warnings: importWarnings, baselineWarnings, names,
+      build: leveling.pack(), baseline: state.baseline && state.baseline.build, view: state.resultView, warnings: importWarnings, baselineWarnings, names,
     }));
   } catch { /* sem armazenamento: a página funciona igual, só não lembra */ }
 }
@@ -223,12 +224,14 @@ function drawForm() {
 function setLevel(raw) {
   const v = Math.round(Number(raw));
   if (!Number.isFinite(v) || v < 1) return;
+  if (leveling.current()) { leveling.setLevel(Math.min(v, 100)); return; }
   state.build.level = Math.min(v, 100);
   changed();
 }
 
-function useBuild(raw, origin, warnings = []) {
+function useBuild(raw, origin, warnings = [], keepStages = false) {
   state.build = normalise(raw);
+  leveling.adopt(keepStages);
   state.selected = null;
   importWarnings = warnings;
   for (const id of ['secItems', 'secCompanions']) {
@@ -241,9 +244,19 @@ function useBuild(raw, origin, warnings = []) {
   gearView.reset();
 }
 
+/** Outra etapa do leveling (ou a final) foi para a tela. */
+function stageShown() {
+  state.selected = null;
+  drawForm();
+  changed();
+  treeView.swapped();
+  gearView.reset();
+}
+
 // ---------- cálculo ----------
 
 function changed() {
+  leveling.capture();
   save();
   drawSums();
   recalc();
@@ -259,6 +272,7 @@ async function recalc() {
   const mine = ++token;
   try {
     // O "antes" primeiro: o detalhamento do motor fica sempre no cálculo da build atual, que vem por último.
+    if (leveling.isOn()) await engineHost.engineFor(leveling.biggest());
     if (state.baseline && !state.baseline.result) state.baseline.result = await calcBuild(state.baseline.build);
     const result = await calcBuild(state.build);
     if (mine !== token) return;
@@ -389,12 +403,13 @@ function pin() {
 }
 
 function swap() {
-  const current = JSON.parse(JSON.stringify(engineBuild()));
+  const current = JSON.parse(JSON.stringify(leveling.pack(true)));
   const before = state.baseline.build;
   state.baseline = { build: current, result: state.result, label: describe(current) };
   [names.a, names.b] = [names.b, names.a];
   [importWarnings, baselineWarnings] = [baselineWarnings, importWarnings];
   state.build = normalise(before);
+  leveling.adopt();
   drawForm();
   changed();
   treeView.refresh(true);
@@ -521,6 +536,7 @@ function draw() {
   }
   skills.mark();
   markChoices();
+  leveling.measure();
   treeView.refresh();
   refreshOpen();
   drawUnmodelled();
@@ -770,7 +786,7 @@ async function importFromPob(text) {
     await recalc();
     return;
   }
-  useBuild(r.build, t('Importado do PoB'), warnings);
+  useBuild(r.build, t('Importado do PoB'), warnings, true);
 }
 
 function wire() {
@@ -783,6 +799,7 @@ function wire() {
   $('ascSelect').addEventListener('change', (e) => { state.build.ascendancy = e.target.value || null; changed(); });
   $('levelInput').addEventListener('input', (e) => { setLevel(e.target.value); $('levelRange').value = state.build.level; });
   $('levelInput').addEventListener('blur', (e) => { e.target.value = state.build.level; });
+  $('levelRange').addEventListener('change', (e) => { e.target.value = state.build.level; });
   $('levelRange').addEventListener('input', (e) => { setLevel(e.target.value); $('levelInput').value = state.build.level; });
   $('addMod').addEventListener('click', () => addMod());
   for (const b of document.querySelectorAll('[data-result]')) b.addEventListener('click', () => setResultView(b.dataset.result));
@@ -798,6 +815,7 @@ function wire() {
   gearView.wire();
   market.wire();
   medals.wire();
+  leveling.wire(stageShown, () => engine);
   $('secItems').addEventListener('toggle', () => { if ($('secItems').open) drawItems(); });
 
   $('importPob').addEventListener('click', () => openImport('a'));
@@ -837,14 +855,14 @@ function wire() {
     }
   });
   $('downloadJson').addEventListener('click', () => {
-    const blob = new Blob([`${JSON.stringify(engineBuild(), null, 1)}\n`], { type: 'application/json' });
+    const blob = new Blob([`${JSON.stringify(leveling.pack(true), null, 1)}\n`], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: 'build.json' });
     a.click();
     URL.revokeObjectURL(a.href);
     $('buildStatus').textContent = t('build.json baixado.');
   });
   $('pasteJson').addEventListener('click', () => {
-    $('jsonText').value = JSON.stringify(engineBuild(), null, 1);
+    $('jsonText').value = JSON.stringify(leveling.pack(true), null, 1);
     $('jsonError').textContent = '';
     $('jsonDialog').showModal();
     $('jsonText').select();
@@ -919,6 +937,7 @@ async function main() {
     classes = await engineHost.classes();
     reveal();
     $('treeRow').hidden = !engineHost.hasIndex('tree');
+    leveling.adopt();
     drawForm();
     await recalc();
     // Tempo da navegação até o primeiro resultado na tela (baixar e compilar o .wasm, ler os dados, calcular).

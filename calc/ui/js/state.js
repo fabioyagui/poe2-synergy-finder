@@ -11,6 +11,8 @@ export const state = {
   previous: null,
   /** Como o motor montou cada grupo de gems no último cálculo (Engine.skills_info). */
   skillsInfo: null,
+  /** Leveling ligado: Map nó -> nível da etapa em que ele entra (a árvore escreve ao lado). */
+  nodeLevels: null,
   /** { actor: 'player' | 'enemy' | 'minion:N', stat } */
   selected: null,
   filter: '',
@@ -78,6 +80,7 @@ const validMod = (m) => m && typeof m.stat === 'string' && m.stat.trim() !== '' 
 /** A build limpa, como o motor lê e como é baixada: sem rascunhos incompletos nem gems sem nome. */
 export function engineBuild(build = state.build) {
   const out = { ...build };
+  delete out.leveling;
   out.mods = (build.mods || []).filter(validMod).map((m) => ({ ...m, stat: m.stat.trim() }));
   const clean = (groups) => (groups || []).map((g) => ({ ...g, gems: g.gems.filter((x) => x.name) }));
   out.skills = clean(build.skills);
