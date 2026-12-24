@@ -64,6 +64,14 @@ if (Test-Path "$ui\modules\dummy\build_icons.py") {
     python "$ui\modules\dummy\build_icons.py"
     if ($LASTEXITCODE -ne 0) { Write-Host 'ícones de debuff não gerados: o Dummy mostra os nomes' }
 }
+# Aba Farm (se existir): precos guardados pelo Finder, mecanicas e as estrategias do autor. Nada vai a rede.
+foreach ($part in 'build_prices.py', 'build_strategies.py') {
+    $script = "$ui\modules\farm\$part"
+    if (Test-Path $script) {
+        python $script
+        if ($LASTEXITCODE -ne 0) { Write-Host "aba Farm: $part falhou, essa parte fica sem os dados" }
+    }
+}
 $index = @(Get-ChildItem "$ui\data\index\*.json" | ForEach-Object { '"' + $_.BaseName + '"' })
 $manifest = '{"version":"' + $version + '","files":[' + ($files -join ',') + '],"report":' + $report + ',"index":[' + ($index -join ',') + ']}'
 [IO.File]::WriteAllText("$ui\data\manifest.json", $manifest)   # sem BOM

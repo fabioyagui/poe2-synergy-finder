@@ -1,0 +1,20 @@
+/* Farm · Preços: moedas. fk- é a seção, fc- o gráfico. */
+.fk { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 34px; margin-top: 12px; }
+.fk-cols, .fk-list button { display: grid; grid-template-columns: minmax(0, 1fr) 84px 66px; gap: 10px; align-items: center; }
+.fk-cols { padding: 0 12px 6px; color: var(--muted); font-size: 15.5px; } .fk-cols > :nth-child(n + 2), .fk-list :is(b, em) { text-align: right; }
+.fk-list { border-top: 1px solid #4a3c28; }
+.fm-prices .fk-list button { width: 100%; min-height: 42px; padding: 5px 12px 5px 9px; border: 0; border-left: 3px solid transparent; border-bottom: 1px solid var(--line); border-image: none; background: none; box-shadow: none; text-shadow: none; text-align: left; color: var(--text); font-size: 17px; }
+.fm-prices .fk-list button:hover { background: rgb(223 184 104 / 7%); } .fm-prices .fk-list button[aria-pressed="true"] { border-left-color: var(--gold); background: rgb(87 64 26 / 40%); color: var(--gold-hi); }
+.fk-list :is(b, em) { font-style: normal; font-variant-numeric: tabular-nums lining-nums; } .fm-prices .fk-more { margin-top: 12px; }
+.fk-main > header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 32px; margin-bottom: 14px; } .fk-main header > .seg { margin-left: auto; }
+.fk-main h3 { margin: 0; } .fk-main header strong { font: 400 32px/1.15 var(--ui); color: var(--gold-hi); }
+.fk-main dl { display: flex; gap: 24px; } .fk-main dt { color: var(--muted); font-size: 15.5px; } .fk-main dd { font-size: 18px; }
+.fk-main > .hint { margin-top: 8px; }
+.fk-table { margin-top: 10px; } .fk-table summary { cursor: pointer; color: var(--gold); } .fk-table > div { max-height: 340px; overflow: auto; margin-top: 8px; border: 1px solid #3a2f20; background: rgb(8 7 6 / 80%); }
+.fk-table table { width: 100%; border-collapse: collapse; } .fk-table :is(th, td) { padding: 6px 14px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; } .fk-table :is(th, td):first-child { text-align: left; } .fk-table thead th { position: sticky; top: 0; background: #17120c; color: var(--muted); }
+.fc-plot { position: relative; height: 340px; background: #12100e; border: 1px solid #3a2f20; touch-action: pan-y; cursor: crosshair; } .fc-plot svg { display: block; } .fc-plot text { fill: var(--muted); font: 15px var(--ui); font-variant-numeric: tabular-nums lining-nums; }
+.fc-grid { stroke: #2a241c; } .fc-hair { stroke: #a5936c; } .fc-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .fc-dot { stroke: #12100e; stroke-width: 2; }
+.fc-legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 8px; } .fc-legend i, .fc-tip i { display: inline-block; width: 18px; height: 3px; margin-right: 8px; vertical-align: middle; }
+.fc-tip { position: absolute; top: 12px; padding: 8px 12px; border: 1px solid #6d5631; background: rgb(12 9 6 / 95%); pointer-events: none; white-space: nowrap; } .fc-tip small { color: var(--muted); font-size: 15px; } .fc-tip b { color: var(--gold-hi); } .fc-tip span { margin-left: 8px; color: var(--muted); }
+@media (max-width: 1100px) { .fk { grid-template-columns: minmax(0, 1fr); } .fk-main { grid-row: 1; } }
+@media (max-width: 760px) { .fk-main header > .seg { margin-left: 0; } .fk-main .seg { flex-wrap: wrap; } }

@@ -6,6 +6,7 @@ Por padrão sai sem nada que dependa de permissão da GGG além dos textos e nú
 - sem a arte e as fontes do cliente (ui/art, modules/*/art), sem as imagens de itens de terceiros (js/site.js);
 - a árvore usa só a arte do pacote que a GGG publica (ui/art-official, de build_official_tree_art.py);
 - sem a lista de filtros do trade: os botões de busca no mercado somem.
+As pastas private/ (as estratégias de farm do autor) só vão com --with-game-art, a cópia privada.
 O conector de IA (modules/ai) nunca vai: ele fala com um programa neste PC.
 --squire leva o equipamento do Squire do último personagem importado no PoB deste PC, e --build a build que a página abre
 quando está vazia: só para uma cópia privada, e por isso exigem --with-game-art, que o site público nunca usa.
@@ -54,7 +55,7 @@ def main():
         for f in [source] if source.is_file() else sorted(source.rglob("*")):
             rel = f.relative_to(UI)
             art = "art" in rel.parts
-            if not f.is_file() or rel.parts[:2] == ("modules", "ai") or (art and not args.with_game_art):
+            if not f.is_file() or rel.parts[:2] == ("modules", "ai") or ((art or "private" in rel.parts) and not args.with_game_art):
                 continue
             if f.suffix not in KEEP and not (art and f.suffix == ".ttf"):
                 continue
@@ -62,8 +63,8 @@ def main():
             shutil.copyfile(f, OUT / rel)
     main_js = OUT / "js/main.js"
     text = main_js.read_text(encoding="utf-8")
-    assert text.count("MODULES = ['dummy', 'ai']") == 1
-    main_js.write_text(text.replace("MODULES = ['dummy', 'ai']", "MODULES = ['dummy']"), encoding="utf-8", newline="\n")
+    assert text.count("MODULES = ['dummy', 'farm', 'ai']") == 1
+    main_js.write_text(text.replace("MODULES = ['dummy', 'farm', 'ai']", "MODULES = ['dummy', 'farm']"), encoding="utf-8", newline="\n")
     if not args.with_trade:
         (OUT / "data/index/trade.json").unlink(missing_ok=True)
         path = OUT / "data/manifest.json"
@@ -106,6 +107,7 @@ def check(args):
     files = [f for f in OUT.rglob("*") if f.is_file()]
     bad = [f"{f.relative_to(OUT)} passa de 25 MiB" for f in files if f.stat().st_size > LIMIT]
     if not args.with_game_art:
+        bad += [f"{f.relative_to(OUT)} é particular" for f in files if "private" in f.relative_to(OUT).parts]
         bad += [f"{f.relative_to(OUT)} é arte do jogo" for f in files if "art" in f.relative_to(OUT).parts or f.suffix == ".ttf"]
         bad += [f"{f.relative_to(OUT)} ainda aponta para a arte" for f in files if f.suffix == ".css" and ART_URL.search(f.read_text(encoding="utf-8"))]
     home = str(Path.home()).lower()

@@ -6,13 +6,19 @@ em cache, para um `build.ps1` novo aparecer no próximo F5.
 
 Também responde `/local/squire`: o equipamento do Squire na resposta da conta que o PoB grava neste PC ao importar o
 personagem. Só lê esse arquivo, só devolve essa parte, e só para a página servida daqui (confere Host e Sec-Fetch-Site).
+
+E `POST /local/farm/update`: roda modules/farm/track.py, que busca os preços do momento no poe.ninja. Um de cada vez, e no
+máximo um a cada 10 minutos, por mais abas que peçam.
 """
 import functools
 import http.server
 import json
 import os
 import pathlib
+import subprocess
 import sys
+import threading
+import time
 
 
 POB_FILE = pathlib.Path(os.environ.get("APPDATA", "")) / "Path of Building Community (PoE2)" / "poe_api_response.json"
@@ -30,6 +36,29 @@ def squire():
         return None
 
 
+TRACK = pathlib.Path(__file__).resolve().parent / "modules/farm/track.py"
+tracking = threading.Lock()
+tracked = -1e9
+
+
+def track():
+    """Atualiza os preços da aba Farm. {"ok", "message"}; enquanto outra aba atualiza, espera a dela."""
+    global tracked
+    if not TRACK.exists():
+        return {"ok": False, "message": "sem track.py"}
+    with tracking:
+        if time.monotonic() - tracked < 600:
+            return {"ok": True, "message": "recente"}
+        try:
+            run = subprocess.run([sys.executable, str(TRACK)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return {"ok": False, "message": type(e).__name__}
+        if run.returncode == 0:
+            tracked = time.monotonic()
+        lines = (run.stdout if run.returncode == 0 else run.stderr).strip().splitlines()
+        return {"ok": run.returncode == 0, "message": lines[-1][:200] if lines else ""}
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -39,18 +68,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         ".css": "text/css",
     }
 
-    def do_GET(self):
-        if self.path != "/local/squire":
-            return super().do_GET()
+    def own_page(self):
         port = self.server.server_address[1]
-        if self.headers.get("Host") not in (f"127.0.0.1:{port}", f"localhost:{port}") or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin":
-            return self.send_error(403)
-        body = json.dumps(squire()).encode()
+        return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}") and self.headers.get("Sec-Fetch-Site", "same-origin") == "same-origin"
+
+    def answer(self, value):
+        body = json.dumps(value).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path != "/local/squire":
+            return super().do_GET()
+        return self.answer(squire()) if self.own_page() else self.send_error(403)
+
+    def do_POST(self):
+        if self.path != "/local/farm/update":
+            return self.send_error(404)
+        # O cabeçalho próprio obriga o navegador a pedir licença antes (CORS), e daqui nunca sai: outro site não chama isto.
+        if not self.own_page() or self.headers.get("X-Hideout") != "farm":
+            return self.send_error(403)
+        return self.answer(track())
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

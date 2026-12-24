@@ -1,0 +1,21 @@
+{
+ "24 h": "24 h",
+ "3 dias": "3 days",
+ "7 dias": "7 days",
+ "Cada linha é uma liga, um ponto por dia. Duas ligas são pouca amostra: mostram o que já aconteceu, não o que vai acontecer.": "Each line is a league, one point per day. Two leagues are a small sample: they show what happened, not what will happen.",
+ "Comparar com ligas passadas": "Compare with past leagues",
+ "Dia": "Day",
+ "Esta liga": "This league",
+ "Moeda": "Currency",
+ "O que o gráfico mostra": "What the chart shows",
+ "Quando": "When",
+ "Sem dado para esta moeda.": "No data for this currency.",
+ "Só as mais negociadas": "Only the most traded",
+ "Um ponto por retrato; nos dias sem retrato, um ponto por dia do poe.ninja. O eixo não começa em zero.": "One point per snapshot; on days without one, a daily point from poe.ninja. The axis does not start at zero.",
+ "Valor das moedas": "Currency values",
+ "Ver as {0} moedas": "Show all {0} currencies",
+ "Ver os números": "Show the numbers",
+ "dia {0}": "day {0}",
+ "dia {0} de liga": "league day {0}",
+ "{0} em {1}": "{0} in {1}"
+}

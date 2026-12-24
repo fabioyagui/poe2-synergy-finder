@@ -276,3 +276,5 @@ button.g-socket:hover { background: url(../art/ui/support-empty.webp) center / 1
 .beta { padding: 1px 8px; border: 1px solid #8b6c36; border-radius: 9px; font: 400 13px/1.4 var(--ui); color: var(--gold); vertical-align: 4px; text-shadow: none; }
 .legal a { color: var(--muted); text-underline-offset: 3px; }
 @media (max-width: 760px) { .brand-icon { width: 32px; height: 32px; } }
+/* Com os módulos a barra tem oito abas: em tela média elas estreitam e, se faltar, descem uma linha em vez de alargar a página. */
+@media (min-width: 761px) and (max-width: 1399px) { .views button, .views button:hover { padding-inline: 12px; } .topbar { flex-wrap: wrap; } }
