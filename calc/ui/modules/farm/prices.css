@@ -81,3 +81,7 @@
   .fp-cell-label, .fp-cell-unit { display: inline; }
 }
 .fp-now { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; } .fp-now span { color: var(--warn); } .fp-busy { margin-top: 10px; color: var(--gold); }
+
+.fp-buy { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; }
+.fp-buy a { font-size: 17px; }
+.fp-buy button { font-size: 16px; }

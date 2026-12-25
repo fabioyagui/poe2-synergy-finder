@@ -3,6 +3,7 @@
 import { h, fill } from '../../js/dom.js';
 import { locale } from '../../js/i18n.js';
 import { HERE, translator, style, load, store } from './common.js';
+import { buildQuery, linkOf } from '../../js/trade.js';
 import { drawCoins } from './coins.js';
 
 style('prices.css');
@@ -194,6 +195,18 @@ function verdict(list, rising) {
     d.day, d.day + d.ahead, same, known.length);
 }
 
+/** Onde comprar: a busca do item no trade (compra imediata) e o nome copiado para a busca do Currency Exchange, no jogo. */
+function buy(name) {
+  const link = h('a', { target: '_blank', rel: 'noopener noreferrer', 'aria-label': t('Comprar {0} no trade', name) }, t('Comprar no trade'));
+  linkOf(d.league, buildQuery(null, { type: name, props: [], lines: [] })).then((url) => { link.href = url; });
+  const copy = h('button', { type: 'button', title: t('Para colar na busca do Currency Exchange, no Alva'), onclick: async () => {
+    const ok = await navigator.clipboard.writeText(name).then(() => true, () => false);
+    copy.textContent = ok ? t('Nome copiado') : t('Não deu para copiar');
+    setTimeout(() => { copy.textContent = t('Copiar para o Alva'); }, 1800);
+  } }, t('Copiar para o Alva'));
+  return h('div', { class: 'fp-buy' }, link, copy);
+}
+
 function mover(row, key) {
   const past = history(row.item);
   return h('li', { class: 'fp-mover', tabIndex: -1, dataset: { list: key } },
@@ -204,6 +217,7 @@ function mover(row, key) {
     h('p', { class: 'fp-evidence' },
       h('span', null, t('Antes'), ' ', h('b', null, priced(row.then))), h('span', null, t('Agora'), ' ', h('b', null, priced(row.now))),
       h('span', null, t('Volume'), ' ', h('b', null, `${amount(row.volThen)} → ${amount(row.vol)} div`))),
+    buy(row.item.name),
     d.past.length && d.day != null ? h('div', { class: 'fp-past' }, h('p', null, verdict(past, key === 'up')), past.some((p) => p.a != null || p.b != null) ? h('ul', null, past.map(pastLine)) : null) : null);
 }
 

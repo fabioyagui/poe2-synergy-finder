@@ -7,7 +7,7 @@ Por padrão sai sem nada que dependa de permissão da GGG além dos textos e nú
 - a árvore usa só a arte do pacote que a GGG publica (ui/art-official, de build_official_tree_art.py);
 - sem a lista de filtros do trade: os botões de busca no mercado somem.
 As pastas private/ (as estratégias de farm do autor) só vão com --with-game-art, a cópia privada.
-O conector de IA (modules/ai) nunca vai: ele fala com um programa neste PC.
+O conector de IA (modules/ai) e o Trade local (modules/trade) nunca vão: eles falam com programas neste PC.
 --squire leva o equipamento do Squire do último personagem importado no PoB deste PC, e --build a build que a página abre
 quando está vazia: só para uma cópia privada, e por isso exigem --with-game-art, que o site público nunca usa.
 A pasta é refeita a cada vez; nada é enviado para lugar nenhum.
@@ -55,7 +55,7 @@ def main():
         for f in [source] if source.is_file() else sorted(source.rglob("*")):
             rel = f.relative_to(UI)
             art = "art" in rel.parts
-            if not f.is_file() or rel.parts[:2] == ("modules", "ai") or ((art or "private" in rel.parts) and not args.with_game_art):
+            if not f.is_file() or rel.parts[:2] in (("modules", "ai"), ("modules", "trade")) or ((art or "private" in rel.parts) and not args.with_game_art):
                 continue
             if f.suffix not in KEEP and not (art and f.suffix == ".ttf"):
                 continue
