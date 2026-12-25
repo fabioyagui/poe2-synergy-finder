@@ -715,6 +715,8 @@ if (['http://127.0.0.1:8790', 'http://localhost:8790'].includes(location.origin)
 for (const name of MODULES) {
   try { addView((await import(`../modules/${name}/index.js`)).default); } catch (e) { console.warn(`módulo ${name} fora:`, e); }
 }
+// A faixa de câmbio não é uma aba. Só na página local, que consegue atualizar os preços.
+if (['127.0.0.1', 'localhost'].includes(location.hostname)) import('../modules/exchange/index.js').catch((e) => console.warn('faixa de câmbio fora:', e));
 
 /** A aba que aparece de fato: Companions sem nenhum minion cai em Principais. */
 const shownView = () => (state.resultView === 'minions' && !(state.result?.minions || []).length ? 'main' : state.resultView);
