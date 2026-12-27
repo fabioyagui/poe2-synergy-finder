@@ -36,7 +36,7 @@ ICON_TYPES = {".png": ("image/png", (b"\x89PNG",)), ".webp": ("image/webp", (b"R
 ICON_MAX = 2_000_000
 ICON_TIMEOUT = 15
 # Slots do inventário do PoE 2 na ordem em que o painel os desenha; `Flask` x=0,1 são frascos e x>=2 charms.
-GEAR_SLOTS = ("Weapon", "Offhand", "Weapon2", "Offhand2", "Helm", "BodyArmour", "Gloves", "Boots", "Amulet", "Ring", "Ring2", "Belt")
+GEAR_SLOTS = ("Weapon", "Offhand", "Weapon2", "Offhand2", "Weapon3", "Offhand3", "Helm", "BodyArmour", "Gloves", "Boots", "Amulet", "Ring", "Ring2", "Ring3", "Belt")
 _TAG = re.compile(r"\[([^\]|]*)\|?([^\]]*)\]")
 
 

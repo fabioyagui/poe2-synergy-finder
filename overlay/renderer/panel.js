@@ -1134,9 +1134,9 @@
   // recorte x 28-800, y 118-725): [x, y, largura, altura] em px da captura original; viram % para escalar com a coluna.
   const ART_CROP = [28, 118, 772, 607];
   const DOLL = { Weapon: [96, 153, 130, 262], Offhand: [614, 153, 130, 262], Helm: [355, 134, 130, 137], Amulet: [517, 259, 68, 72], BodyArmour: [355, 283, 130, 199],
-    Ring: [257, 345, 68, 70], Ring2: [517, 345, 68, 70], Gloves: [192, 425, 134, 137], Boots: [517, 425, 134, 137], Belt: [355, 494, 130, 68],
+    Ring: [257, 345, 68, 70], Ring2: [517, 345, 68, 70], Ring3: [257, 259, 68, 70], Gloves: [192, 425, 134, 137], Boots: [517, 425, 134, 137], Belt: [355, 494, 130, 68],
     Flask0: [225, 579, 68, 134], Flask1: [548, 579, 68, 134], Charm0: [318, 611, 67, 69], Charm1: [385, 611, 67, 69], Charm2: [452, 611, 67, 69] };
-  const SLOT_PT = { Weapon: 'arma', Offhand: 'mão 2', Helm: 'elmo', Amulet: 'amul.', BodyArmour: 'peitoral', Ring: 'anel', Ring2: 'anel', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Flask0: 'frasco', Flask1: 'frasco', Charm0: 'charm', Charm1: 'charm', Charm2: 'charm' };
+  const SLOT_PT = { Weapon: 'arma', Offhand: 'mão 2', Helm: 'elmo', Amulet: 'amul.', BodyArmour: 'peitoral', Ring: 'anel 1', Ring2: 'anel 2', Ring3: 'anel 3', Gloves: 'luvas', Boots: 'botas', Belt: 'cinto', Flask0: 'frasco', Flask1: 'frasco', Charm0: 'charm', Charm1: 'charm', Charm2: 'charm' };
   const TWO_HANDED = /Quarterstaff|Crossbow|Two Hand|Staff|Spear/i;
   const rar = (it) => 'r-' + String(it.raridade || 'normal').toLowerCase();
   function dollKey(it) { if (it.tipo === 'flask') return 'Flask' + it.x; if (it.tipo === 'charm') return 'Charm' + (it.x - 2); return it.slot; }
@@ -1151,12 +1151,28 @@
     if ((it.concede || []).length) L.push('Concede: ' + it.concede.map((g) => g.nome).join(', '));
     return L.filter(Boolean).join('\n');
   }
+  // IDs da árvore 1.0. Uma ficha com itens equipados também funciona sem árvore.
+  const UNFURLED_FINGER = 34785, MANIFOLD_MASTER = 50042;
+  const WEAPON_SLOT = /^(Weapon|Offhand)([23])?$/;
+  const RN = ['', 'I', 'II', 'III'];
   function renderDoll(f) {
     const items = f.equipamento || [];
+    const allocated = new Set((f.arvore?.alocados || []).map(Number));
     const byKey = {};
-    // conjuntos II e III (o III vem do Manifold Master): a arma e a mão 2 ocupam os mesmos lugares da grade
+    const filledSets = new Set();
     const ws = st.weaponSet;
-    items.forEach((it) => { let k = dollKey(it); const m = /^(Weapon|Offhand)([23])?$/.exec(k); if (m) { if (Number(m[2] || 1) !== ws) return; k = m[1]; } if (DOLL[k]) byKey[k] = it; });
+    for (const it of items) {
+      let k = dollKey(it);
+      const m = WEAPON_SLOT.exec(k);
+      if (m) {
+        const n = Number(m[2] || 1);
+        filledSets.add(n);
+        if (n !== ws) continue;
+        k = m[1];
+      }
+      if (DOLL[k]) byKey[k] = it;
+    }
+    const thirdLocked = !filledSets.has(3) && !allocated.has(MANIFOLD_MASTER);
     const weapon = byKey.Weapon;
     const twoHanded = weapon && TWO_HANDED.test(weapon.base || '');
     const charms = items.filter((it) => it.tipo === 'charm').length;
@@ -1164,6 +1180,7 @@
     const pct = (v, i) => (100 * (v - (i % 2 ? ART_CROP[1] : ART_CROP[0])) / ART_CROP[2 + (i % 2)]).toFixed(2) + '%';
     for (const [k, [x, y, w, hh]] of Object.entries(DOLL)) {
       const it = byKey[k];
+      if (k === 'Ring3' && !it && !allocated.has(UNFURLED_FINGER)) continue;
       const style = `left:${pct(x, 0)};top:${pct(y, 1)};width:${(100 * w / ART_CROP[2]).toFixed(2)}%;height:${(100 * hh / ART_CROP[3]).toFixed(2)}%`;
       if (it) {
         // encaixes de runa como no jogo: um círculo por encaixe embaixo do item, com a runa dentro ou vazio (vermelho)
@@ -1172,22 +1189,24 @@
         h += `<div class="slot ${rar(it)}${st.selItem === dollKey(it) ? ' sel' : ''}" style="${style}" data-k="${dollKey(it)}" title="${esc(itemTitle(it))}">` +
           (it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : `<span>${esc(it.base || '')}</span>`) +
           socks + (it.corrompido ? '<i class="corr">✗</i>' : '') + '</div>';
+      } else if (ws === 3 && thirdLocked && (k === 'Weapon' || k === 'Offhand')) {
+        h += `<div class="slot off" style="${style}" title="Conjunto III indisponível nesta ficha. Requer Manifold Master."><span>${k === 'Weapon' ? 'III · bloqueado' : 'Manifold Master'}</span></div>`;
       } else if ((k === 'Offhand' && twoHanded) || (k.startsWith('Charm') && Number(k.slice(5)) >= Math.max(1, charms))) {   // o jogo desenha três charms; os que o cinto não libera ficam apagados
         h += `<div class="slot off" style="${style}" title="${k === 'Offhand' ? 'arma de duas mãos: não há mão 2' : 'slots de charm dependem do cinto'}"><span>${k === 'Offhand' ? '2 mãos' : ''}</span></div>`;
       } else {
-        const lbl = ws > 1 && (k === 'Weapon' || k === 'Offhand') ? SLOT_PT[k] + (ws === 3 ? ' III' : ' II') : SLOT_PT[k];
+        const lbl = ws > 1 && (k === 'Weapon' || k === 'Offhand') ? SLOT_PT[k] + ' ' + RN[ws] : SLOT_PT[k];
         h += `<div class="slot empty${w < 100 && hh < 100 ? ' one' : ''}" style="${style}" title="Slot vazio (${lbl}): qualquer item já ajuda (vida e resistência)"><span>${lbl}</span></div>`;
       }
     }
-    const inSet = (n) => items.filter((it) => { const m = /^(Weapon|Offhand)([23])?$/.exec(it.slot || ''); return m && Number(m[2] || 1) === n; });
-    const swap = inSet(2);
-    const sets = inSet(3).length ? [1, 2, 3] : [1, 2];
-    if (!sets.includes(st.weaponSet)) st.weaponSet = 1;
-    const RN = ['', 'I', 'II', 'III'];
     const jewels = items.filter((it) => it.tipo === 'jewel');
     const mini = (it) => `<span class="mini ${rar(it)}" title="${esc(itemTitle(it))}">${it.icon ? `<img src="${esc(iconUrl(it.icon))}" alt="">` : ''}${esc(it.nome || it.base)}</span>`;
     let extra = '';
-    $('wset').innerHTML = sets.map((n) => { const vazio = !inSet(n).length; return `<button data-ws="${n}" class="${st.weaponSet === n ? 'on' : ''}${vazio ? ' none' : ''}" title="${vazio ? 'conjunto ' + RN[n] + ' vazio' : 'ver o conjunto ' + RN[n]}">${RN[n]}</button>`; }).join('');
+    $('wset').innerHTML = [1, 2, 3].map((n) => {
+      const empty = !filledSets.has(n);
+      const title = n === 3 && thirdLocked ? 'Prévia do conjunto III · requer Manifold Master'
+        : 'Ver conjunto ' + RN[n] + (empty ? ' · vazio' : '');
+      return `<button data-ws="${n}" aria-pressed="${ws === n}" class="${ws === n ? 'on' : ''}${empty ? ' none' : ''}" title="${title}">${RN[n]}</button>`;
+    }).join('');
     if (jewels.length) extra += `<span>joias na árvore (${jewels.length}):</span>${jewels.map(mini).join('')}`;
     return `<div class="doll"><img class="bg" src="img/inventario.webp" alt="" draggable="false">${h}</div>${extra ? `<div class="doll-extra">${extra}</div>` : ''}`;
   }
@@ -1327,6 +1346,11 @@
       return;
     }
     const P = { ...(f.personagem || {}) };
+    if (st.dollOwner !== P.nome) {
+      st.dollOwner = P.nome;
+      st.weaponSet = 1;
+      st.selItem = null;
+    }
     if (P.ascendencia === 'None') P.ascendencia = null;   // sem ascensão ainda: o PoB manda o texto "None"
     $('charTag').textContent = F.loading ? 'atualizando…' : (f.cache ? 'última ficha gravada' : 'ficha de agora');
     const mins = f.cache ? f.minutos : Math.max(0, Math.round((Date.now() - (F.at || Date.now())) / 60000));
@@ -1352,7 +1376,16 @@
   window.addEventListener('resize', fitDoll);
   function wireSlots(f) {
     $('charDoll').querySelectorAll('.slot[data-k]').forEach((el) => el.addEventListener('click', () => { st.selItem = st.selItem === el.dataset.k ? null : el.dataset.k; $('charDoll').innerHTML = renderDoll(f); renderItemDetail(f); wireSlots(f); }));
-    $('wset').querySelectorAll('button').forEach((el) => el.addEventListener('click', () => { st.weaponSet = Number(el.dataset.ws); $('charDoll').innerHTML = renderDoll(f); fitDoll(); wireSlots(f); }));
+    $('wset').querySelectorAll('button').forEach((el) => el.addEventListener('click', () => {
+      const next = Number(el.dataset.ws);
+      if (next === st.weaponSet) return;
+      if (WEAPON_SLOT.test(st.selItem)) st.selItem = null;
+      st.weaponSet = next;
+      $('charDoll').innerHTML = renderDoll(f);
+      fitDoll();
+      renderItemDetail(f);
+      wireSlots(f);
+    }));
   }
 
   // ---------- PREVIEW DE ITEM: o item copiado do jogo contra o equipado, medido no PoB (app.js previewItem -> snap.itemPreview) ----------

@@ -249,6 +249,7 @@
     const affLow = affRow ? +((/(\d+)-\d+% increased Physical/.exec(affRow.t) || [])[1] || 0) : 0;
     // "Adds # to # X Damage to Attacks" fora da arma: soma no hit de todo ataque
     const FLAT_SLOTS = { Gloves: 'Gloves', Ring: 'Ring 1', Ring2: 'Ring 2' };
+    if (eq.some((it) => it.slot === 'Ring3')) FLAT_SLOTS.Ring3 = 'Ring 3';
     let gflat = 0, gele = 0; const withFlat = [], perSlot = [];
     eq.forEach((it) => { if (/^(Weapon|Offhand)[23]?$/.test(it.slot || '')) return; let s = 0;
       modsOf(it).forEach((m) => { const x = /^Adds (\d+) to (\d+) (Physical|Fire|Cold|Lightning|Chaos) Damage to Attacks$/i.exec(m); if (!x) return; const v = (+x[1] + +x[2]) / 2; if (/physical/i.test(x[3])) { gflat += v; s += v; } else gele += v; });
@@ -276,7 +277,7 @@
       const missing = Object.keys(FLAT_SLOTS).filter((s) => !withFlat.includes(s));
       const one = perSlot.length ? perSlot.reduce((a, b) => a + b, 0) / perSlot.length : 0;
       if (missing.length && one) { const g = one / (cur.hit + extra);
-        if (g >= 0.04) tips.push({ gain: g, t: `<b>Adds Physical Damage to Attacks</b> is ${Math.round(gflat / (cur.hit + extra) * 100)}% of your hit now (${withFlat.length} of 3 slots). Missing on: <b>${missing.map((s) => FLAT_SLOTS[s]).join(', ')}</b>; each piece like yours (~${one.toFixed(1)} avg) adds about this much. It fades as the weapon grows.` }); }
+        if (g >= 0.04) tips.push({ gain: g, t: `<b>Adds Physical Damage to Attacks</b> is ${Math.round(gflat / (cur.hit + extra) * 100)}% of your hit now (${withFlat.length} of ${Object.keys(FLAT_SLOTS).length} slots). Missing on: <b>${missing.map((s) => FLAT_SLOTS[s]).join(', ')}</b>; each piece like yours (~${one.toFixed(1)} avg) adds about this much. It fades as the weapon grows.` }); }
       else if (!perSlot.length && lv <= 33) tips.push({ gain: 2.5 / (cur.hit + extra), t: `No <b>Adds Physical Damage to Attacks</b> on gloves or rings: early on each one is a visible part of the hit (Iron Ring has it as implicit).` });
     }
     return tips.sort((a, b) => b.gain - a.gain).slice(0, 4);

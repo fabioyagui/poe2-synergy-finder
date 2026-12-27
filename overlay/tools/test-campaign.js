@@ -62,4 +62,30 @@ for (const mode of ['rush', 'pontos', 'completo']) {
     assert.equal(state.steps[locateFromHistory([{ areaId }])]?.area, areaId);
   }
 }
+// O painel usa os IDs da ficha da GGG, inclusive se o cache veio sem árvore.
+const buttons = {};
+const panel = vm.createContext({
+  window: { ROUTE: r, addEventListener() {} },
+  document: { addEventListener() {}, getElementById: id => id === 'wset' ? buttons : null }
+});
+vm.runInContext(read('panel').replace('  wire();\n', '  window.doll = { renderDoll, st };\n')
+  .replace('  wire();\r\n', '  window.doll = { renderDoll, st };\r\n'), panel);
+const { renderDoll, st } = panel.window.doll;
+const doll = (ws, slots, nodes = []) => {
+  st.weaponSet = ws;
+  return renderDoll({ equipamento: slots.map(slot => ({ slot, base: 'Item ' + slot })), arvore: { alocados: nodes } });
+};
+assert.doesNotMatch(doll(1, ['Ring', 'Ring2']), /anel 3|data-k="Ring3"/);
+assert.match(buttons.innerHTML, /data-ws="3"/);
+assert.match(doll(1, [], [34785]), /anel 3/);
+assert.match(doll(3, []), /III · bloqueado/);
+assert.match(doll(3, [], [50042]), /arma III/);
+for (const ws of [1, 2, 3]) {
+  const html = doll(ws, ['Weapon', 'Weapon2', 'Weapon3', 'Offhand3', 'Ring', 'Ring2', 'Ring3']);
+  assert.equal((html.match(/data-k="Ring/g) || []).length, 3);
+  assert.equal((html.match(/data-k="Weapon/g) || []).length, 1);
+  assert.ok(html.includes('data-k="Weapon' + (ws === 1 ? '' : ws) + '"'));
+  assert.equal(html.includes('data-k="Offhand3"'), ws === 3);
+}
+assert.match(doll(3, ['Offhand3']), /data-k="Offhand3"/);
 console.log('Campaign 1.0 OK');

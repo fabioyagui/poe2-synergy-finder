@@ -753,6 +753,15 @@ class GemNumbersPureTests(unittest.TestCase):
 
 
 class ItemPreviewPureTests(unittest.TestCase):
+    def test_extra_ring(self):
+        from src.lab import item_preview
+        normal = {"Ring 1": 3, "Ring 2": 4}
+        rings = {**normal, "Ring 3": 5}
+        self.assertEqual(item_preview.slots_for("Rings", filled=normal, third_ring=True), ["Ring 3"])
+        self.assertEqual(item_preview.slots_for("Rings", filled=rings), list(rings))
+        self.assertEqual(item_preview.slots_for("Rings", "Ring 3", rings), ["Ring 3"])
+        self.assertEqual(item_preview.SLOT_GGG["Ring 3"], "Ring3")
+
     def test_header_and_slots(self):
         from src.lab import item_preview
         h = item_preview.parse_header("Item Class: Rings\nRarity: Magic\nRotund Sapphire Ring\nSapphire Ring\n--------\nItem Level: 9\n--------\n+21 to maximum Life\n")

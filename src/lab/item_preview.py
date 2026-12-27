@@ -2,7 +2,7 @@
 
 Entrada: o texto que o jogo põe na área de transferência com Ctrl+C sobre um item ("Item Class: ...", "Rarity: ...",
 mods um por linha) e o Snapshot do personagem (o XML que a ficha grava na pasta Builds do PoB 2). O item entra no slot
-que a classe dele pede (anel: nos dois anéis, um de cada vez) e o PoB mede antes e depois: as mesmas medidas do juiz
+que a classe dele pede (anel: nos slots disponíveis, um de cada vez) e o PoB mede antes e depois: as mesmas medidas do juiz
 (`diagnose.FIELDS`) e as linhas do Consertar que mudam de estado. Não há nota: cada medida diz se subiu ou desceu.
 
 O PoB conta o item mesmo quando o personagem não tem os atributos; `avisos` diz quando o requisito não fecha.
@@ -14,7 +14,7 @@ import re
 
 from . import diagnose, judge, pob_api, stages
 
-# Classe de item do Ctrl+C do PoE 2 -> slot do PoB. Anel vira os dois slots; o resto é fixo.
+# Classe de item do Ctrl+C do PoE 2 -> slot do PoB. Anel usa os slots disponíveis; o resto é fixo.
 CLASS_SLOT = {
     "Wands": "Weapon 1", "Staves": "Weapon 1", "Quarterstaves": "Weapon 1", "Bows": "Weapon 1", "Crossbows": "Weapon 1",
     "One Hand Maces": "Weapon 1", "Two Hand Maces": "Weapon 1", "Spears": "Weapon 1", "Flails": "Weapon 1", "Sceptres": "Weapon 1",
@@ -27,7 +27,7 @@ CLASS_SLOT = {
 UNSUPPORTED = {"Life Flasks": "frasco", "Mana Flasks": "frasco", "Charms": "charm", "Jewels": "joia", "Flasks": "frasco"}
 # slot do PoB -> inventoryId da API da GGG (o painel acha o item atual na ficha por ele)
 SLOT_GGG = {"Weapon 1": "Weapon", "Weapon 2": "Offhand", "Helmet": "Helm", "Body Armour": "BodyArmour", "Gloves": "Gloves", "Boots": "Boots",
-            "Amulet": "Amulet", "Ring 1": "Ring", "Ring 2": "Ring2", "Belt": "Belt"}
+            "Amulet": "Amulet", "Ring 1": "Ring", "Ring 2": "Ring2", "Ring 3": "Ring3", "Belt": "Belt"}
 # o que o preview mostra, na ordem; todas sobem = melhor (o requisito de atributo vai em `avisos`)
 SHOW = [("CombinedDPS", "DPS da skill principal"), ("Life", "Vida"), ("EnergyShield", "Escudo"), ("TotalEHP", "EHP"), ("Mana", "Mana"),
         ("FireResist", "Res. fogo"), ("ColdResist", "Res. gelo"), ("LightningResist", "Res. raio"), ("ChaosResist", "Res. caos"),
@@ -60,9 +60,9 @@ def parse_header(text: str) -> dict:
     return out
 
 
-def slots_for(item_class: str, slot: str | None = None, filled: dict | None = None) -> list[str]:
+def slots_for(item_class: str, slot: str | None = None, filled: dict | None = None, *, third_ring: bool = False) -> list[str]:
     """`filled`: slot do PoB -> id do item equipado (0 = vazio). Anel: se há anel vazio, o item vai nele (sem trocar nada);
-    com os dois cheios, testa trocar cada um."""
+    com todos cheios, testa trocar cada um."""
     if slot:
         return [slot]
     if item_class in UNSUPPORTED:
@@ -72,8 +72,12 @@ def slots_for(item_class: str, slot: str | None = None, filled: dict | None = No
         raise ValueError(f"classe de item desconhecida: {item_class or '(sem Item Class)'}")
     if s != "Ring":
         return [s]
-    empty = [r for r in ("Ring 1", "Ring 2") if not (filled or {}).get(r)]
-    return empty[:1] if empty else ["Ring 1", "Ring 2"]
+    filled = filled or {}
+    rings = ["Ring 1", "Ring 2"]
+    if third_ring or filled.get("Ring 3"):
+        rings.append("Ring 3")
+    empty = [r for r in rings if not filled.get(r)]
+    return empty[:1] if empty else rings
 
 
 def _delta(before: dict, after: dict) -> list[dict]:
@@ -103,7 +107,9 @@ def preview(text: str, snapshot_xml: str, slot: str | None = None, lab=None, pla
     header = parse_header(text)
     lab = lab or pob_api.judge_lab()
     snap = stages.active_only(snapshot_xml)
-    slots = slots_for(header["classe"], slot, judge.parse_build(snap).get("slots") or {})
+    build = judge.parse_build(snap)
+    # Unfurled Finger libera o terceiro anel mesmo quando o XML omite o slot vazio.
+    slots = slots_for(header["classe"], slot, build.get("slots"), third_ring=34785 in (build.get("nodes") or []))
 
     def measure(xml: str) -> dict:
         if plan_path:
