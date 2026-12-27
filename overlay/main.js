@@ -458,7 +458,7 @@ function createPanel() {
   const b = SCREENSHOT ? { x: 0, y: 0, width: 1920, height: 1080 } : inside ? saved : d.workArea;
   panelWin = new BrowserWindow({
     x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 900, minHeight: 560,
-    frame: false, backgroundColor: '#0e1014', show: false, title: 'PoE2 Rush: painel',
+    frame: false, backgroundColor: '#0a0908', show: false, title: 'PoE2 Rush: painel',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
   });
   panelWin.setMenuBarVisibility(false);
@@ -577,7 +577,7 @@ function guideOpen(info) {
     guideWin = new BrowserWindow({
       x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 260, minHeight: 200,
       frame: false, alwaysOnTop: true, skipTaskbar: true, resizable: true, show: false,
-      backgroundColor: '#15161a', title: 'Layouts · Definitiv Guide',
+      backgroundColor: '#0a0908', title: 'Layouts · Definitiv Guide',
       webPreferences: { preload: path.join(__dirname, 'guide-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false }
     });
     guideWin.setAlwaysOnTop(true, 'screen-saver');

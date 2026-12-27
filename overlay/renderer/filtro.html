@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>PoE2 Rush Overlay: Filtro</title>
+  <link rel="stylesheet" href="hideout-colors.css">
 <style>
 /* Faixa das cores do filtro sobre o jogo (2026-12-20): cola de uma linha no espaço livre do rodapé, com as famílias do
    filtro Fubearly-gold100, cada caixa nas cores exatas da etiqueta do topo da família.
@@ -19,11 +20,11 @@ body.off #wrap { display:none; }
 .c b { display:block; font-size:11.5px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; white-space:nowrap; }
 .c span { display:block; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 /* marca do modo, à direita da faixa: ▴ = ativo (passar o mouse abre a tabela), cadeado = bloqueado */
-#mode { position:absolute; left:100%; bottom:0; margin-left:5px; height:100%; display:flex; align-items:center; font-size:12px; color:#cfcbbf; text-shadow:0 1px 3px #000; white-space:nowrap; }
+#mode { position:absolute; left:100%; bottom:0; margin-left:5px; height:100%; display:flex; align-items:center; font-size:12px; color:var(--soft); text-shadow:0 1px 3px #000; white-space:nowrap; }
 /* painel do manual: uma seção por família, cada linha = etiqueta nas cores reais do filtro + o que significa */
 #det { display:none; position:absolute; bottom:100%; left:0; width:100%; padding-bottom:5px; }
 body.det #det, body.hov #det { display:block; }
-#det .pn { background:rgba(14,14,18,0.96); border:1px solid rgba(215,182,92,0.45); box-shadow:0 6px 22px rgba(0,0,0,0.65); padding:8px 12px 6px; color:#e7e4dc; }
+#det .pn { background:rgb(var(--overlay-ink) / 0.96); border:1px solid var(--accent-line); box-shadow:0 6px 22px rgba(0,0,0,0.65); padding:8px 12px 6px; color:var(--fg); }
 /* fixo (Ctrl+Alt+D): o manual inteiro em duas colunas; ao passar o mouse: só as seções da família da caixa, lado a lado */
 body.det #det .pn { columns:2; column-gap:14px; }
 body.hov:not(.det) #det .pn { display:flex; gap:16px; align-items:flex-start; }
@@ -31,17 +32,17 @@ body.hov:not(.det) #det section { display:none; flex:1 1 0; min-width:0; margin-
 body.hov:not(.det) #det section.show { display:block; }
 body.hov:not(.det) #det .ft { display:none; }
 #det section { break-inside:avoid; margin-bottom:7px; }
-#det h3 { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#d7b65c; border-bottom:1px solid rgba(215,182,92,0.3); padding-bottom:2px; margin-bottom:3px; }
+#det h3 { font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gold); border-bottom:1px solid var(--border); padding-bottom:2px; margin-bottom:3px; }
 #det .r { display:flex; align-items:center; gap:8px; padding:2px 0; }
 #det .tag { flex:0 0 auto; font:500 12.5px/1 Georgia,"Times New Roman",serif; font-variant:small-caps; letter-spacing:0.3px; padding:3px 7px; border:2px solid; white-space:nowrap; }
 /* veredito de cada linha: sempre / pegar / talvez / deixar (leitura nossa do destaque que o filtro dá) */
 #det .v { flex:0 0 46px; font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; text-align:center; padding:2px 0; border-radius:9px; }
 #det .vs { background:#e5352b; color:#fff; } #det .vp { background:#3fbf5f; color:#06210d; } #det .vt { background:transparent; color:#e6c84a; box-shadow:inset 0 0 0 1px #e6c84a; } #det .vd { background:transparent; color:#8d8a82; box-shadow:inset 0 0 0 1px #5a5853; }
-#det i { font-style:normal; font-size:11px; line-height:1.2; color:#cfcbbf; }
-#det .ft { background:rgba(14,14,18,0.96); border:1px solid rgba(215,182,92,0.45); border-top:0; padding:3px 12px; font-size:10.5px; color:#9a978d; }
+#det i { font-style:normal; font-size:11px; line-height:1.2; color:var(--soft); }
+#det .ft { background:rgb(var(--overlay-ink) / 0.96); border:1px solid var(--accent-line); border-top:0; padding:3px 12px; font-size:10.5px; color:var(--muted); }
 /* ajuste aberto no painel: moldura tracejada e as medidas em cima da faixa */
-body.aj #wrap { outline:2px dashed #7fd0ff; outline-offset:3px; }
-.hint { position:absolute; left:0; bottom:100%; margin-bottom:7px; font:11px Consolas,monospace; color:#0b1320; background:#7fd0ff; padding:1px 6px; display:none; white-space:nowrap; }
+body.aj #wrap { outline:2px dashed var(--gold2); outline-offset:3px; }
+.hint { position:absolute; left:0; bottom:100%; margin-bottom:7px; font:11px Consolas,monospace; color:var(--bg); background:var(--gold2); padding:1px 6px; display:none; white-space:nowrap; }
 body.aj .hint { display:block; }
 body.aj #det { display:none; }
 </style>

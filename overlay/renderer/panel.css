@@ -1,31 +1,17 @@
 /* Painel do 2º monitor (v3, 2026-12-05): três colunas e a regex embaixo. Esquerda: ZONA (dourado), AGORA (claro),
- * BÚSSOLA (azul). Centro: PERSONAGEM (marfim): a ficha como o jogo mostra (inventário em células, ícones da GGG, gems).
- * Direita: URGENTE (vermelho), GEARING (verde), REFERÊNCIA (cinza, dobrada). Três tamanhos de fonte: grande (o passo,
+ * BÚSSOLA (ouro). Centro: PERSONAGEM (marfim): a ficha como o jogo mostra (inventário em células, ícones da GGG, gems).
+ * Direita: URGENTE (vermelho), GEARING (ouro), REFERÊNCIA (cinza, dobrada). Três tamanhos de fonte: grande (o passo,
  * a saída, os números da ficha), médio (texto corrente), pequeno (cinza, só quando se procura). A cor diz o assunto,
  * nunca enfeita. */
 :root {
-  --bg: #14121c;    /* fundo ameixa escuro, pouco saturado (pedido do autor, 2026-12-05: 'algo com purple' no lugar do chumbo; o roxo vivo ficou ruim) */
-  --bg2: #1e1b2a;
-  --bg3: #2a263a;
-  --fg: #e8e4d8;
-  --soft: #cfcbbf;
-  --muted: #9a978d;
-  --gold: #d7b65c;
-  --gold2: #f1d58a;
-  --red: #e0584f;
-  --green: #6fcf7a;
-  --blue: #6fb3e0;
-  --purple: #b48ce0;
-  --border: rgba(215, 182, 92, 0.35);
-  --line: rgba(255, 255, 255, 0.09);
   /* cores dos assuntos */
   --zona: var(--gold);
-  --agora: #f1ecdc;
-  --gear: #7fc48a;
+  --agora: #fff6dc;
+  --gear: var(--gold);
   --ref: #8b8778;
-  --buss: #6fb3e0;
-  --char: #e9dcc0;
-  --urg: #e0584f;
+  --buss: var(--gold2);
+  --char: #ecd6a2;
+  --urg: var(--red);
   --cell: 42px;
   font-size: 15px;
 }
@@ -76,8 +62,8 @@ button.icon.small { padding: 1px 6px; font-size: 0.85rem; }
 button.danger:hover { border-color: var(--red); color: var(--red); }
 button.link { background: none; border: none; color: var(--muted); padding: 0; }
 button.link:hover { color: var(--gold2); }
-button.lnk { background: none; border: none; color: var(--blue); padding: 0; font-size: 0.84rem; white-space: nowrap; }
-button.lnk:hover { color: #dff3ff; text-decoration: underline; }
+button.lnk { background: none; border: none; color: var(--gold2); padding: 0; font-size: 0.84rem; white-space: nowrap; }
+button.lnk:hover { color: var(--gold2); text-decoration: underline; }
 button.copy { background: rgba(215,182,92,0.12); border-color: var(--border); color: var(--gold2); font-size: 0.82rem; padding: 2px 8px; margin-right: 6px; }
 button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 700; }
 
@@ -115,7 +101,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .gd-gn .muted { font-weight: 400; font-size: 0.82rem; }
 .gd-gn .gd-when { margin-left: 6px; margin-right: 0; }
 .gd-sups { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.gd-sup { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 2px; border-radius: 6px; background: rgba(111,179,224,0.16); color: #dff3ff; font-size: 0.8rem; border: 1px solid rgba(111,179,224,0.25); }
+.gd-sup { display: inline-flex; align-items: center; gap: 5px; padding: 1px 7px 1px 2px; border-radius: 6px; background: var(--gem-bg); color: var(--gem-text); font-size: 0.8rem; border: 1px solid var(--gem-border); }
 .gd-sup .si { width: 24px; height: 24px; object-fit: contain; border-radius: 4px; background: rgba(0,0,0,0.35); }
 .gd-sup.miss { border-color: rgba(224,88,79,0.7); color: var(--red); background: rgba(224,88,79,0.08); }
 .gd-sup .ord, .gd-ord-row .ord { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--gold, #d8b45a); color: #1a1408; font-weight: 700; font-size: 0.72rem; padding: 0 4px; }
@@ -197,12 +183,12 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 /* ---- ZONA: onde estou ---- */
 .zone-name { font-size: 1.55rem; font-weight: 700; color: var(--gold2); line-height: 1.15; margin-top: 6px; }
 .meta { font-size: 0.86rem; color: var(--muted); margin-top: 3px; }
-.meta .back { color: var(--blue); }
+.meta .back { color: var(--gold2); }
 .blk { margin-top: 10px; }
 .exit { font-size: 1.65rem; font-weight: 700; color: var(--zona); line-height: 1.2; margin-top: 4px; }
 .exit small { font-size: 0.9rem; color: var(--muted); font-weight: 400; margin-left: 8px; white-space: nowrap; }
 .exit small b { color: var(--gold2); }
-.exit .nx-act { font-size: 0.78rem; color: var(--blue); margin-left: 6px; font-weight: 600; }
+.exit .nx-act { font-size: 0.78rem; color: var(--gold2); margin-left: 6px; font-weight: 600; }
 .sp { color: var(--gold2); font-weight: 700; font-size: 0.78rem; margin-left: 4px; }
 
 #actMap { display: block; width: 100%; height: auto; margin-top: 8px; }
@@ -212,15 +198,15 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 #actMap .am-edge.go { stroke: var(--gold); stroke-width: calc(3.5px * var(--k)); }
 #actMap .am-edge.jump { stroke: var(--gold); stroke-width: calc(2px * var(--k)); opacity: 0.75; }
 #actMap .am-node { cursor: pointer; }
-#actMap .am-pin { fill: #2a2f39; stroke: rgba(232,228,216,0.55); stroke-width: calc(1.4px * var(--k)); }
+#actMap .am-pin { fill: var(--bg3); stroke: rgba(232,228,216,0.55); stroke-width: calc(1.4px * var(--k)); }
 #actMap .am-pin.wp { fill: #3b8fd6; stroke: #bfe3ff; }
 #actMap .am-node text { fill: var(--soft); font-size: calc(10.5px * var(--k)); text-anchor: middle; paint-order: stroke; stroke: rgba(10,12,16,0.9); stroke-width: calc(2.6px * var(--k)); }
 #actMap .am-node.off { opacity: 0.45; }
 #actMap .am-node.seen .am-pin { stroke: var(--green); stroke-width: calc(2px * var(--k)); }
 #actMap .am-node.town .am-pin { fill: rgba(111,179,224,0.45); stroke: #bfe3ff; }
 #actMap .am-ring { fill: none; stroke-width: calc(2.4px * var(--k)); }
-#actMap .am-node.nxt .am-ring { stroke: var(--blue); stroke-dasharray: 4 3; }
-#actMap .am-node.nxt text { fill: #dff3ff; font-weight: 700; }
+#actMap .am-node.nxt .am-ring { stroke: var(--gold2); stroke-dasharray: 4 3; }
+#actMap .am-node.nxt text { fill: var(--gold2); font-weight: 700; }
 #actMap .am-node.cur .am-ring { stroke: var(--gold); fill: rgba(215,182,92,0.28); }
 #actMap .am-node.cur .am-pin { fill: var(--gold); stroke: #fff3c4; }
 #actMap .am-node.cur text { fill: var(--gold2); font-weight: 700; }
@@ -230,10 +216,10 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .am-legend { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-top: 6px; font-size: 0.74rem; color: var(--muted); }
 .am-k { padding: 0 6px; border-radius: 4px; border: 1px solid rgba(232,228,216,0.28); color: var(--soft); }
 .am-k.cur { background: var(--gold); color: #1b1b1b; border-color: #fff3c4; font-weight: 700; }
-.am-k.nxt { border: 1.5px dashed var(--blue); color: #dff3ff; }
+.am-k.nxt { border: 1.5px dashed var(--gold2); color: var(--gold2); }
 .am-k.seen { border-color: rgba(111,207,122,0.7); }
 .am-k.off { opacity: 0.5; }
-.am-wp { color: var(--blue); }
+.am-wp { color: var(--gold2); }
 
 .skips { margin: 6px 0 0; padding-left: 1.1rem; font-size: 0.84rem; color: var(--soft); line-height: 1.4; }
 .skips li { margin: 2px 0; }
@@ -262,7 +248,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .keys kbd { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; font-family: Consolas, "Cascadia Mono", monospace; color: var(--soft); font-size: 0.8rem; }
 .badge { display: inline-block; min-width: 1.5rem; text-align: center; padding: 0 5px; border-radius: 5px; font-size: 0.8rem; background: rgba(255,255,255,0.1); margin-right: 4px; vertical-align: middle; }
 .badge.k-boss { color: #fff; background: rgba(224, 88, 79, 0.7); }
-.badge.k-town { color: #1b1b1b; background: var(--blue); }
+.badge.k-town { color: #1b1b1b; background: var(--gold2); }
 .badge.k-quest { color: #1b1b1b; background: var(--gold); }
 .badge.k-tip { color: #1b1b1b; background: var(--green); }
 .badge.k-trial { color: #fff; background: var(--purple); }
@@ -271,7 +257,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 /* ---- BÚSSOLA ---- */
 .rule { font-size: 1.05rem; color: var(--soft); line-height: 1.45; margin: 8px 0 2px; }
 .rule.muted { color: var(--muted); font-size: 0.92rem; }
-.rule b { color: #dff3ff; }
+.rule b { color: var(--gold2); }
 .links { display: flex; gap: 10px; flex-wrap: wrap; }
 .links button.lnk.on { color: var(--gold2); }
 
@@ -289,7 +275,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .bd-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
 .it-line { font-size: 0.88rem; color: var(--soft); line-height: 1.4; margin: 3px 0; }
 .it-line.small { font-size: 0.8rem; }
-.gem { display: inline-block; padding: 0 6px; border-radius: 4px; background: rgba(111,179,224,0.18); color: #dff3ff; font-size: 0.82rem; margin: 1px 0; }
+.gem { display: inline-block; padding: 0 6px; border-radius: 4px; background: var(--gem-bg); color: var(--gem-text); font-size: 0.82rem; margin: 1px 0; }
 .gem.new { background: rgba(111,207,122,0.25); color: #d9ffde; font-weight: 600; }
 .gem.locked { opacity: 0.5; }
 .regex { display: block; font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.8rem; color: var(--gold2); word-break: break-all; margin-top: 3px; -webkit-user-select: text; user-select: text; }
@@ -310,12 +296,12 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .fx-row { margin-top: 6px; padding: 6px 9px; border-radius: 7px; background: rgba(255,255,255,0.04); border-left: 3px solid var(--muted); }
 .fx-row.fx-longe { border-left-color: var(--red); }
 .fx-row.fx-medio { border-left-color: var(--gold); }
-.fx-row.fx-perto { border-left-color: var(--blue); }
+.fx-row.fx-perto { border-left-color: var(--gold2); }
 .fx-top { display: flex; align-items: baseline; gap: 6px; font-size: 0.9rem; }
 .fx-chip { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,0.08); color: var(--soft); }
 .fx-longe .fx-chip { background: var(--red); color: #1b1b1b; }
 .fx-medio .fx-chip { background: var(--gold); color: #1b1b1b; }
-.fx-perto .fx-chip { background: var(--blue); color: #1b1b1b; }
+.fx-perto .fx-chip { background: var(--gold2); color: #1b1b1b; }
 .fx-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fx-bar { height: 4px; margin: 4px 0 3px; border-radius: 2px; background: rgba(255,255,255,0.08); overflow: hidden; }
 .fx-bar i { display: block; height: 100%; background: var(--green); }
@@ -448,7 +434,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .slot.sel { outline: 2px solid var(--gold); outline-offset: 1px; }
 /* encaixes de runa como no jogo: círculos de ~70% da célula no meio do item, lado a lado quando há mais de um */
 .slot .socks { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 6%; pointer-events: none; }
-.slot .sk { width: calc(var(--cell) * 0.7); height: calc(var(--cell) * 0.7); max-width: 44%; max-height: 80%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #c9a86a; background: radial-gradient(circle, rgba(20,30,50,0.9) 55%, rgba(0,0,0,0.85)); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 6px rgba(0,0,0,0.9), inset 0 0 6px rgba(120,160,255,0.35); }
+.slot .sk { width: calc(var(--cell) * 0.7); height: calc(var(--cell) * 0.7); max-width: 44%; max-height: 80%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #c9a86a; background: radial-gradient(circle, rgb(var(--overlay-ink) / 90%) 55%, rgba(0,0,0,0.85)); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 0 6px rgba(0,0,0,0.9), inset 0 0 6px var(--accent-line); }
 .slot .sk img { width: 88%; height: 88%; object-fit: contain; }
 .slot.one .sk, .slot[data-k=Amulet] .sk, .slot[data-k^=Ring] .sk, .slot[data-k^=Charm] .sk { max-width: 70%; }
 .slot .sk.open { border-style: dashed; border-color: var(--red); background: rgba(224,88,79,0.25); }
@@ -488,7 +474,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .item-detail .bs { color: var(--muted); font-size: 0.8rem; }
 .item-detail .imp { color: #8888ff; }
 .item-detail .ench { color: #b4b4ff; }
-.item-detail .rune { color: #dff3ff; }
+.item-detail .rune { color: var(--gold2); }
 .item-detail hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 
 /* gems */
@@ -554,7 +540,7 @@ button.copy.big { font-size: 1rem; padding: 6px 14px; margin: 0; font-weight: 70
 .card[class*="c-"] .kicker { color: var(--muted); }
 
 /* 1 · Fazer agora: o único cartão com fundo mais claro e borda dourada */
-#nowCard { background: #272338; border: 1px solid rgba(215, 182, 92, 0.5); box-shadow: 0 0 0 1px rgba(0,0,0,0.25), 0 6px 18px rgba(0,0,0,0.25); padding: 12px 15px; }
+#nowCard { background: var(--overlay-heading); border: 1px solid rgba(215, 182, 92, 0.5); box-shadow: 0 0 0 1px rgba(0,0,0,0.25), 0 6px 18px rgba(0,0,0,0.25); padding: 12px 15px; }
 .here-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .here-line .tag { font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); }
 #nowCard .zone-name { font-size: 1.05rem; margin-top: 0; color: var(--gold2); }

@@ -1,0 +1,27 @@
+/* Paleta de calc/ui/css/app.css para as janelas locais, inclusive sem o servidor do Hideout.
+   A transparência é só da superfície. O resto da janela continua transparente sobre o jogo. */
+:root {
+  --bg: #0a0908;
+  --bg2: #12100e;
+  --bg3: #1f1b16;
+  --fg: #f0e7d3;
+  --text: var(--fg);
+  --soft: #ddd0b4;
+  --muted: #c9ba98;
+  --gold: #dfb868;
+  --gold2: #fbe7b0;
+  --gold-soft: #2b2113;
+  --red: #ec7b6f;
+  --green: #8fce86;
+  --ok: var(--green);
+  --purple: #d272cf;
+  --border: #5a4a34;
+  --line: rgb(90 74 52 / 55%);
+  --accent-line: #8b6c36;
+  --overlay-ink: 10 9 8;
+  --overlay-heading: linear-gradient(#2b2113, #12100e);
+  --overlay-panel: linear-gradient(rgb(31 27 22 / 96%), rgb(var(--overlay-ink) / 94%));
+  --gem-bg: rgb(27 162 155 / 14%);
+  --gem-text: #7fded6;
+  --gem-border: #1b6f69;
+}
