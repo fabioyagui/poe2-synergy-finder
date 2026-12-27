@@ -1,0 +1,139 @@
+{
+ "aviso": "Campanha adaptada pelo Finder com árvore para 8 pontos de ascendência. O guia de Dreamcore começa nos mapas. Os níveis de skills de itens são referências.",
+ "atos": {
+  "1": {
+   "jogar": "Ataque de longe com Explosive Spear. Use Arctic Armour quando houver Spirit livre.",
+   "passos": [
+    {
+     "area": "G1_1",
+     "t": "Comece com uma lança e procure dano elemental. Priorize vida e botas com velocidade."
+    },
+    {
+     "lvl": 15,
+     "t": "Separe Radiant Grief e Candlemaker. Confira o requisito de nível de cada peça antes de trocar."
+    }
+   ]
+  },
+  "2": {
+   "jogar": "Aproxime-se para aplicar Ignite com Radiance. Canalize Candlemaker’s Incinerate nas janelas seguras dos chefes.",
+   "passos": [
+    {
+     "lvl": 16,
+     "t": "Com Radiant Grief equipado, confira Radiance na tela de skills. O nível vem do capacete. Candlemaker concede Incinerate."
+    },
+    {
+     "se": "Ascendência",
+     "t": "Compre Unfurled Finger para o terceiro anel e depois Mystic Attunement. Use os pontos disponíveis, mesmo que ainda faltem provas."
+    },
+    {
+     "lvl": 30,
+     "t": "Use um anel com vida e as resistências que faltam. The Sentry pode sustentar Ignite. Varinha e escudo são uma alternativa para jogar com mais defesa."
+    }
+   ]
+  },
+  "3": {
+   "jogar": "Use Elemental Weakness nos raros e chefes. Passe perto dos grupos e continue andando depois de aplicar Ignite.",
+   "passos": [
+    {
+     "lvl": 32,
+     "t": "Compare o nível da área com o seu. Se estiver vários níveis atrás, volte a uma zona onde consegue eliminar os grupos com segurança."
+    },
+    {
+     "se": "Suportes",
+     "t": "Use os graus disponíveis de Ignite, Searing Flame e Magnified Area. Melhore os dois primeiros pelo Ignite e o terceiro para cobrir mais área."
+    },
+    {
+     "lvl": 42,
+     "t": "Se o fogo estiver muito acima de 75%, troque um Ruby Ring raro por Sapphire Ring com vida, frio, raio e Light Radius. Confira o limite de fogo depois da troca."
+    },
+    {
+     "se": "Oito pontos",
+     "t": "As the Whispers Demand concede Ritual Sacrifice. Guarde essa habilidade para o desbloqueio nos mapas. Ela sozinha ainda não ativa Queen’s Procession."
+    }
+   ]
+  },
+  "4": {
+   "jogar": "Continue com Radiance. Antes de sacrificar defesa por Light Radius, teste se consegue sobreviver a um golpe de chefe.",
+   "passos": [
+    {
+     "area": "G4_town",
+     "t": "Revise vida e resistências em Kingsmarch. Compare o nível de Radiance ao trocar de Radiant Grief."
+    },
+    {
+     "area": "G4_4_2",
+     "t": "Confira os pontos de Yama. Escolha o bônus elemental para a resistência mais baixa."
+    },
+    {
+     "lvl": 53,
+     "t": "Separe Gloomform e Nightscale. Confira o nível real de Shadow Illusion e Siren’s Scales. Ainda mantenha o equipamento de fogo."
+    }
+   ]
+  },
+  "5": {
+   "jogar": "Faça os desvios de pontos e Spirit antes de sair de Oriath. Mantenha Radiance até a transição funcionar.",
+   "passos": [
+    {
+     "se": "Se faltar resistência",
+     "t": "Teste um Sapphire Ring com 50% de frio no total, 30% de raio, 60 de vida e 15% de Light Radius. Veja o nível exigido e confira as resistências no jogo."
+    },
+    {
+     "area": "G5_3_1",
+     "t": "Destrua os ninhos, volte a Elwynian e use o Mysterious Vial para 5% de vida máxima."
+    },
+    {
+     "area": "G5_6",
+     "t": "Conclua Dear Veronica pelos dois pontos."
+    },
+    {
+     "area": "G5_8_2",
+     "t": "Use o Gemcrust Skull para obter 40 de Spirit. Confira o total livre com as reservas ativas."
+    },
+    {
+     "area": "G5_4",
+     "t": "Vença Armando e confira os outros dois pontos."
+    }
+   ]
+  },
+  "6": {
+   "jogar": "Termine com Radiance. Faça a troca completa só quando tiver a habilidade de corrida e as defesas prontas. Abra o guia de Dreamcore para a árvore final.",
+   "passos": [
+    {
+     "area": "G6_1",
+     "t": "Resgate os três aliados em qualquer ordem e abra os casulos antes de procurar Oriana."
+    },
+    {
+     "area": "G6_5",
+     "t": "Confira os pontos de Oriana e complete as resistências antes da Besta."
+    },
+    {
+     "area": "G_Endgame_Town",
+     "t": "Fale com Doryani. Nos mapas, derrote Bodach na missão de Ritual e aloque Mysterious Rites no Atlas de Ritual."
+    },
+    {
+     "se": "Queen’s Ritual",
+     "t": "Mate a Queen of the Mists no altar. Use Ritual Sacrifice no cadáver e aloque Devotion to the King. Confira se Queen’s Procession apareceu nas skills."
+    },
+    {
+     "se": "Teste da troca",
+     "t": "Ative Shadow Illusion de Gloomform, Siren’s Scales de Nightscale e Queen’s Procession. Comece com uma maça de alto dano por golpe e corra perto de inimigos."
+    },
+    {
+     "se": "Defesa",
+     "t": "Ligue Physical Mastery a Siren’s Scales. Para Queen’s Procession 23 e Scales 20, Dreamcore recomenda cerca de 2.100 de armadura. Confira mana e acúmulo de stun antes de acelerar os pulsos."
+    },
+    {
+     "se": "Orçamento",
+     "t": "Ao comparar armas, confira o nível de Queen’s Procession. No nível 20 o golpe em você chega a 118 de dano físico, no 23 chega a 141. Se ainda acumula stun, evite subir a skill antes de corrigir a defesa."
+    },
+    {
+     "se": "Melhoria de dano",
+     "t": "Compare Gloomform com Shadow Illusion 19 e 20. A explosão passa de 1189% para 1268% do dano base, ganho de 6,6% por acerto com o resto igual."
+    },
+    {
+     "se": "Depois do teste",
+     "t": "Queen’s Procession usa Cooldown Recovery II e Magnified Area II. Em Shadow Illusion priorize Vorana’s Siege, Embitter, Cold Attunement, Elemental Armament II e Brittle Armour. Confira os requisitos antes de redistribuir a árvore."
+    }
+   ]
+  }
+ }
+}

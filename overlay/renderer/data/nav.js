@@ -2,7 +2,7 @@
  * Fontes: guia de campanha em vídeo do Angormus (youtube.com/watch?v=tm2qTidRc2E, transcrição automática, lida em
  * 2026-12-02: nomes e direções podem ter erro), coaching do GuyThatDies ao Fubgun (youtube.com/watch?v=CWXpG8alTBI,
  * 0.5.x, transcrição local lida em 2026-12-04; nomes de zonas inferidos) e, onde o vídeo não fala da zona, as dicas de tools/rota/*.json
- * (Campaign Codex, Mobalytics, Maxroll, poe2wiki; datas em route.js -> sources). Interlúdios: só as dicas antigas.
+ * (Campaign Codex, Mobalytics, Maxroll, poe2wiki; datas em route.js -> sources).
  * A ORDEM e o que é opcional vêm da rota do overlay (route.js). NADA aqui foi conferido no jogo.
  * Cada zona é uma lista ORDENADA de marcos. Cada marco é uma coisa que se FAZ ou se ALCANÇA, com verbo:
  *   t = "Mate X: pista de onde fica" (até 56 caracteres) · d = direção · o = 1 opcional (o Rush pula),
@@ -442,35 +442,18 @@ window.NAV = {
     { d: 'OPP', t: 'Volte se achar checkpoint no meio: é o caminho errado' },
     { d: 'BOSS', t: 'Mate Tavakai: boss final do Ato 4' }
   ],
-  // ---------------- Interlúdios (fontes fracas em layout: poucos marcos; o vídeo não cobre) ----------------
-  P2_1: [   // The Khari Crossing
-    { d: 'N', t: 'Suba a Skullmaw Stairway: siga para o norte', o: 2 },
-    { d: 'HERE', t: "Use o Molten One's Gift: shrine no fim da escadaria", o: 2 },
-    { d: 'BOSS', t: 'Mate Akthi e Anundr: depois fale com Risu', o: 2 },
-    { d: 'WP', t: 'Pegue os waypoints de Pools of Khatal e Galai Gates' },
-    { d: 'FIND', t: 'Saia para Pools of Khatal' }
+  G5_3_1: [
+    { d: 'BOSS', t: 'Vença o Vermin Lord' },
+    { d: 'FIND', t: 'Destrua os ninhos e volte a Elwynian pelo frasco de vida' }
   ],
-  P2_3: [   // Sel Khari Sanctuary 
-    { d: 'FIND', t: 'Pegue 2 Baryas na zona', o: 2 },
-    { d: 'LR', t: 'Encaixe as Baryas: soquetes à esquerda e à direita', o: 2 },
-    { d: 'BOSS', t: 'Mate Elzarah, the Cobra Lord' },
-    { d: 'HERE', t: 'Fale com Sekhema Asala' }
+  G5_5: [
+    { d: 'FIND', t: 'Grand Arena para os pontos de Thrax ou Eternal Pantheon para avançar' }
   ],
-  P2_6: [   // Qimah
-    { d: 'FIND', t: 'Fale com Jado: no local da cerimônia' },
-    { d: 'LOOP', t: 'Ative os Seven Pillars: nicho escondido na borda', o: 2 },
-    { d: 'FIND', t: 'Saia para Qimah Reservoir' }
+  G5_8_1: [
+    { d: 'FIND', t: 'Blighted Crypt para +40 Spirit ou Gardens of Cecilia para avançar' }
   ],
-  P3_3: [   // Glacial Tarn
-    { d: 'BOSS', t: 'Mate Rakkar: guarda a subida para Kriar Peaks' },
-    { d: 'FIND', t: 'Entre nas Howling Caves: zona lateral' }
-  ],
-  P1_4: [   // Holten
-    { d: 'FIND', t: 'Fale com Soul of the Ferryman: siga o rio até o centro', o: 2 },
-    { d: 'BOSS', t: 'Mate Sigbert of the Sullied Oath', o: 1 },
-    { d: 'BOSS', t: 'Mate Godwin of the Shattered Creed', o: 1 },
-    { d: 'FIND', t: 'Ache a entrada de Holten Estate' },
-    { d: 'FIND', t: 'Saia para Wolvenhold' }
+  G6_1: [
+    { d: 'FIND', t: 'Entre nos sonhos de Doryani, Asala e Tavakai, depois no de Oriana' }
   ]
 };
 // zonas com duas versões do mesmo mapa
@@ -536,7 +519,6 @@ window.NAV_NOTE = {
   G4_10: '3 seções; a do meio se atravessa em linha reta. Se perdido, abrace uma parede até o boss',
   G4_11_1a: 'Mecânica da liga costuma ficar no anel externo',
   G4_11_2: 'Viu um checkpoint no meio: ande na direção oposta a ele. Tavakai: as fases não têm a redução de dano do spawn, ataque na hora',
-  P2_1: 'Hub sem waypoint: liga Bazaar, Pools of Khatal e Galai Gates',
   G3_9: 'Zona opcional: o Rush pula.',
   G4_4_3: 'Zona opcional: o Rush pula.',
   G2_9_2: 'A zona fica em baixo à direita; em todo 50-50 vá pelo lado do checkpoint e volte ao meio',

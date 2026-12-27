@@ -46,7 +46,9 @@
     const f = MODE_FILTER[mode];
     state.steps = state.all.filter((s) => (!s.modes || s.modes.includes(mode)) && f(s));
     const saved = state.cfg.progress && state.cfg.progress.stepId;
-    let i = state.steps.findIndex((s) => s.id === saved);
+    // Os antigos passos i-XX não têm equivalente direto em Oriath.
+    let i = /^i-\d+$/.test(saved) ? state.steps.findIndex((s) => s.act === 5)
+      : state.steps.findIndex((s) => s.id === saved);
     if (i < 0 && saved) {
       // saved step hidden in this mode: go to the nearest following visible step
       const allIdx = state.all.findIndex((s) => s.id === saved);
@@ -104,7 +106,16 @@
 
   // Decide which visible step a zone event should jump to.
   function findTarget(ev) {
+    // Os sonhos podem ser visitados fora de ordem, sempre voltando à mesma zona.
+    if (ev.areaId === 'G6_1' || /^G6_[234]$/.test(ev.areaId)) {
+      return state.steps.findIndex((s) => s.area === ev.areaId);
+    }
     const isTown = TOWNS.has(ev.areaId);
+    // A chegada ao Ato 6 ou ao refúgio identifica a etapa mesmo com progresso antigo.
+    if (isTown && R.actStart[ev.areaId] >= 6 && state.steps[state.idx].act < R.actStart[ev.areaId]) {
+      const arrival = state.steps.findIndex((s) => s.area === ev.areaId);
+      if (arrival >= 0) return arrival;
+    }
     const n = state.steps.length;
     // forward search
     const forwardLimit = isTown ? Math.min(n, state.idx + 8) : n;
@@ -131,6 +142,10 @@
   }
 
   // ---------- log events ----------
+  // A mesma recompensa emite duas linhas, uma de passiva e outra de conjunto de arma.
+  function passivePoints(ev) {
+    return ev.type === 'points' && !ev.weaponSet ? ev.n || 0 : 0;
+  }
   function onLog(ev) {
     if (ev.type === 'replay') { replay(ev.events || []); return; }
     if (ev.type === 'status') {
@@ -141,7 +156,7 @@
     }
     if (ev.type === 'points') {
       if (!ev.replay) showToast(ev.weaponSet ? `+${ev.n} ponto(s) de passiva de conjunto de arma` : `+${ev.n} ponto(s) de passiva`);
-      state.points += ev.n || 0;
+      state.points += passivePoints(ev);
       syncPanel();
       return;
     }
@@ -165,6 +180,8 @@
       state.lastZone = ev.name;
       if (ev.areaId) state.lastArea = ev.areaId;
       if (ev.areaId === START_AREA && isNewRun()) {
+        state.points = 0;
+        state.visited.clear();
         state.cfg.timer = { startedAt: null, splits: {} };
         showToast('Nova run detectada: rota e timer reiniciados');
         setIdx(0);
@@ -192,13 +209,13 @@
     const zones = events.filter((e) => e.type === 'zone' && e.areaId);
     for (const ev of events) if (ev.type === 'levelup') { state.playerLevel = ev.level; if (ev.character) state.playerName = ev.character; if (ev.cls) noteClass(ev.cls); }
     zones.forEach((z) => state.visited.add(z.areaId));
-    state.points = events.filter((e) => e.type === 'points').reduce((a, e) => a + (e.n || 0), 0);   // a run começa no último The Riverbank do log
+    state.points = events.reduce((a, e) => a + passivePoints(e), 0);   // a run começa no último The Riverbank do log
     if (zones.length) { state.lastZone = areaName(zones[zones.length - 1].areaId); state.lastArea = zones[zones.length - 1].areaId; }
 
     // Timer: if this run's start area (The Riverbank) is in the history, rebuild start + act splits from log timestamps.
     const startK = zones.map((z) => z.areaId).lastIndexOf(START_AREA);
     if (startK >= 0) {
-      const T = { startedAt: zones[startK].at, splits: {}, pausedMs: 0, lastAt: zones[startK].at };
+      const T = { routeVersion: 1, startedAt: zones[startK].at, splits: {}, pausedMs: 0, lastAt: zones[startK].at };
       for (let k = startK + 1; k < zones.length; k++) {
         const z = zones[k];
         if (z.at - T.lastAt > PAUSE_GAP) T.pausedMs += z.at - T.lastAt;
@@ -227,7 +244,10 @@
     const onRoute = (id) => state.steps.some((s) => s.area === id && !s.names);
     let k = zones.length - 1;
     while (k >= 0 && (TOWNS.has(zones[k].areaId) || !onRoute(zones[k].areaId))) k--;
-    if (k < 0) return -1;
+    if (k < 0) {
+      const last = zones[zones.length - 1];
+      return last && R.actStart[last.areaId] >= 5 ? state.steps.findIndex((s) => s.area === last.areaId) : -1;
+    }
     const target = zones[k].areaId;
     let best = -1, bestScore = -1;
     state.steps.forEach((s, i) => {
@@ -278,6 +298,7 @@
         if (act === END_ACT) showToast('CAMPANHA FINALIZADA! ' + fmt(T.splits[act]));
       }
     }
+    T.routeVersion = 1;
     state.cfg.timer = T;
     window.overlay.setConfig({ timer: T });
     renderSplits();
@@ -599,7 +620,7 @@
   function gearKit(step) {
     if (!GL || !step) return null;
     const g = guideCur();
-    const v = g && (g.variants.find((x) => x.act === Math.min(step.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, step.act)) || g.variants[0]);
     const { here, now } = stagesForStep(step);
     const stg = here || now;
     return GL.kit({ guideGear: v && v.gear, stageGear: stg && stg.gear, cls: playerClass() });
@@ -607,7 +628,7 @@
   function flaskKit(step, k) {
     if (!window.FlaskLib || !step) return null;
     const g = guideCur();
-    const v = g && (g.variants.find((x) => x.act === Math.min(step.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, step.act)) || g.variants[0]);
     const { here, now } = stagesForStep(step);
     const stg = here || now;
     return window.FlaskLib.kit({ guideFlasks: v && v.flasks, stageGear: stg && stg.gear, kind: k && k.kind });
@@ -1371,7 +1392,7 @@
     const here = $('guideHere'), body = $('guideBody'); if (!here || !body || !step) return;
     const g = guideCur();
     if (!g) { here.innerHTML = ''; body.innerHTML = `<div class="it-line muted">Escolha o guia de build em ⚙ (${Object.keys(GUIDES).length} disponível(is)).</div>`; return; }
-    const act = Math.min(step.act, 5);
+    const act = window.ROUTE.guideAct(g, step.act);
     const steps = (g.steps && g.steps[act]) || [];
     const lv = state.playerLevel || 0;
     const isHere = (x) => x.area === step.area;
@@ -1382,12 +1403,12 @@
     const v = g.variants.find((x) => x.act === act) || g.variants[0];
     let h = `<div class="bd-head">${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span> <button class="link small" id="guideOpen">abrir o guia</button></div>`;
     if (g.warn) h += `<div class="it-line muted small">${esc(g.warn)}</div>`;
-    h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;
+    h += `<div class="bd-sec"><b>O que fazer no Ato ${act}</b>`;
     h += steps.length ? steps.map((x) => guideStepHtml(x, isNow(x))).join('') : '<div class="it-line muted">Este guia não tem passos presos à rota neste ato.</div>';
     h += '</div>';
     if (g.play && g.play[act]) h += `<div class="bd-sec"><b>Como jogar</b><div class="it-line">${esc(g.play[act])}</div></div>`;
     if (v) {
-      h += `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
+      h += `<div class="bd-sec"><b>Gemas no fim do ato</b>`;
       v.gems.forEach((s) => { h += `<div class="gd-skill"><b>${esc(s.n)}${s.lv ? ' ' + s.lv : ''}</b>${s.set ? `<span class="gd-when">conjunto ${s.set}</span>` : ''}${s.sup.map((n) => `<span class="gem">${esc(n)}</span>`).join(' ')}</div>`; });
       const rq = v.req || {};
       if (rq.str || rq.dex || rq.int) h += `<div class="it-line muted small">Atributos para os suportes: Str ${rq.str || 0} · Dex ${rq.dex || 0} · Int ${rq.int || 0}</div>`;
@@ -1773,6 +1794,14 @@
 
   async function init() {
     state.cfg = await window.overlay.getConfig();
+    // Antes da 1.0 a chave 6 marcava o fim da campanha, hoje marca o início do Ato 6.
+    const timer = state.cfg.timer;
+    if (timer && !timer.routeVersion && timer.splits && timer.splits[6] !== undefined && timer.splits[END_ACT] === undefined) {
+      timer.splits[END_ACT] = timer.splits[6];
+      delete timer.splits[6];
+      timer.routeVersion = 1;
+      await window.overlay.setConfig({ timer });
+    }
     flatten();
     rebuildVisible();
     wire();

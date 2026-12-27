@@ -69,7 +69,7 @@
       if (e && e.regex) return e.regex;
     }
     const g = GUIDES[cfg.buildGuide];
-    const v = g && g.variants && (g.variants.find((x) => x.act === Math.min(step.act, 5)) || g.variants[0]);
+    const v = g && g.variants && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, step.act)) || g.variants[0]);
     return (v && v.regex) || '';
   }
 
@@ -85,7 +85,7 @@
     const area = snap.lastArea && AREAS[snap.lastArea] ? snap.lastArea : step.area;
     const a = AREAS[area] || {};
     const away = area !== step.area;
-    const actTxt = a.act === 6 ? 'Interlúdio' : 'Ato ' + (a.act || step.act);
+    const actTxt = a.act === 10 ? 'Fim de jogo' : 'Ato ' + (a.act || step.act);
     let h = `<div class="row"><span class="act">${esc(actTxt)}<b>${esc(a.n || snap.lastZone || step.zone)}</b></span>`;
     h += `<span class="step" title="${esc(step.title)}"><span class="k">▸</span>${away ? `<span class="z">${esc(shortName(step.zone))}:</span>` : ''}${esc(step.title)}</span></div>`;
     let h2 = '';

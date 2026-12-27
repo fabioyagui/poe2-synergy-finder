@@ -165,7 +165,7 @@ input[type=range] { width: 100%; }
 .hotkeys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
 .hotkeys label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); }
 .hotkeys input { width: 100%; }
-.splits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; font-size: 0.8rem; margin-top: 4px; }
+.splits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; font-size: 0.8rem; margin-top: 4px; }
 .splits div { background: var(--bg2); border-radius: 4px; padding: 2px 4px; text-align: center; }
 .splits div b { color: var(--gold2); }
 .tips { margin: 0; padding-left: 1.1rem; font-size: 0.85rem; line-height: 1.35; color: #cfcbbf; }

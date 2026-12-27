@@ -20,9 +20,9 @@ CACHE = os.path.join(HERE, "cache")
 OUT = os.path.join(ROOT, "renderer", "data", "areas.js")
 URL = "https://repoe-fork.github.io/poe2/world_areas.min.json"
 
-# Ids da campanha: G<ato>_... (Atos 1-6), P<n>_... (Interlúdios), cidade do fim de jogo. Fora: mapas do mundo
+# Ids da campanha: G<ato>_... (Atos 1-6), cidade do fim de jogo. Fora: mapas do mundo
 # ("G1_WorldMap"), áreas [DNT] (do not translate = não usadas) e o navio do Ato 4.
-KEEP = re.compile(r"^(G\d+_|P\d+_|G_Endgame_Town$)")
+KEEP = re.compile(r"^(G\d+_|G_Endgame_Town$)")
 DROP = re.compile(r"WorldMap$|^G4_ship$")
 
 
@@ -73,7 +73,7 @@ def main() -> int:
     acts = sorted({v["act"] for v in areas.values()})
     header = (
         f"/* Gerado por tools/areas.py em {date.today().isoformat()} do world_areas.json do RePoE PoE 2 ({URL}).\n"
-        " * n = nome, lv = nível da área, act = ato nos dados (Interlúdios = 6), wp = waypoint, town = cidade,\n"
+        " * n = nome, lv = nível da área, act = ato nos dados, wp = waypoint, town = cidade,\n"
         " * c = ligações (ids), boss = chefes (nome curto do Metadata). Não edite à mão: rode o script de novo. */\n"
     )
     body = "window.AREAS = " + json.dumps(areas, ensure_ascii=False, separators=(",", ":")) + ";\n"

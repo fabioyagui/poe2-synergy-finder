@@ -1,4 +1,4 @@
-/* Recompensas das quests do PoE 2 (iguais para todas as classes). GERADO por tools/rota.py em 2026-12-11.
+/* Recompensas das quests do PoE 2 (iguais para todas as classes). GERADO por tools/rota.py em 2026-12-27.
  * Chave: id usado em route.js (campo quests). n = nome da quest, act, r = lista do que dá (texto das fontes). */
 window.REWARDS = {
   "a1q-reaching-clearfell": {"n": "Reaching Clearfell", "act": 1, "r": ["Uncut Skill Gem (nivel 1), com Renly na cidade", "Uncut Skill Gem (nivel 1)"]},
@@ -69,12 +69,10 @@ window.REWARDS = {
   "a4q-forgotten-bounty": {"n": "Forgotten Bounty", "act": 4, "r": ["Encontro de Expedition; câmara de Verisium (Runeforging, conteúdo 0.5 Runes of Aldur)"]},
   "a4q-hostile-takeover": {"n": "Hostile Takeover", "act": 4, "r": ["Desbloqueia um Hideout (Ange)"]},
   "a4q-the-runeseeker": {"n": "The Runeseeker", "act": 4, "r": ["300 Verisium (Farrow)"]},
-  "iq-recruit-the-maraketh": {"n": "Recruit the Maraketh", "act": 5, "r": []},
-  "ix-skullmaw-stairway-molten-shrine": {"n": "Skullmaw Stairway -> Molten Shrine", "act": 5, "r": ["+5% increased maximum Life permanente (Molten One's Gift)"]},
-  "iq-clearing-the-way": {"n": "Clearing the Way", "act": 5, "r": ["+2 Weapon Set Passive Skill Points (falar com Risu depois)"]},
-  "ix-the-seven-pillars": {"n": "The Seven Pillars", "act": 5, "r": ["Escolha TROCÁVEL (1 de 7): +5 all Attributes; +5% all Elemental Resistances; 12% increased Cooldown Recovery Rate; 3% increased Movement Speed; 20% increased Presence Area of Effect; 15% increased Global Defences; ou 5% increased Experience Gain com penalidade em todos os outros"]},
-  "iq-recruit-the-vaal": {"n": "Recruit the Vaal", "act": 5, "r": ["+40 Spirit permanente (Gemcrust Skull) + Uncut Spirit Gem L14", "Elder Madox: 1 unique grátis à escolha (não permanente)"]},
-  "iq-howling-winds": {"n": "Howling Winds", "act": 5, "r": ["+2 Weapon Set Passive Skill Points (Icy Tusks -> Hilda, no Glade)"]},
-  "iq-recruit-the-ezomytes": {"n": "Recruit the Ezomytes", "act": 5, "r": ["+2 Weapon Set Passive Skill Points (consumir o Warden's Ledger)"]},
-  "iq-siege-of-oriath": {"n": "Siege of Oriath", "act": 5, "r": ["+2 Weapon Set Passive Skill Points (Book of Specialisation); total da campanha = 24"]},
+  "a5q-restoring-the-supply": {"n": "Restoring the Supply", "act": 5, "r": ["5% increased Maximum Life"]},
+  "a5q-dear-veronica": {"n": "Dear Veronica", "act": 5, "r": ["+2 Weapon Set Passive Skill Points"]},
+  "a5q-source-of-the-blight": {"n": "Source of the Blight", "act": 5, "r": ["+40 to Spirit"]},
+  "a5q-theater-of-flesh": {"n": "Theater of Flesh", "act": 5, "r": ["+2 Weapon Set Passive Skill Points"]},
+  "a6q-church-of-the-fractured": {"n": "Church of the Fractured", "act": 6, "r": ["+2 Weapon Set Passive Skill Points"]},
+  "a6q-the-edge-of-oblivion": {"n": "The Edge of Oblivion", "act": 6, "r": ["+2 Weapon Set Passive Skill Points"]},
 };

@@ -1,0 +1,789 @@
+{
+ "name": "Radiance → Gloomswarm (Dreamcore)",
+ "author": "Finder · destino de endgame por Dreamcore",
+ "url": "https://mobalytics.gg/poe-2/builds/gloomswarm-ritualist",
+ "updated": "2026-12-27",
+ "cls": "Huntress",
+ "asc": "Ritualist",
+ "variants": [
+  {
+   "title": "Ato 1 · Lança · nível 15",
+   "act": 1,
+   "etapa": 15,
+   "gems": [
+    {
+     "n": "Explosive Spear",
+     "sup": [
+      "Fire Attunement",
+      "Elemental Armament I"
+     ],
+     "lv": 5
+    },
+    {
+     "n": "Arctic Armour",
+     "sup": [],
+     "lv": 4
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 15,
+    "ord": [
+     "Harness the Elements"
+    ],
+    "key": [],
+    "ids": [
+     56651,
+     38143,
+     43746,
+     16460,
+     6772,
+     60505,
+     65009,
+     45712,
+     33729,
+     44204,
+     12611,
+     29517,
+     32701,
+     21746,
+     46213
+    ],
+    "ascIds": [],
+    "asc": [],
+    "ascPts": 0
+   },
+   "gear": [
+    "Hunting Spear",
+    "Blackbraid",
+    "Cracklecreep",
+    "Rawhide Boots",
+    "Sapphire Ring"
+   ],
+   "regex": ""
+  },
+  {
+   "title": "Ato 2 · Radiance · nível 30",
+   "act": 2,
+   "etapa": 30,
+   "gems": [
+    {
+     "n": "Radiance",
+     "sup": [
+      "Magnified Area I",
+      "Ignite I"
+     ],
+     "lv": 8
+    },
+    {
+     "n": "Candlemaker's Incinerate",
+     "sup": [
+      "Burgeon I",
+      "Steadfast I"
+     ],
+     "lv": 8
+    },
+    {
+     "n": "Elemental Weakness",
+     "sup": [
+      "Rapid Casting I"
+     ],
+     "lv": 8
+    },
+    {
+     "n": "Arctic Armour",
+     "sup": [],
+     "lv": 8
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 34,
+    "ord": [
+     "Harness the Elements",
+     "Chakra of Sight"
+    ],
+    "key": [],
+    "ids": [
+     56651,
+     38143,
+     43746,
+     16460,
+     6772,
+     60505,
+     65009,
+     45712,
+     33729,
+     44204,
+     12611,
+     29517,
+     32701,
+     21746,
+     26598,
+     14658,
+     12253,
+     41017,
+     14262,
+     15671,
+     14267,
+     30808,
+     42974,
+     46152,
+     40110,
+     42347,
+     43691,
+     24647,
+     56045,
+     61196,
+     58329,
+     31950,
+     8569,
+     46213
+    ],
+    "ascIds": [
+     42017,
+     34785,
+     3223,
+     7068,
+     58149,
+     62804,
+     22661,
+     30233
+    ],
+    "asc": [
+     "Unfurled Finger",
+     "Mystic Attunement",
+     "Wildwood Persistence",
+     "As the Whispers Demand"
+    ],
+    "ascPts": 8
+   },
+   "gear": [
+    "Radiant Grief",
+    "Candlemaker",
+    "Attuned Wand",
+    "Crest of Ardura",
+    "Beacon of Azis",
+    "Blackbraid",
+    "Cracklecreep",
+    "Wander Track",
+    "Sapphire Ring"
+   ],
+   "regex": ""
+  },
+  {
+   "title": "Ato 3 · Radiance · nível 45",
+   "act": 3,
+   "etapa": 45,
+   "gems": [
+    {
+     "n": "Radiance",
+     "sup": [
+      "Ignite III",
+      "Searing Flame III",
+      "Magnified Area II"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Candlemaker's Incinerate",
+     "sup": [
+      "Burgeon I",
+      "Steadfast I"
+     ],
+     "lv": 11
+    },
+    {
+     "n": "Elemental Weakness",
+     "sup": [
+      "Rapid Casting I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Arctic Armour",
+     "sup": [],
+     "lv": 9
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 54,
+    "ord": [
+     "Harness the Elements",
+     "Chakra of Sight",
+     "Firestarter",
+     "Slow Burn",
+     "All Natural"
+    ],
+    "key": [],
+    "ids": [
+     56651,
+     38143,
+     43746,
+     16460,
+     6772,
+     60505,
+     65009,
+     45712,
+     33729,
+     44204,
+     12611,
+     29517,
+     32701,
+     21746,
+     26598,
+     14658,
+     12253,
+     41017,
+     14262,
+     15671,
+     14267,
+     30808,
+     42974,
+     46152,
+     40110,
+     42347,
+     43691,
+     24647,
+     56045,
+     61196,
+     58329,
+     31950,
+     8569,
+     47177,
+     11672,
+     39037,
+     57710,
+     4456,
+     34058,
+     59376,
+     46358,
+     30979,
+     44733,
+     57373,
+     38300,
+     39716,
+     54911,
+     31326,
+     1433,
+     43893,
+     55101,
+     58016,
+     46213,
+     14354
+    ],
+    "ascIds": [
+     42017,
+     34785,
+     3223,
+     7068,
+     58149,
+     62804,
+     22661,
+     30233
+    ],
+    "asc": [
+     "Unfurled Finger",
+     "Mystic Attunement",
+     "Wildwood Persistence",
+     "As the Whispers Demand"
+    ],
+    "ascPts": 8
+   },
+   "gear": [
+    "Radiant Grief",
+    "Candlemaker",
+    "Ashcaller",
+    "Crest of Ardura",
+    "Beacon of Azis",
+    "Blackbraid",
+    "Cracklecreep",
+    "Threaded Shoes",
+    "Sapphire Ring",
+    "Plate Belt"
+   ],
+   "regex": ""
+  },
+  {
+   "title": "Ato 4 · Radiance · nível 53",
+   "act": 4,
+   "etapa": 53,
+   "gems": [
+    {
+     "n": "Radiance",
+     "sup": [
+      "Ignite III",
+      "Searing Flame III",
+      "Magnified Area II"
+     ],
+     "lv": 13
+    },
+    {
+     "n": "Candlemaker's Incinerate",
+     "sup": [
+      "Burgeon I",
+      "Considered Casting"
+     ],
+     "lv": 13
+    },
+    {
+     "n": "Elemental Weakness",
+     "sup": [
+      "Rapid Casting I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Arctic Armour",
+     "sup": [],
+     "lv": 9
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 66,
+    "ord": [
+     "Harness the Elements",
+     "Chakra of Sight",
+     "Firestarter",
+     "Slow Burn",
+     "All Natural",
+     "Illuminated Crown"
+    ],
+    "key": [],
+    "ids": [
+     56651,
+     38143,
+     43746,
+     16460,
+     6772,
+     60505,
+     65009,
+     45712,
+     33729,
+     44204,
+     12611,
+     29517,
+     32701,
+     21746,
+     26598,
+     14658,
+     12253,
+     41017,
+     14262,
+     15671,
+     14267,
+     30808,
+     42974,
+     46152,
+     40110,
+     42347,
+     43691,
+     24647,
+     56045,
+     61196,
+     58329,
+     31950,
+     8569,
+     47177,
+     11672,
+     39037,
+     57710,
+     4456,
+     34058,
+     59376,
+     46358,
+     30979,
+     44733,
+     57373,
+     38300,
+     39716,
+     54911,
+     31326,
+     1433,
+     43893,
+     55101,
+     58016,
+     29432,
+     4061,
+     44098,
+     25363,
+     1823,
+     49537,
+     5088,
+     59093,
+     4140,
+     33722,
+     47931,
+     53329,
+     46213,
+     14354
+    ],
+    "ascIds": [
+     42017,
+     34785,
+     3223,
+     7068,
+     58149,
+     62804,
+     22661,
+     30233
+    ],
+    "asc": [
+     "Unfurled Finger",
+     "Mystic Attunement",
+     "Wildwood Persistence",
+     "As the Whispers Demand"
+    ],
+    "ascPts": 8
+   },
+   "gear": [
+    "Radiant Grief",
+    "Candlemaker",
+    "Ashcaller",
+    "Crest of Ardura",
+    "Beacon of Azis",
+    "Blackbraid",
+    "Cracklecreep",
+    "Threaded Shoes",
+    "Sapphire Ring",
+    "Plate Belt"
+   ],
+   "regex": ""
+  },
+  {
+   "title": "Ato 5 · Radiance · nível 60",
+   "act": 5,
+   "etapa": 60,
+   "gems": [
+    {
+     "n": "Radiance",
+     "sup": [
+      "Ignite III",
+      "Searing Flame III",
+      "Magnified Area II"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Candlemaker's Incinerate",
+     "sup": [
+      "Burgeon I",
+      "Considered Casting"
+     ],
+     "lv": 14
+    },
+    {
+     "n": "Elemental Weakness",
+     "sup": [
+      "Rapid Casting I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Arctic Armour",
+     "sup": [],
+     "lv": 9
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 78,
+    "ord": [
+     "Harness the Elements",
+     "Chakra of Sight",
+     "Firestarter",
+     "Slow Burn",
+     "All Natural",
+     "Illuminated Crown",
+     "Immolation"
+    ],
+    "key": [],
+    "ids": [
+     56651,
+     38143,
+     43746,
+     16460,
+     6772,
+     60505,
+     65009,
+     45712,
+     33729,
+     44204,
+     12611,
+     29517,
+     32701,
+     21746,
+     26598,
+     14658,
+     12253,
+     41017,
+     14262,
+     15671,
+     14267,
+     30808,
+     42974,
+     46152,
+     40110,
+     42347,
+     43691,
+     24647,
+     56045,
+     61196,
+     58329,
+     31950,
+     8569,
+     47177,
+     11672,
+     39037,
+     57710,
+     4456,
+     34058,
+     59376,
+     46358,
+     30979,
+     44733,
+     57373,
+     38300,
+     39716,
+     54911,
+     31326,
+     1433,
+     43893,
+     55101,
+     58016,
+     29432,
+     4061,
+     44098,
+     25363,
+     1823,
+     49537,
+     5088,
+     59093,
+     4140,
+     33722,
+     47931,
+     53329,
+     64724,
+     11525,
+     53030,
+     32474,
+     29611,
+     41768,
+     28982,
+     20874,
+     1200,
+     2617,
+     13326,
+     46213,
+     14354,
+     55625
+    ],
+    "ascIds": [
+     42017,
+     34785,
+     3223,
+     7068,
+     58149,
+     62804,
+     22661,
+     30233
+    ],
+    "asc": [
+     "Unfurled Finger",
+     "Mystic Attunement",
+     "Wildwood Persistence",
+     "As the Whispers Demand"
+    ],
+    "ascPts": 8
+   },
+   "gear": [
+    "Radiant Grief",
+    "Candlemaker",
+    "Ashcaller",
+    "Crest of Ardura",
+    "Beacon of Azis",
+    "Blackbraid",
+    "Cracklecreep",
+    "Threaded Shoes",
+    "Sapphire Ring",
+    "Plate Belt"
+   ],
+   "regex": ""
+  },
+  {
+   "title": "Ato 6 · Radiance · nível 64",
+   "act": 6,
+   "etapa": 64,
+   "gems": [
+    {
+     "n": "Radiance",
+     "sup": [
+      "Ignite III",
+      "Searing Flame III",
+      "Magnified Area II"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Candlemaker's Incinerate",
+     "sup": [
+      "Burgeon I",
+      "Considered Casting"
+     ],
+     "lv": 15
+    },
+    {
+     "n": "Elemental Weakness",
+     "sup": [
+      "Rapid Casting I"
+     ],
+     "lv": 9
+    },
+    {
+     "n": "Arctic Armour",
+     "sup": [],
+     "lv": 9
+    }
+   ],
+   "req": {},
+   "tree": {
+    "pts": 86,
+    "ord": [
+     "Harness the Elements",
+     "Chakra of Sight",
+     "Firestarter",
+     "Slow Burn",
+     "All Natural",
+     "Illuminated Crown",
+     "Immolation",
+     "Flamekeeper",
+     "Explosive Impact"
+    ],
+    "key": [],
+    "ids": [
+     56651,
+     38143,
+     43746,
+     16460,
+     6772,
+     60505,
+     65009,
+     45712,
+     33729,
+     44204,
+     12611,
+     29517,
+     32701,
+     21746,
+     26598,
+     14658,
+     12253,
+     41017,
+     14262,
+     15671,
+     14267,
+     30808,
+     42974,
+     46152,
+     40110,
+     42347,
+     43691,
+     24647,
+     56045,
+     61196,
+     58329,
+     31950,
+     8569,
+     47177,
+     11672,
+     39037,
+     57710,
+     4456,
+     34058,
+     59376,
+     46358,
+     30979,
+     44733,
+     57373,
+     38300,
+     39716,
+     54911,
+     31326,
+     1433,
+     43893,
+     55101,
+     58016,
+     29432,
+     4061,
+     44098,
+     25363,
+     1823,
+     49537,
+     5088,
+     59093,
+     4140,
+     33722,
+     47931,
+     53329,
+     64724,
+     11525,
+     53030,
+     32474,
+     29611,
+     41768,
+     28982,
+     20874,
+     1200,
+     2617,
+     13326,
+     55188,
+     52669,
+     34840,
+     29148,
+     6752,
+     968,
+     45899,
+     21206,
+     46213,
+     14354,
+     55625
+    ],
+    "ascIds": [
+     42017,
+     34785,
+     3223,
+     7068,
+     58149,
+     62804,
+     22661,
+     30233
+    ],
+    "asc": [
+     "Unfurled Finger",
+     "Mystic Attunement",
+     "Wildwood Persistence",
+     "As the Whispers Demand"
+    ],
+    "ascPts": 8
+   },
+   "gear": [
+    "Radiant Grief",
+    "Candlemaker",
+    "Ashcaller",
+    "Crest of Ardura",
+    "Beacon of Azis",
+    "Blackbraid",
+    "Cracklecreep",
+    "Threaded Shoes",
+    "Sapphire Ring",
+    "Plate Belt"
+   ],
+   "regex": ""
+  }
+ ],
+ "picks": [],
+ "img": {},
+ "icons": {}
+}

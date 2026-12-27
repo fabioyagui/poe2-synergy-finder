@@ -78,7 +78,7 @@ def node_ids(slugs) -> list:
 
 
 def act_of(title: str):
-    m = re.match(r"\s*act\s*(\d)", title or "", re.I)
+    m = re.match(r"\s*(?:act|ato)\s*([1-6])\b", title or "", re.I)
     if m:
         return int(m.group(1))
     return 5 if re.search(r"interlud", title or "", re.I) else None

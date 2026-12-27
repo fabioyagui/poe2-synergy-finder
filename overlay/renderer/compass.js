@@ -47,7 +47,7 @@
 
     const rail = document.getElementById('rail');
     rail.className = (st.side === 'right' ? 'right' : '') + (rail.classList.contains('ghost') ? ' ghost' : '');
-    rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 6 ? 'interlúdio' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
+    rail.innerHTML = `<div class="kicker">bússola${a.act ? ' · ' + (a.act === 10 ? 'fim de jogo' : 'ato ' + a.act) : ''}${a.lv ? ' · nível ' + a.lv : ''}</div>` +
       `<div class="zone">${esc(a.n || st.area)}</div>` + (NOTE[st.area] ? `<div class="note">${esc(NOTE[st.area])}</div>` : '') + `<ol>` +
       marks.map((m, i) => `<li class="${i < idx ? 'done' : i === idx ? 'cur' : ''}"><span class="d">${GLYPH[m.d] || '•'}</span>${esc(m.t)}${tag(m)}</li>`).join('') + `</ol>` +
       (bh.length ? `<div class="build"><b>build aqui</b>${bh.map((x) => `<div>${esc(x.t)}</div>`).join('')}</div>` : '') +

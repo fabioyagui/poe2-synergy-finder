@@ -21,10 +21,10 @@ REWARDS = os.path.join(ROOT, "renderer", "data", "rewards.js")
 AREAS_JS = os.path.join(ROOT, "renderer", "data", "areas.js")
 
 START_AREA = "G1_1"
-END_ACT = 6
+END_ACT = 7
 # chegada em cada ato (splits do timer): a primeira área em que o jogador entra no ato
-ACT_START = {"G1_1": 1, "G2_1": 2, "G3_1": 3, "G4_town": 4, "P1_Town": 5, "P2_Town": 5, "P3_Town": 5, "G_Endgame_Town": END_ACT}
-SHORT = {1: "A1", 2: "A2", 3: "A3", 4: "A4", 5: "Int"}
+ACT_START = {"G1_1": 1, "G2_1": 2, "G3_1": 3, "G4_town": 4, "G5_1": 5, "G5_town": 5, "G6_town": 6, "G6_1": 6, "G_Endgame_Town": END_ACT}
+SHORT = {1: "A1", 2: "A2", 3: "A3", 4: "A4", 5: "A5", 6: "A6"}
 
 
 def load_areas() -> dict:
@@ -59,7 +59,7 @@ def main() -> int:
         unmapped += d.get("unmapped", [])
         for a in d["atos"]:
             act = int(a["act"])
-            prefix = "i" if act == 5 else "a%d" % act
+            prefix = "a%d" % act
             steps = []
             for i, p in enumerate(a["passos"], 1):
                 aid = p["area"]
@@ -110,7 +110,7 @@ def main() -> int:
            " * Pontos/Completo) | asc (trial de ascendência; opção em ⚙). sp = dá ponto de passiva. quests = ids de rewards.js.\n"
            " * dir: graus no mapa (0 cima, 90 direita, 180 baixo, 270 esquerda), só onde a fonte dá direção fixa.\n"
            " * Afirmações marcadas [VERIFY] e a lista pendentes vêm dos guias e não foram conferidas em jogo. */\n") % date.today().isoformat()
-    out = [hdr, "window.ROUTE = {\n", "  version: %s,\n" % js("2026-11-29 (0.5; 1.0 em 11/12/2026 com Atos 5 e 6)"),
+    out = [hdr, "window.ROUTE = {\n", "  version: %s,\n" % js("1.0 · Atos 1 a 6"),
            "  startArea: %s,\n  endAct: %d,\n  actStart: %s,\n  towns: %s,\n" % (js(START_AREA), END_ACT, js(ACT_START), js(towns)),
            "  tips: [\n" + "".join("    %s,\n" % js(t) for t in tips) + "  ],\n",
            "  sources: [\n" + "".join("    %s,\n" % js(s) for s in sources) + "  ],\n",
@@ -125,6 +125,10 @@ def main() -> int:
             out.append("      %s,\n" % js(st))
         out.append("  ]},\n")
     out.append("  ]\n};\n")
+    # Guias antigos podem terminar antes do Ato 6. Conserve a última etapa disponível.
+    out.append("""window.ROUTE.guideAct = (guide, act) =>
+  (guide.variants || []).reduce((best, v) => v.act <= act && v.act > best ? v.act : best, 0) || act;
+""")
     io.open(ROUTE, "w", encoding="utf8", newline="\n").write("".join(out))
     rh = ("/* Recompensas das quests do PoE 2 (iguais para todas as classes). GERADO por tools/rota.py em %s.\n"
           " * Chave: id usado em route.js (campo quests). n = nome da quest, act, r = lista do que dá (texto das fontes). */\n") % date.today().isoformat()

@@ -1,0 +1,324 @@
+{
+ "fontes": [
+  {
+   "titulo": "PoE2DB · Ato 5",
+   "url": "https://poe2db.tw/us/Act_5"
+  },
+  {
+   "titulo": "PoE2DB · Ato 6",
+   "url": "https://poe2db.tw/us/Act_6"
+  },
+  {
+   "titulo": "Path of Exile GG · Oriath",
+   "url": "https://pathofexile.gg/path-of-exile-2-act-5-walkthrough/"
+  },
+  {
+   "titulo": "Path of Exile GG · Sonhos",
+   "url": "https://pathofexile.gg/path-of-exile-2-act-6-walkthrough/"
+  },
+  {
+   "titulo": "Guides of Exile · Bônus permanentes",
+   "url": "https://guidesofexile.com/poe2/kampagne"
+  }
+ ],
+ "atos": [
+  {
+   "act": 5,
+   "nome": "Ato 5",
+   "town": "G5_town",
+   "townName": "The Hideaway",
+   "skipsResumo": "No modo Pontos, faça Grand Arena e Den of Pleasure. Garanta o frasco de vida e os 40 de Spirit.",
+   "passos": [
+    {
+     "area": "G5_1",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 54,
+     "title": "Derrote Odyg no porto e siga para The Hideaway",
+     "notes": [],
+     "boss": "Odyg"
+    },
+    {
+     "area": "G5_town",
+     "kind": "town",
+     "req": "req",
+     "lvl": 60,
+     "title": "Fale com Elwynian sobre o poço e saia para Slums of Theopolis",
+     "notes": [
+      "Aceite Restoring the Supply para ganhar vida máxima."
+     ]
+    },
+    {
+     "area": "G5_2",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 54,
+     "title": "Atravesse as favelas até The Cisterns",
+     "notes": [
+      "Saia das cisternas pela passagem para Plaza of Patrons."
+     ]
+    },
+    {
+     "area": "G5_3_1",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 55,
+     "title": "Derrote Vermin Lord e destrua os ninhos de baratas",
+     "notes": [
+      "Volte a Elwynian em The Hideaway e use o Mysterious Vial."
+     ],
+     "boss": "Vermin Lord",
+     "quest": "Restoring the Supply",
+     "recompensa": "5% increased Maximum Life"
+    },
+    {
+     "area": "G5_5",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 55,
+     "title": "Vença Profane Colossus e invoque Cedrus",
+     "notes": [
+      "Faça o desvio da Arena pelos dois pontos e retorne à praça."
+     ]
+    },
+    {
+     "area": "G5_6",
+     "kind": "boss",
+     "req": "opt",
+     "lvl": 56,
+     "title": "Vença Thrax e conclua Dear Veronica",
+     "notes": [
+      "Leve Veronica ao refúgio, use o Book of Specialisation e volte à praça para seguir ao panteão."
+     ],
+     "boss": "Thrax, Cyclops of Trarthus",
+     "quest": "Dear Veronica",
+     "recompensa": "+2 Weapon Set Passive Skill Points",
+     "sp": true
+    },
+    {
+     "area": "G5_7",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 56,
+     "title": "Fale com Innocence e avance para The Hallowed Tombs",
+     "notes": []
+    },
+    {
+     "area": "G5_8_1",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 56,
+     "title": "Passe por Caelus e encontre Gardens of Cecilia",
+     "notes": [
+      "Antes de sair, faça o desvio para Blighted Crypt se precisar de Spirit."
+     ],
+     "boss": "Caelus"
+    },
+    {
+     "area": "G5_8_2",
+     "kind": "boss",
+     "req": "cheap",
+     "lvl": 58,
+     "title": "Destrua Heart of the Blight e use o Gemcrust Skull",
+     "notes": [
+      "Retorne às tumbas e siga para os jardins."
+     ],
+     "boss": "Heart of the Blight",
+     "quest": "Source of the Blight",
+     "recompensa": "+40 to Spirit"
+    },
+    {
+     "area": "G5_9",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 57,
+     "title": "Atravesse os jardins em direção a Fallen Estates",
+     "notes": []
+    },
+    {
+     "area": "G5_10",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 57,
+     "title": "Procure a entrada de Estate of the High Templar",
+     "notes": []
+    },
+    {
+     "area": "G5_11",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 58,
+     "title": "Coloque os quatro bustos, vença Siro e desça para The Undercroft",
+     "notes": [],
+     "boss": "Siro"
+    },
+    {
+     "area": "G5_12",
+     "kind": "quest",
+     "req": "req",
+     "lvl": 58,
+     "title": "Encontre Rafe na prisão e siga para Cradle of the Nine",
+     "notes": [
+      "Den of Pleasure é o desvio para mais dois pontos."
+     ]
+    },
+    {
+     "area": "G5_4",
+     "kind": "boss",
+     "req": "opt",
+     "lvl": 59,
+     "title": "Conclua Theater of Flesh e vença Armando",
+     "notes": [
+      "Confira os pontos antes de retornar a The Undercroft."
+     ],
+     "boss": "Armando, the Showman",
+     "quest": "Theater of Flesh",
+     "recompensa": "+2 Weapon Set Passive Skill Points",
+     "sp": true
+    },
+    {
+     "area": "G5_13",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 59,
+     "title": "Derrote Paulius e avance para The Procession Hall",
+     "notes": [],
+     "boss": "Paulius"
+    },
+    {
+     "area": "G5_14",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 59,
+     "title": "Vença Nero e suba para Noble Terraces",
+     "notes": [],
+     "boss": "Nero"
+    },
+    {
+     "area": "G5_15",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 60,
+     "title": "Derrote Magnus e abra Sea Gate para chegar a Square of the Saviour",
+     "notes": [],
+     "boss": "Magnus"
+    },
+    {
+     "area": "G5_16",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 60,
+     "title": "Derrote Lumerius e viaje para All That Remains",
+     "notes": [],
+     "boss": "Lumerius, the Saviour"
+    }
+   ]
+  },
+  {
+   "act": 6,
+   "nome": "Ato 6",
+   "town": "G6_town",
+   "townName": "All That Remains",
+   "skipsResumo": "Complete os três sonhos em qualquer ordem antes de Oriana.",
+   "passos": [
+    {
+     "area": "G6_town",
+     "kind": "town",
+     "req": "req",
+     "lvl": 64,
+     "title": "Fale com The Hooded One e entre em Corrupted Expanse",
+     "notes": []
+    },
+    {
+     "area": "G6_1",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 61,
+     "title": "Liberte Doryani, Asala e Tavakai nos três sonhos",
+     "notes": [
+      "A ordem é livre. Após cada vitória, abra o casulo, fale com o aliado e volte à expansão. Entre no sonho de Oriana quando terminar os três."
+     ]
+    },
+    {
+     "area": "G6_3",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 61,
+     "title": "Liberte Doryani do pesadelo",
+     "notes": [
+      "Vença a versão do pesadelo e abra o casulo. Volte a Corrupted Expanse para o próximo sonho ou para Oriana se os três estiverem livres."
+     ],
+     "boss": "Doryani"
+    },
+    {
+     "area": "G6_2",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 61,
+     "title": "Liberte Asala do pesadelo",
+     "notes": [
+      "Vença a versão do pesadelo e abra o casulo. Volte a Corrupted Expanse para o próximo sonho ou para Oriana se os três estiverem livres."
+     ],
+     "boss": "Asala"
+    },
+    {
+     "area": "G6_4",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 61,
+     "title": "Liberte Tavakai do pesadelo",
+     "notes": [
+      "Vença a versão do pesadelo e abra o casulo. Volte a Corrupted Expanse para o próximo sonho ou para Oriana se os três estiverem livres."
+     ],
+     "boss": "Tavakai"
+    },
+    {
+     "area": "G6_5",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 63,
+     "title": "Vença Oriana na Church of the Fractured",
+     "notes": [
+      "Confira os dois pontos e avance para Domain of the Beast."
+     ],
+     "boss": "Oriana, the Fractured",
+     "quest": "Church of the Fractured",
+     "recompensa": "+2 Weapon Set Passive Skill Points",
+     "sp": true
+    },
+    {
+     "area": "G6_6_1",
+     "kind": "zone",
+     "req": "req",
+     "lvl": 64,
+     "title": "Atravesse o domínio até Nexus of Nightmare",
+     "notes": []
+    },
+    {
+     "area": "G6_6_2",
+     "kind": "boss",
+     "req": "req",
+     "lvl": 64,
+     "title": "Derrote The Beast e vá para The Ziggurat Refuge",
+     "notes": [
+      "Fale com Doryani no refúgio para receber os últimos dois pontos."
+     ],
+     "boss": "The Beast"
+    },
+    {
+     "area": "G_Endgame_Town",
+     "kind": "town",
+     "req": "req",
+     "lvl": 65,
+     "title": "Fale com Doryani e confira os últimos dois pontos",
+     "notes": [
+      "Antes dos mapas, confira as recompensas permanentes no painel de bônus."
+     ],
+     "quest": "The Edge of Oblivion",
+     "recompensa": "+2 Weapon Set Passive Skill Points",
+     "sp": true
+    }
+   ]
+  }
+ ]
+}

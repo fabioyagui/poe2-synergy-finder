@@ -67,15 +67,15 @@
     "5": {
       "jogar": "Mesma rotação. No nível 58, Cast on Critical entra no lugar do Blasphemy.",
       "passos": [
-        { "t": "A ordem dos Interlúdios não importa para a build. Mount Kriar primeiro só se quiser a 2ª spirit gem mais cedo" },
+        { "t": "Priorize o Spirit em Blighted Crypt antes de mudar as reservas." },
         { "lvl": 54, "t": "Vendedor no nível 54: a loja sobe de tier. No 60, flasks do último tier" },
         { "se": "1ª support gem tier 5", "t": "Branching Fissures II no Entangle" },
         { "se": "2ª support gem tier 5", "t": "Accelerated Growth II no Entangle" },
         { "se": "support gems tier 4", "t": "Suba os suportes que ainda estão no tier antigo" },
         { "se": "Greater Jeweller's Orb", "t": "Guarde 1 para Cast on Critical; os outros em Thunderstorm e Thrashing Vines" },
-        { "area": "P3_Town", "t": "Mount Kriar: mate a Viper (2ª luta) para ganhar Spirit e olhe o vendedor Madox atrás das luvas Nightscale" },
+        { "area": "G5_8_2", "t": "Mate Heart of the Blight e use o Gemcrust Skull para ganhar 40 de Spirit." },
         { "lvl": 58, "t": "Corte Cast on Critical no lugar do Blasphemy: Bone Cage, Spell Cascade, Astral Projection, Efficiency II" },
-        { "t": "Árvore nos Interlúdios: Cut to the Bone, Heavy Buffer, Mind Eraser. Return to Nature só depois de Cut to the Bone" }
+        { "t": "Árvore no fim da campanha: Cut to the Bone, Heavy Buffer, Mind Eraser. Return to Nature só depois de Cut to the Bone" }
       ]
     }
   }

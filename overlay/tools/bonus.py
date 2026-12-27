@@ -35,7 +35,7 @@ AREA_FIX = {
     "Deshar": "Deshar",
     "Keth": "Keth",
 }
-ACT_NUM = {"Act 1": 1, "Act 2": 2, "Act 3": 3, "Act 4": 4, "Interlude": 5}
+ACT_NUM = {"Act 1": 1, "Act 2": 2, "Act 3": 3, "Act 4": 4, "Act 5": 5, "Act 6": 6}
 POINTS_RE = re.compile(r"Passive Skill Points?", re.I)
 
 
@@ -149,8 +149,9 @@ def main() -> int:
         if q:
             quests, src = q, os.path.basename(f)
             break
-    if not quests:
-        print("aviso: nenhum guia do cache traz questRewards; só os pontos da rota entram", file=sys.stderr)
+    # O cache é opcional e pode ser anterior à 1.0.
+    with io.open(os.path.join(HERE, "bonus-base.json"), encoding="utf8") as f:
+        base = json.load(f)
     seen = set()
     for q in quests:
         quest, rew = q.get("quest") or {}, q.get("reward") or {}
@@ -158,7 +159,7 @@ def main() -> int:
         if not text or POINTS_RE.search(text):
             continue
         aid = area_id(quest.get("area", ""))
-        if not aid:
+        if not aid or areas[aid]["act"] > 4:
             missing.append(quest.get("area"))
             continue
         key = (aid, text)
@@ -176,9 +177,20 @@ def main() -> int:
             "quest": rew.get("name") or quest.get("name"), "kind": kind_of(text), "text": text, "short": short(text),
             "step": step["id"] if step else None, "source": "mobalytics",
         })
+    out.extend(b for b in base if not any(b["id"] == x["id"] or (b["area"], b["text"]) == (x["area"], x["text"]) for x in out))
+    for st in steps:
+        if st["act"] < 5 or st.get("sp") or not st.get("reward"):
+            continue
+        text = st["reward"]
+        kind = kind_of(text)
+        if kind in ("vida", "spirit"):
+            out.append(dict(id=kind + "-" + st["id"], act=st["act"], area=st["area"], areaName=st["zone"],
+                            quest=st.get("quest") or st["title"], kind=kind, text=text,
+                            short=text.replace(" increased Maximum Life", " vida máxima").replace(" to Spirit", " Spirit"),
+                            step=st["id"], source="rota"))
     out.sort(key=lambda b: (b["act"], steps.index(next(s for s in steps if s["id"] == b["step"])) if b["step"] else 9999))
     head = ("/* Bônus permanentes da campanha do PoE 2, por área. GERADO por tools/bonus.py em %s.\n"
-            " * Pontos de passiva: passos `sp` de route.js (fonte: rota). Outros: questRewards do guia %s (Mobalytics; texto do\n"
+            " * Pontos de passiva: passos `sp` de route.js (fonte: rota). Outros: rota, bonus-base.json e cache %s (Mobalytics; texto do\n"
             " * modificador do jogo). kind: pontos | spirit | res | vida | charm | outro; step = passo da rota em que se ganha\n"
             " * (null = área fora da rota); short = texto curto do HUD. Não edite à mão: rode o script de novo. */\n"
             % (date.today().isoformat(), src or "(nenhum)"))

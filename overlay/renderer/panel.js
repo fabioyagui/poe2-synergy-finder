@@ -94,7 +94,7 @@
   function gearKit(s) {
     if (!GL || !s) return null;
     const g = GUIDES[cfg().buildGuide];
-    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, s.act)) || g.variants[0]);
     const { here, now } = stagesForStep(s);
     const stg = here || now;
     return GL.kit({ guideGear: v && v.gear, stageGear: stg && stg.gear, cls: st.snap.cls });
@@ -103,7 +103,7 @@
   function flaskKit(s, k) {
     if (!window.FlaskLib || !s) return null;
     const g = GUIDES[cfg().buildGuide];
-    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, s.act)) || g.variants[0]);
     const { here, now } = stagesForStep(s);
     const stg = here || now;
     return window.FlaskLib.kit({ guideFlasks: v && v.flasks, stageGear: stg && stg.gear, kind: k && k.kind });
@@ -209,7 +209,7 @@
     const here = AREAS[from] || {};
     $('hereZone').textContent = here.n || s.zone;
     const meta = [];
-    if (here.act) meta.push(here.act === 6 ? 'Interlúdio' : here.act === 10 ? 'Fim de jogo' : 'Ato ' + here.act);
+    if (here.act) meta.push(here.act === 10 ? 'Fim de jogo' : 'Ato ' + here.act);
     if (here.lv) meta.push(`nível ${here.lv}`);
     if (s.lvl && !away) meta.push(`alvo do rush: nível ${s.lvl}`);
     if (here.n && !TOWNS.has(from)) meta.push(here.wp ? 'tem waypoint' : 'sem waypoint');
@@ -783,7 +783,7 @@
     ((F && F.gems) || []).forEach((x) => { mine[String(x.nome).toLowerCase()] = new Set((x.supports || []).map((y) => String(y.nome).toLowerCase())); });
     const has = (n) => Object.prototype.hasOwnProperty.call(mine, String(n).toLowerCase());
     const hasSup = (n, sname) => has(n) && mine[String(n).toLowerCase()].has(String(sname).toLowerCase());
-    const act = Math.min(s.act, 5);
+    const act = window.ROUTE.guideAct(g, s.act);
     const steps = (g.steps && g.steps[act]) || [];
     const lv = st.snap.playerLevel || 0;
     const isNow = (x) => x.area === s.area || (!x.area && x.lvl && lv >= x.lvl && lv < x.lvl + 3);
@@ -796,7 +796,7 @@
     let h = `<div class="bd-head gd-head">${port ? `<img class="gd-port" src="${esc(iconUrl(port))}" alt="">` : ''}<div>${esc(g.name)} <span class="muted">${esc([g.cls, g.asc].filter(Boolean).join(' '))} · ${esc(g.author)} · ${esc(g.updated)}</span>${g.url ? ' <button class="link small" data-open="1">abrir o guia</button>' : ''}</div></div>`;
     if (g.warn) h += `<div class="it-line muted small">${esc(g.warn)}</div>`;
     if (steps.length) {
-      h += `<div class="bd-sec"><b>O que fazer ${act === 5 ? 'nos Interlúdios' : 'no Ato ' + act}</b>`;
+      h += `<div class="bd-sec"><b>O que fazer no Ato ${act}</b>`;
       h += steps.length ? steps.map((x) => { const w = guideWhen(x); return `<div class="gd-step${isNow(x) ? ' on' : ''}">${w ? `<span class="gd-when">${esc(w)}</span>` : ''}${esc(x.t)}</div>`; }).join('') : '<div class="it-line muted">Este guia não tem passos presos à rota neste ato.</div>';
       h += '</div>';
     }
@@ -812,7 +812,7 @@
       const mark = (ok) => ok ? '<span class="gd-have" title="já no personagem">✓</span>' : '<span class="gd-miss" title="ainda não está no personagem">✗</span>';
       const cls = (ok) => (ok === null ? '' : ok ? ' ok' : ' miss');
       // gemas: ícone da skill, nível do guia x o seu, suportes com ícone (vermelho = falta no personagem)
-      let c1 = `<div class="bd-sec"><b>Gemas no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}</b>`;
+      let c1 = `<div class="bd-sec"><b>Gemas no fim do ato</b>`;
       // ordem de corte dos Uncut Support Gems deste ato (passos.json): número no chip e lista embaixo
       const supOrd = ((g.supOrd || {})[String(act)] || []);
       const ordOf = (skill, n) => { const i = supOrd.findIndex((o) => o.n.toLowerCase() === n.toLowerCase() && (!o.skill || o.skill.toLowerCase() === skill.toLowerCase())); return i < 0 ? supOrd.findIndex((o) => o.n.toLowerCase() === n.toLowerCase()) : i; };
@@ -861,7 +861,7 @@
       st.treeBig = tv && tv.nos ? { g, tv, nowIds, haveIds, plan: { info, all: allIds, now: nowIds, have: haveIds } } : null;
       const full = tv && tv.nos ? loadFullTree() : null;
       if ((t.ord || []).length || nowIds.size) {
-        c2 += `<div class="bd-sec gd-treebox"><b>Árvore: ${t.pts} pontos no fim ${act === 5 ? 'dos Interlúdios' : 'do ato'}${st.treeBig ? ' <button class="lnk small" data-tree-big="1">ampliar ▸</button>' : ''}</b>`;
+        c2 += `<div class="bd-sec gd-treebox"><b>Árvore: ${t.pts} pontos no fim do ato${st.treeBig ? ' <button class="lnk small" data-tree-big="1">ampliar ▸</button>' : ''}</b>`;
         if (!tv) c2 += `<div class="it-line muted small">O guia não traz os ids da árvore (escrito à mão): só os notáveis, na ordem do guia.</div><div class="gd-tiles">${(t.ord || []).map((n, i) => tile(n, i, treeRow ? !missNodes.has(n.toLowerCase()) : null)).join('')}</div>`;
         else if (tv === 'loading') c2 += '<div class="it-line muted small">lendo a árvore do PoB…</div>';
         else if (tv.erro) c2 += `<div class="it-line muted small">árvore indisponível: ${esc(tv.erro)}</div>`;
@@ -1088,7 +1088,7 @@
       }
     }
     const g = GUIDES[cfg().buildGuide];
-    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, s.act)) || g.variants[0]);
     if (v && v.regex) h += rxBlock(g.name, '', v.regex, `guia, ${esc(v.title || 'variante')}`);
     $('regexTag').innerHTML = tag;
     body.innerHTML = h || '<div class="line muted">Nenhuma build escolhida. Em ⚙ no overlay: build do Finder, build por etapas (Regex) ou guia de build.</div>';
@@ -1102,7 +1102,7 @@
     const act = town ? town.act : s.act;
     const n = (TIPS.npcs || {})[act] || {};
     const who = [n.gamble && `gamble <b>${esc(n.gamble)}</b>`, n.martial && `marcial <b>${esc(n.martial)}</b>`, n.caster && `caster <b>${esc(n.caster)}</b>`, n.extra && esc(n.extra)].filter(Boolean).join(' · ');
-    let h = who ? `<div class="ref-row"><span>NPCs do ${act === 6 ? 'Interlúdio' : 'Ato ' + act}: ${who}</span></div>` : '';
+    let h = who ? `<div class="ref-row"><span>NPCs do ${'Ato ' + act}: ${who}</span></div>` : '';
     if (town && TIPS.keys) h += `<div class="it-keys">${TIPS.keys.map((x) => `<div class="line small"><span class="k">${esc(x.k)}</span>${esc(x.t)}</div>`).join('')}</div>`;
     $('npcBody').innerHTML = h;
   }
@@ -1463,7 +1463,7 @@
       if (e && e.regex) return { rx: e.regex, foot: `gerada pelo Finder: ${rxb.nome} · etapa L${e.level}` };
     }
     const g = GUIDES[cfg().buildGuide];
-    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, s.act)) || g.variants[0]);
     if (v && v.regex) return { rx: v.regex, foot: `escrita por ${g.author || 'o autor'} no guia (sem build seguida)` };
     return { rx: '', foot: 'sem build escolhida (seguir, no cartão Personagem)' };
   }
@@ -1472,7 +1472,7 @@
   const RX_MODES = [['generico', 'Genérico'], ['cidade', 'Cidade'], ['nivel', 'Nível'], ['build', 'Build'], ['guia', 'Guia']];
   function guideRegexOf(s) {
     const g = GUIDES[cfg().buildGuide];
-    const v = g && (g.variants.find((x) => x.act === Math.min(s.act, 5)) || g.variants[0]);
+    const v = g && (g.variants.find((x) => x.act === window.ROUTE.guideAct(g, s.act)) || g.variants[0]);
     return v && v.regex ? { rx: v.regex, foot: `escrita por ${g.author || 'o autor'} no guia · ${v.title || 'ato ' + s.act}` } : null;
   }
   function renderRegexBar(s) {

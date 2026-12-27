@@ -32,7 +32,7 @@
     return {
       list,
       total: list.length, done: list.filter((b) => b.ok).length,
-      points: Math.max(pointsGot || 0, pts((b) => b.ok)), pointsTotal: pts(() => true),
+      points: Math.min(pts(() => true), Math.max(pointsGot || 0, pts((b) => b.ok))), pointsTotal: pts(() => true),
       spirit: spirit((b) => b.ok), spiritTotal: spirit(() => true)
     };
   }

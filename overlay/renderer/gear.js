@@ -46,7 +46,7 @@
     const area = snap.lastArea && AREAS[snap.lastArea] ? snap.lastArea : step.area;
     const a = AREAS[area] || {};
     const guide = GUIDES[cfg.buildGuide];
-    const v = guide && guide.variants && (guide.variants.find((x) => x.act === Math.min(step.act, 5)) || guide.variants[0]);
+    const v = guide && guide.variants && (guide.variants.find((x) => x.act === window.ROUTE.guideAct(guide, step.act)) || guide.variants[0]);
     const stg = stageFor(snap, step);
     const k = GL.kit({ guideGear: v && v.gear, stageGear: stg && stg.gear, cls: snap.cls });
     const equip = snap.ficha ? snap.ficha.equipamento : null;
