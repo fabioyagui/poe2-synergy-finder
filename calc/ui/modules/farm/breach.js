@@ -4,6 +4,7 @@ import { h, fill } from '../../js/dom.js';
 import { GAME_ART } from '../../js/site.js';
 import { HERE, load, store, style, translator } from './common.js';
 import * as rules from './breach-rules.js';
+import { BOOST, farms, single } from './breach-presets.js';
 
 style('breach.css');
 const t = await translator('breach');
@@ -18,14 +19,19 @@ let ix = null, art = {}, host = null, problem = '';
 let plan = rules.blank(), at = load('breach-at', 'Currency'), level = load('breach-level', 80), undo = [], redo = [];
 let note = null, menu = null, naming = '', asking = '';
 let shelf = null, saved = [];
+/** O farm aberto e quantos pontos dele estão na árvore. `ordered`: os números da ordem sobre os nós. */
+let ready = [], farm = load('breach-farm', null), upTo = 0, ordered = load('breach-order', true), explained = load('breach-why', false), prices = null;
 const ui = {};
 const boardOf = (w) => (w === 'Atlas' ? 'atlas' : 'tree');
 
-const ready = (async () => {
+const reading = (async () => {
   const json = (file) => fetch(new URL(file, HERE)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [data, images] = await Promise.all([json('data/breach.json'), GAME_ART ? json('art/breach/index.json') : null]);
+  const [data, images, market] = await Promise.all([json('data/breach.json'), GAME_ART ? json('art/breach/index.json') : null, json('data/prices.json')]);
   if (!data?.nodes) { problem = t('Faltam os dados da árvore. Na pasta do Finder, rode: python calc/ui/modules/farm/build_breach.py'); return; }
   ix = rules.index(data); art = images || {};
+  prices = market;
+  ready = farms(t, (name) => { const v = divOf(name); return v == null ? null : written(v); });
+  if (!ready.some((f) => f.id === farm)) farm = null;
   if (!NAMES[at] && at !== 'all') at = 'Currency';
   const link = new URLSearchParams(location.search).get('breach'), kept = rules.fromCode(ix, load('breach-plan', '1'));
   if (kept) plan = kept.plan;
@@ -33,6 +39,7 @@ const ready = (async () => {
     receive(link);
     const url = new URL(location.href); url.searchParams.delete('breach'); try { history.replaceState(null, '', url); } catch { /* arquivo local */ }
   }
+  if (farm) upTo = same(current()) ?? 0;
   // A lista de árvores salvas fica também num arquivo deste PC quando a página é a local (keep.js); sem isso, só no navegador.
   const keeper = await import('../../js/keep.js').then((m) => m.keeper, () => null);
   shelf = keeper ? keeper('breach', 'calc-ui:farm:breach-trees') : browserShelf();
@@ -88,6 +95,56 @@ async function share() {
   try { await navigator.clipboard.writeText(url.href); tell(t('Link copiado.')); } catch { ui.paste.value = url.href; ui.paste.select(); tell(t('O navegador não deixou copiar: o link está no campo Abrir link.'), true); }
 }
 
+// ---------- farms prontos ----------
+
+const current = () => ready.find((f) => f.id === farm);
+/** Preço de hoje em divine, do mesmo arquivo da parte Preços; null sem ele. */
+function divOf(name) { return prices?.items?.find((x) => x.name === name)?.line.findLast((v) => v != null) ?? null; }
+function written(div) {
+  const chaos = prices?.rates?.chaos?.findLast((v) => v), [v, unit] = div >= 1 || !chaos ? [div, 'div'] : [div * chaos, 'chaos'];
+  return `${v.toLocaleString(undefined, { maximumSignificantDigits: 3 })} ${unit}`;
+}
+/** As opções do farm. 'cheap': em cada escolha de "não pode nascer", a mais barata de hoje; sem preço, a escolha fica para o autor. */
+function optionsOf(f) {
+  if (f.opts !== 'cheap') return f.opts || {};
+  return Object.fromEntries(f.order.map((i) => ix.nodes.get(i)).filter((n) => n?.opt).flatMap((n) => {
+    const known = n.opt.map((o) => [divOf(single(o.n)), o.i]);
+    return known.some(([v]) => v == null) ? [] : [[n.i, known.sort((a, b) => a[0] - b[0])[0][1]]];
+  }));
+}
+/** Quantos pontos do farm a árvore tem, se ela é ele; null quando foi mudada. */
+function same(f) {
+  const mine = plan.picks.filter((i) => ix.nodes.get(i).w === f.w);
+  return mine.length && mine.length <= f.order.length && mine.every((i, k) => i === f.order[k]) ? mine.length : null;
+}
+function follow(f, n, step = false) {
+  const next = rules.follow(ix, plan, f.w, f.order, n, optionsOf(f));
+  upTo = n; menu = null; note = null;
+  if (step) { plan = next; keepPlan(); } else commit(next); // andar pela ordem não enche o Desfazer
+}
+function useFarm(id) {
+  const f = ready.find((x) => x.id === id);
+  if (farm === id && at === f.w && same(f) != null) { farm = null; store('breach-farm', null); paint(); panel(); return; }
+  farm = id; store('breach-farm', id); at = f.w; store('breach-at', at); tip(null); build();
+  follow(f, Math.min(f.order.length, rules.limits(ix, plan)[f.w].total)); fit();
+}
+function boost(f) { const got = rules.take(ix, plan, BOOST[f.w]).plan; commit(got); follow(f, Math.min(f.order.length, rules.limits(ix, plan)[f.w].total), true); }
+
+function farmCard() {
+  const f = current(); if (!f || at !== f.w) return null;
+  const now = same(f), total = rules.limits(ix, plan)[f.w].total, top = Math.min(total, f.order.length), next = ix.nodes.get(f.order[now ?? upTo]);
+  const list = (title, rows, cls = '') => (rows?.length ? h('div', { class: cls }, h('h3', {}, title), h('ul', {}, rows.map((x) => h('li', {}, x)))) : null);
+  const move = (d, label, text) => h('button', { type: 'button', class: 'icon', 'aria-label': label, disabled: d < 0 ? now <= 1 : now >= top, onclick: () => follow(f, now + d, true) }, text);
+  return h('section', { class: 'br-farm' }, h('header', {}, h('h2', {}, f.name), h('button', { type: 'button', class: 'ghost icon', 'aria-label': t('Fechar este farm'), onclick: () => { farm = null; store('breach-farm', null); paint(); panel(); } }, '×')),
+    h('p', {}, f.goal),
+    now == null ? h('p', { class: 'br-soft' }, t('Você mudou esta árvore.'), ' ', h('button', { type: 'button', onclick: () => follow(f, top) }, t('Voltar ao farm pronto')))
+      : h('div', { class: 'br-count' }, h('span', {}, t('Meus pontos')), move(-1, t('Um ponto a menos'), '−'), h('b', {}, now), move(1, t('Um ponto a mais'), '+'), now < top && next ? h('small', {}, t('Próximo: {0}', next.n)) : null),
+    f.order.length > total ? h('p', {}, h('button', { type: 'button', onclick: () => boost(f) }, t('Usar pontos do Atlas: {0}', ix.nodes.get(BOOST[f.w]).n))) : null,
+    h('details', { open: explained, ontoggle: (e) => { explained = e.currentTarget.open; store('breach-why', explained); } }, h('summary', {}, t('Por que, bom e ruim')),
+      list(t('Por que esta ordem'), f.why), list(t('Bom'), f.pro, 'is-good'), list(t('Ruim'), f.con, 'is-bad'), list(t('Falta medir'), f.ask, 'is-open'),
+      f.by ? h('small', {}, t('Partiu da árvore de {0}, no Exiles Base.', f.by), f.own ? ` ${f.own}` : '') : null));
+}
+
 // ---------- o tabuleiro ----------
 
 const view = { x: 0, y: 0, w: 1, h: 1 };
@@ -112,8 +169,9 @@ function build() {
       pic ? svg('image', { href: pic, x: -icon / 2, y: -icon / 2, width: icon, height: icon, 'clip-path': `url(#${clip})` }) : null,
       gift ? svg('image', { href: gift, x: -80, y: -80, width: 160, height: 160 }) : null,
       !start && image(`${kind}-${n.k}-off`) ? svg('image', { class: 'br-frame', x: -frame / 2, y: -frame / 2, width: frame, height: frame }) : null,
-      svg('circle', { class: 'br-hit', r: frame / 2 }));
-    cells.set(n.i, { n, el, frame: el.querySelector('.br-frame') });
+      svg('circle', { class: 'br-hit', r: frame / 2 }),
+      start || kind === 'atlas' ? null : svg('g', { class: 'br-num', transform: `translate(${frame * 0.5} ${frame * 0.42})` }, svg('circle', { r: 84 }), svg('text', { y: 36 })));
+    cells.set(n.i, { n, el, frame: el.querySelector('.br-frame'), num: el.querySelector('.br-num') });
     return el;
   });
   const back = image(kind === 'atlas' ? 'atlas-back' : 'back'), all = boxOf(graph.nodes, 0);
@@ -126,8 +184,14 @@ function paint(hover = null) {
   const taken = new Set([...plan.picks, ...plan.atlas]), limit = rules.limits(ix, plan), starts = new Set(Object.values(ix.starts));
   const on = (i) => taken.has(i) || starts.has(i);
   const road = hover != null && !on(hover) ? rules.take(ix, plan, hover) : null, path = new Set(road?.road || []);
-  for (const { n, el, frame } of cells.values()) {
+  const place = new Map(), f = current();
+  if (ordered && drawn === 'tree') {
+    if (f) f.order.forEach((i, k) => place.set(i, k + 1));
+    for (const w of ix.data.wombs) if (!f || f.w !== w.id || same(f) == null) { if (f?.w === w.id) f.order.forEach((i) => place.delete(i)); plan.picks.filter((i) => ix.nodes.get(i).w === w.id).forEach((i, k) => place.set(i, k + 1)); }
+  }
+  for (const { n, el, frame, num } of cells.values()) {
     if (n.k === 'start') continue;
+    if (num) { const k = place.get(n.i); num.setAttribute('visibility', k ? 'visible' : 'hidden'); num.lastChild.textContent = k || ''; }
     const lit = taken.has(n.i), can = !lit && limit[ix.nodes.get(n.i).w].spent < limit[ix.nodes.get(n.i).w].total && (ix.near.get(n.i) || []).some(on), wait = lit && n.opt && !plan.opts[n.i];
     el.setAttribute('class', ['br-node', `is-${n.k}`, lit && 'is-on', can && 'is-can', path.has(n.i) && (road.short ? 'is-far' : 'is-road'), wait && 'is-wait'].filter(Boolean).join(' '));
     const pressed = String(lit), url = frame && image(`${drawn}-${n.k}-${lit ? 'on' : can || path.has(n.i) ? 'can' : 'off'}`);
@@ -241,7 +305,7 @@ function board() {
   new ResizeObserver(() => { if (!ui.svg.clientWidth) return; if (framed) fit(); else { view.h = view.w * (ui.svg.clientHeight / ui.svg.clientWidth); aim(); } }).observe(ui.svg);
   const tool = (label, text, act) => h('button', { type: 'button', class: 'icon', title: label, 'aria-label': label, onclick: act }, text);
   new ResizeObserver(() => { if (host.offsetParent) room(); }).observe(document.body); // a faixa de câmbio de cima cresce depois
-  return h('div', { class: 'br-board' }, ui.svg, ui.tip, h('div', { class: 'br-zoom' }, tool(t('Aproximar'), '+', () => zoom(1.4)), tool(t('Afastar'), '−', () => zoom(1 / 1.4)), tool(t('Enquadrar'), '⤢', fit)), ui.status = h('p', { class: 'br-status', role: 'status' }));
+  return h('div', { class: 'br-board' }, ui.svg, ui.tip, h('div', { class: 'br-zoom' }, tool(t('Aproximar'), '+', () => zoom(1.4)), tool(t('Afastar'), '−', () => zoom(1 / 1.4)), tool(t('Enquadrar'), '⤢', fit), h('button', { type: 'button', class: 'icon', title: t('Mostrar a ordem dos pontos'), 'aria-label': t('Mostrar a ordem dos pontos'), 'aria-pressed': String(ordered), onclick: (e) => { ordered = !ordered; store('breach-order', ordered); e.currentTarget.setAttribute('aria-pressed', String(ordered)); paint(); } }, '1·2')), ui.status = h('p', { class: 'br-status', role: 'status' }));
 }
 function status() { if (!ui.status) return; ui.status.textContent = note?.text || ''; ui.status.className = `br-status${note?.bad ? ' is-bad' : ''}`; ui.status.hidden = !note; }
 
@@ -294,10 +358,12 @@ function panel() {
   if (!ui.side) return;
   const typing = document.activeElement?.id;
   tabs(); ui.undo.disabled = !undo.length; ui.redo.disabled = !redo.length;
+  fill(ui.farms, h('span', {}, t('Farms prontos')), ready.map((f) => h('button', { type: 'button', 'aria-pressed': String(f.id === farm && at === f.w), onclick: () => useFarm(f.id) }, f.name)));
   const l = rules.limits(ix, plan), empty = at === 'all' ? !plan.picks.length : !l[at].spent;
   ui.reset.disabled = empty; ui.reset.textContent = at === 'all' ? t('Limpar a árvore toda') : t('Limpar {0}', NAMES[at]);
   const wombs = at === 'all' ? ix.data.wombs.map((w) => w.id).filter((w) => l[w].spent) : at === 'Atlas' ? [] : [at];
   fill(ui.side,
+    farmCard(),
     at === 'Atlas' ? points('Atlas') : null,
     at === 'Atlas' ? h('section', {}, h('h2', {}, t('Efeito somado')), effectsOf('Atlas')) : at === 'all' && !wombs.length ? h('p', { class: 'br-soft' }, t('Nenhuma passiva ainda. Clique numa passiva: o caminho até ela entra junto.'))
       : wombs.map((w) => h('section', {}, h('h2', {}, at === 'all' ? NAMES[w] : t('Efeito somado')), points(w), effectsOf(w))),
@@ -311,7 +377,7 @@ function screen() {
   ui.tabs = h('div', { class: 'br-tabs', role: 'group', 'aria-label': t('Ramo') }); ui.side = h('aside', { class: 'br-side' });
   fill(host, h('div', { class: 'br-top' }, ui.tabs, h('div', { class: 'br-tools' }, tool('undo', t('Desfazer'), () => step(undo, redo)), tool('redo', t('Refazer'), () => step(redo, undo)),
     tool('reset', '', () => { if (at === 'all') commit(ix.data.wombs.reduce((p, w) => rules.clear(ix, p, w.id), plan)); else commit(rules.clear(ix, plan, at)); menu = null; tip(null); }), tool('link', t('Copiar link'), share, 'primary'))),
-  h('div', { class: 'br-main' }, board(), ui.side));
+  ui.farms = h('div', { class: 'br-farms', role: 'group', 'aria-label': t('Farms prontos') }), h('div', { class: 'br-main' }, board(), ui.side));
   room(); build(); paint(); panel(); fit();
 }
 
@@ -320,7 +386,7 @@ export default {
   async show(el) {
     if (host) { if (ui.svg) requestAnimationFrame(room); return; }
     host = el; el.classList.add('br'); fill(el, h('p', { role: 'status' }, t('Lendo a árvore…')));
-    await ready;
+    await reading;
     if (!ix) { fill(el, h('p', { class: 'br-soft', role: 'alert' }, problem)); return; }
     screen();
   },

@@ -143,8 +143,8 @@ def _apply(handlers: str, vals: list[float]) -> list[float]:
             continue
         if h == "negate":
             vals[k] = -vals[k]
-        elif h == "divide_by_one_hundred":
-            vals[k] = vals[k] / 100
+        elif m := re.fullmatch(r"divide_by_one_hundred(?:_(\d)dp)?", h):  # 30 -> 0.3 em "_1dp"
+            vals[k] = round(vals[k] / 100, int(m[1])) if m[1] else vals[k] / 100
         elif h in ("milliseconds_to_seconds", "milliseconds_to_seconds_0dp", "milliseconds_to_seconds_2dp"):
             vals[k] = vals[k] / 1000
         elif h == "per_minute_to_per_second":

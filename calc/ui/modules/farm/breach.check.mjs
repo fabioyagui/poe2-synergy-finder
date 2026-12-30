@@ -51,6 +51,27 @@ assert.equal(b.fromCode(ix, '1AAECAw').plan.picks.length, 0);
 assert.deepEqual(b.drop(ix, c, pick).opts, {});
 assert.equal(b.clear(ix, c, 'Currency').atlas.length, c.atlas.length);
 
+assert.deepEqual(b.fromCode(ix, `${b.toCode({ ...c, opts: {} })}.${b.toCode({ ...b.blank(), picks: [pick, c.opts[pick]] }).slice(1)}`).plan, c); // código antigo, com as escolhas à parte
+// Um link do Exiles Base com escolhas: elas vêm no meio dos nós.
+const rings = b.fromCode(ix, '1FUInwDGsSIlKl0vwlYTV89uG4xn9ZQ');
+assert.deepEqual([rings.lost, rings.plan.picks.length, Object.keys(rings.plan.opts).length], [0, 10, 1]);
+assert.ok(b.effects(ix, go(b.blank(), 'Reappropriated Offspring'), 'Currency').rows.some((r) => b.say(r) === '0.3% chance for Birthed Currency to be a Breachlord Sac'));
+
+// Farms prontos: toda ordem é ligada em qualquer ponto, cabe no ramo com o Atlas e cada opção é do nó dela.
+const { farms, BOOST } = await import('./breach-presets.js');
+const most = { Currency: 22, Rings: 12, Amulets: 22, Belts: 12 };
+for (const f of farms((x) => x, () => null)) {
+  assert.ok(f.order.length <= most[f.w] && new Set(f.order).size === f.order.length, f.id);
+  for (let n = 1; n <= f.order.length; n += 1) assert.equal(b.follow(ix, b.blank(), f.w, f.order, n).picks.length, n, `${f.id} no ponto ${n}`);
+  for (const [node, o] of Object.entries(typeof f.opts === 'object' ? f.opts : {})) assert.ok(f.order.includes(Number(node)) && ix.nodes.get(Number(node)).opt.some((x) => x.i === o), f.id);
+  assert.equal(b.limits(ix, b.take(ix, b.blank(), BOOST[f.w]).plan)[f.w].total, most[f.w]);
+}
+const fx = (id, n) => { const f = farms((x) => x, () => null).find((x) => x.id === id); return b.effects(ix, b.follow(ix, b.blank(), f.w, f.order, n), f.w).rows.map(b.say).join('|'); };
+assert.match(fx('gold', 3), /converted to Gold/); assert.match(fx('gold', 14), /300% Surpassing/); assert.match(fx('gold', 15), /300% Surpassing.*Birth 5 additional/); assert.match(fx('gold', 17), /not consume/);
+assert.match(fx('rares', 6), /2% chance.*Altered Collarbone.*2% chance.*Essence of the Breach/); assert.match(fx('rares', 15), /300%/);
+assert.match(fx('divine', 15), /150% increased chance to Birth Divine Orbs/); assert.match(fx('divine', 21), /increased chance to Birth Orbs of Annulment/);
+assert.match(fx('catalysts', 6), /only Birth Catalysts/);
+
 // Hiveblood da tabela do jogo, com o desconto e a chance de não gastar.
 assert.equal(b.hiveblood(ix, b.blank(), 'Currency', 80).cost, 745);
 assert.equal(b.hiveblood(ix, b.blank(), 'Currency', 101), null);

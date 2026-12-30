@@ -9,7 +9,8 @@ export function index(data) {
   link(data.edges); link(data.atlas.edges);
   const nodes = new Map([...data.nodes.map((n) => [n.i, n]), ...data.atlas.nodes.map((n) => [n.i, { ...n, w: 'Atlas' }])]);
   const starts = Object.fromEntries([...data.wombs.map((w) => [w.id, w.slot]), ['Atlas', data.atlas.start]]);
-  return { data, near, nodes, starts, wombs: new Map(data.wombs.map((w) => [w.id, w])) };
+  const ofOption = new Map([...nodes.values()].flatMap((n) => (n.opt || []).map((o) => [o.i, n.i])));
+  return { data, near, nodes, starts, ofOption, wombs: new Map(data.wombs.map((w) => [w.id, w])) };
 }
 const listOf = (plan, w) => (w === 'Atlas' ? plan.atlas : plan.picks);
 const withList = (plan, w, list) => (w === 'Atlas' ? { ...plan, atlas: list } : { ...plan, picks: list });
@@ -73,6 +74,11 @@ function linkedAll(ix, list, w) {
   const keep = new Set(ix.data.wombs.flatMap((x) => linked(ix, list, x.id)));
   return list.filter((i) => keep.has(i));
 }
+/** Os primeiros `n` nós de uma ordem pronta, no lugar do que o ramo tinha; o que a versão do jogo não liga mais fica de fora. */
+export function follow(ix, plan, w, order, n, opts = {}) {
+  const rest = clear(ix, plan, w), mine = linked(ix, order.filter((i) => ix.nodes.get(i)?.w === w).slice(0, n), w);
+  return trim(withList({ ...rest, opts: { ...rest.opts, ...opts } }, w, [...listOf(rest, w), ...mine]));
+}
 export const clear = (ix, plan, w) => trim(withList(plan, w, listOf(plan, w).filter((i) => ix.nodes.get(i).w !== w)));
 export const choose = (plan, id, option) => ({ ...plan, opts: { ...plan.opts, [id]: option } });
 
@@ -108,8 +114,8 @@ export function hiveblood(ix, plan, w, level) {
 }
 
 // ---------- compartilhar ----------
-// "1" + números dos nós em 16 bits, base64url: é o mesmo código do planner do Exiles Base, então um link de lá abre aqui. Depois de um
-// ponto vêm o Atlas e, depois de outro, as escolhas (nó, opção).
+// "1" + números dos nós e das opções escolhidas em 16 bits, base64url: é o mesmo código do planner do Exiles Base, então um link de lá abre
+// aqui. Depois de um ponto vem o Atlas. O terceiro trecho (pares nó, opção) só existe em códigos de 2026-12-30 de manhã, e ainda é lido.
 const pack = (list) => btoa(list.map((n) => String.fromCharCode(n >> 8, n & 255)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function unpack(text) {
   const raw = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
@@ -117,8 +123,8 @@ function unpack(text) {
   return Array.from({ length: raw.length / 2 }, (_, k) => raw.charCodeAt(k * 2) * 256 + raw.charCodeAt(k * 2 + 1));
 }
 export function toCode(plan) {
-  const opts = Object.entries(plan.opts).flatMap(([a, b]) => [Number(a), b]);
-  return [`1${pack(plan.picks)}`, pack(plan.atlas), pack(opts)].join('.').replace(/\.+$/, '');
+  const list = (nodes) => pack([...nodes, ...nodes.map((i) => plan.opts[i]).filter(Boolean)]);
+  return [`1${list(plan.picks)}`, list(plan.atlas)].join('.').replace(/\.$/, '');
 }
 /** Um código, ou um endereço que tenha um (?breach= daqui, ?g= do Exiles Base); null quando não é nenhum dos dois. Nó que o jogo não tem mais,
  * ou solto do começo, fica de fora: `lost` diz quantos. */
@@ -129,7 +135,9 @@ export function fromCode(ix, text) {
     const [tree, atlas, opts] = [...code.slice(1).split('.'), '', ''].map(unpack);
     const good = (list, atlasOnly) => [...new Set(list)].filter((i) => ix.nodes.has(i) && ix.nodes.get(i).k !== 'start' && (ix.nodes.get(i).w === 'Atlas') === atlasOnly);
     const plan = { picks: linkedAll(ix, good(tree, false), ''), atlas: linkedAll(ix, good(atlas, true), 'Atlas'), opts: {} };
+    let named = 0;
+    for (const i of [...tree, ...atlas]) if (ix.ofOption.has(i)) { plan.opts[ix.ofOption.get(i)] = i; named += 1; }
     for (let k = 0; k + 1 < opts.length; k += 2) if (ix.nodes.get(opts[k])?.opt?.some((o) => o.i === opts[k + 1])) plan.opts[opts[k]] = opts[k + 1];
-    return { plan: trim(plan), lost: tree.length + atlas.length - plan.picks.length - plan.atlas.length };
+    return { plan: trim(plan), lost: tree.length + atlas.length - named - plan.picks.length - plan.atlas.length };
   } catch { return null; }
 }
