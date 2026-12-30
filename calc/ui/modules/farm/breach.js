@@ -5,6 +5,8 @@ import { GAME_ART } from '../../js/site.js';
 import { HERE, load, store, style, translator } from './common.js';
 import * as rules from './breach-rules.js';
 import { BOOST, farms, single } from './breach-presets.js';
+import { logbook } from './breach-log.js';
+import { stated } from './breach-math.js';
 
 style('breach.css');
 const t = await translator('breach');
@@ -18,7 +20,7 @@ const svg = (tag, attrs, ...children) => { const el = document.createElementNS(N
 let ix = null, art = {}, host = null, problem = '';
 let plan = rules.blank(), at = load('breach-at', 'Currency'), level = load('breach-level', 80), undo = [], redo = [];
 let note = null, menu = null, naming = '', asking = '';
-let shelf = null, saved = [];
+let shelf = null, saved = [], batches = null, book = null, results = false; // `results`: a tela mostra as levas no lugar da árvore
 /** O farm aberto e quantos pontos dele estão na árvore. `ordered`: os números da ordem sobre os nós. */
 let ready = [], farm = load('breach-farm', null), upTo = 0, ordered = load('breach-order', true), explained = load('breach-why', false), prices = null;
 const ui = {};
@@ -43,10 +45,11 @@ const reading = (async () => {
   // A lista de árvores salvas fica também num arquivo deste PC quando a página é a local (keep.js); sem isso, só no navegador.
   const keeper = await import('../../js/keep.js').then((m) => m.keeper, () => null);
   shelf = keeper ? keeper('breach', 'calc-ui:farm:breach-trees') : browserShelf();
+  batches = keeper ? keeper('breach-log', 'calc-ui:farm:breach-log') : browserShelf('breach-log');
   saved = shelf.list(); shelf.sync?.().then((rows) => { saved = rows; if (host) panel(); });
 })();
-function browserShelf() {
-  const list = () => load('breach-trees', []), write = (rows) => store('breach-trees', rows);
+function browserShelf(key = 'breach-trees') {
+  const list = () => load(key, []), write = (rows) => store(key, rows);
   return { list, put: (row) => write([row, ...list().filter((x) => x.id !== row.id)]), remove: (id) => write(list().filter((x) => x.id !== id)) };
 }
 const image = (key) => (art[key] ? new URL(`art/breach/${art[key]}`, HERE).href : null);
@@ -139,7 +142,7 @@ function farmCard() {
     h('p', {}, f.goal),
     now == null ? h('p', { class: 'br-soft' }, t('Você mudou esta árvore.'), ' ', h('button', { type: 'button', onclick: () => follow(f, top) }, t('Voltar ao farm pronto')))
       : h('div', { class: 'br-count' }, h('span', {}, t('Meus pontos')), move(-1, t('Um ponto a menos'), '−'), h('b', {}, now), move(1, t('Um ponto a mais'), '+'), now < top && next ? h('small', {}, t('Próximo: {0}', next.n)) : null),
-    f.order.length > total ? h('p', {}, h('button', { type: 'button', onclick: () => boost(f) }, t('Usar pontos do Atlas: {0}', ix.nodes.get(BOOST[f.w]).n))) : null,
+    h('p', { class: 'br-do' }, f.order.length > total ? h('button', { type: 'button', onclick: () => boost(f) }, t('Usar pontos do Atlas: {0}', ix.nodes.get(BOOST[f.w]).n)) : null, h('button', { type: 'button', onclick: () => openBook(f.id) }, t('Anotar resultado'))),
     h('details', { open: explained, ontoggle: (e) => { explained = e.currentTarget.open; store('breach-why', explained); } }, h('summary', {}, t('Por que, bom e ruim')),
       list(t('Por que esta ordem'), f.why), list(t('Bom'), f.pro, 'is-good'), list(t('Ruim'), f.con, 'is-bad'), list(t('Falta medir'), f.ask, 'is-open'),
       f.by ? h('small', {}, t('Partiu da árvore de {0}, no Exiles Base.', f.by), f.own ? ` ${f.own}` : '') : null));
@@ -311,13 +314,22 @@ function status() { if (!ui.status) return; ui.status.textContent = note?.text |
 
 // ---------- os lados ----------
 
-function open(w) { at = w; store('breach-at', w); menu = null; tip(null); build(); paint(); panel(); fit(); }
+function openBook(farmId) { results = true; menu = null; tip(null); tabs(); show(); if (farmId) book.start(farmId); else book.draw(); }
+function show() { ui.main.hidden = results; ui.farms.hidden = results; ui.tools.hidden = results; ui.book.hidden = !results; }
+/** O que a tela das levas precisa saber da árvore e dos preços. */
+function market() {
+  const last = (k) => prices?.rates?.[k]?.findLast((v) => v) ?? null;
+  return { farms: () => ready, gift: (w) => ix.wombs.get(w).gift, level: () => level, points: (w) => rules.limits(ix, plan)[w].spent, price: divOf, rates: { chaos: last('chaos'), ex: last('ex') },
+    blood: (w, lv, gifts) => { const b = rules.hiveblood(ix, plan, w, lv); return b && b.cost * gifts; }, items: (prices?.items || []).filter((x) => ['Currency', 'Breach', 'Abyss', 'Essences', 'Fragments'].includes(x.type)).map((x) => x.name) };
+}
+function open(w) { const back = results; results = false; if (back) show(); at = w; store('breach-at', w); menu = null; tip(null); build(); paint(); panel(); fit(); }
 
 function tabs() {
   const limit = rules.limits(ix, plan);
   const one = (w, extra) => { const l = limit[w], pic = w !== 'Atlas' && image(`gift-${w.toLowerCase()}`);
-    return h('button', { type: 'button', class: `br-tab ${extra || ''}`, 'aria-pressed': String(at === w), 'aria-checked': String(at === w), dataset: { tab: w }, onclick: () => open(w) }, pic ? h('img', { src: pic, alt: '' }) : null, h('span', {}, NAMES[w]), h('b', { class: l.spent > l.total ? 'is-over' : l.spent === l.total ? 'is-full' : '' }, `${l.spent}/${l.total}`)); };
-  fill(ui.tabs, ix.data.wombs.map((w) => one(w.id)), h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(at === 'all'), dataset: { tab: 'all' }, onclick: () => open('all') }, t('Árvore toda')), one('Atlas', 'is-atlas'));
+    return h('button', { type: 'button', class: `br-tab ${extra || ''}`, 'aria-pressed': String(!results && at === w), 'aria-checked': String(!results && at === w), dataset: { tab: w }, onclick: () => open(w) }, pic ? h('img', { src: pic, alt: '' }) : null, h('span', {}, NAMES[w]), h('b', { class: l.spent > l.total ? 'is-over' : l.spent === l.total ? 'is-full' : '' }, `${l.spent}/${l.total}`)); };
+  fill(ui.tabs, ix.data.wombs.map((w) => one(w.id)), h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(!results && at === 'all'), dataset: { tab: 'all' }, onclick: () => open('all') }, t('Árvore toda')), one('Atlas', 'is-atlas'),
+    h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(results), dataset: { tab: 'log' }, onclick: () => openBook() }, t('Resultados')));
 }
 
 function effectsOf(w) {
@@ -341,6 +353,13 @@ function blood(w) {
   const womb = ix.wombs.get(w), b = rules.hiveblood(ix, plan, w, level);
   return h('section', {}, h('h2', {}, womb.gift), h('div', { class: 'br-blood' }, h('label', {}, t('Nível'), h('input', { type: 'number', min: 1, max: 100, value: level, id: 'br-level', oninput: (e) => { const v = Number(e.target.value); if (Number.isInteger(v) && v >= 1 && v <= 100) { level = v; store('breach-level', v); ui.cost.replaceWith(ui.cost = cost()); } } })), ui.cost = cost()));
   function cost() { const x = rules.hiveblood(ix, plan, w, level) || b; return h('p', {}, h('b', {}, `${x.cost.toLocaleString()} Hiveblood`), x.cut ? h('small', {}, t('{0} sem o desconto de {1}%', x.base, -x.cut)) : null, x.free ? h('small', {}, t('{0}% de chance de não gastar', x.free)) : null); }
+}
+
+/** Estimativa: só as chances que o jogo escreve por inteiro, com o preço de hoje. */
+function guess(w) {
+  const g = stated(rules.effects(ix, plan, w).rows, divOf); if (!g) return null;
+  return h('section', { class: 'br-guess' }, h('h2', {}, t('Estimativa')), h('p', {}, h('b', {}, written(g.value)), ` ${t('por Wombgift, em média')}`),
+    h('small', {}, `${t('Só destas chances, escritas no jogo:')} ${g.parts.map((p) => `${p.name} ${(p.chance * 100).toLocaleString(undefined, { maximumFractionDigits: 1 })}% × ${written(p.price)}`).join(', ')}. ${t('{0} itens por nascimento. O resto que nasce fica de fora.', g.items.toLocaleString())}`));
 }
 
 function trees() {
@@ -367,7 +386,7 @@ function panel() {
     at === 'Atlas' ? points('Atlas') : null,
     at === 'Atlas' ? h('section', {}, h('h2', {}, t('Efeito somado')), effectsOf('Atlas')) : at === 'all' && !wombs.length ? h('p', { class: 'br-soft' }, t('Nenhuma passiva ainda. Clique numa passiva: o caminho até ela entra junto.'))
       : wombs.map((w) => h('section', {}, h('h2', {}, at === 'all' ? NAMES[w] : t('Efeito somado')), points(w), effectsOf(w))),
-    wombs.length === 1 && at !== 'all' ? blood(at) : null, trees());
+    wombs.length === 1 && at !== 'all' ? [blood(at), guess(at)] : null, trees());
   if (typing) document.getElementById(typing)?.focus();
   status();
 }
@@ -375,16 +394,17 @@ function panel() {
 function screen() {
   const tool = (key, text, act, cls = '') => (ui[key] = h('button', { type: 'button', class: cls, onclick: act }, text));
   ui.tabs = h('div', { class: 'br-tabs', role: 'group', 'aria-label': t('Ramo') }); ui.side = h('aside', { class: 'br-side' });
-  fill(host, h('div', { class: 'br-top' }, ui.tabs, h('div', { class: 'br-tools' }, tool('undo', t('Desfazer'), () => step(undo, redo)), tool('redo', t('Refazer'), () => step(redo, undo)),
+  fill(host, h('div', { class: 'br-top' }, ui.tabs, ui.tools = h('div', { class: 'br-tools' }, tool('undo', t('Desfazer'), () => step(undo, redo)), tool('redo', t('Refazer'), () => step(redo, undo)),
     tool('reset', '', () => { if (at === 'all') commit(ix.data.wombs.reduce((p, w) => rules.clear(ix, p, w.id), plan)); else commit(rules.clear(ix, plan, at)); menu = null; tip(null); }), tool('link', t('Copiar link'), share, 'primary'))),
-  ui.farms = h('div', { class: 'br-farms', role: 'group', 'aria-label': t('Farms prontos') }), h('div', { class: 'br-main' }, board(), ui.side));
+  ui.farms = h('div', { class: 'br-farms', role: 'group', 'aria-label': t('Farms prontos') }), ui.main = h('div', { class: 'br-main' }, board(), ui.side), ui.book = h('div', { class: 'br-book', hidden: true }));
+  book = logbook(ui.book, market(), batches);
   room(); build(); paint(); panel(); fit();
 }
 
 export default {
   id: 'breach', label: 'Breach',
   async show(el) {
-    if (host) { if (ui.svg) requestAnimationFrame(room); return; }
+    if (host) { if (ui.svg) requestAnimationFrame(room); if (results) book.draw(); return; }
     host = el; el.classList.add('br'); fill(el, h('p', { role: 'status' }, t('Lendo a árvore…')));
     await reading;
     if (!ix) { fill(el, h('p', { class: 'br-soft', role: 'alert' }, problem)); return; }
