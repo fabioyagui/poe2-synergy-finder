@@ -7,11 +7,13 @@ import * as rules from './breach-rules.js';
 import { BOOST, farms, single } from './breach-presets.js';
 import { logbook } from './breach-log.js';
 import { stated } from './breach-math.js';
+import { change, exported, mapper, planOf } from './breach-maps.js';
+import { atlasOf } from './breach-setups.js';
 
 style('breach.css');
 const t = await translator('breach');
 const NS = 'http://www.w3.org/2000/svg';
-const NAMES = { Currency: 'Currency', Rings: 'Ring', Amulets: 'Amulet', Belts: 'Belt', Atlas: t('Atlas de Breach') };
+const NAMES = { Currency: 'Currency', Rings: 'Ring', Amulets: 'Amulet', Belts: 'Belt', Atlas: t('Atlas de Breach'), Core: t('Atlas principal') };
 const KIND = { small: t('Passiva'), notable: 'Notable', choice: t('Passiva de escolha') };
 /** Ícone e moldura, em unidades da árvore. */
 const SIZE = { tree: { small: [104, 176], notable: [150, 250], choice: [150, 262] }, atlas: { small: [44, 66], notable: [70, 102], choice: [84, 126] } };
@@ -20,18 +22,21 @@ const svg = (tag, attrs, ...children) => { const el = document.createElementNS(N
 let ix = null, art = {}, host = null, problem = '';
 let plan = rules.blank(), at = load('breach-at', 'Currency'), level = load('breach-level', 80), undo = [], redo = [];
 let note = null, menu = null, naming = '', asking = '';
-let shelf = null, saved = [], batches = null, book = null, results = false; // `results`: a tela mostra as levas no lugar da árvore
+let shelf = null, saved = [], batches = null, book = null, chart = null, runs = null, page = 'tree', masters = null; // `page`: 'tree', 'log' (levas) ou 'map' (mapas)
 /** O farm aberto e quantos pontos dele estão na árvore. `ordered`: os números da ordem sobre os nós. */
 let ready = [], farm = load('breach-farm', null), upTo = 0, ordered = load('breach-order', true), explained = load('breach-why', false), prices = null;
 const ui = {};
-const boardOf = (w) => (w === 'Atlas' ? 'atlas' : 'tree');
+SIZE.core = { small: [84, 126], notable: [118, 172], choice: [132, 198] };
+const BOARD = { Atlas: 'atlas', Core: 'core' }, boardOf = (w) => BOARD[w] ?? 'tree';
+/** A arte e as medidas do Atlas servem aos dois quadros dele. */
+const artOf = (kind) => (kind === 'tree' ? 'tree' : 'atlas');
 
 const reading = (async () => {
   const json = (file) => fetch(new URL(file, HERE)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [data, images, market] = await Promise.all([json('data/breach.json'), GAME_ART ? json('art/breach/index.json') : null, json('data/prices.json')]);
+  const [data, images, market, mechanics] = await Promise.all([json('data/breach.json'), GAME_ART ? json('art/breach/index.json') : null, json('data/prices.json'), json('data/mechanics.json')]);
   if (!data?.nodes) { problem = t('Faltam os dados da árvore. Na pasta do Finder, rode: python calc/ui/modules/farm/build_breach.py'); return; }
   ix = rules.index(data); art = images || {};
-  prices = market;
+  prices = market; masters = mechanics?.masters ?? null;
   ready = farms(t, (name) => { const v = divOf(name); return v == null ? null : written(v); });
   if (!ready.some((f) => f.id === farm)) farm = null;
   if (!NAMES[at] && at !== 'all') at = 'Currency';
@@ -45,6 +50,7 @@ const reading = (async () => {
   // A lista de árvores salvas fica também num arquivo deste PC quando a página é a local (keep.js); sem isso, só no navegador.
   const keeper = await import('../../js/keep.js').then((m) => m.keeper, () => null);
   shelf = keeper ? keeper('breach', 'calc-ui:farm:breach-trees') : browserShelf();
+  runs = keeper ? keeper('breach-maps', 'calc-ui:farm:breach-runs') : browserShelf('breach-runs');
   batches = keeper ? keeper('breach-log', 'calc-ui:farm:breach-log') : browserShelf('breach-log');
   saved = shelf.list(); shelf.sync?.().then((rows) => { saved = rows; if (host) panel(); });
 })();
@@ -77,7 +83,7 @@ function press(id) {
   note = null; menu = n.opt ? id : null; commit(got.plan); tip(id);
 }
 function remove(id) {
-  const n = ix.nodes.get(id), before = rules.limits(ix, plan), next = rules.drop(ix, plan, id), count = (p) => p.picks.length + p.atlas.length, gone = count(plan) - count(next);
+  const n = ix.nodes.get(id), before = rules.limits(ix, plan), next = rules.drop(ix, plan, id), count = (p) => rules.every(p).length, gone = count(plan) - count(next);
   menu = null; commit(next);
   const over = Object.entries(rules.limits(ix, plan)).find(([w, l]) => l.spent > l.total && before[w].spent <= before[w].total);
   if (over) tell(t('Sem {0}, {1} fica com {2} pontos a mais que o limite.', n.n, NAMES[over[0]], over[1].spent - over[1].total), true);
@@ -86,9 +92,12 @@ function remove(id) {
 }
 function receive(text) {
   const got = rules.fromCode(ix, text);
-  if (!got || !(got.plan.picks.length + got.plan.atlas.length)) { tell(t('Esse texto não tem uma árvore que eu reconheça.'), true); return false; }
-  undo.push(plan); redo = []; plan = got.plan; menu = null;
-  const most = ix.data.wombs.map((w) => [w.id, rules.limits(ix, plan)[w.id].spent]).sort((a, b) => b[1] - a[1])[0];
+  if (!got || !rules.every(got.plan).length) { tell(t('Esse texto não tem uma árvore que eu reconheça.'), true); return false; }
+  // O link do Exiles Base é de uma árvore só: a outra, que o autor já tinha, fica.
+  const own = got.plan, part = /exilesbase|^1\.0\.\./.test(text) && rules.every(plan).length;
+  undo.push(plan); redo = []; menu = null;
+  plan = !part ? own : own.picks.length ? { ...plan, picks: own.picks, opts: { ...plan.opts, ...own.opts } } : { ...plan, atlas: own.atlas, core: own.core, opts: { ...plan.opts, ...own.opts } };
+  const most = ix.data.wombs.map((w) => [w.id, rules.limits(ix, own)[w.id].spent]).sort((a, b) => b[1] - a[1])[0];
   at = most[1] ? most[0] : 'Atlas'; store('breach-at', at); store('breach-plan', rules.toCode(plan));
   tell(got.lost ? t('Árvore aberta. {0} passivas do link não existem mais ou estavam soltas.', got.lost) : t('Árvore aberta.'));
   return true;
@@ -117,7 +126,7 @@ function optionsOf(f) {
 }
 /** Quantos pontos do farm a árvore tem, se ela é ele; null quando foi mudada. */
 function same(f) {
-  const mine = plan.picks.filter((i) => ix.nodes.get(i).w === f.w);
+  const mine = rules.every(plan).filter((i) => ix.nodes.get(i).w === f.w);
   return mine.length && mine.length <= f.order.length && mine.every((i, k) => i === f.order[k]) ? mine.length : null;
 }
 function follow(f, n, step = false) {
@@ -131,18 +140,33 @@ function useFarm(id) {
   farm = id; store('breach-farm', id); at = f.w; store('breach-at', at); tip(null); build();
   follow(f, Math.min(f.order.length, rules.limits(ix, plan)[f.w].total)); fit();
 }
+/** O farm cujo plano de mapa está valendo; sem nenhum aberto, Gold. */
+const mapFarm = () => current() ?? ready[0];
+/** A ordem do Atlas para esse farm. */
+const guide = (w) => atlasOf(ix, planOf(mapFarm().id).setup, mapFarm().w)[w];
 function boost(f) { const got = rules.take(ix, plan, BOOST[f.w]).plan; commit(got); follow(f, Math.min(f.order.length, rules.limits(ix, plan)[f.w].total), true); }
+
+/** "Meus pontos": anda pela ordem, um a um, ou direto pelo número. */
+function counter(f) {
+  const now = same(f), top = Math.min(rules.limits(ix, plan)[f.w].total, f.order.length), next = ix.nodes.get(f.order[now ?? 0]), none = !rules.limits(ix, plan)[f.w].spent;
+  if (now == null && !none) return h('p', { class: 'br-soft' }, t('Você mudou esta árvore.'), ' ', h('button', { type: 'button', onclick: () => follow(f, top) }, t('Voltar ao farm pronto')));
+  const n = now ?? 0, move = (d, label, text) => h('button', { type: 'button', class: 'icon', 'aria-label': label, disabled: d < 0 ? n < 1 : n >= top, onclick: () => follow(f, n + d, true) }, text);
+  return h('div', { class: 'br-count' }, h('span', {}, t('Meus pontos')), move(-1, t('Um ponto a menos'), '−'), h('input', { type: 'number', min: 0, max: top, value: n, id: 'br-count', 'aria-label': t('Meus pontos'), onchange: (e) => { const v = Math.round(Number(e.target.value)); if (v >= 0 && v <= top) follow(f, v, true); else e.target.value = n; } }), move(1, t('Um ponto a mais'), '+'), n < top && next ? h('small', {}, t('Próximo: {0}', next.n)) : null);
+}
+function atlasCard() {
+  const f = guide(at), own = mapFarm();
+  return h('section', { class: 'br-farm' }, h('h2', {}, t('Atlas para {0}', own.name)), h('p', {}, `${t('Como juntar')}: ${planOf(own.id).setup.name}`), counter(f),
+    h('p', { class: 'br-do' }, h('button', { type: 'button', onclick: () => turn('map') }, t('Mudar em Mapas'))));
+}
 
 function farmCard() {
   const f = current(); if (!f || at !== f.w) return null;
-  const now = same(f), total = rules.limits(ix, plan)[f.w].total, top = Math.min(total, f.order.length), next = ix.nodes.get(f.order[now ?? upTo]);
+  const total = rules.limits(ix, plan)[f.w].total;
   const list = (title, rows, cls = '') => (rows?.length ? h('div', { class: cls }, h('h3', {}, title), h('ul', {}, rows.map((x) => h('li', {}, x)))) : null);
-  const move = (d, label, text) => h('button', { type: 'button', class: 'icon', 'aria-label': label, disabled: d < 0 ? now <= 1 : now >= top, onclick: () => follow(f, now + d, true) }, text);
   return h('section', { class: 'br-farm' }, h('header', {}, h('h2', {}, f.name), h('button', { type: 'button', class: 'ghost icon', 'aria-label': t('Fechar este farm'), onclick: () => { farm = null; store('breach-farm', null); paint(); panel(); } }, '×')),
     h('p', {}, f.goal),
-    now == null ? h('p', { class: 'br-soft' }, t('Você mudou esta árvore.'), ' ', h('button', { type: 'button', onclick: () => follow(f, top) }, t('Voltar ao farm pronto')))
-      : h('div', { class: 'br-count' }, h('span', {}, t('Meus pontos')), move(-1, t('Um ponto a menos'), '−'), h('b', {}, now), move(1, t('Um ponto a mais'), '+'), now < top && next ? h('small', {}, t('Próximo: {0}', next.n)) : null),
-    h('p', { class: 'br-do' }, f.order.length > total ? h('button', { type: 'button', onclick: () => boost(f) }, t('Usar pontos do Atlas: {0}', ix.nodes.get(BOOST[f.w]).n)) : null, h('button', { type: 'button', onclick: () => openBook(f.id) }, t('Anotar resultado'))),
+    counter(f),
+    h('p', { class: 'br-do' }, f.order.length > total ? h('button', { type: 'button', onclick: () => boost(f) }, t('Usar pontos do Atlas: {0}', ix.nodes.get(BOOST[f.w]).n)) : null, h('button', { type: 'button', onclick: () => turn('map') }, t('Mapas deste farm')), h('button', { type: 'button', onclick: () => turn('log', f.id) }, t('Anotar resultado'))),
     h('details', { open: explained, ontoggle: (e) => { explained = e.currentTarget.open; store('breach-why', explained); } }, h('summary', {}, t('Por que, bom e ruim')),
       list(t('Por que esta ordem'), f.why), list(t('Bom'), f.pro, 'is-good'), list(t('Ruim'), f.con, 'is-bad'), list(t('Falta medir'), f.ask, 'is-open'),
       f.by ? h('small', {}, t('Partiu da árvore de {0}, no Exiles Base.', f.by), f.own ? ` ${f.own}` : '') : null));
@@ -162,32 +186,33 @@ function build() {
   const kind = boardOf(at);
   if (drawn === kind) return;
   drawn = kind; cells = new Map();
-  const graph = kind === 'atlas' ? ix.data.atlas : ix.data, sizes = SIZE[kind];
+  const flat = kind !== 'tree', look = artOf(kind), graph = flat ? ix.data[kind] : ix.data, sizes = SIZE[kind];
   lines = graph.edges.map((e) => ({ e, el: svg('path', { d: lineOf(e), class: 'br-line' }) }));
   const nodes = graph.nodes.map((n) => {
-    const [icon, frame] = sizes[n.k] || [0, kind === 'atlas' ? 90 : 230], pic = n.c && image(n.c), start = n.k === 'start';
+    const [icon, frame] = sizes[n.k] || [0, flat ? 90 : 230], pic = n.c && image(n.c), start = n.k === 'start';
     const gift = start && kind === 'tree' && image(`gift-${n.w.toLowerCase()}`), clip = `br-clip-${kind}-${n.k}`;
     const el = svg('g', { class: `br-node is-${n.k}`, transform: `translate(${n.x} ${n.y})`, 'data-id': n.i, tabindex: start ? null : 0, role: start ? null : 'button' },
       svg('circle', { class: 'br-disc', r: start ? frame / 2 : icon / 2 + (pic ? 0 : 14) }),
       pic ? svg('image', { href: pic, x: -icon / 2, y: -icon / 2, width: icon, height: icon, 'clip-path': `url(#${clip})` }) : null,
       gift ? svg('image', { href: gift, x: -80, y: -80, width: 160, height: 160 }) : null,
-      !start && image(`${kind}-${n.k}-off`) ? svg('image', { class: 'br-frame', x: -frame / 2, y: -frame / 2, width: frame, height: frame }) : null,
+      !start && image(`${look}-${n.k}-off`) ? svg('image', { class: 'br-frame', x: -frame / 2, y: -frame / 2, width: frame, height: frame }) : null,
       svg('circle', { class: 'br-hit', r: frame / 2 }),
-      start || kind === 'atlas' ? null : svg('g', { class: 'br-num', transform: `translate(${frame * 0.5} ${frame * 0.42})` }, svg('circle', { r: 84 }), svg('text', { y: 36 })));
+      start ? null : svg('g', { class: 'br-num', transform: `translate(${frame * 0.5} ${frame * 0.42})${kind === 'core' ? ' scale(.62)' : flat ? ' scale(.3)' : ''}` }, svg('circle', { r: 84 }), svg('text', { y: 36 })));
     cells.set(n.i, { n, el, frame: el.querySelector('.br-frame'), num: el.querySelector('.br-num') });
     return el;
   });
-  const back = image(kind === 'atlas' ? 'atlas-back' : 'back'), all = boxOf(graph.nodes, 0);
-  const paper = !back ? null : svg('image', kind === 'atlas' ? { href: back, x: all.x - 500, y: all.y - 200, width: all.w + 1000, height: all.h + 400, class: 'br-back' } : { href: back, x: all.x - 800, y: all.y - 800, width: all.w + 1600, height: all.h + 1600, preserveAspectRatio: 'xMidYMid slice', class: 'br-back' });
+  const back = kind === 'core' ? null : image(flat ? 'atlas-back' : 'back'), all = boxOf(graph.nodes, 0);
+  const paper = !back ? null : svg('image', flat ? { href: back, x: all.x - 500, y: all.y - 200, width: all.w + 1000, height: all.h + 400, class: 'br-back' } : { href: back, x: all.x - 800, y: all.y - 800, width: all.w + 1600, height: all.h + 1600, preserveAspectRatio: 'xMidYMid slice', class: 'br-back' });
   ui.svg.replaceChildren(svg('defs', {}, Object.entries(sizes).map(([k, [icon]]) => svg('clipPath', { id: `br-clip-${kind}-${k}` }, svg('circle', { r: icon / 2 })))), ...[paper].filter(Boolean), svg('g', { class: 'br-lines' }, lines.map((l) => l.el)), svg('g', {}, nodes));
-  ui.svg.setAttribute('class', `br-svg is-${kind}`);
+  ui.svg.setAttribute('class', `br-svg is-${look}`);
 }
 function paint(hover = null) {
   if (!ui.svg || !drawn) return;
-  const taken = new Set([...plan.picks, ...plan.atlas]), limit = rules.limits(ix, plan), starts = new Set(Object.values(ix.starts));
+  const taken = new Set(rules.every(plan)), limit = rules.limits(ix, plan), starts = new Set(Object.values(ix.starts));
   const on = (i) => taken.has(i) || starts.has(i);
   const road = hover != null && !on(hover) ? rules.take(ix, plan, hover) : null, path = new Set(road?.road || []);
   const place = new Map(), f = current();
+  if (ordered && drawn !== 'tree') { const g = guide(drawn === 'core' ? 'Core' : 'Atlas'); if (same(g) != null) g.order.forEach((i, k) => place.set(i, k + 1)); else rules.every(plan).filter((i) => ix.nodes.get(i).w === g.w).forEach((i, k) => place.set(i, k + 1)); }
   if (ordered && drawn === 'tree') {
     if (f) f.order.forEach((i, k) => place.set(i, k + 1));
     for (const w of ix.data.wombs) if (!f || f.w !== w.id || same(f) == null) { if (f?.w === w.id) f.order.forEach((i) => place.delete(i)); plan.picks.filter((i) => ix.nodes.get(i).w === w.id).forEach((i, k) => place.set(i, k + 1)); }
@@ -197,7 +222,7 @@ function paint(hover = null) {
     if (num) { const k = place.get(n.i); num.setAttribute('visibility', k ? 'visible' : 'hidden'); num.lastChild.textContent = k || ''; }
     const lit = taken.has(n.i), can = !lit && limit[ix.nodes.get(n.i).w].spent < limit[ix.nodes.get(n.i).w].total && (ix.near.get(n.i) || []).some(on), wait = lit && n.opt && !plan.opts[n.i];
     el.setAttribute('class', ['br-node', `is-${n.k}`, lit && 'is-on', can && 'is-can', path.has(n.i) && (road.short ? 'is-far' : 'is-road'), wait && 'is-wait'].filter(Boolean).join(' '));
-    const pressed = String(lit), url = frame && image(`${drawn}-${n.k}-${lit ? 'on' : can || path.has(n.i) ? 'can' : 'off'}`);
+    const pressed = String(lit), url = frame && image(`${artOf(drawn)}-${n.k}-${lit ? 'on' : can || path.has(n.i) ? 'can' : 'off'}`);
     if (el.getAttribute('aria-pressed') !== pressed) el.setAttribute('aria-pressed', pressed);
     el.setAttribute('aria-label', `${n.n}. ${textOf(n).join('. ')}`);
     if (frame && frame.getAttribute('href') !== url) frame.setAttribute('href', url);
@@ -216,12 +241,12 @@ function aim() { ui.svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} $
 function fit() {
   framed = true;
   const { clientWidth: W, clientHeight: H } = ui.svg; if (!W || !H) return;
-  const nodes = (at === 'Atlas' ? ix.data.atlas.nodes : ix.data.nodes).filter((n) => at === 'all' || at === 'Atlas' || n.w === at), b = boxOf(nodes, at === 'Atlas' ? 90 : 190), s = Math.max(b.w / W, b.h / H);
+  const nodes = (BOARD[at] ? ix.data[BOARD[at]].nodes : ix.data.nodes).filter((n) => at === 'all' || BOARD[at] || n.w === at), b = boxOf(nodes, BOARD[at] ? 90 : 190), s = Math.max(b.w / W, b.h / H);
   Object.assign(view, { w: W * s, h: H * s, x: b.x + b.w / 2 - (W * s) / 2, y: b.y + b.h / 2 - (H * s) / 2 }); aim();
 }
 function zoom(k, px = ui.svg.clientWidth / 2, py = ui.svg.clientHeight / 2) {
   framed = false;
-  const s = view.w / ui.svg.clientWidth, [low, high] = drawn === 'atlas' ? [0.3, 6] : [0.8, 26], next = Math.min(high, Math.max(low, s / k));
+  const s = view.w / ui.svg.clientWidth, [low, high] = drawn !== 'tree' ? [0.3, 12] : [0.8, 26], next = Math.min(high, Math.max(low, s / k));
   view.x += px * (s - next); view.y += py * (s - next); view.w = ui.svg.clientWidth * next; view.h = ui.svg.clientHeight * next; aim();
 }
 
@@ -251,7 +276,7 @@ function tip(id) {
   ui.tip.hidden = false; ui.tip.classList.toggle('is-menu', menu === id); placeTip(); paint(id);
 }
 function placeTip() {
-  const n = ix.nodes.get(tipOf), W = ui.svg.clientWidth, H = ui.svg.clientHeight, s = W / view.w, x = (n.x - view.x) * s, y = (n.y - view.y) * s, gap = (cells.get(tipOf)?.n.k === 'small' ? 95 : 135) * s * (drawn === 'atlas' ? 0.45 : 1) + 10;
+  const n = ix.nodes.get(tipOf), W = ui.svg.clientWidth, H = ui.svg.clientHeight, s = W / view.w, x = (n.x - view.x) * s, y = (n.y - view.y) * s, gap = (cells.get(tipOf)?.n.k === 'small' ? 95 : 135) * s * (drawn !== 'tree' ? 0.45 : 1) + 10;
   const w = ui.tip.offsetWidth, tall = ui.tip.offsetHeight, left = x + gap + w < W ? x + gap : x - gap - w;
   ui.tip.style.left = `${Math.max(6, Math.min(W - w - 6, left))}px`; ui.tip.style.top = `${Math.max(6, Math.min(H - tall - 6, y - tall / 2))}px`;
 }
@@ -314,22 +339,26 @@ function status() { if (!ui.status) return; ui.status.textContent = note?.text |
 
 // ---------- os lados ----------
 
-function openBook(farmId) { results = true; menu = null; tip(null); tabs(); show(); if (farmId) book.start(farmId); else book.draw(); }
-function show() { ui.main.hidden = results; ui.farms.hidden = results; ui.tools.hidden = results; ui.book.hidden = !results; }
+/** Troca a árvore pela tela das levas ou dos mapas. */
+function turn(to, farmId) { page = to; menu = null; tip(null); tabs(); show(); if (to === 'map') chart.draw(); else if (farmId) book.start(farmId); else book.draw(); }
+function show() { const tree = page === 'tree'; for (const x of ['main', 'farms', 'tools']) ui[x].hidden = !tree; ui.book.hidden = page !== 'log'; ui.map.hidden = page !== 'map'; }
+/** Abre um dos Atlas no plano do farm; vazio, já com a ordem inteira. */
+function useAtlas(w) { const f = guide(w); if (!rules.limits(ix, plan)[w].spent) commit(rules.follow(ix, plan, w, f.order, f.order.length, f.opts)); open(w); }
 /** O que a tela das levas precisa saber da árvore e dos preços. */
 function market() {
   const last = (k) => prices?.rates?.[k]?.findLast((v) => v) ?? null;
   return { farms: () => ready, gift: (w) => ix.wombs.get(w).gift, level: () => level, points: (w) => rules.limits(ix, plan)[w].spent, price: divOf, rates: { chaos: last('chaos'), ex: last('ex') },
     blood: (w, lv, gifts) => { const b = rules.hiveblood(ix, plan, w, lv); return b && b.cost * gifts; }, items: (prices?.items || []).filter((x) => ['Currency', 'Breach', 'Abyss', 'Essences', 'Fragments'].includes(x.type)).map((x) => x.name) };
 }
-function open(w) { const back = results; results = false; if (back) show(); at = w; store('breach-at', w); menu = null; tip(null); build(); paint(); panel(); fit(); }
+function open(w) { const back = page !== 'tree'; page = 'tree'; if (back) show(); at = w; store('breach-at', w); menu = null; tip(null); build(); paint(); panel(); fit(); }
 
 function tabs() {
   const limit = rules.limits(ix, plan);
-  const one = (w, extra) => { const l = limit[w], pic = w !== 'Atlas' && image(`gift-${w.toLowerCase()}`);
-    return h('button', { type: 'button', class: `br-tab ${extra || ''}`, 'aria-pressed': String(!results && at === w), 'aria-checked': String(!results && at === w), dataset: { tab: w }, onclick: () => open(w) }, pic ? h('img', { src: pic, alt: '' }) : null, h('span', {}, NAMES[w]), h('b', { class: l.spent > l.total ? 'is-over' : l.spent === l.total ? 'is-full' : '' }, `${l.spent}/${l.total}`)); };
-  fill(ui.tabs, ix.data.wombs.map((w) => one(w.id)), h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(!results && at === 'all'), dataset: { tab: 'all' }, onclick: () => open('all') }, t('Árvore toda')), one('Atlas', 'is-atlas'),
-    h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(results), dataset: { tab: 'log' }, onclick: () => openBook() }, t('Resultados')));
+  const one = (w, extra) => { const l = limit[w], pic = !BOARD[w] && image(`gift-${w.toLowerCase()}`);
+    return h('button', { type: 'button', class: `br-tab ${extra || ''}`, 'aria-pressed': String(page === 'tree' && at === w), 'aria-checked': String(page === 'tree' && at === w), dataset: { tab: w }, onclick: () => open(w) }, pic ? h('img', { src: pic, alt: '' }) : null, h('span', {}, NAMES[w]), h('b', { class: l.spent > l.total ? 'is-over' : l.spent === l.total ? 'is-full' : '' }, `${l.spent}/${l.total}`)); };
+  fill(ui.tabs, ix.data.wombs.map((w) => one(w.id)), h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(page === 'tree' && at === 'all'), dataset: { tab: 'all' }, onclick: () => open('all') }, t('Árvore toda')), one('Atlas', 'is-atlas'), one('Core'),
+    h('button', { type: 'button', class: 'br-tab is-atlas', 'aria-pressed': String(page === 'map'), dataset: { tab: 'map' }, onclick: () => turn('map') }, t('Mapas')),
+    h('button', { type: 'button', class: 'br-tab', 'aria-pressed': String(page === 'log'), dataset: { tab: 'log' }, onclick: () => turn('log') }, t('Resultados')));
 }
 
 function effectsOf(w) {
@@ -365,10 +394,10 @@ function guess(w) {
 function trees() {
   const box = h('input', { type: 'text', value: naming, maxLength: 60, placeholder: t('Nome da árvore'), 'aria-label': t('Nome da árvore'), oninput: (e) => { naming = e.target.value; } });
   ui.paste = h('input', { type: 'text', placeholder: t('Cole um link do Hideout ou do Exiles Base'), 'aria-label': t('Abrir link') });
-  const empty = !(plan.picks.length + plan.atlas.length);
+  const empty = !rules.every(plan).length;
   return h('section', {}, h('h2', {}, t('Árvores salvas')),
-    h('form', { class: 'br-row', onsubmit: (e) => { e.preventDefault(); const name = naming.trim(); if (!name || empty) { tell(empty ? t('A árvore está vazia.') : t('Dê um nome antes.'), true); return; } const old = saved.find((x) => x.name === name); shelf.put({ id: old?.id || crypto.randomUUID?.() || String(Date.now()), name, code: rules.toCode(plan), at: Date.now() }); saved = shelf.list(); naming = ''; tell(old ? t('{0} foi atualizada.', name) : t('{0} foi salva.', name)); panel(); } }, box, h('button', { type: 'submit' }, t('Salvar'))),
-    saved.length ? h('ul', { class: 'br-saved' }, saved.map((x) => h('li', {}, h('button', { type: 'button', title: t('Abrir esta árvore'), onclick: () => { if (receive(x.code)) { naming = x.name; open(at); } } }, x.name),
+    h('form', { class: 'br-row', onsubmit: (e) => { e.preventDefault(); const name = naming.trim(); if (!name || empty) { tell(empty ? t('A árvore está vazia.') : t('Dê um nome antes.'), true); return; } const old = saved.find((x) => x.name === name); shelf.put({ id: old?.id || crypto.randomUUID?.() || String(Date.now()), name, code: rules.toCode(plan), farm, map: exported(mapFarm().id), at: Date.now() }); saved = shelf.list(); naming = ''; tell(old ? t('{0} foi atualizada.', name) : t('{0} foi salva.', name)); panel(); } }, box, h('button', { type: 'submit' }, t('Salvar'))),
+    saved.length ? h('ul', { class: 'br-saved' }, saved.map((x) => h('li', {}, h('button', { type: 'button', title: t('Abrir esta árvore'), onclick: () => { if (receive(x.code)) { naming = x.name; if (ready.some((f) => f.id === x.farm)) { farm = x.farm; store('breach-farm', farm); if (x.map) change(farm, x.map); } open(at); } } }, x.name),
       h('button', { type: 'button', class: 'ghost', 'aria-label': t('Apagar {0}', x.name), onclick: () => { if (asking !== x.id) { asking = x.id; panel(); return; } asking = ''; shelf.remove(x.id); saved = shelf.list(); panel(); } }, asking === x.id ? t('Apagar?') : '×')))) : null,
     h('form', { class: 'br-row', onsubmit: (e) => { e.preventDefault(); if (receive(ui.paste.value)) { open(at); } } }, ui.paste, h('button', { type: 'submit' }, t('Abrir'))));
 }
@@ -380,11 +409,12 @@ function panel() {
   fill(ui.farms, h('span', {}, t('Farms prontos')), ready.map((f) => h('button', { type: 'button', 'aria-pressed': String(f.id === farm && at === f.w), onclick: () => useFarm(f.id) }, f.name)));
   const l = rules.limits(ix, plan), empty = at === 'all' ? !plan.picks.length : !l[at].spent;
   ui.reset.disabled = empty; ui.reset.textContent = at === 'all' ? t('Limpar a árvore toda') : t('Limpar {0}', NAMES[at]);
-  const wombs = at === 'all' ? ix.data.wombs.map((w) => w.id).filter((w) => l[w].spent) : at === 'Atlas' ? [] : [at];
+  const wombs = at === 'all' ? ix.data.wombs.map((w) => w.id).filter((w) => l[w].spent) : BOARD[at] ? [] : [at];
   fill(ui.side,
     farmCard(),
-    at === 'Atlas' ? points('Atlas') : null,
-    at === 'Atlas' ? h('section', {}, h('h2', {}, t('Efeito somado')), effectsOf('Atlas')) : at === 'all' && !wombs.length ? h('p', { class: 'br-soft' }, t('Nenhuma passiva ainda. Clique numa passiva: o caminho até ela entra junto.'))
+    BOARD[at] ? atlasCard() : null, at === 'Atlas' ? points('Atlas') : null,
+    at === 'Core' ? h('section', {}, h('details', {}, h('summary', {}, t('Efeito somado')), effectsOf(at)))
+      : BOARD[at] ? h('section', {}, h('h2', {}, t('Efeito somado')), effectsOf(at)) : at === 'all' && !wombs.length ? h('p', { class: 'br-soft' }, t('Nenhuma passiva ainda. Clique numa passiva: o caminho até ela entra junto.'))
       : wombs.map((w) => h('section', {}, h('h2', {}, at === 'all' ? NAMES[w] : t('Efeito somado')), points(w), effectsOf(w))),
     wombs.length === 1 && at !== 'all' ? [blood(at), guess(at)] : null, trees());
   if (typing) document.getElementById(typing)?.focus();
@@ -394,17 +424,18 @@ function panel() {
 function screen() {
   const tool = (key, text, act, cls = '') => (ui[key] = h('button', { type: 'button', class: cls, onclick: act }, text));
   ui.tabs = h('div', { class: 'br-tabs', role: 'group', 'aria-label': t('Ramo') }); ui.side = h('aside', { class: 'br-side' });
-  fill(host, h('div', { class: 'br-top' }, ui.tabs, ui.tools = h('div', { class: 'br-tools' }, tool('undo', t('Desfazer'), () => step(undo, redo)), tool('redo', t('Refazer'), () => step(redo, undo)),
+  fill(host, ui.tabs, h('div', { class: 'br-top' }, ui.farms = h('div', { class: 'br-farms', role: 'group', 'aria-label': t('Farms prontos') }), ui.tools = h('div', { class: 'br-tools' }, tool('undo', t('Desfazer'), () => step(undo, redo)), tool('redo', t('Refazer'), () => step(redo, undo)),
     tool('reset', '', () => { if (at === 'all') commit(ix.data.wombs.reduce((p, w) => rules.clear(ix, p, w.id), plan)); else commit(rules.clear(ix, plan, at)); menu = null; tip(null); }), tool('link', t('Copiar link'), share, 'primary'))),
-  ui.farms = h('div', { class: 'br-farms', role: 'group', 'aria-label': t('Farms prontos') }), ui.main = h('div', { class: 'br-main' }, board(), ui.side), ui.book = h('div', { class: 'br-book', hidden: true }));
+  ui.main = h('div', { class: 'br-main' }, board(), ui.side), ui.book = h('div', { class: 'br-book', hidden: true }), ui.map = h('div', { class: 'br-maps', hidden: true }));
   book = logbook(ui.book, market(), batches);
+  chart = mapper(ui.map, { farms: () => ready, farm: () => mapFarm().id, pick: (id) => { farm = id; store('breach-farm', id); at = current().w; }, rates: market().rates, masters, gift: (w) => ix.wombs.get(w).gift, batches: () => batches.list(), use: useAtlas }, runs);
   room(); build(); paint(); panel(); fit();
 }
 
 export default {
   id: 'breach', label: 'Breach',
   async show(el) {
-    if (host) { if (ui.svg) requestAnimationFrame(room); if (results) book.draw(); return; }
+    if (host) { if (ui.svg) requestAnimationFrame(room); if (page === 'log') book.draw(); if (page === 'map') chart.draw(); return; }
     host = el; el.classList.add('br'); fill(el, h('p', { role: 'status' }, t('Lendo a árvore…')));
     await reading;
     if (!ix) { fill(el, h('p', { class: 'br-soft', role: 'alert' }, problem)); return; }

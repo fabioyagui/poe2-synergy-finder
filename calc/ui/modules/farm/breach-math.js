@@ -39,3 +39,24 @@ export function stated(rows, priceOf) {
   if (!parts.length || parts.some((p) => p.price == null)) return null;
   return { items, parts, value: items * parts.reduce((a, p) => a + p.chance * p.price, 0) };
 }
+
+// ---------- mapas ----------
+
+/** Custo de um mapa em Divine: Tablets repartidas pelos usos, Waystone e o resto. null com campo sem câmbio. */
+export function mapCost(c, rates) {
+  const v = (x) => convert(x?.price || 0, x?.coin || 'chaos', 'div', rates), tablets = v(c.tablet), stone = v(c.stone), other = v(c.other);
+  return tablets == null || stone == null || other == null || !(c.uses > 0) ? null : (tablets * c.count) / c.uses + stone + other;
+}
+/** O que os mapas anotados renderam por hora. Cada linha: { maps, minutes, gold, gifts, blood, cost } (cost em Divine por mapa, ou null). */
+export function mapRate(rows) {
+  const add = (f) => rows.reduce((a, b) => a + f(b), 0), hours = add((b) => b.minutes) / 60, maps = add((b) => b.maps);
+  if (!(hours > 0)) return null;
+  return { maps, hours, gold: add((b) => b.gold) / hours, goldMap: add((b) => b.gold) / maps, gifts: add((b) => b.gifts) / hours, blood: add((b) => b.blood) / hours, cost: rows.some((b) => b.cost == null) ? null : add((b) => b.cost * b.maps) / hours };
+}
+/** O que a Genesis Tree faria com os Wombgifts e o Hiveblood de uma hora de mapa, pelas levas medidas (`births`: o resultado de `rate`).
+ * Nasce o que o mais curto dos dois deixar. */
+export function flow(map, births) {
+  if (!map || !births?.gifts) return null;
+  const each = births.blood / births.gifts, byBlood = each > 0 ? map.blood / each : Infinity, born = Math.min(map.gifts, byBlood);
+  return { born, short: map.gifts <= byBlood ? 'gifts' : 'blood', gold: born * births.goldGift, profit: born * births.profitGift };
+}

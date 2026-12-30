@@ -1,4 +1,4 @@
-"""Genesis Tree e subárvore Breach do Atlas, lidas do cliente do jogo. Uso, na raiz do Finder:
+"""Genesis Tree, subárvore Breach e Atlas principal, lidos do cliente do jogo. Uso, na raiz do Finder:
 
     python calc/ui/modules/farm/build_breach.py
 
@@ -27,6 +27,7 @@ TEXTS = ("atlas_stat_descriptions", "map_stat_descriptions", "endgame_map_stat_d
          "atlas_variant_stat_descriptions", "passive_skill_variant_stat_descriptions")
 WOMBS = ("Currency", "Rings", "Amulets", "Belts")  # Breachstones existe no cliente, mas sem passivas
 RADII, SLOTS = (0, 82, 162, 335, 493, 662, 846, 251, 1080, 1322), (1, 12, 24, 24, 72, 72, 72, 24, 72, 144)  # órbitas da árvore do jogo
+CORE_POINTS = 75  # notas da 1.0.0 (post 683); é uma por passiva: no fim todas entram, e só a ordem e as opções mudam
 # Stats que o Atlas dá à Genesis Tree -> ramos que ganham os pontos.
 GRANTS = {"dummy_display_breach_tree_passives_for_each_tree": WOMBS, "dummy_display_breach_tree_passives_for_amulet_tree": ("Amulets",),
           "dummy_display_breach_tree_passives_for_currency_tree": ("Currency",)}
@@ -94,10 +95,28 @@ def main():
             descs.setdefault(k, v)
     stats, passives = table["stats"], table["passiveskills"]
     variants = [r["Id"] for r in table["passiveskillvarianttypes"].rows()]
-    rows, by_node = [], {}
-    for i in range(passives.count):
-        r = passives.row(i)
-        if r["Id"].startswith(("BrequelTree", "AtlasBreach")):
+    rows, by_node, tree, atlas = [], {}, graph(raw / TREE), graph(raw / ATLAS)
+    near = {}
+    for _, _, nodes in atlas:
+        for n, _, _, links in nodes:
+            for other, _ in links:
+                near.setdefault(n, set()).add(other)
+                near.setdefault(other, set()).add(n)
+
+    def reach(start):
+        seen, queue = {start}, [start]
+        while queue:
+            for other in near.get(queue.pop(), ()):
+                if other not in seen:
+                    seen.add(other)
+                    queue.append(other)
+        return seen
+    every = [passives.row(i) for i in range(passives.count)]
+    core = reach(next(r["PassiveSkillNodeId"] for r in every if r["Id"] == "AtlasGenericStart"))
+    # As opções de um nó de escolha não estão no grafo: vêm pelo começo do Id.
+    stems = tuple(variants[r["VariantType"]].rstrip("_") for r in every if r["PassiveSkillNodeId"] in core and r["VariantType"] is not None)
+    for r in every:
+        if r["Id"].startswith(("BrequelTree", "AtlasBreach", *stems)) or r["PassiveSkillNodeId"] in core:
             rows.append(r)
             by_node[r["PassiveSkillNodeId"]] = r
     orphan = set()
@@ -111,8 +130,8 @@ def main():
             if stat in MISSING:
                 line = MISSING[stat]
             elif stat not in descs:
-                orphan.add(stat)
-                line = stat
+                orphan.add(stat)  # o jogo também não mostra: só avisa quem gera
+                line = None
             else:
                 block = descs[stat]["stats"]
                 line = "\n".join(gamedata.describe({k: values[k] for k in block if k in values}, descs)).replace("\r", "")
@@ -133,7 +152,7 @@ def main():
         if r["VariantType"] is None:
             return []
         stem = variants[r["VariantType"]].rstrip("_")
-        found = [o for o in rows if re.fullmatch(re.escape(stem) + r"[a-z]_*", o["Id"]) and "[DNT" not in o["Name"]]
+        found = [o for o in rows if re.fullmatch(re.escape(stem) + r"[a-zA-Z]_*", o["Id"]) and "[DNT" not in o["Name"]]
         return [{"i": o["PassiveSkillNodeId"], "n": o["Name"].split(": ", 1)[-1], "fx": effects(o)} for o in found]
 
     art = {}
@@ -149,7 +168,6 @@ def main():
         return out
 
     data = {"version": version, "wombs": [], "nodes": [], "edges": []}
-    tree = graph(raw / TREE)
     keep = {n for _, _, nodes in tree for n, *_ in nodes if n in by_node and "StartNode" not in by_node[n]["Id"] and "Breachstones" not in by_node[n]["Id"]}
     at, data["edges"] = place(tree, keep)
     slots = {}
@@ -181,7 +199,6 @@ def main():
         if not 5 <= w["points"] <= 40 or len(w["blood"]) != 100:
             raise SystemExit(f"limite ou Hiveblood fora do esperado em {w['id']}: a tabela mudou de formato")
 
-    atlas = graph(raw / ATLAS)
     keep = {n for _, _, nodes in atlas for n, *_ in nodes if n in by_node and by_node[n]["Id"].startswith("AtlasBreach")}
     at, edges = place(atlas, keep)
     nodes = [node(i, at[i], "start" if by_node[i]["Id"] == "AtlasBreachStart" else None) for i in sorted(at)]
@@ -191,6 +208,11 @@ def main():
         if by_node[n["i"]]["Requirement"] is not None:
             n["need"] = "Requires defeating the Breach Pinnacle Boss"
     data["atlas"] = {"start": next(n["i"] for n in nodes if n["k"] == "start"), "points": len(nodes) - 1, "nodes": [{k: v for k, v in n.items() if v is not None} for n in nodes], "edges": edges}
+    at, edges = place(atlas, {n for n in core if n in by_node and not by_node[n]["FreeAllocate"]})  # as grátis vêm de entrar num mapa único
+    nodes = [node(i, at[i], "start" if by_node[i]["Id"] == "AtlasGenericStart" else None) for i in sorted(at)]
+    if len(nodes) - 1 != CORE_POINTS:
+        raise SystemExit(f"Atlas principal com {len(nodes) - 1} passivas: confira os {CORE_POINTS} pontos")
+    data["core"] = {"start": next(n["i"] for n in nodes if n["k"] == "start"), "points": CORE_POINTS, "nodes": nodes, "edges": edges}
     words = {r["Id"]: gamedata.clean_markup(r["Description"]).replace("\r", "") for r in table["keywordpopups"].rows() if r["Id"] in ("Surpassing", "Hiveblood")}
     data["words"] = words
     if orphan:
@@ -218,7 +240,7 @@ def main():
     (folder / "index.json").write_text(json.dumps(index), encoding="utf-8")
     out = HERE / "data/breach.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
-    print(f"{len(data['nodes'])} nós, {len(data['edges'])} ligações, limites {[(w['id'], w['points']) for w in data['wombs']]}, atlas {data['atlas']['points']}, {len(index)} imagens; sem imagem: {[k for k in art if k not in index]}; {out.stat().st_size // 1024} KB")
+    print(f"{len(data['nodes'])} nós, {len(data['edges'])} ligações, limites {[(w['id'], w['points']) for w in data['wombs']]}, atlas {data['atlas']['points']}, principal {len(data['core']['nodes']) - 1}, {len(index)} imagens; sem imagem: {[k for k in art if k not in index]}; {out.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":

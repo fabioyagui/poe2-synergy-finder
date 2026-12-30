@@ -27,7 +27,7 @@ assert.equal(m.toFinder([done]), '| 2026-01-02 | L | Breach | B | 30 min | 2 | 6
 assert.equal(m.merge([done], [{ ...done, notes: 'novo' }, { ...done, id: 'b' }]).length, 2);
 
 // Todo t('...') das partes tem tradução em inglês.
-for (const [file, part] of [['index.js', 'farm'], ['session.js', 'session'], ['strategies.js', 'strategies'], ['prices.js', 'prices'], ['coins.js', 'coins'], ['breach.js', 'breach'], ['breach-presets.js', 'breach'], ['breach-log.js', 'breach']]) {
+for (const [file, part] of [['index.js', 'farm'], ['session.js', 'session'], ['strategies.js', 'strategies'], ['prices.js', 'prices'], ['coins.js', 'coins'], ['breach.js', 'breach'], ['breach-presets.js', 'breach'], ['breach-log.js', 'breach'], ['breach-maps.js', 'breach'], ['breach-setups.js', 'breach']]) {
   const read = (n) => { try { return readFileSync(new URL(n, import.meta.url), 'utf8'); } catch { return null; } };
   const code = read(file), dict = JSON.parse(read(`${part}.en.json`) || '{}');
   if (!code) { console.log(`${file}: ausente`); continue; }
