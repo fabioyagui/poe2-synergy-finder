@@ -54,8 +54,10 @@ class GameDataError(RuntimeError):
 
 
 def _spec() -> Path:
-    root = pob_layer.pob_root().parent / "pob-layer-src"
-    found = sorted(root.glob("*/src/Export/spec.lua"), key=lambda p: p.stat().st_mtime, reverse=True)
+    root = pob_layer.pob_root()
+    found = sorted((root.parent / "pob-layer-src").glob("*/src/Export/spec.lua"), key=lambda p: p.stat().st_mtime, reverse=True)
+    own = [root / "src/Export/spec.lua", root / "Export/spec.lua"]  # sem a camada, vale o spec do próprio motor
+    found += [p for p in own if p.is_file()]
     if not found:
         raise GameDataError("spec.lua do Export do PoB não encontrado: rode `python -m src.pob_layer data` uma vez")
     return found[0]
