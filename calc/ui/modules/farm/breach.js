@@ -93,10 +93,10 @@ function remove(id) {
 function receive(text) {
   const got = rules.fromCode(ix, text);
   if (!got || !rules.every(got.plan).length) { tell(t('Esse texto não tem uma árvore que eu reconheça.'), true); return false; }
-  // O link do Exiles Base é de uma árvore só: a outra, que o autor já tinha, fica.
+  // O link do Exiles Base é de um ramo ou do Atlas: o resto, que o autor já tinha, fica.
   const own = got.plan, part = /exilesbase|^1\.0\.\./.test(text) && rules.every(plan).length;
   undo.push(plan); redo = []; menu = null;
-  plan = !part ? own : own.picks.length ? { ...plan, picks: own.picks, opts: { ...plan.opts, ...own.opts } } : { ...plan, atlas: own.atlas, core: own.core, opts: { ...plan.opts, ...own.opts } };
+  plan = !part ? own : own.picks.length ? { ...plan, picks: [...plan.picks.filter((i) => !own.picks.some((k) => ix.nodes.get(k).w === ix.nodes.get(i).w)), ...own.picks], opts: { ...plan.opts, ...own.opts } } : { ...plan, atlas: own.atlas, core: own.core, opts: { ...plan.opts, ...own.opts } };
   const most = ix.data.wombs.map((w) => [w.id, rules.limits(ix, own)[w.id].spent]).sort((a, b) => b[1] - a[1])[0];
   at = most[1] ? most[0] : 'Atlas'; store('breach-at', at); store('breach-plan', rules.toCode(plan));
   tell(got.lost ? t('Árvore aberta. {0} passivas do link não existem mais ou estavam soltas.', got.lost) : t('Árvore aberta.'));
