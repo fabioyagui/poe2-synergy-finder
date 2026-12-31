@@ -1,6 +1,6 @@
 """Local regression checks, no game, screenshots or network required."""
 import unittest
-from exchange_chaos import CHAOS, DIV, chaos_rate, normalized, quote, checklist_start, CHECKLIST_LIMIT
+from exchange_chaos import CHAOS, DIV, chaos_rate, normalized, quote, checklist_start, CHECKLIST_LIMIT, storage_side, markets
 
 
 class Stable:
@@ -50,6 +50,29 @@ class ChaosQuotes(unittest.TestCase):
         self.assertEqual(item["sell"]["book"], [[35, 3]])
         self.assertEqual(chaos_rate({}, {CHAOS: .05}), .05)
         self.assertEqual(chaos_rate({CHAOS: {"sell": {"div": .06, "at": 2}}}, {CHAOS: .05}), .06)
+
+    def test_two_markets_never_fill_each_other(self):
+        for first in (CHAOS, DIV):
+            sides = {}
+            second = DIV if first == CHAOS else CHAOS
+            for at, base in enumerate((first, second, first, second)):
+                ratio = (95.5, 1) if base == CHAOS else (6, 1)
+                _, [(_, side, point)] = self.read(base, self.rune, ratio)
+                sides[storage_side(sides, side, point)] = dict(point, at=at)
+                chaos, divine = markets({self.rune: sides}, .05)
+                if not at:
+                    self.assertEqual(self.rune in chaos, first == CHAOS)
+                    self.assertEqual(self.rune in divine, first == DIV)
+            self.assertEqual(len(sides), 2)
+            for rate in (.04, .06):
+                chaos, divine = markets({self.rune: sides}, rate)
+                self.assertEqual(chaos[self.rune]["sell"]["chaos"], 95.5)
+                self.assertEqual(divine[self.rune]["sell"]["div"], 6)
+            missing = {"none": True, "at": 9}
+            sides[storage_side(sides, "sell", missing)] = missing
+            chaos, divine = markets({self.rune: sides}, .05)
+            self.assertTrue(divine[self.rune]["sell"]["none"])
+            self.assertEqual(chaos[self.rune]["sell"]["chaos"], 95.5)
 
     def test_legacy_and_invalid(self):
         self.assertEqual(self.read(DIV, CHAOS, (1, 20))[1], [(CHAOS, "sell", {"div": .05})])

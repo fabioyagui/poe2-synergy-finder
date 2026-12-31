@@ -1,5 +1,31 @@
 """Currency Exchange prices. Keep direct Chaos quotes intact across Divine rate changes."""
 
+def storage_side(sides, side, point):
+    """Keep existing buy/sell keys readable, even when the first reading was in Divine."""
+    prior = sides.get(side)
+    unit = point.get("unit", "div")
+    if prior and prior.get("unit", "div") != unit:
+        return side + ":" + unit
+    return side
+
+
+def markets(quotes, rate):
+    """Separate actual order books before valuing the Chaos one for calculations."""
+    chaos, divine = {}, {}
+    for name, sides in quotes.items():
+        for key, point in sides.items():
+            side = key.split(":")[0]
+            market = chaos if point.get("unit") == "chaos" else divine
+            market.setdefault(name, {})[side] = point
+    primary = normalized(chaos, rate)
+    # FX pairs are rates, not augment or extractor prices.
+    for name in (CHAOS, "Exalted Orb"):
+        if name in divine and (name not in primary or
+                max(p["at"] for p in divine[name].values()) > max(p["at"] for p in primary[name].values())):
+            primary[name] = divine[name]
+    return primary, divine
+
+
 CHAOS, DIV = "Chaos Orb", "Divine Orb"
 CHECKLIST_LIMIT = 32
 

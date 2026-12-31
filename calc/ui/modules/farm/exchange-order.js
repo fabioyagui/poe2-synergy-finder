@@ -4,14 +4,13 @@ const extractionLast = row => Number(row.name === 'Orb of Extraction');
 
 // The acquisition cost needs the ask. Augment revenue needs the bid.
 // A missing side must not turn a seller's asking price into projected income.
-export function exchangeQuote(name, sides, legacy, fallback) {
+export function exchangeQuote(name, sides, divine, fallback) {
   const buying = name === 'Orb of Extraction';
   const desired = buying ? sides?.buy : sides?.sell;
   if (desired?.none) return { value: null, source: buying ? 'unavailable' : 'noBuyer' };
   if (desired?.unit === 'chaos') return { value: desired.div, source: buying ? 'buy' : 'sell' };
-  if (sides?.sell?.unit === 'chaos' || sides?.buy?.unit === 'chaos')
+  if (sides?.sell || sides?.buy || divine?.sell || divine?.buy || divine?.div > 0)
     return { value: null, source: buying ? 'needBuy' : 'needSell' };
-  if (legacy?.div > 0) return { value: legacy.div, source: 'divine' };
   return { value: fallback, source: 'reference' };
 }
 
@@ -40,8 +39,8 @@ export function exchangeNames(extras, ranked, withOrb = true) {
 // listAt and the overlay work in units of the displayed currency, including order book prices.
 export function chaosSides(sides, rate) {
   if (!(rate > 0)) return {};
-  return Object.fromEntries(Object.entries(sides ?? {}).map(([k, x]) => [k, {
-    ...x, div: x.chaos ?? (x.div > 0 ? x.div / rate : null),
+  return Object.fromEntries(Object.entries(sides ?? {}).filter(([, x]) => x.unit === 'chaos' || x.chaos != null).map(([k, x]) => [k, {
+    ...x, div: x.chaos ?? null,
     book: x.book?.map(([v, stock]) => [v / rate, stock]),
   }]));
 }
@@ -49,5 +48,8 @@ export function chaosSides(sides, rate) {
 export function chaosRow(row, rate) {
   if (!row) return row;
   const convert = v => v > 0 && rate > 0 ? v / rate : null;
-  return { ...row, div: convert(row.div), ref: convert(row.ref), sides: chaosSides(row.sides, rate) };
+  const sides = chaosSides(row.sides, rate);
+  const side = row.name === 'Orb of Extraction' ? 'buy' : 'sell';
+  const direct = rate > 0 ? row.chaos ?? sides[side]?.div ?? null : null;
+  return { ...row, div: direct, done: row.done && (direct != null || !!sides[side]?.none), ref: convert(row.ref), sides };
 }
