@@ -15,13 +15,14 @@ const chaos = (x, rate) => {
   return fmt.format(x) + ' chaos' + (div == null ? '' : ' · ≈' + fmt.format(div) + ' div');
 };
 // Settlements already carry the unrounded Divine amounts. Show both units even on small deals.
-function result(div, rate, { signed = false, extra = '', tag } = {}) {
+export function extractionResult(div, rate, { signed = false, extra = '', tag, coin } = {}) {
   if (!Number.isFinite(div)) return '—';
   const sign = signed && div > 0 ? '+' : '';
   const amount = sign + fmt.format(div) + ' div';
-  const primary = text => tag ? h(tag, {}, text) : text;
+  const primary = (...parts) => tag ? h(tag, {}, ...parts) : parts;
   if (!(rate > 0 && Number.isFinite(rate))) return primary(amount);
-  return [primary(sign + fmt.format(div / rate) + ' chaos'), h('small', {}, '≈' + amount + extra)];
+  const value = sign + fmt.format(div / rate);
+  return [coin ? primary(value, coin) : primary(value + ' chaos'), h('small', {}, '≈' + amount + extra)];
 }
 const choice = restoreChoice(load('extraction-combos', {}));
 // Keep the typed offers across price refreshes, but always convert at the current rates.
@@ -76,10 +77,10 @@ function offerFields(names, forecast, config, editing) {
     const tone = m.profit <= 0 ? 'is-down' : !m.sold && m.profit < m.revenue * config.margin / 100 - 1e-8 ? 'ax-low' : 'is-up';
     const status = m.sold ? (m.auto ? t('Venda · Orb cotado') : t('Resultado real')) :
       m.atCap ? t('No teto') : tone === 'ax-low' ? t('Abaixo da meta') : t('Estimativa');
-    fill(total, result(m.spend, config.chaosDiv), m.atCap ? h('small', {}, t('No teto')) : null);
+    fill(total, extractionResult(m.spend, config.chaosDiv), m.atCap ? h('small', {}, t('No teto')) : null);
     const reference = !m.sold && names.some(n => config.origin?.(n) === 'poe.ninja');
     fill(gain, h('strong', { class: reference && m.profit > 0 ? 'ax-low' : tone },
-      result(m.profit, config.chaosDiv, { signed: true })), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status));
+      extractionResult(m.profit, config.chaosDiv, { signed: true })), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status));
   }
   calculate();
   return { buy: buy.el, sale: sale.el, orb: room ? h('span', {}, t('Sala grátis')) : h('div', { class: 'ax-orb' }, orb.el, orbNote), total, gain };
@@ -131,7 +132,7 @@ export function combinations({ list, settings, priceOf, directDiv = () => null, 
           directDiv(n) > 0 ? ' · ' + fmt.format(directDiv(n)) + ' div' : null)))),
       h('td', {}, fields.buy), h('td', {}, fields.sale, m ? h('small', {}, t('Estimativa · {0}', asChaos(m.sale))) : null),
       h('td', {}, fields.orb),
-      h('td', { class: 'is-cap' }, m?.max ? result(m.cap, config.chaosDiv, { tag: 'span', extra: config.only ? '' : ' · ' + fmt.format(m.max) + ' ex' }) : '—'),
+      h('td', { class: 'is-cap' }, m?.max ? extractionResult(m.cap, config.chaosDiv, { tag: 'span', extra: config.only ? '' : ' · ' + fmt.format(m.max) + ' ex' }) : '—'),
       h('td', {}, fields.total), h('td', {}, fields.gain), h('td', {}, go(names, m?.max)));
   }
   const table = (heads, rows) => h('div', { class: 'au-scroll' }, h('table', {},
@@ -159,8 +160,8 @@ export function combinations({ list, settings, priceOf, directDiv = () => null, 
     if (!signatures(parts, names, config.piece).length) return [pick, h('p', { class: 'au-check' }, t('Sem efeito compatível para essa combinação. Confira a peça, os limites e os encaixes.'))];
     const m = priced(names);
     const result = h('div', { class: 'ax-result' },
-      h('span', {}, t('Revenda estimada'), result(m?.sale, config.chaosDiv, { tag: 'strong' })),
-      h('span', {}, t('Pague até'), m?.max ? result(m.cap, config.chaosDiv, { tag: 'strong' }) : '—'), go(names, m?.max));
+      h('span', {}, t('Revenda estimada'), extractionResult(m?.sale, config.chaosDiv, { tag: 'strong' })),
+      h('span', {}, t('Pague até'), m?.max ? extractionResult(m.cap, config.chaosDiv, { tag: 'strong' }) : '—'), go(names, m?.max));
     return [pick, h('div', { class: 'ax-controls' },
       amounts(names).map(([n, k]) => h('label', {}, hint(h('span', { class: 'au-name' }, k + ' × ' + n), n, k),
         h('span', { class: 'au-money' }, picture(n, 26), priceInput(priceOf(n) == null ? null : priceOf(n) / config.chaosDiv, t('Venda unitária de {0}', n), v => changePrice(n, v)), 'chaos'), seal(n), directDiv(n) > 0 ? h('small', {}, fmt.format(directDiv(n)) + ' div') : null))),
