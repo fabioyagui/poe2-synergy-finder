@@ -15,7 +15,27 @@
 .ax-panel th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
 .ax-panel .ax-result { padding: 14px; background: rgb(0 0 0 / 48%); gap: 14px 32px; color: var(--muted); }
 .ax-result strong { display: block; font: 400 23px/1.3 var(--serif); color: var(--gold-hi); }
-.ax-result .au-go { margin-left: auto; }
+.ax-result .ax-links { margin-left: auto; }
+.ax-panel .ax-links { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.ax-panel .ax-links .au-go { padding: 6px 9px; }
 .ax-panel .seg { flex-wrap: wrap; }
 .ax-panel .is-gain span, .ax-panel .is-cap span { font-size: 20px; }
 .ax-panel .ax-controls { align-items: flex-start; min-width: 0; }
+.ax-panel .ax-offer { display: inline-flex; align-items: center; gap: 4px; }
+.ax-panel .ax-offer :is(input, select) { height: 35px; padding: 4px 6px; font-size: 16px; border: 1px solid var(--line-strong); background: #100d0a; color: var(--text); }
+.ax-panel .ax-offer input { width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+.ax-panel .ax-offer :focus { outline: 1px solid var(--gold-hi); }
+.ax-panel .is-gain .is-down, .ax-panel .ax-result .is-down { color: var(--down, #ff8b77); }
+.ax-panel .is-gain .ax-low, .ax-panel .ax-result .ax-low { color: var(--gold-hi); }
+.ax-panel .ax-result .is-up { color: var(--up); }
+.ax-panel .is-gain span:not([class]) { color: var(--muted); }
+.ax-panel .ax-links { justify-content: flex-end; }
+.ax-panel :is(th,td) { padding-inline: 7px; }
+.ax-panel th { white-space: normal; }
+.ax-panel .au-in { min-width: 185px; }
+.ax-panel .ax-recipe span { text-transform: none; }
+@media (max-width: 1160px) {
+  .ax-panel td .ax-links { flex-direction: column; align-items: stretch; }
+  .ax-panel .ax-links .au-go { padding: 3px 6px; }
+  .ax-panel .ax-offer input { width: 68px; }
+}

@@ -49,7 +49,19 @@ export function signatures(parts, names, piece = '') {
   return [...out.values()];
 }
 
+// Undefined: no listing entered. Null: invalid amount or missing exchange rate.
+export function listingDiv({ amount, unit }, rate, chaosDiv) {
+  const text = amount.trim().replace(',', '.');
+  if (!text) return undefined;
+  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(text)) return null;
+  const factor = unit === 'div' ? 1 : unit === 'chaos' ? chaosDiv : unit === 'ex' && positive(rate) ? 1 / rate : null;
+  if (!positive(factor)) return null;
+  const paid = money(Number(text) * factor);
+  return Number.isFinite(paid) ? paid : null;
+}
+
 export function estimate(names, priceOf, { cost, margin, rate, only }, paid) {
+  if (paid !== undefined && (!Number.isFinite(paid) || paid < 0)) return null;
   const units = names.map(n => priceOf(n));
   if (!units.every(positive) || !Number.isFinite(cost) || cost < 0 || !(margin >= 0 && margin < 100)
       || (!only && !positive(rate))) return null;
@@ -62,10 +74,17 @@ export function estimate(names, priceOf, { cost, margin, rate, only }, paid) {
   return { sale, max, cap, spend, profit: money(sale - spend), breakEven: money(sale - cost) };
 }
 
-export function search(parts, names, settings, max) {
-  const { piece, only, corruption = 'false' } = settings;
+// Old versions persisted the former default even when only the selected recipe changed.
+export function restoreChoice(saved = {}) {
+  const choice = { size: 2, names: [AZCAPA, AZCAPA, ''], ...saved, filterVersion: 2 };
+  if (saved.filterVersion !== 2 && saved.corruption !== 'true') choice.corruption = 'any';
+  return choice;
+}
+
+export function search(parts, names, settings, max, { market = false } = {}) {
+  const { piece, only, corruption = 'any', strict = false } = settings;
   const sets = signatures(parts, names, piece);
-  if (!sets.length || !positive(max)) return null;
+  if (!sets.length || (!market && !positive(max))) return null;
   const repeated = new Set(names).size === 1;
   // OR across slots for identical augments. Mixed searches must match every effect.
   const stats = repeated ? [{ type: 'count', value: { min: 1 }, filters: sets.flat() }]
@@ -74,21 +93,23 @@ export function search(parts, names, settings, max) {
       return { type: 'count', value: { min: 1 }, filters };
     });
   stats.push({ type: 'not', filters: blocked.map(id => ({ id })) });
+  const type = { ...(strict ? { rarity: { option: 'nonunique' } } : {}), ...(piece ? { category: { option: categories[piece] } } : {}) };
+  const price = { ...(only ? { option: 'divine' } : {}), ...(market ? {} : { max }) };
   return { status: { option: 'securable' }, stats, filters: {
-    trade_filters: { filters: { price: { ...(only ? { option: 'divine' } : {}), max } } },
-    type_filters: { filters: { rarity: { option: 'nonunique' }, ...(piece ? { category: { option: categories[piece] } } : {}) } },
-    equipment_filters: { filters: { total_augment_sockets: { min: names.length, max: names.length } } },
+    ...(!market || only ? { trade_filters: { filters: { price } } } : {}),
+    ...(piece || strict ? { type_filters: { filters: type } } : {}),
+    equipment_filters: { filters: { total_augment_sockets: { min: names.length, ...(strict ? { max: names.length } : {}) } } },
     ...(corruption === 'any' ? {} : { misc_filters: { filters: { corrupted: { option: corruption } } } }),
   } };
 }
 
 // Trade can express an OR of totals, but not an OR of mixed recipes with separate price caps.
-export function combinedSearch(parts, rows, settings) {
-  const eligible = rows.filter(({ names, m }) => new Set(names).size === 1 && positive(m?.max)
+export function combinedSearch(parts, rows, settings, { market = false } = {}) {
+  const eligible = rows.filter(({ names, m }) => new Set(names).size === 1 && (market || positive(m?.max))
     && signatures(parts, names, settings.piece).length);
   if (eligible.length < 2 || new Set(eligible.map(r => r.names.length)).size !== 1) return null;
-  const max = Math.min(...eligible.map(r => r.m.max));
-  const query = search(parts, eligible[0].names, settings, max);
+  const max = market ? null : Math.min(...eligible.map(r => r.m.max));
+  const query = search(parts, eligible[0].names, settings, max, { market });
   const filters = eligible.flatMap(r => signatures(parts, r.names, settings.piece).flat());
   query.stats[0].filters = [...new Map(filters.map(f => [JSON.stringify(f), f])).values()];
   return { query, max, count: eligible.length };

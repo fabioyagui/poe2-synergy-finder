@@ -1,7 +1,7 @@
 // node calc/ui/modules/farm/extraction.check.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch } from './extraction-combos.js';
+import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, restoreChoice, listingDiv } from './extraction-combos.js';
 
 const file = path => new URL(path, import.meta.url);
 const data = path => JSON.parse(readFileSync(file(path), 'utf8'));
@@ -13,6 +13,21 @@ const parts = catalog([record(IRON, 'armour', 3523867985, 20), record(AZCAPA, 'w
 const pair = [AZCAPA, AZCAPA], mixed = [IRON, AZCAPA], triple = [IRON, IRON, dex];
 const price = n => ({ [IRON]: 1.99, [AZCAPA]: 2.25, [dex]: 2.57 })[n];
 const settings = { rate: 318.9, cost: 3.2, margin: 20, only: false };
+const amount = (value, unit, rate = 320, chaos = 0.055) => listingDiv({ amount: value, unit }, rate, chaos);
+assert.equal(amount('4', 'chaos'), 0.22);
+assert.equal(amount('4', 'chaos', 320, 0.06), 0.24);
+assert.equal(amount('80', 'ex'), 0.25);
+assert.equal(amount('80', 'ex', 400), 0.2);
+assert.equal(amount(' 0,25 ', 'div'), 0.25);
+assert.equal(amount('.25', 'div'), 0.25);
+assert.equal(amount('', 'div'), undefined);
+assert.equal(amount('0', 'div'), 0);
+for (const bad of [amount('-1', 'div'), amount('4', 'ex', 0), amount('2', 'chaos', 300, null), amount('abc', 'ex')]) {
+  assert.equal(bad, null);
+  assert.equal(estimate(pair, price, settings, bad), null);
+}
+assert.equal(estimate(pair, price, settings, amount('2', 'div')).profit, -0.7);
+assert.equal(estimate(pair, price, { ...settings, cost: 0 }, amount('4', 'chaos')).spend, 0.22);
 const calc = (n, opt = {}) => estimate(n, price, { ...settings, ...opt });
 assert.equal(calc(pair).max, 127);
 assert.equal(calc(pair).sale, 4.5);
@@ -39,10 +54,28 @@ assert.deepEqual(batch.query.stats[0].filters.map(f => f.id), ['rune.stat_398124
 assert.equal(batch.query.stats[0].value.min, 1);
 assert.deepEqual(batch.query.stats[1], q.stats[1]);
 assert.deepEqual(q.stats[0].filters, [{ id: 'rune.stat_3981240776', value: { min: 30, max: 30 } }]);
-assert.deepEqual(q.filters.equipment_filters.filters.total_augment_sockets, { min: 2, max: 2 });
+assert.deepEqual(q.filters.equipment_filters.filters.total_augment_sockets, { min: 2 });
 assert.equal(q.filters.trade_filters.filters.price.max, 127);
-assert.equal(q.filters.misc_filters.filters.corrupted.option, 'false');
-assert.equal(q.filters.type_filters.filters.rarity.option, 'nonunique');
+assert.equal(q.filters.misc_filters, undefined);
+assert.equal(q.filters.type_filters, undefined);
+const strict = search(parts, pair, { ...settings, strict: true, corruption: 'false' }, 127);
+assert.equal(strict.filters.misc_filters.filters.corrupted.option, 'false');
+assert.equal(strict.filters.type_filters.filters.rarity.option, 'nonunique');
+assert.deepEqual(strict.filters.equipment_filters.filters.total_augment_sockets, { min: 2, max: 2 });
+const noCap = search(parts, pair, settings, 0, { market: true });
+assert.equal(noCap.filters.trade_filters, undefined);
+assert.deepEqual(noCap.stats, q.stats);
+const all = combinedSearch(parts, [pair, mixed, [IRON, IRON]].map(bundle), settings, { market: true });
+assert.equal(all.count, 2);
+assert.equal(all.query.filters.trade_filters, undefined);
+assert.equal(all.query.filters.misc_filters, undefined);
+assert.deepEqual(search(parts, pair, { only: true }, null, { market: true }).filters.trade_filters.filters.price, { option: 'divine' });
+const prior = restoreChoice({ names: mixed, size: 3, corruption: 'false' });
+assert.equal(prior.corruption, 'any');
+assert.equal(prior.size, 3);
+assert.deepEqual(prior.names, mixed);
+assert.equal(restoreChoice({ ...prior, corruption: 'false' }).corruption, 'false');
+assert.equal(restoreChoice({ corruption: 'true' }).corruption, 'true');
 assert.equal(q.status.option, 'securable');
 assert.ok(q.stats.find(g => g.type === 'not').filters.some(f => f.id === 'explicit.stat_2081918629'));
 const tr = search(parts, triple, { piece: 'body armour', corruption: 'true', only: true }, 1.25);
