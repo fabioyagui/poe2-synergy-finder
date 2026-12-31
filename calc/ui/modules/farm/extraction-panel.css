@@ -1,0 +1,21 @@
+.ax-panel { border-top: 1px solid var(--gold); padding-top: 14px; }
+.ax-panel, .ax-panel :is(button, select, input, a) { scroll-margin-top: min(var(--bar, 100px), 70vh); }
+.ax-panel > .ax-controls { margin: 10px 0; }
+.ax-panel > .ax-controls > span { align-self: center; }
+.ax-top, .ax-controls, .ax-result, .ax-recipe, .ax-recipe span { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.ax-top { justify-content: space-between; }
+.ax-panel .seg button[aria-pressed="true"] { color: var(--gold-hi); background: var(--gold-soft); border-color: var(--gold); }
+.ax-panel select { background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); padding: 7px 10px; max-width: 100%; font: inherit; }
+.ax-panel .ax-recipe { text-align: left; color: var(--text); background: none; border: none; padding: 2px; font-size: 16px; white-space: normal; }
+.ax-panel .ax-recipe:hover { color: var(--gold-hi); text-decoration: underline; }
+.ax-recipe span { gap: 5px; }
+.ax-panel .au-scroll { max-height: min(45vh, 480px); }
+/* Keep focus targets below the quotation bar without an oversized margin inside the nested table. */
+.ax-panel .au-scroll :is(button, a) { scroll-margin-top: min(160px, 22vh); }
+.ax-panel th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+.ax-panel .ax-result { padding: 14px; background: rgb(0 0 0 / 48%); gap: 14px 32px; color: var(--muted); }
+.ax-result strong { display: block; font: 400 23px/1.3 var(--serif); color: var(--gold-hi); }
+.ax-result .au-go { margin-left: auto; }
+.ax-panel .seg { flex-wrap: wrap; }
+.ax-panel .is-gain span, .ax-panel .is-cap span { font-size: 20px; }
+.ax-panel .ax-controls { align-items: flex-start; min-width: 0; }
