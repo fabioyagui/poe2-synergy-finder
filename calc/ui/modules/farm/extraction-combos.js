@@ -60,6 +60,39 @@ export function listingDiv({ amount, unit }, rate, chaosDiv) {
   return Number.isFinite(paid) ? paid : null;
 }
 
+// The sale is for the whole lot. Entered prices must never change the forecast or trade links.
+export function settlement(offer, forecast, { rate, chaosDiv, cost, tool }) {
+  const read = field => listingDiv(field, rate, chaosDiv);
+  const paid = read(offer.buy), sold = read(offer.sale);
+  const orb = tool === 'room' ? 0 : read(offer.orb);
+  const charge = orb === undefined && positive(cost) ? cost : orb;
+  if (paid === null || sold === null || !Number.isFinite(charge) || charge < 0) return { error: 'invalid' };
+  if (sold !== undefined && paid === undefined) return { error: 'purchase' };
+  const atCap = paid === undefined;
+  if (atCap && !forecast?.max) return { error: 'empty' };
+  const revenue = sold ?? forecast?.sale;
+  if (!Number.isFinite(revenue)) return { error: 'missing' };
+  const spend = money((paid ?? forecast.cap) + charge);
+  const profit = money(revenue - spend);
+  return { spend, profit, revenue, charge, atCap, sold: sold !== undefined, auto: orb === undefined,
+    chaos: positive(chaosDiv) ? money(profit / chaosDiv) : null };
+}
+
+/** The equipment index stores normal lines and Bonded lines separately, sometimes under different slot keys. */
+export function augmentLines(slots, count = 1) {
+  const grouped = new Map();
+  for (const [key, info] of Object.entries(slots)) {
+    const slot = key === 'caster' ? 'Wand / Staff' : key.replace(/\b\w/g, x => x.toUpperCase());
+    for (const kind of ['l', 'b']) for (const line of info[kind] ?? []) {
+      const id = kind + line;
+      if (!grouped.has(id)) grouped.set(id, { slots: [], bonded: kind === 'b', line,
+        total: count > 1 ? line.replace(/\d+(?:\.\d+)?/g, n => String(money(Number(n) * count))) : line });
+      grouped.get(id).slots.push(slot);
+    }
+  }
+  return [...grouped.values()];
+}
+
 export function estimate(names, priceOf, { cost, margin, rate, only }, paid) {
   if (paid !== undefined && (!Number.isFinite(paid) || paid < 0)) return null;
   const units = names.map(n => priceOf(n));

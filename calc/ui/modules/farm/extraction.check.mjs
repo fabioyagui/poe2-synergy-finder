@@ -1,7 +1,7 @@
 // node calc/ui/modules/farm/extraction.check.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, restoreChoice, listingDiv } from './extraction-combos.js';
+import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, restoreChoice, listingDiv, settlement, augmentLines } from './extraction-combos.js';
 
 const file = path => new URL(path, import.meta.url);
 const data = path => JSON.parse(readFileSync(file(path), 'utf8'));
@@ -86,7 +86,35 @@ assert.deepEqual(tr.filters.trade_filters.filters.price, { option: 'divine', max
 assert.deepEqual(tr.stats.filter(g => g.type === 'count').map(g => g.filters[0].value.min), [40, 15]);
 assert.equal(search(parts, mixed, { corruption: 'any' }, 1).filters.misc_filters, undefined);
 const dict = data('extraction-panel.en.json');
-for (const [, k] of readFileSync(file('extraction-panel.js'), 'utf8').matchAll(/\bt\('([^']+)'/g)) assert.ok(dict[k], k);
+for (const path of ['extraction-panel.js', 'extraction-effects.js'])
+  for (const [, k] of readFileSync(file(path), 'utf8').matchAll(/\bt\('([^']+)'/g)) assert.ok(dict[k], k);
+const entry = (amount = '', unit = 'chaos') => ({ amount, unit });
+const deal = { buy: entry('4'), sale: entry('86'), orb: entry('', 'div') };
+const conf = { cost: 3.47, rate: 320, chaosDiv: 0.054855, tool: 'orb' };
+const trade = (edits = {}, config = conf) => settlement({ ...deal, ...edits }, calc(pair), config);
+assert.equal(trade().profit, 1.02811);
+assert.equal(trade().spend, 3.68942);
+assert.equal(trade().chaos.toFixed(2), '18.74');
+assert.ok(trade().sold && trade().auto);
+assert.equal(trade({ orb: entry('63') }).chaos, 19);
+assert.equal(trade({ orb: entry('0') }).chaos, 82);
+assert.equal(trade({ orb: entry('63') }, { ...conf, tool: 'room' }).chaos, 82);
+assert.equal(trade({ sale: entry('0') }).profit, -3.68942);
+assert.equal(trade({ buy: entry() }).error, 'purchase');
+assert.equal(trade({ orb: entry('bad') }).error, 'invalid');
+assert.equal(trade({ sale: entry('bad') }).error, 'invalid');
+assert.equal(trade({ sale: entry() }).revenue, calc(pair).sale);
+assert.equal(trade({ buy: entry('160', 'ex'), sale: entry('5', 'div'), orb: entry('3,1', 'div') }).profit, 1.4);
+assert.equal(settlement(deal, null, conf).profit, 1.02811);
+const testSlots = { armour: { l: ['+15 to Dexterity'], b: ['+20 to maximum Life'] }, caster: { l: ['+15 to Dexterity'] }, wand: { b: ['+80 to Evasion Rating'] } };
+assert.deepEqual(augmentLines(testSlots, 2).map(r => [r.bonded, r.total]), [[false, '+30 to Dexterity'], [true, '+40 to maximum Life'], [true, '+160 to Evasion Rating']]);
+assert.deepEqual(augmentLines(testSlots)[0].slots, ['Armour', 'Wand / Staff']);
+if (existsSync(file('../../data/index/gear.json'))) {
+  const gear = new Map(data('../../data/index/gear.json').runes.map(x => [x.n, x.s]));
+  for (const n of new Set(recipes.flat())) assert.ok(augmentLines(gear.get(n)).length, n);
+  assert.ok(augmentLines(gear.get(AZCAPA), 2).some(l => l.total === '+30 to Spirit'));
+  assert.ok(augmentLines(gear.get(IRON), 2).some(l => l.bonded && l.total === '+40 to maximum Mana'));
+}
 if (existsSync(file('data/augments.json'))) {
   const actual = catalog(data('data/augments.json'));
   for (const names of recipes) assert.ok(signatures(actual, names).length, names.join(' + '));
