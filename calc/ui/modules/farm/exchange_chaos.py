@@ -28,6 +28,26 @@ def markets(quotes, rate):
 
 CHAOS, DIV = "Chaos Orb", "Divine Orb"
 CHECKLIST_LIMIT = 32
+HISTORY_LIMIT = 120
+
+
+def record(history, name, side, point):
+    """Raw Ange readings only. Track the acquisition side for the extractor and resale for augments."""
+    if side.split(":")[0] != ("buy" if name == "Orb of Extraction" else "sell"):
+        return
+    unit = point.get("unit", "div")
+    at, value = point.get("at"), point.get(unit)
+    if unit not in ("chaos", "div") or not at or not value or value <= 0 or point.get("none"):
+        return
+    series = history.setdefault(name, {}).setdefault(unit, [])
+    if series:
+        last, price = series[-1]
+        if at < last or (price == value and at - last < 60):
+            return
+        if at == last:
+            series.pop()
+    series.append([at, value])
+    del series[:-HISTORY_LIMIT]
 
 
 def checklist_start(now, resume_since, lifetime):

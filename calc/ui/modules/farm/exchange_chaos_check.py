@@ -1,6 +1,6 @@
 """Local regression checks, no game, screenshots or network required."""
 import unittest
-from exchange_chaos import CHAOS, DIV, chaos_rate, normalized, quote, checklist_start, CHECKLIST_LIMIT, storage_side, markets
+from exchange_chaos import CHAOS, DIV, chaos_rate, normalized, quote, checklist_start, CHECKLIST_LIMIT, storage_side, markets, record, HISTORY_LIMIT
 
 
 class Stable:
@@ -73,6 +73,23 @@ class ChaosQuotes(unittest.TestCase):
             chaos, divine = markets({self.rune: sides}, .05)
             self.assertTrue(divine[self.rune]["sell"]["none"])
             self.assertEqual(chaos[self.rune]["sell"]["chaos"], 95.5)
+
+    def test_direct_history(self):
+        h = {}
+        point = {"at": 1, "chaos": 95, "unit": "chaos"}
+        record(h, self.orb, "sell", point)
+        record(h, self.rune, "buy", point)
+        record(h, self.rune, "sell", {"at": 3, "none": True})
+        self.assertFalse(h)
+        record(h, self.orb, "buy", point)
+        record(h, self.orb, "buy", dict(point, at=2))
+        record(h, self.orb, "buy:div", {"at": 4, "div": 6})
+        self.assertEqual(h[self.orb], {"chaos": [[1, 95]], "div": [[4, 6]]})
+        for i in range(1, 201):
+            record(h, self.rune, "sell", {"at": i, "div": i})
+        record(h, self.rune, "sell", {"at": 200, "div": 100})
+        self.assertEqual(len(h[self.rune]["div"]), HISTORY_LIMIT)
+        self.assertEqual(h[self.rune]["div"][-1], [200, 100])
 
     def test_legacy_and_invalid(self):
         self.assertEqual(self.read(DIV, CHAOS, (1, 20))[1], [(CHAOS, "sell", {"div": .05})])

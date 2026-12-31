@@ -97,7 +97,7 @@ export function singleSale(item, config, editing) {
   return h('div', { class: 'ax-single' }, breakdown(fields));
 }
 
-export function combinations({ list, settings, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing }) {
+export function combinations({ list, settings, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing }) {
   closeHint();
   const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count, directDiv(name));
   const parts = catalog(list), config = { ...settings, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
@@ -126,8 +126,8 @@ export function combinations({ list, settings, priceOf, directDiv = () => null, 
     const fields = offerFields(names, m, config, editing);
     return h('tr', {},
       h('td', { class: 'au-in' }, amounts(names).map(([n, k]) =>
-        h('div', {}, hint(h('button', { type: 'button', class: 'ax-recipe', onclick: () => selectRecipe(names) },
-          picture(n, 25), k > 1 ? k + ' × ' : '', n), n, k),
+        h('div', {}, h('div', { class: 'ax-recipe' }, hint(h('button', { type: 'button', class: 'ax-recipe', onclick: () => selectRecipe(names) },
+          picture(n, 25), k > 1 ? k + ' × ' : '', n), n, k), chart?.(n)),
         h('small', {}, asChaos(priceOf(n), false), ' · ', origin?.(n) ?? 'poe.ninja',
           directDiv(n) > 0 ? ' · ' + fmt.format(directDiv(n)) + ' div' : null)))),
       h('td', {}, fields.buy), h('td', {}, fields.sale, m ? h('small', {}, t('Estimativa · {0}', asChaos(m.sale))) : null),
@@ -163,7 +163,7 @@ export function combinations({ list, settings, priceOf, directDiv = () => null, 
       h('span', {}, t('Revenda estimada'), extractionResult(m?.sale, config.chaosDiv, { tag: 'strong' })),
       h('span', {}, t('Pague até'), m?.max ? extractionResult(m.cap, config.chaosDiv, { tag: 'strong' }) : '—'), go(names, m?.max));
     return [pick, h('div', { class: 'ax-controls' },
-      amounts(names).map(([n, k]) => h('label', {}, hint(h('span', { class: 'au-name' }, k + ' × ' + n), n, k),
+      amounts(names).map(([n, k]) => h('div', {}, hint(h('span', { class: 'au-name' }, k + ' × ' + n), n, k), chart?.(n),
         h('span', { class: 'au-money' }, picture(n, 26), priceInput(priceOf(n) == null ? null : priceOf(n) / config.chaosDiv, t('Venda unitária de {0}', n), v => changePrice(n, v)), 'chaos'), seal(n), directDiv(n) > 0 ? h('small', {}, fmt.format(directDiv(n)) + ' div') : null))),
       result, breakdown(offerFields(names, m, config, editing))];
   }
