@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { exchangeChecklist, exchangeNames, chaosRow, exchangeQuote } from './exchange-order.js';
+import { exchangeChecklist, exchangeNames, chaosRow, exchangeQuote, divineEquivalent, CHECKLIST_LIMIT, ASSAULT } from './exchange-order.js';
 
 // Os 24 favoritos com Divine dos dois prints, sem repetir o trecho em comum.
 const favorites = [
@@ -45,9 +45,23 @@ assert.equal(partial.next, extra);
 assert.deepEqual(exchangeChecklist([]), { ordered: [], next: undefined, remaining: 0 });
 const adept = 'Perfect Adept Rune';
 const names = exchangeNames([adept, adept, 'Perfect Iron Rune'], [...favorites, 'Divine Orb', 'Extra 1', 'Extra 2', 'Extra 3']);
-assert.ok(names.includes(adept) && names.length <= 24 && names.length === new Set(names).size);
+assert.ok(names.includes(adept) && names.length <= CHECKLIST_LIMIT && names.length === new Set(names).size);
 assert.ok(!names.some(n => ['Exalted Orb', 'Divine Orb', 'Chaos Orb'].includes(n)));
 assert.deepEqual(exchangeNames([adept], [], false), [adept]);
+const priority = Array.from({length: 9}, (_, i) => 'Rune ' + i);
+const more = Array.from({length: 40}, (_, i) => 'Augment ' + i);
+const formerCutoff = exchangeNames(priority, [...more.slice(0, 14), ASSAULT, ...more.slice(14, 16)]);
+assert.equal(formerCutoff.length, 27);
+assert.ok(formerCutoff.includes(ASSAULT));
+const full = exchangeNames(priority, [...more, ASSAULT]);
+assert.equal(full.length, 32);
+assert.ok(full.includes(ASSAULT) && priority.every(n => full.includes(n)));
+assert.equal(divineEquivalent(102, 1 / 18), null);
+assert.equal(divineEquivalent(500, 1 / 18), null);
+assert.equal(divineEquivalent(501, 1 / 18), 27.83);
+assert.equal(divineEquivalent(900, 1 / 18), 50);
+assert.equal(divineEquivalent(900, null), null);
+assert.equal(divineEquivalent(-540, 1 / 18), -30);
 const sell = { unit: 'chaos', chaos: 35, div: 1.75 }, buy = { unit: 'chaos', chaos: 45, div: 2.25 };
 const quote = (sides, name = adept) => exchangeQuote(name, sides, buy, 2.57);
 assert.deepEqual(quote({ sell, buy }), { value: 1.75, source: 'sell' });

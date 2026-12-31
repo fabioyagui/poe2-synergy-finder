@@ -1,6 +1,6 @@
 """Local regression checks, no game, screenshots or network required."""
 import unittest
-from exchange_chaos import CHAOS, DIV, chaos_rate, normalized, quote
+from exchange_chaos import CHAOS, DIV, chaos_rate, normalized, quote, checklist_start, CHECKLIST_LIMIT
 
 
 class Stable:
@@ -15,6 +15,15 @@ class ChaosQuotes(unittest.TestCase):
     def read(self, want, have, ratio, offers=None):
         got = dict(want=want, have=have, ratio=ratio, offers=offers)
         return quote(got, Stable(), 100, {self.rune: 2.57}, 1 / 18.2, 2.5)
+
+    def test_checklist(self):
+        self.assertEqual(CHECKLIST_LIMIT, 32)
+        self.assertEqual(checklist_start(4000, None, 3600), 4000)
+        self.assertEqual(checklist_start(4000, 3500, 3600), 3500)
+        self.assertEqual(checklist_start(4000, 200, 3600), 400)
+        for bad in (True, "1", -1, 4001):
+            with self.assertRaises(ValueError):
+                checklist_start(4000, bad, 3600)
 
     def test_four_sets(self):
         _, [(rune, side, sale)] = self.read(CHAOS, self.rune, (70, 2))

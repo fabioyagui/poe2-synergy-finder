@@ -1,6 +1,16 @@
 """Currency Exchange prices. Keep direct Chaos quotes intact across Divine rate changes."""
 
 CHAOS, DIV = "Chaos Orb", "Divine Orb"
+CHECKLIST_LIMIT = 32
+
+
+def checklist_start(now, resume_since, lifetime):
+    """Restore the same checklist after restarting the reader. Never extend quote freshness."""
+    if resume_since is None:
+        return now
+    if type(resume_since) is not int or resume_since <= 0 or resume_since > now:
+        raise ValueError("resumeSince")
+    return max(resume_since, now - lifetime)
 
 
 def chaos_rate(quotes, reference):

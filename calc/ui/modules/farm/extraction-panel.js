@@ -4,12 +4,16 @@ import { locale } from '../../js/i18n.js';
 import { translator, style, load, store } from './common.js';
 import { catalog, signatures, estimate, recipes, search, combinedSearch, restoreChoice, settlement } from './extraction-combos.js';
 
+import { divineEquivalent } from './exchange-order.js';
 import { hintFor, closeHint } from './extraction-effects.js';
 
 style('extraction-panel.css');
 const t = await translator('extraction-panel');
 const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
-const chaos = x => fmt.format(x) + ' chaos';
+const chaos = (x, rate) => {
+  const div = divineEquivalent(x, rate);
+  return fmt.format(x) + ' chaos' + (div == null ? '' : ' · ≈' + fmt.format(div) + ' div');
+};
 const choice = restoreChoice(load('extraction-combos', {}));
 // Keep the typed offers across price refreshes, but always convert at the current rates.
 const offers = new Map();
@@ -19,8 +23,8 @@ const amounts = names => [...new Set(names)].map(n => [n, names.filter(x => x ==
 const title = names => amounts(names).map(([n, k]) => (k > 1 ? k + ' × ' : '') + n).join(' + ');
 export const readExtras = () => [...new Set([...choice.names.filter(Boolean), ...recipes.flat()])];
 
-export function augmentHint(el, name, picture, price, count = 1) {
-  return hintFor(el, name, count, t, picture, price > 0 ? chaos(price) : '');
+export function augmentHint(el, name, picture, price, count = 1, rate) {
+  return hintFor(el, name, count, t, picture, price > 0 ? chaos(price, rate) : '');
 }
 
 function offerFields(names, forecast, config, editing) {
@@ -59,14 +63,13 @@ function offerFields(names, forecast, config, editing) {
       fill(gain, h('small', {}, errors[m.error]));
       return;
     }
-    const signed = x => (x > 0 ? '+' : '') + fmt.format(x);
     const tone = m.profit <= 0 ? 'is-down' : !m.sold && m.profit < m.revenue * config.margin / 100 - 1e-8 ? 'ax-low' : 'is-up';
     const status = m.sold ? (m.auto ? t('Venda · Orb cotado') : t('Resultado real')) :
       m.atCap ? t('No teto') : tone === 'ax-low' ? t('Abaixo da meta') : t('Estimativa');
-    fill(total, config.chaosDiv > 0 ? chaos(m.spend / config.chaosDiv) : '—', m.atCap ? h('small', {}, t('No teto')) : null);
+    fill(total, config.chaosDiv > 0 ? chaos(m.spend / config.chaosDiv, config.chaosDiv) : '—', m.atCap ? h('small', {}, t('No teto')) : null);
     const reference = !m.sold && names.some(n => config.origin?.(n) === 'poe.ninja');
     fill(gain, h('strong', { class: reference && m.profit > 0 ? 'ax-low' : tone },
-      m.chaos == null ? '—' : signed(m.chaos) + ' chaos'), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status));
+      m.chaos == null ? '—' : (m.chaos > 0 ? '+' : '') + chaos(m.chaos, config.chaosDiv)), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status));
   }
   calculate();
   return { buy: buy.el, sale: sale.el, orb: room ? h('span', {}, t('Sala grátis')) : h('div', { class: 'ax-orb' }, orb.el, orbNote), total, gain };
@@ -85,7 +88,7 @@ export function singleSale(item, config, editing) {
 
 export function combinations({ list, settings, priceOf, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing }) {
   closeHint();
-  const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count);
+  const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count, config.chaosDiv);
   const parts = catalog(list), config = { ...settings, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
   const group = h('section', { class: 'au-groups ax-panel' });
   const update = fn => { fn(); store('extraction-combos', choice); redraw(); };
@@ -106,7 +109,7 @@ export function combinations({ list, settings, priceOf, cost, rate, open, pictur
     select(t('Corrupção'), [['any', t('Com ou sem corrupção')], ['false', t('Sem corrupção')], ['true', t('Só corrompidos')]],
       choice.corruption, v => update(() => { choice.corruption = v; })));
   const priced = (names, offer) => config.tool === 'orb' && !(cost > 0) ? null : estimate(names, priceOf, config, offer);
-  const asChaos = value => config.chaosDiv > 0 && value != null ? chaos(value / config.chaosDiv) : '—';
+  const asChaos = value => config.chaosDiv > 0 && value != null ? chaos(value / config.chaosDiv, config.chaosDiv) : '—';
   const ceiling = m => m.max ? asChaos(config.only ? m.max : m.max / rate) : '—';
   function presetRow({ names, m }) {
     const fields = offerFields(names, m, config, editing);

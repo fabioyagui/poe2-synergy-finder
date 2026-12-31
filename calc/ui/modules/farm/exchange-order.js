@@ -21,10 +21,20 @@ export function exchangeChecklist(rows) {
   return { ordered, next: pending[0], remaining: pending.length };
 }
 
-// The overlay has space for 24 rows. Always keep the selected recipe and the preset runes.
+export const CHECKLIST_LIMIT = 32;
+export const ASSAULT = "Opiloti's Soul Core of Assault";
+
+// Conversions are estimates. Never change the actual Chaos quote or the cap used by trade.
+export function divineEquivalent(chaos, rate) {
+  if (!Number.isFinite(chaos) || Math.abs(chaos) <= 500 + 1e-8 || !Number.isFinite(rate) || rate <= 0) return null;
+  return Math.round(chaos * rate * 100) / 100;
+}
+
+// Keep the recipe runes and the requested core before filling the remaining places by price.
 export function exchangeNames(extras, ranked, withOrb = true) {
-  return [...new Set([...(withOrb ? ['Orb of Extraction'] : []), ...extras, ...ranked])]
-    .filter(n => n && !['Chaos Orb', 'Divine Orb', 'Exalted Orb'].includes(n)).slice(0, 24);
+  return [...new Set([...(withOrb ? ['Orb of Extraction'] : []), ...extras,
+    ...(ranked.includes(ASSAULT) ? [ASSAULT] : []), ...ranked])]
+    .filter(n => n && !['Chaos Orb', 'Divine Orb', 'Exalted Orb'].includes(n)).slice(0, CHECKLIST_LIMIT);
 }
 
 // listAt and the overlay work in units of the displayed currency, including order book prices.
