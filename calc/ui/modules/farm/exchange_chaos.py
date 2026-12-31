@@ -1,0 +1,79 @@
+"""Currency Exchange prices. Keep direct Chaos quotes intact across Divine rate changes."""
+
+CHAOS, DIV = "Chaos Orb", "Divine Orb"
+
+
+def chaos_rate(quotes, reference):
+    """Divines per Chaos. Match the most recent valid in-game rate, otherwise use the local feed."""
+    latest = max(quotes.get(CHAOS, {}).values(), key=lambda x: x["at"], default={})
+    return latest.get("div") or reference.get(CHAOS)
+
+
+def normalized(quotes, rate):
+    """Expose the existing div API without mutating the saved quotes or converting stock counts."""
+    def convert(x):
+        if "chaos" not in x:
+            return x
+        point = {**x, "div": x["chaos"] * rate}
+        if "book" in x:
+            point["book"] = [[v * rate, stock] for v, stock in x["book"]]
+        return point
+
+    result = {}
+    for name, sides in quotes.items():
+        # Never combine a Chaos bid with a spread from an earlier Divine market.
+        latest = max(sides.values(), key=lambda x: x["at"], default={})
+        current = {k: convert(x) for k, x in sides.items() if x.get("unit") == latest.get("unit")
+                   and (rate or x.get("unit") != "chaos")}
+        if current:
+            result[name] = current
+    return result
+
+
+def book(rows, price, items):
+    """[[preço em divine ou chaos por unidade, quantas unidades]] de uma das listas de ofertas; quantas é None quando o estoque não deu para ler. `items`: o estoque
+    dela é contado em unidades do item, e não na moeda de cotação."""
+    out = []
+    for a, b, stock in rows:
+        v = price((a, b))
+        out.append([float(f"{v:.5g}"), None if stock is None else int(stock if items else stock / v + 1e-6)])
+    return out
+
+
+def quote(got, settle, at, reference, rate, far_limit):
+    """Read both sides in the currency on screen. Divine vs Chaos remains an FX quote."""
+    want, have, ratio, tip = got["want"], got["have"], got["ratio"], got.get("offers") or {}
+    if want == "" or have == "":
+        return "empty", []
+    if want is None or have is None:
+        return "blind", []
+    base = DIV if DIV in (want, have) else CHAOS
+    if base not in (want, have) or want == have:
+        return "other", []
+    side, other, name = ("sell", "buy", have) if want == base else ("buy", "sell", want)
+    unit = "chaos" if base == CHAOS else "div"
+    tag = {"unit": unit} if base == CHAOS else {}
+    if ratio is None and tip.get("now") == []:
+        ratio = "?"
+    if ratio is None:
+        settle.see((want, have), None, at)
+        return "blind", []
+    price = lambda r: r[0] / r[1] if side == "sell" else r[1] / r[0]
+    rivals = book(tip.get("rivals") or [], price, side == "sell")
+    more = [(name, other, {**tag, unit: rivals[0][0], "book": rivals})] if rivals else []
+    if ratio == "?":
+        if not settle.see((want, have), ratio, at, True):
+            return "reading", []
+        return "none", [(name, side, {**tag, "none": True}), *more]
+    value = price(ratio)
+    ref = reference.get(name)
+    div = value * (rate or 0) if base == CHAOS else value
+    far = bool(ref and div) and not 1 / far_limit <= div / ref <= far_limit
+    if not settle.see((want, have), ratio, at, far):
+        return "reading", []
+    point = {**tag, unit: float(f"{value:.5g}")}
+    if far:
+        point["far"] = True
+    if tip.get("now"):
+        point["book"] = book(tip["now"], price, side == "buy")
+    return "ok", [(name, side, point), *more]

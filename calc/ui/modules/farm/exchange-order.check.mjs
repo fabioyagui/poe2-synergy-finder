@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { exchangeChecklist } from './exchange-order.js';
+import { exchangeChecklist, exchangeNames, chaosRow, exchangeQuote } from './exchange-order.js';
 
 // Os 24 favoritos com Divine dos dois prints, sem repetir o trecho em comum.
 const favorites = [
@@ -43,4 +43,24 @@ const partial = exchangeChecklist([rows[0], extra, { name: 'Chaos Orb', done: tr
 assert.deepEqual(partial.ordered.map(r => r.name), ['Chaos Orb', extra.name, 'Ulaman’s Gaze', 'Orb of Extraction']);
 assert.equal(partial.next, extra);
 assert.deepEqual(exchangeChecklist([]), { ordered: [], next: undefined, remaining: 0 });
+const adept = 'Perfect Adept Rune';
+const names = exchangeNames([adept, adept, 'Perfect Iron Rune'], [...favorites, 'Divine Orb', 'Extra 1', 'Extra 2', 'Extra 3']);
+assert.ok(names.includes(adept) && names.length <= 24 && names.length === new Set(names).size);
+assert.ok(!names.some(n => ['Exalted Orb', 'Divine Orb', 'Chaos Orb'].includes(n)));
+assert.deepEqual(exchangeNames([adept], [], false), [adept]);
+const sell = { unit: 'chaos', chaos: 35, div: 1.75 }, buy = { unit: 'chaos', chaos: 45, div: 2.25 };
+const quote = (sides, name = adept) => exchangeQuote(name, sides, buy, 2.57);
+assert.deepEqual(quote({ sell, buy }), { value: 1.75, source: 'sell' });
+assert.equal(quote({ sell, buy }, 'Orb of Extraction').value, 2.25);
+assert.equal(quote({ buy }).value, null);
+assert.equal(quote({ sell }, 'Orb of Extraction').value, null);
+assert.equal(quote({ sell: { none: true }, buy }).value, null);
+assert.equal(exchangeQuote(adept, null, null, 2.57).source, 'reference');
+const raw = { ref: 2.57, div: 1.75, sides: { sell: { div: 1.75, chaos: 35, book: [[1.75, 2]] } } };
+const converted = chaosRow(raw, .05);
+assert.equal(converted.div, 35);
+assert.equal(converted.sides.sell.div, 35);
+assert.deepEqual(converted.sides.sell.book, [[35, 2]]);
+assert.deepEqual(raw.sides.sell.book, [[1.75, 2]]);
+assert.equal(chaosRow(raw, 0).div, null);
 console.log('Exchange checklist OK');

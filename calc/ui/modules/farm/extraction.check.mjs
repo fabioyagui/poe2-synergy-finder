@@ -121,4 +121,14 @@ if (existsSync(file('data/augments.json'))) {
   assert.ok(!actual.has('Raven-Touched Shard'));
   assert.ok(signatures(actual, [IRON, IRON]).some(group => group[0].value.min === 120));
 }
+// One Orb and one purchase per pair. No separate in-game Divine quote per rune.
+const fx = 1 / 18.2;
+const actual = { ...conf, chaosDiv: fx, cost: 54.6 * fx };
+const adeptPair = Array(2).fill('Perfect Adept Rune');
+const pricedPair = estimate(adeptPair, () => 35 * fx, { ...actual, margin: 20 });
+const purchase = { buy: entry('1', 'div'), sale: entry(), orb: entry() };
+const projection = settlement(purchase, pricedPair, actual);
+assert.equal(projection.chaos.toFixed(2), '-2.80');
+assert.equal((4 * projection.chaos).toFixed(2), '-11.20');
+assert.equal(settlement({ ...purchase, sale: entry('70') }, pricedPair, actual).chaos, projection.chaos);
 console.log('Extraction combinations OK');

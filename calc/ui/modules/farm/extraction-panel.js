@@ -2,14 +2,14 @@
 import { h, fill } from '../../js/dom.js';
 import { locale } from '../../js/i18n.js';
 import { translator, style, load, store } from './common.js';
-import { AZCAPA, IRON, catalog, signatures, estimate, recipes, search, combinedSearch, restoreChoice, settlement } from './extraction-combos.js';
+import { catalog, signatures, estimate, recipes, search, combinedSearch, restoreChoice, settlement } from './extraction-combos.js';
 
 import { hintFor, closeHint } from './extraction-effects.js';
 
 style('extraction-panel.css');
 const t = await translator('extraction-panel');
 const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
-const div = x => fmt.format(x) + ' div';
+const chaos = x => fmt.format(x) + ' chaos';
 const choice = restoreChoice(load('extraction-combos', {}));
 // Keep the typed offers across price refreshes, but always convert at the current rates.
 const offers = new Map();
@@ -17,15 +17,15 @@ const select = (label, choices, value, change) => h('select', { 'aria-label': la
   choices.map(([id, text]) => h('option', { value: id, selected: value === id }, text)));
 const amounts = names => [...new Set(names)].map(n => [n, names.filter(x => x === n).length]);
 const title = names => amounts(names).map(([n, k]) => (k > 1 ? k + ' × ' : '') + n).join(' + ');
-export const readExtras = () => [...new Set([...choice.names.filter(Boolean), IRON, AZCAPA, 'Perfect Body Rune', 'Perfect Robust Rune'])];
+export const readExtras = () => [...new Set([...choice.names.filter(Boolean), ...recipes.flat()])];
 
 export function augmentHint(el, name, picture, price, count = 1) {
-  return hintFor(el, name, count, t, picture, price > 0 ? div(price) : '');
+  return hintFor(el, name, count, t, picture, price > 0 ? chaos(price) : '');
 }
 
 function offerFields(names, forecast, config, editing) {
   const key = JSON.stringify([...names].sort());
-  const offer = offers.get(key) ?? { buy: { amount: '', unit: 'chaos' }, sale: { amount: '', unit: 'chaos' }, orb: { amount: '', unit: 'div' } };
+  const offer = offers.get(key) ?? { buy: { amount: '', unit: 'chaos' }, sale: { amount: '', unit: 'chaos' }, orb: { amount: '', unit: 'chaos' } };
   const label = title(names), total = h('div', { class: 'ax-total' });
   const gain = h('div', { class: 'ax-gain', 'aria-live': 'polite' });
   const units = [['ex', 'Exalt'], ['chaos', 'Chaos'], ['div', 'Divine']];
@@ -52,7 +52,7 @@ function offerFields(names, forecast, config, editing) {
     const perDiv = offer.orb.unit === 'chaos' ? 1 / config.chaosDiv : offer.orb.unit === 'ex' ? config.rate : 1;
     const auto = config.cost * perDiv;
     orb.input.placeholder = auto > 0 && Number.isFinite(auto) ? fmt.format(auto) : '—';
-    fill(orbNote, offer.orb.amount.trim() ? t('Pago') : t('Cotação'));
+    fill(orbNote, offer.orb.amount.trim() ? t('Pago') : config.origin?.('Orb of Extraction') ?? t('Cotação'));
     const m = settlement(offer, forecast, config);
     if (m.error) {
       fill(total, '—');
@@ -63,9 +63,10 @@ function offerFields(names, forecast, config, editing) {
     const tone = m.profit <= 0 ? 'is-down' : !m.sold && m.profit < m.revenue * config.margin / 100 - 1e-8 ? 'ax-low' : 'is-up';
     const status = m.sold ? (m.auto ? t('Venda · Orb cotado') : t('Resultado real')) :
       m.atCap ? t('No teto') : tone === 'ax-low' ? t('Abaixo da meta') : t('Estimativa');
-    fill(total, div(m.spend), m.atCap ? h('small', {}, t('No teto')) : null);
-    fill(gain, h('strong', { class: tone }, signed(m.profit) + ' div'),
-      m.chaos != null ? h('small', { class: tone }, signed(m.chaos) + ' chaos') : null, h('small', {}, status));
+    fill(total, config.chaosDiv > 0 ? chaos(m.spend / config.chaosDiv) : '—', m.atCap ? h('small', {}, t('No teto')) : null);
+    const reference = !m.sold && names.some(n => config.origin?.(n) === 'poe.ninja');
+    fill(gain, h('strong', { class: reference && m.profit > 0 ? 'ax-low' : tone },
+      m.chaos == null ? '—' : signed(m.chaos) + ' chaos'), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status));
   }
   calculate();
   return { buy: buy.el, sale: sale.el, orb: room ? h('span', {}, t('Sala grátis')) : h('div', { class: 'ax-orb' }, orb.el, orbNote), total, gain };
@@ -82,10 +83,10 @@ export function singleSale(item, config, editing) {
   return h('div', { class: 'ax-single' }, breakdown(fields));
 }
 
-export function combinations({ list, settings, priceOf, cost, rate, open, picture, changePrice, priceInput, seal, redraw, editing }) {
+export function combinations({ list, settings, priceOf, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing }) {
   closeHint();
-  const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name), count);
-  const parts = catalog(list), config = { ...settings, cost, rate, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
+  const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count);
+  const parts = catalog(list), config = { ...settings, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
   const group = h('section', { class: 'au-groups ax-panel' });
   const update = fn => { fn(); store('extraction-combos', choice); redraw(); };
   const go = (names, max) => {
@@ -105,16 +106,18 @@ export function combinations({ list, settings, priceOf, cost, rate, open, pictur
     select(t('Corrupção'), [['any', t('Com ou sem corrupção')], ['false', t('Sem corrupção')], ['true', t('Só corrompidos')]],
       choice.corruption, v => update(() => { choice.corruption = v; })));
   const priced = (names, offer) => config.tool === 'orb' && !(cost > 0) ? null : estimate(names, priceOf, config, offer);
-  const ceiling = m => m.max ? (config.only ? div(m.max) : fmt.format(m.max) + ' ex') : '—';
+  const asChaos = value => config.chaosDiv > 0 && value != null ? chaos(value / config.chaosDiv) : '—';
+  const ceiling = m => m.max ? asChaos(config.only ? m.max : m.max / rate) : '—';
   function presetRow({ names, m }) {
     const fields = offerFields(names, m, config, editing);
     return h('tr', {},
       h('td', { class: 'au-in' }, amounts(names).map(([n, k]) =>
-        hint(h('button', { type: 'button', class: 'ax-recipe', onclick: () => selectRecipe(names) },
-          picture(n, 25), k > 1 ? k + ' × ' : '', n), n, k))),
-      h('td', {}, fields.buy), h('td', {}, fields.sale, m ? h('small', {}, t('Estimativa · {0}', div(m.sale))) : null),
+        h('div', {}, hint(h('button', { type: 'button', class: 'ax-recipe', onclick: () => selectRecipe(names) },
+          picture(n, 25), k > 1 ? k + ' × ' : '', n), n, k),
+        h('small', {}, asChaos(priceOf(n)), ' · ', origin?.(n) ?? 'poe.ninja')))),
+      h('td', {}, fields.buy), h('td', {}, fields.sale, m ? h('small', {}, t('Estimativa · {0}', asChaos(m.sale))) : null),
       h('td', {}, fields.orb),
-      h('td', { class: 'is-cap' }, h('span', {}, m ? ceiling(m) : '—'), !config.only && m?.max ? h('small', {}, div(m.cap)) : null),
+      h('td', { class: 'is-cap' }, h('span', {}, m ? ceiling(m) : '—'), m?.max ? h('small', {}, fmt.format(m.max) + (config.only ? ' div' : ' ex')) : null),
       h('td', {}, fields.total), h('td', {}, fields.gain), h('td', {}, go(names, m?.max)));
   }
   const table = (heads, rows) => h('div', { class: 'au-scroll' }, h('table', {},
@@ -142,15 +145,15 @@ export function combinations({ list, settings, priceOf, cost, rate, open, pictur
     if (!signatures(parts, names, config.piece).length) return [pick, h('p', { class: 'au-check' }, t('Sem efeito compatível para essa combinação. Confira a peça, os limites e os encaixes.'))];
     const m = priced(names);
     const result = h('div', { class: 'ax-result' },
-      h('span', {}, t('Revenda estimada'), h('strong', {}, m ? div(m.sale) : '—')),
+      h('span', {}, t('Revenda estimada'), h('strong', {}, m ? asChaos(m.sale) : '—')),
       h('span', {}, t('Pague até'), h('strong', {}, m ? ceiling(m) : '—')), go(names, m?.max));
     return [pick, h('div', { class: 'ax-controls' },
       amounts(names).map(([n, k]) => h('label', {}, hint(h('span', { class: 'au-name' }, k + ' × ' + n), n, k),
-        h('span', { class: 'au-money' }, picture(n, 26), priceInput(priceOf(n) ?? 0, t('Venda unitária de {0}', n), v => changePrice(n, v)), 'div'), seal(n)))),
+        h('span', { class: 'au-money' }, picture(n, 26), priceInput((priceOf(n) ?? 0) / config.chaosDiv, t('Venda unitária de {0}', n), v => changePrice(n, v)), 'chaos'), seal(n)))),
       result, breakdown(offerFields(names, m, config, editing))];
   }
   fill(group, h('div', { class: 'ax-top' }, h('h3', {}, t('Combinações')), actions),
-    h('p', {}, t('Informe a compra e o total recebido por todos os augments. Deixe a venda vazia para estimar. A extração usa a cotação do Orb até você digitar o custo pago. Passe o mouse no nome para ver os efeitos.')),
+    h('p', {}, t('Valores em Chaos. Informe a compra e a venda total de uma peça. Confira as estimativas do poe.ninja na Ange antes de comprar. Passe o mouse no nome para ver os efeitos.')),
     choice.size ? presets() : custom(),
     h('p', { class: 'au-check' }, t('Sem teto inclui ofertas acima da margem. Confira cada encaixe e a taxa em ouro. Outras runas podem somar o mesmo efeito.')));
   return group;
