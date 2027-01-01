@@ -71,4 +71,3 @@
 .rd-voice .rd-row { margin-bottom: 8px; }
 .rd-transcript { border-left: 3px solid var(--gold); background: #120f0c; padding: 10px 14px; overflow-wrap: anywhere; }
 .rd-transcript strong { color: var(--gold-hi); font-size: 18px; font-weight: 400; }
-.rd-transcript p { margin-top: 6px; }

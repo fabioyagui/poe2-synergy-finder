@@ -25,10 +25,9 @@ export function voicePanel(t, player, valid) {
     taken: 'Este canal já está sendo transcrito em outra janela.',
     silent: 'Sem sinal de áudio. Confira o Play no player.',
     quiet: 'Ouvindo · nenhuma fala reconhecida agora.',
-    install: 'Confira a instalação local do Whisper e do tradutor.',
+    install: 'Confira a instalação local do Whisper.',
     error: 'Falha na transcrição local. Tente novamente.',
-    speech: 'IA local · inglês para português',
-    english: 'IA local · somente inglês',
+    english: 'IA local · inglês',
     portuguese: 'IA local · português',
   };
   function tell(key) { status.textContent = key ? t(messages[key] || messages.error) : ''; }
@@ -74,9 +73,9 @@ export function voicePanel(t, player, valid) {
       if (current !== active || active.pause) return;
       if (!['speech', 'quiet', 'silent', 'busy'].includes(r.state)) { stop(r.state || 'error'); return; }
       if (r.state === 'speech') {
-        tell(!r.en ? 'portuguese' : r.pt ? 'speech' : 'english');
+        tell(r.en ? 'english' : 'portuguese');
         status.textContent += ' · ' + active.name;
-        fill(view, h('strong', {}, r.pt || r.en), r.pt && r.en && h('p', { class: 'hint' }, r.en));
+        fill(view, h('strong', {}, r.en || r.pt));
       } else {
         tell(r.state);
         if (r.state !== 'busy') view.replaceChildren();

@@ -48,7 +48,7 @@ O evento `Twitch.Player.CAPTIONS` só aparece quando a transmissão fornece CC n
 
 1. No Chrome do PC, com o Radar ligado, deixe uma transmissão de PoE 2 tocando. Se necessário, aperte **Play**. Clique em **Legendas com IA** (**AI captions**) abaixo do vídeo.
 2. Na confirmação do Chrome, escolha **esta aba** com áudio. Em inglês, deixe **Also allow tab audio** ligado e clique em **Allow**. O Hideout verifica a [identificação da aba](https://developer.chrome.com/docs/web-platform/capture-handle) e exige saída local silenciosa. Não selecione outra aba, janela ou a tela inteira.
-3. O Radar usa o idioma declarado pela live. Em português, mostra a fala original. Nos demais canais, reconhece inglês e exibe também a tradução para português. **Ainda sem CC** descreve apenas as legendas nativas da Twitch. Confira o indicador **Voz com IA** e o canal abaixo do player. Se aparecer **Sem sinal de áudio**, confira se a live está tocando e se o player não foi silenciado manualmente.
+3. O Radar exibe a fala original, sem tradução. Para lives marcadas como português na Twitch, reconhece português. Para as demais, reconhece inglês. **Ainda sem CC** descreve apenas as legendas nativas da Twitch. Confira o indicador **Voz com IA** e o canal abaixo do player. Se aparecer **Sem sinal de áudio**, confira se a live está tocando e se o player não foi silenciado manualmente.
 4. Para outra transmissão de PoE 2, escolha o canal em **Outra live em janela separada** e repita a autorização na nova janela. Cada janela acompanha uma live. O servidor admite até três canais diferentes e exibe os nomes em uso. As outras lives continuam cobertas pelo monitor de texto.
 5. Use **Parar IA** para desligar a captura e restaurar o som anterior do player. **Fechar player** também interrompe o vídeo. O vídeo automático segue a ordem da lista. Autorizar o áudio é uma ação separada por aba. Após recarregar, trocar de canal ou encerrar a captura, autorize novamente. Uma pausa de até 12 segundos no mesmo player descarta o áudio e permite retomar sem outra confirmação. Uma pausa longa encerra a sessão.
 
@@ -65,15 +65,14 @@ Na raiz do projeto, use o mesmo Python do servidor. O download inicial requer in
 ```powershell
 py -3 -m pip install "faster-whisper==1.2.1"
 py -3 -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"
-py -3 -m pip install --no-deps --target data/hideout/radar-ai/libs "sentencepiece==0.2.3"
 ```
 
-Para traduzir, baixe o [pacote inglês para português brasileiro do Argos](https://argos-net.com/v1/translate-en_pb-1_9.argosmodel) do [índice de modelos](https://github.com/argosopentech/argospm-index). Abra como ZIP e copie `sentencepiece.model` e a pasta `model` de `translate-en_pb-1_9` para `data/hideout/radar-ai/en_pb/`. Confira se existe `data/hideout/radar-ai/en_pb/model/model.bin`. Sem esse pacote, o painel exibe apenas a fala original. Reinicie o servidor para aplicar a instalação. Os modelos e as dependências locais ficam fora do Git.
+Reinicie o servidor para aplicar a instalação. Os modelos e as dependências locais ficam fora do Git.
 
 ## Privacidade e consumo
 
 A [autorização por dispositivo](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#device-code-grant-flow) solicita somente `user:read:chat`. A conta pode aparecer na lista do chat. A configuração fica em `data/hideout/radar.json` e a autorização é protegida pela DPAPI do usuário do Windows em `data/hideout/radar.dpapi`, fora da interface e do Git. Em outros sistemas a autorização dura só até fechar o servidor. **Esquecer conta** apaga os dados locais do radar. Para revogar o acesso também na Twitch, remova o aplicativo em [Conexões](https://www.twitch.tv/settings/connections).
 
-O radar não grava conversas ou nomes de espectadores. A comparação temporária de autores usa valores de hash em memória. Só termos reconhecidos e links de build permitidos entram nos avisos de chat. O reconhecimento e a tradução rodam no PC. O radar não consulta o Trade. **Texto recebido** soma bytes das respostas JSON e dos eventos antes do processamento. A compressão da conexão, cabeçalhos e requisições fazem o tráfego real variar. Para estimar a taxa, compare a diferença do contador em dois horários.
+O radar não grava conversas ou nomes de espectadores. A comparação temporária de autores usa valores de hash em memória. Só termos reconhecidos e links de build permitidos entram nos avisos de chat. O reconhecimento da fala roda no PC. O radar não consulta o Trade. **Texto recebido** soma bytes das respostas JSON e dos eventos antes do processamento. A compressão da conexão, cabeçalhos e requisições fazem o tráfego real variar. Para estimar a taxa, compare a diferença do contador em dois horários.
 
 Testes sem acesso à rede, em `calc/ui` — `py -3 -B -m unittest test_radar test_session_control`. Para testar o player sem reproduzir vídeo, rode `node modules/radar/check.mjs`. A versão estática pública exclui este módulo.

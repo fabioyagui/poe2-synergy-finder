@@ -386,6 +386,19 @@ class Voice(unittest.TestCase):
     def voice(self, i=0, session=None):
         return self.speech.transcribe(self.r, DEFAULTS[i], session or self.session, self.pcm)
 
+    def test_recognizes_original_language_only(self):
+        engine = self.speech.Engine()
+        engine.model = Mock()
+        np = Mock()
+        np.max.return_value = .2
+        np.frombuffer.return_value.astype.return_value = unittest.mock.MagicMock()
+        with patch.dict("sys.modules", numpy=np):
+            for language, original in (("en", "New farming strategy"), ("pt", "Nova estratégia de farm")):
+                segment = Mock(text=original, no_speech_prob=.1, avg_logprob=-.2, compression_ratio=1.)
+                engine.model.transcribe.return_value = ([segment], None)
+                self.assertEqual(engine.recognize(self.pcm, language), {"state": "speech", language: original})
+                self.assertEqual(engine.model.transcribe.call_args.kwargs["language"], language)
+
     def test_portuguese_alert_and_language_switch(self):
         name = DEFAULTS[0]
         line = "nova estratégia de farm em Breach"
@@ -409,9 +422,9 @@ class Voice(unittest.TestCase):
 
     def test_channel_isolation_and_ownership(self):
         with patch.object(self.speech.engine, "recognize", side_effect=[
-                {"state": "speech", "en": "buying sapphire", "pt": "comprando safira"},
-                {"state": "speech", "en": "New Breach farm", "pt": "Novo farm"},
-                {"state": "speech", "en": "with cast speed", "pt": "velocidade de conjuração"}]):
+                {"state": "speech", "en": "buying sapphire"},
+                {"state": "speech", "en": "New Breach farm"},
+                {"state": "speech", "en": "with cast speed"}]):
             self.voice()
             self.assertEqual(self.voice(0, "b" * 32)["state"], "taken")
             self.voice(1, "c" * 32)
@@ -454,4 +467,4 @@ class Voice(unittest.TestCase):
         self.assertTrue(self.r.phone.accepts(a))
         self.r.phone.exclude = ["voice"]
         self.assertFalse(self.r.phone.accepts(a))
-        self.assertIn("conjuração", self.speech.translate_terms("cast speed", "velocidade de elenco"))
+        self.assertNotIn("PRIVATE", notification(a)["message"])

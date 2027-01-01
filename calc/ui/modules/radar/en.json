@@ -149,11 +149,10 @@
   "Este canal já está sendo transcrito em outra janela.": "Another window is already transcribing this channel.",
   "Sem sinal de áudio. Confira o Play no player.": "No audio signal. Check playback.",
   "Ouvindo · nenhuma fala reconhecida agora.": "Listening · no speech detected yet.",
-  "Confira a instalação local do Whisper e do tradutor.": "Check your local Whisper and translation models.",
+  "Confira a instalação local do Whisper.": "Check your local Whisper installation.",
   "Falha na transcrição local. Tente novamente.": "Local transcription failed. Try again.",
   "IA local · português": "Local AI · Portuguese",
-  "IA local · somente inglês": "Local AI · English only",
-  "IA local · inglês para português": "Local AI · English to Portuguese",
+  "IA local · inglês": "Local AI · English",
   "Outra live em janela separada": "Another stream in a separate window",
   "O PC precisa estar acordado e o servidor local aberto. A IA de voz é opcional e roda neste PC.": "Keep your PC awake and the local server running. Optional speech recognition runs on this PC."
 }

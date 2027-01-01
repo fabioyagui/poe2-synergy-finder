@@ -1,51 +1,26 @@
 """Reconhecimento local. Uma fila curta para até três canais. Sem áudio ou falas em disco."""
 import re
-import sys
 import threading
 import time
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4] / "data/hideout/radar-ai"
-MODEL = ROOT / "en_pb"
-LIBS = ROOT / "libs"
 LIMIT = 3
 MAX_BYTES = 16000 * 2 * 7
 PROMPT = "Path of Exile 2. Critical damage, cast speed, attack speed, jewels, divine orbs, builds, farming strategy."
 PT_PROMPT = "Path of Exile 2. Joias, dano crítico, velocidade de ataque, divines, builds, estratégia de farm."
 NOISE = re.compile(r"^(?:thanks? (?:for watching|you)|thank you(?: for watching)?|please subscribe|"
                    r"subscribe|you|music|applause|silence|bye|obrigad[oa](?: por assistir)?|música|aplausos|silêncio)[ .!,]*$", re.I)
-GLOSSARY = (
-    ("cast speed", r"velocidade de (?:elenco|lancamento|lançamento|molde|fundição)", "velocidade de conjuração"),
-    ("farming", r"estratégia (?:agrícola|de agricultura)", "estratégia de farm"),
-    ("divine orb", r"(?:[óo]rbitas?|orbes?) divin[oa]s?", "Divine Orb(s)"),
-    ("build", r"\bconstrução\b", "build"),
-)
-
-
-def translate_terms(original, pt):
-    for term, pattern, replacement in GLOSSARY:
-        if term in original.lower():
-            pt = re.sub(pattern, replacement, pt, flags=re.I)
-    return pt
 
 
 class Engine:
     def __init__(self):
         self.mutex = threading.Lock()
-        self.model = self.tr = self.codec = None
+        self.model = None
 
     def load(self):
         if self.model is None:
             from faster_whisper import WhisperModel
             self.model = WhisperModel("base", device="cpu", compute_type="int8", cpu_threads=4,
                                       local_files_only=True)
-        if self.tr is None and (MODEL / "model/model.bin").is_file():
-            if LIBS.is_dir() and str(LIBS) not in sys.path:
-                sys.path.append(str(LIBS))
-            import ctranslate2
-            import sentencepiece
-            self.codec = sentencepiece.SentencePieceProcessor(model_file=str(MODEL / "sentencepiece.model"))
-            self.tr = ctranslate2.Translator(str(MODEL / "model"), device="cpu", compute_type="int8", intra_threads=2)
 
     def recognize(self, pcm, language="en"):
         with self.mutex:
@@ -62,14 +37,7 @@ class Engine:
                             if s.no_speech_prob < .65 and s.avg_logprob > -1.0 and s.compression_ratio < 2.4)[:450]
             if not line or NOISE.fullmatch(line.strip("[]() ")) or line.casefold() == prompt.casefold():
                 return {"state": "quiet"}
-            if language == "pt":
-                return {"state": "speech", "pt": line}
-            pt = ""
-            if self.tr:
-                words = self.codec.encode(line, out_type=str)
-                hyp = self.tr.translate_batch([words], beam_size=2, max_decoding_length=130)[0].hypotheses[0]
-                pt = translate_terms(line, "".join(hyp).replace("▁", " ").strip())
-            return {"state": "speech", "en": line, "pt": pt}
+            return {"state": "speech", language: line}
 
 
 engine = Engine()
