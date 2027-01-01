@@ -1,6 +1,11 @@
 {
   "Equivalente em": "Equivalent in",
   "Lucro mínimo": "Minimum profit",
+  "Lucro por peça": "Profit per item",
+  "Usar lucro fixo": "Use fixed profit",
+  "Digite um lucro maior que zero.": "Enter a profit greater than zero.",
+  "Digite o lucro": "Enter profit",
+  "Teto do Trade = menor venda estimada − extração − lucro por peça. A margem percentual fica desligada.": "Trade cap = lowest estimated sale − extraction − profit per item. Percentage margin is off.",
   "Falta câmbio": "Check FX",
   "Confira na Ange · I WANT {0} Orb · I HAVE Chaos Orb": "Check at Ange · I WANT {0} Orb · I HAVE Chaos Orb",
   "Meta por peça em Chaos": "Per-item target in Chaos",

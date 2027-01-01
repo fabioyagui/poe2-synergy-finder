@@ -4,6 +4,10 @@
 .ax-goal label :is(select, input) { height: 38px; font-size: 17px; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
 .ax-goal label span { display: flex; gap: 8px; align-items: center; }
 .ax-goal label input { width: 106px; text-align: right; }
+.ax-goal.is-fixed { border-color: var(--gold); }
+.ax-goal label.ax-fixed { display: flex; align-items: center; gap: 9px; min-height: 38px; margin-top: 20px; color: var(--gold-hi); font-size: 17px; cursor: pointer; }
+.ax-goal .ax-fixed input[type=checkbox] { width: 19px; height: 19px; margin: 0; accent-color: var(--gold); cursor: pointer; }
+@media (max-width: 650px) { .ax-goal label.ax-fixed { margin-top: 0; } }
 .ax-goal > div { flex: 1 1 280px; }
 .ax-goal strong, .ax-goal small { display: block; }
 .ax-goal strong { color: var(--gold-hi); font-weight: 400; }

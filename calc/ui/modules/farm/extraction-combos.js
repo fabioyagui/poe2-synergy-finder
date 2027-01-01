@@ -115,11 +115,20 @@ export function augmentLines(slots, count = 1) {
   return [...grouped.values()];
 }
 
-// Absolute profit and the percentage are simultaneous requirements. Missing FX
-// for a nonzero minimum suspends capped links, leaving manual settlements usable.
+// A fixed target passes a zero percentage. A missing target or FX rate blocks capped links.
 export function purchaseCeiling(sale, margin, cost, minimumDiv = 0) {
   if (!Number.isFinite(minimumDiv) || minimumDiv < 0) return 0;
   return Math.max(0, Math.min(sale * (1 - margin / 100), sale - minimumDiv) - cost);
+}
+
+// Round once at the precision of the Trade filter. Re-encoding cap must give
+// the same integer even when (max / rate) * rate is just below it.
+export function tradeLimit(ceiling, { rate, only }) {
+  if (!positive(ceiling) || (!only && !positive(rate))) return { max: 0, cap: 0 };
+  const scale = only ? 100 : rate;
+  const raw = ceiling * scale;
+  const ticks = Math.floor(raw + Math.min(1e-8, Number.EPSILON * raw * 8));
+  return { max: only ? ticks / 100 : ticks, cap: ticks / scale };
 }
 
 export function estimate(names, priceOf, { cost, margin, rate, only, minimumDiv }, paid) {
@@ -127,11 +136,9 @@ export function estimate(names, priceOf, { cost, margin, rate, only, minimumDiv 
   const units = names.map(n => priceOf(n));
   if (!units.every(positive) || !Number.isFinite(cost) || cost < 0 || !(margin >= 0 && margin < 100)
       || (!only && !positive(rate))) return null;
-  const sale = money(units.reduce((a, b) => a + b, 0));
-  const ceiling = money(purchaseCeiling(sale, margin, cost, minimumDiv));
-  // Round down in the actual search currency. Fractions of a divine matter on cheap pairs.
-  const max = Math.floor(money(ceiling * (only ? 100 : rate))) / (only ? 100 : 1);
-  const cap = only ? max : max / rate;
+  const total = units.reduce((a, b) => a + b, 0);
+  const sale = money(total);
+  const { max, cap } = tradeLimit(purchaseCeiling(total, margin, cost, minimumDiv), { rate, only });
   const spend = money((paid ?? cap) + cost);
   return { sale, max, cap, spend, profit: money(sale - spend), breakEven: money(sale - cost) };
 }
