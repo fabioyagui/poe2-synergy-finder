@@ -105,7 +105,7 @@ assert.deepEqual(tr.filters.trade_filters.filters.price, { option: 'divine', max
 assert.deepEqual(tr.stats.filter(g => g.type === 'count').map(g => g.filters[0].value.min), [40, 15]);
 assert.equal(search(parts, mixed, { corruption: 'any' }, 1).filters.misc_filters, undefined);
 const dict = data('extraction-panel.en.json');
-for (const path of ['extraction-panel.js', 'extraction-effects.js'])
+for (const path of ['extraction-panel.js', 'extraction-effects.js', 'extraction-watch.js'])
   for (const [, k] of readFileSync(file(path), 'utf8').matchAll(/\bt\('([^']+)'/g)) assert.ok(dict[k], k);
 const entry = (amount = '', unit = 'chaos') => ({ amount, unit });
 const deal = { buy: entry('4'), sale: entry('86'), orb: entry('', 'div') };

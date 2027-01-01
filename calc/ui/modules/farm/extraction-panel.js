@@ -6,6 +6,7 @@ import { catalog, signatures, estimate, recipes, search, combinedSearch, priceGr
 
 import { divineEquivalent } from './exchange-order.js';
 import { hintFor, closeHint } from './extraction-effects.js';
+import { resaleWatch } from './extraction-watch.js';
 
 style('extraction-panel.css');
 const t = await translator('extraction-panel');
@@ -97,7 +98,7 @@ export function singleSale(item, config, editing) {
   return h('div', { class: 'ax-single' }, breakdown(fields));
 }
 
-export function combinations({ list, settings, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing }) {
+export function combinations({ list, settings, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing, market }) {
   closeHint();
   const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count, directDiv(name));
   const parts = catalog(list), config = { ...settings, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
@@ -124,14 +125,15 @@ export function combinations({ list, settings, chart, priceOf, directDiv = () =>
   const ceiling = m => m.max ? asChaos(config.only ? m.max : m.max / rate) : '—';
   function presetRow({ names, m }) {
     const fields = offerFields(names, m, config, editing);
+    const field = (...nodes) => h('td', { class: 'ax-entry' }, h('div', {}, nodes));
     return h('tr', {},
       h('td', { class: 'au-in' }, amounts(names).map(([n, k]) =>
-        h('div', {}, h('div', { class: 'ax-recipe' }, hint(h('button', { type: 'button', class: 'ax-recipe', onclick: () => selectRecipe(names) },
-          picture(n, 25), k > 1 ? k + ' × ' : '', n), n, k), chart?.(n)),
+        h('div', { class: 'ax-recipe' }, hint(h('button', { type: 'button', class: 'ax-recipe', onclick: () => selectRecipe(names) },
+          picture(n, 25), (k > 1 ? k + ' × ' : '') + n), n, k), chart?.(n),
         h('small', {}, asChaos(priceOf(n), false), ' · ', origin?.(n) ?? 'poe.ninja',
           directDiv(n) > 0 ? ' · ' + fmt.format(directDiv(n)) + ' div' : null)))),
-      h('td', {}, fields.buy), h('td', {}, fields.sale, m ? h('small', {}, t('Estimativa · {0}', asChaos(m.sale))) : null),
-      h('td', {}, fields.orb),
+      field(fields.buy), field(fields.sale, m ? h('small', {}, t('Estimativa · {0}', asChaos(m.sale))) : null),
+      field(fields.orb),
       h('td', { class: 'is-cap' }, m?.max ? extractionResult(m.cap, config.chaosDiv, { tag: 'span', extra: config.only ? '' : ' · ' + fmt.format(m.max) + ' ex' }) : '—'),
       h('td', {}, fields.total), h('td', {}, fields.gain), h('td', {}, go(names, m?.max)));
   }
@@ -172,7 +174,8 @@ export function combinations({ list, settings, chart, priceOf, directDiv = () =>
         h('span', { class: 'au-money' }, picture(n, 26), priceInput(priceOf(n) == null ? null : priceOf(n) / config.chaosDiv, t('Venda unitária de {0}', n), v => changePrice(n, v)), 'chaos'), seal(n), directDiv(n) > 0 ? h('small', {}, fmt.format(directDiv(n)) + ' div') : null))),
       result, breakdown(offerFields(names, m, config, editing))];
   }
-  fill(group, h('div', { class: 'ax-top' }, h('h3', {}, t('Combinações')), actions),
+  fill(group, market?.league ? resaleWatch({ market, list, config, editing, picture, t }) : null,
+    h('div', { class: 'ax-top' }, h('h3', {}, t('Combinações')), actions),
     h('p', {}, t('Valores em Chaos. Informe a compra e a venda total de uma peça. Confira as estimativas do poe.ninja na Ange antes de comprar. Passe o mouse no nome para ver os efeitos.')),
     choice.size ? presets() : custom(),
     h('p', { class: 'au-check' }, t('Sem teto inclui ofertas acima da margem. Confira cada encaixe e a taxa em ouro. Outras runas podem somar o mesmo efeito.')));
