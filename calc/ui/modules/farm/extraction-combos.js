@@ -11,6 +11,28 @@ const repeatable = name => name === AZCAPA || /^Perfect .+ Rune$/.test(name);
 const money = n => Math.round(n * 1e8) / 1e8;
 const positive = n => Number.isFinite(n) && n > 0;
 
+// The trade index adds socket rolls. A 1.5% match cannot distinguish Tecrod's
+// chest effect from three 0.5% Perfect Rebirth Runes. Check BEFORE multiplying.
+export const searchableEffect = e => !(e.id === 'rune.stat_836936635' && e.value === 1.5);
+
+// Group by both resale and affordable purchase price. Compare the extremes,
+// not adjacent rows: a chain of small differences can otherwise span a huge range.
+export function priceGroups(rows, individual = false) {
+  const groups = [];
+  const sorted = rows.filter(r => positive(r.sale) && positive(r.cap))
+    .sort((a, b) => b.cap - a.cap || b.sale - a.sale);
+  for (const row of sorted) {
+    const group = !individual && groups.find(g => g.list.length < 4 && g.list.every(other =>
+      other.source === row.source && row.cap >= other.cap * 0.9 &&
+      Math.min(row.sale, other.sale) >= Math.max(row.sale, other.sale) * 0.9));
+    if (group) {
+      group.list.push(row);
+      group.cap = row.cap; // sorted descending, use the lowest ceiling
+    } else groups.push({ list: [row], cap: row.cap });
+  }
+  return groups;
+}
+
 export function catalog(list) {
   const parts = new Map();
   for (const a of list) {
@@ -20,7 +42,7 @@ export function catalog(list) {
       const fallback = piece === 'weapon' ? null : categories[piece].startsWith('weapon.') ? 'caster' : 'armour';
       const stat = a.slots.find(e => e.slot === piece) || a.slots.find(e => e.slot === fallback);
       // Trade indexes the first value of a damage range, which is not enough to prove the tier.
-      if (stat && !stat.also?.length && !/^Adds /i.test(stat.text)) slots.set(piece, stat);
+      if (stat && searchableEffect(stat) && !stat.also?.length && !/^Adds /i.test(stat.text)) slots.set(piece, stat);
     }
     // The PoB trade hash export omits the martial weapon version.
     if (a.name === IRON) slots.set('weapon', { id: 'rune.stat_1509134228', value: 20 });

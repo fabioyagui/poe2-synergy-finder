@@ -1,9 +1,19 @@
 // node calc/ui/modules/farm/extraction.check.mjs
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, restoreChoice, listingDiv, settlement, augmentLines } from './extraction-combos.js';
+import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, priceGroups, restoreChoice, listingDiv, settlement, augmentLines } from './extraction-combos.js';
 
 const file = path => new URL(path, import.meta.url);
+const range = (cap, sale = 25, source = 'Ange') => ({ cap, sale, source });
+const ranges = (rows, individual) => priceGroups(rows, individual).map(g => [g.list.length, g.cap]);
+const repriced = [range(9), range(10), range(8.5)];
+assert.deepEqual(ranges(repriced), [[2, 9], [1, 8.5]]);
+repriced[0] = range(20, 35);
+assert.deepEqual(ranges(repriced), [[1, 20], [1, 10], [1, 8.5]]);
+assert.deepEqual(ranges([range(10), range(10, 25, 'poe.ninja'), range(10, 20)]), [[1, 10], [1, 10], [1, 10]]);
+assert.deepEqual(ranges([range(20), range(19)], true), [[1, 20], [1, 19]]);
+assert.deepEqual(ranges([range(0), range(10, NaN), range(4, 0)]), []);
+assert.deepEqual(ranges(Array.from({ length: 5 }, () => range(5))), [[4, 5], [1, 5]]);
 const data = path => JSON.parse(readFileSync(file(path), 'utf8'));
 const record = (name, slot, id, value) => ({ name, slots: [{ slot, id: 'rune.stat_' + id, value, text: '' }] });
 const dex = 'Perfect Adept Rune';
@@ -11,6 +21,15 @@ const parts = catalog([record(IRON, 'armour', 3523867985, 20), record(AZCAPA, 'w
   record(dex, 'armour', 3261801346, 15), { ...record('Bound', 'weapon', 70, 50), bound: true },
   record('Limited', 'helmet', 50, 1), record('Ambiguous', 'armour', 3261801346, 12)]);
 const pair = [AZCAPA, AZCAPA], mixed = [IRON, AZCAPA], triple = [IRON, IRON, dex];
+const tecrod = "Tecrod's Gaze", rebirth = 'Perfect Rebirth Rune';
+const safeParts = catalog([{ name: tecrod, slots: [record(tecrod, 'body armour', 836936635, 1.5),
+  record(tecrod, 'gloves', 310945763, 25), record(tecrod, 'boots', 649025131, 10)].flatMap(a => a.slots) },
+  record(rebirth, 'armour', 836936635, 0.5), record(IRON, 'armour', 3523867985, 20)]);
+assert.equal(search(safeParts, [tecrod, IRON], { piece: 'body armour' }, 50), null);
+assert.equal(search(safeParts, [tecrod, IRON], { piece: 'body armour' }, null, { market: true }), null);
+assert.deepEqual(search(safeParts, [tecrod, IRON], {}, 50).stats[0].filters.map(f => f.id).sort(),
+  ['rune.stat_310945763', 'rune.stat_649025131']);
+assert.equal(search(safeParts, [rebirth, rebirth, rebirth], {}, 50).stats[0].filters[0].value.min, 1.5);
 const price = n => ({ [IRON]: 1.99, [AZCAPA]: 2.25, [dex]: 2.57 })[n];
 const settings = { rate: 318.9, cost: 3.2, margin: 20, only: false };
 const amount = (value, unit, rate = 320, chaos = 0.055) => listingDiv({ amount: value, unit }, rate, chaos);

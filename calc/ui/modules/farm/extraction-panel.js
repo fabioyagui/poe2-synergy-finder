@@ -2,7 +2,7 @@
 import { h, fill } from '../../js/dom.js';
 import { locale } from '../../js/i18n.js';
 import { translator, style, load, store } from './common.js';
-import { catalog, signatures, estimate, recipes, search, combinedSearch, restoreChoice, settlement } from './extraction-combos.js';
+import { catalog, signatures, estimate, recipes, search, combinedSearch, priceGroups, restoreChoice, settlement } from './extraction-combos.js';
 
 import { divineEquivalent } from './exchange-order.js';
 import { hintFor, closeHint } from './extraction-effects.js';
@@ -141,12 +141,17 @@ export function combinations({ list, settings, chart, priceOf, directDiv = () =>
     const rows = recipes.filter(names => names.length === choice.size && signatures(parts, names, config.piece).length)
       .map(names => ({ names, m: priced(names) }));
     if (!rows.length) return h('p', {}, t('Sem combinações prontas para essa peça e esses preços. Tente montar a sua.'));
-    const batch = combinedSearch(parts, rows, config);
-    const market = combinedSearch(parts, rows, config, { market: true });
-    const together = market ? h('div', { class: 'ax-controls' },
-      batch ? open('is-main', t('Buscar {0} combinações', batch.count), batch.query) : null,
-      open('', t('Ver {0} sem teto', market.count), market.query),
-      batch ? h('span', {}, t('Só augments repetidos. O menor teto vale para todos ({0}).', ceiling(batch))) : null) : null;
+    // Mixed recipes need distinct AND groups. Each still has its own links in the table.
+    const repeated = rows.filter(r => new Set(r.names).size === 1 && r.m?.max > 0)
+      .map(r => ({ ...r, sale: r.m.sale, cap: r.m.cap, source: origin?.(r.names[0]) }));
+    const together = priceGroups(repeated, config.individual).filter(g => g.list.length > 1).map(({ list }) => {
+      const batch = combinedSearch(parts, list, config);
+      if (!batch) return null;
+      const names = list.map(r => title(r.names)).join(' · ');
+      return h('div', { class: 'ax-controls' },
+        open('is-main', t('Buscar até {0}', ceiling(batch)), batch.query, t('Buscar {0}', names)),
+        h('span', {}, names));
+    });
     return [together, table([t('Augments no mesmo item'), t('Compra'), t('Venda total'), t('Extração'),
       t('Pague até'), t('Custo total'), t('Lucro'), t('Busca imediata')], rows.map(presetRow))];
   }
