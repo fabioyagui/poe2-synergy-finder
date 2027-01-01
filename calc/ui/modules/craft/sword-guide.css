@@ -1,0 +1,31 @@
+.sw-panel { container: sword / inline-size; display: grid; gap: 14px; line-height: 1.42; font-variant-numeric: tabular-nums; }
+.sw-panel :is(p, h2, h3) { margin: 0; }
+.sw-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.sw-top a, .sw-panel small a { color: #f6ce88; }
+.sw-columns { display: grid; gap: 16px; grid-template-columns: minmax(240px, 3fr) minmax(0, 6fr) minmax(250px, 3.2fr); align-items: start; }
+.sw-columns > * { min-width: 0; display: grid; gap: 12px; background: linear-gradient(155deg,#211b14ef,#0c0a08ef); border: 1px solid #54452f; border-top: 2px solid #ba9045; padding: clamp(12px,1.4cqi,22px); overflow-wrap:anywhere; }
+.sw-columns .sw-stages { gap: 0; padding: 0; }
+.sw-stages button { display: grid; grid-template-columns: 24px 1fr auto; text-align: left; align-items: center; gap: 6px; padding: 13px 10px; background: transparent; color: #d5c7a8; border: 0; border-bottom: 1px solid #463824; border-radius: 0; box-shadow: none; white-space: normal; }
+.sw-stages button:hover, .sw-stages button[aria-current=step] { background: #46311c; color: #f9dd9f; }
+.sw-stages button span { text-align: center; color: #fee2af; }
+.sw-stages button[aria-current=step] { box-shadow: inset 3px 0 #d0a05b; }
+.sw-goal, .sw-panel .sw-status { color: #bbd6ff; }
+.sw-status:empty, .sw-facts:empty, .sw-ledger small:empty { display: none; }
+.sw-detail { gap: 18px; }
+.sw-risk, .sw-summary { padding: 12px 14px; background: #0e0b08; border-left: 2px solid #cb9647; color: #e8ca9c; }
+.sw-summary { display: grid; gap: 6px; }
+.sw-panel .sw-alert { color: #ff977b; }
+.sw-panel :is(input, select, textarea) { box-sizing: border-box; padding: 8px; font-size: 16px; min-width: 0; width: 100%; }
+.sw-panel textarea { resize: vertical; }
+.sw-panel label { display: grid; gap: 4px; font-size: 16px; color: #dac196; min-width: 0; }
+.sw-fields { display: grid; gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.sw-ledger summary { cursor:pointer; }
+.sw-ledger ol { max-height: 220px; overflow-y: auto; font-size: 15px; padding-left: 24px; }
+@container sword (max-width: 990px) {
+  .sw-columns { grid-template-columns: minmax(235px, 2fr) minmax(0, 4fr); }
+  .sw-ledger { grid-column: 1 / -1; }
+}
+@container sword (max-width: 680px) {
+  .sw-columns { grid-template-columns: minmax(0,1fr); }
+  .sw-stages button { padding-block: 7px; }
+}

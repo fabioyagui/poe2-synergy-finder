@@ -441,6 +441,17 @@ async function worth(ctx, mine) {
 
 // ---------- montagem ----------
 
+const guides = { maps: () => import('./map-resale.js'), sword: () => import('./sword-guide.js') };
+function openGuideTab(view) {
+  const box = ui[view];
+  if (box.childElementCount) return;
+  fill(box, h('p', {}, lang === 'pt' ? 'Carregando…' : 'Loading…'));
+  guides[view]().then(m => m.open(box)).catch(e => {
+    console.warn(view, e);
+    box.textContent = lang === 'pt' ? 'Falha ao abrir. Volte à aba para tentar novamente.' : 'Unable to load. Reopen this tab to try again.';
+  });
+}
+
 function build(el) {
   host = el;
   host.classList.add('cr');
@@ -450,14 +461,31 @@ function build(el) {
   const area = h('textarea', { id: 'cr-text', rows: 7, spellcheck: false, oninput: (e) => { clearTimeout(timer); timer = setTimeout(() => { pasted = e.target.value; choose({ from: 'paste' }); }, 200); } });
   ui.paste = h('div', { class: 'cr-paste', hidden: true }, h('label', { htmlFor: 'cr-text' }, t('Texto do item')), area);
   ui.pasteButton = h('button', { type: 'button', 'aria-expanded': 'false', onclick: () => { choose({ from: 'paste' }); area.focus(); } }, t('Colar um item'));
+  const views = h('div', { class: 'seg cr-views' });
+  views.style.flexWrap = 'wrap';
+  const tabs = { gain: lang === 'pt' ? 'Meu item' : 'My item', maps: lang === 'pt' ? 'Mapas e tablets' : 'Maps & tablets', sword: 'Greatsword' };
+  const show = (id) => {
+    for (const b of views.children) b.setAttribute('aria-checked', String(b.dataset.view === id));
+    ui.gain.hidden = ui.intro.hidden = id !== 'gain';
+    for (const k of Object.keys(guides)) ui[k].hidden = k !== id;
+    if (Object.hasOwn(guides, id)) openGuideTab(id);
+  };
+  views.setAttribute('role', 'radiogroup');
+  for (const [id, name] of Object.entries(tabs)) {
+    views.append(h('button', { type: 'button', role: 'radio', dataset: { view: id }, onclick: () => show(id) }, name));
+  }
+  for (const id of Object.keys(guides)) ui[id] = h('div', { hidden: true });
   fill(host,
     h('header', { class: 'cr-top' },
       h('h1', {}, 'Craft'),
-      h('p', {}, t('Quanto cada mod que ainda pode rolar num item vale para a sua build. Os dados dizem só se um mod pode cair, não com que frequência: aqui não há chance de sucesso.'))),
-    h('div', { class: 'cr-body' },
+      views, ui.intro = h('p', {}, t('Quanto cada mod que ainda pode rolar num item vale para a sua build. Os dados dizem só se um mod pode cair, não com que frequência: aqui não há chance de sucesso.'))),
+    ui.gain = h('div', {}, h('div', { class: 'cr-body' },
       h('aside', { class: 'cr-side-panel', 'aria-label': t('Item') },
         h('label', { class: 'cr-field', htmlFor: 'cr-pick' }, h('span', {}, t('Item da build')), ui.select), ui.pasteButton, ui.paste, ui.item),
-      h('section', { class: 'cr-main', 'aria-label': t('Mods que podem rolar') }, ui.tools, ui.list)));
+      h('section', { class: 'cr-main', 'aria-label': t('Mods que podem rolar') }, ui.tools, ui.list))));
+  host.append(ui.maps, ui.sword);
+  const target = new URLSearchParams(location.search).get('craft');
+  show(Object.hasOwn(guides, target) ? target : 'gain');
 }
 
 async function update() {

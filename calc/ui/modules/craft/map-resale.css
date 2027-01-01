@@ -1,0 +1,56 @@
+.mr-panel { container: maps / inline-size; line-height: 1.36; font-variant-numeric: tabular-nums; }
+.mr-panel :is(div, label, input, select, textarea) { min-width: 0; }
+.mr-bar, .mr-choices, .mr-trade, .mr-pair, .mr-rates { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mr-bar { justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.mr-choices button, .mr-trade a { padding: 8px 14px; font-size: 16px; }
+.mr-choices button[aria-pressed="true"], .mr-trade a { color: #fff1c4; border: 1px solid #cb9e51; background: linear-gradient(#4b3215, #271b0d); }
+.mr-trade a:hover { background: #604322; }
+.mr-columns { display: grid; gap: 18px; grid-template-columns: minmax(310px, 4fr) minmax(0, 6fr); align-items: start; }
+.mr-card { display: grid; gap: 13px; padding: clamp(14px, 1.5cqi, 25px); border: 1px solid #554126; border-top: 2px solid #ba9045; background: linear-gradient(145deg,#201c16f5,#0e0b09e6); overflow-wrap: anywhere; }
+.mr-card h2 { color: #f4d694; font-size: 23px; }
+.mr-card :is(h2,h3,ol,p) { margin: 0; }
+.mr-card a { color: #fcda96; }
+.mr-card .mr-trade a { text-decoration: none; }
+.mr-target { color: #c7daff; }
+.mr-card ol { display: grid; gap: 12px; padding-left: 25px; }
+.mr-card li { padding-left: 6px; }
+.mr-card li::marker { color: #f6c87c; }
+.mr-card li strong, .mr-card summary { color: #f4d694; }
+.mr-card p, .mr-atlas, .mr-note { color: #d4c8b0; }
+.mr-atlas { background: #17120d; border-left: 2px solid #987739; padding: 9px 13px; }
+.mr-atlas strong { display: block; color: #ffde9e; }
+.mr-reading { color: #ccdcff; }
+.mr-reading:empty, .mr-card small:empty { display: none; }
+.mr-card :is(input,select,textarea) { width: 100%; padding: 7px 8px; font-size: 16px; min-height: 37px; }
+.mr-card textarea { resize: vertical; }
+.mr-fields, .mr-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.mr-field label, .mr-rates label { display: block; color: #e1c892; font-size: 16px; }
+.mr-field { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.mr-paid { align-self: start; }
+.mr-card .mr-lock { display: flex; align-items: center; gap: 8px; cursor: pointer; color: #ebd6a1; }
+.mr-card .mr-lock input { width: 18px; min-height: 18px; }
+.mr-fields:has(.mr-paid) { align-items: start; }
+.mr-pair { flex-wrap: nowrap; gap: 3px; }
+.mr-pair select { width: 82px; flex: 0 0 auto; }
+.mr-results { padding: 14px; background: #0c0a08; border: 1px solid #4e3c23; gap: 18px 10px; }
+.mr-stat { display: grid; gap: 4px; align-content: start; }
+.mr-stat b { color: #ffe4a9; font-size: 20px; line-height: 1.16; }
+.mr-stat .mr-up { color: #99da85; }
+.mr-stat .mr-down { color: #ff957b; }
+.mr-card details { border-block: 1px solid #473824; padding: 12px 0; }
+.mr-card summary { cursor: pointer; }
+.mr-card details > :not(summary) { margin-top: 10px; }
+.mr-card details > small { display: block; }
+.mr-materials { display: grid; grid-template-columns: 1.3fr 1fr 1fr; align-items: center; gap: 6px; }
+.mr-rates label { flex: 1 1 120px; }
+@container maps (max-width: 1100px) {
+  .mr-fields, .mr-results { grid-template-columns: 1fr 1fr; }
+}
+@container maps (max-width: 900px) {
+  .mr-columns { grid-template-columns: minmax(0,1fr); }
+}
+@container maps (max-width: 470px) {
+  .mr-fields { grid-template-columns: 1fr; }
+  .mr-choices button, .mr-trade a { padding: 6px 8px; font-size: 15px; }
+  .mr-stat b { font-size: 17px; }
+}
