@@ -869,7 +869,7 @@ TOOLS = {
         "description": (
             "Sessão de laboratório no PoB: uma build de trabalho num motor separado da build atual, montada e medida passo a passo. "
             "Ações (params entre chaves): "
-            "equipe {op:'listar'|'planejar'|'analisar'|'memoria', objetivo?, agentes?:[ids], limite?:6, xml?:XML do Hideout, sem_suporte?:nome} "
+            "equipe {op:'listar'|'planejar'|'analisar'|'memoria', objetivo?, agentes?:[ids], limite?:6, atual?:true para a build do Finder, xml?:XML do Hideout, sem_suporte?:nome} "
             "35 papéis locais sob demanda. Só analisar grava memória local e mede uma cópia do XML no PoB. "
             "Use objetivo para filtrar a memória. Texto e hipóteses não comprovam ganho. · "
             "open {from:'new'|'current'|'xml', class, ascendancy?, level, weapon?, name?, path?|xml?} (xml: export de fora, só o loadout ativo) · "
@@ -1178,10 +1178,15 @@ def serve() -> int:
             message = json.loads(raw)
             if not isinstance(message, dict):
                 raise ValueError("Mensagem JSON-RPC deve ser objeto.")
-            _log("IN", message)
+            params = message.get("params")
+            args = params.get("arguments") if isinstance(params, dict) and params.get("name") == "lab" else None
+            team = isinstance(args, dict) and args.get("action") == "equipe"
+            if not team:
+                _log("IN", message)
             reply = dispatch(message)
             if reply is not None:
-                _log("OUT", reply)
+                if not team:
+                    _log("OUT", reply)
                 _json_line(reply)
         except Exception as exc:
             _stderr("Mensagem inválida: " + str(exc))

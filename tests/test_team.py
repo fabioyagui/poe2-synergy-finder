@@ -144,6 +144,19 @@ def test_invalid(ctx, p):
         run(dict(op="analisar", objetivo="X", **p), **ctx)
 
 
+def test_current_build_or_explicit_export(ctx):
+    p = dict(op="analisar", objetivo="Veja o que dá pra melhorar na minha build atual")
+    with patch("src.pob_bridge.load_current_xml", return_value=XML) as read:
+        r = run(p, measure=lambda *_: {"original": {"MissingColdResist": 7}}, **ctx)
+        assert r["fonte"] == "build atual do Finder"
+        assert "7 pontos" in r["melhorias"][0] and len(r["melhorias"]) == 1
+        assert run(dict(p, op="planejar", xml=XML), **ctx)["fonte"] == "XML selecionado"
+        read.assert_called_once()
+    with patch("src.pob_bridge.load_current_xml", side_effect=ValueError("Sem build")):
+        with pytest.raises(ValueError, match="Download XML"):
+            run(p, **ctx)
+
+
 def test_lab_and_mcp():
     from src.lab import service
     import mcp_server

@@ -14,6 +14,7 @@ def main():
     parser.add_argument("--agentes", nargs="+", default=[])
     parser.add_argument("--limite", type=int, default=6)
     parser.add_argument("--xml", type=Path, help="XML exportado pelo Hideout ou PoB 2")
+    parser.add_argument("--atual", action="store_true", help="Usar o XML da build ativa no Finder")
     parser.add_argument("--sem-suporte", help="Controle e cópia sem este suporte no grupo principal")
     parser.add_argument("--ia", choices=["codex", "claude"],
                         help="Envia o objetivo, trechos da análise e memória relevante à CLI escolhida")

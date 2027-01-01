@@ -11,7 +11,8 @@
     <form method="dialog"><button class="secondary">Fechar</button>
     <span class="eyebrow">SYNERGY FINDER</span><h2 id="team-title">Equipe de análise</h2></form>
     <p class="muted">30 especialistas e 5 coordenadores. A análise local usa o catálogo e mede uma cópia do XML no PoB. Nenhuma chamada de IA.</p>
-    <label>O que investigar?<input id="team-q" maxlength="500" placeholder="Ex. Intelligence stacking com mana e anéis"></label>
+    <label>O que investigar?<input id="team-q" maxlength="500" placeholder="Veja o que dá pra melhorar na minha build atual"></label>
+    <p class="muted">“Minha build” usa o XML selecionado ou, sem arquivo, a build ativa do Finder. No Hideout, use Calculator → Export → Download XML.</p>
     <div class="team-fields"><label>XML do Hideout ou PoB 2 (opcional)<input type="file" id="team-xml" accept=".xml"></label>
     <label>Comparar sem um suporte<select id="team-remove" disabled><option value="">Somente a build original</option></select></label></div>
     <details><summary>Escolher especialistas · automático por padrão</summary><div id="team-roster"></div></details>
@@ -55,7 +56,9 @@
       return;
     }
     const b = r.build;
-    if (b?.id) add(out, 'h3', [b.ascendencia || b.classe, 'nível ' + b.nivel, b.skill, b.nos + ' nós'].join(' · '));
+    if (b?.id) add(out, 'h3', [b.ascendencia || b.classe, 'nível ' + b.nivel, b.skill, b.nos + ' nós', r.fonte].join(' · '));
+    if (r.melhorias?.length) add(out, 'h3', 'O que revisar');
+    for (const tip of r.melhorias || []) add(out, 'p', tip);
     if (r.plano) {
       add(out, 'p', (r.especialistas ? r.ativados : Object.keys(r.plano)).map(id => roles.get(id)).join('  →  '));
       if (!r.especialistas) for (const [id, why] of Object.entries(r.plano)) add(out, 'p', roles.get(id) + ' · ' + why);
@@ -147,7 +150,7 @@
     for (const g of gems.slice(1)) remove.add(new Option(g.getAttribute('nameSpec')));
     remove.disabled = !remove.options[1];
     const skill = gems[0]?.getAttribute('nameSpec') || '';
-    if (!input.value) input.value = skill || 'Revisar minha build';
+    if (!input.value) input.value = 'Veja o que dá pra melhorar na minha build atual';
     status.textContent = 'Cópia pronta · ' + skill;
   };
   panel.querySelectorAll('[data-op]').forEach(el => { el.onclick = () => run(el.dataset.op); });

@@ -1,5 +1,7 @@
 # Equipe do Synergy Finder
 
+Em **Equipe → O que investigar?**, digite “Veja o que dá pra melhorar na minha build atual” e clique em **Analisar**. Se houver um XML selecionado, ele tem prioridade. Sem arquivo, “minha build”, “build atual” e “meu personagem” consultam o XML ativo no Finder. O painel identifica a fonte usada. A aba do Hideout não é sincronizada automaticamente.
+
 No Finder, abra **Equipe**. Escreva a pergunta, selecione um XML se quiser medir uma build e use **Ver plano**. **Analisar** executa o plano e grava as descobertas. O painel trabalha localmente e não inicia modelos de IA.
 
 No Hideout, use **Calculator → Export → Download XML**. Escolha esse arquivo em **Equipe**. O Finder lê o grupo principal e os conjuntos ativos. Para um teste comparativo, selecione o suporte que quer retirar. O laboratório carrega duas cópias em um motor isolado. O sinal da variação é o resultado sem o suporte menos o original. Uma variação nula não demonstra que o efeito inexiste. A simulação herda as condições e limitações do XML e do PoB instalado.
@@ -13,6 +15,7 @@ python -m src.team listar
 python -m src.team planejar "Intelligence stacking com mana e anéis"
 python -m src.team analisar "Power Charge" --agentes skills supports charges --limite 3
 python -m src.team analisar "Dano e defesa" --xml build.xml --sem-suporte "Cold Attunement"
+python -m src.team analisar "Dano e defesa" --atual
 python -m src.team memoria "Power Charge"
 ```
 

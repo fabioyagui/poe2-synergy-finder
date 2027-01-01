@@ -189,6 +189,24 @@ def connect(reports):
     return pairs
 
 
+def improvements(measurement):
+    stats = measurement.get("original", {})
+    tips = []
+    for key, label in (("Fire", "fogo"), ("Cold", "frio"), ("Lightning", "raio"), ("Chaos", "caos")):
+        gap = stats.get(f"Missing{key}Resist")
+        if gap is not None and gap > 0:
+            tips.append(f"Resistência a {label} · faltam {gap:g} pontos percentuais para o limite calculado pelo PoB.")
+    if "SpiritUnreserved" in stats and stats["SpiritUnreserved"] < 0:
+        tips.append(f"Libere {-stats['SpiritUnreserved']:g} de Spirit para cobrir a reserva.")
+    before = stats.get("TotalDPS")
+    after = measurement.get("sem_suporte", {}).get("TotalDPS")
+    if before and after is not None and before > 0 and before != after:
+        change = (after / before - 1) * 100
+        tips.append(f"Sem {measurement['retirado']}, o TotalDPS varia {change:+.1f}% neste grupo. "
+                    "Compare com um substituto no mesmo encaixe antes de trocar.")
+    return tips
+
+
 def review(reports, pairs, measurement):
     alerts = []
     if not pairs:

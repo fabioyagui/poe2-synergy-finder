@@ -13,6 +13,7 @@ SLOTS = {"Weapon 1": "weapon", "Weapon 2": "offhand", "Body Armour": "body",
          "Amulet": "amulet", "Ring": "ring", "Charm": "charms", "Flask": "flasks"}
 FIELDS = ("Str", "Dex", "Int", "Life", "Mana", "ManaCost", "EnergyShield", "Armour", "Evasion",
           "FireResist", "ColdResist", "LightningResist", "ChaosResist", "SpiritUnreserved",
+          "MissingFireResist", "MissingColdResist", "MissingLightningResist", "MissingChaosResist",
           "TotalEHP", "AverageDamage", "TotalDPS", "CombinedDPS", "TotalDot", "Speed")
 
 

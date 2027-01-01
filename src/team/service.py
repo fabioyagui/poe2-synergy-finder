@@ -5,7 +5,7 @@ import subprocess
 
 from src import economy
 from . import build as builds, evidence, memory, model
-from .roles import ROLES, SPECIALISTS, TEAM
+from .roles import ROLES, SPECIALISTS, TEAM, contains, norm
 
 
 def roster():
@@ -30,6 +30,17 @@ def run(p, *, provider=None, budget=6, catalog=None, db=None, infer=model.ask, m
     if type(budget) is not int or not 1 <= budget <= 33:
         raise ValueError("Use de 1 a 33 chamadas de IA.")
     xml = p.get("xml") or ""
+    if xml and p.get("atual"):
+        raise ValueError("Escolha uma fonte por vez, XML ou build atual do Finder.")
+    source = "XML selecionado" if xml else "catálogo"
+    current = any(contains(norm(query), t) for t in ("minha build", "build atual", "meu personagem"))
+    if not xml and op != "memoria" and (p.get("atual") or current):
+        from src import pob_bridge
+        try:
+            xml = pob_bridge.load_current_xml()
+        except ValueError as exc:
+            raise ValueError(f"{exc} No Hideout, use Calculator → Export → Download XML e selecione o arquivo em Equipe.") from exc
+        source = "build atual do Finder"
     remove = str(p.get("sem_suporte") or "").strip()
     if remove and not xml:
         raise ValueError("Envie o XML para testar a retirada do suporte.")
@@ -42,7 +53,7 @@ def run(p, *, provider=None, budget=6, catalog=None, db=None, infer=model.ask, m
     if op == "memoria":
         return {"versao": ver, "memoria": db.recall(ver, scope, terms, history=True, limit=30)}
     planned = evidence.plan(query, p.get("agentes", []), build, catalog, limit)
-    result = {"objetivo": query, "versao": ver, "build": build, "plano": planned,
+    result = {"objetivo": query, "versao": ver, "build": build, "plano": planned, "fonte": source,
               "limite": limit, "ativados": ["orchestrator"], "avisos": []}
     if op == "planejar":
         return result
@@ -136,6 +147,7 @@ def run(p, *, provider=None, budget=6, catalog=None, db=None, infer=model.ask, m
         if measurement:
             rows.append(("pob", "medido no PoB", {"experimento": proposal, "medida": measurement}))
     result["pob"] = measurement
+    result["melhorias"] = evidence.improvements(measurement)
     for key, fields in {"attributes": ("Str", "Dex", "Int"),
                         "defence": ("Life", "EnergyShield", "Armour", "Evasion", "TotalEHP",
                                     "FireResist", "ColdResist", "LightningResist", "ChaosResist"),
