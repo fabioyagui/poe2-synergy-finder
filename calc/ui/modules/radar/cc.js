@@ -12,7 +12,14 @@ export function captionPanel(root, t, fixed = '') {
   try { auto.checked = localStorage.getItem(pref) === '1'; } catch { /* só nesta página */ }
   const status = h('p', { role: 'status', class: 'hint' });
   const host = h('div', { class: 'rd-video' });
-  const voice = voicePanel(t, active => frame?.contentWindow.postMessage({ voice: active }, origin), canAnalyze);
+  const voice = voicePanel(t, active => {
+    const owner = frame;
+    owner?.contentWindow.postMessage({ voice: active }, origin);
+    // Se a permissão terminar em segundo plano, não deixe o vídeo rodando sozinho.
+    if (!active && owner && document.hidden) queueMicrotask(() => {
+      if (frame === owner && !voice.active && document.hidden) stop();
+    });
+  }, canAnalyze);
   const voices = h('p', { class: 'hint' });
   const more = h('div', { class: 'rd-row' });
   const el = h('section', { class: 'rd-panel' },
@@ -38,13 +45,18 @@ export function captionPanel(root, t, fixed = '') {
       }
       return;
     }
-    if (root.hidden || document.hidden || !current || current.status !== 'live' || !auto.checked) {
+    if (root.hidden || !current || current.status !== 'live' || !auto.checked) {
       if (automatic) stop();
       return;
     }
     if (automatic && !canAnalyze()) { hold = false; stop(); }
+    // Minimizar não encerra a captura autorizada. Nunca inicie outra live com a aba oculta.
+    if (document.hidden) {
+      if (automatic && !voice.active) stop();
+      return;
+    }
     if (frame || start.hidden || !visible || hold) return;
-    const name = current.config.channels.find(n => current.online?.[n] === 'poe');
+    const name = current.config.channels.find(n => current.online?.[n] === 'poe' && !current.voices?.includes(n));
     if (!name) { status.textContent = t('Aguardando uma live de PoE 2.'); return; }
     choose.value = name;
     open(true);
@@ -187,5 +199,5 @@ export function captionPanel(root, t, fixed = '') {
     }
     sync();
   }
-  return { el, update };
+  return { el, update, get listening() { return voice.active; } };
 }

@@ -12,8 +12,9 @@ export function voicePanel(t, player, valid) {
   const status = h('span', { class: 'hint', role: 'status' });
   const view = h('div', { class: 'rd-transcript', 'aria-live': 'polite' });
   const help = h('p', { class: 'hint' }, t('No Chrome, compartilhe esta aba com áudio. A IA local reconhece inglês e português. Sem microfone ou gravação.'));
+  const background = h('p', { class: 'hint', hidden: true }, t('Com a IA ativa, você pode minimizar ou trocar de aba no Chrome. Mantenha esta página aberta. O vídeo continua usando internet.'));
   const el = h('div', { class: 'rd-voice', hidden: true },
-    h('div', { class: 'rd-row' }, start, end, status), help, view);
+    h('div', { class: 'rd-row' }, start, end, status), help, view, background);
   const messages = {
     denied: 'Compartilhamento cancelado ou sem permissão.',
     wrong: 'Escolha somente esta aba com áudio no Chrome.',
@@ -36,6 +37,7 @@ export function voicePanel(t, player, valid) {
     start.disabled = waiting || !available || !supported;
     end.hidden = !current;
     help.hidden = !!current;
+    background.hidden = !current;
     el.hidden = !available && !current;
     if (!supported) tell('unsupported');
   }
@@ -155,5 +157,5 @@ export function voicePanel(t, player, valid) {
     available = ready;
     changed();
   }
-  return { el, stop, update };
+  return { el, stop, update, get active() { return !!current; } };
 }

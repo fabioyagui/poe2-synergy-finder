@@ -174,6 +174,7 @@ function mount(el) {
     }
   }
 
+  const monitor = () => !el.hidden && (!document.hidden || cc.listening);
   async function request(op, extra = {}) {
     if (inFlight) {
       if (op.startsWith('phone-')) phone.error(t('Consulta em andamento. Tente novamente em instantes.'));
@@ -196,17 +197,18 @@ function mount(el) {
         if (op.startsWith('phone-')) phone.error(msg(s.problem));
         else result.textContent = msg(s.problem);
         if (s.problem === 'client') client.focus();
-      } else render(s, op);
+      } else if (op === 'status' && document.hidden) cc.update(s);
+      else render(s, op);
     } catch {
       title.textContent = t('Sem conexão');
       title.dataset.on = false;
       fill(problems, msg('server'));
     } finally {
       inFlight = false;
-      if (!el.hidden && !document.hidden) timer = setTimeout(refresh, current?.running ? 2500 : 10000);
+      if (monitor()) timer = setTimeout(refresh, !document.hidden && current?.running ? 2500 : 10000);
     }
   }
-  refresh = () => { if (!el.hidden && !document.hidden) request('status'); };
+  refresh = () => { if (monitor()) request('status'); };
   document.addEventListener('visibilitychange', refresh);
 }
 

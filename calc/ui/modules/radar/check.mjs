@@ -81,10 +81,10 @@ assert.equal(chunks[2][95999], 4096);
 const voiceSource = readFileSync(new URL('voice.js', import.meta.url), 'utf8')
   .replace(/^import .*$/m, '').replace('export function', 'function')
   .replace('import.meta.url', JSON.stringify(import.meta.url));
-async function simulate(name, wrongTab = false, silent = true) {
-  let node, handle, timeout, ended = 0;
+async function simulate(name, wrongTab = false, silent = true, background = '') {
+  let node, handle, timeout, onEnd, ended = 0;
   const audio = { readyState: 'live', getSettings: () => ({ suppressLocalAudioPlayback: silent }),
-    addEventListener() {}, stop() { ended++; } };
+    addEventListener(key, f) { if (key === 'ended') onEnd = f; }, stop() { ended++; } };
   const video = { ...audio, getSettings: () => ({ displaySurface: 'browser' }),
     getCaptureHandle: () => ({ handle: wrongTab ? 'elsewhere' : handle }) };
   const devices = {
@@ -96,7 +96,8 @@ async function simulate(name, wrongTab = false, silent = true) {
     },
   };
   const playing = [], requests = [], controls = [];
-  const panelFactory = vm.runInNewContext(voiceSource + '\nvoicePanel', {
+  const ctx = {
+    revoke() { audio.readyState = 'ended'; onEnd(); },
     URL, AbortController, AbortSignal, location: { origin: 'http://localhost:8790' },
     crypto: { randomUUID: () => name }, navigator: { mediaDevices: devices }, window: { AudioWorkletNode: true },
     AudioWorkletNode: class {
@@ -116,9 +117,12 @@ async function simulate(name, wrongTab = false, silent = true) {
     async fetch(url, params) {
       assert.equal(url, '/local/radar');
       if (params.headers['X-Radar-Channel']) requests.push(params.headers['X-Radar-Channel']);
-      return { json: async () => ({ state: 'quiet' }) };
+      return { ok: true, json: async () => ({ state: 'quiet', port: 1234 }) };
     },
-  });
+  };
+  const send = () => node.port.onmessage({ data: chunks[0].buffer });
+  if (background) return checkVisibility(ctx, name, background, send, requests);
+  const panelFactory = vm.runInNewContext(voiceSource + '\nvoicePanel', ctx);
   const panel = panelFactory(x => x, value => playing.push(value), () => true);
   panel.update(name, true);
   await panel.el.children[0].children[0].onclick();
@@ -128,7 +132,6 @@ async function simulate(name, wrongTab = false, silent = true) {
     return;
   }
   assert.equal(video.enabled, false);
-  const send = () => node.port.onmessage({ data: chunks[0].buffer });
   await send();
   panel.update(name, false, true);
   await send();
@@ -146,3 +149,81 @@ await Promise.all(['empyriangaming', 'xthefarmerx', 'ds_lily'].map(n => simulate
 await simulate('wrong', true);
 await simulate('audible', false, false);
 console.log('Três abas, pausa curta, encerramento, aba incorreta e saída silenciosa OK');
+
+// Usa o painel verdadeiro com um DOM mínimo. A janela minimizada continua mandando PCM.
+const captionSource = readFileSync(new URL('cc.js', import.meta.url), 'utf8')
+  .replace(/^import .*$/gm, '').replace('export function', 'function')
+  .replace('import.meta.url', JSON.stringify(import.meta.url));
+async function checkVisibility(ctx, name, test, send, requests) {
+  let observe, frame, start, builds = 0;
+  const events = {};
+  const listen = (k, f) => { events[k] = f; };
+  const root = { hidden: false };
+  const fill = (el, ...items) => el.replaceChildren(...items);
+  const page = { hidden: true, addEventListener: listen };
+  const cc = vm.runInNewContext(voiceSource + '\n' + captionSource + '\ncaptionPanel', {
+    ...ctx, document: page, location: { origin: 'http://localhost:8790', hostname: 'localhost' },
+    window: { ...ctx.window, addEventListener: listen }, localStorage: { getItem: () => '1' },
+    IntersectionObserver: class { constructor(f) { observe = f; } observe() {} },
+    MutationObserver: class { constructor(f) { events.hide = f; } observe() {} },
+    queueMicrotask, fill,
+    h(tag, props, ...items) {
+      const el = { tag, ...props, replaceChildren(...all) { this.items = all; } };
+      fill(el, ...items);
+      if (props.class === 'rd-video') events.video = el;
+      if (tag === 'button' && items[0] === 'Legendas com IA') start = el;
+      if (tag === 'iframe') { builds++; frame = el; frame.contentWindow = { postMessage() {} }; }
+      return el;
+    },
+  })(root, x => x, test === 'popup' ? name : '');
+  const state = { config: { channels: [name, 'other'] }, status: 'live', online: { [name]: 'poe', other: 'poe' } };
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  const visible = show => { page.hidden = !show; events.visibilitychange(); };
+  const playing = () => events.message({ source: frame.contentWindow, origin: 'http://localhost:1234',
+    data: { state: 'playing' } });
+  cc.update(state);
+  observe([{ intersectionRatio: 1 }]);
+  await tick();
+  assert.equal(builds, 0, 'não abrir a primeira live com a janela minimizada');
+  visible(true);
+  await tick();
+  assert.equal(builds, 1);
+  playing();
+  if (test === 'without') {
+    visible(false);
+    assert.equal(events.video.items.length, 0);
+    return;
+  }
+  await start.onclick();
+  assert.equal(cc.listening, true);
+  visible(false);
+  observe([{ intersectionRatio: 0 }]);
+  cc.update(state);
+  await send();
+  assert.equal(events.video.items[0], frame);
+  assert.deepEqual(requests, [name]);
+  if (test === 'revoked') {
+    ctx.revoke();
+  } else if (test === 'offline') {
+    cc.update({ ...state, online: { other: 'poe' } });
+  } else if (test === 'route') {
+    root.hidden = true;
+    events.hide();
+  } else {
+    visible(true);
+    observe([{ intersectionRatio: 1 }]);
+    await send();
+    assert.deepEqual(requests, [name, name]);
+    events.pagehide();
+  }
+  await tick();
+  assert.equal(cc.listening, false);
+  assert.equal(builds, 1);
+  assert.equal(events.video.items.length, 0);
+  await send();
+  assert.equal(requests.length, test === 'popup' || test === 'main' ? 2 : 1);
+}
+for (const test of ['main', 'popup', 'without', 'offline', 'revoked', 'route']) {
+  await simulate('carn_', false, true, test);
+}
+console.log('Minimizar, restaurar, sair do Radar, fim da live e revogação do áudio OK');
