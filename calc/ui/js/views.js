@@ -49,7 +49,8 @@ export function reveal() {
 
 /** Abre a aba do endereço (`#tree`), se ela existe e está disponível. */
 export function openFromAddress() {
-  const v = views.get(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  const v = views.get(id) || (id === 'campaign' && views.get('central'));
   if (v && !v.button.hidden) showView(v.id);
 }
 

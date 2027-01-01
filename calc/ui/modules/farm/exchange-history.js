@@ -5,11 +5,44 @@ import { lang, locale } from '../../js/i18n.js';
 const label = (pt, en) => lang === 'pt' ? pt : en;
 const unitName = { chaos: 'Chaos', div: 'Divine' };
 const nf = new Intl.NumberFormat(locale, { maximumSignificantDigits: 5 });
+const percent = new Intl.NumberFormat(locale, { style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 2 });
+const tiny = new Intl.NumberFormat(locale, { style: 'percent', signDisplay: 'exceptZero', maximumSignificantDigits: 2 });
+const variation = delta => (Math.abs(delta) < .0001 ? tiny : percent).format(delta);
+const readings = new WeakMap();
 const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 const when = point => date.format(point[0] * 1000);
 
 export function series(data, unit) {
   return (data?.[unit] ?? []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[1] > 0);
+}
+
+// Every comparison uses the same selected reading, never two moving neighbours or an average.
+export function comparisons(points, index = points.length - 1) {
+  if (index < 1 || !points[index]) return [];
+  const current = points[index][1];
+  return points.slice(Math.max(0, index - 5), index).reverse().map(base => ({
+    base, delta: (current - base[1]) / base[1],
+  }));
+}
+
+const deltaText = delta => h('span', { class: 'ah-delta', dataset: { sign: Math.sign(delta) } }, variation(delta));
+const heading = label('Comparação com as leituras anteriores', 'Compared with earlier readings');
+const quote = (point, unit) => nf.format(point[1]) + ' ' + unitName[unit];
+const compareRow = (points, unit, index = points.length - 1) => {
+  const prior = comparisons(points, index);
+  if (!prior.length) return null;
+  return h('div', { class: 'ah-prior' },
+    h('span', { class: 'ah-reference' }, quote(points[index], unit)),
+    prior.map(({ base, delta }, i) => h('div', { title: when(base) },
+      deltaText(delta), h('small', {}, '−' + (i + 1) + ' · ' + nf.format(base[1])))));
+};
+
+// Keep unit readings attached to their chart only. A redraw replaces the data and the node together.
+export function historyHint(chart) {
+  const data = readings.get(chart);
+  if (!data) return null;
+  const rows = ['chaos', 'div'].map(u => compareRow(series(data, u), u)).filter(Boolean);
+  return rows.length ? h('div', { class: 'ah-compare' }, h('strong', {}, heading), rows) : null;
 }
 
 export function geometry(points, width, height, pad) {
@@ -61,15 +94,22 @@ function expand(name, data, initial, picture) {
     const market = name === 'Orb of Extraction' ? label('Compra', 'Buy') : label('Venda', 'Sell');
     const { chart, cursor, xy, low, high } = plot(pts, true);
     const value = h('strong', {}), at = h('time', {});
+    const comparison = h('div', { class: 'ah-compare' });
+    let selected;
     const slider = h('input', { type: 'range', min: 0, max: pts.length - 1, value: pts.length - 1,
       'aria-label': label('Leitura', 'Reading'), oninput: e => select(Number(e.target.value)) });
     function select(i) {
+      if (i === selected) return;
+      selected = i;
       cursor.setAttribute('cx', xy[i][0]);
       cursor.setAttribute('cy', xy[i][1]);
       slider.value = i;
-      value.textContent = nf.format(pts[i][1]) + ' ' + unitName[unit];
+      value.textContent = quote(pts[i], unit);
       at.textContent = when(pts[i]);
-      slider.setAttribute('aria-valuetext', value.textContent + ' · ' + at.textContent);
+      const row = compareRow(pts, unit, i);
+      fill(comparison, row ? [h('strong', {}, heading), row] :
+        label('Primeira leitura desta moeda.', 'First reading in this currency.'));
+      slider.setAttribute('aria-valuetext', value.textContent + ' · ' + at.textContent + (row ? ' · ' + variation(comparisons(pts, i)[0].delta) : ''));
     }
     chart.addEventListener('pointermove', e => {
       const rect = chart.getBoundingClientRect();
@@ -81,6 +121,7 @@ function expand(name, data, initial, picture) {
       h('div', { class: 'ah-value' }, value, at), chart,
       pts.length > 1 ? [slider, h('div', { class: 'ah-range' }, h('span', {}, when(pts[0])), h('span', {}, when(pts.at(-1))))] :
         h('p', {}, label('A próxima leitura iniciará a linha.', 'The line starts with the next reading.')),
+      pts.length > 1 && comparison,
       h('footer', {}, label('Mínimo ', 'Low ') + nf.format(low) + '   ·   ' + label('Máximo ', 'High ') + nf.format(high) + ' ' + unitName[unit]));
   }
   render(initial);
@@ -93,9 +134,13 @@ export function miniHistory(name, data, picture) {
   const pts = series(data, unit);
   const prefix = label('Histórico da Ange', 'Ange history') + ' · ' + name;
   if (!pts.length) return h('span', { class: 'ah-empty', title: prefix + ' · ' + label('Sem leituras', 'No readings') }, '—');
-  const title = prefix + ' · ' + nf.format(pts.at(-1)[1]) + ' ' + unitName[unit] + ' · ' + when(pts.at(-1));
-  const direction = Math.sign(pts.at(-1)[1] - pts[0][1]);
-  return h('button', { type: 'button', class: 'ah-mini', title, 'aria-label': title, 'aria-haspopup': 'dialog',
+  const prior = comparisons(pts);
+  const title = [prefix + ' · ' + quote(pts.at(-1), unit) + ' · ' + when(pts.at(-1)),
+    ...prior.map(({ base, delta }, i) => '−' + (i + 1) + ' · ' + quote(base, unit) + ' · ' + variation(delta) + ' · ' + when(base))].join('\n');
+  const direction = Math.sign(prior[0]?.delta ?? 0);
+  const button = h('button', { type: 'button', class: 'ah-mini', title, 'aria-label': title, 'aria-haspopup': 'dialog',
     dataset: { direction }, onclick: () => expand(name, data, unit, picture) },
-    plot(pts).chart, h('small', {}, unit === 'chaos' ? 'C' : 'D'));
+    plot(pts).chart, h('small', {}, unit === 'chaos' ? 'C' : 'D'), prior.length ? deltaText(prior[0].delta) : null);
+  readings.set(button, data);
+  return button;
 }

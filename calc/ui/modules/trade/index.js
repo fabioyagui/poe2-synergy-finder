@@ -12,6 +12,8 @@ const t = (s) => dict[s] || s;
 // O navegador separa os dados de uma página embutida pelo endereço de fora: em localhost, o histórico de preços e os
 // filtros guardados em 127.0.0.1 apareceriam vazios. Por isso, ali, a oficina abre em outra aba, no endereço dela.
 const HOME = 'http://127.0.0.1:8790';
+const hub = await import('./central.js').catch((err) => console.warn('Central indisponível', err));
+hub?.register();
 
 function elsewhere(el) {
   el.append(h('div', { class: 'trade-notice' },
@@ -25,7 +27,19 @@ function mount(el) {
   });
   const status = h('span', { role: 'status' });
   const retry = h('button', { type: 'button', onclick: connect }, t('Conectar novamente'));
-  const notice = h('div', { class: 'trade-notice' }, status, retry);
+  const start = h('button', { type: 'button', hidden: !hub, onclick: async () => {
+    start.disabled = retry.disabled = true;
+    clearTimeout(timer);
+    status.textContent = t('Iniciando a Oficina…');
+    try {
+      await hub.control('office-start');
+      connect();
+    } catch (err) {
+      retry.hidden = false;
+      status.textContent = err.message;
+    } finally { start.disabled = retry.disabled = false; }
+  } }, t('Iniciar Oficina em segundo plano'));
+  const notice = h('div', { class: 'trade-notice' }, status, start, retry);
   let timer;
   function connect() {
     clearTimeout(timer);
@@ -35,7 +49,7 @@ function mount(el) {
     frame.src = origin + '/analise.html#teto';
     timer = setTimeout(() => {
       retry.hidden = false;
-      status.textContent = t('Abra Waystones e Tablets no POE Trade deste PC e reconecte.');
+      status.textContent = hub ? t('Inicie a Oficina aqui ou reconecte se ela já estiver aberta.') : t('Abra Waystones e Tablets no POE Trade deste PC e reconecte.');
     }, 8000);
   }
   window.addEventListener('message', (event) => {
@@ -44,6 +58,7 @@ function mount(el) {
     notice.hidden = true;
     frame.hidden = false;
   });
+  window.addEventListener('hideout:office-started', () => { frame.hidden = true; connect(); });
   el.append(notice, frame);
   connect();
 }

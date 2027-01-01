@@ -1,6 +1,7 @@
 // Read the same normal (l) and Bonded (b) lines as the Equipment picker, without touching trade.
 import { h, fill } from '../../js/dom.js';
 import { augmentLines } from './extraction-combos.js';
+import { historyHint } from './exchange-history.js';
 
 let gear, active, tip;
 const getGear = () => gear ??= fetch(new URL('../../data/index/gear.json', import.meta.url))
@@ -40,6 +41,7 @@ export function hintFor(el, name, count, t, picture, price) {
     fill(tip, h('header', {}, picture(name, 38),
       h('div', {}, h('strong', {}, count > 1 ? count + ' × ' + name : name),
         price ? h('small', {}, t('Preço unitário · {0}', price)) : null)),
+      historyHint(el.nextElementSibling) ?? historyHint(el.closest('.au-card')?.querySelector('.ah-mini')),
       lines.length ? [section(false), section(true)] : h('small', {}, t('Sem efeito cadastrado')));
     document.body.append(tip);
     el.setAttribute('aria-describedby', tip.id);

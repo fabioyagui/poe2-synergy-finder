@@ -1,0 +1,36 @@
+body:has(#viewCentral:not([hidden])) .levelbar { display: none; }
+#viewCentral { max-width: 1260px; margin: 0 auto; padding: clamp(16px, 3vw, 38px); }
+#viewCentral .hc-head, #viewCentral .hc-switch, #viewCentral .hc-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+}
+#viewCentral .hc-actions { justify-content: flex-start; }
+#viewCentral .hc-panel[aria-busy="true"] button { opacity: .65; cursor: wait; pointer-events: none; }
+#viewCentral h2 { color: var(--gold-hi); font: 25px/1.4 var(--serif); }
+#viewCentral h3 { color: var(--gold); font: 19px/1.3 var(--serif); }
+#viewCentral p { color: var(--muted); font-size: 15px; }
+#viewCentral .hc-message { margin: 8px 0; min-height: 1.5em; color: var(--up); }
+#viewCentral .hc-error { color: var(--down); }
+#viewCentral .hc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+#viewCentral .hc-box, #viewCentral .hc-tools {
+  display: flex; flex-direction: column; gap: 12px; padding: clamp(16px, 2vw, 24px);
+  background: var(--panel); border: 1px solid var(--line-strong);
+}
+#viewCentral .hc-box > .hc-head:not(:first-child), #viewCentral .hc-switch {
+  border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px;
+}
+#viewCentral .hc-tools { grid-column: 1 / -1; display: block; }
+#viewCentral .hc-tools summary { cursor: pointer; color: var(--muted); }
+#viewCentral .hc-tools .hc-actions { margin: 16px 0 8px; }
+#viewCentral .hc-on { color: var(--up); }
+#viewCentral .hc-off { color: var(--muted); }
+#viewCentral .hc-on::before, #viewCentral .hc-off::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin: 0 7px 2px 0; }
+#viewCentral button { min-height: 37px; padding: 6px 14px; }
+#viewCentral .hc-main { color: var(--gold-hi); border-color: var(--gold); background: var(--gold-soft); }
+#viewCentral .hc-main:hover { filter: brightness(1.22); }
+#viewCentral .hc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#viewCentral .hc-list button { text-align: left; }
+#viewCentral .hc-list button::after { content: '›'; float: right; color: var(--gold); }
+@media (max-width: 800px) {
+  #viewCentral .hc-grid { grid-template-columns: 1fr; }
+  #viewCentral button { min-height: 44px; }
+}

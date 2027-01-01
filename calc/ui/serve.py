@@ -81,11 +81,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/local/central/status":
+            return self.answer({"ok": True, "version": 1})
         if self.path != "/local/squire":
             return super().do_GET()
         return self.answer(squire()) if self.own_page() else self.send_error(403)
 
     def do_POST(self):
+        if self.path.startswith("/local/central/"):
+            import session_control
+            return session_control.handle(self)
         if self.path != "/local/farm/update":
             return self.send_error(404)
         # O cabeçalho próprio obriga o navegador a pedir licença antes (CORS), e daqui nunca sai: outro site não chama isto.
@@ -94,6 +99,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self.answer(track())
 
     def end_headers(self):
+        self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
@@ -101,7 +107,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8790
     here = pathlib.Path(__file__).resolve().parent
+    if sys.platform == "win32":
+        http.server.ThreadingHTTPServer.allow_reuse_address = False
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Handler, directory=str(here)))
+    server.silent_launcher = "--central" in sys.argv[2:]
     print(f"http://127.0.0.1:{port}/  (Ctrl+C encerra)")
     try:
         server.serve_forever()

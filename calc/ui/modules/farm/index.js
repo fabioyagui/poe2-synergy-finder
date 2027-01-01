@@ -15,6 +15,8 @@ for (const name of PARTS) {
 let host = null;
 let open = asked.has('breach') && parts.some((p) => p.id === 'breach') ? 'breach' : load('part', 'session');
 
+export const hasPart = (id) => parts.some((p) => p.id === id);
+
 function go(id) {
   open = parts.some((p) => p.id === id) ? id : parts[0]?.id;
   store('part', open);
