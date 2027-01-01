@@ -233,6 +233,7 @@ def make_handler(application):
                         '/workbench.css':('workbench.css','text/css; charset=utf-8'),
                         '/farm.js':('farm.js','application/javascript; charset=utf-8'),'/farm.css':('farm.css','text/css; charset=utf-8'),
                         '/farm-atlas.js':('farm-atlas.js','application/javascript; charset=utf-8'),'/farm-atlas.css':('farm-atlas.css','text/css; charset=utf-8'),
+                        '/team.js':('team.js','application/javascript; charset=utf-8'),'/team.css':('team.css','text/css; charset=utf-8'),
                         '/brainstorm.js':('brainstorm.js','application/javascript; charset=utf-8'),'/brainstorm.css':('brainstorm.css','text/css; charset=utf-8'),
                         '/conhecimento.js':('conhecimento.js','application/javascript; charset=utf-8'),'/conhecimento.css':('conhecimento.css','text/css; charset=utf-8')}
                 if p.path.startswith('/game-art/') and p.path.endswith('.png'):

@@ -4,6 +4,8 @@ Laboratório de builds para Path of Exile 2: Path of Building headless programá
 
 Versão atual: 0.19.5.
 
+Abra **Equipe** para investigar uma mecânica com até 30 especialistas e 5 agentes de coordenação. O [guia da equipe](docs/equipe.md) explica a comparação de builds do Hideout no PoB, a memória local e os pareceres opcionais com Codex ou Claude.
+
 ## Build visual + Market + Árvore + Cálculos
 
 Nesta versão:

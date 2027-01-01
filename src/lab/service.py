@@ -867,7 +867,13 @@ def act_brainstorm(p: dict) -> dict:
     raise ValueError("op inválida: use listar, criar, ver, opcoes, entidade, editar, testar, medir, montar, montagem, promover, galeria, ficha, entrada, condicoes, camadas, conceitos ou hit_espalha")
 
 
+def act_equipe(p: dict) -> dict:
+    from src.team.service import run
+    return run(p)
+
+
 ACTIONS = {
+    "equipe": act_equipe,
     "open": act_open, "status": act_status, "close": act_close, "add_skill": act_add_skill, "equip": act_equip,
     "config": act_config, "config_options": act_config_options, "allocate": act_allocate, "select": act_select,
     "stats": act_stats, "tree_search": act_tree_search, "gear_search": act_gear_search, "export": act_export,

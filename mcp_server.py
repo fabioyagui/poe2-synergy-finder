@@ -600,7 +600,7 @@ def tool_verify_anchor(args: dict) -> dict:
     return get("/api/lab/verify-anchor?" + urllib.parse.urlencode(params))
 
 
-LAB_ACTIONS = {"open", "status", "close", "add_skill", "equip", "config", "config_options", "allocate", "select",
+LAB_ACTIONS = {"equipe", "open", "status", "close", "add_skill", "equip", "config", "config_options", "allocate", "select",
                "stats", "tree_search", "gear_search", "export", "stages", "judge", "hypothesis", "patch_diff",
                "usage", "amplifier_scan", "brainstorm"}
 
@@ -869,6 +869,9 @@ TOOLS = {
         "description": (
             "Sessão de laboratório no PoB: uma build de trabalho num motor separado da build atual, montada e medida passo a passo. "
             "Ações (params entre chaves): "
+            "equipe {op:'listar'|'planejar'|'analisar'|'memoria', objetivo?, agentes?:[ids], limite?:6, xml?:XML do Hideout, sem_suporte?:nome} "
+            "35 papéis locais sob demanda. Só analisar grava memória local e mede uma cópia do XML no PoB. "
+            "Use objetivo para filtrar a memória. Texto e hipóteses não comprovam ganho. · "
             "open {from:'new'|'current'|'xml', class, ascendancy?, level, weapon?, name?, path?|xml?} (xml: export de fora, só o loadout ativo) · "
             "add_skill {gems:[[nome, nível, qualidade?],...]} (a primeira gem é a skill ativa; devolve o índice do grupo) · "
             "equip {slot, base} ou {slot, text} · config {values:{usePowerCharges:true, enemyLevel:14, ...}} · config_options {} · "

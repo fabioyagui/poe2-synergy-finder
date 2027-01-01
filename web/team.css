@@ -1,0 +1,19 @@
+#team-panel { width:min(840px,95vw); max-height:90vh; overflow:auto; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:24px; }
+#team-panel::backdrop { background:rgba(4,8,14,.76); }
+#team-panel h2 { margin:4px 0; }
+#team-panel form button { float:right; }
+#team-panel label { display:block; margin:8px 0; font-size:13px; }
+#team-panel input:not([type=checkbox]),#team-panel select { display:block; width:100%; min-height:39px; margin-top:5px; }
+#team-panel details { border-bottom:1px solid var(--line); padding:10px 0; }
+#team-panel summary { color:var(--int); cursor:pointer; }
+#team-panel p,#team-panel pre,#team-panel summary { overflow-wrap:anywhere; line-height:1.5; font-size:13px; }
+#team-panel pre { white-space:pre-wrap; background:var(--bg); padding:12px; }
+#team-panel table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+#team-panel td,#team-panel th { text-align:right; padding:6px; border-bottom:1px solid var(--line); }
+#team-panel :is(td,th):first-child { text-align:left; }
+#team-panel h3,#team-status { color:var(--gold); }
+.team-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.team-fields,#team-roster { display:grid; gap:0 12px; grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr)); }
+#team-roster { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); padding-top:8px; }
+#team-roster input { vertical-align:middle; margin-right:7px; }
+#team-out { overflow-x:auto; }
