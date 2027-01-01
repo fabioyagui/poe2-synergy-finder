@@ -1,7 +1,54 @@
 // Prova das regras de Breach com os dados do cliente. Uso: node ui/modules/farm/breach.check.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { gunzipSync } from 'node:zlib';
+import { buildIndex } from '../../js/trade.js';
+import { stoneQuery, tabletQuery, tradeUrl } from './breach-trade.js';
 import * as b from './breach-rules.js';
+
+// Valida os links offline, inclusive em checkouts sem os dados privados do jogador.
+const tr = (s) => s;
+const mini = { Tablet: [
+  { i: 'TowerBreachHivebloodQuantity', k: 'Suffix', t: ['(30-60)% increased Quantity of Hiveblood found in Map'] },
+  { i: 'TowerBreachWombgiftQuantity', k: 'Suffix', t: ['(30-60)% increased Quantity of Wombgifts found in Map'] },
+  { i: 'TowerBreachAdditionalRares', k: 'Suffix', t: ['Unstable Breaches in Map spawn (1-2) additional Rare Monsters when Stabilised'] },
+  { i: 'TowerDroppedGoldIncrease1', k: 'Prefix', t: ['(25-35)% increased Gold found in Map'] },
+] };
+const trade = buildIndex({ groups: { e: 'explicit' }, stats: [
+  ['#% increased Quantity of Hiveblood found in Map', 'stat_2778285247', 'e'],
+  ['#% increased Quantity of Wombgifts found in Map', 'stat_472809816', 'e'],
+  ['Unstable Breaches in Map spawn an additional Rare Monster when Stabilised', 'stat_3762913035', 'e'],
+  ['#% increased Gold found in Map (Gold Piles)', 'stat_1276056105', 'ef'],
+  ['#% maximum Player Resistances', 'stat_3376488707', 'e'],
+  ['Players have #% more Cooldown Recovery Rate', 'stat_941368244', 'e'],
+] });
+const { setups } = await import('./breach-setups.js');
+const blood = setups(tr).find((s) => s.id === 'blood');
+const base = (s) => ({ both: true, tablets: Object.fromEntries(s.tablets), stats: Object.fromEntries(s.stats), uses: '10', tier: String(s.tier ?? 15), avoid: [] });
+const tq = (patch) => tabletQuery(trade, mini, { ...base(blood), ...patch }, tr);
+const sq = (patch) => stoneQuery(trade, { ...base(blood), ...patch }, tr);
+const joint = tq({}).query, any = tq({ both: false, uses: '7' }).query;
+assert.equal(joint.type, 'Breach Tablet');
+assert.equal(joint.status.option, 'securable');
+assert.deepEqual(joint.stats[0].filters.map((f) => [f.id, f.value.min]), [['explicit.stat_2778285247', 50], ['explicit.stat_472809816', 50], ['pseudo.pseudo_number_of_uses_remaining', 10]]);
+assert.deepEqual(any.stats.map((g) => [g.type, g.filters.length, g.value?.min]), [['and', 1, undefined], ['count', 2, 1]]);
+assert.equal(any.stats[0].filters[0].value.min, 7);
+assert.deepEqual(tq(base(blood.budget)).query.stats[0].filters.map((f) => f.id), ['explicit.stat_2778285247', 'pseudo.pseudo_number_of_uses_remaining']);
+assert.deepEqual(tq({ tablets: { TowerDroppedGoldIncrease1: 30, TowerBreachAdditionalRares: 2 } }).query.stats[0].filters.slice(0, 2).map((f) => [f.id, f.value.min]), [['explicit.stat_1276056105', 30], ['explicit.stat_3762913035', 2]]);
+for (const patch of [{ uses: '0' }, { uses: '11' }, { tablets: { unknown: 1 } }, { tablets: { TowerBreachHivebloodQuantity: 61 } }, { tablets: { ...base(blood).tablets, TowerBreachAdditionalRares: 2 } }]) assert.ok(tq(patch).error);
+const testStone = sq({ stats: { 'Pack Size': 22, 'Item Rarity': 31, 'Monster Rarity': 13, 'Monster Effectiveness': 28 }, avoid: ['-(10-8)% maximum Player Resistances', 'Players have (30-25)% less Cooldown Recovery Rate'] }).query;
+assert.equal(testStone.filters.type_filters.filters.category.option, 'map.waystone');
+assert.deepEqual(testStone.filters.map_filters.filters, { map_tier: { min: 16 }, map_packsize: { min: 22 }, map_iir: { min: 31 }, map_rare_monsters: { min: 13 }, map_magic_monsters: { min: 28 } });
+assert.deepEqual(testStone.stats[0].filters, [{ id: 'pseudo.pseudo_number_of_affix_mods', value: { min: 6 } }]);
+assert.deepEqual(testStone.stats[1], { type: 'not', filters: [{ id: 'explicit.stat_3376488707' }, { id: 'explicit.stat_941368244' }] });
+assert.deepEqual(sq(base(blood.budget)).query.filters.map_filters.filters, { map_tier: { min: 15 }, map_packsize: { min: 20 } });
+for (const patch of [{ tier: 17 }, { tier: '' }, { avoid: ['unknown'] }, { stats: { 'Pack Size': -1 } }]) assert.ok(sq(patch).error);
+for (const q of [joint, any, testStone]) {
+  const url = new URL(await tradeUrl('Test League', q));
+  assert.equal(url.origin, 'https://pathofexile2.com');
+  assert.ok(url.pathname.startsWith('/trade/search/poe2/Test%20League/'));
+  assert.deepEqual(JSON.parse(gunzipSync(Buffer.from(url.pathname.split('/').at(-1), 'base64url'))), q);
+}
 
 const file = new URL('data/breach.json', import.meta.url);
 if (!existsSync(file)) { console.log('sem data/breach.json: rode build_breach.py'); process.exit(0); }
@@ -103,6 +150,15 @@ for (const n of [2, 9, 10, 15, 30, 45, 90, 95]) for (let v = 1; v <= 120; v += 1
 const lists = new URL('private/map-mods.json', import.meta.url), helper = new URL('shops-regex.js', import.meta.url);
 if (existsSync(lists) && existsSync(helper)) {
   const list = JSON.parse(readFileSync(lists, 'utf8')), { tokenOf } = await import('./shops-regex.js'), of = (id) => list.Tablet.find((x) => x.i === id).t.join('\n'), tabs = list.Tablet.map((x) => x.t.join('\n'));
+  const indexFile = new URL('../../data/index/trade.json', import.meta.url);
+  if (existsSync(indexFile)) {
+    const index = buildIndex(JSON.parse(readFileSync(indexFile, 'utf8')));
+    for (const s of [...sets.setups(tr), blood.budget]) {
+      assert.ok(tabletQuery(index, list, base(s), tr).query, s.id);
+      assert.ok(stoneQuery(index, base(s), tr).query, s.id);
+    }
+    for (const { t: [text] } of list.Waystone) assert.ok(stoneQuery(index, { ...base(blood), avoid: [text] }, tr).query, text);
+  }
   for (const s of sets.setups((x) => x)) {
     const text = sets.tabletRegex(s.tablets.map(([i, n]) => [of(i), n]), tabs, tokenOf); assert.ok(text.length <= 250, text);
     const tablet = (line) => `Item Class: Tablet\nRarity: Magic\nTeeming Breach Tablet\n10 uses remaining\n${line}`;

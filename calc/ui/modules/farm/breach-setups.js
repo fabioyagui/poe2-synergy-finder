@@ -10,13 +10,15 @@ const TABLETS = ["Matriarch's Power", 'Divine Power'], HIVES = ['Swelling Hives'
 
 export const setups = (t) => [
   { id: 'gifts', name: 'Wombgifts', by: 'Ronarray', goal: t('Mais Wombgifts por mapa, com Tablets baratas.'), count: 3,
-    tablets: [['TowerBreachWombgiftQuantity', 45], ['TowerBreachHivebloodQuantity', 30]], stats: [['Pack Size', 25]],
+    tablets: [['TowerBreachWombgiftQuantity', 55]], stats: [['Pack Size', 25]],
     where: t('Breach Strongholds, em volta do Hive. Fora deles, qualquer mapa.'), master: ['Doryani', 'DoryaniKeystone3', 'DoryaniKeystone5', 'DoryaniKeystone4'],
     atlas: ['Breeding Program', 'Moment of Risk', 'Shape the Chains'], opts: { 'Shape the Chains': 'Grow Quantity', 'Tear Open the Rift': 'Major Breach', 'Sole Purpose': 'Destruction' },
     core: ['The Journey Ahead', ...TABLETS], coreOpts: { 'The Journey Ahead': 'Pack Size', 'History of the Precursors': 'Cartography' } },
-  { id: 'blood', name: 'Hiveblood', by: 'Redviles', goal: t('Hiveblood por hora, para quem tem Wombgifts sobrando.'), count: 4,
-    tablets: [['TowerBreachHivebloodQuantity', 45], ['TowerBreachWombgiftQuantity', 30]], stats: [['Pack Size', 20]],
-    where: t('Cities primeiro: com History of the Precursors cabe uma quarta Tablet.'), master: ['Jado', 'JadoKeystone7'],
+  // Teste de Motoheedy na 1.0. O nível da área vem antes de Pack Size. O plano econômico é uma alternativa nossa.
+  { id: 'blood', name: 'Hiveblood', goal: t('Priorize o nível da área. Se já tiver Wombgifts, economize exigindo só Hiveblood nas Tablets.'), count: 3,
+    tier: 16, tablets: [['TowerBreachHivebloodQuantity', 50], ['TowerBreachWombgiftQuantity', 50]], stats: [],
+    budget: { tier: 15, tablets: [['TowerBreachHivebloodQuantity', 50]], stats: [['Pack Size', 20]] },
+    where: t('Cities para Hiveblood e Breach Strongholds se faltarem Wombgifts.'), master: ['Doryani', 'DoryaniKeystone5'],
     atlas: [...HIVES, 'Breeding Program', 'Shape the Chains'], opts: { 'Shape the Chains': 'Grow Quantity', 'Tear Open the Rift': 'Major Breach', 'Sole Purpose': 'Destruction' },
     core: ['History of the Precursors', ...TABLETS, 'The Journey Ahead'], coreOpts: { 'The Journey Ahead': 'Pack Size', 'History of the Precursors': 'Cartography' } },
   { id: 'rares', name: 'Rare Monsters', by: 'Path of Evening', goal: t('Rares fortes no fim de cada Breach: experiência e Currency no chão.'), count: 3,

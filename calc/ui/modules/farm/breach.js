@@ -428,7 +428,7 @@ function screen() {
     tool('reset', '', () => { if (at === 'all') commit(ix.data.wombs.reduce((p, w) => rules.clear(ix, p, w.id), plan)); else commit(rules.clear(ix, plan, at)); menu = null; tip(null); }), tool('link', t('Copiar link'), share, 'primary'))),
   ui.main = h('div', { class: 'br-main' }, board(), ui.side), ui.book = h('div', { class: 'br-book', hidden: true }), ui.map = h('div', { class: 'br-maps', hidden: true }));
   book = logbook(ui.book, market(), batches);
-  chart = mapper(ui.map, { farms: () => ready, farm: () => mapFarm().id, pick: (id) => { farm = id; store('breach-farm', id); at = current().w; }, rates: market().rates, masters, gift: (w) => ix.wombs.get(w).gift, batches: () => batches.list(), use: useAtlas }, runs);
+  chart = mapper(ui.map, { farms: () => ready, farm: () => mapFarm().id, pick: (id) => { farm = id; store('breach-farm', id); at = current().w; }, league: prices?.league, rates: market().rates, masters, gift: (w) => ix.wombs.get(w).gift, batches: () => batches.list(), use: useAtlas }, runs);
   room(); build(); paint(); panel(); fit();
 }
 
