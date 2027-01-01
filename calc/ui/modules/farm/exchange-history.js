@@ -16,25 +16,27 @@ export function series(data, unit) {
   return (data?.[unit] ?? []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[1] > 0);
 }
 
-// Every comparison uses the same selected reading, never two moving neighbours or an average.
+// Include the selected point. All changes in this window share its oldest price.
+const windowSize = 6;
 export function comparisons(points, index = points.length - 1) {
   if (index < 1 || !points[index]) return [];
-  const current = points[index][1];
-  return points.slice(Math.max(0, index - 5), index).reverse().map(base => ({
-    base, delta: (current - base[1]) / base[1],
+  const [base, ...rest] = points.slice(Math.max(0, index + 1 - windowSize), index + 1);
+  return rest.map(point => ({
+    base, point, delta: (point[1] - base[1]) / base[1],
   }));
 }
 
 const deltaText = delta => h('span', { class: 'ah-delta', dataset: { sign: Math.sign(delta) } }, variation(delta));
-const heading = label('Comparação com as leituras anteriores', 'Compared with earlier readings');
+const heading = label('Até 6 leituras · Variação desde a primeira', 'Up to 6 readings · Change from the first');
 const quote = (point, unit) => nf.format(point[1]) + ' ' + unitName[unit];
 const compareRow = (points, unit, index = points.length - 1) => {
-  const prior = comparisons(points, index);
-  if (!prior.length) return null;
+  const changes = comparisons(points, index);
+  if (!changes.length) return null;
+  const { base } = changes[0];
   return h('div', { class: 'ah-prior' },
-    h('span', { class: 'ah-reference' }, quote(points[index], unit)),
-    prior.map(({ base, delta }, i) => h('div', { title: when(base) },
-      deltaText(delta), h('small', {}, '−' + (i + 1) + ' · ' + nf.format(base[1])))));
+    h('span', { class: 'ah-reference', title: when(base) }, unitName[unit], h('small', {}, 'Base ' + nf.format(base[1]))),
+    changes.map(({ point, delta }) => h('div', { title: when(point) },
+      deltaText(delta), h('small', {}, nf.format(point[1])))));
 };
 
 // Keep unit readings attached to their chart only. A redraw replaces the data and the node together.
@@ -109,7 +111,8 @@ function expand(name, data, initial, picture) {
       const row = compareRow(pts, unit, i);
       fill(comparison, row ? [h('strong', {}, heading), row] :
         label('Primeira leitura desta moeda.', 'First reading in this currency.'));
-      slider.setAttribute('aria-valuetext', value.textContent + ' · ' + at.textContent + (row ? ' · ' + variation(comparisons(pts, i)[0].delta) : ''));
+      const change = comparisons(pts, i).at(-1);
+      slider.setAttribute('aria-valuetext', value.textContent + ' · ' + at.textContent + (change ? ' · ' + variation(change.delta) + ' · Base ' + quote(change.base, unit) : ''));
     }
     chart.addEventListener('pointermove', e => {
       const rect = chart.getBoundingClientRect();
@@ -134,13 +137,15 @@ export function miniHistory(name, data, picture) {
   const pts = series(data, unit);
   const prefix = label('Histórico da Ange', 'Ange history') + ' · ' + name;
   if (!pts.length) return h('span', { class: 'ah-empty', title: prefix + ' · ' + label('Sem leituras', 'No readings') }, '—');
-  const prior = comparisons(pts);
-  const title = [prefix + ' · ' + quote(pts.at(-1), unit) + ' · ' + when(pts.at(-1)),
-    ...prior.map(({ base, delta }, i) => '−' + (i + 1) + ' · ' + quote(base, unit) + ' · ' + variation(delta) + ' · ' + when(base))].join('\n');
-  const direction = Math.sign(prior[0]?.delta ?? 0);
+  const recent = pts.slice(-windowSize);
+  const changes = comparisons(recent);
+  const current = changes.at(-1);
+  const title = [prefix + ' · Base ' + quote(recent[0], unit) + ' · ' + when(recent[0]),
+    ...changes.map(({ point, delta }) => quote(point, unit) + ' · ' + variation(delta) + ' · ' + when(point))].join('\n');
+  const direction = Math.sign(current?.delta ?? 0);
   const button = h('button', { type: 'button', class: 'ah-mini', title, 'aria-label': title, 'aria-haspopup': 'dialog',
     dataset: { direction }, onclick: () => expand(name, data, unit, picture) },
-    plot(pts).chart, h('small', {}, unit === 'chaos' ? 'C' : 'D'), prior.length ? deltaText(prior[0].delta) : null);
+    plot(recent).chart, h('small', {}, unit === 'chaos' ? 'C' : 'D'), current ? deltaText(current.delta) : null);
   readings.set(button, data);
   return button;
 }
