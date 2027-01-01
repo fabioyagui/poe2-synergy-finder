@@ -1,0 +1,42 @@
+# Radar da Twitch no Hideout
+
+Acesse [Radar no PC](http://localhost:8790/#radar). O serviço trabalha enquanto o servidor local do Hideout está aberto e o PC está acordado. Fechar a aba não encerra o monitor. Com a conta vinculada e o radar ligado, ele volta quando o servidor é aberto na porta 8790. **Pausar** desliga essa retomada.
+
+## Primeira conexão
+
+1. Na raiz do projeto, instale a dependência de chat com o Python do servidor. Use `py -3 -m pip install --only-binary=:all: --no-deps --target data/hideout/radar-libs "websockets>=15,<17"`. Sem ela, o painel indica que há apenas títulos. Abra o Hideout atualizado.
+2. Confira os canais na aba Radar. Aceita entre 1 e 15 nomes ou links de canais, sem duplicatas. Marque **Mostrar avisos do Windows** e use **Testar aviso**. O Windows pode silenciar banners em jogos ou no modo Não Perturbe.
+3. Na [Twitch](https://dev.twitch.tv/console/apps/create), ative a autenticação em duas etapas se solicitado e registre seu aplicativo como **Público**, com nome único. Use `http://localhost` se o formulário pedir redirecionamento. Consulte o [guia de cadastro](https://dev.twitch.tv/docs/authentication/register-app/).
+4. Em **Gerir**, copie o **Client ID** público. Cole no Hideout e clique em **Gerar código**. No celular ou no PC, entre em [twitch.tv/activate](https://www.twitch.tv/activate) e use o código temporário da tela. Confira o nome do aplicativo e a permissão antes de aprovar. Não forneça senha ou segredo ao Hideout.
+5. A primeira autorização inicia o radar. Para trocar canais ou desativar a leitura de chat, clique em **Aplicar mudanças**. O modo econômico usa só títulos de lives e clipes. Os contadores recomeçam a cada ativação.
+
+## A que horas começam as lives
+
+A lista mostra a faixa de início no horário local do PC e quantas sessões começaram nela. O radar consulta os [metadados da Twitch](https://dev.twitch.tv/docs/api/reference/#get-videos) ao ligar e diariamente. Examina os 24 arquivos mais recentes de cada canal, de qualquer jogo, nos últimos 30 dias. Agrupa interrupções de até 45 minutos e considera as últimas 12 sessões de pelo menos meia hora.
+
+O cálculo procura uma faixa de meia hora que reúna pelo menos 75% dos inícios. Se não houver, procura a faixa de três horas mais frequente. Arredonda os limites para fora em intervalos de 15 minutos. Mostra **Variável** quando nem metade se concentra em três horas e **Poucos dados** com menos de cinco sessões. Os horários servem de estimativa. O monitor segue ligado fora dessas faixas.
+
+## Quando chega um aviso
+
+- O servidor verifica até 15 canais em conjunto a cada 30 segundos. Só processa lives da categoria Path of Exile 2. Títulos com sinais de teste, descoberta, combinação de habilidades ou rendimento podem gerar um alerta já na primeira leitura.
+- Enquanto há lives de PoE 2, um único [WebSocket EventSub](https://dev.twitch.tv/docs/eventsub/reference/chat) recebe o chat. O streamer ou um moderador pode gerar um alerta direto. Para sinais gerais de outros participantes, o filtro exige dois autores distintos no mesmo canal em até 120 segundos e um assunto reconhecido, como a mesma gema ou mecânica.
+- **Procura** e **Compra relatada** têm prioridade nos avisos, sobretudo para joias. Uma pessoa que mencione intenção ou compra com um item e mod reconhecidos, ou dois mods juntos, pode gerar uma **pista** imediata. A indicação de canal identifica onde apareceu a mensagem. Qualquer espectador pode estar falando da própria build. Uma pista não confirma que o streamer comprou. O filtro do painel restringe a lista visível sem desativar os demais alertas.
+- O detector usa expressões em inglês e português, o catálogo local de bases e únicos quando disponível e até cinco mods por alerta. Exemplo de teste — `WTB sapphire 12% increased critical damage bonus and 5% cast speed for Spark 3.5 div`. O preço é apenas o valor citado. Anúncios de venda explícitos são descartados pela triagem de compra.
+- Um link de build recorrente divulgado pela equipe do canal estabelece a referência. Uma mudança de link ou um anúncio explícito pode disparar o alerta. O radar não publica comandos, não abre os links automaticamente e não verifica mudanças no conteúdo de um link que permaneceu igual.
+- O radar procura títulos de clipes recentes aproximadamente a cada 90–105 segundos, enquanto o canal está em PoE 2. Para um indício no chat ou nas legendas, procura uma [gravação da mesma live](https://dev.twitch.tv/docs/api/reference/videos) e, quando disponível, inclui um link para cerca de um minuto antes. A Twitch pode restringir, atrasar ou remover gravações.
+- Os avisos do Windows agrupam rajadas. O painel mostra até 80 indícios em memória, por até 24 horas. O filtro evita repetir o mesmo assunto na sessão por até 24 horas. **Limpar** remove os cartões e preserva o filtro de repetição. Reiniciar o servidor zera o histórico.
+- As regras em português e inglês não são prova de novidade global, eficácia ou lucro. Podem ocorrer falsos positivos e omissões. Não há transcrição de áudio nem análise de imagens, inventário, preços ou DPS. Quedas de conexão, a fase inicial de uma transmissão e o tempo entre consultas podem deixar lacunas.
+
+## Legendas de uma live
+
+Em **Legendas ao vivo**, marque **Reproduzir uma live automaticamente, sem som** para escolher o primeiro canal em PoE 2 na ordem da lista. O painel aguarda a próxima live se não houver nenhuma. Mantém o canal atual até sair de PoE 2. Deixe a aba Radar visível com o player à vista. Ocultar a página interrompe o vídeo automático. A preferência fica neste navegador. Se a Twitch ou o navegador bloquear o início, será preciso dar play. Para escolher manualmente, desmarque a opção, selecione um canal e clique em **Abrir player**. O [player oficial da Twitch](https://dev.twitch.tv/docs/embed/video-and-clips/) fica separado das permissões do Hideout. Apenas uma live por painel. O vídeo usa banda extra, fora do contador de texto. Um fluxo de 2 Mb/s, por exemplo, representa cerca de 900 MB por hora. Use **Fechar player** para encerrar ou saia da aba Radar do Hideout.
+
+O evento `Twitch.Player.CAPTIONS` só aparece quando a transmissão fornece CC no vídeo. Legendas desenhadas na imagem ou em extensões podem não estar disponíveis. Não há reconhecimento de voz alternativo. O radar combina até dez segundos de legendas em memória e procura os mesmos sinais no canal de PoE 2 em exibição. Só a identificação do tema entra no alerta, sem salvar falas. A triagem de CC exige o radar ligado. Reproduzir uma live é opcional e não é necessário para acompanhar os outros canais.
+
+## Privacidade e consumo
+
+A [autorização por dispositivo](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#device-code-grant-flow) solicita somente `user:read:chat`. A conta pode aparecer na lista do chat. A configuração fica em `data/hideout/radar.json` e a autorização é protegida pela DPAPI do usuário do Windows em `data/hideout/radar.dpapi`, fora da interface e do Git. Em outros sistemas a autorização dura só até fechar o servidor. **Esquecer conta** apaga os dados locais do radar. Para revogar o acesso também na Twitch, remova o aplicativo em [Conexões](https://www.twitch.tv/settings/connections).
+
+O radar não grava conversas ou nomes de espectadores. A comparação temporária de autores usa valores de hash em memória. Só termos reconhecidos e links de build permitidos entram nos avisos de chat. Não há envio a modelos de IA nem acesso ao Trade. **Texto recebido** soma bytes das respostas JSON e dos eventos antes do processamento. A compressão da conexão, cabeçalhos e requisições fazem o tráfego real variar. Para estimar a taxa, compare a diferença do contador em dois horários.
+
+Testes sem acesso à rede, em `calc/ui` — `py -3 -B -m unittest test_radar test_session_control`. Para testar o player sem reproduzir vídeo, rode `node modules/radar/check.mjs`. A versão estática pública exclui este módulo.

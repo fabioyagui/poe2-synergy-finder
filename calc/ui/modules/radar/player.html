@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Twitch · CC</title>
+<style>html,body,#video{margin:0;width:100%;height:100%;background:#080808}iframe{border:0;display:block}</style>
+<div id="video"></div>
+<script src="https://player.twitch.tv/js/embed/v1.js"></script>
+<script>
+'use strict';
+const channel = location.hash.slice(1);
+const automatic = location.search === '?auto';
+const origin = 'http://' + location.hostname + ':8790';
+const tell = (state, text = '') => parent.postMessage({ state, text }, origin);
+if (parent !== window && /^[a-z0-9_]{1,25}$/.test(channel) && window.Twitch?.Player?.CAPTIONS) {
+  const Player = Twitch.Player;
+  const player = new Player('video', {
+    channel, width: '100%', height: '100%', parent: [location.hostname], autoplay: automatic, muted: automatic,
+  });
+  player.addEventListener(Player.READY, () => { tell('ready'); player.enableCaptions(); });
+  player.addEventListener(Player.PLAYING, () => { tell('playing'); player.enableCaptions(); });
+  player.addEventListener(Player.PLAYBACK_BLOCKED, () => tell('blocked'));
+  player.addEventListener(Player.PAUSE, () => tell('paused'));
+  player.addEventListener(Player.OFFLINE, () => tell('offline'));
+  player.addEventListener(Player.ENDED, () => tell('offline'));
+  player.addEventListener(Player.CAPTIONS, text => {
+    if (typeof text === 'string' && text.trim()) tell('cc', text.slice(0, 350));
+  });
+} else tell('unavailable');
+</script>

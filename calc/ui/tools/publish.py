@@ -54,6 +54,8 @@ def main():
         source = UI / name
         for f in [source] if source.is_file() else sorted(source.rglob("*")):
             rel = f.relative_to(UI)
+            if rel.parts[:2] == ("modules", "radar"):  # a sessão Twitch pertence ao servidor local
+                continue
             art = "art" in rel.parts
             if not f.is_file() or rel.parts[:2] in (("modules", "ai"), ("modules", "trade"), ("modules", "exchange")) or ((art or "private" in rel.parts) and not args.with_game_art):
                 continue

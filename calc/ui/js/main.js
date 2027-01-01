@@ -712,6 +712,7 @@ addView(synergyView);
 const MODULES = ['dummy', 'craft', 'farm', 'ai'];
 // A oficina lê o jogo pelo servidor local do POE Trade. A versão pública não acessa o PC.
 if (['http://127.0.0.1:8790', 'http://localhost:8790'].includes(location.origin)) MODULES.push('trade');
+if (['http://127.0.0.1:8790', 'http://localhost:8790'].includes(location.origin)) MODULES.push('radar');
 for (const name of MODULES) {
   try { addView((await import(`../modules/${name}/index.js`)).default); } catch (e) { console.warn(`módulo ${name} fora:`, e); }
 }

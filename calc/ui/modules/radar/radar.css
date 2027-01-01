@@ -1,0 +1,61 @@
+.radar { margin: 0 auto; max-width: 1400px; padding: 26px clamp(14px, 3vw, 48px) 52px; }
+.radar h1, .radar h2, .radar h3 { font: 400 26px/1.2 var(--serif); color: var(--gold-hi); }
+.radar h1 { font-size: clamp(24px, 3vw, 34px); margin-top: 6px; }
+.radar h2 { font-size: 22px; margin-right: auto; }
+.radar h3 { font-size: 19px; overflow-wrap: anywhere; }
+.radar a { color: var(--gold); text-underline-offset: 3px; }
+.radar a:hover { color: var(--gold-hi); }
+.rd-head, .rd-row, .rd-code { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+.rd-head { justify-content: space-between; margin-bottom: 18px; }
+.rd-state { color: var(--muted); font-weight: 400; }
+.rd-state::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; margin-right: 8px; }
+.rd-state[data-on=true], .rd-channels [data-mode=poe] { color: var(--up); }
+.rd-warn, .rd-note, .rd-channels [data-mode=absent] { color: var(--warn); }
+.rd-warn:not(:empty) { padding: 12px; background: var(--warn-bg); margin-bottom: 12px; }
+.rd-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px,1fr)); border-block: 1px solid var(--line-strong); background: #18140f; }
+.rd-metrics div { display: grid; padding: 12px 16px; color: var(--muted); font-size: 14px; }
+.rd-metrics strong { color: var(--text); font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.rd-grid { display: grid; grid-template-columns: 1.4fr minmax(380px,1fr); align-items: start; gap: 18px; margin: 20px 0; }
+.rd-stack, .rd-panel, .rd-alert { display: grid; gap: 10px; min-width: 0; }
+.rd-stack { gap: 18px; }
+.rd-panel, .rd-setup, .rd-code { background: var(--panel); padding: 18px 22px; border: 1px solid var(--line); }
+.rd-setup, .rd-code { border-color: var(--line-strong); }
+.rd-setup summary { cursor: pointer; color: var(--gold-hi); font: 21px var(--serif); }
+.rd-setup ol { padding-left: 22px; }
+.rd-setup li { padding: 4px 0 4px 5px; }
+.rd-setup li::marker { color: var(--gold); }
+.rd-setup .rd-row { margin: 12px 0; }
+.rd-setup label { flex: 1 1 230px; display: flex; gap: 10px; align-items: center; }
+.rd-setup input { flex: 1; width: 100%; }
+.rd-code strong { color: var(--gold-hi); font: 26px var(--mono); letter-spacing: 3px; }
+.rd-code p { width: 100%; }
+.rd-channels { display: grid; gap: 6px; margin-bottom: 6px; }
+.rd-channels > div { display: grid; grid-template-columns: 22px minmax(0,1fr) 144px; align-items: center; gap: 8px; }
+.rd-channels > div > span:first-child, .rd-alert time { color: var(--muted); font: 13px var(--mono); }
+.rd-channels input { padding: 4px 10px; }
+.rd-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rd-option input { accent-color: var(--gold); width: 16px; height: 16px; }
+.rd-buttons { border-top: 1px solid var(--line); padding-top: 14px; }
+.rd-feed { max-height: 70vh; overflow: auto; overflow-wrap: anywhere; }
+.rd-empty { padding: 32px 10%; text-align: center; border-top: 1px solid var(--line); }
+.rd-empty strong { display: block; margin-bottom: 6px; color: var(--gold); font-weight: 400; }
+.rd-alert { padding: 16px 0; border-top: 1px solid var(--line-strong); }
+@media (min-width: 761px) { .topbar:has([data-view=radar]), .views:has([data-view=radar]) { flex-wrap: wrap; } }
+@media (max-width: 880px) { .rd-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) {
+  .rd-panel, .rd-setup { padding: 14px; }
+  .rd-channels > div { grid-template-columns: 16px minmax(0, 1fr) 90px; }
+  .rd-channels .hint { font-size: 13px; }
+  .rd-setup label { flex-direction: column; align-items: stretch; }
+}
+.rd-video { overflow-x: auto; max-width: 100%; }
+.rd-video:empty { display: none; }
+.rd-video iframe { width: 100%; min-width: 400px; min-height: 300px; aspect-ratio: 16/9; display: block; border: none; }
+.radar select { max-width: 100%; }
+.rd-stack, .rd-panel { grid-template-columns: minmax(0, 1fr); }
+
+.rd-hours { display: block; color: var(--muted); font: 12px/1.4 var(--mono); }
+.rd-market { border-left: 3px solid var(--gold); padding-left: 14px; }
+.rd-mods { gap: 6px; }
+.rd-mods span { background: #201c13; border: 1px solid var(--line-strong); color: var(--gold-hi); padding: 4px 8px; }
+.rd-mods strong { font-weight: 400; color: var(--text); }

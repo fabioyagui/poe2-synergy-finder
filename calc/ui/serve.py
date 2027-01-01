@@ -88,6 +88,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self.answer(squire()) if self.own_page() else self.send_error(403)
 
     def do_POST(self):
+        if self.path == "/local/radar":
+            from modules.radar import service
+            return service.handle(self)
         if self.path.startswith("/local/central/"):
             import session_control
             return session_control.handle(self)
@@ -111,6 +114,9 @@ if __name__ == "__main__":
         http.server.ThreadingHTTPServer.allow_reuse_address = False
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Handler, directory=str(here)))
     server.silent_launcher = "--central" in sys.argv[2:]
+    if port == 8790 and (here.parents[1] / "data/hideout/radar.dpapi").is_file():
+        from modules.radar.service import radar
+        radar.start(auto=True)
     print(f"http://127.0.0.1:{port}/  (Ctrl+C encerra)")
     try:
         server.serve_forever()
