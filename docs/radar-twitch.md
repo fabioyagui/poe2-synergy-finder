@@ -5,7 +5,7 @@ Acesse [Radar no PC](http://localhost:8790/#radar). O serviço trabalha enquanto
 ## Primeira conexão
 
 1. Na raiz do projeto, instale a dependência de chat com o Python do servidor. Use `py -3 -m pip install --only-binary=:all: --no-deps --target data/hideout/radar-libs "websockets>=15,<17"`. Sem ela, o painel indica que há apenas títulos. Abra o Hideout atualizado.
-2. Confira os canais na aba Radar. Aceita entre 1 e 15 nomes ou links de canais, sem duplicatas. Marque **Mostrar avisos do Windows** e use **Testar aviso**. O Windows pode silenciar banners em jogos ou no modo Não Perturbe.
+2. Confira os canais na aba Radar. Aceita entre 1 e 17 nomes ou links de canais, sem duplicatas. Marque **Mostrar avisos do Windows** e use **Testar aviso**. O Windows pode silenciar banners em jogos ou no modo Não Perturbe.
 3. Na [Twitch](https://dev.twitch.tv/console/apps/create), ative a autenticação em duas etapas se solicitado e registre seu aplicativo como **Público**, com nome único. Use `http://localhost` se o formulário pedir redirecionamento. Consulte o [guia de cadastro](https://dev.twitch.tv/docs/authentication/register-app/).
 4. Em **Gerir**, copie o **Client ID** público. Cole no Hideout e clique em **Gerar código**. No celular ou no PC, entre em [twitch.tv/activate](https://www.twitch.tv/activate) e use o código temporário da tela. Confira o nome do aplicativo e a permissão antes de aprovar. Não forneça senha ou segredo ao Hideout.
 5. A primeira autorização inicia o radar. Para trocar canais ou desativar a leitura de chat, clique em **Aplicar mudanças**. O modo econômico usa só títulos de lives e clipes. Os contadores recomeçam a cada ativação.
@@ -29,7 +29,7 @@ O cálculo procura uma faixa de meia hora que reúna pelo menos 75% dos inícios
 
 ## Quando chega um aviso
 
-- O servidor verifica até 15 canais em conjunto a cada 30 segundos. Só processa lives da categoria Path of Exile 2. Títulos com sinais de teste, descoberta, combinação de habilidades ou rendimento podem gerar um alerta já na primeira leitura.
+- O servidor verifica até 17 canais em conjunto a cada 30 segundos. Só processa lives da categoria Path of Exile 2. Títulos com sinais de teste, descoberta, combinação de habilidades ou rendimento podem gerar um alerta já na primeira leitura.
 - Enquanto há lives de PoE 2, um único [WebSocket EventSub](https://dev.twitch.tv/docs/eventsub/reference/chat) recebe o chat. O streamer ou um moderador pode gerar um alerta direto. Para sinais gerais de outros participantes, o filtro exige dois autores distintos no mesmo canal em até 120 segundos e um assunto reconhecido, como a mesma gema ou mecânica.
 - **Procura** e **Compra relatada** têm prioridade nos avisos, sobretudo para joias. Uma pessoa que mencione intenção ou compra com um item e mod reconhecidos, ou dois mods juntos, pode gerar uma **pista** imediata. A indicação de canal identifica onde apareceu a mensagem. Qualquer espectador pode estar falando da própria build. Uma pista não confirma que o streamer comprou. O filtro do painel restringe a lista visível sem desativar os demais alertas.
 - O detector usa expressões em inglês e português, o catálogo local de bases e únicos quando disponível e até cinco mods por alerta. Exemplo de teste — `WTB sapphire 12% increased critical damage bonus and 5% cast speed for Spark 3.5 div`. O preço é apenas o valor citado. Anúncios de venda explícitos são descartados pela triagem de compra.
@@ -48,7 +48,7 @@ O evento `Twitch.Player.CAPTIONS` só aparece quando a transmissão fornece CC n
 
 1. No Chrome do PC, com o Radar ligado, deixe uma transmissão de PoE 2 tocando. Se necessário, aperte **Play**. Clique em **Legendas com IA** (**AI captions**) abaixo do vídeo.
 2. Na confirmação do Chrome, escolha **esta aba** com áudio. Em inglês, deixe **Also allow tab audio** ligado e clique em **Allow**. O Hideout verifica a [identificação da aba](https://developer.chrome.com/docs/web-platform/capture-handle) e exige saída local silenciosa. Não selecione outra aba, janela ou a tela inteira.
-3. Aguarde a fala em inglês e a tradução para português. **Ainda sem CC** descreve apenas as legendas nativas da Twitch. Confira o indicador **Voz com IA** e o canal abaixo do player. Se aparecer **Sem sinal de áudio**, confira se a live está tocando e se o player não foi silenciado manualmente.
+3. O Radar usa o idioma declarado pela live. Em português, mostra a fala original. Nos demais canais, reconhece inglês e exibe também a tradução para português. **Ainda sem CC** descreve apenas as legendas nativas da Twitch. Confira o indicador **Voz com IA** e o canal abaixo do player. Se aparecer **Sem sinal de áudio**, confira se a live está tocando e se o player não foi silenciado manualmente.
 4. Para outra transmissão de PoE 2, escolha o canal em **Outra live em janela separada** e repita a autorização na nova janela. Cada janela acompanha uma live. O servidor admite até três canais diferentes e exibe os nomes em uso. As outras lives continuam cobertas pelo monitor de texto.
 5. Use **Parar IA** para desligar a captura e restaurar o som anterior do player. **Fechar player** também interrompe o vídeo. O vídeo automático segue a ordem da lista. Autorizar o áudio é uma ação separada por aba. Após recarregar, trocar de canal ou encerrar a captura, autorize novamente. Uma pausa de até 12 segundos no mesmo player descarta o áudio e permite retomar sem outra confirmação. Uma pausa longa encerra a sessão.
 
@@ -56,7 +56,7 @@ O [compartilhamento do Chrome](https://developer.chrome.com/docs/web-platform/sc
 
 Cada aba entrega ao servidor local blocos de seis segundos, com meio segundo de sobreposição, em mono a 16 kHz. Um único Whisper Base na CPU atende os canais em sequência. Se houver atraso, a aba mantém só o próximo bloco mais recente. O atraso inclui a transmissão, a coleta e a fila de processamento. Três vídeos de 2 Mb/s cada usariam juntos cerca de 2,7 GB por hora. A qualidade escolhida na Twitch muda esse valor.
 
-A triagem de joias, mods, compras, builds e farm usa a fala em inglês. Confira nomes e valores no original e na live, pois a IA pode confundir termos ou falas de terceiros. O alerta usa a fonte **Voz · IA**. Para escolher o que vai ao ntfy, abra **Alertas no celular → Fontes**. O alerta leva o resumo do indício, sem a gravação ou a transcrição.
+A triagem de joias, mods, compras, builds e farm usa a fala original em português ou inglês. Confira nomes e valores no original e na live, pois a IA pode confundir termos ou falas de terceiros. O alerta usa a fonte **Voz · IA**. Para escolher o que vai ao ntfy, abra **Alertas no celular → Fontes**. O alerta leva o resumo do indício, sem a gravação ou a transcrição.
 
 ### Instalação em outro PC
 
@@ -68,7 +68,7 @@ py -3 -c "from faster_whisper import WhisperModel; WhisperModel('base', device='
 py -3 -m pip install --no-deps --target data/hideout/radar-ai/libs "sentencepiece==0.2.3"
 ```
 
-Para traduzir, baixe o [pacote inglês para português brasileiro do Argos](https://argos-net.com/v1/translate-en_pb-1_9.argosmodel) do [índice de modelos](https://github.com/argosopentech/argospm-index). Abra como ZIP e copie `sentencepiece.model` e a pasta `model` de `translate-en_pb-1_9` para `data/hideout/radar-ai/en_pb/`. Confira se existe `data/hideout/radar-ai/en_pb/model/model.bin`. Sem esse pacote, o painel exibe só o inglês. Reinicie o servidor para aplicar a instalação. Os modelos e as dependências locais ficam fora do Git.
+Para traduzir, baixe o [pacote inglês para português brasileiro do Argos](https://argos-net.com/v1/translate-en_pb-1_9.argosmodel) do [índice de modelos](https://github.com/argosopentech/argospm-index). Abra como ZIP e copie `sentencepiece.model` e a pasta `model` de `translate-en_pb-1_9` para `data/hideout/radar-ai/en_pb/`. Confira se existe `data/hideout/radar-ai/en_pb/model/model.bin`. Sem esse pacote, o painel exibe apenas a fala original. Reinicie o servidor para aplicar a instalação. Os modelos e as dependências locais ficam fora do Git.
 
 ## Privacidade e consumo
 

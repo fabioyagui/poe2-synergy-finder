@@ -10,8 +10,9 @@ from .market import catalog, purchase
 
 DEFAULTS = ["empyriangaming", "xthefarmerx", "guythatdies", "ds_lily", "josiahyeeet",
             "beltonpoe", "fubgun", "spicysushi_poe", "captainlance9", "jungroan",
-            "goratha", "palsteron", "ghazzytv", "zizaran", "crouching_tuna"]
-MAX_CHANNELS = 15
+            "goratha", "palsteron", "ghazzytv", "zizaran", "crouching_tuna",
+            "carn_", "malakatv"]
+MAX_CHANNELS = 17
 GAME = "1702520304"  # Path of Exile 2
 DAY = 86400
 LINK = re.compile(r"(?<![\w./@-])(?:https?://)?(?:www\.)?"

@@ -27,7 +27,8 @@ class Signals(unittest.TestCase):
         self.d = Detector()
 
     def test_channels(self):
-        self.assertEqual(len(set(channels(DEFAULTS))), 15)
+        self.assertEqual(len(set(channels(DEFAULTS))), 17)
+        self.assertEqual(DEFAULTS[-2:], ["carn_", "malakatv"])
         self.assertIn("xthefarmerx", DEFAULTS)
         self.assertIn("empyriangaming", DEFAULTS)
         self.assertTrue({"ds_lily", "guythatdies"} <= set(DEFAULTS))
@@ -154,6 +155,13 @@ class Events(unittest.IsolatedAsyncioTestCase):
         self.t.by_id = {str(i): name for i, name in enumerate(DEFAULTS)}
         self.t.uid = "reader"
 
+    async def test_language_by_live(self):
+        self.t.get = AsyncMock(return_value=[
+            {"user_id": "15", "game_id": GAME, "title": "stream", "id": "a", "language": "en"},
+            {"user_id": "16", "game_id": GAME, "title": "stream", "id": "b", "language": "pt"}])
+        await self.t.streams()
+        self.assertEqual(self.r.state["languages"], {"carn_": "en", "malakatv": "pt"})
+
     async def test_stream_filter_and_switch(self):
         self.t.get = AsyncMock(side_effect=[
             [{"user_id": "0", "game_id": GAME, "title": "Testing new Spark build", "id": "a"},
@@ -166,7 +174,7 @@ class Events(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.t.live)
         self.assertEqual(self.r.state["messages"], 0)
 
-    async def test_fifteen_chats_handoff_and_close(self):
+    async def test_seventeen_chats_handoff_and_close(self):
         self.t.live = {i: {"id": "stream-" + i} for i in self.t.by_id}
         self.t.last = time.monotonic()
         self.t.authenticated = AsyncMock(return_value={"data": [{"id": "event-id"}]})
@@ -183,7 +191,7 @@ class Events(unittest.IsolatedAsyncioTestCase):
             await self.t.session()
         self.assertEqual(len(self.r.alerts), 1)
         self.assertEqual(self.r.state["messages"], 2)
-        self.assertEqual(self.t.authenticated.await_count, 15)
+        self.assertEqual(self.t.authenticated.await_count, 17)
         self.assertEqual(self.t.moments.qsize(), 1)
         a.close.assert_awaited_once()
         b.close.assert_awaited_once()
@@ -378,6 +386,27 @@ class Voice(unittest.TestCase):
     def voice(self, i=0, session=None):
         return self.speech.transcribe(self.r, DEFAULTS[i], session or self.session, self.pcm)
 
+    def test_portuguese_alert_and_language_switch(self):
+        name = DEFAULTS[0]
+        line = "nova estratégia de farm em Breach"
+        self.run.update(languages={name: "pt"})
+        with patch.object(self.speech.engine, "recognize", side_effect=[
+                {"state": "speech", "pt": line}, {"state": "speech", "en": "new build"}]) as decode:
+            self.voice()
+            decode.assert_called_with(self.pcm, "pt")
+            self.assertEqual(self.run.loop.call_soon_threadsafe.call_args.args[2], line)
+            self.run.update(languages={name: "en"})
+            self.voice()
+            decode.assert_called_with(self.pcm, "en")
+            self.assertEqual(self.run.loop.call_soon_threadsafe.call_args.args[2], "new build")
+
+    def test_exclude_all_seventeen_and_sources(self):
+        from modules.radar.mobile import checked, TYPES, SOURCES
+        choices = [*TYPES, *SOURCES, *("@" + n for n in DEFAULTS)]
+        self.assertEqual(checked(choices), sorted(choices))
+        with self.assertRaises(ValueError):
+            checked(choices + ["@extra"])
+
     def test_channel_isolation_and_ownership(self):
         with patch.object(self.speech.engine, "recognize", side_effect=[
                 {"state": "speech", "en": "buying sapphire", "pt": "comprando safira"},
@@ -407,7 +436,7 @@ class Voice(unittest.TestCase):
                 self.assertEqual(self.speech.transcribe(self.r, DEFAULTS[1], self.session, raw)["state"], "invalid")
 
     def test_discard_if_stream_changes(self):
-        def replaced(_):
+        def replaced(_, language):
             self.run.stream_ids[DEFAULTS[0]] = "replacement"
             return {"state": "speech", "en": "New Spark build"}
         with patch.object(self.speech.engine, "recognize", side_effect=replaced):

@@ -167,7 +167,8 @@ class Twitch:
             if self.titles.get(i) != title:
                 self.run.signal(self.by_id[i], "title", title)
         self.titles = {i: row["title"] for i, row in self.live.items()}
-        self.run.update(status="live", error="", checked=int(time.time()), online={
+        languages = {self.by_id[i]: row.get("language") for i, row in self.live.items()}
+        self.run.update(status="live", error="", checked=int(time.time()), languages=languages, online={
             self.by_id[i]: "poe" if i in self.live else "other" for i in online})
         self.events.set()
 

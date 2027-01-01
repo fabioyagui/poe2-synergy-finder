@@ -8,6 +8,7 @@ import threading
 import time
 
 from . import desktop
+from .signals import MAX_CHANNELS
 
 TYPES = {"jewel", "seeking", "bought", "build", "strategy"}
 SOURCES = {"tip": "Pista do chat", "chat": "Duas pessoas no chat", "team": "Canal ou moderação",
@@ -20,7 +21,7 @@ REPLAY = re.compile(r"https://(?:www\.twitch\.tv/videos/\d+\?t=\d+h\d+m\d+s|clip
 
 
 def checked(exclude):
-    if (not isinstance(exclude, list) or len(exclude) > 27 or
+    if (not isinstance(exclude, list) or len(exclude) > len(TYPES) + len(SOURCES) + MAX_CHANNELS or
             not all(isinstance(x, str) and (x in TYPES or x in SOURCES or
                     (x.startswith("@") and CHANNEL.fullmatch(x[1:]))) for x in exclude)):
         raise ValueError("filters")

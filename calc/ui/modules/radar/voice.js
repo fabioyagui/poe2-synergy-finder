@@ -11,7 +11,7 @@ export function voicePanel(t, player, valid) {
   const end = h('button', { type: 'button', hidden: true, onclick: () => stop() }, t('Parar IA'));
   const status = h('span', { class: 'hint', role: 'status' });
   const view = h('div', { class: 'rd-transcript', 'aria-live': 'polite' });
-  const help = h('p', { class: 'hint' }, t('No Chrome, compartilhe esta aba com áudio. Só a voz em inglês é analisada no PC. Sem microfone ou gravação.'));
+  const help = h('p', { class: 'hint' }, t('No Chrome, compartilhe esta aba com áudio. A IA local reconhece inglês e português. Sem microfone ou gravação.'));
   const el = h('div', { class: 'rd-voice', hidden: true },
     h('div', { class: 'rd-row' }, start, end, status), help, view);
   const messages = {
@@ -29,6 +29,7 @@ export function voicePanel(t, player, valid) {
     error: 'Falha na transcrição local. Tente novamente.',
     speech: 'IA local · inglês para português',
     english: 'IA local · somente inglês',
+    portuguese: 'IA local · português',
   };
   function tell(key) { status.textContent = key ? t(messages[key] || messages.error) : ''; }
   function changed() {
@@ -72,11 +73,14 @@ export function voicePanel(t, player, valid) {
       const r = await res.json();
       if (current !== active || active.pause) return;
       if (!['speech', 'quiet', 'silent', 'busy'].includes(r.state)) { stop(r.state || 'error'); return; }
-      tell(r.state === 'speech' && !r.pt ? 'english' : r.state);
       if (r.state === 'speech') {
+        tell(!r.en ? 'portuguese' : r.pt ? 'speech' : 'english');
         status.textContent += ' · ' + active.name;
-        fill(view, h('strong', {}, r.pt || r.en), r.pt && h('p', { class: 'hint' }, r.en));
-      } else if (r.state !== 'busy') view.replaceChildren();
+        fill(view, h('strong', {}, r.pt || r.en), r.pt && r.en && h('p', { class: 'hint' }, r.en));
+      } else {
+        tell(r.state);
+        if (r.state !== 'busy') view.replaceChildren();
+      }
     } catch {
       if (current === active) stop('error');
     } finally {
