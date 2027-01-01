@@ -3,6 +3,7 @@ import { h, fill, num, signed } from '../../js/dom.js';
 import { lang } from '../../js/i18n.js';
 import { HERE, COINS, load, store, style } from './common.js';
 import { steps, routes, simulate, equivalent, quote, fxQuote } from './ange-flip-math.js';
+import { currencyNames, historicalRows, filterExamples, manualReason } from './ange-flip-examples.js';
 
 const tr = (pt, en) => lang === 'en' ? en : pt;
 const units = ['chaos', 'div', 'ex'], bases = Object.values(COINS);
@@ -12,7 +13,9 @@ const small = (...content) => h('small', {}, content);
 const button = (label, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, label);
 const field = (label, control) => h('label', {}, label, control);
 const amount = (value, unit, sign = false) => (sign ? signed(value, true) : num(value, true)) + ' ' + unit;
-const coin = (value, onchange) => h('select', { onchange }, units.map(u => h('option', { value: u, selected: value === u }, COINS[u].split(' ')[0])));
+const pairUnits = [...units, 'ann']; // Annulment só existe no simulador manual.
+const coin = (value, onchange, choices = pairUnits) => h('select', { onchange },
+  choices.map(u => h('option', { value: u, selected: value === u }, currencyNames[u])));
 const isPair = (a, b) => a && b && ['name', 'from', 'to'].every(k => a[k] === b[k]);
 const note = (text) => h('p', { class: 'af-note' }, text);
 const rate = (from, to, q) => q == null ? '—' : q >= 1 ? '1 ' + to + ' = ' + amount(q, from) : '1 ' + from + ' = ' + amount(1 / q, to);
@@ -20,7 +23,7 @@ const age = n => n < 60 ? n + ' s' : Math.floor(n / 60) + ' min ' + n % 60 + ' s
 const stockLabel = status => ({ ok: tr('Lote coberto', 'Stock seen'), short: tr('Estoque insuficiente', 'Low stock'), unknown: tr('Confira o estoque', 'Check stock') }[status]);
 const defaults = { name: 'Orb of Annulment', from: 'chaos', to: 'div', unit: 'chaos', min: 0, quantity: 1 };
 let prefs = { ...defaults, ...load('ange-flip', {}) };
-if (![prefs.from, prefs.to, prefs.unit].every(u => units.includes(u)) || prefs.from === prefs.to) prefs = { ...defaults };
+if (![prefs.from, prefs.to].every(u => pairUnits.includes(u)) || !units.includes(prefs.unit) || prefs.from === prefs.to) prefs = { ...defaults };
 
 let host, data, icons = {}, catalog = [], started, pending = false, error = '', request = 0;
 const ui = {};
@@ -66,7 +69,84 @@ function choose({ name = prefs.name, from = prefs.from, to = prefs.to }) {
   saved(); render();
 }
 
-function build() {
+const manualHint = route => ({
+  currency: tr('O leitor não compara Orb of Annulment. Confira a cotação na Ange.', 'The reader does not compare Orb of Annulment. Check the price at Ange.'),
+  level: tr('O leitor agrupa níveis. Confira o nível nas duas ordens.', 'The reader groups levels. Check the level on both orders.'),
+  catalog: tr('Item fora do catálogo do leitor. Confira os dois pares na Ange.', 'Item outside the reader catalog. Check both pairs at Ange.')
+}[manualReason(route, catalog)]);
+
+function referenceList(info, rows) {
+  const search = h('input', { id: 'af-example-search', type: 'search', autocomplete: 'off',
+    placeholder: tr('Item ou canal', 'Item or channel'), oninput: update });
+  const select = (id, entries) => h('select', { id: 'af-example-' + id, onchange: update },
+    entries.map(([value, text]) => h('option', { value }, text)));
+  const currencies = key => [['', tr('Todas', 'All')], ...Array.from(new Set(rows.map(r => r[key])), k => [k, currencyNames[k]])];
+  const from = select('from', currencies('from')), to = select('to', currencies('to'));
+  const sort = select('sort', [['desc', tr('Maior volume', 'Highest volume')], ['asc', tr('Menor volume', 'Lowest volume')], ['name', tr('Nome do item', 'Item name')]]);
+  const count = h('output', { class: 'af-example-count', 'aria-live': 'polite' });
+  const empty = note(tr('Nenhuma rota. Limpe os filtros para ver a lista completa.', 'No matches. Clear the filters to see all routes.'));
+  const list = h('div', { class: 'af-example-list', tabIndex: 0, role: 'region', 'aria-labelledby': 'af-example-title' });
+  const reset = button(tr('Limpar', 'Clear'), () => {
+    search.value = from.value = to.value = ''; sort.value = 'desc'; update();
+  }, 'af-example-clear');
+  const date = value => new Date(value).toLocaleDateString(lang === 'en' ? 'en-US' : 'pt-BR', { timeZone: 'UTC' });
+  const last = info.snapshots?.last || info.times?.at(-1);
+  const stamped = Number.isFinite(Date.parse(last));
+  const link = (href, label, cls = '') => h('a', { href, class: cls, target: '_blank', rel: 'noopener noreferrer' }, label);
+  const currency = code => h('span', { class: 'af-example-coin' }, icon(code === 'ann' ? 'Orb of Annulment' : COINS[code]), currencyNames[code]);
+  const bars = series => {
+    if (series.length !== 7 || !series.every(v => Number.isFinite(v) && v >= 0) || !(info.times?.length >= 7)) return null;
+    const peak = Math.max(...series) || 1;
+    const title = info.times.slice(-7).map((d, i) => date(d) + ' · ' + num(series[i], true) + ' div').join('\n');
+    return h('span', { class: 'af-example-bars', title, 'aria-label': title, role: 'img' },
+      series.map(v => h('i', { style: 'height:' + (100 * v / peak) + '%' })));
+  };
+  const nodes = new Map(rows.map(r => {
+    const { name, author, from, to, seconds, extra, volume } = r;
+    const hint = manualHint(r);
+    const stamp = seconds == null ? tr('Descrição', 'Description') : Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    const pick = button([item(name), box('example-pair', currency(from), '→', currency(to)),
+      box('example-volume', stamped && volume != null ? [bars(r.series), num(volume, true) + ' div'] : '—')],
+      () => choose(r), 'af-example-pick');
+    pick.title = hint || tr('Preencher item e moedas', 'Fill item and currencies');
+    const evidence = h('details', { class: 'af-example-evidence' },
+      h('summary', { title: hint }, hint ? tr('Conferência manual', 'Manual check') : tr(...r.evidence)),
+      h('p', {}, manualReason(r, catalog) === 'catalog' ? [hint, ' ', tr(...r.evidence), ' · '] : null,
+        tr(...r.note), extra ? [' ', link(extra.href, tr(...extra.label))] : null));
+    const node = h('div', { class: 'af-example-row', dataset: { name, from, to, author, volume: volume ?? '' } },
+      pick, evidence, link(r.href, author + ' · ' + stamp, 'af-example-source'));
+    if (hint) node.classList.add('af-example-manual');
+    return [r, node];
+  }));
+  ui.highlight = () => {
+    for (const [row, node] of nodes) {
+      const picked = ui.name.value === row.name && isPair(row, prefs);
+      node.classList.toggle('af-picked', picked);
+      node.firstElementChild.setAttribute('aria-pressed', String(picked));
+    }
+  };
+  function update() {
+    const shown = filterExamples(rows, { search: search.value, from: from.value, to: to.value, sort: sort.value });
+    for (const [row, node] of nodes) node.hidden = !shown.includes(row);
+    fill(list, shown.map(row => nodes.get(row)), rows.filter(row => nodes.get(row).hidden).map(row => nodes.get(row)), empty);
+    list.scrollTop = 0;
+    empty.hidden = !!shown.length;
+    const total = stamped && shown.length && shown.every(r => r.volume != null)
+      ? ' · ' + num(shown.reduce((v, r) => v + r.volume, 0), true) + ' div' : '';
+    count.textContent = shown.length + tr(' de ', ' of ') + rows.length + tr(' rotas', ' routes') + total;
+  }
+  update();
+  return h('section', { class: 'af-examples', 'aria-labelledby': 'af-example-title' },
+    box('example-tools', h('h3', { id: 'af-example-title' }, tr('Rotas históricas', 'Historical routes')),
+      field(tr('Buscar', 'Search'), search), field(tr('Comprar com', 'Pay with'), from), field(tr('Vender por', 'Sell for'), to),
+      field(tr('Ordenar por', 'Sort by'), sort), reset),
+    box('example-stats', count, stamped ? small([info.source, info.league, date(last) + ' ' + new Date(last).toISOString().slice(11, 16) + ' UTC',
+      tr('Volume diário em todos os pares · 7 dias em escala própria por item', 'Daily volume across all pairs · 7 days scaled per item')].filter(Boolean).join(' · ')) : null),
+    list, small(tr('Clique no item para preencher os campos. Há simulações e vendas parciais. Volume não garante lucro nem liquidez. Confira o lote, o câmbio de volta e o ouro.',
+      'Click an item to fill the fields. Some examples are simulations or partial sales. Volume does not guarantee profit or liquidity. Check the lot, return rate and gold.')));
+}
+
+function build(info, rows) {
   ui.name = h('input', { list: 'af-catalog', type: 'search', value: prefs.name, autocomplete: 'off',
     onfocus: e => e.target.select(), oninput: e => {
       const name = catalog.find(n => n.toLowerCase() === e.target.value.trim().toLowerCase());
@@ -74,13 +154,15 @@ function build() {
     } });
   ui.from = coin(prefs.from, e => choose({ from: e.target.value, to: e.target.value === prefs.to ? prefs.from : prefs.to }));
   ui.to = coin(prefs.to, e => choose({ to: e.target.value, from: e.target.value === prefs.from ? prefs.to : prefs.from }));
-  ui.unit = coin(prefs.unit, e => { prefs.unit = e.target.value; saved(); render(); });
+  ui.unit = coin(prefs.unit, e => { prefs.unit = e.target.value; saved(); render(); }, units);
   const numeric = (name, min, step) => h('input', { type: 'number', min, step, name, value: prefs[name],
     oninput: e => { if (e.target.value && e.target.validity.valid) { prefs[name] = number(e.target); saved(); } render(); },
     onblur: e => { e.target.value = prefs[name]; render(); } });
   ui.qty = numeric('quantity', 1, 1);
   ui.min = numeric('min', 0, 'any');
-  ui.start = button('', () => sync({ on: true, lang, flipTarget: target() }), 'af-guide');
+  ui.start = button('', () => {
+    if (!ui.start.disabled && !manualReason(prefs, catalog)) sync({ on: true, lang, flipTarget: target() });
+  }, 'af-guide');
   ui.end = button(tr('Voltar à extração', 'Back to extraction'), () => sync({ flipTarget: null }));
   ui.stop = button(tr('Desligar leitor', 'Stop reader'), () => sync({ on: false }));
   ui.status = box('status');
@@ -107,7 +189,7 @@ function build() {
       field(tr('Equivalente em', 'Equivalent in'), ui.unit),
       field(tr('Lucro mínimo', 'Minimum profit'), ui.min)),
       box('quick', small(tr('Por volume na categoria', 'By volume in category')), examples)),
-    ui.path, ui.result,
+    referenceList(info, rows), ui.path, ui.result,
     box('section', h('h3', {}, tr('Cotações diretas da Ange', 'Direct Ange quotes')), ui.markets),
     h('details', { class: 'af-manual' }, h('summary', {}, tr('Simular com preços digitados', 'Try manual prices')),
       box('inputs', ui.manual.map((input, k) => field(ui.labels[k], input)), ui.what),
@@ -141,7 +223,9 @@ function render() {
   const options = { now: Date.now() / 1000, ttl: 300, quantity };
   const active = data?.on && data.flipTarget;
   const same = isPair(active, prefs);
-  const known = ui.name.value === name && catalog.includes(name);
+  const hint = ui.name.value === name && name ? manualHint(prefs) : '';
+  const known = ui.name.value === name && !!name && !hint;
+  ui.highlight();
   ui.start.disabled = !known || !canRead() || !!same || pending;
   ui.start.textContent = same ? tr('Guia ativo', 'Guide active') : active ? tr('Atualizar guia', 'Update guide') : tr('Guiar na Ange', 'Guide in Ange');
   ui.end.hidden = !active;
@@ -154,7 +238,7 @@ function render() {
   const all = valid() ? routes(flip, options) : [];
   const match = all.find(r => isPair(r, prefs));
   const titles = [tr('Compra', 'Buy'), tr('Venda', 'Sell'), tr('Câmbio de volta', 'Return exchange')];
-  const plan = steps(flip, prefs, options);
+  const plan = known ? steps(flip, prefs, options) : [];
   const next = plan.findIndex(p => !p.q);
   fill(ui.path, known ? plan.map(({ want, have, q }, k) => {
     const price = !q ? tr('Medir na Ange', 'Read in Ange') : k === 2 ? rate(from, to, q.price) : amount(q.price, k ? to : from) + tr(' por item', ' each');
@@ -166,7 +250,8 @@ function render() {
       box('side', h('b', {}, 'I WANT'), item(want)), box('side', h('b', {}, 'I HAVE'), item(have)),
       h('strong', {}, price), small(stock));
   }) : null);
-  if (!valid() || !known) fill(ui.result, !valid() ? tr('Informe um lote inteiro positivo e um lucro mínimo válido.', 'Enter a valid quantity and profit target.') :
+  if (hint) fill(ui.result, h('b', {}, tr('Conferência manual', 'Manual check')), hint);
+  else if (!valid() || !known) fill(ui.result, !valid() ? tr('Informe um lote inteiro positivo e um lucro mínimo válido.', 'Enter a valid quantity and profit target.') :
     tr('Escolha um item da lista para ver as cotações.', 'Select a listed item to see live quotes.'));
   else if (!match) fill(ui.result, h('b', {}, (3 - plan.filter(p => !p.q).length) + '/3 · ' + tr('Preços válidos', 'Valid quotes')),
     tr('Falta medir ou reconferir', 'Read or recheck') + ' · ' + titles.filter((_, k) => !plan[k].q).join(' + '));
@@ -216,8 +301,9 @@ async function start() {
   ui.catalog = (info.items || []).filter(i => !('count' in i) && !excluded.has(i.name) && !/\(Level /i.test(i.name))
     .sort((a, b) => (b.vol?.at(-1) || 0) - (a.vol?.at(-1) || 0));
   catalog = ui.catalog.map(i => i.name).sort();
-  if (!catalog.includes(prefs.name)) prefs.name = catalog[0] || '';
-  build();
+  const rows = historicalRows(info);
+  if (!catalog.includes(prefs.name) && !rows.some(row => row.name === prefs.name)) prefs.name = catalog[0] || '';
+  build(info, rows);
   if (local) setInterval(() => { if (host.offsetParent && !document.hidden) sync(); }, 3000);
 }
 

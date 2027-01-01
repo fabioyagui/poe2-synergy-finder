@@ -1,6 +1,6 @@
 // node calc/ui/modules/farm/extraction.check.mjs
 import assert from 'node:assert/strict';
-import { bulkTargets, bulkSearch } from './extraction-combos.js';
+import { bulkTargets, bulkSearch, targetKey } from './extraction-combos.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, priceGroups, restoreChoice, listingDiv, settlement, augmentLines } from './extraction-combos.js';
 
@@ -42,6 +42,20 @@ const settings = { rate: 318.9, cost: 3.2, margin: 20, only: false };
   const bid = { amount: '5', unit: 'div' };
   const find = (opts, b = bid) => bulkSearch(bulkTargets(list, catalog(list), n => quotes[n] / 20, opts, 'singles'), opts, b);
   const batch = find(config);
+  const skipB = new Set([targetKey(['B'])]);
+  const justA = bulkSearch(batch.eligible, config, bid, skipB);
+  assert.equal(justA.used.length, 1);
+  assert.equal(justA.eligible.length, 2);
+  assert.deepEqual(justA.query.stats[0].filters.map(f => f.id), ['rune.stat_10']);
+  assert.equal(justA.max, batch.max);
+  assert.ok(bulkSearch(batch.eligible, config, null, skipB).max > batch.max);
+  const none = bulkSearch(batch.eligible, config, bid, new Set(batch.eligible.map(row => targetKey(row.names))));
+  assert.equal(none.query, null);
+  assert.equal(none.eligible.length, 2);
+  assert.deepEqual(none.used, []);
+  assert.equal(targetKey(['A', 'B']), targetKey(['B', 'A']));
+  assert.notEqual(targetKey(['A', 'A']), targetKey(['A']));
+  assert.equal(bulkSearch(batch.eligible, config, bid, new Set([targetKey(['A', 'B'])])).used.length, 2);
   assert.deepEqual(batch.used.map(r => r.names[0]), ['A', 'B']);
   assert.equal(batch.query.stats[0].filters.length, 2);
   assert.equal(batch.query.stats[0].value.min, 1);

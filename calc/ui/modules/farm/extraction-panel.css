@@ -17,7 +17,18 @@
 .ax-bulk summary { cursor: pointer; color: var(--gold-hi); font-size: 15px; }
 .ax-bulk details[open] { width: 100%; }
 .ax-bulk-items { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,312px),1fr)); gap: 5px 18px; margin: 10px 0; }
-.ax-bulk-items > div { display: grid; align-items: center; grid-template-columns: 22px minmax(0,1fr) auto; gap: 8px; font-size: 15px; padding: 5px 8px; background: #0005; }
+.ax-pick-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ax-pick-tools button { padding: 3px 10px; font-size: 14px; }
+.ax-pick-tools button:not(:disabled) { cursor: pointer; }
+.ax-bulk-items > label { display: grid; grid-template-columns: 18px 22px minmax(0,1fr) auto; align-items: center; gap: 8px; font-size: 15px; padding: 5px 8px; cursor: pointer; background: #0005; border: 1px solid transparent; }
+.ax-bulk-items > label:has(:checked) { background: #33281066; border-color: #a37b393d; }
+.ax-bulk-items > label:has(:not(:checked).ax-pick) > :not(input) { opacity: .65; }
+.ax-bulk-items > label:has(:indeterminate) { border-color: var(--warn); }
+.ax-bulk-items > label:hover, .ax-bulk-items > label:focus-within { border-color: var(--gold); }
+.au input.ax-pick[type=checkbox] { margin: 0; width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+.au input.ax-pick:disabled { opacity: .35; cursor: not-allowed; }
+.au .au-in li:has(> .ax-pick) { grid-template-columns: 18px minmax(0,1fr) var(--chart-width); }
+.ax-pick-note { display: block; margin: 5px 0 10px; color: var(--muted); }
 .ax-bulk-items small { color: var(--gold); text-align: right; }
 .ax-bulk-items small span { display: block; color: var(--muted); font-size: 12.5px; }
 @media (max-width: 1180px) { .ax-bulk-preview { justify-content: space-between; } }

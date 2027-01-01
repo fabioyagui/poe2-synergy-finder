@@ -238,10 +238,13 @@ export function bulkTargets(list, parts, priceOf, config, scope, singleCap) {
   return scope === 'top' ? rows.slice(0, 8) : rows;
 }
 
+// A price refresh may reorder every row. Preserve duplicates but ignore socket order.
+export const targetKey = names => JSON.stringify([...names].sort());
+
 // Trade ANDs its count groups. To OR two recipes, distribute their clauses:
 // X OR (A AND B) = (X OR A) AND (X OR B). Never accept half a pair.
 // Limit local expansion of the product, keeping omitted recipes explicit.
-export function bulkSearch(targets, config, budget) {
+export function bulkSearch(targets, config, budget, excluded = new Set()) {
   let ceiling;
   if (budget) {
     // Rounding to eight decimal places here can lose one whole Exalted.
@@ -251,9 +254,12 @@ export function bulkSearch(targets, config, budget) {
     if (!positive(ceiling)) return null;
   }
   // Include only targets that meet the goal even at the full shared bid.
-  const rows = targets.filter(r => positive(r.m?.max) && (!budget || r.m.max >= ceiling));
+  const eligible = targets.filter(r => positive(r.m?.max) && (!budget || r.m.max >= ceiling));
+  if (!eligible.length) return null;
+  const rows = eligible.filter(r => !excluded.has(targetKey(r.names)));
+  if (!rows.length) return { eligible, query: null, used: [], skipped: [] };
   const sizes = new Set(rows.map(r => r.names.length));
-  if (!rows.length || (config.strict && sizes.size > 1)) return null;
+  if (config.strict && sizes.size > 1) return null;
   const used = [], skipped = [];
   let groups = [new Set()];
   for (const row of [...rows].sort((a, b) => a.clauses.length - b.clauses.length)) {
@@ -275,5 +281,5 @@ export function bulkSearch(targets, config, budget) {
   const cap = config.only ? max : max / config.rate;
   const size = Math.min(...used.map(r => r.names.length));
   const stats = groups.map(g => ({ type: 'count', value: { min: 1 }, filters: [...g].map(x => JSON.parse(x)) }));
-  return { query: tradeQuery(stats, size, config, max), max, cap, used, skipped };
+  return { query: tradeQuery(stats, size, config, max), max, cap, used, skipped, eligible };
 }

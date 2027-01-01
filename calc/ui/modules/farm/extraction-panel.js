@@ -2,7 +2,7 @@
 import { h, fill } from '../../js/dom.js';
 import { locale } from '../../js/i18n.js';
 import { translator, style, load, store } from './common.js';
-import { catalog, signatures, estimate, recipes, search, combinedSearch, bulkTargets, bulkSearch, priceGroups, restoreChoice, settlement } from './extraction-combos.js';
+import { catalog, signatures, estimate, recipes, search, combinedSearch, bulkTargets, bulkSearch, targetKey, priceGroups, restoreChoice, settlement } from './extraction-combos.js';
 
 import { hintFor, closeHint } from './extraction-effects.js';
 import { resaleWatch } from './extraction-watch.js';
@@ -130,7 +130,7 @@ export function singleSale(item, config, editing) {
   return h('div', { class: 'ax-single' }, breakdown(fields));
 }
 
-export function combinations({ list, settings, goal, saveGoal, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing, market }) {
+export function combinations({ list, settings, goal, saveGoal, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing, market, selection = {} }) {
   closeHint();
   const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count, directDiv(name));
   const parts = catalog(list), config = { ...settings, goal, margin: goal?.margin ?? settings.margin, minimumDiv: goal?.minimumDiv, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
@@ -170,13 +170,58 @@ export function combinations({ list, settings, goal, saveGoal, chart, priceOf, d
     };
     const preview = h('div', { class: 'ax-bulk-preview' });
     const items = h('div', { class: 'ax-bulk-items' });
+    const excluded = new Set(Array.isArray(batchPrefs.excluded) ? batchPrefs.excluded : []);
+    const controls = new Map();
+    let available = new Set(), skippedKeys = new Set();
+    function change(keys, include) {
+      for (const key of keys) {
+        if (include) excluded.delete(key);
+        else excluded.add(key);
+      }
+      save({ excluded: [...excluded] });
+      refresh();
+    }
+    function syncCheck(input, key) {
+      input.disabled = !available.has(key);
+      input.checked = !input.disabled && !excluded.has(key);
+      input.indeterminate = skippedKeys.has(key);
+      input.title = input.disabled ? t('Fora da seleção para este teto ou filtro.') :
+        input.indeterminate ? t('Fora do link pelo limite de filtros.') : input.getAttribute('aria-label');
+    }
+    function checkbox(names) {
+      const key = targetKey(names);
+      const input = h('input', { type: 'checkbox', class: 'ax-pick', 'aria-label': t('Incluir {0} na busca única', title(names)),
+        onchange: e => change([key], e.target.checked) });
+      if (!controls.has(key)) controls.set(key, []);
+      controls.get(key).push(input);
+      syncCheck(input, key);
+      return input;
+    }
+    // The candidate table can mount a second checkbox for each single augment.
+    // Its own price groups and links stay independent of the one-tab search.
+    if (['singles', 'top', 'all'].includes(scope)) {
+      selection.check = name => checkbox([name]);
+      selection.note = t('As caixas alteram só a busca única. Os botões de cada linha continuam independentes.');
+    }
+    const cells = new Map(targets.map(row => [row, h('label', {}, checkbox(row.names), picture(row.names[0], 21),
+      h('span', {}, title(row.names)), h('small', {}, asChaos(row.m.sale, false),
+        h('span', {}, [...new Set(row.names.map(n => origin?.(n) || 'poe.ninja'))].join(' · '))))]));
+    const markAll = h('button', { type: 'button', onclick: () => change(available, true) }, t('Marcar todos'));
+    const clearAll = h('button', { type: 'button', onclick: () => change(available, false) }, t('Desmarcar todos'));
     const summary = h('summary', {});
     const details = h('details', { open: showBatchItems, ontoggle: e => {
       if (e.target.isConnected) showBatchItems = e.target.open;
-    } }, summary, items);
+    } }, summary, h('div', { class: 'ax-pick-tools' }, markAll, clearAll,
+      h('small', {}, t('O lucro desconta a peça e uma extração. Em duplas e trios, soma as vendas.'))), items);
     function refresh() {
       const result = bulkSearch(targets, config, batchPrefs.automatic ? null :
-        { ...batchPrefs, includeCost: batchPrefs.includeCost && config.tool === 'orb' });
+        { ...batchPrefs, includeCost: batchPrefs.includeCost && config.tool === 'orb' }, excluded);
+      const eligible = result?.eligible ?? [];
+      const next = new Set(eligible.map(r => targetKey(r.names)));
+      if (next.size !== available.size || [...next].some(k => !available.has(k))) fill(items, eligible.map(r => cells.get(r)));
+      available = next;
+      skippedKeys = new Set(result?.skipped.map(r => targetKey(r.names)));
+      for (const [key, inputs] of controls) for (const input of inputs) syncCheck(input, key);
       details.hidden = !result;
       if (!result) {
         const reason = goal?.needsAmount ? t('Digite um lucro maior que zero.') : config.minimumDiv === null ? t('Falta câmbio')
@@ -184,10 +229,16 @@ export function combinations({ list, settings, goal, saveGoal, chart, priceOf, d
           : !batchPrefs.automatic && !batchPrefs.amount ? t('Digite o orçamento.')
           : t('Nenhum alvo cobre a meta nesse teto. Confira o valor e os filtros.');
         fill(preview, h('span', { role: 'status' }, reason));
-        fill(items);
         return;
       }
       const { used, skipped, cap, max, query } = result;
+      fill(summary, t('Escolher alvos · {0} de {1} na busca', used.length, eligible.length));
+      markAll.disabled = used.length + skipped.length === eligible.length;
+      clearAll.disabled = !used.length;
+      if (!query) {
+        fill(preview, h('span', { role: 'status' }, t('Marque pelo menos um alvo para gerar o link.')));
+        return;
+      }
       const limit = config.only ? fmt.format(max) + ' div' : fmt.format(max) + ' ex (' + fmt.format(cap) + ' div)';
       const sale = Math.min(...used.map(r => r.m.sale));
       fill(preview, h('div', { role: 'status' },
@@ -195,9 +246,6 @@ export function combinations({ list, settings, goal, saveGoal, chart, priceOf, d
         h('small', {}, t('Com extração · {0}', asChaos(cap + cost))),
         h('small', {}, t('Lucro estimado a partir de {0}', asChaos(sale - cap - cost)))),
         open('is-main', t('Buscar no Trade'), query, t('Buscar em uma aba até {0}', limit)));
-      fill(summary, t('Ver seleção e vendas estimadas ({0})', used.length));
-      fill(items, used.map(row => h('div', {}, picture(row.names[0], 21), h('span', {}, title(row.names)),
-        h('small', {}, asChaos(row.m.sale, false), h('span', {}, [...new Set(row.names.map(n => origin?.(n) || 'poe.ninja'))].join(' · '))))));
       if (skipped.length) preview.append(h('small', { class: 'ax-bulk-note' },
         t('Ficaram fora para reduzir os filtros. Use as buscas individuais para {0}.', skipped.map(r => title(r.names)).join(' · '))));
     }

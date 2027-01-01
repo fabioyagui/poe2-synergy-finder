@@ -31,6 +31,73 @@
   font: 400 15px/1.3 var(--ui); color: var(--gold-hi);
 }
 .af-quick button:hover, .af-results button:hover { text-decoration: underline; color: white; }
+.af-examples { margin-top: 10px; padding: 10px 16px; border: 1px solid var(--af-edge); background: var(--af-base); }
+.af-example-tools {
+  display: grid; grid-template-columns: auto minmax(160px,1fr) repeat(2,minmax(115px,.48fr)) minmax(140px,.6fr) auto;
+  gap: 6px 12px; align-items: end;
+}
+.af-example-tools h3 { align-self: center; margin: 0 8px 0 0; color: var(--gold); }
+.af-examples :is(label, small) { font-size: 14px; line-height: 1.25; }
+.af-examples :is(input, select, button.af-example-clear) { height: 32px; font-size: 15px; }
+.af-example-stats, .af-example-pair, .af-example-coin, .af-example-volume, .af-example-bars { display: flex; align-items: center; }
+.af-example-stats { justify-content: space-between; gap: 4px 14px; flex-wrap: wrap; margin: 8px 0; }
+.af-example-count { color: var(--gold-hi); font-size: 15px; }
+.af-example-list {
+  max-height: clamp(180px, 31vh, 300px); overflow-y: auto; scrollbar-color: var(--af-edge) #100e0b;
+  border-block: 1px solid var(--af-edge); margin-bottom: 8px;
+}
+.af-example-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(155px, 15%) minmax(170px, 16%);
+  align-items: center; gap: 4px 12px; padding: 4px 8px; border-inline-start: 3px solid transparent;
+  font-size: 15px; line-height: 1.25; overflow-wrap: anywhere;
+}
+.af-example-row[hidden], .af-example-list [hidden] { display: none; }
+.af-example-row + .af-example-row { border-top: 1px solid #362c1e; }
+.af-example-row:hover { background: #201b12; }
+.af-example-row.af-picked { background: #302513; border-inline-start-color: var(--gold); }
+.af-examples .af-example-pick, .af-examples .af-example-pick:hover {
+  min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) 195px 150px; align-items: center;
+  gap: 3px 12px; padding: 2px 0; border: none; border-image: none; box-shadow: none; background: none;
+  font: inherit; text-align: left; color: var(--gold-hi); cursor: pointer; white-space: normal; overflow-wrap: anywhere;
+}
+.af-example-pick:hover .af-item, .af-example-source:hover { text-decoration: underline; color: white; }
+.af-example-pair { gap: 6px; color: var(--muted); }
+.af-example-coin { gap: 4px; color: #f1c18d; }
+.af-example-coin:last-child { color: #c7d694; }
+.af-example-coin img { width: 22px; height: 22px; object-fit: contain; }
+.af-example-volume { gap: 10px; justify-content: space-between; white-space: nowrap; }
+.af-example-bars { align-items: end; gap: 2px; height: 21px; }
+.af-example-bars i { width: 5px; background: #9b7a4e; }
+.af-example-bars i:last-child { background: var(--gold-hi); }
+.af-example-row a { color: #dbc291; text-underline-offset: 3px; }
+.af-example-evidence summary { color: var(--muted); cursor: pointer; }
+.af-example-manual summary { color: #efae72; }
+.af-example-evidence[open] { grid-column: 1/-1; grid-row: 2; }
+.af-example-evidence[open] p { margin: 3px 0 6px 18px; line-height: 1.4; }
+.af-example-source { grid-column: 3; grid-row: 1; }
+.af-examples :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 1px; }
+@container (max-width: 1030px) {
+  .af-example-tools { grid-template-columns: 1fr 1fr 1fr 1.15fr auto; }
+  .af-example-tools h3 { grid-column: 1/-1; }
+  .af-example-row { grid-template-columns: 1fr 1fr; }
+  .af-example-pick { grid-column: 1/-1; }
+  .af-example-source { grid-column: 2; grid-row: 2; text-align: right; }
+  .af-example-evidence[open] { grid-row: 3; }
+}
+@container (max-width: 640px) {
+  .af-examples { padding: 10px; }
+  .af-example-tools { grid-template-columns: 1fr 1fr; }
+  .af-example-tools label:first-of-type { grid-column: 1/-1; }
+  .af-example-row { padding-inline: 4px; gap: 6px; font-size: 14px; }
+  .af-examples .af-example-pick, .af-examples .af-example-pick:hover { grid-template-columns: 1fr auto; }
+  .af-example-pick .af-item { grid-column: 1/-1; }
+  .af-example-bars { display: none; }
+  .af-example-list { max-height: 280px; }
+}
+@container (max-width: 375px) {
+  .af-example-coin img { display: none; }
+  .af-example-pair { flex-wrap: wrap; }
+}
 .af-path, .af-markets { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
 .af-path:empty { margin-top: 0; }
 .af-step { padding: 13px 18px; }
