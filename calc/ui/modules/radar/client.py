@@ -11,6 +11,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .mentions import instant
 from .signals import GAME
 from .timing import starts
 
@@ -29,6 +30,8 @@ AUTH = "https://id.twitch.tv/oauth2/"
 API = "https://api.twitch.tv/helix/"
 EVENTS = "wss://eventsub.wss.twitch.tv/ws"
 SCOPE = "user:read:chat"
+CHAT_EVENTS = ("channel.chat.message", "channel.chat.message_delete", "channel.chat.clear_user_messages",
+               "channel.chat.clear")
 
 
 class Problem(Exception):
@@ -77,6 +80,7 @@ class Twitch:
         self.started = time.time()
         self.events = asyncio.Event()
         self.moments = asyncio.Queue(maxsize=80)
+        self.next_archive = {}
 
     async def call(self, url, headers=None, form=None, obj=None, method=None):
         if self.blocked > time.time():
@@ -180,12 +184,14 @@ class Twitch:
             await self.streams()
 
     async def clips(self):
-        # Repete uma janela curta para absorver atrasos da API. O detector elimina repetições.
+        # A primeira consulta inclui títulos recentes para a busca, sem notificar fatos antigos.
+        seen = set()
         while True:
             for i in list(self.live):
                 if i not in self.live:
                     continue
-                start = datetime.fromtimestamp(max(self.started, time.time() - 240), timezone.utc)
+                since = max(self.started, time.time() - 240) if i in seen else time.time() - 86400
+                start = datetime.fromtimestamp(since, timezone.utc)
                 try:
                     rows = await self.get("clips", broadcaster_id=i, first=30, started_at=start.isoformat())
                     self.run.update(clip_error="")
@@ -194,11 +200,21 @@ class Twitch:
                         raise
                     self.run.update(clip_error=e.code)
                     break
+                seen.add(i)
+                past = []
                 for row in rows:
                     if (row["game_id"] == GAME and row["broadcaster_id"] == i
                             and re.fullmatch(r"[\w-]{1,150}", row["id"])):
-                        self.run.signal(self.by_id[i], "clip", row["title"],
-                                        clip="https://clips.twitch.tv/" + row["id"])
+                        clip = "https://clips.twitch.tv/" + row["id"]
+                        at = instant(row.get("created_at"))
+                        if at < self.started:
+                            past.append(dict(channel=self.by_id[i], source="clip", text=row["title"], at=at, clip=clip))
+                        else:
+                            self.run.signal(self.by_id[i], "clip", row["title"], clip=clip)
+                if past:
+                    with self.run.owner.lock:
+                        if self.run.owner.active is self.run:
+                            self.run.owner.search.backfill(past)
                 await asyncio.sleep(1)
             await asyncio.sleep(90)
 
@@ -241,19 +257,31 @@ class Twitch:
                     start = datetime.fromisoformat(vod["created_at"].replace("Z", "+00:00")).timestamp()
                 except (ValueError, KeyError):
                     continue
+                with self.run.owner.lock:
+                    if self.run.owner.active is self.run:
+                        self.run.owner.search.archive(self.by_id[i], sid, vod["id"], int(start))
                 offset = max(0, int(alert["at"] - start) - 60)
                 h, rest = divmod(offset, 3600)
                 m, s = divmod(rest, 60)
                 self.run.add_vod(alert, f"https://www.twitch.tv/videos/{vod['id']}?t={h}h{m}m{s}s")
 
-    def message(self, event):
+    def message(self, event, kind="channel.chat.message"):
         i = event["broadcaster_user_id"]
         if (i not in self.live or time.monotonic() - self.last > 90
                 or event.get("source_broadcaster_user_id") not in (None, "", i)):
             return
+        if kind != CHAT_EVENTS[0]:
+            # Um apagamento nunca pode ser confundido com uma mensagem.
+            if kind in CHAT_EVENTS[1:]:
+                with self.run.owner.lock:
+                    if self.run.owner.active is self.run:
+                        self.run.owner.search.remove_chat(self.by_id[i], event.get("target_user_id", ""),
+                                                          event.get("message_id", ""))
+            return
         author = event["chatter_user_id"]
         trusted = author == i or any(b["set_id"] == "moderator" for b in event.get("badges", []))
-        alert = self.run.signal(self.by_id[i], "chat", event["message"]["text"], author=author, trusted=trusted)
+        alert = self.run.signal(self.by_id[i], "chat", event["message"]["text"], author=author, trusted=trusted,
+                                message_id=event.get("message_id", ""))
         self.replay(i, alert)
 
     def caption(self, channel, text, source="cc", stream=None):
@@ -262,8 +290,12 @@ class Twitch:
             self.replay(i, self.run.signal(channel, source, text))
 
     def replay(self, i, alert):
-        if alert and not self.moments.full():
-            self.moments.put_nowait((i, self.live[i], alert))
+        sid = self.live[i]["id"]
+        now = time.monotonic()
+        if not self.moments.full() and (alert or now >= self.next_archive.get(sid, 0)):
+            # Reutilizar a gravação para todas as menções, inclusive as que não geraram alerta.
+            self.next_archive[sid] = now + 600
+            self.moments.put_nowait((i, self.live[i], alert or {"at": int(time.time())}))
 
     async def receive(self, ws, timeout):
         packet = await asyncio.wait_for(ws.recv(decode=False), timeout)
@@ -289,19 +321,25 @@ class Twitch:
             # Uma conexão para todos. Só entra em chats que estão transmitindo PoE 2.
             while self.live:
                 for i in subscriptions.keys() - self.live.keys():
-                    url = API + "eventsub/subscriptions?" + urllib.parse.urlencode({"id": subscriptions.pop(i)})
-                    await self.authenticated(url, method="DELETE")
+                    for key in subscriptions.pop(i):
+                        url = API + "eventsub/subscriptions?" + urllib.parse.urlencode({"id": key})
+                        await self.authenticated(url, method="DELETE")
                 for i in self.live.keys() - subscriptions.keys() - refused:
-                    sub = {"type": "channel.chat.message", "version": "1",
-                           "condition": {"broadcaster_user_id": i, "user_id": self.uid},
-                           "transport": {"method": "websocket", "session_id": session["id"]}}
-                    try:
-                        reply = await self.authenticated(API + "eventsub/subscriptions", obj=sub)
-                        subscriptions[i] = reply["data"][0]["id"]
-                    except Problem as e:
-                        if e.status != 403:
-                            raise
-                        refused.add(i)
+                    ids = []
+                    for event_type in CHAT_EVENTS:
+                        sub = {"type": event_type, "version": "1",
+                               "condition": {"broadcaster_user_id": i, "user_id": self.uid},
+                               "transport": {"method": "websocket", "session_id": session["id"]}}
+                        try:
+                            reply = await self.authenticated(API + "eventsub/subscriptions", obj=sub)
+                            ids.append(reply["data"][0]["id"])
+                        except Problem as e:
+                            if e.status != 403:
+                                raise
+                            refused.add(i)
+                            break
+                    if ids:
+                        subscriptions[i] = ids
                 self.run.update(chats=[self.by_id[i] for i in subscriptions], chat_error="denied" if refused else "")
                 if not subscriptions:
                     await asyncio.sleep(90)
@@ -310,7 +348,7 @@ class Twitch:
                 kind = msg["metadata"]["message_type"]
                 payload = msg["payload"]
                 if kind == "notification":
-                    self.message(payload["event"])
+                    self.message(payload["event"], payload.get("subscription", {}).get("type", CHAT_EVENTS[0]))
                 elif kind == "revocation":
                     i = payload["subscription"]["condition"]["broadcaster_user_id"]
                     subscriptions.pop(i, None)

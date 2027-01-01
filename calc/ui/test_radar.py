@@ -191,13 +191,15 @@ class Events(unittest.IsolatedAsyncioTestCase):
             await self.t.session()
         self.assertEqual(len(self.r.alerts), 1)
         self.assertEqual(self.r.state["messages"], 2)
-        self.assertEqual(self.t.authenticated.await_count, 17)
+        self.assertEqual(self.t.authenticated.await_count, 17 * 4)
         self.assertEqual(self.t.moments.qsize(), 1)
         a.close.assert_awaited_once()
         b.close.assert_awaited_once()
         for call in self.t.authenticated.await_args_list:
             self.assertEqual(call.args[0], API + "eventsub/subscriptions")
-            self.assertEqual(call.kwargs["obj"]["type"], "channel.chat.message")
+        self.assertEqual({call.kwargs["obj"]["type"] for call in self.t.authenticated.await_args_list},
+                         {"channel.chat.message", "channel.chat.message_delete",
+                          "channel.chat.clear_user_messages", "channel.chat.clear"})
 
     async def test_cc_live_and_no_transcript(self):
         self.t.live = {"0": {"id": "stream-a"}}
@@ -320,7 +322,7 @@ class PhoneAlerts(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(changed["phone"]["enabled"])
         with patch.object(Path, "unlink") as unlink, patch.object(Path, "is_file", return_value=False):
             self.r.manage({"op": "forget"})
-            self.assertEqual(unlink.call_count, 3)
+            self.assertEqual(unlink.call_count, 4)
             self.assertFalse(self.r.phone.topic)
 
     async def test_push_without_windows_and_no_raw_text(self):

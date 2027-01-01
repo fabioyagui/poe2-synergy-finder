@@ -1,6 +1,7 @@
 // Painel local. A autorização e a conexão com a Twitch ficam no processo do Hideout.
 import { h, fill } from '../../js/dom.js';
 import { captionPanel } from './cc.js';
+import { searchPanel } from './search.js';
 import { phonePanel } from './mobile.js';
 import { lang, locale } from '../../js/i18n.js';
 
@@ -12,6 +13,8 @@ const messages = {
   retry: 'Reconectando', expired: 'Código expirado. Gere outro.', authorize: 'Autorize novamente na Twitch.',
   client: 'Confira o Client ID do aplicativo Public.', channels: 'Informe de 1 a 17 canais diferentes, sem espaços no nome.',
   missing: 'Nenhum canal encontrado. Confira os nomes.', failure: 'Falha local. Tente iniciar novamente.',
+  search: 'Use de 1 a 8 alternativas e até 160 caracteres. Evite links e dados pessoais.',
+  'watch-limit': 'Limite de 24 buscas. Remova uma para criar outra.',
   storage: 'Falha ao salvar neste perfil do Windows.', wait: 'Espere 10 segundos entre testes.',
   network: 'Sem conexão com a Twitch.', api: 'A Twitch recusou o pedido.', limit: 'Aguardando o limite da Twitch.',
   denied: 'Um ou mais chats recusaram o acesso.', socket: 'Reconectando o chat.',
@@ -43,7 +46,8 @@ function startWindow(data) {
 function card(a) {
   const market = a.kind === 'market';
   const action = a.intent === 'bought' ? t('Compra relatada') : t('Procura');
-  const heading = market ? action : a.kind === 'strategy' ? t('Possível estratégia') : t('Possível build');
+  const heading = market ? action : a.kind === 'search' ? t('Busca ativa')
+    : a.kind === 'strategy' ? t('Possível estratégia') : t('Possível build');
   return h('article', { class: 'rd-alert' + (market ? ' rd-market' : '') },
     h('div', { class: 'rd-row' }, h('time', {}, time(a.at)), link(live(a.channel), a.channel), hint(msg(a.source))),
     h('h3', {}, heading, ' · ', market ? a.item || t('Mods') : a.topic,
@@ -60,6 +64,7 @@ function mount(el) {
   let current, inFlight = false, timer, lastAlerts;
   const cc = captionPanel(el, t);
   const phone = phonePanel(t, msg, request);
+  const search = searchPanel(t, msg, locale);
   const title = h('strong', { role: 'status', class: 'rd-state' }, '…');
   const problems = h('div', { class: 'rd-warn', role: 'alert' });
   const info = h('div', { class: 'rd-metrics' });
@@ -115,7 +120,7 @@ function mount(el) {
   fill(el,
     h('header', { class: 'rd-head' }, h('div', {}, h('p', { class: 'eyebrow' }, 'Twitch · Path of Exile 2'),
       h('h1', {}, t('Radar de builds e estratégias'))), title),
-    problems, info, h('div', { class: 'rd-grid' }, h('div', { class: 'rd-stack' }, code, setup, cc.el, feed),
+    problems, info, search.el, h('div', { class: 'rd-grid' }, h('div', { class: 'rd-stack' }, code, setup, cc.el, feed),
       h('div', { class: 'rd-stack' }, phone.el, settings)),
     hint(t('O PC precisa estar acordado e o servidor local aberto. A IA de voz é opcional e roda neste PC.')));
 
@@ -134,6 +139,7 @@ function mount(el) {
     current = s;
     cc.update(s);
     phone.update(s, op);
+    search.update(s);
     setup.querySelector('summary').textContent = s.connected ? t('Conta da Twitch conectada') : t('Conectar sua conta da Twitch');
     title.textContent = msg(s.status);
     title.dataset.on = s.status === 'live';

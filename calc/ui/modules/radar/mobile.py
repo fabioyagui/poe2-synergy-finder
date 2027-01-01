@@ -10,11 +10,11 @@ import time
 from . import desktop
 from .signals import MAX_CHANNELS
 
-TYPES = {"jewel", "seeking", "bought", "build", "strategy"}
+TYPES = {"jewel", "seeking", "bought", "build", "strategy", "search"}
 SOURCES = {"tip": "Pista do chat", "chat": "Duas pessoas no chat", "team": "Canal ou moderação",
            "title": "Título da live", "clip": "Título do clipe", "cc": "Legenda", "voice": "Voz · IA"}
 LABELS = {"seeking": "Procura", "bought": "Compra relatada", "build": "Possível build",
-          "strategy": "Possível estratégia"}
+          "strategy": "Possível estratégia", "search": "Busca ativa"}
 TOPIC = re.compile(r"poe2-[a-f0-9]{32}")
 CHANNEL = re.compile(r"[a-z0-9_]{1,25}")
 REPLAY = re.compile(r"https://(?:www\.twitch\.tv/videos/\d+\?t=\d+h\d+m\d+s|clips\.twitch\.tv/[\w-]{1,150})")
@@ -115,6 +115,9 @@ class Phone:
                 if owner.phone is not self or not topic or topic != self.topic:
                     return "skip"
                 if alert is not None and (owner.active is not run or not self.accepts(alert)):
+                    return "skip"
+                if alert and alert["kind"] == "search" and not any(
+                        owner.search.rules.get(key, {}).get("enabled") for key in alert["watches"]):
                     return "skip"
                 if time.time() < self.retry:
                     return "limit"

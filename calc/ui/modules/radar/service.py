@@ -9,6 +9,7 @@ from collections import deque
 
 from . import desktop, mobile, player, speech
 from .client import HOME, Problem, Twitch, connect
+from .mentions import Mentions
 from .signals import DAY, DEFAULTS, Detector, channels
 
 
@@ -58,18 +59,29 @@ class Run:
                 self.owner.store(True)
             self.tokens = tokens
 
-    def signal(self, channel, source, text, **meta):
+    def signal(self, channel, source, text, *, message_id="", **meta):
         with self.owner.lock:
             if self.owner.active is not self:
                 return
             if source == "chat":
                 self.owner.state["messages"] += 1
+            origin = "team" if source == "chat" and meta.get("trusted") else source
+            hit = self.owner.search.remember(channel, origin, text, self.stream_ids.get(channel, ""),
+                                             author=meta.get("author", ""), message=message_id,
+                                             clip=meta.get("clip", ""))
             alert = self.owner.detector.feed(channel, source, text, **meta)
+            if hit and alert:
+                # Um único aviso no celular mesmo se a triagem geral e uma busca coincidirem.
+                hit["topic"] += " · " + alert["topic"]
+                alert["match"] = hit
+            elif hit:
+                alert = hit
             if not alert:
                 return
             self.owner.alerts.appendleft(alert)
-            if self.owner.phone.accepts(alert):
-                self.outbox.append((self.owner.phone.topic, alert))
+            push = hit if hit and self.owner.phone.accepts(hit) else alert
+            if self.owner.phone.accepts(push):
+                self.outbox.append((self.owner.phone.topic, push))
                 if self.sender is None or self.sender.done():
                     self.sender = asyncio.create_task(self.push())
             if self.owner.config["notify"]:
@@ -82,6 +94,8 @@ class Run:
         with self.owner.lock:
             if self.owner.active is self:
                 alert["vod"] = url
+                if "match" in alert:
+                    alert["match"]["vod"] = url
 
     async def push(self):
         # Um envio por indício selecionado, separado do agrupamento de avisos do Windows.
@@ -109,6 +123,8 @@ class Run:
                 origin = {"voice": "Voz · IA", "cc": "CC", "chat": "Chat", "team": "Canal ou mod", "title": "Título",
                           "clip": "Clipe", "tip": "Pista do chat"}[a["source"]]
                 body = origin + " · " + a["topic"]
+            elif a["kind"] == "search":
+                label, body = "Busca ativa", a["topic"]
             else:
                 label = "Possível build" if a["kind"] == "build" else "Possível estratégia"
                 body = a["detail"] or a["topic"]
@@ -160,6 +176,7 @@ class Radar:
     def __init__(self, directory):
         self.lock = threading.RLock()
         self.phone = mobile.Phone(directory)
+        self.search = Mentions(directory)
         self.path = directory / "radar.json"
         self.vault = directory / "radar.dpapi"
         self.config = dict(client="", channels=DEFAULTS, chat=True, notify=True, enabled=False)
@@ -192,7 +209,9 @@ class Radar:
         with self.lock:
             while self.alerts and self.alerts[-1]["at"] < time.time() - DAY:
                 self.alerts.pop()
-            return {**self.state, "voices": self.active.voices.active() if self.active else [],
+            self.search.prune(int(time.time()))
+            return {**self.state, "watches": list(self.search.rules.values()), "searchError": self.search.error,
+                    "indexed": len(self.search.rows), "searchSince": self.search.since, "voices": self.active.voices.active() if self.active else [],
                     "voiceLimit": speech.LIMIT, "phone": self.phone.view(), "config": self.config.copy(), "defaults": DEFAULTS, "running": bool(self.active),
                     "connected": bool(self.tokens), "alerts": [a.copy() for a in self.alerts], "websocket": bool(connect)}
 
@@ -205,6 +224,8 @@ class Radar:
 
     def start(self, auto=False):
         with self.lock:
+            if auto:
+                self.search.resume(self.config["channels"])
             if auto and not (self.config["enabled"] and self.tokens):
                 return
             self.stop()
@@ -218,6 +239,14 @@ class Radar:
             raise ValueError("op")
         op = b.get("op")
         with self.lock:
+            if op == "search":
+                return self.search.find(b, self.config["channels"])
+            if op in ("watch", "watch-toggle", "unwatch"):
+                self.search.update(op, b, self.config["channels"], write)
+                return self.view()
+            if op == "search-clear":
+                self.search.clear()
+                return self.view()
             if op == "player":
                 return {"port": player.open_player()}
             if op == "voice-stop":
@@ -262,6 +291,8 @@ class Radar:
             elif op in ("pause", "forget"):
                 self.stop()
                 if op == "forget":
+                    self.search.path.unlink(missing_ok=True)
+                    self.search = Mentions(self.path.parent)
                     self.phone.path.unlink(missing_ok=True)
                     self.phone = mobile.Phone(self.path.parent)
                     self.vault.unlink(missing_ok=True)
@@ -301,7 +332,7 @@ def handle(handler):
         data = json.loads(handler.rfile.read(int(size)))
         result = radar.manage(data)
     except ValueError as e:
-        result = {"problem": str(e) if str(e) in ("client", "channels", "authorize", "wait") else "invalid"}
+        result = {"problem": str(e) if str(e) in ("client", "channels", "authorize", "wait", "search", "watch-limit") else "invalid"}
     except OSError:
         result = {"problem": "storage"}
     return handler.answer(result)
