@@ -1,4 +1,5 @@
 /* A linha do tempo do leveling, entre o topo e a aba aberta. */
+#levelBar:has(~ #viewFarm:not([hidden])) { display: none; }
 .levelbar { position: relative; z-index: 5; padding: 10px 24px 12px; background: linear-gradient(#17130e, #0d0b09); border-bottom: 1px solid #000; box-shadow: 0 1px 0 #4a3c28; }
 .lv-line { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .lv-title { font: 400 20px/1 var(--serif); color: #ecd6a2; }
