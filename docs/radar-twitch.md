@@ -10,6 +10,17 @@ Acesse [Radar no PC](http://localhost:8790/#radar). O serviço trabalha enquanto
 4. Em **Gerir**, copie o **Client ID** público. Cole no Hideout e clique em **Gerar código**. No celular ou no PC, entre em [twitch.tv/activate](https://www.twitch.tv/activate) e use o código temporário da tela. Confira o nome do aplicativo e a permissão antes de aprovar. Não forneça senha ou segredo ao Hideout.
 5. A primeira autorização inicia o radar. Para trocar canais ou desativar a leitura de chat, clique em **Aplicar mudanças**. O modo econômico usa só títulos de lives e clipes. Os contadores recomeçam a cada ativação.
 
+## Alertas no celular
+
+No Windows, abra **Radar → Alertas no celular** (**Phone alerts** em inglês). O envio é opcional. O PC deve estar acordado, com o servidor local e o Radar ligados. Pode fechar o navegador se dispensar o vídeo e as legendas.
+
+1. Instale o [ntfy](https://docs.ntfy.sh/subscribe/phone/) e permita as notificações. Clique em **Gerar tópico** no Hideout. No celular, use **+**, servidor `ntfy.sh` e copie o nome do tópico. Para ver o nome novamente use **Mostrar tópico**.
+2. Use **Testar celular** e confirme a chegada no app. A confirmação no PC significa que o serviço aceitou a mensagem.
+3. Marque **Enviar alertas pelo ntfy**. Escolha tipos, fontes e canais e clique em **Salvar alertas do celular**. Para receber só joias, clique em **Nenhum** no grupo de tipos e marque **Joias**. As fontes e canais continuam selecionados. Joias têm uma categoria própria que inclui procura e compra relatada. Novos canais entram selecionados.
+4. Para pausar só o celular, desmarque o envio e salve. O histórico local e os avisos do Windows são independentes. **Trocar tópico** interrompe o envio até você cadastrar o novo nome no app e reativar. **Esquecer conta** também remove as preferências locais do telefone.
+
+Quem souber o nome pode ler e publicar no tópico público. O nome aleatório e os filtros ficam protegidos pela DPAPI em `data/hideout/radar-phone.dpapi`. O serviço externo recebe o canal, a origem, o tipo, o resumo reconhecido com mods e preços citados e um link da Twitch. Não recebe o histórico de chat, áudio, texto bruto das legendas ou credenciais da Twitch. O ntfy aplica [limites e retenção próprios](https://docs.ntfy.sh/publish/#limitations). Pode haver perdas se a rede falhar, a fila de 80 avisos encher ou a cota se esgotar. As notificações perdidas não são reenviadas ao reiniciar.
+
 ## A que horas começam as lives
 
 A lista mostra a faixa de início no horário local do PC e quantas sessões começaram nela. O radar consulta os [metadados da Twitch](https://dev.twitch.tv/docs/api/reference/#get-videos) ao ligar e diariamente. Examina os 24 arquivos mais recentes de cada canal, de qualquer jogo, nos últimos 30 dias. Agrupa interrupções de até 45 minutos e considera as últimas 12 sessões de pelo menos meia hora.

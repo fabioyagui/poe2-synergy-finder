@@ -1,6 +1,7 @@
 // Painel local. A autorização e a conexão com a Twitch ficam no processo do Hideout.
 import { h, fill } from '../../js/dom.js';
 import { captionPanel } from './cc.js';
+import { phonePanel } from './mobile.js';
 import { lang, locale } from '../../js/i18n.js';
 
 document.head.append(h('link', { rel: 'stylesheet', href: new URL('./radar.css', import.meta.url).href }));
@@ -58,6 +59,7 @@ let refresh;
 function mount(el) {
   let current, inFlight = false, timer, lastAlerts;
   const cc = captionPanel(el, t);
+  const phone = phonePanel(t, msg, request);
   const title = h('strong', { role: 'status', class: 'rd-state' }, '…');
   const problems = h('div', { class: 'rd-warn', role: 'alert' });
   const info = h('div', { class: 'rd-metrics' });
@@ -113,7 +115,8 @@ function mount(el) {
   fill(el,
     h('header', { class: 'rd-head' }, h('div', {}, h('p', { class: 'eyebrow' }, 'Twitch · Path of Exile 2'),
       h('h1', {}, t('Radar de builds e estratégias'))), title),
-    problems, info, h('div', { class: 'rd-grid' }, h('div', { class: 'rd-stack' }, code, setup, cc.el, feed), settings),
+    problems, info, h('div', { class: 'rd-grid' }, h('div', { class: 'rd-stack' }, code, setup, cc.el, feed),
+      h('div', { class: 'rd-stack' }, phone.el, settings)),
     hint(t('Funciona enquanto o servidor local estiver aberto e o PC acordado. O modo leve usa apenas texto. O player opcional usa vídeo. Sem transcrição própria ou chamadas de IA.')));
 
   function render(s, op) {
@@ -130,6 +133,7 @@ function mount(el) {
     }
     current = s;
     cc.update(s);
+    phone.update(s, op);
     setup.querySelector('summary').textContent = s.connected ? t('Conta da Twitch conectada') : t('Conectar sua conta da Twitch');
     title.textContent = msg(s.status);
     title.dataset.on = s.status === 'live';
@@ -170,13 +174,16 @@ function mount(el) {
     }
   }
 
-  async function request(op) {
-    if (inFlight) return;
+  async function request(op, extra = {}) {
+    if (inFlight) {
+      if (op.startsWith('phone-')) phone.error(t('Consulta em andamento. Tente novamente em instantes.'));
+      return;
+    }
     clearTimeout(timer);
     inFlight = true;
     if (op !== 'status') result.textContent = '';
     try {
-      const body = { op };
+      const body = { op, ...extra };
       if (op === 'connect' || op === 'start') Object.assign(body, {
         channels: rows.map(r => r.login.value.trim()).filter(Boolean),
         client: client.value.trim(), chat: chat.checked, notify: notify.checked,
@@ -186,7 +193,8 @@ function mount(el) {
       if (!res.ok) throw new Error();
       const s = await res.json();
       if (s.problem) {
-        result.textContent = msg(s.problem);
+        if (op.startsWith('phone-')) phone.error(msg(s.problem));
+        else result.textContent = msg(s.problem);
         if (s.problem === 'client') client.focus();
       } else render(s, op);
     } catch {

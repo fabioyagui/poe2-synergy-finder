@@ -7,7 +7,7 @@ import threading
 import time
 from collections import deque
 
-from . import desktop, player
+from . import desktop, mobile, player
 from .client import HOME, Problem, Twitch, connect
 from .signals import DAY, DEFAULTS, Detector, channels
 
@@ -31,6 +31,8 @@ class Run:
         self.history_due, self.hours = {}, {}
         self.pending = []
         self.notifier = None
+        self.outbox = deque(maxlen=80)
+        self.sender = None
 
     def update(self, **fields):
         with self.owner.lock:
@@ -64,6 +66,10 @@ class Run:
             if not alert:
                 return
             self.owner.alerts.appendleft(alert)
+            if self.owner.phone.accepts(alert):
+                self.outbox.append((self.owner.phone.topic, alert))
+                if self.sender is None or self.sender.done():
+                    self.sender = asyncio.create_task(self.push())
             if self.owner.config["notify"]:
                 self.pending.append(alert)
                 if self.notifier is None or self.notifier.done():
@@ -74,6 +80,20 @@ class Run:
         with self.owner.lock:
             if self.owner.active is self:
                 alert["vod"] = url
+
+    async def push(self):
+        # Um envio por indício selecionado, separado do agrupamento de avisos do Windows.
+        while self.outbox:
+            await asyncio.sleep(1)
+            topic, alert = self.outbox.popleft()
+            for attempt in range(2):
+                result = await asyncio.to_thread(self.owner.phone.send, self.owner, topic, self, alert)
+                if result == "limit":
+                    self.outbox.clear()
+                    return
+                if result != "network" or attempt:
+                    break
+                await asyncio.sleep(8)
 
     async def notify(self):
         # Agrupa rajadas sem criar um processo para cada evento.
@@ -137,6 +157,7 @@ class Run:
 class Radar:
     def __init__(self, directory):
         self.lock = threading.RLock()
+        self.phone = mobile.Phone(directory)
         self.path = directory / "radar.json"
         self.vault = directory / "radar.dpapi"
         self.config = dict(client="", channels=DEFAULTS, chat=True, notify=True, enabled=False)
@@ -169,7 +190,7 @@ class Radar:
         with self.lock:
             while self.alerts and self.alerts[-1]["at"] < time.time() - DAY:
                 self.alerts.pop()
-            return {**self.state, "config": self.config.copy(), "defaults": DEFAULTS, "running": bool(self.active),
+            return {**self.state, "phone": self.phone.view(), "config": self.config.copy(), "defaults": DEFAULTS, "running": bool(self.active),
                     "connected": bool(self.tokens), "alerts": [a.copy() for a in self.alerts], "websocket": bool(connect)}
 
     def stop(self):
@@ -206,7 +227,17 @@ class Radar:
                     self.caption_at = time.monotonic()
                     run.loop.call_soon_threadsafe(run.caption, name, text)
                 return {"ok": True}
-            if op == "test":
+            if op == "phone-topic":
+                if not self.phone.topic or b.get("rotate") is True:
+                    self.phone.save(False, self.phone.exclude, write, create=True)
+                return {**self.view(), "topic": self.phone.topic}
+            if op == "phone-save":
+                self.phone.save(b.get("enabled"), b.get("exclude"), write)
+                return self.view()
+            if op == "phone-test" and not self.phone.topic:
+                raise ValueError("phone")
+            if op in ("test", "phone-test"):
+                phone, topic = self.phone, self.phone.topic
                 if time.monotonic() - self.test_at < 10:
                     raise ValueError("wait")
                 self.test_at = time.monotonic()
@@ -224,6 +255,8 @@ class Radar:
             elif op in ("pause", "forget"):
                 self.stop()
                 if op == "forget":
+                    self.phone.path.unlink(missing_ok=True)
+                    self.phone = mobile.Phone(self.path.parent)
                     self.vault.unlink(missing_ok=True)
                     self.path.unlink(missing_ok=True)
                     self.config = dict(client="", channels=DEFAULTS, chat=True, notify=True, enabled=False)
@@ -235,8 +268,11 @@ class Radar:
                 self.alerts.clear()
             elif op != "status":
                 raise ValueError("op")
-            if op != "test":
+            if op not in ("test", "phone-test"):
                 return self.view()
+        if op == "phone-test":
+            outcome = phone.send(self, topic)
+            return {**self.view(), "phoneTest": outcome}
         success = desktop.toast("Hideout · Radar de PoE 2", "Aviso de teste. Nenhuma descoberta real.")
         return {**self.view(), "test": success}
 

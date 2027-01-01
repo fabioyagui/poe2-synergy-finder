@@ -263,3 +263,101 @@ class Events(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.r.alerts), 2)
             self.assertEqual(len(self.run.pending), 2)
             notify.assert_awaited_once()
+
+
+class PhoneAlerts(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.r, self.run = local()
+        self.p = self.r.phone
+        self.p.topic = "poe2-" + "1" * 32
+        self.p.enabled = True
+
+    def test_independent_filters(self):
+        event = dict(kind="market", intent="seeking", jewel=True, channel="abc", source="tip")
+        for key in ("jewel", "@abc", "tip"):
+            self.p.exclude = [key]
+            self.assertFalse(self.p.accepts(event))
+        self.p.exclude = ["bought", "seeking", "strategy", "build", "@xyz", "team"]
+        self.assertTrue(self.p.accepts(event))
+        self.assertTrue(self.p.accepts(dict(event, intent="bought")))
+        self.assertFalse(self.p.accepts(dict(event, jewel=False)))
+        self.assertFalse(self.p.accepts(dict(event, jewel=False, intent="bought")))
+        self.p.exclude = []
+        self.assertTrue(self.p.accepts(dict(kind="build", channel="xyz", source="title")))
+        self.assertTrue(self.p.accepts(dict(kind="strategy", channel="xyz", source="chat")))
+        self.p.enabled = False
+        self.assertFalse(self.p.accepts(event))
+
+    def test_topic_only_on_request_and_filters_persist(self):
+        from modules.radar.mobile import Phone
+        self.assertNotIn(self.p.topic, json.dumps(self.r.manage({"op": "status"})))
+        self.assertEqual(self.r.manage({"op": "phone-topic"})["topic"], self.p.topic)
+        def protect(raw, decrypt=False):
+            return raw[1:] if decrypt else b"!" + raw
+        with patch("modules.radar.mobile.os") as system, patch("modules.radar.desktop.protect", protect), \
+                patch("modules.radar.service.write") as writer:
+            system.name = "nt"
+            for bad in (None, ["wrong"], "cc", ["@../x"], [None], [["tip"]]):
+                with self.assertRaises(ValueError):
+                    self.r.manage({"op": "phone-save", "enabled": True, "exclude": bad})
+            writer.assert_not_called()
+            self.r.manage({"op": "phone-save", "enabled": True, "exclude": ["@abc", "cc", "build"]})
+            raw = writer.call_args.args[1]
+            with patch.object(Path, "is_file", return_value=True), patch.object(Path, "read_bytes", return_value=raw):
+                saved = Phone(self.p.path.parent)
+            self.assertEqual(saved.view(), self.p.view())
+            self.assertEqual(saved.topic, self.p.topic)
+            changed = self.r.manage({"op": "phone-topic", "rotate": True})
+            self.assertNotEqual(saved.topic, changed["topic"])
+            self.assertFalse(changed["phone"]["enabled"])
+        with patch.object(Path, "unlink") as unlink, patch.object(Path, "is_file", return_value=False):
+            self.r.manage({"op": "forget"})
+            self.assertEqual(unlink.call_count, 3)
+            self.assertFalse(self.r.phone.topic)
+
+    async def test_push_without_windows_and_no_raw_text(self):
+        with patch("modules.radar.mobile.publish", return_value=("sent", 0)) as post, \
+                patch("asyncio.sleep", new_callable=AsyncMock):
+            a = self.run.signal("abc", "cc", "buying jewel 5% cast speed for 8 div PRIVATE info")
+            a["vod"] = "https://www.twitch.tv/videos/456?t=0h1m20s"
+            self.run.signal("abc", "title", "New Breach farm PRIVATE info")
+            await self.run.sender
+            self.assertEqual(post.call_count, 2)
+            first, second = [c.args[1] for c in post.call_args_list]
+            self.assertNotIn("PRIVATE", str([first, second]))
+            self.assertEqual(first["click"], a["vod"])
+            self.assertIn("8 div", first["message"])
+            self.assertEqual(second["click"], "https://www.twitch.tv/abc")
+            self.assertIsNone(self.run.notifier)
+            self.assertEqual(self.p.result, "sent")
+
+    async def test_recheck_pending_before_sending(self):
+        with patch("modules.radar.mobile.publish") as post, patch("asyncio.sleep", new_callable=AsyncMock):
+            self.run.signal("abc", "title", "New Spark build")
+            self.p.exclude = ["build"]
+            await self.run.sender
+            self.run.signal("abc", "title", "New Breach farm")
+            self.r.stop()
+            await self.run.sender
+            post.assert_not_called()
+
+    def test_publish_json_and_rate_limit(self):
+        from modules.radar import mobile
+        with patch.object(mobile.http.client, "HTTPSConnection") as https:
+            conn = https.return_value
+            response = conn.getresponse.return_value
+            response.status = 200
+            response.read.return_value = json.dumps(dict(topic=self.p.topic, id="a", event="message")).encode()
+            outcome = self.r.manage({"op": "phone-test"})
+            self.assertEqual(outcome["phoneTest"], "sent")
+            https.assert_called_once_with("ntfy.sh", timeout=7)
+            self.assertEqual(conn.request.call_args.args, ("POST", "/"))
+            self.assertEqual(json.loads(conn.request.call_args.kwargs["body"])["topic"], self.p.topic)
+            with self.assertRaises(ValueError):
+                self.r.manage({"op": "phone-test"})
+            response.status = 429
+            response.getheader.return_value = "300"
+            self.assertEqual(self.p.send(self.r, self.p.topic), "limit")
+            self.assertEqual(self.p.send(self.r, self.p.topic), "limit")
+            self.assertEqual(conn.request.call_count, 2)
+            self.assertGreaterEqual(self.p.retry - self.p.at, 300)

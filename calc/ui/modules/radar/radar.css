@@ -59,3 +59,11 @@
 .rd-mods { gap: 6px; }
 .rd-mods span { background: #201c13; border: 1px solid var(--line-strong); color: var(--gold-hi); padding: 4px 8px; }
 .rd-mods strong { font-weight: 400; color: var(--text); }
+.rd-phone [hidden] { display: none; }
+.rd-phone p { margin: 10px 0; }
+.rd-phone fieldset { margin-top: 14px; border: 1px solid var(--line); padding: 8px 12px 14px; min-width: 0; }
+.rd-phone legend { padding: 0 6px; color: var(--gold-hi); }
+.rd-phone .rd-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 8px 14px; }
+.rd-phone .rd-option { justify-content: flex-start; flex-flow: row nowrap; flex: none; overflow-wrap: anywhere; }
+.rd-phone .rd-option input { flex: 0 0 16px; width: 16px; }
+.rd-phone input[readonly] { font: 13px var(--mono); min-width: min(100%, 290px); }
