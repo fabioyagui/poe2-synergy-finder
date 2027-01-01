@@ -72,14 +72,19 @@ export function signatures(parts, names, piece = '') {
 }
 
 // Undefined: no listing entered. Null: invalid amount or missing exchange rate.
-export function listingDiv({ amount, unit }, rate, chaosDiv) {
+function rawDiv({ amount, unit }, rate, chaosDiv) {
   const text = amount.trim().replace(',', '.');
   if (!text) return undefined;
   if (!/^(?:\d+\.?\d*|\.\d+)$/.test(text)) return null;
   const factor = unit === 'div' ? 1 : unit === 'chaos' ? chaosDiv : unit === 'ex' && positive(rate) ? 1 / rate : null;
   if (!positive(factor)) return null;
-  const paid = money(Number(text) * factor);
-  return Number.isFinite(paid) ? paid : null;
+  const paid = Number(text) * factor;
+  return Number.isFinite(paid * 1e8) ? paid : null;
+}
+
+export function listingDiv(field, rate, chaosDiv) {
+  const value = rawDiv(field, rate, chaosDiv);
+  return value == null ? value : money(value);
 }
 
 // The sale is for the whole lot. Entered prices must never change the forecast or trade links.
@@ -151,8 +156,7 @@ export function restoreChoice(saved = {}) {
 }
 
 export function search(parts, names, settings, max, { market = false } = {}) {
-  const { piece, only, corruption = 'any', strict = false } = settings;
-  const sets = signatures(parts, names, piece);
+  const sets = signatures(parts, names, settings.piece);
   if (!sets.length || (!market && !positive(max))) return null;
   const repeated = new Set(names).size === 1;
   // OR across slots for identical augments. Mixed searches must match every effect.
@@ -161,13 +165,18 @@ export function search(parts, names, settings, max, { market = false } = {}) {
       const filters = [...new Map(sets.map(set => [JSON.stringify(set[i]), set[i]])).values()];
       return { type: 'count', value: { min: 1 }, filters };
     });
+  return tradeQuery(stats, names.length, settings, max, market);
+}
+
+function tradeQuery(stats, size, settings, max, market = false) {
+  const { piece, only, corruption = 'any', strict = false } = settings;
   stats.push({ type: 'not', filters: blocked.map(id => ({ id })) });
   const type = { ...(strict ? { rarity: { option: 'nonunique' } } : {}), ...(piece ? { category: { option: categories[piece] } } : {}) };
   const price = { ...(only ? { option: 'divine' } : {}), ...(market ? {} : { max }) };
   return { status: { option: 'securable' }, stats, filters: {
     ...(!market || only ? { trade_filters: { filters: { price } } } : {}),
     ...(piece || strict ? { type_filters: { filters: type } } : {}),
-    equipment_filters: { filters: { total_augment_sockets: { min: names.length, ...(strict ? { max: names.length } : {}) } } },
+    equipment_filters: { filters: { total_augment_sockets: { min: size, ...(strict ? { max: size } : {}) } } },
     ...(corruption === 'any' ? {} : { misc_filters: { filters: { corrupted: { option: corruption } } } }),
   } };
 }
@@ -192,3 +201,79 @@ export const recipes = [
   [BODY, BODY, STR], [STR, DEX, INT], ['Perfect Glacial Rune', 'Perfect Storm Rune', 'Perfect Desert Rune'],
   [BODY, BODY, BODY], [STR, STR, STR], [DEX, DEX, DEX], [INT, INT, INT],
 ];
+
+// Include shield-only effects in the unfiltered list. A selected equipment
+// category must still match, and a doubled roll must not match a single.
+function singleEffects(item, piece) {
+  const matches = slot => !piece || slot === piece || (piece === 'weapon'
+    ? ['caster', 'staff', 'wand', 'sceptre', 'bow', 'crossbow', 'spear', 'quarterstaff', 'talisman', 'one hand mace', 'two hand mace'].includes(slot)
+    : slot === 'armour');
+  return item.slots.filter(e => matches(e.slot) && searchableEffect(e) && !e.also?.length && !/^Adds /i.test(e.text))
+    .map(e => ({ id: e.id, ...(Number.isFinite(e.value) ? { value: { min: e.value, max: e.value } } : {}) }));
+}
+
+export function bulkTargets(list, parts, priceOf, config, scope, singleCap) {
+  if ((config.tool === 'orb' && !positive(config.cost)) || config.goal?.needsAmount) return [];
+  const rows = [];
+  if (['all', 'top', 'singles'].includes(scope)) for (const item of list) {
+    if (item.bound) continue;
+    const names = [item.name], m = estimate(names, priceOf, config);
+    if (!m?.max) continue;
+    if (singleCap) {
+      const limit = singleCap(priceOf(item.name), config.margin, config.cost);
+      if (!positive(limit)) continue;
+      Object.assign(m, tradeLimit(Math.min(limit, m.cap), config));
+    }
+    const filters = singleEffects(item, config.piece);
+    if (m.max && filters.length) rows.push({ names, m, clauses: [filters] });
+  }
+  for (const names of recipes) {
+    if (scope !== 'all' && Number(scope) !== names.length) continue;
+    const m = estimate(names, priceOf, config);
+    if (!m?.max) continue;
+    const query = search(parts, names, config, m.max);
+    if (query) rows.push({ names, m, clauses: query.stats.filter(g => g.type === 'count').map(g => g.filters) });
+  }
+  rows.sort((a, b) => b.m.sale - a.m.sale);
+  return scope === 'top' ? rows.slice(0, 8) : rows;
+}
+
+// Trade ANDs its count groups. To OR two recipes, distribute their clauses:
+// X OR (A AND B) = (X OR A) AND (X OR B). Never accept half a pair.
+// Limit local expansion of the product, keeping omitted recipes explicit.
+export function bulkSearch(targets, config, budget) {
+  let ceiling;
+  if (budget) {
+    // Rounding to eight decimal places here can lose one whole Exalted.
+    const total = rawDiv(budget, config.rate, config.chaosDiv);
+    if (!positive(total)) return null;
+    ceiling = tradeLimit(total - (budget.includeCost ? config.cost : 0), config).max;
+    if (!positive(ceiling)) return null;
+  }
+  // Include only targets that meet the goal even at the full shared bid.
+  const rows = targets.filter(r => positive(r.m?.max) && (!budget || r.m.max >= ceiling));
+  const sizes = new Set(rows.map(r => r.names.length));
+  if (!rows.length || (config.strict && sizes.size > 1)) return null;
+  const used = [], skipped = [];
+  let groups = [new Set()];
+  for (const row of [...rows].sort((a, b) => a.clauses.length - b.clauses.length)) {
+    const next = [];
+    for (const clause of row.clauses) for (const group of groups) {
+      const union = new Set([...group, ...clause.map(f => JSON.stringify(f))]);
+      if (!next.some(other => [...other].every(x => union.has(x)))) next.push(union);
+    }
+    const reduced = next.filter(g => !next.some(h => h.size < g.size && [...h].every(x => g.has(x))));
+    if (reduced.reduce((n, g) => n + g.size, blocked.length) > 100) {
+      skipped.push(row);
+      continue;
+    }
+    groups = reduced;
+    used.push(row);
+  }
+  if (!used.length) return null;
+  const max = ceiling ?? Math.min(...used.map(r => r.m.max));
+  const cap = config.only ? max : max / config.rate;
+  const size = Math.min(...used.map(r => r.names.length));
+  const stats = groups.map(g => ({ type: 'count', value: { min: 1 }, filters: [...g].map(x => JSON.parse(x)) }));
+  return { query: tradeQuery(stats, size, config, max), max, cap, used, skipped };
+}

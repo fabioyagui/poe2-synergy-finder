@@ -2,7 +2,7 @@
 import { h, fill } from '../../js/dom.js';
 import { locale } from '../../js/i18n.js';
 import { translator, style, load, store } from './common.js';
-import { catalog, signatures, estimate, recipes, search, combinedSearch, priceGroups, restoreChoice, settlement } from './extraction-combos.js';
+import { catalog, signatures, estimate, recipes, search, combinedSearch, bulkTargets, bulkSearch, priceGroups, restoreChoice, settlement } from './extraction-combos.js';
 
 import { hintFor, closeHint } from './extraction-effects.js';
 import { resaleWatch } from './extraction-watch.js';
@@ -27,6 +27,8 @@ export function extractionResult(div, rate, { goal, signed = false, extra = '', 
   return [coin ? primary(value, coin) : primary(value + ' chaos'), note ? h('small', {}, note) : null];
 }
 const choice = restoreChoice(load('extraction-combos', {}));
+const batchPrefs = { scope: 'singles', amount: '5', unit: 'div', includeCost: false, automatic: false, ...choice.batch };
+let showBatchItems = false;
 // Keep the typed offers across price refreshes, but always convert at the current rates.
 const offers = new Map();
 const select = (label, choices, value, change) => h('select', { 'aria-label': label, onchange: e => change(e.target.value) },
@@ -157,6 +159,69 @@ export function combinations({ list, settings, goal, saveGoal, chart, priceOf, d
     return [fmt.format(amount) + ' chaos', equivalent && equivalentText(amount, goal)].filter(Boolean).join(' · ');
   };
   const ceiling = m => m.max ? asChaos(config.only ? m.max : m.max / rate) : '—';
+  function oneSearch() {
+    const scopes = [['singles', t('Todos os avulsos')], ['top', t('Os 8 mais caros')], ['2', t('Duplas')], ['3', t('Trios')]];
+    if (!config.strict) scopes.push(['all', t('Avulsos, duplas e trios')]);
+    const scope = config.strict && batchPrefs.scope === 'all' ? 'singles' : batchPrefs.scope;
+    const targets = bulkTargets(list, parts, priceOf, config, scope, market?.cap);
+    const save = changes => {
+      choice.batch = Object.assign(batchPrefs, changes);
+      store('extraction-combos', choice);
+    };
+    const preview = h('div', { class: 'ax-bulk-preview' });
+    const items = h('div', { class: 'ax-bulk-items' });
+    const summary = h('summary', {});
+    const details = h('details', { open: showBatchItems, ontoggle: e => {
+      if (e.target.isConnected) showBatchItems = e.target.open;
+    } }, summary, items);
+    function refresh() {
+      const result = bulkSearch(targets, config, batchPrefs.automatic ? null :
+        { ...batchPrefs, includeCost: batchPrefs.includeCost && config.tool === 'orb' });
+      details.hidden = !result;
+      if (!result) {
+        const reason = goal?.needsAmount ? t('Digite um lucro maior que zero.') : config.minimumDiv === null ? t('Falta câmbio')
+          : config.tool === 'orb' && !(cost > 0) ? t('Confira o preço do extrator.')
+          : !batchPrefs.automatic && !batchPrefs.amount ? t('Digite o orçamento.')
+          : t('Nenhum alvo cobre a meta nesse teto. Confira o valor e os filtros.');
+        fill(preview, h('span', { role: 'status' }, reason));
+        fill(items);
+        return;
+      }
+      const { used, skipped, cap, max, query } = result;
+      const limit = config.only ? fmt.format(max) + ' div' : fmt.format(max) + ' ex (' + fmt.format(cap) + ' div)';
+      const sale = Math.min(...used.map(r => r.m.sale));
+      fill(preview, h('div', { role: 'status' },
+        h('strong', {}, t('Teto no Trade · {0}', limit)),
+        h('small', {}, t('Com extração · {0}', asChaos(cap + cost))),
+        h('small', {}, t('Lucro estimado a partir de {0}', asChaos(sale - cap - cost)))),
+        open('is-main', t('Buscar no Trade'), query, t('Buscar em uma aba até {0}', limit)));
+      fill(summary, t('Ver seleção e vendas estimadas ({0})', used.length));
+      fill(items, used.map(row => h('div', {}, picture(row.names[0], 21), h('span', {}, title(row.names)),
+        h('small', {}, asChaos(row.m.sale, false), h('span', {}, [...new Set(row.names.map(n => origin?.(n) || 'poe.ninja'))].join(' · '))))));
+      if (skipped.length) preview.append(h('small', { class: 'ax-bulk-note' },
+        t('Ficaram fora para reduzir os filtros. Use as buscas individuais para {0}.', skipped.map(r => title(r.names)).join(' · '))));
+    }
+    const amount = h('input', { type: 'text', inputMode: 'decimal', value: batchPrefs.amount, disabled: batchPrefs.automatic,
+      'aria-label': t('Orçamento'), oninput: e => { editing?.(); save({ amount: e.target.value.trim() }); refresh(); } });
+    const unit = select(t('Moeda do orçamento'), goalUnits, batchPrefs.unit, unit => { save({ unit }); refresh(); });
+    unit.disabled = batchPrefs.automatic;
+    const toggle = (key, text) => h('label', { class: 'ax-bulk-toggle' }, h('input', {
+      type: 'checkbox', checked: batchPrefs[key], onchange: e => { save({ [key]: e.target.checked }); redraw(); }
+    }), text);
+    refresh();
+    return h('section', { class: 'ax-bulk' },
+      h('div', { class: 'ax-bulk-main' },
+        h('div', { class: 'ax-bulk-mode' }, h('h3', {}, t('Busca única no Trade')),
+          select(t('Incluir na busca'), scopes, scope, scope => { save({ scope }); redraw(); })),
+        h('div', { class: 'ax-bulk-price' }, h('span', {}, batchPrefs.includeCost && config.tool === 'orb'
+          ? t('Orçamento total') : t('Máximo por peça')), h('div', {}, amount, unit)),
+        h('div', { class: 'ax-bulk-options' },
+          toggle('automatic', t('Usar o menor teto da lista')),
+          !batchPrefs.automatic && config.tool === 'orb' ? toggle('includeCost', t('Incluir extrator no orçamento')) : null),
+        preview),
+      h('div', { class: 'ax-bulk-bottom' }, details,
+        h('small', {}, t('Basta uma das opções. Confira os nomes e as quantidades nos encaixes antes de comprar.'))));
+  }
   function presetRow({ names, m }) {
     const fields = offerFields(names, m, config, editing);
     const field = (...nodes) => h('td', { class: 'ax-entry' }, h('div', {}, nodes));
@@ -210,6 +275,7 @@ export function combinations({ list, settings, goal, saveGoal, chart, priceOf, d
   }
   fill(group, market?.league ? resaleWatch({ market, list, config, editing, picture, t }) : null,
     goal && saveGoal ? goalControls(goal, saveGoal, editing) : null,
+    oneSearch(),
     h('div', { class: 'ax-top' }, h('h3', {}, t('Combinações')), actions),
     h('p', {}, t('Valores em Chaos. Informe a compra e a venda total de uma peça. Confira as estimativas do poe.ninja na Ange antes de comprar. Passe o mouse no nome para ver os efeitos.')),
     choice.size ? presets() : custom(),

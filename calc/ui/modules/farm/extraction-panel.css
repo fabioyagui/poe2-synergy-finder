@@ -1,4 +1,26 @@
 .ax-panel { border-top: 1px solid var(--gold); padding-top: 14px; }
+.ax-bulk { margin: 12px 0 18px; padding: 14px 16px 10px; background: linear-gradient(100deg, #261e12cc, #0b0a09db 60%); border: 1px solid var(--line-strong); border-inline-start: 3px solid var(--gold); }
+.ax-bulk-main, .ax-bulk-preview, .ax-bulk-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.ax-bulk-mode, .ax-bulk-price, .ax-bulk-options { display: grid; gap: 5px; min-width: 0; }
+.au .ax-bulk h3, .ax-bulk-price > span { margin: 0; font-size: 16px; color: var(--gold-hi); line-height: 22px; }
+.ax-bulk select, .ax-bulk-price input { min-width: 0; max-width: 100%; height: 38px; color: var(--gold-hi); font: inherit; }
+.ax-bulk-price > div { display: flex; gap: 4px; }
+.ax-bulk-price input { width: 86px; padding: 0 9px; text-align: right; font-variant-numeric: tabular-nums; }
+.ax-bulk :disabled { opacity: .48; }
+.ax-bulk label.ax-bulk-toggle { display: flex; gap: 8px; align-items: center; cursor: pointer; color: var(--muted); font-size: 15px; }
+.ax-bulk-toggle input[type=checkbox] { width: 17px; height: 17px; margin: 0; accent-color: var(--gold); }
+.ax-bulk-preview { flex: 1 1 355px; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.ax-bulk-preview strong { color: var(--gold-hi); font-size: 18px; font-weight: 400; }
+.ax-bulk small { display: block; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.ax-bulk .ax-bulk-note, .ax-bulk-preview > span { color: var(--warn); }
+.ax-bulk-bottom { gap: 6px 20px; margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--line); }
+.ax-bulk summary { cursor: pointer; color: var(--gold-hi); font-size: 15px; }
+.ax-bulk details[open] { width: 100%; }
+.ax-bulk-items { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,312px),1fr)); gap: 5px 18px; margin: 10px 0; }
+.ax-bulk-items > div { display: grid; align-items: center; grid-template-columns: 22px minmax(0,1fr) auto; gap: 8px; font-size: 15px; padding: 5px 8px; background: #0005; }
+.ax-bulk-items small { color: var(--gold); text-align: right; }
+.ax-bulk-items small span { display: block; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 1180px) { .ax-bulk-preview { justify-content: space-between; } }
 .ax-goal { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; margin: 6px 0; padding: 12px 16px; border: 1px solid var(--line-strong); background: rgb(0 0 0 / 45%); }
 .ax-goal label { display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
 .ax-goal label :is(select, input) { height: 38px; font-size: 17px; color: var(--gold-hi); font-variant-numeric: tabular-nums; }

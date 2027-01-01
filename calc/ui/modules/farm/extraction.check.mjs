@@ -1,5 +1,6 @@
 // node calc/ui/modules/farm/extraction.check.mjs
 import assert from 'node:assert/strict';
+import { bulkTargets, bulkSearch } from './extraction-combos.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { AZCAPA, IRON, catalog, estimate, recipes, search, signatures, combinedSearch, priceGroups, restoreChoice, listingDiv, settlement, augmentLines } from './extraction-combos.js';
 
@@ -32,6 +33,57 @@ assert.deepEqual(search(safeParts, [tecrod, IRON], {}, 50).stats[0].filters.map(
 assert.equal(search(safeParts, [rebirth, rebirth, rebirth], {}, 50).stats[0].filters[0].value.min, 1.5);
 const price = n => ({ [IRON]: 1.99, [AZCAPA]: 2.25, [dex]: 2.57 })[n];
 const settings = { rate: 318.9, cost: 3.2, margin: 20, only: false };
+{
+  const list = [record('A', 'helmet', 10, 1), record('B', 'tower shield', 11, 10),
+    record('Below', 'boots', 12, 1), { ...record('Locked', 'helmet', 13, 1), bound: true },
+    record('Tecrod', 'body armour', 836936635, 1.5)];
+  const config = { cost: 55 / 20, margin: 0, minimumDiv: 15 / 20, rate: 300, chaosDiv: 1 / 20, tool: 'orb', corruption: 'true' };
+  const quotes = { A: 200, B: 170, Below: 169, Locked: 500, Tecrod: 500 };
+  const bid = { amount: '5', unit: 'div' };
+  const find = (opts, b = bid) => bulkSearch(bulkTargets(list, catalog(list), n => quotes[n] / 20, opts, 'singles'), opts, b);
+  const batch = find(config);
+  assert.deepEqual(batch.used.map(r => r.names[0]), ['A', 'B']);
+  assert.equal(batch.query.stats[0].filters.length, 2);
+  assert.equal(batch.query.stats[0].value.min, 1);
+  assert.equal(batch.query.stats[1].type, 'not');
+  assert.equal(batch.query.filters.misc_filters.filters.corrupted.option, 'true');
+  assert.deepEqual(batch.query.filters.trade_filters.filters.price, { max: 1500 });
+  assert.deepEqual(find({ ...config, only: true }).query.filters.trade_filters.filters.price, { max: 5, option: 'divine' });
+  assert.equal(find({ ...config, piece: 'helmet' }).used.length, 1);
+  assert.equal(find({ ...config, margin: 20 }).used.length, 1);
+  assert.equal(find(config, { amount: '100', unit: 'chaos' }).max, 1500);
+  assert.equal(find(config, { amount: '1500', unit: 'ex' }).max, 1500);
+  assert.equal(find({ ...config, rate: 331 }, { amount: '1', unit: 'ex' }).max, 1);
+  const inclusive = find(config, { ...bid, includeCost: true });
+  assert.equal(inclusive.max, 675);
+  assert.equal(inclusive.used.length, 3);
+  assert.equal(find(config, { ...bid, amount: '4,95' }).max, 1485);
+  for (const amount of ['', '0', '-1', '1e3', '1000']) assert.equal(find(config, { ...bid, amount }), null);
+  assert.equal(find(config, { ...bid, amount: '2', includeCost: true }), null);
+  for (const extra of [{ minimumDiv: null }, { cost: 0 }, { rate: null }]) assert.equal(find({ ...config, ...extra }), null);
+  assert.equal(find(config, null).max, 1485);
+  const runs = bulkTargets([], parts, () => 5, config, '2');
+  const mixedBatch = bulkSearch(runs, config, bid);
+  const accepts = effects => mixedBatch.query.stats.filter(g => g.type === 'count')
+    .every(g => g.filters.some(f => effects.some(e => f.id === e.id && f.value.min === e.value.min)));
+  for (const row of runs) for (const signature of signatures(parts, row.names)) assert.ok(accepts(signature));
+  const ab = signatures(parts, mixed)[0];
+  assert.ok(!accepts([ab[0]]) && !accepts([ab[1]]));
+  assert.ok(accepts(ab));
+  // Two mixed recipes cannot be satisfied by one effect of each.
+  const duo = (a, b) => ({ names: [a, b], m: { max: 51 }, clauses: [[{ id: a }], [{ id: b }]] });
+  const or = bulkSearch([duo('a', 'b'), duo('c', 'd')], config);
+  const match = ids => or.query.stats.filter(g => g.type === 'count').every(g => g.filters.some(f => ids.includes(f.id)));
+  for (const ids of ['ab', 'cd', 'abc']) assert.ok(match(ids));
+  for (const ids of ['a', 'ac', 'ad', 'bc', 'bd']) assert.ok(!match(ids));
+  const many = bulkSearch(Array.from({ length: 10 }, (_, i) => duo('a' + i, 'b' + i)), config);
+  assert.ok(many.skipped.length && many.skipped.length + many.used.length === 10);
+  assert.ok(many.query.stats.flatMap(g => g.filters).length <= 100);
+  assert.equal(bulkSearch([...runs, ...batch.used], { ...config, strict: true }, bid), null);
+  assert.equal(bulkSearch(runs, { ...config, strict: true }, bid).query.filters.equipment_filters.filters.total_augment_sockets.max, 2);
+  const large = Array.from({ length: 10 }, (_, i) => record('S' + i, 'helmet', i, 5));
+  assert.equal(bulkTargets(large, catalog(large), () => 50, config, 'top').length, 8);
+}
 const amount = (value, unit, rate = 320, chaos = 0.055) => listingDiv({ amount: value, unit }, rate, chaos);
 assert.equal(amount('4', 'chaos'), 0.22);
 assert.equal(amount('4', 'chaos', 320, 0.06), 0.24);
