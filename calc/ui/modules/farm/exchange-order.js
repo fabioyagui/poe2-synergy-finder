@@ -14,8 +14,35 @@ export function exchangeQuote(name, sides, divine, fallback) {
   return { value: fallback, source: 'reference' };
 }
 
-export function exchangeChecklist(rows) {
-  const ordered = [...rows].sort((a, b) => extractionLast(a) - extractionLast(b) || byName.compare(a.name, b.name));
+// As taxas não tomam o lugar de nenhum dos 32 favoritos. O leitor guarda cada
+// par na moeda de maior valor. Ao comprar 1 Divine, por exemplo, vendemos Chaos
+// e pagamos 1 / sell em Chaos. O preço de revenda depende do outro lado.
+const DIV = 'Divine Orb', CHAOS = 'Chaos Orb', EX = 'Exalted Orb';
+const ratePairs = [
+  { name: 'Divine / Chaos', larger: DIV, smaller: CHAOS, base: 'div', unit: 'chaos', want: DIV, have: CHAOS },
+  { name: 'Chaos / Exalted', larger: CHAOS, smaller: EX, base: 'chaos', unit: 'ex', want: EX, have: CHAOS },
+  { name: 'Divine / Exalted', larger: DIV, smaller: EX, base: 'div', unit: 'ex', want: DIV, have: EX },
+];
+
+/** Cotações diretas da sessão atual. A lista de Extração expira em uma hora, como as demais leituras dela. */
+export function exchangeRates(game, now = Date.now() / 1000) {
+  if (!game?.flip) return [];
+  const cutoff = Math.max(game.since || 0, now - 3600);
+  const fresh = p => p?.at >= cutoff && p.at <= now + 5 &&
+    (p.none || (Number.isFinite(p.price) && p.price > 0)) ? p : null;
+  const inverse = p => !p || p.none || p.far ? null : 1 / p.price;
+  return ratePairs.map(pair => {
+    const raw = game.flip[pair.smaller]?.[pair.base];
+    const bid = fresh(raw?.sell), ask = fresh(raw?.buy);
+    const crossed = bid && ask && !bid.none && !ask.none && bid.price > ask.price;
+    const far = !!(bid?.far || ask?.far || crossed);
+    return { ...pair, buy: crossed ? null : inverse(bid), sell: crossed ? null : inverse(ask),
+      done: !!(bid && ask && !far), none: !!(bid?.none || ask?.none), far };
+  });
+}
+
+export function exchangeChecklist(rows, rates = []) {
+  const ordered = [...rates, ...[...rows].sort((a, b) => extractionLast(a) - extractionLast(b) || byName.compare(a.name, b.name))];
   const pending = ordered.filter(row => !row.done);
   return { ordered, next: pending[0], remaining: pending.length };
 }

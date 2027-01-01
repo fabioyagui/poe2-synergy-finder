@@ -115,13 +115,20 @@ export function augmentLines(slots, count = 1) {
   return [...grouped.values()];
 }
 
-export function estimate(names, priceOf, { cost, margin, rate, only }, paid) {
+// Absolute profit and the percentage are simultaneous requirements. Missing FX
+// for a nonzero minimum suspends capped links, leaving manual settlements usable.
+export function purchaseCeiling(sale, margin, cost, minimumDiv = 0) {
+  if (!Number.isFinite(minimumDiv) || minimumDiv < 0) return 0;
+  return Math.max(0, Math.min(sale * (1 - margin / 100), sale - minimumDiv) - cost);
+}
+
+export function estimate(names, priceOf, { cost, margin, rate, only, minimumDiv }, paid) {
   if (paid !== undefined && (!Number.isFinite(paid) || paid < 0)) return null;
   const units = names.map(n => priceOf(n));
   if (!units.every(positive) || !Number.isFinite(cost) || cost < 0 || !(margin >= 0 && margin < 100)
       || (!only && !positive(rate))) return null;
   const sale = money(units.reduce((a, b) => a + b, 0));
-  const ceiling = Math.max(0, money(sale * (1 - margin / 100) - cost));
+  const ceiling = money(purchaseCeiling(sale, margin, cost, minimumDiv));
   // Round down in the actual search currency. Fractions of a divine matter on cheap pairs.
   const max = Math.floor(money(ceiling * (only ? 100 : rate))) / (only ? 100 : 1);
   const cap = only ? max : max / rate;

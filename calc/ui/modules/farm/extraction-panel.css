@@ -1,4 +1,18 @@
 .ax-panel { border-top: 1px solid var(--gold); padding-top: 14px; }
+.ax-goal { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; margin: 6px 0; padding: 12px 16px; border: 1px solid var(--line-strong); background: rgb(0 0 0 / 45%); }
+.ax-goal label { display: grid; gap: 4px; color: var(--muted); font-size: 15px; }
+.ax-goal label :is(select, input) { height: 38px; font-size: 17px; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.ax-goal label span { display: flex; gap: 8px; align-items: center; }
+.ax-goal label input { width: 106px; text-align: right; }
+.ax-goal > div { flex: 1 1 280px; }
+.ax-goal strong, .ax-goal small { display: block; }
+.ax-goal strong { color: var(--gold-hi); font-weight: 400; }
+.ax-goal strong.ax-warning { color: var(--warn); }
+.ax-goal small { color: var(--muted); font-size: 14.5px; }
+.ax-fx { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+.ax-fx > div { display: flex; align-items: center; gap: 12px; padding: 7px 14px; background: rgb(0 0 0 / 42%); border: 1px solid var(--line-strong); }
+.ax-fx b { color: var(--gold-hi); font-weight: 400; }
+.ax-fx small { display: block; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
 .ax-panel, .ax-panel :is(button, select, input, a) { scroll-margin-top: min(var(--bar, 100px), 70vh); }
 .ax-panel > .ax-controls { margin: 10px 0; }
 .ax-panel > .ax-controls > span { align-self: center; }

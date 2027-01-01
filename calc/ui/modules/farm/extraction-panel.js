@@ -4,32 +4,51 @@ import { locale } from '../../js/i18n.js';
 import { translator, style, load, store } from './common.js';
 import { catalog, signatures, estimate, recipes, search, combinedSearch, priceGroups, restoreChoice, settlement } from './extraction-combos.js';
 
-import { divineEquivalent } from './exchange-order.js';
 import { hintFor, closeHint } from './extraction-effects.js';
 import { resaleWatch } from './extraction-watch.js';
 
 style('extraction-panel.css');
 const t = await translator('extraction-panel');
 const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
-const chaos = (x, rate) => {
-  const div = divineEquivalent(x, rate);
-  return fmt.format(x) + ' chaos' + (div == null ? '' : ' · ≈' + fmt.format(div) + ' div');
-};
-// Settlements already carry the unrounded Divine amounts. Show both units even on small deals.
-export function extractionResult(div, rate, { signed = false, extra = '', tag, coin } = {}) {
+// Keep the original amount in Chaos. Equivalents use the direct FX quote,
+// independently of the market used for a particular augment.
+export function equivalentText(chaos, goal, signed = false) {
+  if (!goal || goal.unit === 'chaos' || !Number.isFinite(chaos)) return '';
+  if (!goal.perChaos) return '— ' + goal.unit;
+  return '≈' + (signed && chaos > 0 ? '+' : '') + fmt.format(chaos * goal.perChaos) + ' ' + goal.unit;
+}
+export function extractionResult(div, rate, { goal, signed = false, extra = '', tag, coin } = {}) {
   if (!Number.isFinite(div)) return '—';
   const sign = signed && div > 0 ? '+' : '';
-  const amount = sign + fmt.format(div) + ' div';
   const primary = (...parts) => tag ? h(tag, {}, ...parts) : parts;
-  if (!(rate > 0 && Number.isFinite(rate))) return primary(amount);
+  if (!(rate > 0 && Number.isFinite(rate))) return primary(sign + fmt.format(div) + ' div');
   const value = sign + fmt.format(div / rate);
-  return [coin ? primary(value, coin) : primary(value + ' chaos'), h('small', {}, '≈' + amount + extra)];
+  const note = [equivalentText(div / rate, goal, signed), extra].filter(Boolean).join(' · ');
+  return [coin ? primary(value, coin) : primary(value + ' chaos'), note ? h('small', {}, note) : null];
 }
 const choice = restoreChoice(load('extraction-combos', {}));
 // Keep the typed offers across price refreshes, but always convert at the current rates.
 const offers = new Map();
 const select = (label, choices, value, change) => h('select', { 'aria-label': label, onchange: e => change(e.target.value) },
   choices.map(([id, text]) => h('option', { value: id, selected: value === id }, text)));
+const goalUnits = [['chaos', 'Chaos'], ['div', 'Divine'], ['ex', 'Exalted']];
+function goalControls(goal, save, editing) {
+  const unit = goalUnits.find(([id]) => id === goal.unit)[1];
+  const help = !goal.perChaos ? t('Confira na Ange · I WANT {0} Orb · I HAVE Chaos Orb', unit)
+    : goal.unit === 'chaos' ? t('Meta por peça em Chaos') : t('Ange · 1 {0} ≈ {1} chaos · válido por 1 h', unit, fmt.format(1 / goal.perChaos));
+  const minimum = h('input', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: goal.minimum,
+    'aria-label': t('Lucro mínimo'), oninput: () => editing?.(), onchange: e => {
+      const input = e.target;
+      if (input.validity.badInput || !input.validity.valid) { input.value = goal.minimum; return; }
+      save({ minimumProfit: input.valueAsNumber || 0 });
+    } });
+  return h('div', { class: 'ax-goal' },
+    h('label', {}, t('Equivalente em'), select(t('Equivalente em'), goalUnits, goal.unit, profitUnit => save({ profitUnit }))),
+    h('label', {}, t('Lucro mínimo'), h('span', {}, minimum, unit)),
+    h('div', { role: 'status' }, h('strong', { class: !goal.perChaos ? 'ax-warning' : '' }, help),
+      h('small', {}, goal.minimumDiv === null ? t('Buscas com teto aguardam a cotação da Ange.') :
+        t('Combinações e candidatos usam a maior meta entre a margem e o mínimo. Zero mantém só a margem.'))));
+}
 const amounts = names => [...new Set(names)].map(n => [n, names.filter(x => x === n).length]);
 const title = names => amounts(names).map(([n, k]) => (k > 1 ? k + ' × ' : '') + n).join(' + ');
 export const readExtras = () => [...new Set([...choice.names.filter(Boolean), ...recipes.flat()])];
@@ -75,13 +94,15 @@ function offerFields(names, forecast, config, editing) {
       fill(gain, h('small', {}, errors[m.error]));
       return;
     }
-    const tone = m.profit <= 0 ? 'is-down' : !m.sold && m.profit < m.revenue * config.margin / 100 - 1e-8 ? 'ax-low' : 'is-up';
+    const low = config.minimumDiv === null || m.profit < Math.max(m.sold ? 0 : m.revenue * config.margin / 100, config.minimumDiv ?? 0) - 1e-8;
+    const tone = m.profit <= 0 ? 'is-down' : low ? 'ax-low' : 'is-up';
     const status = m.sold ? (m.auto ? t('Venda · Orb cotado') : t('Resultado real')) :
       m.atCap ? t('No teto') : tone === 'ax-low' ? t('Abaixo da meta') : t('Estimativa');
-    fill(total, extractionResult(m.spend, config.chaosDiv), m.atCap ? h('small', {}, t('No teto')) : null);
+    fill(total, extractionResult(m.spend, config.chaosDiv, { goal: config.goal }), m.atCap ? h('small', {}, t('No teto')) : null);
     const reference = !m.sold && names.some(n => config.origin?.(n) === 'poe.ninja');
     fill(gain, h('strong', { class: reference && m.profit > 0 ? 'ax-low' : tone },
-      extractionResult(m.profit, config.chaosDiv, { signed: true })), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status));
+      extractionResult(m.profit, config.chaosDiv, { goal: config.goal, signed: true })), h('small', {}, reference ? t('Estimativa') + ' · poe.ninja' : status),
+      low && m.profit > 0 && (m.sold || reference) ? h('small', {}, config.minimumDiv === null ? t('Falta câmbio') : t('Abaixo da meta')) : null);
   }
   calculate();
   return { buy: buy.el, sale: sale.el, orb: room ? h('span', {}, t('Sala grátis')) : h('div', { class: 'ax-orb' }, orb.el, orbNote), total, gain };
@@ -98,17 +119,17 @@ export function singleSale(item, config, editing) {
   return h('div', { class: 'ax-single' }, breakdown(fields));
 }
 
-export function combinations({ list, settings, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing, market }) {
+export function combinations({ list, settings, goal, saveGoal, chart, priceOf, directDiv = () => null, cost, rate, open, picture, origin, changePrice, priceInput, seal, redraw, editing, market }) {
   closeHint();
   const hint = (el, name, count) => augmentHint(el, name, picture, priceOf(name) / config.chaosDiv, count, directDiv(name));
-  const parts = catalog(list), config = { ...settings, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
+  const parts = catalog(list), config = { ...settings, goal, minimumDiv: goal?.minimumDiv, cost, rate, origin, chaosDiv: priceOf('Chaos Orb'), corruption: choice.corruption, strict: choice.strict };
   const group = h('section', { class: 'au-groups ax-panel' });
   const update = fn => { fn(); store('extraction-combos', choice); redraw(); };
   const go = (names, max) => {
     const q = search(parts, names, config, max);
     const market = search(parts, names, config, null, { market: true });
     return h('div', { class: 'ax-links' },
-      q ? open('is-main', t('Com teto'), q, t('Buscar {0}', title(names))) : h('small', {}, t('Fora da margem')),
+      q ? open('is-main', t('Com teto'), q, t('Buscar {0}', title(names))) : h('small', {}, config.minimumDiv === null ? t('Falta câmbio') : t('Fora da margem')),
       market ? open('', t('Sem teto'), market, t('Ver {0} sem teto', title(names))) : null);
   };
   const selectRecipe = names => update(() => { choice.size = 0; choice.names = [...names, ''].slice(0, 3); });
@@ -121,7 +142,11 @@ export function combinations({ list, settings, chart, priceOf, directDiv = () =>
     select(t('Corrupção'), [['any', t('Com ou sem corrupção')], ['false', t('Sem corrupção')], ['true', t('Só corrompidos')]],
       choice.corruption, v => update(() => { choice.corruption = v; })));
   const priced = (names, offer) => config.tool === 'orb' && !(cost > 0) ? null : estimate(names, priceOf, config, offer);
-  const asChaos = (value, equivalent = true) => config.chaosDiv > 0 && value != null ? chaos(value / config.chaosDiv, equivalent ? config.chaosDiv : null) : '—';
+  const asChaos = (value, equivalent = true) => {
+    if (!(config.chaosDiv > 0) || value == null) return '—';
+    const amount = value / config.chaosDiv;
+    return [fmt.format(amount) + ' chaos', equivalent && equivalentText(amount, goal)].filter(Boolean).join(' · ');
+  };
   const ceiling = m => m.max ? asChaos(config.only ? m.max : m.max / rate) : '—';
   function presetRow({ names, m }) {
     const fields = offerFields(names, m, config, editing);
@@ -134,7 +159,7 @@ export function combinations({ list, settings, chart, priceOf, directDiv = () =>
           directDiv(n) > 0 ? ' · ' + fmt.format(directDiv(n)) + ' div' : null)))),
       field(fields.buy), field(fields.sale, m ? h('small', {}, t('Estimativa · {0}', asChaos(m.sale))) : null),
       field(fields.orb),
-      h('td', { class: 'is-cap' }, m?.max ? extractionResult(m.cap, config.chaosDiv, { tag: 'span', extra: config.only ? '' : ' · ' + fmt.format(m.max) + ' ex' }) : '—'),
+      h('td', { class: 'is-cap' }, m?.max ? extractionResult(m.cap, config.chaosDiv, { goal, tag: 'span', extra: config.only ? '' : fmt.format(m.max) + ' ex · Trade' }) : '—'),
       h('td', {}, fields.total), h('td', {}, fields.gain), h('td', {}, go(names, m?.max)));
   }
   const table = (heads, rows) => h('div', { class: 'au-scroll' }, h('table', {},
@@ -167,14 +192,15 @@ export function combinations({ list, settings, chart, priceOf, directDiv = () =>
     if (!signatures(parts, names, config.piece).length) return [pick, h('p', { class: 'au-check' }, t('Sem efeito compatível para essa combinação. Confira a peça, os limites e os encaixes.'))];
     const m = priced(names);
     const result = h('div', { class: 'ax-result' },
-      h('span', {}, t('Revenda estimada'), extractionResult(m?.sale, config.chaosDiv, { tag: 'strong' })),
-      h('span', {}, t('Pague até'), m?.max ? extractionResult(m.cap, config.chaosDiv, { tag: 'strong' }) : '—'), go(names, m?.max));
+      h('span', {}, t('Revenda estimada'), extractionResult(m?.sale, config.chaosDiv, { goal, tag: 'strong' })),
+      h('span', {}, t('Pague até'), m?.max ? extractionResult(m.cap, config.chaosDiv, { goal, tag: 'strong' }) : '—'), go(names, m?.max));
     return [pick, h('div', { class: 'ax-controls' },
       amounts(names).map(([n, k]) => h('div', {}, hint(h('span', { class: 'au-name' }, k + ' × ' + n), n, k), chart?.(n),
         h('span', { class: 'au-money' }, picture(n, 26), priceInput(priceOf(n) == null ? null : priceOf(n) / config.chaosDiv, t('Venda unitária de {0}', n), v => changePrice(n, v)), 'chaos'), seal(n), directDiv(n) > 0 ? h('small', {}, fmt.format(directDiv(n)) + ' div') : null))),
       result, breakdown(offerFields(names, m, config, editing))];
   }
   fill(group, market?.league ? resaleWatch({ market, list, config, editing, picture, t }) : null,
+    goal && saveGoal ? goalControls(goal, saveGoal, editing) : null,
     h('div', { class: 'ax-top' }, h('h3', {}, t('Combinações')), actions),
     h('p', {}, t('Valores em Chaos. Informe a compra e a venda total de uma peça. Confira as estimativas do poe.ninja na Ange antes de comprar. Passe o mouse no nome para ver os efeitos.')),
     choice.size ? presets() : custom(),

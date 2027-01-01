@@ -1,12 +1,47 @@
-"""Currency Exchange prices. Keep direct Chaos quotes intact across Divine rate changes."""
+"""Currency Exchange prices. Keep each direct market intact across rate changes."""
+
+CHAOS, DIV, EX = "Chaos Orb", "Divine Orb", "Exalted Orb"
+# Fixed order also for FX: e.g. Chaos Orb / Divine Orb is always quoted in div per Chaos.
+BASES = {DIV: "div", CHAOS: "chaos", EX: "ex"}
+
 
 def storage_side(sides, side, point):
     """Keep existing buy/sell keys readable, even when the first reading was in Divine."""
     prior = sides.get(side)
     unit = point.get("unit", "div")
-    if prior and prior.get("unit", "div") != unit:
-        return side + ":" + unit
+    qualified = side + ":" + unit
+    if qualified in sides or prior and prior.get("unit", "div") != unit:
+        return qualified
     return side
+
+
+def flip_markets(quotes, excluded=()):
+    """Direct readings only. No price conversion, reference quotes or inferred opposite side."""
+    out = {}
+    for name, sides in quotes.items():
+        if name in excluded:
+            continue
+        for key, point in sides.items():
+            side, unit = key.split(":")[0], point.get("unit", "div")
+            if side not in ("buy", "sell") or unit not in BASES.values():
+                continue
+            missing = point.get("none")
+            value = None if missing else point.get(unit)
+            if not missing and not value:
+                continue
+            market = out.setdefault(name, {}).setdefault(unit, {})
+            if side in market and market[side]["at"] > point["at"]:
+                continue
+            direct = {"at": point["at"], "price": value}
+            if missing:
+                direct["none"] = True
+            if point.get("far"):
+                direct["far"] = True
+            # Old books predate independent stock timestamps. Wait for a fresh hover.
+            if not missing and point.get("book") and point.get("bookAt"):
+                direct.update(book=point["book"], bookAt=point["bookAt"])
+            market[side] = direct
+    return out
 
 
 def markets(quotes, rate):
@@ -14,19 +49,20 @@ def markets(quotes, rate):
     chaos, divine = {}, {}
     for name, sides in quotes.items():
         for key, point in sides.items():
+            if point.get("unit", "div") not in ("chaos", "div"):
+                continue
             side = key.split(":")[0]
             market = chaos if point.get("unit") == "chaos" else divine
             market.setdefault(name, {})[side] = point
     primary = normalized(chaos, rate)
     # FX pairs are rates, not augment or extractor prices.
-    for name in (CHAOS, "Exalted Orb"):
+    for name in (CHAOS, EX):
         if name in divine and (name not in primary or
                 max(p["at"] for p in divine[name].values()) > max(p["at"] for p in primary[name].values())):
             primary[name] = divine[name]
     return primary, divine
 
 
-CHAOS, DIV = "Chaos Orb", "Divine Orb"
 CHECKLIST_LIMIT = 32
 HISTORY_LIMIT = 120
 
@@ -87,12 +123,12 @@ def normalized(quotes, rate):
 
 
 def book(rows, price, items):
-    """[[preço em divine ou chaos por unidade, quantas unidades]] de uma das listas de ofertas; quantas é None quando o estoque não deu para ler. `items`: o estoque
+    """[[preço na moeda da tela por unidade, quantas unidades]] de uma das listas de ofertas; quantas é None quando o estoque não deu para ler. `items`: o estoque
     dela é contado em unidades do item, e não na moeda de cotação."""
     out = []
     for a, b, stock in rows:
         v = price((a, b))
-        out.append([float(f"{v:.5g}"), None if stock is None else int(stock if items else stock / v + 1e-6)])
+        out.append([v, None if stock is None else int(stock if items else stock / v + 1e-6)])
     return out
 
 
@@ -103,33 +139,41 @@ def quote(got, settle, at, reference, rate, far_limit):
         return "empty", []
     if want is None or have is None:
         return "blind", []
-    base = DIV if DIV in (want, have) else CHAOS
-    if base not in (want, have) or want == have:
+    base = next((n for n in BASES if n in (want, have)), None)
+    if base is None or want == have:
         return "other", []
     side, other, name = ("sell", "buy", have) if want == base else ("buy", "sell", want)
-    unit = "chaos" if base == CHAOS else "div"
-    tag = {"unit": unit} if base == CHAOS else {}
-    if ratio is None and tip.get("now") == []:
+    unit = BASES[base]
+    tag = {"unit": unit} if base != DIV else {}
+    if tip.get("now") == []:
         ratio = "?"
     if ratio is None:
         settle.see((want, have), None, at)
         return "blind", []
     price = lambda r: r[0] / r[1] if side == "sell" else r[1] / r[0]
+    # Use the reference solely to flag OCR outliers. The saved quote is native.
+    ref = reference.get(name)
+    div_rate = 1 if base == DIV else rate if base == CHAOS else reference.get(EX)
+
+    def reading(value, levels):
+        point = {**tag, unit: value}
+        if ref and div_rate and not 1 / far_limit <= value * div_rate / ref <= far_limit:
+            point["far"] = True
+        if levels:
+            point["book"] = levels
+        return point
+
     rivals = book(tip.get("rivals") or [], price, side == "sell")
-    more = [(name, other, {**tag, unit: rivals[0][0], "book": rivals})] if rivals else []
+    more = []
+    if rivals:
+        more.append((name, other, reading(rivals[0][0], rivals)))
+    elif tip.get("rivals") == []:  # Empty is explicit. Missing/unreadable is not.
+        more.append((name, other, {**tag, "none": True}))
     if ratio == "?":
         if not settle.see((want, have), ratio, at, True):
             return "reading", []
         return "none", [(name, side, {**tag, "none": True}), *more]
-    value = price(ratio)
-    ref = reference.get(name)
-    div = value * (rate or 0) if base == CHAOS else value
-    far = bool(ref and div) and not 1 / far_limit <= div / ref <= far_limit
-    if not settle.see((want, have), ratio, at, far):
+    point = reading(price(ratio), book(tip.get("now") or [], price, side == "buy"))
+    if not settle.see((want, have), ratio, at, bool(point.get("far"))):
         return "reading", []
-    point = {**tag, unit: float(f"{value:.5g}")}
-    if far:
-        point["far"] = True
-    if tip.get("now"):
-        point["book"] = book(tip["now"], price, side == "buy")
     return "ok", [(name, side, point), *more]

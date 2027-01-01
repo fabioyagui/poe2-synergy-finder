@@ -6,7 +6,7 @@ import { style, load, store, translator } from './common.js';
 style('farm.css');
 const t = await translator('farm');
 const asked = new URLSearchParams(location.search); // antes das partes: a que lê um link limpa o endereço
-const PARTS = ['session', 'strategies', 'prices', 'fits', 'breach'];
+const PARTS = ['session', 'strategies', 'prices', 'fits', 'breach', 'ange-flip'];
 const parts = [];
 for (const name of PARTS) {
   try { parts.push((await import(`./${name}.js`)).default); } catch (e) { console.warn(`farm: ${name} fora:`, e); }
@@ -16,6 +16,7 @@ let host = null;
 let open = asked.has('breach') && parts.some((p) => p.id === 'breach') ? 'breach' : load('part', 'session');
 
 export const hasPart = (id) => parts.some((p) => p.id === id);
+if (asked.get('farm') === 'ange-flip' && hasPart('ange-flip')) open = 'ange-flip';
 
 function go(id) {
   open = parts.some((p) => p.id === id) ? id : parts[0]?.id;

@@ -1,4 +1,12 @@
 {
+  "Equivalente em": "Equivalent in",
+  "Lucro mínimo": "Minimum profit",
+  "Falta câmbio": "Check FX",
+  "Confira na Ange · I WANT {0} Orb · I HAVE Chaos Orb": "Check at Ange · I WANT {0} Orb · I HAVE Chaos Orb",
+  "Meta por peça em Chaos": "Per-item target in Chaos",
+  "Ange · 1 {0} ≈ {1} chaos · válido por 1 h": "Ange · 1 {0} ≈ {1} chaos · valid for 1 h",
+  "Buscas com teto aguardam a cotação da Ange.": "Capped searches need a current Ange quote.",
+  "Combinações e candidatos usam a maior meta entre a margem e o mínimo. Zero mantém só a margem.": "Combinations and candidates use the higher of your margin and minimum. Set zero for margin only.",
   "Revenda da peça inteira": "Resell intact",
   "Preço pago pela peça": "Paid for the item",
   "Moeda da compra": "Purchase currency",

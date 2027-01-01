@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { exchangeChecklist, exchangeNames, chaosRow, exchangeQuote, divineEquivalent, CHECKLIST_LIMIT, ASSAULT } from './exchange-order.js';
+import { exchangeChecklist, exchangeNames, exchangeRates, chaosRow, exchangeQuote, divineEquivalent, CHECKLIST_LIMIT, ASSAULT } from './exchange-order.js';
 
 // Os 24 favoritos com Divine dos dois prints, sem repetir o trecho em comum.
 const favorites = [
@@ -91,4 +91,42 @@ assert.equal(pending.divine.sell.div, 6);
 const two = chaosRow({ name: ferocity, done: true, sides: { sell }, divine }, .05);
 assert.equal(two.div, 35);
 assert.equal(two.divine.sell.div, 6);
+
+// Três linhas extras, sem retirar favoritos nem misturar as duas cotações da Exalted.
+const time = 1_800_000_000;
+const point = price => ({ price, at: time });
+const fx = { since: time, flip: {} };
+const rates = () => exchangeRates(fx, time);
+const check = () => exchangeChecklist(full.map(name => ({ name })), rates());
+assert.deepEqual(exchangeRates({ seen: {}, divine: {} }), []);
+assert.deepEqual(rates().map(r => [r.want, r.have]), [
+  ['Divine Orb', 'Chaos Orb'], ['Exalted Orb', 'Chaos Orb'], ['Divine Orb', 'Exalted Orb'],
+]);
+assert.equal(check().remaining, 35);
+assert.equal(check().ordered.at(-1).name, 'Orb of Extraction');
+assert.ok(full.every(name => check().ordered.some(r => r.name === name)));
+const dc = fx.flip['Chaos Orb'] = { div: { sell: point(1 / 18) } };
+assert.equal(rates()[0].buy, 18);
+assert.equal(rates()[0].sell, null);
+assert.equal(rates()[0].done, false);
+dc.div.buy = point(1 / 17);
+assert.equal(check().next.unit, 'ex');
+assert.equal(check().next.have, 'Chaos Orb');
+const ex = fx.flip['Exalted Orb'] = {
+  chaos: { sell: point(1 / 20), buy: point(1 / 19) },
+  div: { sell: point(1 / 340), buy: point(1 / 330) },
+};
+assert.deepEqual(rates().map(r => [r.buy, r.sell, r.done]), [[18, 17, true], [20, 19, true], [340, 330, true]]);
+assert.equal(check().remaining, 32);
+ex.chaos.sell.at--;
+assert.deepEqual(rates().map(r => r.done), [true, false, true]);
+assert.equal(rates()[1].buy, null);
+assert.equal(exchangeRates(fx, time + 3601).some(r => r.done), false);
+ex.chaos.sell = { none: true, at: time };
+assert.ok(rates()[1].done && rates()[1].none && rates()[1].buy === null);
+ex.chaos.sell = { ...point(1 / 20), far: true };
+assert.ok(!rates()[1].done && rates()[1].far && rates()[1].buy === null);
+ex.chaos.sell = point(1 / 10);
+assert.ok(!rates()[1].done && rates()[1].far && rates()[1].sell === null);
+assert.equal(check().remaining, 33);
 console.log('Exchange checklist OK');
