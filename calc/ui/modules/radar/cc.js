@@ -1,22 +1,27 @@
 // Uma live por painel, manual ou automática sem som. O SDK do player fica em outra origem local.
 import { h, fill } from '../../js/dom.js';
 
-export function captionPanel(root, t) {
+import { voicePanel } from './voice.js';
+
+export function captionPanel(root, t, fixed = '') {
   const choose = h('select', { 'aria-label': t('Canal com CC') });
   const start = h('button', { type: 'button', onclick: () => open(false) }, t('Abrir player'));
-  const close = h('button', { type: 'button', hidden: true, onclick: () => { setAuto(false); stop(); } }, t('Fechar player'));
+  const close = h('button', { type: 'button', hidden: true, onclick: () => { if (!fixed) setAuto(false); stop(); } }, t('Fechar player'));
   const pref = 'hideout:radar:auto';
   const auto = h('input', { type: 'checkbox', onchange: () => setAuto(auto.checked) });
   try { auto.checked = localStorage.getItem(pref) === '1'; } catch { /* só nesta página */ }
   const status = h('p', { role: 'status', class: 'hint' });
   const host = h('div', { class: 'rd-video' });
+  const voice = voicePanel(t, active => frame?.contentWindow.postMessage({ voice: active }, origin), canAnalyze);
+  const voices = h('p', { class: 'hint' });
+  const more = h('div', { class: 'rd-row' });
   const el = h('section', { class: 'rd-panel' },
     h('div', { class: 'rd-row' }, h('h2', {}, t('Legendas ao vivo')), choose, start, close),
-    h('label', { class: 'rd-option' }, auto, t('Reproduzir uma live automaticamente, sem som')),
-    h('p', { class: 'hint' }, t('Prioridade pela ordem dos canais. O vídeo usa internet e só há legendas se a live enviar CC.')),
-    status, host);
+    !fixed && h('label', { class: 'rd-option' }, auto, t('Reproduzir uma live automaticamente, sem som')),
+    !fixed && h('p', { class: 'hint' }, t('A prioridade segue a lista. O vídeo usa internet. Sem CC, use as legendas com IA.')),
+    status, host, voice.el, voices, !fixed && more);
   let frame, origin, channel, generation = 0, timer, flush, batch = [], choices, current;
-  let automatic = false, visible = false, hold = false;
+  let automatic = false, visible = false, hold = false, playing = false, paused = false, launched = false;
   function setAuto(enabled) {
     auto.checked = enabled;
     try { localStorage.setItem(pref, enabled ? '1' : '0'); } catch { /* só nesta página */ }
@@ -25,6 +30,14 @@ export function captionPanel(root, t) {
     sync();
   }
   function sync() {
+    if (fixed) {
+      if (frame && !canAnalyze()) stop();
+      if (!launched && visible && !document.hidden && current?.status === 'live' && current.online?.[fixed] === 'poe') {
+        launched = true;
+        open(true);
+      }
+      return;
+    }
     if (root.hidden || document.hidden || !current || current.status !== 'live' || !auto.checked) {
       if (automatic) stop();
       return;
@@ -57,6 +70,9 @@ export function captionPanel(root, t) {
     return res.json();
   }
   function stop() {
+    voice.stop();
+    voice.update('', false);
+    playing = paused = false;
     generation++;
     automatic = false;
     clearTimeout(timer);
@@ -65,7 +81,7 @@ export function captionPanel(root, t) {
     frame = flush = null;
     host.replaceChildren();
     close.hidden = true;
-    choose.disabled = false;
+    choose.disabled = !!fixed;
     start.hidden = false;
     status.textContent = '';
   }
@@ -74,6 +90,7 @@ export function captionPanel(root, t) {
     const id = ++generation;
     automatic = isAuto;
     channel = choose.value;
+    if (fixed && channel !== fixed) return;
     start.hidden = true;
     close.hidden = false;
     choose.disabled = true;
@@ -101,6 +118,10 @@ export function captionPanel(root, t) {
     if (!Object.hasOwn(states, state)) return;
     clearTimeout(timer);
     tell(state);
+    if (state === 'playing' || state === 'cc') playing = true;
+    paused = state === 'paused';
+    if (['offline', 'blocked', 'paused', 'unavailable'].includes(state)) playing = false;
+    updateVoice();
     if (automatic && state === 'paused') hold = true;
     if (state === 'playing' || state === 'offline') hold = false;
     if (state !== 'cc') {
@@ -135,15 +156,33 @@ export function captionPanel(root, t) {
   });
   new MutationObserver(() => { if (root.hidden) stop(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('pagehide', stop);
+  function updateVoice() {
+    const valid = !!frame && canAnalyze();
+    voice.update(channel, valid && playing, valid && paused);
+  }
   function update(s) {
     current = s;
-    const names = s.config.channels;
+    const names = fixed ? [fixed] : s.config.channels;
+    const active = s.voices || [];
+    voices.textContent = t('Voz com IA') + ' · ' + active.length + ' / ' + (s.voiceLimit || 3)
+      + (active.length ? ' · ' + active.join(', ') : '');
+    updateVoice();
     if (frame && !names.includes(channel)) stop();
-    const key = JSON.stringify([names, s.online]);
+    const key = JSON.stringify([names, s.online, channel, active]);
     if (key !== choices) {
       const before = choose.value;
       fill(choose, names.map(name => h('option', { value: name }, name + (s.online?.[name] === 'poe' ? ' · PoE 2' : ''))));
       choose.value = names.includes(before) ? before : names.find(n => s.online?.[n] === 'poe') || names[0];
+      if (!fixed) {
+        const other = names.filter(n => n !== channel && s.online?.[n] === 'poe' && !active.includes(n));
+        fill(more, other.length ? t('Outra live em janela separada') : '',
+          other.map(n => h('button', { type: 'button', disabled: active.length >= s.voiceLimit, onclick: () => {
+            const url = new URL('./watch.html', import.meta.url);
+            url.searchParams.set('channel', n);
+            window.open(url.href, 'radar_' + n, 'popup,noopener,width=800,height=840');
+          } }, n)));
+      }
+      if (fixed) choose.disabled = true;
       choices = key;
     }
     sync();

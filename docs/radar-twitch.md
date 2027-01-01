@@ -36,18 +36,44 @@ O cálculo procura uma faixa de meia hora que reúna pelo menos 75% dos inícios
 - Um link de build recorrente divulgado pela equipe do canal estabelece a referência. Uma mudança de link ou um anúncio explícito pode disparar o alerta. O radar não publica comandos, não abre os links automaticamente e não verifica mudanças no conteúdo de um link que permaneceu igual.
 - O radar procura títulos de clipes recentes aproximadamente a cada 90–105 segundos, enquanto o canal está em PoE 2. Para um indício no chat ou nas legendas, procura uma [gravação da mesma live](https://dev.twitch.tv/docs/api/reference/videos) e, quando disponível, inclui um link para cerca de um minuto antes. A Twitch pode restringir, atrasar ou remover gravações.
 - Os avisos do Windows agrupam rajadas. O painel mostra até 80 indícios em memória, por até 24 horas. O filtro evita repetir o mesmo assunto na sessão por até 24 horas. **Limpar** remove os cartões e preserva o filtro de repetição. Reiniciar o servidor zera o histórico.
-- As regras em português e inglês não são prova de novidade global, eficácia ou lucro. Podem ocorrer falsos positivos e omissões. Não há transcrição de áudio nem análise de imagens, inventário, preços ou DPS. Quedas de conexão, a fase inicial de uma transmissão e o tempo entre consultas podem deixar lacunas.
+- As regras em português e inglês não são prova de novidade global, eficácia ou lucro. Podem ocorrer falsos positivos e omissões. O Radar pode transcrever a voz com a opção de IA local. Ele não lê a imagem, o inventário, os preços da tela ou o DPS. Quedas de conexão, a fase inicial de uma transmissão e o tempo entre consultas podem deixar lacunas.
 
 ## Legendas de uma live
 
 Em **Legendas ao vivo**, marque **Reproduzir uma live automaticamente, sem som** para escolher o primeiro canal em PoE 2 na ordem da lista. O painel aguarda a próxima live se não houver nenhuma. Mantém o canal atual até sair de PoE 2. Deixe a aba Radar visível com o player à vista. Ocultar a página interrompe o vídeo automático. A preferência fica neste navegador. Se a Twitch ou o navegador bloquear o início, será preciso dar play. Para escolher manualmente, desmarque a opção, selecione um canal e clique em **Abrir player**. O [player oficial da Twitch](https://dev.twitch.tv/docs/embed/video-and-clips/) fica separado das permissões do Hideout. Apenas uma live por painel. O vídeo usa banda extra, fora do contador de texto. Um fluxo de 2 Mb/s, por exemplo, representa cerca de 900 MB por hora. Use **Fechar player** para encerrar ou saia da aba Radar do Hideout.
 
-O evento `Twitch.Player.CAPTIONS` só aparece quando a transmissão fornece CC no vídeo. Legendas desenhadas na imagem ou em extensões podem não estar disponíveis. Não há reconhecimento de voz alternativo. O radar combina até dez segundos de legendas em memória e procura os mesmos sinais no canal de PoE 2 em exibição. Só a identificação do tema entra no alerta, sem salvar falas. A triagem de CC exige o radar ligado. Reproduzir uma live é opcional e não é necessário para acompanhar os outros canais.
+O evento `Twitch.Player.CAPTIONS` só aparece quando a transmissão fornece CC no vídeo. Legendas desenhadas na imagem ou em extensões podem não estar disponíveis. A opção de IA abaixo funciona mesmo sem CC. O radar combina até dez segundos de legendas em memória e procura os mesmos sinais no canal de PoE 2 em exibição. Só a identificação do tema entra no alerta, sem salvar falas. A triagem de CC exige o radar ligado. Reproduzir uma live é opcional e não é necessário para acompanhar os outros canais.
+
+## IA local para até três lives
+
+1. No Chrome do PC, com o Radar ligado, deixe uma transmissão de PoE 2 tocando. Se necessário, aperte **Play**. Clique em **Legendas com IA** (**AI captions**) abaixo do vídeo.
+2. Na confirmação do Chrome, escolha **esta aba** com áudio. Em inglês, deixe **Also allow tab audio** ligado e clique em **Allow**. O Hideout verifica a [identificação da aba](https://developer.chrome.com/docs/web-platform/capture-handle) e exige saída local silenciosa. Não selecione outra aba, janela ou a tela inteira.
+3. Aguarde a fala em inglês e a tradução para português. **Ainda sem CC** descreve apenas as legendas nativas da Twitch. Confira o indicador **Voz com IA** e o canal abaixo do player. Se aparecer **Sem sinal de áudio**, confira se a live está tocando e se o player não foi silenciado manualmente.
+4. Para outra transmissão de PoE 2, escolha o canal em **Outra live em janela separada** e repita a autorização na nova janela. Cada janela acompanha uma live. O servidor admite até três canais diferentes e exibe os nomes em uso. As outras lives continuam cobertas pelo monitor de texto.
+5. Use **Parar IA** para desligar a captura e restaurar o som anterior do player. **Fechar player** também interrompe o vídeo. O vídeo automático segue a ordem da lista. Autorizar o áudio é uma ação separada por aba. Após recarregar, trocar de canal ou encerrar a captura, autorize novamente. Uma pausa de até 12 segundos no mesmo player descarta o áudio e permite retomar sem outra confirmação. Uma pausa longa encerra a sessão.
+
+O [compartilhamento do Chrome](https://developer.chrome.com/docs/web-platform/screen-sharing-controls) solicita a aba com vídeo e áudio. O Hideout desativa a faixa de vídeo sem ler os quadros. Recebe o áudio digital daquela aba, inclusive sons do jogo, publicidade e outras vozes presentes na transmissão. O microfone, o volume do Windows e os demais aplicativos ficam fora da captura. Não é preciso deixar caixas de som ligadas. O áudio é processado em memória e não é gravado.
+
+Cada aba entrega ao servidor local blocos de seis segundos, com meio segundo de sobreposição, em mono a 16 kHz. Um único Whisper Base na CPU atende os canais em sequência. Se houver atraso, a aba mantém só o próximo bloco mais recente. O atraso inclui a transmissão, a coleta e a fila de processamento. Três vídeos de 2 Mb/s cada usariam juntos cerca de 2,7 GB por hora. A qualidade escolhida na Twitch muda esse valor.
+
+A triagem de joias, mods, compras, builds e farm usa a fala em inglês. Confira nomes e valores no original e na live, pois a IA pode confundir termos ou falas de terceiros. O alerta usa a fonte **Voz · IA**. Para escolher o que vai ao ntfy, abra **Alertas no celular → Fontes**. O alerta leva o resumo do indício, sem a gravação ou a transcrição.
+
+### Instalação em outro PC
+
+Na raiz do projeto, use o mesmo Python do servidor. O download inicial requer internet.
+
+```powershell
+py -3 -m pip install "faster-whisper==1.2.1"
+py -3 -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"
+py -3 -m pip install --no-deps --target data/hideout/radar-ai/libs "sentencepiece==0.2.3"
+```
+
+Para traduzir, baixe o [pacote inglês para português brasileiro do Argos](https://argos-net.com/v1/translate-en_pb-1_9.argosmodel) do [índice de modelos](https://github.com/argosopentech/argospm-index). Abra como ZIP e copie `sentencepiece.model` e a pasta `model` de `translate-en_pb-1_9` para `data/hideout/radar-ai/en_pb/`. Confira se existe `data/hideout/radar-ai/en_pb/model/model.bin`. Sem esse pacote, o painel exibe só o inglês. Reinicie o servidor para aplicar a instalação. Os modelos e as dependências locais ficam fora do Git.
 
 ## Privacidade e consumo
 
 A [autorização por dispositivo](https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#device-code-grant-flow) solicita somente `user:read:chat`. A conta pode aparecer na lista do chat. A configuração fica em `data/hideout/radar.json` e a autorização é protegida pela DPAPI do usuário do Windows em `data/hideout/radar.dpapi`, fora da interface e do Git. Em outros sistemas a autorização dura só até fechar o servidor. **Esquecer conta** apaga os dados locais do radar. Para revogar o acesso também na Twitch, remova o aplicativo em [Conexões](https://www.twitch.tv/settings/connections).
 
-O radar não grava conversas ou nomes de espectadores. A comparação temporária de autores usa valores de hash em memória. Só termos reconhecidos e links de build permitidos entram nos avisos de chat. Não há envio a modelos de IA nem acesso ao Trade. **Texto recebido** soma bytes das respostas JSON e dos eventos antes do processamento. A compressão da conexão, cabeçalhos e requisições fazem o tráfego real variar. Para estimar a taxa, compare a diferença do contador em dois horários.
+O radar não grava conversas ou nomes de espectadores. A comparação temporária de autores usa valores de hash em memória. Só termos reconhecidos e links de build permitidos entram nos avisos de chat. O reconhecimento e a tradução rodam no PC. O radar não consulta o Trade. **Texto recebido** soma bytes das respostas JSON e dos eventos antes do processamento. A compressão da conexão, cabeçalhos e requisições fazem o tráfego real variar. Para estimar a taxa, compare a diferença do contador em dois horários.
 
 Testes sem acesso à rede, em `calc/ui` — `py -3 -B -m unittest test_radar test_session_control`. Para testar o player sem reproduzir vídeo, rode `node modules/radar/check.mjs`. A versão estática pública exclui este módulo.

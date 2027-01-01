@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>Hideout · Twitch</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="modules/radar/radar.css">
+<main class="radar" id="watch"></main>
+<script type="module">
+import { captionPanel } from './modules/radar/cc.js';
+import { lang } from './js/i18n.js';
+const channel = new URLSearchParams(location.search).get('channel');
+if (!/^[a-z0-9_]{1,25}$/.test(channel || '')) throw new Error('channel');
+const dict = lang === 'pt' ? {} : await fetch('modules/radar/en.json').then(r => r.json());
+const root = document.getElementById('watch');
+const panel = captionPanel(root, s => dict[s] || s, channel);
+document.title += ' · ' + channel;
+root.append(panel.el);
+async function poll() {
+  try {
+    const response = await fetch('/local/radar', { method: 'POST',
+      headers: { 'X-Hideout': 'radar', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'status' }), signal: AbortSignal.timeout(6000) });
+    const state = await response.json();
+    if (!state.config.channels.includes(channel)) { window.close(); root.hidden = true; return; }
+    panel.update(state);
+  } catch {
+    panel.update({ status: 'idle', config: { channels: [channel] } });
+  }
+  setTimeout(poll, 3000);
+}
+poll();
+</script>
+</html>

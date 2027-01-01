@@ -17,7 +17,7 @@ const messages = {
   denied: 'Um ou mais chats recusaram o acesso.', socket: 'Reconectando o chat.',
   dependency: 'Chat indisponível. Instale websockets conforme o guia do radar.',
   invalid: 'Pedido inválido.', server: 'Reabra o servidor do Hideout atualizado e recarregue a página.',
-  tip: 'Pista de uma pessoa no chat', cc: 'Legenda da live', team: 'Streamer ou moderação', chat: 'Duas pessoas no chat', title: 'Título da live', clip: 'Título do clipe',
+  voice: 'Voz · IA', tip: 'Pista de uma pessoa no chat', cc: 'Legenda da live', team: 'Streamer ou moderação', chat: 'Duas pessoas no chat', title: 'Título da live', clip: 'Título do clipe',
   other: 'Outro jogo', offline: 'Offline', poe: 'PoE 2', unknown: 'Sem consulta', absent: 'Não encontrado',
 };
 const msg = key => t(messages[key] || messages.invalid);
@@ -117,7 +117,7 @@ function mount(el) {
       h('h1', {}, t('Radar de builds e estratégias'))), title),
     problems, info, h('div', { class: 'rd-grid' }, h('div', { class: 'rd-stack' }, code, setup, cc.el, feed),
       h('div', { class: 'rd-stack' }, phone.el, settings)),
-    hint(t('Funciona enquanto o servidor local estiver aberto e o PC acordado. O modo leve usa apenas texto. O player opcional usa vídeo. Sem transcrição própria ou chamadas de IA.')));
+    hint(t('O PC precisa estar acordado e o servidor local aberto. A IA de voz é opcional e roda neste PC.')));
 
   function render(s, op) {
     const cfg = s.config;

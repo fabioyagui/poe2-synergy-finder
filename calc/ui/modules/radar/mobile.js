@@ -79,7 +79,7 @@ export function phonePanel(t, msg, send) {
       fill(choices,
         group(t('Tipos de alerta'), [['jewel', t('Joias · procura e compras')], ['seeking', t('Procura de outros itens e mods')],
           ['bought', t('Compras de outros itens')], ['build', t('Builds')], ['strategy', t('Estratégias e farm')]]),
-        group(t('Fontes'), ['title', 'clip', 'team', 'cc', 'chat', 'tip'].map(k => [k, msg(k)])),
+        group(t('Fontes'), ['title', 'clip', 'team', 'cc', 'voice', 'chat', 'tip'].map(k => [k, msg(k)])),
         group(t('Canais'), names.map(n => ['@' + n, n])));
       for (const [value, box] of options) box.checked = !p.exclude.includes(value);
       note.textContent = op === 'phone-save' ? t('Preferências salvas.') : '';

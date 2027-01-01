@@ -15,6 +15,19 @@ if (parent !== window && /^[a-z0-9_]{1,25}$/.test(channel) && window.Twitch?.Pla
   const player = new Player('video', {
     channel, width: '100%', height: '100%', parent: [location.hostname], autoplay: automatic, muted: automatic,
   });
+  let restore;
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== origin || typeof event.data?.voice !== 'boolean') return;
+    if (event.data.voice && !restore) {
+      restore = { muted: player.getMuted(), volume: player.getVolume() };
+      if (restore.volume === 0) player.setVolume(0.5);
+      player.setMuted(false);
+    } else if (!event.data.voice && restore) {
+      player.setMuted(restore.muted);
+      player.setVolume(restore.volume);
+      restore = null;
+    }
+  });
   player.addEventListener(Player.READY, () => { tell('ready'); player.enableCaptions(); });
   player.addEventListener(Player.PLAYING, () => { tell('playing'); player.enableCaptions(); });
   player.addEventListener(Player.PLAYBACK_BLOCKED, () => tell('blocked'));

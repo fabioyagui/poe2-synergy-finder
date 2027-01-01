@@ -110,7 +110,7 @@ class Detector:
             if not self.fresh(key, now):
                 return
             return dict(at=int(now), channel=channel, kind="market", source="team" if chat and trusted else source,
-                        topic=topic, detail="" if chat or source == "cc" else raw[:180], url="", clip=clip, **trade)
+                        topic=topic, detail="" if chat or source in ("cc", "voice") else raw[:180], url="", clip=clip, **trade)
         if IGNORE.search(line) or (chat and "?" in LINK.sub("", raw)):
             return
         link = LINK.search(raw)
@@ -156,7 +156,7 @@ class Detector:
         if not self.fresh(key, now):
             return
         return dict(at=int(now), channel=channel, kind=kind, source="team" if chat and trusted else source,
-                    topic=topic[:100], detail="" if chat or source == "cc" else raw[:180], url=url, clip=clip)
+                    topic=topic[:100], detail="" if chat or source in ("cc", "voice") else raw[:180], url=url, clip=clip)
 
     def confirmed(self, channel, key, author, now):
         if not author:

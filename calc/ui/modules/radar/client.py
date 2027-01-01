@@ -161,6 +161,7 @@ class Twitch:
         online = {r["user_id"]: r for r in rows if r["user_id"] in self.by_id}
         self.live = {i: row for i, row in online.items() if row["game_id"] == GAME}
         self.last = time.monotonic()
+        self.run.stream_ids = {self.by_id[i]: row["id"] for i, row in self.live.items()}
         for i, row in self.live.items():
             title = row["title"]
             if self.titles.get(i) != title:
@@ -254,10 +255,10 @@ class Twitch:
         alert = self.run.signal(self.by_id[i], "chat", event["message"]["text"], author=author, trusted=trusted)
         self.replay(i, alert)
 
-    def caption(self, channel, text):
+    def caption(self, channel, text, source="cc", stream=None):
         i = next((i for i in self.live if self.by_id.get(i) == channel), None)
-        if i and time.monotonic() - self.last < 90:
-            self.replay(i, self.run.signal(channel, "cc", text))
+        if i and time.monotonic() - self.last < 90 and (not stream or self.live[i]["id"] == stream):
+            self.replay(i, self.run.signal(channel, source, text))
 
     def replay(self, i, alert):
         if alert and not self.moments.full():

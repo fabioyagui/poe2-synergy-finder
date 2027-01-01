@@ -67,3 +67,8 @@
 .rd-phone .rd-option { justify-content: flex-start; flex-flow: row nowrap; flex: none; overflow-wrap: anywhere; }
 .rd-phone .rd-option input { flex: 0 0 16px; width: 16px; }
 .rd-phone input[readonly] { font: 13px var(--mono); min-width: min(100%, 290px); }
+.rd-voice[hidden], .rd-voice [hidden], .rd-transcript:empty { display: none; }
+.rd-voice .rd-row { margin-bottom: 8px; }
+.rd-transcript { border-left: 3px solid var(--gold); background: #120f0c; padding: 10px 14px; overflow-wrap: anywhere; }
+.rd-transcript strong { color: var(--gold-hi); font-size: 18px; font-weight: 400; }
+.rd-transcript p { margin-top: 6px; }

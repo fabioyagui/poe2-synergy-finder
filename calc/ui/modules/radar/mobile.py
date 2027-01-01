@@ -11,7 +11,7 @@ from . import desktop
 
 TYPES = {"jewel", "seeking", "bought", "build", "strategy"}
 SOURCES = {"tip": "Pista do chat", "chat": "Duas pessoas no chat", "team": "Canal ou moderação",
-           "title": "Título da live", "clip": "Título do clipe", "cc": "Legenda"}
+           "title": "Título da live", "clip": "Título do clipe", "cc": "Legenda", "voice": "Voz · IA"}
 LABELS = {"seeking": "Procura", "bought": "Compra relatada", "build": "Possível build",
           "strategy": "Possível estratégia"}
 TOPIC = re.compile(r"poe2-[a-f0-9]{32}")
@@ -20,7 +20,7 @@ REPLAY = re.compile(r"https://(?:www\.twitch\.tv/videos/\d+\?t=\d+h\d+m\d+s|clip
 
 
 def checked(exclude):
-    if (not isinstance(exclude, list) or len(exclude) > 26 or
+    if (not isinstance(exclude, list) or len(exclude) > 27 or
             not all(isinstance(x, str) and (x in TYPES or x in SOURCES or
                     (x.startswith("@") and CHANNEL.fullmatch(x[1:]))) for x in exclude)):
         raise ValueError("filters")

@@ -6,6 +6,8 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('player.html', import.meta.url), 'utf8');
 const source = html.split('<script>')[1].split('</script>')[0];
 const handlers = {}, sent = [];
+let listen, muted = true;
+const window = { addEventListener(event, callback) { if (event === 'message') listen = callback; } };
 class Player {
   static CAPTIONS = 'captions';
   static READY = 'ready';
@@ -20,13 +22,18 @@ class Player {
     assert.equal(opts.muted, expectedAuto);
     assert.equal(opts.parent[0], 'localhost');
   }
+  setMuted(value) { muted = value; }
+  getMuted() { return muted; }
+  setVolume() {}
+  getVolume() { return 0.5; }
   enableCaptions() { this.captions = true; }
   addEventListener(key, callback) { handlers[key] = callback; }
 }
 let expectedAuto = false;
 const Twitch = { Player };
+window.Twitch = Twitch;
 const parent = { postMessage(data, origin) { sent.push({ data, origin }); } };
-vm.runInNewContext(source, { Twitch, window: { Twitch }, parent, location: { hostname: 'localhost', hash: '#ds_lily' } });
+vm.runInNewContext(source, { Twitch, window, parent, location: { hostname: 'localhost', hash: '#ds_lily' } });
 handlers.ready();
 handlers.playing();
 handlers.captions('new Spark build');
@@ -36,7 +43,106 @@ assert.deepEqual(sent.map(x => x.data.state), ['ready', 'playing', 'cc', 'paused
 assert.equal(sent[2].data.text, 'new Spark build');
 assert.ok(sent.every(x => x.origin === 'http://localhost:8790'));
 expectedAuto = true;
-vm.runInNewContext(source, { Twitch, window: { Twitch }, parent, location: { hostname: 'localhost', hash: '#ds_lily', search: '?auto' } });
+vm.runInNewContext(source, { Twitch, window, parent, location: { hostname: 'localhost', hash: '#ds_lily', search: '?auto' } });
+const voice = { source: parent, origin: 'http://localhost:8790', data: { voice: true } };
+listen({ ...voice, origin: 'https://unrelated.invalid' });
+assert.equal(muted, true);
+listen(voice);
+assert.equal(muted, false);
+listen({ ...voice, data: { voice: false } });
+assert.equal(muted, true);
 handlers.blocked();
 assert.equal(sent.at(-1).data.state, 'blocked');
 console.log('Player manual, automático sem som, bloqueio, CC e destino local OK');
+
+const pcm = readFileSync(new URL('pcm.js', import.meta.url), 'utf8');
+let Processor;
+const chunks = [];
+vm.runInNewContext(pcm, {
+  AudioWorkletProcessor: class { port = { postMessage: data => chunks.push(new Int16Array(data)) }; },
+  registerProcessor: (_, C) => { Processor = C; },
+});
+const counter = new Processor();
+counter.process([[new Float32Array(96000).fill(0.25)]]);
+counter.process([[new Float32Array(88000).fill(-0.5)]]);
+assert.equal(chunks.length, 2);
+assert.equal(chunks[1][7999], 8192);
+assert.equal(chunks[1][8000], -16384);
+console.log('PCM a 16 kHz e sobreposição de meio segundo OK');
+counter.port.onmessage({ data: 'pause' });
+counter.process([[new Float32Array(96000).fill(-0.8)]]);
+assert.equal(chunks.length, 2);
+counter.port.onmessage({ data: 'resume' });
+counter.process([[new Float32Array(96000).fill(0.125)]]);
+assert.equal(chunks[2][0], 4096);
+assert.equal(chunks[2][95999], 4096);
+
+// Simula a autorização, a interrupção do player e o isolamento por aba.
+const voiceSource = readFileSync(new URL('voice.js', import.meta.url), 'utf8')
+  .replace(/^import .*$/m, '').replace('export function', 'function')
+  .replace('import.meta.url', JSON.stringify(import.meta.url));
+async function simulate(name, wrongTab = false, silent = true) {
+  let node, handle, timeout, ended = 0;
+  const audio = { readyState: 'live', getSettings: () => ({ suppressLocalAudioPlayback: silent }),
+    addEventListener() {}, stop() { ended++; } };
+  const video = { ...audio, getSettings: () => ({ displaySurface: 'browser' }),
+    getCaptureHandle: () => ({ handle: wrongTab ? 'elsewhere' : handle }) };
+  const devices = {
+    setCaptureHandleConfig(options) { handle = options.handle; },
+    async getDisplayMedia(options) {
+      assert.equal(options.systemAudio, 'exclude');
+      assert.equal(options.audio.suppressLocalAudioPlayback, true);
+      return { getAudioTracks: () => [audio], getVideoTracks: () => [video], getTracks: () => [video, audio] };
+    },
+  };
+  const playing = [], requests = [], controls = [];
+  const panelFactory = vm.runInNewContext(voiceSource + '\nvoicePanel', {
+    URL, AbortController, AbortSignal, location: { origin: 'http://localhost:8790' },
+    crypto: { randomUUID: () => name }, navigator: { mediaDevices: devices }, window: { AudioWorkletNode: true },
+    AudioWorkletNode: class {
+      constructor() { node = this; this.port = { postMessage: x => controls.push(x) }; }
+      connect() {}
+      disconnect() {}
+    },
+    MediaStream: class {},
+    AudioContext: class {
+      audioWorklet = { async addModule() {} };
+      async resume() {}
+      async close() {}
+      createMediaStreamSource() { return { connect: x => x }; }
+    },
+    h(tag, props, ...children) { return { tag, ...props, children, replaceChildren() {} }; },
+    setTimeout(cb) { timeout = cb; return 1; }, clearTimeout() { timeout = null; },
+    async fetch(url, params) {
+      assert.equal(url, '/local/radar');
+      if (params.headers['X-Radar-Channel']) requests.push(params.headers['X-Radar-Channel']);
+      return { json: async () => ({ state: 'quiet' }) };
+    },
+  });
+  const panel = panelFactory(x => x, value => playing.push(value), () => true);
+  panel.update(name, true);
+  await panel.el.children[0].children[0].onclick();
+  if (wrongTab || !silent) {
+    assert.equal(ended, 2);
+    assert.deepEqual(playing, []);
+    return;
+  }
+  assert.equal(video.enabled, false);
+  const send = () => node.port.onmessage({ data: chunks[0].buffer });
+  await send();
+  panel.update(name, false, true);
+  await send();
+  panel.update(name, true);
+  assert.equal(timeout, null);
+  await send();
+  assert.deepEqual(controls, ['pause', 'resume']);
+  assert.deepEqual(requests, [name, name]);
+  panel.update(name, false, true);
+  timeout();
+  assert.deepEqual(playing, [true, false]);
+  assert.equal(ended, 2);
+}
+await Promise.all(['empyriangaming', 'xthefarmerx', 'ds_lily'].map(n => simulate(n)));
+await simulate('wrong', true);
+await simulate('audible', false, false);
+console.log('Três abas, pausa curta, encerramento, aba incorreta e saída silenciosa OK');

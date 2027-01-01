@@ -361,3 +361,68 @@ class PhoneAlerts(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.p.send(self.r, self.p.topic), "limit")
             self.assertEqual(conn.request.call_count, 2)
             self.assertGreaterEqual(self.p.retry - self.p.at, 300)
+
+
+class Voice(unittest.TestCase):
+    def setUp(self):
+        from modules.radar import speech
+        self.speech = speech
+        self.r, self.run = local()
+        self.run.loop = Mock()
+        self.run.caption = Mock()
+        self.run.stream_ids = {name: str(i) for i, name in enumerate(DEFAULTS[:5])}
+        self.run.update(status="live", checked=int(time.time()), online={n: "poe" for n in DEFAULTS[:5]})
+        self.pcm = bytes(192000)
+        self.session = "a" * 32
+
+    def voice(self, i=0, session=None):
+        return self.speech.transcribe(self.r, DEFAULTS[i], session or self.session, self.pcm)
+
+    def test_channel_isolation_and_ownership(self):
+        with patch.object(self.speech.engine, "recognize", side_effect=[
+                {"state": "speech", "en": "buying sapphire", "pt": "comprando safira"},
+                {"state": "speech", "en": "New Breach farm", "pt": "Novo farm"},
+                {"state": "speech", "en": "with cast speed", "pt": "velocidade de conjuração"}]):
+            self.voice()
+            self.assertEqual(self.voice(0, "b" * 32)["state"], "taken")
+            self.voice(1, "c" * 32)
+            self.voice()
+        self.assertEqual(self.run.loop.call_soon_threadsafe.call_args.args[2], "buying sapphire with cast speed")
+        self.assertNotIn("sapphire", json.dumps(self.r.view()))
+        self.assertEqual(self.run.loop.call_soon_threadsafe.call_args.args[-2:], ("voice", "0"))
+        self.r.manage({"op": "voice-stop", "channel": DEFAULTS[0], "session": self.session})
+        self.assertEqual(self.r.view()["voices"], [DEFAULTS[1]])
+
+    def test_three_active_no_fourth_and_stale(self):
+        with patch.object(self.speech.engine, "recognize", return_value={"state": "quiet"}) as engine:
+            for i in range(3):
+                self.assertEqual(self.voice(i)["state"], "quiet")
+            self.assertEqual(self.voice(3)["state"], "full")
+            self.assertEqual(self.voice(5)["state"], "offline")
+            self.run.voices.slots[DEFAULTS[0]]["at"] -= 24
+            self.assertEqual(self.voice(3)["state"], "quiet")
+            self.assertEqual(engine.call_count, 4)
+            self.assertEqual(self.voice(3, "bad")["state"], "invalid")
+            for raw in (bytes(1), bytes(240000)):
+                self.assertEqual(self.speech.transcribe(self.r, DEFAULTS[1], self.session, raw)["state"], "invalid")
+
+    def test_discard_if_stream_changes(self):
+        def replaced(_):
+            self.run.stream_ids[DEFAULTS[0]] = "replacement"
+            return {"state": "speech", "en": "New Spark build"}
+        with patch.object(self.speech.engine, "recognize", side_effect=replaced):
+            self.assertEqual(self.voice()["state"], "offline")
+            self.run.loop.call_soon_threadsafe.assert_not_called()
+
+    def test_voice_filter_does_not_send_quotes(self):
+        from modules.radar.mobile import notification
+        a = self.run.signal(DEFAULTS[0], "voice", "I bought a ring with attack speed for 5 divine orbs PRIVATE")
+        self.assertEqual(a["source"], "voice")
+        self.assertEqual(a["detail"], "")
+        self.assertIn("attack speed", notification(a)["message"])
+        self.assertNotIn("PRIVATE", str(a))
+        self.r.phone.topic, self.r.phone.enabled = "test", True
+        self.assertTrue(self.r.phone.accepts(a))
+        self.r.phone.exclude = ["voice"]
+        self.assertFalse(self.r.phone.accepts(a))
+        self.assertIn("conjuração", self.speech.translate_terms("cast speed", "velocidade de elenco"))

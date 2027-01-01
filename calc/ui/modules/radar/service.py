@@ -7,7 +7,7 @@ import threading
 import time
 from collections import deque
 
-from . import desktop, mobile, player
+from . import desktop, mobile, player, speech
 from .client import HOME, Problem, Twitch, connect
 from .signals import DAY, DEFAULTS, Detector, channels
 
@@ -29,6 +29,8 @@ class Run:
         self.chat = radar.config["chat"]
         self.loop = self.task = self.caption = None
         self.history_due, self.hours = {}, {}
+        self.stream_ids = {}
+        self.voices = speech.Streams()
         self.pending = []
         self.notifier = None
         self.outbox = deque(maxlen=80)
@@ -104,7 +106,7 @@ class Run:
                                               alert["source"] not in ("tip", "chat")))
             if a["kind"] == "market":
                 label = "Compra relatada" if a["intent"] == "bought" else "Procura"
-                origin = {"cc": "CC", "chat": "Chat", "team": "Canal ou mod", "title": "Título",
+                origin = {"voice": "Voz · IA", "cc": "CC", "chat": "Chat", "team": "Canal ou mod", "title": "Título",
                           "clip": "Clipe", "tip": "Pista do chat"}[a["source"]]
                 body = origin + " · " + a["topic"]
             else:
@@ -190,7 +192,8 @@ class Radar:
         with self.lock:
             while self.alerts and self.alerts[-1]["at"] < time.time() - DAY:
                 self.alerts.pop()
-            return {**self.state, "phone": self.phone.view(), "config": self.config.copy(), "defaults": DEFAULTS, "running": bool(self.active),
+            return {**self.state, "voices": self.active.voices.active() if self.active else [],
+                    "voiceLimit": speech.LIMIT, "phone": self.phone.view(), "config": self.config.copy(), "defaults": DEFAULTS, "running": bool(self.active),
                     "connected": bool(self.tokens), "alerts": [a.copy() for a in self.alerts], "websocket": bool(connect)}
 
     def stop(self):
@@ -217,6 +220,10 @@ class Radar:
         with self.lock:
             if op == "player":
                 return {"port": player.open_player()}
+            if op == "voice-stop":
+                if self.active and isinstance(b.get("channel"), str):
+                    self.active.voices.stop(b["channel"], b.get("session"))
+                return {"ok": True}
             if op == "cc":
                 run, text, name = self.active, b.get("text"), b.get("channel")
                 # O navegador só envia uma pequena janela de texto do canal aberto.
@@ -282,11 +289,15 @@ radar = Radar(HOME)
 
 def handle(handler):
     size = handler.headers.get("Content-Length", "")
+    audio = handler.headers.get("Content-Type") == "application/octet-stream"
     if (not handler.own_page() or handler.headers.get("X-Hideout") != "radar"
             or handler.headers.get("Origin") not in (None, "http://" + handler.headers.get("Host", ""))
-            or not size.isdigit() or int(size) > 4096):
+            or not size.isdigit() or int(size) > (speech.MAX_BYTES if audio else 4096)):
         return handler.send_error(403)
     try:
+        if audio:
+            return handler.answer(speech.transcribe(radar, handler.headers.get("X-Radar-Channel", ""),
+                handler.headers.get("X-Radar-Session", ""), handler.rfile.read(int(size))))
         data = json.loads(handler.rfile.read(int(size)))
         result = radar.manage(data)
     except ValueError as e:
