@@ -81,6 +81,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path in ("/local/farm/sekhemas", "/local/farm/sekhemas/live", "/local/farm/sekhemas/catalog"):
+            from modules.farm import sekhemas
+            return sekhemas.handle(self)
         if self.path == "/local/central/status":
             return self.answer({"ok": True, "version": 1})
         if self.path != "/local/squire":
@@ -88,6 +91,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self.answer(squire()) if self.own_page() else self.send_error(403)
 
     def do_POST(self):
+        if self.path in ("/local/farm/sekhemas", "/local/farm/sekhemas/read"):
+            from modules.farm import sekhemas
+            return sekhemas.handle(self)
         if self.path == "/local/radar":
             from modules.radar import service
             return service.handle(self)
