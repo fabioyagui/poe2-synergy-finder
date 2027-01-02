@@ -23,6 +23,19 @@ export function positions(state, list, evaluate) {
   return cells;
 }
 
+// positions() returns disjoint footprints. Cut them out of one translucent
+// rectangle so adjacent cells share an edge even at fractional UI scales.
+function shadeUnread(ctx, grid, cells) {
+  const [x,y,dx,dy,n] = grid;
+  const rect = (left,top,w,h) => ctx.rect(Math.round(left),Math.round(top),
+    Math.round(left+w)-Math.round(left),Math.round(top+h)-Math.round(top));
+  ctx.beginPath();
+  rect(x,y,dx*n,dy*n);
+  for (const box of cells) rect(box.x,box.y,box.w,box.h);
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.fill('evenodd');
+}
+
 const colors = {high:'#83f19a', check:'#ffd46a', low:'#93c7e7', review:'#ffa369'};
 function draw(ctx, area, current) {
   const {x,y,w,h,level,verified} = area;
@@ -93,6 +106,7 @@ export function painter(canvas, legend) {
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0,0,width,height);
     const cells = positions(state,list,evaluate);
+    if (cells.length && !state.more) shadeUnread(ctx, board.grid, cells);
     for (const box of cells) draw(ctx, box, box.id === cells[0].id);
     if (fallback) {
       const size = Math.max(22,height/42);
