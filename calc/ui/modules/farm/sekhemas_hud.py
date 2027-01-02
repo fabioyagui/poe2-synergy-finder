@@ -52,11 +52,11 @@ def _honour(lines, same_strip=False):
     return dict(current=pair[0], maximum=pair[1]) if pair else {}
 
 
-def _cup(im, p, on_map):
+def _cup(im, p, on_map, center=.5):
     h, w = im.shape[:2]
     left, right, top = (1, 2.1, .73) if on_map else (-1.36, -.69, .78)
-    x, y = max(0, round(w/2 + left*p)), round(top*h)
-    panel = im[y:, x:round(w/2 + right*p)]
+    x, y = max(0, round(w*center + left*p)), round(top*h)
+    panel = im[y:, x:round(w*center + right*p)]
     if not panel.size:
         return None
     b, _, r = cv2.split(panel)
@@ -145,34 +145,56 @@ def _counters(im, ocr, cup, p, on_map):
     return result
 
 
-def _floor(im, ocr, p):
+def _floor_name(lines):
+    # The ornate ends can obscure the last few letters of Strength/Cunning.
+    # Restrict partial readings to titles, especially for short names.
+    votes = []
+    for line in lines:
+        key = re.sub('[^a-z]', '', line.replace('1', 'i').replace('0', 'o'))
+        for i, name in enumerate(('strength', 'will', 'cunning', 'time'), 1):
+            if key == name or 'testof' + name in key:
+                votes.append(i)
+                break
+            if 'test' in key and re.search(('stren', 'w[il]ll', 'cunn', 't[il]me')[i-1], key):
+                votes.append(i)
+                break
+    return _consensus(votes)
+
+
+def _floor(im, ocr, p, center=.5):
     # Find the golden title plaque at the top of the detected parchment.
     h, w = im.shape[:2]
-    strip = im[:round(.165*h), w//2-round(1.25*p):w//2+round(1.25*p)]
+    mid = round(w*center)
+    left = max(0, mid-round(1.25*p))
+    strip = im[:round(.165*h), left:mid+round(1.25*p)]
     b, g, r = cv2.split(strip)
     scores = cv2.boxFilter(r.astype(np.float32) + g - .75*b, -1,
                            (round(1.29*p), round(.21*p)), borderType=cv2.BORDER_CONSTANT)
-    _, score, _, (x, y) = cv2.minMaxLoc(scores)
+    _, score, _, (_, y) = cv2.minMaxLoc(scores)
     if score < 190:
         return {}
-    if abs(p/h-.107) < .005:
-        x, y = strip.shape[1]//2, round(h*.119)
+    x = mid-left
+    if abs(p/h-.107) < .005 and abs(y-h*.119) < .04*p:
+        y = round(h*.119)
     title = r[max(0, round(y-.077*p)):round(y+.08*p), max(0, round(x-.65*p)):round(x+.65*p)]
     big = _resize(title, (460, 61))
     lines = _lines([255-big, cv2.convertScaleAbs(cv2.subtract(185, big), alpha=2.5),
                     cv2.convertScaleAbs(cv2.subtract(210, _resize(title, (585, 58))), alpha=2)], ocr)
-    for line in lines:
-        key = re.sub('[^a-z]', '', line)
-        for i, name in enumerate(('stren', 'will', 'cunning', 'time'), 1):
-            if name in key:
-                return {'floor': i}
-    return {}
+    floor = _floor_name(lines)
+    if not floor:
+        # The shorter titles leave decorative edges inside the standard crop.
+        variants = []
+        for width in (.59, .49):
+            tight = r[max(0, round(y-.075*p)):round(y+.075*p), max(0, round(x-width*p)):round(x+width*p)]
+            variants.append(cv2.convertScaleAbs(cv2.subtract(204, _resize(tight, (round(width*750), 60))), alpha=2))
+        floor = _floor_name(lines + _lines(variants, ocr))
+    return {'floor': floor} if floor else {}
 
 
-def _labelled(im, ocr, bottom=.96):
+def _labelled(im, ocr, bottom=.96, center=.5):
     """Fallback for a covered cup or a displaced HUD, including its tooltip."""
     h, w = im.shape[:2]
-    panel = im[round(.68*h):round(bottom*h), max(0, round(w/2-.22*h)):round(w/2+.22*h), 1]
+    panel = im[round(.68*h):round(bottom*h), max(0, round(w*center-.22*h)):round(w*center+.22*h), 1]
     if np.count_nonzero(panel > 125) < 40:
         return {}
     zoom = min(3, 2100 / h)
@@ -194,12 +216,15 @@ def read_hud(im, ocr, grid=None, kind=''):
     h, w = im.shape[:2]
     on_map = bool(grid and grid.get('step'))
     p = grid['step']*h if on_map else h*96/900
-    cup = _cup(im, p, on_map)
+    center = grid.get('center') if on_map else None
+    if not isinstance(center, (float, int)) or not 0 < center < 1:
+        center = .5
+    cup = _cup(im, p, on_map, center)
     if on_map:
-        result = _floor(im, ocr, p)
+        result = _floor(im, ocr, p, center)
         if cup:
             result.update(_counters(im, ocr, cup, p, True))
-        result.update(_labelled(im, ocr))
+        result.update(_labelled(im, ocr, center=center))
         return result
     if kind == 'shop' or not cup:
         return _labelled(im, ocr)

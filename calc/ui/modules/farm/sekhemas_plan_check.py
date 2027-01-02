@@ -6,9 +6,9 @@ import random
 import unittest
 
 if __package__:
-    from .sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS, plan
+    from .sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS, plan, vision
 else:
-    from sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS, plan
+    from sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS, plan, vision
 
 
 def room(reward="", affliction="", kind="Ritual Trial", **kw):
@@ -45,6 +45,75 @@ class RoomChecks(unittest.TestCase):
         self.assertEqual(first(room(kind="Hourglass Trial"), room(kind="Escape Trial"), goal="speed"), 1)
         self.assertEqual(first(room(kind="Escape Trial"), room(kind="Ritual Trial"), floor=4, goal="nohit"), 1)
 
+    def test_gauntlet_preference_and_relic_hunting(self):
+        gauntlet = room("Merchant", kind="Gauntlet Trial")
+        ritual = room("Bronze Key")
+        self.assertEqual(first(gauntlet, ritual, goal="relics"), 1)
+        self.assertEqual(first(gauntlet, ritual, goal="relics", avoidGauntlet=False), 0)
+        self.assertEqual(first(gauntlet, ritual, goal="relics", boons=["Moment's Peace"]), 1)
+        self.assertEqual(first(gauntlet, goal="relics"), 0)
+        for lang, word in (("pt", "relíquias"), ("en", "relic drops")):
+            options = [room(kind="Chalice Trial"), room(kind="Hourglass Trial")]
+            for result in plan(dict(goal="relics", lang=lang), options)["rooms"]:
+                self.assertIn(word, result["reason"])
+
+    def test_imperial_seal_softens_preference(self):
+        gauntlet = room(kind="Gauntlet Trial")
+        options = [gauntlet, room()]
+        def score(seal, avoid):
+            state = dict(goal="relics", boons=["Imperial Seal"] if seal else [], avoidGauntlet=avoid)
+            return plan(state, [gauntlet])["rooms"][0]["score"]
+        self.assertLess(score(True, False) - score(True, True), score(False, False) - score(False, True))
+        self.assertEqual(first(*options, goal="relics", boons=["Imperial Seal"]), 1)
+        self.assertEqual(first(*options, goal="relics", boons=["Imperial Seal"], avoidGauntlet=False), 0)
+        self.assertIn("alavancas", plan({}, [gauntlet])["rooms"][0]["reason"])
+
+    def test_urgent_shrine_and_relic_risks_outweigh_avoidance(self):
+        shrine = room("Honour Tabana", kind="Gauntlet Trial")
+        for affliction in ("Orb of Negation", "Forgotten Traditions", "Ghastly Scythe"):
+            self.assertEqual(first(room(kind="Gauntlet Trial"), room("Gold Key", affliction), goal="relics"), 0)
+        self.assertEqual(first(shrine, room("Gold Key"), goal="relics", honour=18), 0)
+        self.assertEqual(first(shrine, room("Gold Key"), goal="relics", honour=18, water=4), 1)
+        self.assertEqual(first(shrine, room("Gold Key"), goal="relics", honour=18,
+                               afflictions=["Haemorrhage"]), 1)
+        chosen = plan(dict(goal="relics", water=30, honour=18), [shrine, room("Gold Key")])["rooms"][0]
+        self.assertIn("cura", chosen["reason"])
+
+    def test_map_effects_only_from_active_afflictions(self):
+        empty = vision(None)
+        self.assertFalse(any(empty.values()))
+        self.assertEqual(empty, vision(["Tattered Blindfold", "Iron Manacles"]))
+        self.assertEqual(empty, plan({}, [room("Gold Key", "Veiled Sight")])["vision"])
+        for effect, flag in (("Purple Smoke", "hiddenAffliction"), ("Red Smoke", "hiddenRoom"),
+                             ("Golden Smoke", "hiddenReward"), ("Black Smoke", "shorter"),
+                             ("Deceptive Mirror", "randomRoom")):
+            self.assertEqual(vision([effect.lower(), effect]), {**empty, flag: True, "names": [effect]})
+        blind = vision("Veiled Sight")
+        for field in ("hiddenAll", "hiddenRoom", "hiddenReward", "hiddenAffliction"):
+            self.assertTrue(blind[field])
+        self.assertTrue(vision(["Golden Smoke", "Purple Smoke", "Red Smoke"])["hiddenAll"])
+
+    def test_concealed_rooms_and_open_exits(self):
+        state = {"relicEffects": ["Rooms are unknown on the Trial Map"]}
+        result = plan(state, [room("Gold Key", exits=1), room("Bronze Key", exits=3)])
+        self.assertTrue(result["vision"]["hiddenAll"])
+        self.assertEqual(result["vision"]["names"], ["Relic"])
+        self.assertEqual(result["rooms"][0]["index"], 1)
+        for row in result["rooms"]:
+            self.assertFalse(row["visible"])
+            self.assertEqual(row["affliction"], "?")
+            self.assertNotIn("rota legível", row["reason"])
+        self.assertFalse(vision([], ["Rooms are unknown"])["hiddenAll"])
+
+    def test_partial_visibility_keeps_known_comparisons(self):
+        self.assertEqual(first(room("Gold Key", "Spiked Exit"), room("Bronze Key"),
+                               afflictions=["Golden Smoke"]), 1)
+        self.assertEqual(first(room("Bronze Key"), room("Gold Key", kind="Gauntlet Trial"),
+                               afflictions=["Red Smoke"]), 1)
+        result = plan({"afflictions": ["Purple Smoke"]}, [room("Bronze Key"), room("Gold Key")])
+        self.assertEqual(result["rooms"][0]["index"], 1)
+        self.assertIn("Aflição oculta", result["rooms"][0]["reason"])
+
     def test_visibility_and_penalties(self):
         self.assertEqual(first(room("Gold Key", "?"), room("Silver Key")), 1)
         self.assertEqual(first(room("Gold Key", visible=False), room("Bronze Key")), 1)
@@ -80,6 +149,42 @@ class RoomChecks(unittest.TestCase):
 
 
 class MerchantChecks(unittest.TestCase):
+    def test_relic_run_saves_water_instead_of_buying_filler(self):
+        stock = [offer("Restore Honour", 200, amount=289), offer("Ornate Dagger", 360),
+                 offer("Honoured Challenger", 280), offer("Moment's Peace", 320), offer("Glowing Orb", 420)]
+        for lang, word in (("pt", "próximo andar"), ("en", "next floor")):
+            state = dict(goal="relics", water=1249, honour=round(3107/3155*100), lang=lang)
+            result = plan(state, stock=stock)
+            self.assertEqual((result["buy"], result["cost"], result["remaining"]), ([1], 360, 889))
+            self.assertIn("98%", result["stock"][0]["reason"])
+            self.assertIn(word, result["waterNote"])
+            self.assertIn(word, result["stock"][3]["reason"])
+            self.assertEqual(plan(dict(state, boons=["Ornate Dagger"]), stock=stock)["buy"], [])
+
+    def test_reserve_tracks_prices_and_expires_at_the_last_floor(self):
+        stock = [offer("Hare Foot", 320), offer("Enchanted Urn", 360)]
+        state = dict(goal="relics", water=730, floor=2, honour=87)
+        saved = plan(state, stock=stock)
+        self.assertEqual(saved["buy"], [1])
+        self.assertEqual(saved["remaining"], 370)
+        self.assertIn("próximo andar", saved["stock"][0]["reason"])
+        for change in (dict(water=1040), dict(floor=4), dict(afflictions=["Winter Drought"]), dict(honour=24)):
+            self.assertEqual(plan(dict(state, **change), stock=stock)["buy"], [1, 0])
+        drought = plan(dict(state, afflictions=["Winter Drought"]), stock=stock)
+        self.assertIn("zera", drought["waterNote"])
+        self.assertIn("Último andar", plan(dict(state, floor=4), stock=stock)["waterNote"])
+
+    def test_paid_heal_threshold_preserves_free_and_urgent_healing(self):
+        def heal(honour, price, **extra):
+            return plan(dict(water=260, honour=honour, **extra),
+                        stock=[offer("Restore Honour", price, amount=289)])["buy"]
+        self.assertEqual(heal(90, 200), [])
+        self.assertEqual(heal(89, 200), [0])
+        self.assertEqual(heal(98, 0, goal="relics"), [0])
+        self.assertEqual(heal(12, 260, goal="relics"), [0])
+        self.assertEqual(heal(None, 200), [])
+        self.assertEqual(heal(15, 200, afflictions=["Haemorrhage"]), [])
+
     def test_sample_and_preservation(self):
         stock = [offer("Restore Honour", 88, amount=232), offer("Assassin’s Blade", 140),
                  offer("Fountain of Youth", 158), offer("Ornate Dagger", 158, pos=[0.2, 0.4]),

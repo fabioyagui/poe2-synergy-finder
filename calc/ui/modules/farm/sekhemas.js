@@ -40,6 +40,180 @@ async function api(path = '', body) {
   return data;
 }
 
+const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+const timeOf = (seconds, date = false) => Number.isFinite(seconds)
+  ? new Date(seconds * 1000).toLocaleString(locale, { dateStyle: date ? 'short' : undefined, timeStyle: date ? 'short' : 'medium' }) : '—';
+const roomText = r => [r.room, r.reward, r.affliction === '?' ? t('Aflição incerta', 'Unclear affliction') : r.affliction]
+  .filter(Boolean).join(' · ') || t('Sala desconhecida', 'Unknown room');
+
+function futureRoute(route) {
+  if (!route?.length) return null;
+  return h('div', { class: 'sk-future' }, h('strong', {}, t('Depois desta escolha', 'After this choice')),
+    h('ol', {}, route.map(r => h('li', {}, roomText(r)))));
+}
+
+const metals = { bronze: 'Bronze', silver: t('Prata', 'Silver'), gold: t('Ouro', 'Gold') };
+function chestGuide() {
+  const counts = h('span', { class: 'sk-counts' });
+  const source = (name, href) => h('a', { href, target: '_blank', rel: 'noreferrer' }, name + ' ↗');
+  const node = h('details', { class: 'sk-chests' },
+    h('summary', {}, t('Prioridade dos baús', 'Cache priority'), counts),
+    h('small', {}, t('Compare baús da mesma chave por potencial de revenda. Sem cotação ao vivo ou retorno garantido.',
+      'Compare caches that use the same key by resale potential. No live prices or guaranteed returns.')),
+    h('strong', {}, 'Gold Spectrum → Time-Lost → Royal → Arcanist’s → Relic → Mysterious → Cartographer’s → ',
+      t('Equipamento → Hoarder’s (moedas)', 'Equipment → Hoarder’s (coins)')),
+    h('p', {}, t('Para a mesma recompensa, prefira Prime, depois Superior e por último o comum. Relic ajuda a melhorar o altar. Para The Last Flame, foque em Zarokh.',
+      'For the same reward, prefer Prime, then Superior, then regular. Relic caches help upgrade your altar. For The Last Flame, focus on Zarokh.')),
+    h('p', {}, t('Em provas de quatro andares, guarde ao menos uma chave de ouro para depois de Zarokh. Após a última compra no 4º andar, troque a água restante por chaves na Keth Forge antes de abrir os baús.',
+      'On a four-floor trial, keep at least one Gold Key for after Zarokh. After your last purchase on floor 4, trade leftover water for keys at the Keth Forge before opening caches.')),
+    h('small', {}, source('PoE Vault', 'https://www.poe-vault.com/poe2/guides/trial-of-the-sekhemas-guide/'), ' · ',
+      source('MaxLVL', 'https://maxlvl.gg/guides/poe2/trial-of-the-sekhemas')));
+  let previous, showing = false;
+  function update(data) {
+    if (data.kind === 'chests' && !showing) node.open = true;
+    showing = data.kind === 'chests';
+    const { hud = {}, times = {} } = data.run || {};
+    const keys = Object.keys(metals);
+    const next = JSON.stringify(keys.map(k => [hud[k], times[k]]));
+    if (previous === next) return;
+    previous = next;
+    const stamps = new Set(keys.map(k => times[k]).filter(Number.isFinite));
+    fill(counts, keys.map(k => h('span', { class: 'sk-key ' + k, title: timeOf(times[k]) }, metals[k], ' ', hud[k] ?? '—')),
+      stamps.size === 1 && h('time', {}, timeOf([...stamps][0])));
+  }
+  return { node, update };
+}
+
+function chestRows(rows) {
+  const first = rows.find(r => r.open);
+  const where = ([x, y] = []) => x == null || y == null ? '' : [
+    y < .33 ? t('Acima', 'Top') : y > .67 ? t('Abaixo', 'Bottom') : t('Meio', 'Middle'),
+    x < .33 ? t('esquerda', 'left') : x > .67 ? t('direita', 'right') : t('centro', 'center')].join(' · ');
+  return [h('div', { class: 'sk-top' }, h('div', {}, h('small', {}, t('Baús visíveis', 'Visible caches')),
+    h('h3', {}, first ? t('Abra primeiro', 'Open first') + ' · ' + first.name
+      : t('Confira os baús e as chaves disponíveis', 'Check visible caches and available keys')))),
+    rows.map(r => h('div', { class: 'sk-row' + (r.open ? ' good' : '') },
+      h('b', { class: 'sk-index' }, r.rank), h('div', {}, h('strong', {}, r.name),
+        h('small', {}, where(r.pos || [])), h('p', {}, r.reason)),
+      h('span', { class: 'sk-key ' + r.key }, metals[r.key])))];
+}
+
+const stat = (text, amount) => h('span', {}, text, ' ', h('b', {}, amount ?? '—'));
+const offerText = r => [r.name, r.amount, (r.price ?? '—') + t(' de água', ' water')]
+  .filter(v => v != null).join(' · ');
+const purchaseOrder = (stock, indices) => (indices || []).map(index => stock.find((r, i) => (r.index ?? i) === index));
+
+function merchant(data, source) {
+  const { stock = [], water, cost, remaining, waterNote } = data;
+  const order = purchaseOrder(stock, data.buy);
+  const amount = n => Number.isInteger(n) && n >= 0;
+  const safe = !data.partial && stock.length > 0 && amount(water) && stock.every(r => amount(r.price)) &&
+    Array.isArray(data.buy) && order.every(r => r?.name && r.buy !== false) && new Set(order).size === order.length &&
+    amount(cost) && amount(remaining) && water - cost === remaining && order.reduce((sum, r) => sum + r.price, 0) === cost;
+  const buys = safe ? order : [], others = stock.filter(r => !buys.includes(r));
+  const title = !safe ? t('Confira os preços e o saldo', 'Check prices and balance')
+    : buys.length ? t('Compre primeiro · ', 'Buy first · ') + buys[0].name : t('Guarde a água', 'Save your water');
+  const row = (r, i) => h('div', { class: 'sk-row sk-offer' + (i == null ? '' : ' good') }, h('div', {},
+    h('strong', {}, i == null ? '' : (i + 1) + '. ', offerText(r)), r.reason && h('p', {}, r.reason)));
+  return [h('div', { class: 'sk-top' }, h('div', {}, h('small', {}, source && source + ' · ', 'Balbala'), h('h3', {}, title)),
+    h('div', { class: 'sk-stats' }, stat(t('Água disponível', 'Available water'), water),
+      stat(t('Gasto total', 'Total cost'), safe ? cost : null), stat(t('Saldo previsto', 'Projected balance'), safe ? remaining : null))),
+    safe && waterNote && h('p', { class: 'sk-water' }, waterNote),
+    !safe && h('p', { class: 'sk-warning' }, t('Deixe a água e todos os preços visíveis para calcular as compras.',
+      'Keep your water and all prices visible to calculate purchases.')),
+    buys.map(row),
+    buys.length > 0 && h('p', { class: 'sk-foot' }, t('Aguarde uma nova leitura após cada compra. Descontos e novas ofertas podem mudar a ordem.',
+      'Wait for a fresh reading after each purchase. Discounts and new offers can change the order.')),
+    others.length > 0 && h('details', { class: 'sk-others', open: !buys.length },
+      h('summary', {}, buys.length ? t('Outras ofertas', 'Other offers') : t('Ofertas lidas', 'Scanned offers'), ' · ', others.length),
+      others.map(r => row(r)))];
+}
+
+function diaryEvent(event) {
+  const { at, floor, honour, maximum, water, kind, chosen, confirmed, purchase } = event;
+  const rooms = event.rooms || [], stock = event.stock || [], caches = event.chests || [];
+  const chest = caches.find(r => r.open);
+  const best = Number.isInteger(confirmed) && rooms.find((r, i) => (r.index ?? i) === confirmed);
+  const basket = purchaseOrder(stock, event.buy).filter(Boolean);
+  const details = [floor != null && t('Andar ', 'Floor ') + floor,
+    honour != null && t('Honra ', 'Honour ') + honour + (maximum != null ? ' / ' + maximum : ''),
+    water != null && t('Água ', 'Water ') + water].filter(Boolean).join(' · ');
+  const title = kind === 'shop' ? 'Balbala' : kind === 'chests' ? t('Baús', 'Caches') : kind === 'altar' ? t('Altar de relíquias', 'Relic Altar')
+    : kind === 'rooms' || rooms.length ? t('Mapa', 'Map') : t('Prova', 'Trial');
+  const list = kind === 'shop' ? stock.map(offerText) : kind === 'chests' ? caches.map(r => [r.name, r.reason].filter(Boolean).join(' · '))
+    : [...rooms].sort((a, b) => a.index - b.index).map(roomText);
+  return h('li', { class: 'sk-event' },
+    h('div', {}, h('time', {}, timeOf(at)), h('strong', {}, title)),
+    h('div', {}, details && h('small', {}, details),
+      chosen && h('div', { class: 'sk-good' }, t('Escolha detectada', 'Detected choice'), ' · ', roomText(chosen)),
+      best && h('div', {}, t('Recomendação', 'Recommendation'), ' · ', roomText(best)),
+      best && best.reason && h('small', {}, best.reason),
+      best && futureRoute(event.route),
+      event.previousRoutes?.length > 0 && h('details', {},
+        h('summary', {}, t('Rotas anteriores', 'Previous routes'), ' · ', event.previousRoutes.length),
+        event.previousRoutes.map(path => h('p', {}, path.map(roomText).join(' → ')))),
+      event.preview?.length > 0 && h('details', {},
+        h('summary', {}, t('Salas lidas adiante', 'Rooms read ahead'), ' · ', event.preview.length),
+        h('ul', {}, event.preview.map(r => h('li', {}, roomText(r))))),
+      chest && h('div', {}, t('Baú sugerido', 'Suggested cache'), ' · ', chest.name),
+      purchase && h('div', { class: 'sk-good' }, t('Compra provável', 'Likely purchase'), ' · ', offerText(purchase),
+        h('small', {}, t('Estimativa pela variação de água e pela oferta que sumiu.', 'Inferred from the water change and the offer that disappeared.'))),
+      basket.length > 0 && h('div', {}, t('Compra sugerida', 'Suggested purchase'), ' · ', basket.map(offerText).join(' → ')),
+      list.length > 0 && h('details', {}, h('summary', {}, kind === 'shop' ? t('Ofertas', 'Offers') : t('Opções lidas', 'Inspected options'),
+        ' · ', list.length), h('ul', {}, list.map(text => h('li', {}, text))))));
+}
+
+function diary() {
+  let runs = [], loading = false, pending = false, unavailable = false, shown;
+  const list = h('ol', { class: 'sk-history' });
+  const note = h('small', { role: 'status' });
+  const select = h('select', { onchange: show, 'aria-label': t('Prova registrada', 'Recorded trial'), hidden: true });
+  const refresh = button(t('Atualizar', 'Refresh'), () => load());
+  const start = button(t('Novo registro', 'New record'), () => load(true));
+  start.disabled = true;
+  const node = h('details', { class: 'sk-diary' }, h('summary', {}, t('Diário de provas', 'Trial history')),
+    h('div', { class: 'sk-actions' }, select, refresh, start), note, list);
+  function show() {
+    const run = runs.find(r => String(r.id) === select.value);
+    const events = run?.events || [];
+    note.textContent = events.length ? t('Eventos mais recentes primeiro.', 'Newest events first.')
+      : t('Aguardando uma leitura da prova.', 'Waiting for a trial reading.');
+    const key = JSON.stringify([run?.id, events]);
+    if (key === shown) return;
+    shown = key;
+    fill(list, [...events].reverse().map(diaryEvent));
+  }
+  async function load(create = false) {
+    if (loading) { pending = true; return; }
+    loading = refresh.disabled = start.disabled = true;
+    if (!runs.length) note.textContent = t('Lendo diário…', 'Loading trial history…');
+    try {
+      const { runs: next } = await api('', { op: 'diary', action: create ? 'new' : undefined });
+      if (!Array.isArray(next)) throw new Error('server');
+      const selected = create || select.value === String(runs[0]?.id) ? null : select.value;
+      const changed = runs.length !== next.length || next.some((r, i) => r.id !== runs[i].id || r.started !== runs[i].started);
+      runs = next;
+      if (changed) fill(select, runs.map((r, i) => h('option', { value: String(r.id) },
+        t('Prova ', 'Trial ') + (runs.length - i) + ' · ' + timeOf(r.started, true))));
+      select.hidden = !runs.length;
+      select.value = runs.some(r => String(r.id) === selected) ? selected : String(runs[0]?.id ?? '');
+      unavailable = false;
+      show();
+    } catch {
+      unavailable = true;
+      note.textContent = t('Diário indisponível. Confira a versão do servidor local e tente atualizar.',
+        'Trial history unavailable. Check the local server version and refresh.');
+    } finally {
+      loading = refresh.disabled = false;
+      start.disabled = unavailable;
+      if (pending && node.open && !unavailable) load();
+      pending = false;
+    }
+  }
+  node.addEventListener('toggle', () => { if (node.open) load(); });
+  return { node, update: () => { if (node.open && !unavailable) load(); } };
+}
+
 function setup(el, catalog, first) {
   const start = first.state;
   const goal = pick([['farm', t('Farm de chaves', 'Key farming')], ['relics', t('Farm de relíquias', 'Relic farming')], ['safe', t('Concluir em segurança', 'Safe completion')],
@@ -47,17 +221,25 @@ function setup(el, catalog, first) {
   const floor = pick([['auto', 'Auto'], 1, 2, 3, 4], start.autoFloor ? 'auto' : start.floor);
   const honour = number(100, start.honour);
   const water = number(99999, start.water);
+  const overlayLang = pick([['', t('Automático', 'Auto')], ['pt','Português'], ['en','English']], start.overlayLang || '');
+  const avoidGauntlet = h('input', { type: 'checkbox', checked: start.avoidGauntlet !== false, onchange: update });
   const controls = h('div', { class: 'sk-fields' }, label(t('Objetivo', 'Goal'), goal), label(t('Andar', 'Floor'), floor),
-    label(t('Honra (%)', 'Honour (%)'), honour), label(t('Água no mapa', 'Map water'), water));
+    label(t('Honra (%)', 'Honour (%)'), honour), label(t('Água no mapa', 'Map water'), water),
+    label(t('Idioma do overlay', 'Overlay language'), overlayLang));
   const note = h('p', { class: 'sk-error', role: 'alert', hidden: true });
   const lamp = h('span', { class: 'sk-lamp', role: 'status' });
   const guide = h('div', { class: 'sk-result' });
   const toggle = button('', () => run('', { op: last.active ? 'stop' : 'start', state: config() }), 'sk-main');
+  const service = button(t('Vender service', 'Sell a carry'), () => run('', {op:'service', action:'start'}));
+  service.title = t('Com o overlay ligado, abra o painel de clientes dentro do jogo. Confirme cada recebimento manualmente.',
+    'With the overlay running, open the in-game client panel. Confirm each payment manually.');
+  const receipts = h('small', {class:'sk-water'});
   const edit = h('details', { class: 'sk-editor' });
   const selected = { boons: new Set(start.boons), afflictions: new Set(start.afflictions) };
   let last, signature, busy = false, dirty = false;
   function config() {
     return { goal: goal.value, floor: Number(floor.value) || 1, autoFloor: floor.value === 'auto', honour: val(honour), water: val(water),
+      avoidGauntlet: avoidGauntlet.checked, overlayLang: overlayLang.value || null,
       boons: [...selected.boons], afflictions: [...selected.afflictions], lang };
   }
   function update() {
@@ -82,7 +264,11 @@ function setup(el, catalog, first) {
   }
   const badges = () => h('div', { class: 'sk-effects' }, effects('boons', t('+ Bênção ativa', '+ Active boon')),
     effects('afflictions', t('+ Aflição ativa', '+ Active affliction')));
-  const side = h('aside', { class: 'sk-side' }, h('h3', {}, t('Minha prova', 'My trial')), controls, badges(),
+  const preference = h('label', { class: 'sk-preference' }, avoidGauntlet,
+    h('span', {}, t('Evitar Gauntlet Trial', 'Avoid Gauntlet Trial'),
+      h('small', {}, t('Cura urgente ou uma aflição grave na outra rota podem mudar a escolha.',
+        'Urgent healing or a severe affliction on the other path can outweigh this preference.'))));
+  const side = h('aside', { class: 'sk-side' }, h('h3', {}, t('Minha prova', 'My trial')), controls, preference, badges(),
     h('p', {}, t('Deixe Honra e água em branco para usar a leitura. Balbala usa o saldo visível. Inicie uma nova prova ao mudar de personagem.', 'Leave Honour and water blank for detection. Balbala uses the visible balance. Start a new trial when switching characters.')),
     button(t('Nova prova', 'New trial'), () => {
       floor.value = 'auto'; honour.value = ''; water.value = '';
@@ -131,24 +317,40 @@ function setup(el, catalog, first) {
   function draw(data) {
     last = data;
     trial.update(data);
+    chests.update(data);
     lamp.textContent = status[data.status] || status.off;
     lamp.classList.toggle('on', data.active);
     toggle.textContent = data.active ? t('Desligar overlay', 'Stop overlay') : t('Ativar overlay', 'Start overlay');
+    const sale = data.service;
+    service.hidden = !sale;
+    service.disabled = !data.active || !!sale?.active;
+    service.textContent = sale?.active ? t('Service ativo', 'Carry active') : t('Vender service', 'Sell a carry');
+    receipts.textContent = sale?.active ? t('Abra o painel no jogo · ', 'Open the in-game panel · ') +
+      sale.players.filter(p => p.paid).length + '/' + sale.players.length + t(' pagos', ' paid') : '';
+    if (data.diaryError) {
+      note.hidden = false;
+      note.textContent = t('Falha ao gravar o diário. O guia continua ativo.', 'Trial history could not be saved. The guide is still active.');
+    }
     upload.disabled = edit.hidden = data.active;
-    const sig = JSON.stringify([data.rooms, data.stock, data.partial, data.water, data.preview, data.source, data.nodes, data.active, data.kind]);
+    const sig = JSON.stringify([data.rooms, data.stock, data.partial, data.water, data.preview, data.source, data.nodes,
+      data.active, data.kind, data.complete, data.confirmed, data.expected, data.route, data.chests,
+      data.buy, data.cost, data.remaining, data.waterNote, data.warning, data.hint, data.previousPlan, data.history]);
     if (sig === signature) return;
     signature = sig;
+    history.update();
     render(guide, data);
     if (!data.active) editor(edit, catalog, data, rows => run('', {op:'manual', ...rows}));
   }
   const lesson = (id, seconds, title) => h('a', { href: `https://www.youtube.com/watch?v=${id}&t=${seconds}s`, target: '_blank', rel: 'noreferrer' }, title + ' ↗');
   const trial = dashboard(t, body => run('', body), openRelic);
+  const history = diary();
+  const chests = chestGuide();
   const searches = market(t);
   const trade = button(t('Relíquias e Baryas ↓', 'Relics & Baryas ↓'), () => searches.scrollIntoView({ block: 'start' }));
   fill(el, h('div', { class: 'sk-frame' }, h('header', {}, h('h2', {}, 'Trial of the Sekhemas'), lamp,
-    h('div', { class: 'sk-actions' }, file, clear, upload, trade, toggle)), note,
-    trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, trial.panel, edit)),
-    searches,
+    h('div', { class: 'sk-actions' }, file, clear, upload, trade, service, toggle)), note, receipts,
+    trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, chests.node, trial.panel, edit)),
+    history.node, searches,
     h('footer', {}, h('strong', {}, t('Guias em vídeo', 'Video guides')),
       lesson('JuePPxTSKIc', 220, t('Mapa e recompensas', 'Map and rewards')),
       lesson('8qtBmBkPoFY', 205, t('Aflições', 'Afflictions')),
@@ -159,15 +361,37 @@ function setup(el, catalog, first) {
 }
 
 function render(box, data) {
-  const shop = data.kind === 'shop';
-  const rows = shop ? data.stock : data.rooms;
-  const visible = rows.filter(r => r.visible !== false && r.affliction !== '?');
-  const best = shop ? rows[data.buy[0]] : visible.length > 1 ? visible[0] : null;
-  const boss = !shop && rows.length === 1 && !rows[0].room.endsWith(' Trial');
+  if (data.kind === 'chests') {
+    fill(box, chestRows(data.chests || []));
+    return;
+  }
   const viewed = { image: t('Imagem', 'Image'), manual: t('Manual', 'Manual'), game: t('Última tela do jogo', 'Last game view') }[data.source];
-  const extra = (data.preview || []).map(r => h('p', { class: 'sk-warning' },
-    t('Fora das opções detectadas', 'Outside detected choices'), ' · ', [r.room, r.reward, r.affliction].filter(Boolean).join(' · ')));
-  if (!rows.length && !shop) {
+  if (data.kind === 'shop') {
+    fill(box, merchant(data, viewed));
+    return;
+  }
+  const rows = data.rooms || [];
+  const expected = Number.isInteger(data.expected) && data.expected > 0 ? data.expected : null;
+  const read = new Set(rows.filter(r => Number.isInteger(r.index) && r.index >= 0 &&
+    r.visible !== false && (r.affliction !== '?' || data.vision?.hiddenAffliction) && (r.room || r.reward)).map(r => r.index)).size;
+  const ready = data.complete === true && !data.partial && expected === rows.length &&
+    read === expected && Number.isInteger(data.confirmed);
+  const best = ready ? rows.find(r => r.index === data.confirmed) : null;
+  // Enquanto faltam salas, mantenha a ordem original para não sugerir uma rota por engano.
+  const display = best ? rows : [...rows].sort((a, b) => a.index - b.index);
+  const boss = rows.length === 1 && rows[0].room && !rows[0].room.endsWith(' Trial');
+  const extra = data.preview?.length > 0 && h('details', {},
+    h('summary', {}, t('Adiante', 'Ahead'), ' · ', data.preview.length),
+    data.preview.map(r => h('p', {}, roomText(r))));
+  const previous = data.previousPlan?.length > 0 && h('div', {class:'sk-future'},
+    h('strong', {}, t('Plano salvo', 'Saved plan')), h('p', {}, data.previousPlan.map(roomText).join(' → ')));
+  const completed = data.history?.length > 0 && h('small', {}, t('Concluídas', 'Completed'), ' · ', data.history.map(roomText).join(' → '));
+  const notice = data.warning && h('p', {class:'sk-warning'}, data.warning);
+  if (!rows.length) {
+    if (data.hint || previous) {
+      fill(box, h('div', {class:'sk-help'}, notice, data.hint && h('h3', {}, data.hint), completed, previous, extra));
+      return;
+    }
     if (data.kind === 'altar' || data.kind === 'hud') {
       fill(box);
       return;
@@ -183,28 +407,24 @@ function render(box, data) {
         : t('Sem overlay, cole uma captura com Ctrl+V ou compare manualmente.', 'With the overlay off, paste a screenshot with Ctrl+V or compare manually.'))));
     return;
   }
-  const summary = shop ? data.partial ? t('Confira os preços e o saldo', 'Check prices and balance')
-    : best ? t('Primeira compra', 'Buy first') + ' · ' + best.name : t('Guarde a água', 'Save your water')
-    : best ? t('Melhor das lidas', 'Best inspected') + ' · ' + (best.index + 1) + ' · ' + best.room
-    : boss ? t('Chefe', 'Boss') + ' · ' + rows[0].room : t('Confira outra opção', 'Inspect another option');
-  const stat = (text, amount) => h('span', {}, text, ' ', h('b', {}, amount ?? '—'));
-  const balance = shop ? h('div', { class: 'sk-stats' }, stat(t('Água', 'Water'), data.water),
-    stat(t('Cesta', 'Basket'), data.partial ? null : data.cost), stat(t('Resta', 'Left'), data.remaining))
-    : h('div', { class: 'sk-stats' }, data.water != null && stat(t('Água', 'Water'), data.water), stat(t('Salas lidas', 'Rooms read'), rows.length));
-  fill(box, h('div', { class: 'sk-top' }, h('div', {}, h('small', {}, viewed, ' · ', shop ? 'Balbala' : t('Mapa', 'Map')), h('h3', {}, summary)), balance),
-    extra, data.partial && h('p', { class: 'sk-warning' }, t('Leitura incompleta. Confirme os dados antes de decidir.', 'Incomplete reading. Confirm the details before choosing.')),
-    rows.map(r => {
-      const n = data.buy.indexOf(r.index);
-      const mark = shop ? (n < 0 ? '' : String(n + 1)) : String(r.index + 1);
-      const tone = (shop ? r.buy : best === r) ? ' good' : '';
-      return h('div', { class: 'sk-row' + tone }, h('b', { class: 'sk-index' }, mark || '–'),
-        h('div', {}, h('strong', {}, shop ? r.name : r.room),
-          shop && r.amount ? ' · ' + r.amount : null, !shop && r.reward && h('span', {class:'sk-reward'}, r.reward),
-          !shop && r.affliction && h('span', { class: 'sk-bad' }, r.affliction === '?' ? t('Aflição incerta', 'Unclear affliction') : r.affliction),
-          h('p', {}, r.reason)), shop && h('strong', {class:'sk-cost'}, r.price ?? '—', h('small', {}, t('Água', 'Water'))));
-    }),
-    h('p', {class:'sk-foot'}, shop ? t('Números indicam a ordem sugerida. Reconfira a cada compra, desconto ou troca de ofertas.', 'Numbers show purchase order. Recheck after every purchase, discount or reroll.')
-      : t('A comparação considera as salas lidas. Limpe a leitura se a rota mudar.', 'Only inspected rooms are compared. Clear the reading if your route changes.')));
+  const summary = !best && data.hint ? data.hint : boss ? t('Chefe', 'Boss') + ' · ' + rows[0].room
+    : best ? (expected === 1 ? t('Única opção', 'Only option') : t('Melhor rota', 'Best route')) + ' · ' + (best.index + 1) + ' · ' + (best.room || best.reward)
+    : data.partial || read < rows.length ? t('Confira as salas com leitura incerta', 'Recheck unclear rooms')
+    : read === expected ? t('Aguardando confirmação da rota', 'Waiting for route confirmation')
+    : t('Confira as outras opções', 'Inspect the other choices');
+  const balance = h('div', { class: 'sk-stats' }, data.water != null && stat(t('Água', 'Water'), data.water),
+      stat(t('Salas lidas', 'Rooms read'), expected ? read + ' / ' + expected : read));
+  fill(box, h('div', { class: 'sk-top' }, h('div', {}, h('small', {}, viewed, ' · ', t('Mapa', 'Map')), h('h3', {}, summary)), balance),
+    notice, completed, !best && previous,
+    data.partial && !data.hint && h('p', { class: 'sk-warning' }, t('Leitura incompleta. Confirme os dados antes de decidir.', 'Incomplete reading. Confirm the details before choosing.')),
+    display.map(r => h('div', { class: 'sk-row' + (best === r ? ' good' : '') }, h('b', { class: 'sk-index' }, r.index + 1),
+      h('div', {}, h('strong', {}, r.room), r.reward && h('span', { class: 'sk-reward' }, r.reward),
+        r.affliction && h('span', { class: 'sk-bad' }, r.affliction === '?' ? t('Aflição incerta', 'Unclear affliction') : r.affliction),
+        h('p', {}, r.reason)))),
+    best && futureRoute(data.route), extra,
+    h('p', {class:'sk-foot'}, data.hint || (best || boss ? t('A rota é atualizada ao ler novas salas.', 'Reading new rooms updates the route.')
+      : t('Passe o mouse sobre cada opção ligada pelo caminho dourado. A recomendação aparece após a leitura de todas.',
+        'Hover over each choice connected by a gold path. The recommendation appears once all choices are read.'))));
 }
 
 function editor(el, catalog, data, apply) {
@@ -232,7 +452,7 @@ function editor(el, catalog, data, apply) {
   const reset = () => {
     balance.hidden = select.value !== 'shop';
     fill(fields);
-    const rows = select.value === 'shop' ? data.stock : [...data.rooms].sort((a,b) => a.index-b.index);
+    const rows = select.value === 'shop' ? data.stock : [...(data.rooms || [])].sort((a,b) => a.index-b.index);
     if (rows.length) rows.forEach(add); else { add(); add(); }
   };
   select.onchange = reset;

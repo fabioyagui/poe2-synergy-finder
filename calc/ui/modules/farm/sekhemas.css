@@ -25,6 +25,10 @@
 .sk-fields label:first-child,.sk-fields label:last-child { grid-column:1/-1 }
 .sk-frame label { display:grid; gap:4px; min-width:0 }
 .sk-frame label span,.sk-frame small { display:block; font-size:14px; color:var(--sk-dim) }
+.sk-frame label.sk-preference { grid-template-columns:18px 1fr; align-items:start; gap:9px; margin:0 0 14px; cursor:pointer }
+.sk-frame .sk-preference input { width:18px; min-height:18px; margin-top:2px; padding:0; accent-color:#e4be74; cursor:pointer }
+.sk-frame .sk-preference span { font-size:16px; color:var(--sk-ink) }
+.sk-preference small { margin-top:3px }
 .sk-tags { gap:5px }
 .sk-tags button { font-size:14px; padding:3px 8px; min-height:28px; margin-top:6px; text-align:left }
 .sk-side p,.sk-frame .sk-foot { font-size:14px }
@@ -32,7 +36,7 @@
 .sk-top { justify-content:space-between; padding:16px 20px; background:linear-gradient(105deg,#342711,#191710); gap:12px }
 .sk-top h3 { font-size:21px; margin-top:4px }
 .sk-stats { gap:16px; color:var(--sk-dim); font-size:15px }
-.sk-stats b,.sk-cost { color:#a8daef; font-variant-numeric:tabular-nums; font-size:19px }
+.sk-stats b { color:#a8daef; font-variant-numeric:tabular-nums; font-size:19px }
 .sk-row { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; padding:14px 20px; gap:12px; border-top:1px solid #42351f }
 .sk-row p { font-size:15px; margin-top:4px }
 .sk-row strong { font-size:18px; color:#f1dfb9 }
@@ -42,8 +46,33 @@
 .sk-row.good .sk-index { border-color:#699c80 }
 .sk-reward,.sk-bad { margin-left:14px; font-size:16px; display:inline-block; color:#f0c376 }
 .sk-bad,.sk-frame .sk-warning,.sk-frame .sk-error { color:#ffae89 }
-.sk-cost { text-align:right }
+.sk-offer { grid-template-columns:minmax(0,1fr); font-variant-numeric:tabular-nums }
+.sk-frame .sk-water { margin:0; padding:10px 20px; color:#a8daef; background:#122029 }
+.sk-others summary { padding:12px 20px; border-top:1px solid #42351f; color:#ebc57f; cursor:pointer }
 .sk-frame .sk-warning,.sk-frame .sk-error,.sk-frame .sk-foot { margin:0; padding:12px 20px; border-top:1px solid #42351f }
+.sk-result > .sk-future { padding:13px 20px; border-top:1px solid #42351f; background:#1b1914 }
+.sk-future strong { color:#f0cf8c; font-size:15px }
+.sk-future ol { list-style:decimal; margin:5px 0 0; padding-left:1.5em }
+.sk-future li { margin-top:3px; padding-left:4px }
+.sk-future li::marker { color:var(--sk-dim); font-variant-numeric:tabular-nums }
+.sk-chests { padding:0 20px; border-top:1px solid var(--sk-rule); font-size:15px }
+.sk-chests summary { padding:13px 0; cursor:pointer; color:#ebc57f; font-size:16px }
+.sk-counts { display:inline-flex; flex-wrap:wrap; margin-left:15px; font-size:14px; font-variant-numeric:tabular-nums }
+.sk-chests strong { display:block; margin-top:6px; color:#f0cf8c }
+.sk-chests small:last-child { padding:9px 0 14px }
+.sk-chests a { color:#e2bd75 }
+.sk-diary { margin-top:16px; border:1px solid var(--sk-rule); background:#100e0be8; padding:0 20px }
+.sk-diary summary { cursor:pointer; color:#ebc57f }
+.sk-diary > summary { padding:14px 0; font-size:18px; font-weight:600 }
+.sk-diary > .sk-actions { padding-bottom:10px }
+.sk-diary select { flex:1 1 210px; max-width:370px }
+.sk-diary > small { padding-bottom:12px }
+.sk-history { margin:0; padding:0; max-height:55vh; overflow-y:auto; scrollbar-gutter:stable }
+.sk-event { display:grid; grid-template-columns:minmax(100px,155px) minmax(0,1fr); gap:18px; padding:13px 0; border-top:1px solid #42351f; overflow-wrap:anywhere }
+.sk-event time { display:block; color:var(--sk-dim); font-size:14px; font-variant-numeric:tabular-nums }
+.sk-event > div > * + * { margin-top:5px }
+.sk-event ul { list-style:disc; margin:6px 0 0; padding-left:1.35em; color:var(--sk-dim) }
+.sk-event summary,.sk-event li { font-size:15px }
 .sk-help ol { list-style:decimal; padding-left:1.25em; max-width:72ch }
 .sk-help li { margin:12px 0; padding-left:6px }
 .sk-help li::marker { color:#e4be74 }
@@ -97,6 +126,12 @@
  .sk-strip > div { padding:12px }
 }
 @media (max-width:650px) {
+ .sk-diary,.sk-chests { padding:0 14px }
+ .sk-counts { display:flex; margin-left:0; margin-top:4px }
+ .sk-event { grid-template-columns:minmax(0,1fr); gap:5px }
+ .sk-event time { display:inline; margin-right:9px }
+ .sk-event > div > time + strong { margin:0 }
+ .sk-result > .sk-future { padding-inline:14px }
  .sk-strip { grid-template-columns:1.4fr 1fr }
  .sk-strip > div { padding:9px; border-bottom:1px solid #59472e88 }
  .sk-fit,.sk-buffs { grid-template-columns:minmax(0,1fr) }

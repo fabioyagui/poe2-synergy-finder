@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Sekhemas · Service</title>
+  <link rel="stylesheet" href="sekhemas-overlay-service.css">
+</head>
+<body>
+  <button id="launcher" hidden></button>
+  <main hidden>
+    <header>
+      <h1>Sekhemas · Service</h1>
+      <button id="hide"></button>
+    </header>
+    <div id="content">
+      <section>
+        <div class="row"><span id="progress"></span><b id="title"></b></div>
+        <p id="detail"></p>
+        <div class="row"><button id="back"></button><button id="next" class="primary"></button></div>
+      </section>
+      <form id="rate">
+        <label for="price"></label>
+        <input id="price" type="number" min="0" step="any" required>
+        <select id="currency">
+          <option value="divine">Divine</option>
+          <option value="chaos">Chaos</option>
+          <option value="exalted">Exalted</option>
+        </select>
+        <button id="save"></button>
+      </form>
+      <form id="roster">
+        <input id="name" maxlength="32" required autocomplete="off" spellcheck="false">
+        <button id="add" class="primary"></button>
+      </form>
+      <div id="suggestions"></div>
+      <ul id="players"></ul>
+      <p id="note"></p>
+    </div>
+    <footer>
+      <div><b id="count"></b><div id="total"></div></div>
+      <button id="end"></button>
+    </footer>
+  </main>
+</body>
+</html>

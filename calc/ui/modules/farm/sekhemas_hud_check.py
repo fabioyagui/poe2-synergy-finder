@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from .sekhemas_hud import _honour, read_hud
+from .sekhemas_hud import _floor_name, _honour, read_hud
 
 
 class TrialHUD(unittest.TestCase):
@@ -61,6 +61,28 @@ class TrialHUD(unittest.TestCase):
             labels = iter(['Test of ' + name, '000', '219', 'Life: 1/1'])
             result = read_hud(self.im, lambda _: [(next(labels), 60, 30, 90, 38)], {'step': 96/900})
             self.assertEqual(result, dict(floor=i, bronze=0, silver=0, gold=0, water=219))
+
+    def test_shifted_parchment_and_partially_read_titles(self):
+        for center in (.5, .335):
+            x = round(center*1600)
+            self.im.fill(0)
+            self.im[98:118, x-75:x+75] = (122, 220, 245)
+            self.im[705:716, x+155:x+166] = (205, 166, 72)
+            for i in (257, 306, 356):
+                self.im[711:719, x+i-3:x+i+3] = 160
+            for title, floor in (('TEST OF CUNN•', 3), ('TEST OF TlME', 4)):
+                labels = iter([title, '020', '128', 'Life: 1/1'])
+                result = read_hud(self.im, lambda _: [(next(labels), 60, 30, 90, 38)],
+                                  dict(step=.10648, center=center))
+                self.assertEqual(result, dict(floor=floor, bronze=0, silver=2, gold=0, water=128))
+
+    def test_floor_conflicts_and_tight_fallback(self):
+        self.assertIsNone(_floor_name(['testofcunning', 'testoftime']))
+        self.assertIsNone(_floor_name(['timeleft', 'willrestorehonour']))
+        self.im[98:118, 725:875] = (122, 220, 245)
+        labels = iter(['TEST OF', 'TEST OF CUNNING'])
+        result = read_hud(self.im, lambda _: [(next(labels), 60, 30, 90, 38)], dict(step=.10648))
+        self.assertEqual(result, dict(floor=3))
 
     def test_no_shop_price_or_previous_honour(self):
         self.im[750:765, 770:830] = 180

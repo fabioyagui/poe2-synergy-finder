@@ -4,19 +4,24 @@ import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import subprocess
 import threading
 import time
 
 from .sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS, plan
 from .sekhemas_run import Trial, effective
+from .sekhemas_route import accumulate as remember_map, decision, remember_plan
+from .sekhemas_diary import Diary
+from .sekhemas_service import Service
 
 HERE = Path(__file__).resolve().parent
 EXE = HERE.parents[3] / "overlay/node_modules/electron/dist/electron.exe"
 BASE = "/local/farm/sekhemas"
 CATALOG = {key: sorted(table) for key, table in (
     ("rooms", ROOMS), ("rewards", REWARDS), ("afflictions", AFFLICTIONS), ("boons", BOONS))}
-DEFAULTS = dict(goal="farm", floor=1, autoFloor=True, honour=None, water=None, boons=[], afflictions=[], lang="pt")
+DEFAULTS = dict(goal="farm", floor=1, autoFloor=True, avoidGauntlet=True, overlayLang=None,
+                honour=None, water=None, boons=[], afflictions=[], lang="pt")
 
 
 def _number(n, limit=99999):
@@ -33,7 +38,8 @@ def settings(data):
     state = {**DEFAULTS, **{k: data[k] for k in DEFAULTS if k in data}}
     if state["goal"] not in ("farm", "safe", "speed", "nohit", "relics") or state["lang"] not in ("pt", "en"):
         raise ValueError
-    if type(state["autoFloor"]) is not bool:
+    if (type(state["autoFloor"]) is not bool or type(state["avoidGauntlet"]) is not bool
+            or state["overlayLang"] not in (None, "pt", "en")):
         raise ValueError
     state["floor"] = _number(state["floor"], 4) or 1
     state["honour"] = _number(state["honour"], 100)
@@ -64,33 +70,51 @@ def manual(data):
                 or row["affliction"] not in ("", "?") and row["affliction"] not in AFFLICTIONS):
             raise ValueError
         options.append({k: row[k] for k in ("room", "reward", "affliction")} | {"exits": _number(row.get("exits"), 5)})
-    return dict(kind="rooms", options=options)
+    return dict(kind="rooms", options=options, manual=True)
 
 
 def accumulate(old, new):
-    """Remember successive hovers only within this decision. Pinned cards are already a set."""
-    if (new["kind"] != "rooms" or old.get("kind") != "rooms" or new.get("pinned")
-            or (new.get("column") is not None and old.get("column") not in (None, new["column"]))):
-        return new
-    if not new["options"]:
-        return {**old, "water": new.get("water"), "preview": new.get("preview", []), "nodes": new.get("nodes") or old.get("nodes", [])}
-    if old.get("pinned") or any(not row.get("pos") for row in old["options"] + new["options"]):
-        return new
-    rooms = list(old["options"])
-    for row in new["options"]:
-        x, y = row["pos"]
-        if rooms and abs(rooms[0]["pos"][0] - x) > .032:
-            rooms = []
-        at = next((i for i, r in enumerate(rooms) if abs(r["pos"][1]-y) < .039), len(rooms))
-        rooms[at:at+1] = [row]
-    return {**new, "options": rooms[-6:], "column": new.get("column") if new.get("column") is not None else old.get("column")}
+    if new["kind"] == "rooms":
+        return remember_map(old, new)
+    if new.get("paused") and old.get("kind") in ("shop", "rooms", "chests"):
+        if new["kind"] == "hud":
+            new = dict(old, paused=True, hud={**old.get("hud", {}), **new.get("hud", {})})
+            if old["kind"] == "chests":
+                new["chests"] = [dict(r, visible=False, pos=None, rect=None) for r in old["chests"]]
+            if old["kind"] == "rooms":
+                new["cards"] = [[.34, .16, .32, .45]]
+        elif old.get("kind") == new["kind"] == "chests":
+            # A name hidden by the pause menu remains in the list, without
+            # a marker. Revalidate positions on the first unpaused frame.
+            current = list(new["chests"])
+            for r in old["chests"]:
+                if not any(c["name"] == r["name"] and (not r.get("pos") or
+                           all(abs(a-b) < .02 for a, b in zip(c["pos"], r["pos"]))) for c in current if c.get("pos")):
+                    current.append(dict(r, visible=False, pos=None, rect=None))
+            new = dict(new, chests=current)
+    if (old.get("kind") == new["kind"] == "shop" and not old.get("partial") and
+            not new.get("partial") and new.get("water") is not None and old.get("water") == new["water"]):
+        # Only stitch overlapping pages in the same unchanged shop. A purchase
+        # invalidates even offscreen prices (Silver Tongue, free purchases).
+        def key(row):
+            return row["name"], row.get("price"), row.get("amount")
+        visible = {key(r) for r in new["stock"]}
+        if any(key(r) in visible for r in old["stock"]):
+            extra = [dict(r, visible=False, pos=None) for r in old["stock"] if key(r) not in visible]
+            return dict(new, stock=(new["stock"] + extra)[:24])
+    return new
 
 
-def evaluate(state, reading):
+def evaluate(state, reading, run=None):
+    if (run or {}).get("relicEffects"):
+        state = {**state, "relicEffects": run["relicEffects"]}
     shop = reading.get("kind") == "shop"
     water = reading.get("water")
-    if not shop and state.get("water") is not None:
-        water = state["water"]
+    if not shop:
+        if state.get("water") is not None:
+            water = state["water"]
+        elif water is None and run:
+            water = run["hud"].get("water")
     partial = (water is None or reading.get("partial", False)) if shop else any(
         row.get("affliction") == "?" for row in reading.get("options", ()))
     # The game may have just made everything free for one transaction.
@@ -100,8 +124,18 @@ def evaluate(state, reading):
     # An unread price could change the whole basket. Do not spend a prior balance.
     result = plan({**state, "water": None if partial and shop else water},
                   reading.get("options", []), reading.get("stock", []))
-    return dict(result, water=water, partial=partial, kind=reading.get("kind", ""),
-                preview=reading.get("preview", []), nodes=reading.get("nodes", []), lang=state.get("lang", "pt"))
+    result.update(water=water, partial=partial, kind=reading.get("kind", ""), paused=bool(reading.get("paused")),
+                  preview=reading.get("preview", []), nodes=reading.get("nodes", []), lang=state.get("lang", "pt"))
+    if reading.get("kind") == "rooms":
+        result.update(decision({**state, "water": water}, reading, result))
+        result.update({k: reading.get(k) for k in ("cards", "step", "center", "cursor", "pinned", "future", "origin", "edges")})
+    if reading.get("kind") == "hud":
+        result["previousPlan"] = reading.get("previousPlan", [])
+    if reading.get("kind") == "chests":
+        from .sekhemas_chests import rank_chests
+        counts = {**(run or {}).get("hud", {}), **reading.get("hud", {})}
+        result["chests"] = rank_chests(reading["chests"], counts, result["lang"])
+    return result
 
 
 def decode(data):
@@ -119,7 +153,12 @@ def decode(data):
 
 
 class Guide:
-    def __init__(self):
+    def __init__(self, diary=None, service=None):
+        self.diary = diary
+        self.service = service
+        self.diary_error = False
+        self.boards = {}
+        self.resume_map = False
         self.lock = threading.RLock()
         self.worker = None
         self.turn = ""
@@ -142,11 +181,16 @@ class Guide:
                 visible = bool(game and game[:2] == (self.hwnd, self.rect))
             info = dict(ok=True, active=bool(self.turn), turn=self.turn, open=visible,
                         rect=self.rect, status=self.status, source=self.source, version=self.version)
+            if self.service:
+                info["service"] = self.service.snapshot(self.state["overlayLang"] or self.state["lang"])
             if live and not visible:
                 return info
             run = self.trial().snapshot()
             state = effective(self.state, run)
-            return {**info, "state": self.state, "run": run, **evaluate(state, self.reading)}
+            if live and state["overlayLang"]:
+                state["lang"] = state["overlayLang"]
+            return {**info, "state": self.state, "run": run, "diaryError": self.diary_error,
+                    **evaluate(state, self.reading, run)}
 
     def trial(self):
         if self.client not in self.trials:
@@ -156,6 +200,8 @@ class Guide:
         return self.trials[self.client]
 
     def clear(self):
+        self.boards.clear()
+        self.resume_map = False
         self.version += 1
         self.reading, self.rect, self.source = {}, None, ""
         self.status = "waiting" if self.turn else "off"
@@ -189,12 +235,16 @@ class Guide:
     def action(self, request, port):
         with self.lock:
             op = request["op"]
-            if op == "stop":
+            if op == "service" and self.service:
+                self.service.action(request, self.client)
+            elif op == "stop":
                 self.stop()
             elif op in ("clear", "reset"):
                 if op == "reset":
                     self.state = settings(request["state"])
                     self.trials[self.client] = Trial()
+                    if self.diary:
+                        self.diary.new(self.client)
                 self.clear()
             elif op == "relic":
                 if request.get("trialId") != self.trial().id:
@@ -215,7 +265,10 @@ class Guide:
                     self.clear()
                 self.state = config
                 if op == "start":
+                    starting = not self.turn
                     self.start(port)
+                    if starting:
+                        self.resume_map = request.get("resumeMap") is True
             elif op == "manual" and not self.turn:
                 self.reading = manual(request)
                 self.source, self.status = "manual", "off"
@@ -239,6 +292,8 @@ class Guide:
             self.client = None
             self.trial().observe(reading)
             self.reading = accumulate(self.reading if self.source == "image" else {}, reading)
+            run = self.trial().snapshot()
+            remember_plan(self.reading, evaluate(effective(self.state, run), self.reading, run))
             self.source, self.status = "image", "off"
             self.version += 1
         return ""
@@ -247,6 +302,7 @@ class Guide:
         import cv2
         from .sekhemas_read import inspect
         from .sekhemas_shop import shop_signature
+        from .sekhemas_chests import is_paused
         from .sekhemas_altar import altar_signature
         from .sekhemas_windows import foreground, capture, ocr
         previous = last_game = None
@@ -270,6 +326,8 @@ class Guide:
                     previous = None
                     continue
                 hwnd, rect, cursor = game
+                if self.service:
+                    self.service.watch(hwnd)
                 frame = capture(hwnd)
                 thumb = shop_signature(frame)
                 shop = thumb is not None
@@ -294,6 +352,9 @@ class Guide:
                     if self.reading.get("kind") == "shop" and not unchanged:
                         self.rect = None
                 reading = inspect(frame, ocr, cursor)
+                if (same and self.reading.get("kind") in ("rooms", "shop", "chests")
+                        and (not reading or reading["kind"] == "hud") and is_paused(frame, ocr)):
+                    reading = dict(reading or {"kind": "hud"}, paused=True)
                 if foreground_pair(foreground()) != (hwnd, rect):
                     previous = None
                     continue
@@ -307,9 +368,48 @@ class Guide:
                     if not reading:
                         self.rect, self.status = None, "waiting"
                     else:
-                        last = self.reading if same and now-seen < 3 else {}
+                        last = self.reading if same and (now-seen < 12 or self.reading.get("kind") == "rooms") else {}
+                        kind = reading["kind"]
+                        floor = reading.get("hud", {}).get("floor", self.trial().hud.get("floor"))
+                        if kind == "altar" or (self.trial().hud.get("floor") and floor != self.trial().hud.get("floor")):
+                            self.boards.pop(hwnd, None)
+                        if self.resume_map:
+                            self.resume_map = False
+                            if self.diary and kind == "hud":
+                                try:
+                                    restored = self.diary.resume_map(hwnd, reading.get("hud", {}))
+                                    if restored:
+                                        self.boards[hwnd] = restored
+                                except (OSError, sqlite3.Error, ValueError):
+                                    self.diary_error = True
+                        if kind == "rooms":
+                            last = self.boards.get(hwnd, {})
+                            if floor:
+                                reading.setdefault("hud", {})["floor"] = floor
+                        if kind == "hud" and hwnd in self.boards:
+                            board = self.boards[hwnd]
+                            reading["previousPlan"] = board.get("lastPlan", board.get("previousPlan", []))
+                        if kind == "rooms" and reading.get("column") is not None and not reading.get("cards"):
+                            # A clean frame can still show a tooltip whose OCR failed.
+                            hover = reading.get("cursor")
+                            if hover and any(abs(hover[0]-x)*reading.get("aspect", 1.78) < .35*reading.get("step", .107)
+                                             and abs(hover[1]-y) < .35*reading.get("step", .107)
+                                             for x, y in reading.get("nodes", [])):
+                                reading["cards"] = [[hover[0]-.135, hover[1]-.25, .27, .205]]
                         self.trial().observe(reading)
                         self.reading = accumulate(last, reading)
+                        run = self.trial().snapshot()
+                        state = effective(self.state, run)
+                        view = evaluate(state, self.reading, run)
+                        if kind == "rooms":
+                            remember_plan(self.reading, view)
+                            self.boards[hwnd] = self.reading
+                        if self.diary:
+                            try:
+                                self.diary.record(hwnd, self.reading, state, run, view)
+                                self.diary_error = False
+                            except (OSError, sqlite3.Error, ValueError, TypeError):
+                                self.diary_error = True
                         self.source, self.status, self.rect = "game", "reading", rect
                         seen = time.monotonic()
                 previous, last_game, checked, revision = thumb, (hwnd, rect), time.monotonic(), version
@@ -325,7 +425,7 @@ def foreground_pair(game):
     return game[:2] if game else None
 
 
-guide = Guide()
+guide = Guide(Diary(), Service())
 atexit.register(guide.stop)
 
 
@@ -351,12 +451,21 @@ def handle(handler):
             if error:
                 return handler.answer(dict(ok=False, error=error))
         else:
-            guide.action(json.loads(body), handler.server.server_address[1])
+            request = json.loads(body)
+            if not isinstance(request, dict):
+                raise ValueError
+            if request.get("op") == "diary":
+                with guide.lock:
+                    if request.get("action") == "new":
+                        guide.diary.new(guide.client)
+                        guide.boards.clear()
+                    return handler.answer(dict(ok=True, runs=guide.diary.list_runs()))
+            guide.action(request, handler.server.server_address[1])
         result = guide.snapshot()
     except (ValueError, TypeError, KeyError):
         result = dict(ok=False, error="invalid")
     except FileNotFoundError:
         result = dict(ok=False, error="overlay")
-    except (ImportError, RuntimeError, OSError, TimeoutError):
+    except (ImportError, RuntimeError, OSError, TimeoutError, sqlite3.Error):
         result = dict(ok=False, error="capture")
     return handler.answer(result)

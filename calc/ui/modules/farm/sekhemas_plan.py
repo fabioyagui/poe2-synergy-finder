@@ -175,6 +175,30 @@ def _names(values):
     return {_name(v) for v in values or () if isinstance(v, str) and v.strip()}
 
 
+_MAP_AFFLICTIONS = ("Veiled Sight", "Red Smoke", "Golden Smoke", "Purple Smoke",
+                    "Black Smoke", "Deceptive Mirror")
+
+
+def vision(afflictions, relic_effects=None):
+    """Only active effects, never a penalty on a prospective room.
+
+    Black Smoke shortens the view. Deceptive Mirror can change the destination.
+    Neither hides the immediate choices. Tattered Blindfold affects the minimap.
+    """
+    bad = _names(afflictions)
+    names = [name for name in _MAP_AFFLICTIONS if name in bad]
+    relic = any(_key(text) == "rooms are unknown on the trial map" for text in _names(relic_effects))
+    if relic:
+        names.append("Relic")
+    blind = relic or "Veiled Sight" in bad
+    room = blind or "Red Smoke" in bad
+    reward = blind or "Golden Smoke" in bad
+    penalty = blind or "Purple Smoke" in bad
+    return dict(names=names, relic=relic, hiddenAll=room and reward and penalty,
+                hiddenRoom=room, hiddenReward=reward, hiddenAffliction=penalty,
+                shorter="Black Smoke" in bad, randomRoom="Deceptive Mirror" in bad)
+
+
 def _amount(value):
     if isinstance(value, str) and value.strip().isascii() and value.strip().isdigit() and len(value.strip()) <= 9:
         value = int(value)
@@ -186,6 +210,7 @@ class _Run:
         self.lang = "en" if state.get("lang") == "en" else "pt"
         self.goal = state.get("goal") if state.get("goal") in _GOALS else "farm"
         self.mode = 0 if self.goal == "relics" else _GOALS.index(self.goal)
+        self.avoid_gauntlet = state.get("avoidGauntlet", True)
         self.floor = min(4, max(1, _amount(state.get("floor")) or 1))
         self.water = _amount(state.get("water"))
         hp = state.get("honour")
@@ -194,8 +219,11 @@ class _Run:
         self.hp = round(hp) if type(hp) in (float, int) and 0 <= hp <= 100 else None
         self.boons = _names(state.get("boons"))
         self.bad = _names(state.get("afflictions"))
+        self.vision = vision(self.bad, state.get("relicEffects"))
         self.nohit = self.goal == "nohit" or "Ghastly Scythe" in self.bad
         self.urgent = self.hp is not None and self.hp < 40 and not self.nohit
+        self.save = (self.goal == "relics" and self.floor < 4 and not self.urgent
+                     and "Winter Drought" not in self.bad)
         self.heal = 0 if self.hp is None or self.nohit or self.bad & _NO_HEAL else 100 - self.hp
         if "Suspected Sympathiser" in self.bad:
             self.heal //= 2
@@ -247,12 +275,17 @@ class _Run:
                 reason = t("Último andar. Confira a loja antes de Zarokh.", "Last floor. Check the shop before Zarokh.")
             if active & _NO_BOON and not self.heal:
                 return 0, t("Sem bênção aproveitável ou cura necessária.", "No usable boon or needed healing.")
+            low_budget = self.water < (100 if "Silver Tongue" in self.boons else 200)
             if (self.goal == "relics" and not self.urgent and not active & (_NO_BOON | {"Orb of Negation"})
-                    and "Enchanted Urn" not in self.boons and self.water >= 100):
+                    and "Enchanted Urn" not in self.boons and not low_budget):
                 score += 25
                 reason = t("Procure Enchanted Urn para reforçar suas relíquias.", "Look for Enchanted Urn to boost relic effects.")
             if "Tradition's Demand" in active or self.water < 70:
                 score //= 2
+            if low_budget and not self.urgent and "Balbala's Gift" not in self.boons and self.floor < 4:
+                score //= 2
+                reason = t("Pouca água. Priorize a fonte antes de visitar Balbala.",
+                           "Low water. Prioritize a fountain before visiting Balbala.")
         elif reward in _SHRINES:
             if self.water is not None and self.water < 5:
                 return 0, t("Junte 5 de água para usar o altar.", "Collect 5 water to use the shrine.")
@@ -311,14 +344,16 @@ class _Run:
         t = self.t
         room, reward, aff = (_name(row.get(k)) for k in ("room", "reward", "affliction"))
         hidden = row.get("visible") is False
-        unknown = hidden or "Veiled Sight" in self.bad
-        if unknown or "Red Smoke" in self.bad:
+        unknown = hidden or self.vision["hiddenAll"]
+        if hidden or self.vision["hiddenRoom"]:
             room = ""
-        if unknown or "Golden Smoke" in self.bad:
+        if hidden or self.vision["hiddenReward"]:
             reward = ""
-        if not aff and (unknown or "Purple Smoke" in self.bad):
+        if not aff and (hidden or self.vision["hiddenAffliction"]):
             aff = "?"
         risk, warning = self.penalty(aff)
+        if aff == "?" and self.vision["hiddenAffliction"]:
+            warning = t("Aflição oculta no mapa.", "Affliction hidden on the map.")
         entry = ROOMS.get(room)
         score = entry["scores"][self.mode] if entry else -8
         route = entry[self.lang] if entry else t("Tipo de sala oculto ou incerto.", "Room type hidden or unclear.")
@@ -338,7 +373,29 @@ class _Run:
             score += 9
         if "Moment's Peace" in self.boons:
             score = max(score, 4)
-        if "Deceptive Mirror" in self.bad:
+        if self.goal == "relics" and room in {"Chalice Trial", "Hourglass Trial"}:
+            # Give a small edge to rooms where hunting rares advances the objective.
+            score += 6
+            route = (t("Siga as trilhas e mate os raros para buscar relíquias.",
+                       "Follow the trails and hunt rares for relic drops.") if room == "Chalice Trial" else
+                     t("Mate raros para buscar relíquias e encurtar a contagem.",
+                       "Hunt rares for relic drops and a shorter timer."))
+        if room == "Gauntlet Trial" and self.avoid_gauntlet:
+            # A preference, not a veto. Keep the actual trap penalties when
+            # healing is urgent. The seal disables traps but leaves the levers.
+            urgent_shrine = (self.urgent and self.heal and reward in _SHRINES and value > 0
+                             and not active & _NO_HEAL and self.water is not None and self.water >= 5)
+            if urgent_shrine:
+                reason = t("A cura urgente pesa mais que evitar Gauntlet. ",
+                           "Urgent healing outweighs avoiding Gauntlet. ") + reason
+            elif "Imperial Seal" in self.boons:
+                score -= 28
+                route = t("Imperial Seal desativa armadilhas, mas as alavancas ainda atrasam.",
+                          "Imperial Seal disables traps, but the levers still cost time.")
+            else:
+                score -= 44
+                route = t("Menor prioridade pelas alavancas. ", "Lower priority due to the levers. ") + route
+        if self.vision["randomRoom"]:
             value //= 2
             route = t("Deceptive Mirror pode mudar sua rota.", "Deceptive Mirror can divert your route.")
         exits = _amount(row.get("exits"))
@@ -421,7 +478,27 @@ class _Run:
             reason = self.t("Saldo desconhecido. ", "Unknown balance. ") + reason
         elif score and price > self.water:
             reason = self.t("Água insuficiente. ", "Not enough water. ") + reason
+        elif score and price and name == "Restore Honour" and self.hp >= 90:
+            score = 0
+            reason = self.t(f"Honra em {self.hp}%. Guarde a água em vez de pagar pela cura.",
+                            f"Honour is at {self.hp}%. Save the water instead of paying for a heal.")
+        elif self.save and score and price >= 8 * score:
+            # A farming preference. At 320 water, a minor benefit worth 40
+            # points or less loses to saving for a stronger boon next floor.
+            score = 0
+            reason = self.t("Por esse preço, guarde a água para o próximo andar.",
+                            "At this price, save your water for the next floor.")
         return dict(row, index=index, name=name, price=price, score=score, reason=reason, buy=False)
+
+    def water_note(self):
+        if "Winter Drought" in self.bad:
+            return self.t("Winter Drought zera a água ao concluir o andar.",
+                          "Winter Drought drains all water when the floor ends.")
+        if self.floor == 4:
+            return self.t("Último andar. A água não passa para outra prova.",
+                          "Last floor. Water does not carry to a new trial.")
+        return self.t("A água restante passa para o próximo andar, salvo Winter Drought.",
+                      "Unused water carries to the next floor unless you have Winter Drought.")
 
 
 def _basket(stock, budget, boons):
@@ -471,7 +548,7 @@ def _basket(stock, budget, boons):
 def plan(state, options=None, stock=None):
     """Rank rooms and mark the optimal basket for this price snapshot.
 
-    state: goal, floor (1..4), honour (%), water, boons, afflictions, lang.
+    state: goal, floor (1..4), honour (%), water, boons, afflictions, relicEffects, avoidGauntlet, lang.
     options: room, reward, affliction ('?' unknown, '' none), visible, exits.
     stock: name, price, amount (optional Honour). Indices are zero based.
     Unknown balances never trigger a purchase. Input rows are not mutated.
@@ -492,7 +569,14 @@ def plan(state, options=None, stock=None):
                 gift.update(score=0, reason=run.t(
                     "Nenhuma compra útil visível custa mais que a bênção.",
                     "No useful visible purchase costs more than the gift."))
-    cost, picked = _basket(offers, run.water, run.boons)
+    budget = run.water
+    if run.save and budget:
+        # Set aside the price of one useful offer at this shop's prices.
+        # Keep every single affordable purchase within reach.
+        reserve = max((r["price"] for r in offers if r["score"] and r["price"] and r["price"] <= budget),
+                      default=0)
+        budget = max(reserve, budget - reserve)
+    cost, picked = _basket(offers, budget, run.boons)
     # Discounts should be checked before further spending. A purchased
     # chalice or reroll should not change a boon still pending in this list.
     priority = {"Silver Tongue": -2, "Balbala's Gift": -1, "Silver Chalice": 1,
@@ -504,7 +588,10 @@ def plan(state, options=None, stock=None):
         if not row["buy"] and row["score"] and row["price"] is not None and run.water is not None:
             if row["name"] in chosen:
                 row["reason"] = run.t("A cesta já inclui outra oferta igual.", "The basket already includes this choice.")
+            elif budget < cost + row["price"] <= run.water:
+                row["reason"] = run.t("Guarde essa água para o próximo andar.",
+                                      "Keep this water for the next floor.")
             elif row["price"] <= run.water:
                 row["reason"] = run.t("Outra combinação rende mais para a meta. ", "Another combination fits the goal better. ") + row["reason"]
-    return dict(rooms=rooms, stock=offers, buy=buy, cost=cost,
+    return dict(rooms=rooms, vision=run.vision, stock=offers, buy=buy, cost=cost, waterNote=run.water_note() if offers else "",
                 remaining=run.water - cost if run.water is not None else None)

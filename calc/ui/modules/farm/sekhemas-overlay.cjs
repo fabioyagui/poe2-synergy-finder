@@ -1,5 +1,6 @@
-// Janela passiva. Só consulta o Hideout desta sessão, na própria máquina.
-const { app, BrowserWindow, screen } = require('electron');
+// Guia passivo e controle separado de service, conectados apenas ao Hideout local.
+const { app, BrowserWindow, screen, ipcMain } = require('electron');
+const { servicePanel } = require('./sekhemas-overlay-service.cjs');
 const http = require('node:http');
 const path = require('node:path');
 const arg = name => process.argv.find(s => s.startsWith('--' + name + '='))?.slice(name.length + 3);
@@ -8,13 +9,16 @@ const port = Number(/^http:\/\/127\.0\.0\.1:(\d{1,5})$/.exec(arg('home'))?.[1]);
 if (!turn || !(port > 0 && port <= 65535)) return app.exit(1);
 
 app.setPath('userData', path.join(app.getPath('temp'), 'hideout-sekhemas'));
-let win, timer, failures = 0, previous = '';
-function read() {
+let win, service, timer, failures = 0, previous = '';
+function request(change) {
   // Node HTTP não segue redirecionamentos. Nem a rota nem o host vêm da página.
   return new Promise((resolve, reject) => {
-    const req = http.get({
-      hostname: '127.0.0.1', port, path: '/local/farm/sekhemas/live', agent: false,
-      signal: AbortSignal.timeout(850),
+    const body = change && JSON.stringify(change);
+    const req = http.request({
+      hostname: '127.0.0.1', port, path: '/local/farm/sekhemas' + (body ? '' : '/live'), agent: false,
+      method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(body ? 3000 : 850),
+      headers: body ? { 'X-Hideout': 'farm', 'Content-Type': 'application/json',
+        Origin: 'http://127.0.0.1:' + port, 'Content-Length': Buffer.byteLength(body) } : {},
     }, response => {
       response.on('error', reject);
       if (response.statusCode !== 200) {
@@ -33,6 +37,7 @@ function read() {
       });
     });
     req.on('error', reject);
+    req.end(body);
   });
 }
 
@@ -43,35 +48,56 @@ function hide() {
 
 function show(data) {
   const { rect, kind } = data;
-  // Fora das decisões (inclusive no combate), nenhuma janela sobre o jogo.
-  if (!data.open || !['rooms', 'shop', 'altar'].includes(kind) || !Array.isArray(rect)
-      || rect.length !== 4 || !rect.every(Number.isSafeInteger)) return hide();
-  const [x, y, width, height] = rect;
-  if (width < 320 || height < 200 || width > 32768 || height > 32768) return hide();
+  const [x, y, width, height] = Array.isArray(rect) ? rect : [];
+  const valid = data.open && [x, y, width, height].every(Number.isSafeInteger) &&
+    width >= 320 && height >= 200 && width <= 32768 && height <= 32768;
   // O monitor é o da janela do jogo, mesmo em coordenadas negativas e com escalas distintas.
-  const box = screen.screenToDipRect(null, { x, y, width, height });
+  const box = valid ? screen.screenToDipRect(null, { x, y, width, height }) : null;
+  const serviceRect = service.sync(data, box);
+  const itinerary = kind === 'hud' && data.previousPlan?.length;
+  if (!box || service.focused() || (!itinerary && !['rooms', 'shop', 'altar', 'chests'].includes(kind))) return hide();
   const at = win.getBounds();
   if (Object.keys(box).some(k => Math.abs(at[k] - box[k]) > 1)) win.setBounds(box);
   const { rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview } = data;
   const { hud, honourPct, stale, altar } = data.run || {};
   const run = kind === 'altar' ? { altar } : { hud, honourPct, stale };
-  const view = { kind, rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview, run };
+  const view = { kind, rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview, run, serviceRect };
+  view.paused = data.paused === true;
+  view.goal = data.state?.goal ?? data.goal;
+  if (itinerary) view.previousPlan = data.previousPlan;
+  if (kind === 'chests') view.chests = data.chests;
+  if (kind === 'shop') view.waterNote = data.waterNote;
+  if (kind === 'rooms') {
+    const { complete, confirmed, expected, cards, step, pinned, route } = data;
+    // Com caixas de OCR a posição do mouse não muda o desenho.
+    Object.assign(view, { complete, confirmed, expected, cards, step, pinned, route,
+      future: data.future, origin: data.origin, edges: data.edges, center: data.center, history: data.history,
+      previousPlan: data.previousPlan, action: data.action, hint: data.hint, target: data.target,
+      warning: data.warning, vision: data.vision,
+      cursor: cards?.length ? undefined : data.cursor });
+  }
   const key = JSON.stringify(view);
   if (key !== previous) win.webContents.send('sekhemas', view);
   previous = key;
-  if (!win.isVisible()) win.showInactive();
+  if (!win.isVisible()) {
+    win.setIgnoreMouseEvents(true);
+    win.showInactive();
+  }
 }
 
 async function poll() {
   try {
-    const data = await read();
+    const revision = service.revision();
+    const data = await request();
     if (win.isDestroyed()) return;
     if (!data?.active || data.turn !== turn) return app.quit();
-    show(data);
+    // Um GET iniciado antes da confirmação do POST pode trazer o estado anterior.
+    if (revision === service.revision()) show(data);
     failures = 0;
   } catch {
     if (win.isDestroyed()) return;
     hide();
+    service.hide();
     if (++failures >= 6) return app.quit();
   }
   timer = setTimeout(poll, 300);
@@ -92,6 +118,7 @@ app.whenReady().then(async () => {
   win.webContents.on('will-navigate', event => event.preventDefault());
   win.webContents.on('render-process-gone', () => app.quit());
   await win.loadFile(path.join(__dirname, 'sekhemas-overlay.html'));
+  service = servicePanel(BrowserWindow, ipcMain, request, hide);
   poll();
 }).catch(() => app.exit(1));
 app.on('before-quit', () => clearTimeout(timer));
