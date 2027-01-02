@@ -27,6 +27,14 @@ def _panel(slots=(0, 1)):
     return frame
 
 
+def _unaffordable(frame, *slots):
+    for slot in slots:
+        y = 218 + slot * 129
+        cv2.ellipse(frame, (942, y), (9, 7), 0, 0, 360, (191, 191, 191), -1)
+        cv2.putText(frame, '320', (963, y + 12), cv2.FONT_HERSHEY_SIMPLEX, .6, (21, 26, 215), 2)
+    return frame
+
+
 def _ocr(*rows):
     def run(sheet):
         if sheet.shape[1] < 600:
@@ -64,6 +72,48 @@ class ShopCheck(unittest.TestCase):
         self.assertTrue(shop['partial'])
         self.assertIsNone(shop['water'])
         self.assertEqual([(o['name'], o['price']) for o in shop['stock']], [('Crystal Shard', None)])
+
+    def test_mixed_prices_keep_their_positions(self):
+        # Somente a cura e a quarta oferta têm taça azul. As demais aparecem
+        # com uma taça cinza, inclusive a última linha completa do painel.
+        frame = _unaffordable(_panel((0, 3)), 1, 2, 4)
+        names = ["Balbala's Gift", 'Earned Honour', 'Lustrous Lacquer', 'Scrying Crystal']
+        ocr = _ocr(('MERCHANT', '279'), ('Restore 289 Honour', '200'),
+                   ("Boon: Balbala's Gift", '320'), ('Major Boon: Earned Honour', '600'),
+                   ('Boon: Lustrous Lacquer', '220'), ('Boon: Scrying Crystal', '420'))
+        shop = read_shop(frame, ocr, names)
+        self.assertFalse(shop['partial'])
+        self.assertEqual(shop['water'], 279)
+        self.assertEqual([row['name'] for row in shop['stock']], ['Restore Honour', *names])
+        self.assertEqual([row['price'] for row in shop['stock']], [200, 320, 600, 220, 420])
+        self.assertAlmostEqual(shop['stock'][3]['pos'][1], .544, delta=.005)
+
+    def test_only_balance_is_blue(self):
+        frame = _unaffordable(_panel(()), 0, 1)
+        self.assertTrue(quick_shop(frame))
+        shop = read_shop(frame, _ocr(('MERCHANT', '0'), ('Restore 289 Honour', '200'),
+                                     ('Boon: Crystal Shard', '320')), NAMES)
+        self.assertFalse(shop['partial'])
+        self.assertEqual([row['price'] for row in shop['stock']], [200, 320])
+        # Sem preços vermelhos, dois pontos cinza não identificam uma loja.
+        frame[:, 958:] = 0
+        self.assertFalse(quick_shop(frame))
+
+    def test_red_price_cannot_be_treated_as_affordable(self):
+        frame = _unaffordable(_panel(()), 0)
+        for misread in ('32', '0', '279'):
+            shop = read_shop(frame, _ocr(('MERCHANT', '279'), ('Boon: Crystal Shard', misread)), NAMES)
+            self.assertTrue(shop['partial'])
+            self.assertIsNone(shop['stock'][0]['price'])
+
+    def test_complete_column_wins_over_stray_blue_pair(self):
+        frame = _unaffordable(_panel((0,)), 1)
+        for y in (90, 179):
+            cv2.ellipse(frame, (800, y), (9, 7), 0, 0, 360, (240, 180, 70), -1)
+        shop = read_shop(frame, _ocr(('MERCHANT', '279'), ('Restore 289 Honour', '200'),
+                                     ('Boon: Crystal Shard', '320')), NAMES)
+        self.assertEqual(len(shop['stock']), 2)
+        self.assertAlmostEqual(shop['stock'][0]['pos'][0], .42, delta=.01)
 
     def test_thousands(self):
         for number in ('1,207', '1.207', '1, 207', '1207', '1 207'):

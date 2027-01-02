@@ -7,8 +7,8 @@ import cv2
 import numpy as np
 
 
-# Medidas na escala de uma tela de 1125 px de altura. As taças azuis da água
-# marcam o saldo e cada preço, mesmo se o painel mudar de posição na tela.
+# Medidas na escala de uma tela de 1125 px de altura. O saldo tem taça azul.
+# Uma oferta cara demais mostra a taça cinza e o preço em vermelho.
 _HEIGHT = 1125
 _PITCH = 128.6
 _STRIP = 30
@@ -23,26 +23,41 @@ def _cups(im):
     left = round(min(.28 * w, .57 * h))
     scale = ratio / 2
     pic = cv2.resize(im[:round(.92 * h), left:round(.65 * w)], None, fx=scale, fy=scale)
-    b, _, r = cv2.split(pic)
+    b, g, r = cv2.split(pic)
     mask = cv2.inRange(pic, (130, 80, 0), (255, 255, 255))
     mask[cv2.subtract(b, r) < 33] = 0
-    stats = cv2.connectedComponentsWithStats(mask, connectivity=8, ltype=cv2.CV_16U)[2][1:]
-    cups = [(2 * x + width + left * ratio, 2 * y + height)
-            for x, y, width, height, area in stats.tolist()
-            if 4 <= width <= 16 and 3 <= height <= 13 and 12 <= area <= 95]
+
+    def centers(binary):
+        stats = cv2.connectedComponentsWithStats(binary, connectivity=8, ltype=cv2.CV_16U)[2][1:]
+        return [(2 * x + width, 2 * y + height)
+                for x, y, width, height, area in stats.tolist()
+                if 4 <= width <= 16 and 3 <= height <= 13 and 12 <= area <= 95]
+
+    cups = centers(mask)
+    balances = [(x, y) for x, y in cups if 52 <= y <= 350 and x + left * ratio >= 540]
+    if not balances:
+        return None
+    # Texto branco, bordas e ícones também brilham. Só considere a taça
+    # neutra junto de dígitos vermelhos na coluna de preços de um saldo azul.
+    red = cv2.inRange(cv2.subtract(r, cv2.max(b, g)), 65, 255)
+    grey = cv2.inRange(pic, (110, 110, 110), (255, 255, 255))
+    disabled = [(x, y) for x, y in centers(grey)
+                if any(abs(x - bx) < 22 and y > by + 80 for bx, by in balances)
+                and cv2.countNonZero(red[y//2-2:y//2+9, x//2+9:x//2+31]) >= 8]
     # Os intervalos diferentes entre saldo, primeiro preço e preços seguintes
     # distinguem a loja do mapa, que também tem um indicador de água.
-    for x, y in cups:
-        if not 52 <= y <= 350 or x < 540:
-            continue
+    best = None
+    for x, y in balances:
         rows = {}
-        for cx, cy in cups:
-            i = round((cy - y - 89) / _PITCH)
-            if 0 <= i < 7 and abs(cx - x) < 22 and abs(cy - y - 89 - i * _PITCH) < 6:
-                rows[i] = (cx, cy)
+        for locked, markers in ((False, cups), (True, disabled)):
+            for cx, cy in markers:
+                i = round((cy - y - 89) / _PITCH)
+                if 0 <= i < 7 and abs(cx - x) < 22 and abs(cy - y - 89 - i * _PITCH) < 6:
+                    rows[i] = (cx, cy, locked)
         if len(rows) >= 2 or (0 in rows and abs(rows[0][0] - x) < 11):
-            return [(x, y), *[rows[i] for i in sorted(rows)]]
-    return None
+            if best is None or len(rows) + 1 > len(best):
+                best = [(x, y, False), *[rows[i] for i in sorted(rows)]]
+    return [(x + left * ratio, y, locked) for x, y, locked in best] if best else None
 
 
 def quick_shop(im):
@@ -77,13 +92,17 @@ def _strips(im, cups):
             sheet[row * _STRIP:(row + 1) * _STRIP, offset:offset + width] = cv2.resize(
                 im[y1:y2, x1:x2], (width, _STRIP), interpolation=interpolation)
 
-    for i, (x, y) in enumerate(cups):
+    for i, (x, y, locked) in enumerate(cups):
         if i == 0:
             copy(i, left - 365 * sx, y - 48, 255, _NAME - 255)
             copy(i, left + 15 * sx, y + 6, 99, _NAME)
         else:
             copy(i, left - 520 * sx, y - 26, _NAME, 0)
             copy(i, x * scale + 13 * sx, y + 7, 60, _NAME)
+            if locked:
+                # Preservar o contraste dos números vermelhos no OCR e na assinatura.
+                price = sheet[i * _STRIP:(i + 1) * _STRIP, _NAME:]
+                price[:] = price[:, :, 2:3]
     return sheet
 
 
@@ -112,9 +131,10 @@ def _match(title, names):
     relic = re.fullmatch(r'Relic\s*[:;]\s*([a-z ]+ Relic)', title, re.I)
     if relic:
         return {'name': relic[1]}
-    if not re.match(r'^Boon\b', title, re.I):
+    prefix = re.match(r'^(?:Major\s+)?Boon\b', title, re.I)
+    if not prefix:
         return None
-    key = _key(title[4:])
+    key = _key(title[prefix.end():])
     if not key:
         return None
     scores = sorted(((SequenceMatcher(None, key, _key(n)).ratio(), n)
@@ -166,7 +186,10 @@ def read_shop(im, ocr, names):
         values[i] = None
     water = values[0]
     stock = []
-    for (title, _), (x, y), price in zip(rows[1:], cups[1:], values[1:]):
+    for (title, _), (x, y, locked), price in zip(rows[1:], cups[1:], values[1:]):
+        # Se o OCR perder um dígito, nunca oferecer uma compra que o jogo bloqueou.
+        if locked and water is not None and price is not None and price <= water:
+            price = None
         info = _match(title, names)
         if info:
             info.update(price=price,
@@ -174,5 +197,5 @@ def read_shop(im, ocr, names):
                              round((y + 7) / _HEIGHT, 5)])
             stock.append(info)
     last_slot = round((cups[-1][1] - cups[0][1] - 89) / _PITCH) + 1
-    partial = None in values or len(stock) != last_slot
+    partial = water is None or len(stock) != last_slot or any(row['price'] is None for row in stock)
     return {'water': water, 'stock': stock, 'partial': partial}
