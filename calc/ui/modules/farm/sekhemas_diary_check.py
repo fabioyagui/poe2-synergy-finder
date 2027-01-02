@@ -57,6 +57,21 @@ class DiaryCheck(unittest.TestCase):
         diary.record(50, dict(kind="hud",hud=dict(hud,floor=3)), {}, {}, {})
         self.assertEqual(len(diary.list_runs()),1)
 
+    def test_resume_water_is_for_matching_only(self):
+        room = dict(index=0, room="Hourglass Trial", reward="Merchant", pos=[.32,.43])
+        self.record("rooms", column=1, center=.5, water=302, view=dict(rooms=[room], confirmed=0))
+        diary = Diary(self.path)
+        hud = dict(current=1400, maximum=2100)
+        self.assertIsNone(diary.resume_map(50, hud))
+        self.assertIsNone(diary.resume_map(50, hud, 300))
+        self.assertIsNone(diary.resume_map(50, dict(hud, water=0), 302))
+        self.assertIsNone(diary.resume_map(50, dict(hud, floor=3), 302))
+        self.assertIsNone(diary.resume_map(50, dict(hud, current=1399), 302))
+        board = diary.resume_map(50, hud, 302)
+        self.assertEqual(board["lastPlan"][0]["room"], room["room"])
+        self.assertNotIn("water", hud)
+        self.assertNotIn("water", board)
+
     def test_repeat_hud_floor_and_altar(self):
         self.record("hud", floor=None)
         self.assertEqual(self.diary.list_runs(), [])

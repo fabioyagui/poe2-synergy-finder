@@ -1,0 +1,11 @@
+/* Same local client fonts and lining digits as css/game.css. Standalone
+   Electron windows need the font declarations, without the page styling. */
+@font-face { font-family: Fontin; src: url(../../art/ui/fontin-regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: Fontin; src: url(../../art/ui/fontin-bold.ttf); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: FontinSC; src: url(../../art/ui/fontin-smallcaps.ttf); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Digits; src: local("Palatino Linotype"), local("Palatino"); font-weight: 400 500; unicode-range: U+30-39; }
+@font-face { font-family: Digits; src: local("Palatino Linotype Bold"), local("Palatino Bold"), local("Palatino Linotype"); font-weight: 600 700; unicode-range: U+30-39; }
+:root {
+  --ui: Digits, Fontin, "Palatino Linotype", Palatino, Georgia, serif;
+  --serif: Digits, FontinSC, var(--ui);
+}

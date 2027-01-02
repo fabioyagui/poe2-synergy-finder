@@ -225,7 +225,7 @@ class Diary:
             if client is not None:
                 self._sessions.pop(None, None)
 
-    def resume_map(self, client, hud):
+    def resume_map(self, client, hud, previous_water=None):
         """Explicit hot restart only. Never resume a stale or ambiguous board."""
         with self._lock:
             if self._sessions or not hud.get("maximum") or not hud.get("current"):
@@ -234,9 +234,15 @@ class Diary:
             if not runs or not runs[0]["events"] or not 0 <= time.time()-runs[0]["updated"] < 1800:
                 return None
             entry = runs[0]["events"][-1]
+            # Water can be absent in combat. Use the pre-restart observation
+            # only for matching the diary, never as a new HUD reading.
+            water = hud.get("water")
+            if water is None:
+                water = previous_water
             if (entry["kind"] != "rooms" or entry.get("confirmed") is None or
                     entry.get("column") is None or entry.get("center") is None or
-                    entry.get("water") != hud.get("water") or entry["honour"] != hud["current"] or
+                    (hud.get("floor") and entry.get("floor") != hud["floor"]) or
+                    entry.get("water") != water or entry["honour"] != hud["current"] or
                     entry["maximum"] != hud["maximum"]):
                 return None
             rows = [r for r in entry["rooms"] if r.get("pos")]

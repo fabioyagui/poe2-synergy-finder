@@ -5,10 +5,12 @@ const channel = 'sekhemas-service';
 function position(box, expanded, data) {
   const width = Math.min(expanded ? 362 : 154, box.width - 16);
   const summary = !data.service.active && data.service.players?.length;
-  const height = Math.min(expanded ? 546 : summary ? 52 : 40, box.height - 16);
-  const right = box.width - width - 8, bottom = box.height - height - 8;
+  // Leave both rows of status effects and the minimap above the launcher.
+  const top = Math.ceil(box.height * .26);
+  const height = Math.min(expanded ? 546 : summary ? 52 : 40, box.height - top - 8);
+  const right = box.width - width - 8, bottom = Math.max(top, Math.floor(box.height * .79) - height);
   const obstacles = [...(data.cards || []), ...(data.chests || []).map(c => c.rect)].filter(Array.isArray);
-  const slots = [[right, 8], [right, bottom], [8, 8], [8, bottom]];
+  const slots = [[right, bottom], [right, top], [8, bottom], [8, top]];
   const [x, y] = slots.find(([x, y]) => !obstacles.some(([a, b, w, h]) =>
     x <= (a+w)*box.width && x+width >= a*box.width &&
     y <= (b+h)*box.height && y+height >= b*box.height)) || slots[0];

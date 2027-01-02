@@ -159,6 +159,7 @@ class Guide:
         self.diary_error = False
         self.boards = {}
         self.resume_map = False
+        self.resume_water = None
         self.lock = threading.RLock()
         self.worker = None
         self.turn = ""
@@ -202,6 +203,7 @@ class Guide:
     def clear(self):
         self.boards.clear()
         self.resume_map = False
+        self.resume_water = None
         self.version += 1
         self.reading, self.rect, self.source = {}, None, ""
         self.status = "waiting" if self.turn else "off"
@@ -261,6 +263,8 @@ class Guide:
                 self.version += 1
             elif op in ("config", "start"):
                 config = settings(request["state"])
+                resume = op == "start" and not self.turn and request.get("resumeMap") is True
+                water = _number(request.get("resumeWater")) if resume else None
                 if config["floor"] != self.state["floor"] and self.reading.get("kind") == "rooms":
                     self.clear()
                 self.state = config
@@ -268,7 +272,7 @@ class Guide:
                     starting = not self.turn
                     self.start(port)
                     if starting:
-                        self.resume_map = request.get("resumeMap") is True
+                        self.resume_map, self.resume_water = resume, water
             elif op == "manual" and not self.turn:
                 self.reading = manual(request)
                 self.source, self.status = "manual", "off"
@@ -375,9 +379,10 @@ class Guide:
                             self.boards.pop(hwnd, None)
                         if self.resume_map:
                             self.resume_map = False
+                            water, self.resume_water = self.resume_water, None
                             if self.diary and kind == "hud":
                                 try:
-                                    restored = self.diary.resume_map(hwnd, reading.get("hud", {}))
+                                    restored = self.diary.resume_map(hwnd, reading.get("hud", {}), water)
                                     if restored:
                                         self.boards[hwnd] = restored
                                 except (OSError, sqlite3.Error, ValueError):

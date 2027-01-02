@@ -104,10 +104,10 @@ function minimap(data, places, future, goal, readable, t) {
     const color = here ? '#c1a578' : selected ? '#80f3ad' : next ? '#85cfff' : known ? '#b1c2c7' : '#e8bb72';
     const g = vector('g',{transform:'translate('+x+' '+y+')',color});
     if (selected) g.append(vector('circle',{r:20,stroke:color,fill:'none',opacity:.4}));
-    g.append(vector('circle',{r:16,stroke:color,'stroke-width':next?2.4:1.35,fill:selected?'#164933':next?'#123350':'#191b1d',
+    g.append(vector('circle',{r:17,stroke:color,'stroke-width':next?2.4:1.35,fill:selected?'#143822':next?'#132b3d':'#1a1611',
       'stroke-dasharray':known||here||selected?'none':'3 3'}));
     const glyph = here ? icon('here') : !known ? icon(hidden?'lock':'unknown') : rewardIcon(row.reward);
-    for (const [k,v] of Object.entries({x:-10,y:-10,width:20,height:20})) glyph.setAttribute(k,v);
+    for (const [k,v] of Object.entries({x:-12,y:-12,width:24,height:24})) glyph.setAttribute(k,v);
     g.append(glyph);
     if (row?.affliction) {
       g.append(vector('circle',{cx:13,cy:-12,r:7,fill:'#74291f',stroke:'#ff946d'}));
@@ -135,6 +135,9 @@ function layout(data) {
   const cards = (data.cards || []).filter(b => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite))
     .map(([x, y, a, b]) => [x*w - .015*h, y*h - .015*h, a*w + .03*h, b*h + .03*h]);
   // Se o OCR não conseguiu delimitar uma descrição, reserve espaço acima e abaixo do cursor.
+  // Reserve the top of the client even if the effects change mid-fight.
+  // Never mask a live buff with a label or a route marker.
+  cards.push([0, 0, .32*w, .25*h]);
   const avoid = [...cards];
   if (data.serviceRect) {
     const [x, y, width, height] = data.serviceRect;
@@ -160,19 +163,22 @@ function layout(data) {
 // Fixe a posição enquanto ela continuar livre, inclusive ao trocar de sala.
 let dock = '';
 function place(panel, data, { avoid, pitch }) {
-  if (data.kind === 'altar') { dock = ''; return; }
   const gap = Math.max(6, innerHeight * .012);
+  const top = Math.ceil(innerHeight * .26);
+  const base = Math.floor(innerHeight * .805);
   const side = data.kind === 'rooms' ? innerWidth*Math.max(data.center ?? .5, 1-(data.center ?? .5)) - 4.1*pitch : innerWidth * .35;
   const right = data.kind === 'shop' || !data.nodes?.length || data.nodes[0]?.[0] < .5;
   const edges = data.kind === 'rooms' || data.kind === 'hud' ? ['left', 'right'] : right ? ['right', 'left'] : ['left', 'right'];
-  const slots = edges.flatMap(edge => (data.kind === 'rooms' || data.kind === 'hud' ? ['top', 'middle', 'bottom'] :
-    ['middle', 'top', 'bottom']).map(v => edge + '-' + v));
+  const heights = data.kind === 'rooms' ? ['upper','middle','lower'] : ['middle','upper','lower'];
+  const slots = edges.flatMap(edge => heights.map(v => edge + '-' + v));
   const trySlot = key => {
     const { offsetWidth: w, offsetHeight: h } = panel;
     const x = key.startsWith('strip') ? (innerWidth - w)/2 : key.startsWith('right') ? innerWidth - gap - w : gap;
-    const bottom = innerHeight - gap - h;
-    const y = key.endsWith('middle') ? Math.min(.31*innerHeight, bottom) : key.endsWith('bottom') ? bottom : gap;
-    if (x < 0 || y < 0 || x + w > innerWidth || y + h > innerHeight ||
+    const bottom = base - h;
+    const ideal = data.kind === 'hud' ? innerHeight*.32 : (top+bottom)/2;
+    const y = key === 'strip-bottom' ? innerHeight-gap-h : key.endsWith('lower') ? bottom :
+      key.endsWith('upper') ? top : Math.min(Math.round(ideal), bottom);
+    if (x < 0 || y < top || x + w > innerWidth || y + h > (key === 'strip-bottom' ? innerHeight : base) ||
         overlaps([x-2, y-2, w+4, h+4], avoid)) return false;
     panel.style.left = x + 'px';
     panel.style.top = y + 'px';
@@ -182,6 +188,10 @@ function place(panel, data, { avoid, pitch }) {
   if (side >= 204 + 2*gap || data.kind === 'shop') {
     panel.style.maxWidth = Math.floor(side - 2*gap) + 'px';
     if (slots.includes(dock) && trySlot(dock) || slots.some(trySlot)) return;
+    if (data.kind === 'rooms' || data.kind === 'shop') {
+      panel.classList.add('dense');
+      if (slots.includes(dock) && trySlot(dock) || slots.some(trySlot)) return;
+    }
   }
   if (data.kind === 'chests') {
     // Deixe as placas livres mesmo quando há muitos nomes de baús.
@@ -193,11 +203,11 @@ function place(panel, data, { avoid, pitch }) {
       if (trySlot(edge + '-middle')) return;
     }
   }
-  // Em 4:3 ou em janelas pequenas, prefira uma faixa abaixo do mapa.
+  // Use the lower margin in small game windows. Never fall back over buffs.
   panel.style.maxWidth = '';
   for (const cls of ['strip', 'compact']) {
     panel.classList.add(cls);
-    if (trySlot('strip-bottom') || trySlot('strip-top')) return;
+    if (trySlot('strip-bottom')) return;
   }
   panel.hidden = true;
 }
@@ -545,3 +555,4 @@ ipcRenderer.on('sekhemas', (_, data) => {
   render(data);
 });
 window.addEventListener('resize', () => { if (current) render(current); });
+document.fonts.addEventListener('loadingdone', () => { if (current) render(current); });
