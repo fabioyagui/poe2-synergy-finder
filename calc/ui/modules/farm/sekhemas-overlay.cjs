@@ -43,7 +43,8 @@ function hide() {
 
 function show(data) {
   const { rect, kind } = data;
-  if (!data.open || !['rooms', 'shop'].includes(kind) || !Array.isArray(rect)
+  // Fora das decisões (inclusive no combate), nenhuma janela sobre o jogo.
+  if (!data.open || !['rooms', 'shop', 'altar'].includes(kind) || !Array.isArray(rect)
       || rect.length !== 4 || !rect.every(Number.isSafeInteger)) return hide();
   const [x, y, width, height] = rect;
   if (width < 320 || height < 200 || width > 32768 || height > 32768) return hide();
@@ -52,7 +53,9 @@ function show(data) {
   const at = win.getBounds();
   if (Object.keys(box).some(k => Math.abs(at[k] - box[k]) > 1)) win.setBounds(box);
   const { rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview } = data;
-  const view = { kind, rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview };
+  const { hud, honourPct, stale, altar } = data.run || {};
+  const run = kind === 'altar' ? { altar } : { hud, honourPct, stale };
+  const view = { kind, rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview, run };
   const key = JSON.stringify(view);
   if (key !== previous) win.webContents.send('sekhemas', view);
   previous = key;

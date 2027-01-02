@@ -7,6 +7,9 @@ import numpy as np
 
 from .sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS
 from .sekhemas_shop import quick_shop, read_shop, _digits
+from .sekhemas_altar import read_altar
+from .sekhemas_effects import read_effects
+from .sekhemas_hud import read_hud
 
 
 def _key(text):
@@ -233,8 +236,12 @@ def read_map(im, ocr, grid, cursor=None):
             elif cursor:
                 card["pos"] = [round(x, 4), round(yy, 4)]
         rooms.append(card)
+    hud = read_hud(im, ocr, grid)
+    water = hud.get("water")
+    if water is None:
+        water = _map_water(im, ocr, grid["step"])
     return dict(kind="rooms", options=rooms, nodes=nodes, column=grid["column"], preview=preview,
-                water=_map_water(im, ocr, grid["step"]),
+                water=water, hud=hud, **read_effects(lines, ww, hh),
                 pinned=len(cards)>1, partial=any(r["affliction"] == "?" for r in rooms))
 
 
@@ -242,6 +249,12 @@ def inspect(im, ocr, cursor=None):
     if quick_shop(im):
         shop = read_shop(im, ocr, list(BOONS))
         if shop:
-            return dict(shop, kind="shop")
+            return dict(shop, kind="shop", hud=read_hud(im, ocr, kind="shop"))
     grid = board(im)
-    return read_map(im, ocr, grid, cursor) if grid else None
+    if grid:
+        return read_map(im, ocr, grid, cursor)
+    altar = read_altar(im, ocr, cursor)
+    if altar:
+        return altar
+    hud = read_hud(im, ocr)
+    return dict(kind="hud", hud=hud) if hud else None

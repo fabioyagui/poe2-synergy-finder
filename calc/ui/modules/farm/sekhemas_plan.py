@@ -142,7 +142,7 @@ BOONS = {
 }
 
 
-_GOALS = ("farm", "safe", "speed", "nohit")
+_GOALS = ("farm", "safe", "speed", "nohit", "relics")
 _SHRINES = frozenset(k for k in REWARDS if k.startswith("Honour "))
 _TRAPS = {"Dark Pit", "Deadly Snare", "Rapid Quicksand"}
 _INCOME = {"Reparations", "Upward Path", "Diverted River", "Flooding Rivers", "Raincaller"}
@@ -185,7 +185,7 @@ class _Run:
     def __init__(self, state):
         self.lang = "en" if state.get("lang") == "en" else "pt"
         self.goal = state.get("goal") if state.get("goal") in _GOALS else "farm"
-        self.mode = _GOALS.index(self.goal)
+        self.mode = 0 if self.goal == "relics" else _GOALS.index(self.goal)
         self.floor = min(4, max(1, _amount(state.get("floor")) or 1))
         self.water = _amount(state.get("water"))
         hp = state.get("honour")
@@ -212,6 +212,8 @@ class _Run:
         item = REWARDS[reward]
         score, reason = item["scores"][self.mode], item[self.lang]
         if reward.endswith("Key"):
+            if self.goal == "relics":
+                score //= 3
             if {"Sacred Mirror", "Mirror of Fortune"} & self.boons:
                 score *= 2
                 reason = t("Sua bênção duplica a chave.", "Your boon duplicates the key.")
@@ -245,6 +247,10 @@ class _Run:
                 reason = t("Último andar. Confira a loja antes de Zarokh.", "Last floor. Check the shop before Zarokh.")
             if active & _NO_BOON and not self.heal:
                 return 0, t("Sem bênção aproveitável ou cura necessária.", "No usable boon or needed healing.")
+            if (self.goal == "relics" and not self.urgent and not active & (_NO_BOON | {"Orb of Negation"})
+                    and "Enchanted Urn" not in self.boons and self.water >= 100):
+                score += 25
+                reason = t("Procure Enchanted Urn para reforçar suas relíquias.", "Look for Enchanted Urn to boost relic effects.")
             if "Tradition's Demand" in active or self.water < 70:
                 score //= 2
         elif reward in _SHRINES:
@@ -290,6 +296,8 @@ class _Run:
         if "Imperial Seal" in self.boons and affliction in _TRAPS:
             return 0, t("Imperial Seal desativa as armadilhas.", "Imperial Seal disables traps.")
         risk = entry["scores"][3 if self.nohit else self.mode]
+        if self.goal == "relics" and affliction in {"Orb of Negation", "Forgotten Traditions"}:
+            risk += 75
         if self.floor == 4 and affliction in {"Unquenched Thirst", "Unassuming Brick", "Winter Drought",
                                                "Trade Tariff", "Season of Famine", "Tradition's Demand", "Low Rivers"}:
             risk //= 2
@@ -394,6 +402,10 @@ class _Run:
             score = score * (6 - self.floor) // 5
         if self.urgent and name in {"Moment's Peace", "Garukhan's Favour", "Fright Mask", "Sekhema's Cloak"}:
             score += 28
+        if self.goal == "relics" and name == "Enchanted Urn":
+            score += 48
+        if self.goal == "relics" and name == "Hare Foot":
+            score += 12
         if name == "Enchanted Urn" and "Forgotten Traditions" in self.bad:
             score //= 2
         if name == "Adrenaline Vial" and self.floor == 4:

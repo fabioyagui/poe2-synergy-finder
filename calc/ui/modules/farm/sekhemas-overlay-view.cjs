@@ -74,18 +74,56 @@ function merchant(data, t) {
   };
 }
 
+function altar(data, t) {
+  const { seen, empty, cells = [], relics = [], hovered } = data.run?.altar || {};
+  const n = relics.length;
+  const count = n ? n + t(n === 1 ? ' lida' : ' lidas', ' read') : '';
+  const head = { right: true, mode: t('Altar de relíquias', 'Relic Altar'), count };
+  if (seen === true && empty === true && !cells.length && !n && !hovered) return {
+    ...head, tone: 'empty', title: t('Altar vazio', 'Empty altar'),
+    reason: t('Sumiram após o portal? Relogue com o mesmo personagem antes de confirmar.', 'Missing after a portal? Log back into the same character before confirming.'),
+  };
+  if (!hovered) return {
+    ...head, title: t('Confira as relíquias', 'Check your relics'),
+    reason: t('Passe o mouse sobre cada relíquia da grade para ler os efeitos.',
+              'Hover over each relic in the grid to read its effects.'),
+  };
+  const mods = (hovered.mods || []).slice(0, 2).join(' · ');
+  return {
+    ...head, title: hovered.name || hovered.base, detail: mods,
+    reason: mods ? t('Passe o mouse sobre a próxima relíquia.', 'Hover over the next relic.')
+      : t('Mantenha o mouse na peça até aparecerem os efeitos.', 'Keep hovering until the effects appear.'),
+  };
+}
+
+function stats(data, t) {
+  const { hud = {}, honourPct, stale } = data.run || {};
+  const parts = [];
+  if (amount(hud.floor) && hud.floor >= 1 && hud.floor <= 4)
+    parts.push(t('Andar ', 'Floor ') + hud.floor);
+  if (amount(honourPct) && honourPct <= 100) {
+    const label = stale ? t('Honra anterior', 'Last Honour') : t('Honra', 'Honour');
+    const numbers = amount(hud.current) && amount(hud.maximum) ? hud.current + '/' + hud.maximum + ' · ' : '';
+    parts.push(label + ' ' + numbers + honourPct + '%');
+  }
+  if (data.kind === 'rooms' && amount(hud.water)) parts.push(hud.water + t(' de água', ' water'));
+  return parts.join(' · ');
+}
+
 ipcRenderer.on('sekhemas', (_, data) => {
   const panel = $('aside');
   panel.hidden = true;
   $('#marks').replaceChildren();
+  if (!['rooms', 'shop', 'altar'].includes(data.kind)) return;
   document.documentElement.lang = data.lang === 'en' ? 'en' : 'pt-BR';
   const t = (pt, en) => data.lang === 'en' ? en : pt;
-  const info = data.kind === 'shop' ? merchant(data, t) : route(data, t);
-  panel.className = (info.right ? 'right ' : '') + (info.tone || '');
+  const info = data.kind === 'shop' ? merchant(data, t) : data.kind === 'altar' ? altar(data, t) : route(data, t);
+  panel.className = [data.kind, info.right && 'right', info.tone].filter(Boolean).join(' ');
   $('#mode').textContent = info.mode;
   $('#count').textContent = info.count || '';
   $('h1').textContent = info.title;
   $('#detail').textContent = info.detail || '';
   $('p').textContent = info.reason || '';
+  $('#stats').textContent = data.kind === 'altar' ? '' : stats(data, t);
   panel.hidden = false;
 });

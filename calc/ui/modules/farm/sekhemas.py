@@ -1,4 +1,4 @@
-"""Private, opt-in room and merchant guidance for the local Hideout."""
+"""Private, opt-in altar, trial, room and merchant guidance for the local Hideout."""
 import atexit
 import json
 import os
@@ -9,13 +9,14 @@ import threading
 import time
 
 from .sekhemas_plan import AFFLICTIONS, BOONS, REWARDS, ROOMS, plan
+from .sekhemas_run import Trial, effective
 
 HERE = Path(__file__).resolve().parent
 EXE = HERE.parents[3] / "overlay/node_modules/electron/dist/electron.exe"
 BASE = "/local/farm/sekhemas"
 CATALOG = {key: sorted(table) for key, table in (
     ("rooms", ROOMS), ("rewards", REWARDS), ("afflictions", AFFLICTIONS), ("boons", BOONS))}
-DEFAULTS = dict(goal="farm", floor=1, honour=None, water=None, boons=[], afflictions=[], lang="pt")
+DEFAULTS = dict(goal="farm", floor=1, autoFloor=True, honour=None, water=None, boons=[], afflictions=[], lang="pt")
 
 
 def _number(n, limit=99999):
@@ -30,7 +31,9 @@ def settings(data):
     if not isinstance(data, dict):
         raise ValueError
     state = {**DEFAULTS, **{k: data[k] for k in DEFAULTS if k in data}}
-    if state["goal"] not in ("farm", "safe", "speed", "nohit") or state["lang"] not in ("pt", "en"):
+    if state["goal"] not in ("farm", "safe", "speed", "nohit", "relics") or state["lang"] not in ("pt", "en"):
+        raise ValueError
+    if type(state["autoFloor"]) is not bool:
         raise ValueError
     state["floor"] = _number(state["floor"], 4) or 1
     state["honour"] = _number(state["honour"], 100)
@@ -70,7 +73,7 @@ def accumulate(old, new):
             or (new.get("column") is not None and old.get("column") not in (None, new["column"]))):
         return new
     if not new["options"]:
-        return {**old, "preview": new.get("preview", []), "nodes": new.get("nodes") or old.get("nodes", [])}
+        return {**old, "water": new.get("water"), "preview": new.get("preview", []), "nodes": new.get("nodes") or old.get("nodes", [])}
     if old.get("pinned") or any(not row.get("pos") for row in old["options"] + new["options"]):
         return new
     rooms = list(old["options"])
@@ -125,6 +128,8 @@ class Guide:
         self.state = settings({})
         self.reading = {}
         self.version = 0
+        self.trials = {}
+        self.client = None
         self.status = "off"
         self.source = ""
 
@@ -139,7 +144,16 @@ class Guide:
                         rect=self.rect, status=self.status, source=self.source, version=self.version)
             if live and not visible:
                 return info
-            return {**info, "state": self.state, **evaluate(self.state, self.reading)}
+            run = self.trial().snapshot()
+            state = effective(self.state, run)
+            return {**info, "state": self.state, "run": run, **evaluate(state, self.reading)}
+
+    def trial(self):
+        if self.client not in self.trials:
+            if len(self.trials) >= 6:
+                del self.trials[next(iter(self.trials))]
+            self.trials[self.client] = Trial()
+        return self.trials[self.client]
 
     def clear(self):
         self.version += 1
@@ -180,7 +194,21 @@ class Guide:
             elif op in ("clear", "reset"):
                 if op == "reset":
                     self.state = settings(request["state"])
+                    self.trials[self.client] = Trial()
                 self.clear()
+            elif op == "relic":
+                if request.get("trialId") != self.trial().id:
+                    raise ValueError
+                self.trial().put(request, manual=True)
+                self.version += 1
+            elif op == "forget":
+                if request.get("trialId") != self.trial().id:
+                    raise ValueError
+                self.trial().remove(request["x"], request["y"])
+                self.version += 1
+            elif op == "clearEffects":
+                self.trial().effects = dict(boons=[], afflictions=[], relicEffects=[])
+                self.version += 1
             elif op in ("config", "start"):
                 config = settings(request["state"])
                 if config["floor"] != self.state["floor"] and self.reading.get("kind") == "rooms":
@@ -208,6 +236,8 @@ class Guide:
                 return "changed"
             if not reading:
                 return "unknown"
+            self.client = None
+            self.trial().observe(reading)
             self.reading = accumulate(self.reading if self.source == "image" else {}, reading)
             self.source, self.status = "image", "off"
             self.version += 1
@@ -217,6 +247,7 @@ class Guide:
         import cv2
         from .sekhemas_read import inspect
         from .sekhemas_shop import shop_signature
+        from .sekhemas_altar import altar_signature
         from .sekhemas_windows import foreground, capture, ocr
         previous = last_game = None
         seen, checked, revision = 0, 0, -1
@@ -242,7 +273,9 @@ class Guide:
                 frame = capture(hwnd)
                 thumb = shop_signature(frame)
                 shop = thumb is not None
-                if not shop:
+                if not shop and self.reading.get("kind") == "altar":
+                    thumb = altar_signature(frame)
+                if thumb is None:
                     thumb = cv2.cvtColor(cv2.resize(frame, (240, 150), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
                 now = time.monotonic()
                 same = last_game == (hwnd, rect) and revision == version
@@ -268,10 +301,14 @@ class Guide:
                     if self.turn != token or self.version != version:
                         continue
                     self.hwnd = hwnd
+                    if self.client != hwnd:
+                        self.client = hwnd
+                        self.reading, self.source = {}, ""
                     if not reading:
                         self.rect, self.status = None, "waiting"
                     else:
                         last = self.reading if same and now-seen < 3 else {}
+                        self.trial().observe(reading)
                         self.reading = accumulate(last, reading)
                         self.source, self.status, self.rect = "game", "reading", rect
                         seen = time.monotonic()

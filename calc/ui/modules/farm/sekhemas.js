@@ -1,8 +1,11 @@
 import { h, fill } from '../../js/dom.js';
 import { lang } from '../../js/i18n.js';
 import { style } from './common.js';
+import { dashboard } from './sekhemas-run.js';
+import { market, openRelic } from './sekhemas-market.js';
 
 style('sekhemas.css');
+style('sekhemas-market.css');
 const t = (pt, en) => lang === 'pt' ? pt : en;
 const base = '/local/farm/sekhemas';
 const button = (text, onclick, cls = '') => h('button', { type: 'button', class: cls, onclick }, text);
@@ -14,11 +17,11 @@ const pick = (options, value = '') => h('select', {}, options.map(opt => {
 const number = (max, value) => h('input', { type: 'number', min: 0, max, step: 1, placeholder: '—', value: value ?? '' });
 const val = input => input.value === '' ? null : input.valueAsNumber;
 const status = {
-  off: t('Overlay desligado', 'Overlay off'), waiting: t('Aguardando mapa ou mercador', 'Waiting for the map or merchant'),
+  off: t('Overlay desligado', 'Overlay off'), waiting: t('Aguardando a prova ou o altar', 'Waiting for trial or altar'),
   focus: t('Volte ao PoE 2', 'Focus PoE 2'), reading: t('Lendo o jogo', 'Reading game'),
   capture: t('Falha na leitura. Confira o OCR do Windows e use o jogo em janela.', 'Read failed. Check Windows OCR and use windowed mode.'),
   invalid: t('Confira a imagem e os valores digitados.', 'Check the image and the values entered.'),
-  unknown: t('Não reconheci a tela. Envie o mapa ou a loja em inglês, com a janela inteira.', 'Not recognised. Use the entire English map or shop window.'),
+  unknown: t('Envie a janela inteira em inglês com o altar, a prova, o mapa ou a loja.', 'Use the full English altar, trial, map or merchant screen.'),
   overlay: t('Overlay indisponível. Verifique o Electron do Hideout.', 'Overlay unavailable. Check Hideout’s Electron installation.'),
   server: t('Inicie o servidor local atualizado do Hideout.', 'Start the updated local Hideout server.'),
   active: t('Desligue o overlay antes de usar uma imagem.', 'Turn off the overlay before using an image.'),
@@ -39,9 +42,9 @@ async function api(path = '', body) {
 
 function setup(el, catalog, first) {
   const start = first.state;
-  const goal = pick([['farm', t('Farm de chaves', 'Key farming')], ['safe', t('Concluir em segurança', 'Safe completion')],
+  const goal = pick([['farm', t('Farm de chaves', 'Key farming')], ['relics', t('Farm de relíquias', 'Relic farming')], ['safe', t('Concluir em segurança', 'Safe completion')],
     ['speed', t('Velocidade', 'Speed')], ['nohit', t('Sem tomar hit', 'No hit')]], start.goal);
-  const floor = pick([1, 2, 3, 4], start.floor);
+  const floor = pick([['auto', 'Auto'], 1, 2, 3, 4], start.autoFloor ? 'auto' : start.floor);
   const honour = number(100, start.honour);
   const water = number(99999, start.water);
   const controls = h('div', { class: 'sk-fields' }, label(t('Objetivo', 'Goal'), goal), label(t('Andar', 'Floor'), floor),
@@ -54,7 +57,7 @@ function setup(el, catalog, first) {
   const selected = { boons: new Set(start.boons), afflictions: new Set(start.afflictions) };
   let last, signature, busy = false, dirty = false;
   function config() {
-    return { goal: goal.value, floor: Number(floor.value), honour: val(honour), water: val(water),
+    return { goal: goal.value, floor: Number(floor.value) || 1, autoFloor: floor.value === 'auto', honour: val(honour), water: val(water),
       boons: [...selected.boons], afflictions: [...selected.afflictions], lang };
   }
   function update() {
@@ -80,9 +83,9 @@ function setup(el, catalog, first) {
   const badges = () => h('div', { class: 'sk-effects' }, effects('boons', t('+ Bênção ativa', '+ Active boon')),
     effects('afflictions', t('+ Aflição ativa', '+ Active affliction')));
   const side = h('aside', { class: 'sk-side' }, h('h3', {}, t('Minha prova', 'My trial')), controls, badges(),
-    h('p', {}, t('Atualize Honra e efeitos conforme avança. Deixe a água em branco para ler o mapa. Na loja vale o saldo da tela.', 'Update Honour and effects as you go. Leave water blank for map detection. Shops use the on-screen balance.')),
+    h('p', {}, t('Deixe Honra e água em branco para usar a leitura. Balbala usa o saldo visível. Inicie uma nova prova ao mudar de personagem.', 'Leave Honour and water blank for detection. Balbala uses the visible balance. Start a new trial when switching characters.')),
     button(t('Nova prova', 'New trial'), () => {
-      floor.value = '1'; honour.value = ''; water.value = '';
+      floor.value = 'auto'; honour.value = ''; water.value = '';
       Object.values(selected).forEach(set => set.clear());
       side.querySelector('.sk-effects').replaceWith(badges());
       run('', { op: 'reset', state: config() });
@@ -127,6 +130,7 @@ function setup(el, catalog, first) {
   }
   function draw(data) {
     last = data;
+    trial.update(data);
     lamp.textContent = status[data.status] || status.off;
     lamp.classList.toggle('on', data.active);
     toggle.textContent = data.active ? t('Desligar overlay', 'Stop overlay') : t('Ativar overlay', 'Start overlay');
@@ -138,9 +142,13 @@ function setup(el, catalog, first) {
     if (!data.active) editor(edit, catalog, data, rows => run('', {op:'manual', ...rows}));
   }
   const lesson = (id, seconds, title) => h('a', { href: `https://www.youtube.com/watch?v=${id}&t=${seconds}s`, target: '_blank', rel: 'noreferrer' }, title + ' ↗');
+  const trial = dashboard(t, body => run('', body), openRelic);
+  const searches = market(t);
+  const trade = button(t('Relíquias e Baryas ↓', 'Relics & Baryas ↓'), () => searches.scrollIntoView({ block: 'start' }));
   fill(el, h('div', { class: 'sk-frame' }, h('header', {}, h('h2', {}, 'Trial of the Sekhemas'), lamp,
-    h('div', { class: 'sk-actions' }, file, clear, upload, toggle)), note,
-    h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, edit)),
+    h('div', { class: 'sk-actions' }, file, clear, upload, trade, toggle)), note,
+    trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, trial.panel, edit)),
+    searches,
     h('footer', {}, h('strong', {}, t('Guias em vídeo', 'Video guides')),
       lesson('JuePPxTSKIc', 220, t('Mapa e recompensas', 'Map and rewards')),
       lesson('8qtBmBkPoFY', 205, t('Aflições', 'Afflictions')),
@@ -160,10 +168,14 @@ function render(box, data) {
   const extra = (data.preview || []).map(r => h('p', { class: 'sk-warning' },
     t('Fora das opções detectadas', 'Outside detected choices'), ' · ', [r.room, r.reward, r.affliction].filter(Boolean).join(' · ')));
   if (!rows.length && !shop) {
+    if (data.kind === 'altar' || data.kind === 'hud') {
+      fill(box);
+      return;
+    }
     fill(box, h('div', { class: 'sk-help' },
       h('h3', {}, t('Compare as próximas salas', 'Compare the next rooms')),
       h('ol', {}, [
-        t('Escolha a meta e o andar. Ligue o overlay com o jogo em inglês e em janela.', 'Choose your goal and floor. Start the overlay with the game windowed in English.'),
+        t('Com o jogo em inglês e em janela, ligue o overlay. Passe o mouse em cada relíquia no altar.', 'Start the overlay with the game windowed in English. Hover over each relic in the altar.'),
         t('No mapa, pare o mouse sobre cada sala ligada pelo caminho dourado. Aguarde o número antes de passar à próxima.', 'Hover over each room connected by a gold path. Wait for its number before moving on.'),
         t('Em Balbala, deixe nomes e preços visíveis. Confira a primeira compra e aguarde a releitura.', 'At Balbala, keep names and prices visible. Check the first purchase and wait for a new reading.'),
       ].map(s => h('li', {}, s))), extra,
