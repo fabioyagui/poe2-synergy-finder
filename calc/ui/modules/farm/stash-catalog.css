@@ -107,6 +107,14 @@ dialog { padding:20px; background-color:#13100c; color:var(--text); width:min(95
 dialog::backdrop { background:#000b; }
 dialog p { margin-top:10px; }
 .hud, .hud body { background:transparent; overflow:hidden; }
+.hud #hud-panel { position:fixed; right:10px; top:50%; transform:translateY(-50%); width:356px; pointer-events:none; }
+#markers { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+#mark-summary { margin:0 6px; padding:5px; text-align:center; background:#0c0906ed; border:1px solid #a8884d; color:var(--light); font:15px var(--serif); }
+.mark-controls { display:flex; align-items:center; gap:6px 17px; flex-wrap:wrap; margin:-6px 0 13px; padding:0 10px; }
+.mark-controls b { font:bold 16px system-ui; margin-right:2px; }
+.mark-controls button { margin-left:auto; }
+.signal { color:#93c7e7; }
+.caution { color:#ffa369; }
 #overlay { margin:4px; border:7px solid #99804f; border-image:url(../../art/ui/frame-small.webp) 16 / 11px stretch;
   padding:8px 10px; font-size:15px; background-color:#0d0a08fa; }
 #overlay .top { font:14px var(--serif); color:var(--gold); padding-bottom:6px; border-bottom:1px solid var(--line); flex-wrap:nowrap; }

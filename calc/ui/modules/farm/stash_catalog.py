@@ -122,6 +122,24 @@ def _hover_reader():
     return HoverReader()
 
 
+def _resume(request):
+    """Valida a sessão anterior antes de reabrir o leitor após uma atualização."""
+    session = request.get("session")
+    items = request.get("items")
+    if (not isinstance(session, str) or not re.fullmatch("[a-f0-9]{24}", session) or
+            not isinstance(items, list) or not 1 <= len(items) <= 576 or type(request.get("hover")) is not bool):
+        raise ValueError
+    previous = 0
+    for event in items:
+        if (not isinstance(event, dict) or set(event) != {"id", "text", "source", "x", "y"} or
+                event["source"] not in ("copy", "ocr") or not isinstance(event["text"], str) or
+                not _item(event["text"]) or type(event["id"]) is not int or not previous < event["id"] < 2**31 or
+                any(v is not None and (type(v) is not int or not 0 <= v < 65536) for v in (event["x"], event["y"]))):
+            raise ValueError
+        previous = event["id"]
+    return session, items
+
+
 class Catalog:
     def __init__(self):
         self.lock = threading.Lock()
@@ -131,6 +149,9 @@ class Catalog:
         self.session = ""
         self.seq = 0
         self.items = deque(maxlen=576)  # uma aba quad
+        self.board = None
+        self.markers = True
+        self.mark_after = 0
 
     def _stop(self, error=None):
         process, self.process = self.process, None
@@ -151,8 +172,10 @@ class Catalog:
         if self.ocr_worker and self.ocr_worker.is_alive():
             self.ocr_worker.join(timeout=2)
 
-    def start(self, port, hover=True):
+    def start(self, port, hover=True, resume=None):
         with self.lock:
+            if resume and self.session:
+                raise ValueError
             if self.process and self.process.poll() is None:
                 return
             self._stop()
@@ -174,6 +197,12 @@ class Catalog:
             self.last = time.monotonic()
             self.seq = 0
             self.items.clear()
+            self.board = None
+            self.mark_after = 0
+            if resume:
+                self.session, items = resume
+                self.items.extend(items)
+                self.seq = items[-1]["id"]
             self.hover, self.ocr_error = hover, False
             if hover:
                 self.ocr_worker = threading.Thread(target=self._watch_hover, args=(self.process, reader.foreground),
@@ -215,17 +244,38 @@ class Catalog:
         reader = None
         try:
             reader = _hover_reader()
+            try:
+                from .stash_catalog_marks import Board
+                board = Board()
+            except ImportError:
+                board = None
             while True:
                 time.sleep(.075)
                 with self.lock:
                     if process is not self.process:
                         return
+                    reader.track_board = bool(board and self.markers and (self.seq > self.mark_after))
                 hwnd, rect, mouse = _position(foreground())
                 text = reader.poll(rect, mouse)  # Sem foco, limpa a posição anterior.
                 if text and hwnd and mouse and _position(foreground())[:2] == (hwnd, rect):
                     with self.lock:
                         if self.process is process and process.poll() is None:
                             self._record(text, "ocr", mouse)
+                frame, reader.frame = reader.frame, None
+                if board is not None and reader.track_board and frame is not None and hwnd:
+                    with self.lock:
+                        items = list(self.items)
+                    try:
+                        board.observe(frame, items)
+                        state = board.snapshot()
+                    except Exception:
+                        # An unavailable grid must not disable tooltip or clipboard reading.
+                        state = None
+                    finally:
+                        del frame
+                    with self.lock:
+                        if process is self.process:
+                            self.board = (time.monotonic(), rect, state)
         except Exception:
             # Até uma falha nativa do OpenCV deve desligar só a leitura visual.
             with self.lock:
@@ -246,7 +296,10 @@ class Catalog:
                     if page and (len(page) >= 64 or size > 96 * 1024):
                         break
                     page.append(event)
+            visible = (self.markers and self.rect and self.board and self.rect == self.board[1]
+                       and time.monotonic() - self.board[0] < 2.2)
             return dict(active=self.process is not None, open=self.rect is not None, rect=self.rect,
+                        markers=self.markers, markAfter=self.mark_after, board=self.board[2] if visible else None,
                         seq=self.seq, session=self.session, items=page, error=self.error,
                         hover=self.hover, ocrError=self.ocr_error,
                         more=bool(page and page[-1]["id"] < self.seq))
@@ -279,9 +332,23 @@ def handle(handler):
         return handler.send_error(403)
     try:
         size = int(handler.headers.get("Content-Length", "0"))
-        if not 0 < size <= 1024:
+        restoring = handler.headers.get("X-Stash-Resume") == "1"
+        if not 0 < size <= (12 * 1024 * 1024 if restoring else 1024):
             return handler.send_error(413)
         request = json.loads(handler.rfile.read(size))
+        if restoring:
+            if not isinstance(request, dict) or request.get("op") != "resume":
+                raise ValueError
+            replay = _resume(request)
+            catalog.start(handler.server.server_address[1], request["hover"], replay)
+            return handler.answer(catalog.snapshot())
+        if request in ({"op": "clearMarks"}, {"op": "showMarks"}, {"op": "hideMarks"}):
+            with catalog.lock:
+                if request["op"] == "clearMarks":
+                    catalog.mark_after = catalog.seq
+                else:
+                    catalog.markers = request["op"] == "showMarks"
+            return handler.answer(catalog.snapshot())
         if request != {"op": "stop"} and not (
                 isinstance(request, dict) and request.get("op") == "start" and
                 set(request) <= {"op", "hover"} and type(request.get("hover", True)) is bool):

@@ -221,8 +221,12 @@ class HoverReader:
         self.last = None
         self.due = 0
         self.retry = False
+        self.track_board = False
+        self.next_probe = 0
+        self.frame = None
 
     def poll(self, rect, mouse):
+        self.frame = None
         now = time.monotonic()
         if not mouse or not rect:
             self.last = None
@@ -232,11 +236,13 @@ class HoverReader:
             self.last = (rect, mouse)
             self.due = now + .20
             self.retry = True
+        read = now >= self.due
+        if not read and (not self.track_board or now < self.next_probe):
             return
-        if now < self.due:
-            return
-        self.due = now + .50 if self.retry else float("inf")
-        self.retry = False
+        self.next_probe = now + .85
+        if read:
+            self.due = now + .50 if self.retry else float("inf")
+            self.retry = False
         active = windows.foreground()
         if not active or active[1] != rect or not active[2]:
             self.last = None
@@ -251,9 +257,13 @@ class HoverReader:
             return
         current = windows.foreground()
         if (not current or current[:2] != active[:2] or not current[2] or
-                any(abs(p * d - q) > 5 for p, d, q in zip(current[2], rect[2:], mouse)) or
+                (read and any(abs(p * d - q) > 5 for p, d, q in zip(current[2], rect[2:], mouse))) or
                 tuple(frame.shape[:2]) != (rect[3], rect[2])):
             self.last = None
+            return
+        if self.track_board:
+            self.frame = frame
+        if not read:
             return
         try:
             item = _read(frame, mouse, self.reader)

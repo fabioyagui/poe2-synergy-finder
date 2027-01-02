@@ -37,10 +37,10 @@ app.whenReady().then(async () => {
     }
     const [x,y,width,height] = rect;
     const box = screen.screenToDipRect(null, {x,y,width,height});
-    const left = box.x + box.width - 370, top = box.y + Math.floor((box.height - 248) / 2);
-    if (last !== left + '/' + top) {
-      win.setPosition(left, top);
-      last = left + '/' + top;
+    const position = JSON.stringify(box);
+    if (last !== position) {
+      win.setBounds(box);
+      last = position;
     }
     if (!win.isVisible()) win.showInactive();
   });

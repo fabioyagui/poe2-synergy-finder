@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import { positions, painter } from './stash-catalog-marks.js';
+const board = {grid:[21,160,33,33,24], floor:0,
+  marks:[[1,0,0,1,1],[2,0,0,1,1],[3,1,0,1,1],[4,1,0,2,1],[5,23,23,1,1]]};
+const state = {open:true,markers:true,board,rect:[-2560,-1417,2560,1369],session:'current',seq:5};
+const rows = board.marks.map(([seq])=>({seq,session:state.session,visual:true,value:{priority:'high'}}));
+const get = patch=>positions({...state,...patch},rows,e=>e);
+assert.deepEqual(get({}).map(e=>[e.id,e.x,e.y,e.w]),[[5,780,919,33],[4,54,160,66],[2,21,160,33]]);
+assert.deepEqual(get({markAfter:4}).map(e=>e.id),[5]);
+for(const p of [{markers:false},{board:null},{open:false},{session:'previous'}]) assert.equal(get(p).length,0);
+const context = new Proxy({}, {get:()=>()=>{}});
+const canvas = {getContext:()=>context}, legend = {};
+const paint = painter(canvas,legend);
+paint({...state,more:true},rows.slice(0,2),e=>e);
+assert.match(legend.textContent,/1 marca .*linha 1, coluna 1/);
+paint(state,rows,e=>e);
+assert.equal(canvas.width,2560);
+assert.match(legend.textContent,/3 marcas .*linha 24, coluna 24/);
+paint({...state,open:false},rows,e=>e);
+assert.ok(legend.hidden && canvas.hidden);
+console.log('OK: position, DPI, duplicate cells, multi-cell footprint, focus and visibility');

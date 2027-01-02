@@ -4,8 +4,10 @@ import { tradeUrl } from './breach-trade.js';
 import { marketIndex } from './stash-catalog-value.js';
 import { record, describeItem, tradeQuery } from './stash-catalog.js';
 import { searches } from './stash-catalog-regex.js';
+import { painter } from './stash-catalog-marks.js';
 
 const overlay = location.hash === '#overlay';
+const paint = overlay && painter($('markers'), $('mark-summary'));
 const store = 'hideout:stash-catalog:v1';
 const endpoint = '/local/farm/stash-catalog';
 const labels = {high:'Destaque', check:'Conferir', low:'Sem sinal'};
@@ -217,6 +219,9 @@ function status() {
   $('state').className = running ? 'green' : '';
   $('start').disabled = pending || !connected;
   $('hover').disabled = pending || running;
+  $('mark-toggle').disabled = pending || !connected;
+  $('mark-toggle').checked = state.markers !== false;
+  $('clear-marks').disabled = pending || !running || !(state.seq > state.markAfter);
   $('clear').disabled = pending || running || !list.length;
   text('start',running ? 'Parar leitura' : 'Ativar overlay');
 }
@@ -249,6 +254,7 @@ async function sync(op) {
     }
     more = data.more;
     if (changed) { save(); render(); }
+    if (overlay) paint(state,list,details);
   } catch {
     if (ticket !== single) return;
     connected = false;
@@ -284,6 +290,8 @@ if (overlay) {
   restore();
   $('catalog').hidden = false;
   $('start').onclick = ()=>sync(running ? 'stop' : 'start');
+  $('mark-toggle').onchange = e=>sync(e.target.checked ? 'showMarks' : 'hideMarks');
+  $('clear-marks').onclick = ()=>sync('clearMarks');
   $('manual').onclick = ()=>{ $('paste').showModal(); $('input').focus(); };
   $('cancel').onclick = ()=>$('paste').close();
   $('add').onclick = ()=>{

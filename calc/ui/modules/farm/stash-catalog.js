@@ -181,9 +181,12 @@ export function record(list, event, session) {
   const old = list.findLast(e => (sameSpot(e) && (e.item.base === item.base ||
     (source === 'copy' && e.source === 'ocr' && e.item.kind === item.kind))) ||
     (!pos && !e.pos && JSON.stringify(e.item) === signature));
-  if (old && old.source === 'copy' && source === 'ocr') return old;
+  if (old && old.source === 'copy' && source === 'ocr') {
+    old.seq = event.id;
+    return old;
+  }
   if (old) list.splice(list.indexOf(old), 1);
-  const entry = { session, pos, source, item, key: old?.key ?? session + '/' + event.id };
+  const entry = { session, seq:event.id, pos, source, item, key: old?.key ?? session + '/' + event.id };
   list.push(entry);
   return entry;
 }
