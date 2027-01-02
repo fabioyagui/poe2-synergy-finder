@@ -11,7 +11,7 @@ const t = s => dict[s] || s;
 const messages = {
   idle: 'Desligado', code: 'Aguardando sua aprovação', starting: 'Conectando…', live: 'Monitorando',
   retry: 'Reconectando', expired: 'Código expirado. Gere outro.', authorize: 'Autorize novamente na Twitch.',
-  client: 'Confira o Client ID do aplicativo Public.', channels: 'Informe de 1 a 17 canais diferentes, sem espaços no nome.',
+  client: 'Confira o Client ID do aplicativo Public.', channels: 'Informe de 1 a 18 canais diferentes, sem espaços no nome.',
   missing: 'Nenhum canal encontrado. Confira os nomes.', failure: 'Falha local. Tente iniciar novamente.',
   search: 'Use de 1 a 8 alternativas e até 160 caracteres. Evite links e dados pessoais.',
   'watch-limit': 'Limite de 24 buscas. Remova uma para criar outra.',
@@ -73,7 +73,7 @@ function mount(el) {
   const client = h('input', { placeholder: 'Client ID', autocomplete: 'off', spellcheck: false, maxLength: 64 });
   const chat = h('input', { type: 'checkbox', checked: true });
   const notify = h('input', { type: 'checkbox', checked: true });
-  const rows = Array.from({ length: 17 }, (_, i) => ({
+  const rows = Array.from({ length: 18 }, (_, i) => ({
     login: h('input', { 'aria-label': t('Canal') + ' ' + (i + 1), spellcheck: false, maxLength: 90 }),
     state: h('span', { class: 'hint' }), hours: h('small', { class: 'rd-hours' }),
   }));

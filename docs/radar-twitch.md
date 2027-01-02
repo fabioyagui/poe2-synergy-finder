@@ -5,10 +5,12 @@ Acesse [Radar no PC](http://localhost:8790/#radar). O serviço trabalha enquanto
 ## Primeira conexão
 
 1. Na raiz do projeto, instale a dependência de chat com o Python do servidor. Use `py -3 -m pip install --only-binary=:all: --no-deps --target data/hideout/radar-libs "websockets>=15,<17"`. Sem ela, o painel indica que há apenas títulos. Abra o Hideout atualizado.
-2. Confira os canais na aba Radar. Aceita entre 1 e 17 nomes ou links de canais, sem duplicatas. Marque **Mostrar avisos do Windows** e use **Testar aviso**. O Windows pode silenciar banners em jogos ou no modo Não Perturbe.
+2. Confira os canais na aba Radar. Aceita entre 1 e 18 nomes ou links de canais, sem duplicatas. Marque **Mostrar avisos do Windows** e use **Testar aviso**. O Windows pode silenciar banners em jogos ou no modo Não Perturbe.
 3. Na [Twitch](https://dev.twitch.tv/console/apps/create), ative a autenticação em duas etapas se solicitado e registre seu aplicativo como **Público**, com nome único. Use `http://localhost` se o formulário pedir redirecionamento. Consulte o [guia de cadastro](https://dev.twitch.tv/docs/authentication/register-app/).
 4. Em **Gerir**, copie o **Client ID** público. Cole no Hideout e clique em **Gerar código**. No celular ou no PC, entre em [twitch.tv/activate](https://www.twitch.tv/activate) e use o código temporário da tela. Confira o nome do aplicativo e a permissão antes de aprovar. Não forneça senha ou segredo ao Hideout.
 5. A primeira autorização inicia o radar. Para trocar canais ou desativar a leitura de chat, clique em **Aplicar mudanças**. O modo econômico usa só títulos de lives e clipes. Os contadores recomeçam a cada ativação.
+
+Para acrescentar canais ao atualizar o servidor sem encerrar uma sessão em andamento, o próximo início aceita um arquivo local opcional `data/hideout/radar-next.json`. O campo `before` contém a lista atual de canais e `add` contém os nomes a acrescentar. A lista precisa coincidir na mesma ordem. O Radar descarta o pedido se você editar os canais antes de reiniciar. O arquivo dispensa credenciais e é removido depois de aplicado.
 
 ## Buscar no histórico e receber novas menções
 
@@ -40,7 +42,7 @@ O cálculo procura uma faixa de meia hora que reúna pelo menos 75% dos inícios
 
 ## Quando chega um aviso
 
-- O servidor verifica até 17 canais em conjunto a cada 30 segundos. Só processa lives da categoria Path of Exile 2. Títulos com sinais de teste, descoberta, combinação de habilidades ou rendimento podem gerar um alerta já na primeira leitura.
+- O servidor verifica até 18 canais em conjunto a cada 30 segundos. Só processa lives da categoria Path of Exile 2. Títulos com sinais de teste, descoberta, combinação de habilidades ou rendimento podem gerar um alerta já na primeira leitura.
 - Enquanto há lives de PoE 2, um único [WebSocket EventSub](https://dev.twitch.tv/docs/eventsub/reference/chat) recebe o chat. O streamer ou um moderador pode gerar um alerta direto. Para sinais gerais de outros participantes, o filtro exige dois autores distintos no mesmo canal em até 120 segundos e um assunto reconhecido, como a mesma gema ou mecânica.
 - **Procura** e **Compra relatada** têm prioridade nos avisos, sobretudo para joias. Uma pessoa que mencione intenção ou compra com um item e mod reconhecidos, ou dois mods juntos, pode gerar uma **pista** imediata. A indicação de canal identifica onde apareceu a mensagem. Qualquer espectador pode estar falando da própria build. Uma pista não confirma que o streamer comprou. O filtro do painel restringe a lista visível sem desativar os demais alertas.
 - O detector usa expressões em inglês e português, o catálogo local de bases e únicos quando disponível e até cinco mods por alerta. Exemplo de teste — `WTB sapphire 12% increased critical damage bonus and 5% cast speed for Spark 3.5 div`. O preço é apenas o valor citado. Anúncios de venda explícitos são descartados pela triagem de compra.

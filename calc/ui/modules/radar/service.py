@@ -205,6 +205,24 @@ class Radar:
         self.config["enabled"] = enabled
         write(self.path, json.dumps(self.config).encode())
 
+    def apply_pending_channels(self):
+        # A versão anterior ainda pode regravar radar.json ao renovar o acesso.
+        # Só acrescentar à lista original, sem desfazer edições feitas nesse intervalo.
+        path = self.path.with_name("radar-next.json")
+        if not path.is_file():
+            return
+        try:
+            pending = json.loads(path.read_bytes())
+            if self.config["client"] and isinstance(pending, dict) and pending.get("before") == self.config["channels"]:
+                names = channels(self.config["channels"] + channels(pending.get("add")))
+                updated = dict(self.config, channels=names)
+                write(self.path, json.dumps(updated).encode())
+                self.config = updated
+            path.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            # Uma atualização inválida não deve parar os canais já configurados.
+            return
+
     def view(self):
         with self.lock:
             while self.alerts and self.alerts[-1]["at"] < time.time() - DAY:
@@ -225,6 +243,7 @@ class Radar:
     def start(self, auto=False):
         with self.lock:
             if auto:
+                self.apply_pending_channels()
                 self.search.resume(self.config["channels"])
             if auto and not (self.config["enabled"] and self.tokens):
                 return
@@ -291,6 +310,7 @@ class Radar:
             elif op in ("pause", "forget"):
                 self.stop()
                 if op == "forget":
+                    self.path.with_name("radar-next.json").unlink(missing_ok=True)
                     self.search.path.unlink(missing_ok=True)
                     self.search = Mentions(self.path.parent)
                     self.phone.path.unlink(missing_ok=True)

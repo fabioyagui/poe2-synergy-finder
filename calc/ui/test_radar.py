@@ -2,6 +2,7 @@
 import asyncio
 import io
 import json
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -27,8 +28,9 @@ class Signals(unittest.TestCase):
         self.d = Detector()
 
     def test_channels(self):
-        self.assertEqual(len(set(channels(DEFAULTS))), 17)
-        self.assertEqual(DEFAULTS[-2:], ["carn_", "malakatv"])
+        self.assertEqual(len(set(channels(DEFAULTS))), 18)
+        self.assertEqual(DEFAULTS[-3:], ["carn_", "malakatv", "deadrabb1t"])
+        self.assertEqual(channels(DEFAULTS[:-1] + ["https://www.twitch.tv/DEADRABB1T"]), DEFAULTS)
         self.assertIn("xthefarmerx", DEFAULTS)
         self.assertIn("empyriangaming", DEFAULTS)
         self.assertTrue({"ds_lily", "guythatdies"} <= set(DEFAULTS))
@@ -36,6 +38,33 @@ class Signals(unittest.TestCase):
         for bad in ([], DEFAULTS + ["extra"], ["a", "@A"], ["x?url"], [None], ["foo.test/a"]):
             with self.assertRaises(ValueError):
                 channels(bad)
+
+    def test_add_channels_on_next_start_preserves_local_settings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            old = dict(client="examplepublicid", channels=DEFAULTS[:-1], enabled=False, chat=False, notify=True)
+            (root / "radar.json").write_text(json.dumps(old))
+            pending = root / "radar-next.json"
+            pending.write_text(json.dumps(dict(before=old["channels"], add=["DEADRABB1T"])))
+            radar = Radar(root)
+            self.assertEqual(radar.config, old)
+            radar.start(auto=True)
+            self.assertIsNone(radar.active)
+            self.assertEqual(Radar(root).config, dict(old, channels=DEFAULTS))
+            self.assertFalse(pending.exists())
+
+    def test_pending_channels_respect_edits_and_validation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            saved = dict(client="examplepublicid", channels=["custom"], enabled=False, chat=True, notify=False)
+            (root / "radar.json").write_text(json.dumps(saved))
+            for before, add in [(["other"], ["deadrabb1t"]), (["custom"], ["@Custom"]),
+                                (["custom"], DEFAULTS), (["custom"], ["bad/name"])]:
+                (root / "radar-next.json").write_text(json.dumps(dict(before=before, add=add)))
+                radar = Radar(root)
+                radar.start(auto=True)
+                self.assertEqual(radar.config, saved)
+                self.assertEqual(Radar(root).config, saved)
 
     def test_two_viewers_same_channel_no_chat_log(self):
         def tip(name, at, channel="demo"):
@@ -174,7 +203,7 @@ class Events(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.t.live)
         self.assertEqual(self.r.state["messages"], 0)
 
-    async def test_seventeen_chats_handoff_and_close(self):
+    async def test_all_chats_handoff_and_close(self):
         self.t.live = {i: {"id": "stream-" + i} for i in self.t.by_id}
         self.t.last = time.monotonic()
         self.t.authenticated = AsyncMock(return_value={"data": [{"id": "event-id"}]})
@@ -191,7 +220,7 @@ class Events(unittest.IsolatedAsyncioTestCase):
             await self.t.session()
         self.assertEqual(len(self.r.alerts), 1)
         self.assertEqual(self.r.state["messages"], 2)
-        self.assertEqual(self.t.authenticated.await_count, 17 * 4)
+        self.assertEqual(self.t.authenticated.await_count, len(DEFAULTS) * 4)
         self.assertEqual(self.t.moments.qsize(), 1)
         a.close.assert_awaited_once()
         b.close.assert_awaited_once()
@@ -320,9 +349,10 @@ class PhoneAlerts(unittest.IsolatedAsyncioTestCase):
             changed = self.r.manage({"op": "phone-topic", "rotate": True})
             self.assertNotEqual(saved.topic, changed["topic"])
             self.assertFalse(changed["phone"]["enabled"])
-        with patch.object(Path, "unlink") as unlink, patch.object(Path, "is_file", return_value=False):
+        with patch.object(Path, "unlink", autospec=True) as unlink, patch.object(Path, "is_file", return_value=False):
             self.r.manage({"op": "forget"})
-            self.assertEqual(unlink.call_count, 4)
+            self.assertCountEqual([c.args[0].name for c in unlink.call_args_list], [
+                "radar-next.json", "radar-search.dpapi", "radar-phone.dpapi", "radar.dpapi", "radar.json"])
             self.assertFalse(self.r.phone.topic)
 
     async def test_push_without_windows_and_no_raw_text(self):
