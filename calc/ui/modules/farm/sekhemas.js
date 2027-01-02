@@ -3,6 +3,7 @@ import { lang } from '../../js/i18n.js';
 import { style } from './common.js';
 import { dashboard } from './sekhemas-run.js';
 import { market, openRelic } from './sekhemas-market.js';
+import { chestJewels } from './jewel-panel.js';
 
 style('sekhemas.css');
 style('sekhemas-market.css');
@@ -438,7 +439,7 @@ function setup(el, catalog, first) {
   const trade = button(t('Relíquias e Baryas ↓', 'Relics & Baryas ↓'), () => searches.scrollIntoView({ block: 'start' }));
   fill(el, h('div', { class: 'sk-frame' }, h('header', {}, h('h2', {}, 'Trial of the Sekhemas'), lamp,
     h('div', { class: 'sk-actions' }, file, clear, upload, trade, service, toggle)), note, receipts,
-    trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, chests.list, chests.node, trial.panel, edit)),
+    trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, chests.list, chests.node, chestJewels(), trial.panel, edit)),
     history.node, searches,
     h('footer', {}, h('strong', {}, t('Guias em vídeo', 'Video guides')),
       lesson('JuePPxTSKIc', 220, t('Mapa e recompensas', 'Map and rewards')),

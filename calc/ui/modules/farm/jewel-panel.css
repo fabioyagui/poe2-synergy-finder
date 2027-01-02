@@ -1,0 +1,28 @@
+.jr-panel, .jr-presets { color:#d5c6aa; font-size:16px; }
+.jr-presets { border-top:1px solid #554326; margin:8px 0; }
+.jr-panel { margin:12px 0 18px; padding:14px; background:#100f0ded; border:1px solid #574328; }
+.jr-panel .jr-heading, .jr-panel .jr-line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.jr-panel strong { font-size:19px; font-weight:600; color:#ffdfa4; }
+.jr-panel .jr-heading b { color:#fff3cc; font-size:18px; font-variant-numeric:tabular-nums; }
+.jr-panel p { font-size:15px; color:#cfb996; margin:7px 0 12px; }
+.jr-panel small { color:#cab89b; font-size:14px; line-height:1.35; }
+.jr-panel summary, .jr-presets summary { color:#e8c37b; cursor:pointer; padding:8px 0 3px; }
+.jr-panel .jr-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,278px),1fr)); gap:10px; }
+.jr-panel .jr-screen { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%,300px),1fr)); gap:4px 18px; align-items:center; margin:11px 0; padding:11px 14px 9px; background:#292116; border-left:3px solid #dab16b; }
+.jr-screen small { display:block; margin-top:3px; }
+.jr-screen details { grid-column:1 / -1; font-size:14px; }
+.jr-panel .jr-card { --stone:#dab16b; min-width:0; padding:12px; display:flex; flex-direction:column; gap:7px; background:#1f1c18; border:1px solid #514433; border-top:2px solid var(--stone); }
+.jr-panel .jr-ruby { --stone:#ff9480; }
+.jr-panel .jr-sapphire { --stone:#92c4ff; }
+.jr-panel .jr-emerald { --stone:#93e8c1; }
+.jr-panel .jr-card strong { color:var(--stone); }
+.jr-panel .jr-mods { flex:1; display:grid; align-content:start; gap:5px; margin:6px 0; color:#efe7d8; font-size:15px; line-height:1.3; overflow-wrap:anywhere; }
+.jr-panel .jr-warning { color:#eaba7f; }
+.jr-panel .jr-copy { display:grid; gap:4px 6px; grid-template-columns:minmax(0,1fr) auto; min-width:0; }
+.jr-panel .jr-copy input { min-width:0; width:100%; padding:4px 7px; height:34px; font:14px/1.3 Consolas,monospace; background:#090807; color:#fff4d8; border:1px solid #53452e; }
+.jr-panel .jr-copy small { grid-column:1 / -1; display:flex; justify-content:space-between; font:13px/1.2 Consolas,monospace; margin:0; }
+.jr-panel .jr-copy [role=status] { color:#94dfaa; }
+.jr-panel .jr-line button,.jr-panel .jr-copy button { padding:4px 10px; min-height:32px; font-size:15px; color:#ffdfa4; background:#342616; border:1px solid #937542; cursor:pointer; }
+.jr-panel .jr-line button { border-color:transparent; background:none; }
+.jr-panel button:hover,.jr-panel button:focus-visible { color:#fff4c4; border-color:#f7d07d; }
+.jr-panel .jr-copy button { min-height:34px; }
