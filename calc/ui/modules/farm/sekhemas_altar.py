@@ -6,12 +6,11 @@ import cv2
 import numpy as np
 
 
-# Largura e altura de cada base. O item não pode girar no altar.
-SIZES = {
-    "Urn Relic": (1, 2), "Amphora Relic": (1, 3), "Vase Relic": (1, 4),
-    "Seal Relic": (2, 1), "Coffer Relic": (2, 2), "Tapestry Relic": (3, 1),
-    "Incense Relic": (4, 1),
-}
+if __package__:
+    from .sekhemas_relic_goal import SIZES, relic_quantity
+else:
+    from sekhemas_relic_goal import SIZES, relic_quantity
+
 _SLOTS = [(x, y) for y in range(4) for x in range(5) if (x, y) not in ((4, 0), (0, 3))]
 
 
@@ -64,14 +63,28 @@ def quick_altar(im):
     return _layout(im) is not None
 
 
+def _tooltip(im, cx, cy, step, green):
+    left, top = min(x for x, _ in green), min(y for _, y in green)
+    right = max(x for x, _ in green)
+    mid = cx + ((left + right) / 2 - 2) * step
+    bottom = cy + (top - 4.85) * step
+    return _crop(im, mid - 6.4 * step, bottom - 6.2 * step, 12.8 * step, 6.2 * step)
+
+
 def altar_signature(im):
-    """A mudança de azul para verde deve invalidar o cache até em itens iguais."""
+    """A descrição pode aparecer um quadro depois do destaque verde."""
     layout = _layout(im)
     if not layout:
         return None
     cx, cy, step = layout
     grid = _crop(im, cx - 2.5 * step, cy - 4.85 * step, 5 * step, 4 * step)
-    return cv2.resize(grid, (200, 160), interpolation=cv2.INTER_AREA)
+    thumb = cv2.resize(grid, (200, 160), interpolation=cv2.INTER_AREA)
+    _, green, _ = _tiles(im, cx, cy, step)
+    if green:
+        tip = _tooltip(im, cx, cy, step, green)
+        if tip.size:
+            return np.vstack((thumb, cv2.resize(tip, (200, 100), interpolation=cv2.INTER_AREA)))
+    return thumb
 
 
 def _tiles(im, cx, cy, step):
@@ -112,6 +125,21 @@ def _lines(rows):
     return [" ".join(t for _, t in sorted(parts)).strip() for _, parts in groups]
 
 
+def _mod_lines(lines):
+    # O percentual pode ficar sozinho, seguido de duas linhas de descrição.
+    i = 0
+    while i < len(lines):
+        for end in range(i + 1, min(i + 3, len(lines)) + 1):
+            quantity = relic_quantity(" ".join(lines[i:end]))
+            if quantity:
+                yield quantity
+                i = end
+                break
+        else:
+            yield lines[i]
+            i += 1
+
+
 def _description(lines):
     for i, title in enumerate(lines):
         key = re.sub("[^a-z]", "", title.casefold())
@@ -119,7 +147,7 @@ def _description(lines):
         if not base:
             continue
         mods = []
-        for line in lines[i + 1:]:
+        for line in _mod_lines(lines[i + 1:]):
             if re.search(r"relic\s*altar|trial of the sekhemas|item on the|inspect|corrupted", line, re.I):
                 break
             if re.fullmatch(r"\W*(?:relic|item level\D*\d+)\W*", line, re.I):
@@ -176,11 +204,7 @@ def read_altar(im, ocr, cursor=None):
                    int((py - cy + 4.85 * step) // step))
         if pointer not in _SLOTS:
             return result
-    left, top = min(x for x, _ in green), min(y for _, y in green)
-    right = max(x for x, _ in green)
-    mid = cx + ((left + right) / 2 - 2) * step
-    bottom = cy + (top - 4.85) * step
-    tip = _crop(im, mid - 6.4 * step, bottom - 6.2 * step, 12.8 * step, 6.2 * step)
+    tip = _tooltip(im, cx, cy, step, green)
     if not tip.size:
         return result
     zoom = 102 / step

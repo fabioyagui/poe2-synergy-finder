@@ -1,10 +1,10 @@
 """Last observations for one game window. Nothing is written to disk."""
 import time
 from uuid import uuid4
+from .sekhemas_relic_goal import SIZES, relic_goal
 
 
 def footprint(item):
-    from .sekhemas_altar import SIZES
     x, y = item["x"], item["y"]
     if type(x) is not int or type(y) is not int or item["base"] not in SIZES:
         raise ValueError
@@ -39,7 +39,8 @@ class Trial:
         for old in self.relics:
             if not shape & footprint(old):
                 continue
-            if shape == footprint(old) and (old["manual"] or not relic["mods"]) and not manual:
+            if shape == footprint(old) and not manual and (
+                    old["manual"] or (not relic["mods"] and old["name"] == relic["name"])):
                 return old
             if manual and shape != footprint(old):
                 raise ValueError
@@ -62,6 +63,13 @@ class Trial:
         kind = reading["kind"]
         self.hovered = None
         if kind == "altar":
+            # A new visit after a floor may have a different set of relics
+            # occupying exactly the same cells. Don't reuse the previous rolls.
+            if "floor" in self.hud or self.effects["relicEffects"]:
+                self.cells.clear()
+                self.relics.clear()
+                self.previous = None
+                self.empty = False
             if self.hud or any(self.effects.values()):
                 self.hud.clear()
                 self.effects = dict(boons=[], afflictions=[], relicEffects=[])
@@ -107,6 +115,7 @@ class Trial:
         return dict(id=self.id, hud=dict(self.hud), times=dict(self.times), honourPct=pct,
                     stale=time.time()-self.times.get("current", 0) > 90,
                     altar=dict(seen=self.seen, empty=self.empty, cells=sorted(self.cells),
+                               goal=relic_goal(self.relics, self.effects["relicEffects"]),
                                relics=sorted(self.relics, key=lambda r: (r["y"], r["x"])),
                                previous=self.previous if self.empty else None, hovered=self.hovered), **self.effects)
 

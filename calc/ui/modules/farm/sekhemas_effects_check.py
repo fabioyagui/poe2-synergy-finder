@@ -9,6 +9,20 @@ def panel(*labels, x=240, y=300):
 
 
 class Effects(unittest.TestCase):
+    def test_relic_quantity_with_sign_and_wrapping(self):
+        for lines in (["+234% increased quantity of Relics dropped by Monsters"],
+                      ["+ 234 %", "increased quantity of Relics", "dropped by Monsters"],
+                      ["+234 %increased quan tity of", "Relics droppedby Monsters"]):
+            found = read_effects(panel("Relic Effects", *lines), 1600, 900)
+            self.assertEqual(found, {"relicEffects": ["+234% increased quantity of Relics dropped by Monsters"]})
+        for lines in (["+2?4% increased quantity of Relics dropped by Monsters"],
+                      ["+234% increased quantity of Relics", "Merchant", "dropped by Monsters"],
+                      ["+234% increased quantity of Relics"]):
+            self.assertEqual(read_effects(panel("Relic Effects", *lines), 1600, 900), {})
+        apart = panel("Relic Effects", "+234 %") + panel("increased quantity of Relics",
+                                                           "dropped by Monsters", y=380)
+        self.assertEqual(read_effects(apart, 1600, 900), {})
+
     def test_relic_summary_keeps_only_complete_stats(self):
         lines = panel("RELIC EFFECTS:", "+74% to Honour Resistance", "x% increased maximum Honour",
                       "The Merchant has 3 additional Choices", "26% increased quantity of Relics",

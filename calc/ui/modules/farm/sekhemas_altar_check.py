@@ -75,6 +75,29 @@ class AltarCheck(unittest.TestCase):
                 points = [(x, y + 1) for x, y in points]
             self.assertEqual(altar._anchor(name, points, None), points[0])
 
+    def test_tooltip_arrives_after_hover(self):
+        for green in ([], [(0, 0), (1, 0)]):
+            panel = _image(green=green)
+            before = altar.altar_signature(panel)
+            # A descrição aparece acima da grade, sem mudar o destaque.
+            panel[122:135, 245:485] = (218, 180, 175)
+            after = altar.altar_signature(panel)
+            changed = (cv2.absdiff(before, after) > 18).sum()
+            if green:
+                self.assertGreaterEqual(changed, 8)
+            else:
+                self.assertEqual(changed, 0)
+
+    def test_wrapped_relic_quantity(self):
+        for lines in (["19 %", "increased quan tity of Relics", "dropped by Monsters"],
+                      ["19", "%increased quantity ofRelics dropped by Monsters"]):
+            result = altar._description(["SEAL RELIC", "7% increased Movement Speed", *lines])
+            self.assertEqual(result["mods"], ["7% increased Movement Speed",
+                                              "19% increased quantity of Relics dropped by Monsters"])
+        for amount in ("1O%", "1 9%", "%", "19", "19.5%"):
+            self.assertIsNone(altar.relic_quantity(amount + " increased quantity of Relics dropped by Monsters"))
+        self.assertIsNone(altar.relic_quantity("19% increased quantity of Keys dropped by Monsters"))
+
     @unittest.skipUnless(os.name == "nt" and os.getenv("SEKHEMAS_TEST_IMAGES"), "capturas opcionais")
     def test_captures(self):
         if __package__:

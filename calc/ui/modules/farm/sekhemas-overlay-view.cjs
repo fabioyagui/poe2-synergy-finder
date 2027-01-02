@@ -672,8 +672,65 @@ function chests(data, t, geometry) {
   };
 }
 
+function altarGoal({goal, cells, hovered}, t) {
+  const {parts, total, projected, perfect, covered, full, need} = goal;
+  const box = document.createElement('div');
+  box.className = 'relic-farm';
+  const add = (parent, cls, text) => {
+    const node = document.createElement('div');
+    node.className = cls;
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  };
+  const grid = add(box, 'relic-board', '');
+  const taken = new Set();
+  function tile(x, y, w, h, cls, label) {
+    const node = add(grid, cls, label);
+    node.style.gridArea = (y+1)+' / '+(x+1)+' / span '+h+' / span '+w;
+    for(let i=x;i<x+w;i++) for(let j=y;j<y+h;j++) taken.add(i+j*5);
+    return node;
+  }
+  const focus = parts.find(p=>hovered?.x===p.x && hovered.y===p.y);
+  for(const p of parts) {
+    const node = tile(p.x,p.y,p.w,p.h,p.action+(p===focus?' focus':''),p.pos);
+    const value = document.createElement('b');
+    value.textContent = p.value==null ? '?' : p.value+'%';
+    node.append(value);
+  }
+  for(let i=0;i<20;i++) {
+    if(i===4 || i===15 || taken.has(i)) continue;
+    const x=i%5, y=Math.floor(i/5);
+    tile(x,y,1,1,'read',cells.some(([a,b])=>x===a && y===b)?'?':'·');
+  }
+  const facts = add(box,'relic-steps','');
+  const actions = {read:t('Reler','Rescan'),swap:t('Trocar','Replace'),move:t('Mover','Move'),keep:t('Manter','Keep')};
+  for (const action of ['read','swap','move']) {
+    const points = parts.filter(p=>p.action===action).map(p=>p.pos);
+    if(points.length) add(facts,action,actions[action]+' · '+points.join(' '));
+  }
+  if (perfect) add(facts,'keep',perfect+'/9 '+t('com 20%','at 20%'));
+  const missing = Object.entries(need||{}).map(([key,n])=>n+'× '+key.split(' ')[0]).join(' + ');
+  if (missing) add(facts,'buy',t('Faltam ','Need ')+missing+' · 20%');
+  if (!full) add(facts,'progress',covered+'/18 '+t('casas lidas','slots read'));
+  $('#mini').append(box);
+  const amount = covered ? total+'% → '+String(projected).replace('.',t(',','.'))+'%' : t('Leia o altar','Scan the altar');
+  const hint = total===180 ? t('Altar pronto. Procure Enchanted Urn.', 'Altar ready. Look for Enchanted Urn.') :
+    full ? t('Priorize as trocas em vermelho.', 'Replace the red relics first.') :
+    t('Passe o mouse nas peças com “?”.','Hover over the relics marked “?”.');
+  return {
+    right:true, mode:t('Relíquias · 234%','Relics · 234%'),
+    count:full?(total===180?t('Pronto','Ready'):t('Faltam ','Missing ')+(180-total)+t(' na base',' base')):t('Parcial','Partial'),
+    title:amount, tone:total===180?'best':'provisional',
+    reason:covered?t('Base → previsão com Enchanted Urn. ','Base → estimate with Enchanted Urn. ')+hint:hint,
+    detail:focus ? actions[focus.action]+' '+focus.pos+' · '+focus.base+(focus.value==null?'':' · '+focus.value+'%') : '',
+    lines:focus ? (hovered.mods||[]).slice(0,2).map(s=>s.toLowerCase()) : [],
+  };
+}
+
 function altar(data, t) {
   const { seen, empty, cells = [], relics = [], hovered } = data.run?.altar || {};
+  if (data.run?.altar?.goal && (cells.length || relics.length)) return altarGoal(data.run.altar, t);
   const read = relics.filter(r => r.mods?.length);
   const n = read.length;
   if (cells.length) {

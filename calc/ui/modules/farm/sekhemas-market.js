@@ -15,6 +15,8 @@ export function openRelic(base, mods = {}) {
 
 function relicFilters(t, update) {
   const presets = [
+    [t('Meta de 234%', '234% target'), { relics: 20 }],
+    [t('234% com Honra', '234% with Honour'), { relics: 20, honour: 25 }],
     [t('Relíquias e velocidade', 'Relics and speed'), { speed: 7, relics: 16 }],
     [t('Chaves e velocidade', 'Keys and speed'), { speed: 7, keys: 21 }],
     [t('Honra e resistência', 'Honour and resistance'), { honour: 36, resistance: 36 }, { honour: 25, resistance: 20 }],

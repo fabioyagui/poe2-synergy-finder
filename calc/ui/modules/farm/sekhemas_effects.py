@@ -2,6 +2,7 @@
 import re
 import unicodedata
 
+from .sekhemas_relic_goal import relic_quantity
 from .sekhemas_plan import AFFLICTIONS, BOONS, ROOMS
 
 
@@ -57,7 +58,7 @@ _STAT = re.compile("|".join((
 def _effect(kind, text):
     if kind == "relicEffects":
         text = re.sub(r"(?<=\d) %", "%", text)
-        return text if _STAT.fullmatch(text) else None
+        return text if _STAT.fullmatch(text) else relic_quantity(text)
     name = text.partition(":")[0]
     return _NAMES[kind].get(_key(name))
 
@@ -90,7 +91,7 @@ def read_effects(lines, width, height):
         kind = _HEADINGS.get(_key(heading))
         if not kind:
             continue
-        previous, last = "", top
+        previous, last = [], top
         for y, x, cx, text in rows[i+1:]:
             # The panel can be centred over the icon or aligned to its left edge.
             if y - last > .10*height:
@@ -99,10 +100,14 @@ def read_effects(lines, width, height):
                 continue
             if _key(text) in _STOP or text.lower().startswith(("afflicts ", "awards ", "boon:")):
                 break
+            if y - last > .04*height:
+                previous = []
             value = _effect(kind, text)
-            if not value and previous and y - last <= .04*height:
-                value = _effect(kind, previous + " " + text)
+            if not value and previous:
+                value = _effect(kind, previous[-1] + " " + text)
+            if not value and kind == "relicEffects" and len(previous) == 2:
+                value = relic_quantity(" ".join([*previous, text]))
             if value and value not in found.setdefault(kind, []):
                 found[kind].append(value)
-            previous, last = ("" if value else text), y
+            previous, last = ([] if value else previous[-1:] + [text]), y
     return found

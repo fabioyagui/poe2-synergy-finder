@@ -22,6 +22,24 @@ aside.altar { overflow: hidden; }
 .altar-grid .placed { border-color:#ad8950; background:#664823; }
 .altar-grid .inspecting { background:#174224; border-color:#a4f8a9; }
 .altar-grid .blocked { visibility:hidden; }
+.relic-farm { display:flex; width:100%; align-items:center; gap:.8em; line-height:1.2; }
+.relic-board { display:grid; grid-template-columns:repeat(5,1.9em); grid-template-rows:repeat(4,1.9em); gap:3px; font-size:.94em; }
+.relic-board > div { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; align-items:center; gap:.25em;
+  background:color-mix(in srgb,currentColor 12%,#0a0804); border:1px solid; font-size:.82em; }
+.relic-board .focus { outline:2px solid #fff1bf; outline-offset:1px; }
+.relic-steps { display:grid; gap:.33em; font-size:.91em; }
+.relic-farm .read { color:#ffda79; }
+.relic-farm .keep { color:#9ceeb4; }
+.relic-farm .swap { color:#ff9b86; }
+.relic-farm .move { color:#a7dcff; }
+.relic-farm .buy { color:#ffe6ab; }
+.relic-farm .progress { color:#d4c5aa; }
+.altar #gain { font-size:.87em; color:#acd4fa; }
+.altar #gain div::first-letter { text-transform:uppercase; }
+.altar.dense #gain { display:none; }
+.altar.strip #mini:not(:empty) { display:flex; }
+.altar.strip #mini .relic-board { display:none; }
+.altar.strip .relic-steps { display:flex; flex-wrap:wrap; gap:.5em; }
 .altar #mini .glyph { width:1.05em; height:1.05em; color:#95ffc3; }
 .altar #mini small { display:block; color:#e6dfce; margin-top:.4em; }
 .altar.strip #mini:not(:empty) { display:none; }

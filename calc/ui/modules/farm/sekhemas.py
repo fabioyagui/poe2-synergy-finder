@@ -163,6 +163,8 @@ def _recheck_after(reading, shop):
         return 4
     if kind == "shop":
         return .75 if reading.get("partial") or reading.get("water") is None else 4
+    if kind == "altar" and not reading.get("clearGrid") and not (reading.get("relic") or {}).get("mods"):
+        return .75
     if shop:  # Price cups visible but the shop title was missed.
         return .75
     if kind == "rooms":

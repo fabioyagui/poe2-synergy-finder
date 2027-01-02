@@ -10,6 +10,7 @@ const timestamp = ts => ts ? new Date(ts * 1000).toLocaleTimeString() : '—';
 
 function example(key) {
   const middle = {
+    234: [0,1,2,3,4].map(x=>['Urn',x,1]),
     4: [['Urn',0,1],['Urn',1,1],['Tapestry',2,1],['Tapestry',2,2]],
     6: [['Tapestry',0,1],['Seal',3,1],['Seal',0,2],['Tapestry',2,2]],
     8: [['Seal',0,1],['Urn',2,1],['Seal',3,1],['Seal',0,2],['Seal',3,2]],
@@ -18,16 +19,21 @@ function example(key) {
     .map(([base,x,y])=>({base:base+' Relic',x,y}));
 }
 
-function grid({relics=[],cells=[]}, t, choose) {
+function grid({relics=[],cells=[],goal}, t, choose) {
   const grid = h('div',{class:'sk-grid'});
   const taken = new Set();
   for (const r of relics) {
     const base = r.base.split(' ')[0];
     const [w,height] = sizes[base];
     for (let i=0;i<w;i++) for (let j=0;j<height;j++) taken.add(pos(r.x+i,r.y+j));
-    const text = h('span',{},height>1 ? base.slice(0,3) : base);
-    grid.append(h(choose?'button':'div',{class:'sk-tile sk-'+base, style:slot(r.x,r.y,w,height),
-      title:[pos(r.x,r.y),r.base,...r.mods||[]].join(' · '), onclick: choose && (()=>choose(r))},text));
+    const part=goal?.parts.find(p=>p.x===r.x && p.y===r.y);
+    const text = h('span',{},part ? pos(r.x,r.y) : height>1 ? base.slice(0,3) : base);
+    const roll=part && h('span',{},part.value==null?'?':part.value+'%');
+    const art=!choose && ['Seal','Urn'].includes(base) && h('img',{alt:'',
+      src:new URL('./art/sekhemas/'+base.toLowerCase()+'-relic.webp',import.meta.url).href,
+      onerror:e=>e.target.remove()});
+    grid.append(h(choose?'button':'div',{class:'sk-tile sk-'+base+(part?' sk-roll '+part.action:''), style:slot(r.x,r.y,w,height),
+      title:[pos(r.x,r.y),r.base,...r.mods||[]].join(' · '), onclick: choose && (()=>choose(r))},art,text,roll));
   }
   for(let y=0;y<4;y++) for(let x=0;x<5;x++) {
     if(taken.has(pos(x,y))) continue;
@@ -40,9 +46,44 @@ function grid({relics=[],cells=[]}, t, choose) {
   return grid;
 }
 
+function farmGoal(t, goal, openRelic, active) {
+  const target=goal?.target || example(234);
+  const seals=target.filter(r=>r.base==='Seal Relic').length;
+  const full=goal?.full, read=goal?.covered>0;
+  const items=goal?.parts || [];
+  const group=action=>items.filter(p=>p.action===action).map(p=>p.pos).join(' · ');
+  const metric=(label,value,sub)=>h('div',{},h('small',{},label),h('strong',{},value),h('small',{},sub));
+  const swaps=group('swap'), moves=group('move'), retry=group('read');
+  const shop=base=>btn('Trade · '+base+' 20%',()=>openRelic(base+' Relic',{relics:20}));
+  const need=goal?.need && Object.entries(goal.need).map(([base,n])=>n+' × '+base.split(' ')[0]).join(' + ');
+  return h('div',{class:'sk-fit sk-goal'},
+    h('div',{},h('h3',{},t('Meta de 234%','234% target')),
+      h('small',{},seals+' Seal · '+(9-seals)+' Urn · 20% '+t('cada','each')),grid({relics:target},t)),
+    h('div',{},h('div',{class:'sk-goal-stats'},
+      metric(t('Quantidade base','Base quantity'),read?num(goal.total)+'%':'—',
+        full?(goal.total===180?t('Meta atingida','Target reached'):t('Faltam ','Missing ')+(180-goal.total)+t(' de 180',' of 180')):t('Parcial','Partial')),
+      metric(t('Com Enchanted Urn','With Enchanted Urn'),read?num(goal.projected)+'%':'—',
+        t('Projeção × 1,30','Projected × 1.30')),
+      metric(t('Peças com 20%','Relics at 20%'),(goal?.perfect||0)+' / 9',
+        (goal?.covered||0)+'/18 '+t('casas lidas','slots read'))),
+      h('div',{class:'sk-meter'},h('i',{style:'width:'+((goal?.total||0)/1.8)+'%'})),
+      goal?.observed!=null && h('p',{class:'sk-good'},t('Total lido no mapa','Total read on the map')+' · '+goal.observed+'%'),
+      !full && goal?.observed==null && h('p',{},!active?t('Ligue o overlay e abra o Altar de Relíquias.','Start the overlay and open the Relic Altar.'):
+        t('Passe o mouse em cada relíquia. Preencha os espaços livres ou corrija a grade abaixo.','Hover over each relic. Fill empty slots or correct the grid below.')),
+      retry && h('p',{class:'sk-warning'},t('Releia ','Read again ')+retry),
+      swaps && h('p',{class:'sk-bad'},t('Ordem de troca · ','Replacement order · ')+swaps),
+      moves && h('p',{class:'sk-good'},t('Reaproveite em outra posição ','Move and reuse ')+moves),
+      need && h('p',{},t('Para completar, faltam ','Still needed ')+need),
+      full && goal.total===180 && goal.observed!==234 && h('p',{class:'sk-good'},t('Altar completo. Procure Enchanted Urn na prova.','Altar complete. Look for Enchanted Urn during the trial.')),
+      h('small',{},t('Somente quantidade de relíquias deixadas por monstros conta. A bênção aumenta esse efeito em 30%.',
+        'Only quantity of relics dropped by monsters counts. The boon increases the effect by 30%.')),
+      h('div',{class:'sk-actions'},shop('Seal'),shop('Urn'))));
+}
+
 export function dashboard(t, send, openRelic) {
   const strip = h('div',{class:'sk-strip'});
   const actual = h('div',{class:'sk-actual'});
+  const goalPanel = h('div',{});
   const list = h('div',{class:'sk-relic-list'});
   const effects = h('div',{class:'sk-buffs'});
   const editor = h('div',{class:'sk-adjust',hidden:true});
@@ -66,6 +107,7 @@ export function dashboard(t, send, openRelic) {
     type.focus();
   }
   const pick = h('select',{'aria-label':t('Montagem sugerida','Suggested setup')},
+    h('option',{value:234},'4 Seal · 5 Urn · 234%'),
     ['4 Seal · 2 Urn · 2 Tapestry','6 Seal · 2 Tapestry','8 Seal · 1 Urn'].map((name,i)=>h('option',{value:4+i*2},name)));
   const target = h('div',{});
   pick.onchange=()=>fill(target,grid({relics:example(pick.value)},t));
@@ -80,7 +122,7 @@ export function dashboard(t, send, openRelic) {
       h('code',{},'"of relics|honour res|movement speed|additional choice"'),
       h('p',{},t('Uma relíquia mágica aceita até dois mods. Com um só, use Augmentation. Annulment remove um ao acaso. Chaos exige um item raro.',
         'Magic relics take two mods. Use Augmentation for the second. Annulment removes a random mod. Chaos requires a rare item.'))));
-  const panel = h('section',{class:'sk-trial'},h('div',{class:'sk-fit'},h('div',{},actual,editor),list),effects,
+  const panel = h('section',{class:'sk-trial'},goalPanel,h('div',{class:'sk-fit'},h('div',{},actual,editor),list),effects,
     h('details',{class:'sk-sample'},h('summary',{},t('Encaixes para 4, 6 ou 8 Seal e dicas de craft','4, 6 or 8 Seal layouts and crafting tips')),layout));
   function update(data) {
     const run = data.run;
@@ -102,16 +144,19 @@ export function dashboard(t, send, openRelic) {
           t('Bronze · Prata · Ouro','Bronze · Silver · Gold')),
         stat(t('Andar','Floor'),n(data.state.autoFloor?a.floor:data.state.floor)+' / 4',data.state.autoFloor?timestamp(times.floor):'Manual'));
     }
-    const key=JSON.stringify([b,data.kind]);
+    const key=JSON.stringify([b,data.kind,data.active]);
     if(key!==last) {
       last=key;
+      fill(goalPanel,farmGoal(t,b.goal,openRelic,data.active));
       const missing = !b.seen && !b.cells.length;
       const unknown=b.cells.length - b.relics.reduce((n,r)=>{const [w,height]=sizes[r.base.split(' ')[0]];return n+w*height;},0);
       fill(actual,h('h3',{},t('Altar observado','Observed altar')),
         h('small',{},missing?t('Aguardando leitura','Awaiting scan'):n(b.cells.length)+t(' / 18 casas · ',' / 18 slots · ')+n(b.relics.length)+t(' identificadas',' identified')),
         grid(b,t,correct),h('small',{},t('Clique na origem da peça para corrigir.','Click the starting cell to edit.')),
         b.previous && h('details',{},h('summary',{},t('Montagem anterior','Previous setup')),grid(b.previous,t)));
-      const rows=b.relics.map(r=>({...r,filters:fromAltar(r.base,r.mods)}));
+      const rows=b.relics.map(r=>({...r,filters:fromAltar(r.base,r.mods),
+        part:b.goal?.parts.find(p=>p.x===r.x && p.y===r.y)}));
+      const action={keep:t('Manter','Keep'),swap:t('Trocar','Replace'),move:t('Mover','Move'),read:t('Reler','Read again')};
       const totals=rows.reduce((bag,r)=>{
         for(const [key,n] of Object.entries(r.filters)) bag[key]=(bag[key]||0)+n;
         return bag;
@@ -125,6 +170,8 @@ export function dashboard(t, send, openRelic) {
         !b.empty && (missing || unknown>0) && h('p',{},t('Deixe a grade visível e passe o mouse sobre cada peça no jogo. “?” indica uma casa ocupada ainda sem identificação.',
           'Show the grid and hover over each item in game. “?” marks an occupied slot with no identified relic.')),
         rows.map(r=>h('div',{class:'sk-piece'},h('div',{},h('b',{},pos(r.x,r.y)+' · '+(r.name||r.base)),
+          r.part && h('strong',{class:'sk-tag '+r.part.action},action[r.part.action]+
+            (r.part.value==null?'':' · '+r.part.value+'%')),
           r.manual && h('small',{},'Manual'),r.mods.length?r.mods.map(s=>h('small',{},s)):h('small',{},t('Mods pendentes','Mods unread'))),
           btn('Trade · '+(Object.keys(r.filters).length===1?'1 mod':Object.keys(r.filters).length+' mods'),()=>openRelic(r.base,r.filters)))),
         !b.relics.length && h('p',{},t('Durante a prova, abra o mapa e passe o mouse no ícone de relíquias no canto inferior esquerdo para ler os bônus.',
