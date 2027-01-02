@@ -33,6 +33,32 @@ def _better(previous, latest):
     return latest
 
 
+def _align_columns(old, new, step, aspect):
+    """A tooltip can hide a whole edge column. The fit then moves the centre
+    by a lattice pitch and renumbers the very same circles. Trust an uncovered
+    frame when available. A translated board moves its circles as well."""
+    if not (old.get("cards") or new.get("cards")) or "center" not in old or "center" not in new:
+        return old, new
+    shift = (new["center"] - old["center"]) * aspect / step
+    if abs(abs(shift) - 1) > .12:
+        return old, new
+    before, after = old.get("column"), new.get("column")
+    if before is None:
+        return old, new
+    if after is None and not new.get("nodes") and new.get("cards"):
+        # Keep any card over the occluded exits in physical screen space.
+        return old, dict(new, center=old["center"])
+    if after != before - round(shift):
+        return old, new
+    anchored = _near(old.get("origin"), new.get("origin"), step, aspect) or any(
+        _near(a, b, step, aspect) for a in old.get("nodes", []) for b in new.get("nodes", []))
+    if not anchored:
+        return old, new
+    if new.get("cards"):
+        return old, dict(new, center=old["center"], column=before)
+    return dict(old, center=new["center"], column=after), new
+
+
 def _follow_board(old, new, step, aspect):
     """The parchment slides sideways when another panel opens. Translate the
     whole graph together, including remembered tooltips and the last path."""
@@ -82,7 +108,6 @@ def accumulate(old, new):
     step, aspect = new.get("step", .107), new.get("aspect", 1.78)
     if old.get("kind") != "rooms" or old.get("manual"):
         old = {}
-    current = new.get("column")
     if (abs(old.get("step", step)-step) > .07*step
             or abs(old.get("aspect", aspect)-aspect) > .02
             or new.get("hud", {}).get("floor") and old.get("hud", {}).get("floor") not in (None, new["hud"]["floor"])):
@@ -93,7 +118,14 @@ def accumulate(old, new):
         if not new["options"] and not new.get("nodes"):
             return {**old, "cards": new.get("cards", []), "cursor": new.get("cursor")}
         old = {}
+    # Pitch is fitted independently on every frame. Small drift should not
+    # resize the rings and move the side panel while the player is hovering.
+    if "step" in old and abs(old["step"]-step) < .03*step:
+        step = old["step"]
+        new = dict(new, step=step)
+    old, new = _align_columns(old, new, step, aspect)
     old = _follow_board(old, new, step, aspect)
+    current = new.get("column")
     previous = old.get("column")
     if current is not None and previous is not None and current != previous:
         if current < previous:

@@ -18,6 +18,50 @@ def frame(rows=(), nodes=(a,b), **extra):
 
 
 class Decision(unittest.TestCase):
+    def test_covered_column_keeps_fixed_map_and_accepts_new_hover(self):
+        origin = [.523, .41]
+        first = frame([option(a)], center=.495, origin=origin, future=[c], edges=[[a,c]],
+                      preview=[option(c, "Ritual Trial")])
+        current = accumulate({}, first)
+        for sign in (-1, 1):
+            with self.subTest(sign=sign):
+                skew = .495 + sign * .107/1.87
+                hovered = dict(frame([option(b, "Gauntlet Trial")], [b], center=skew,
+                                cards=[[.46,.24,.23,.17]]), column=4-sign, step=.1059)
+                stable = accumulate(current, hovered)
+                self.assertEqual((stable["column"], stable["center"], stable["step"]), (4,.495,.107))
+                self.assertEqual(stable["origin"], origin)
+                self.assertEqual(stable["nodes"], [a,b])
+                self.assertEqual(stable["edges"], [[a,c]])
+                self.assertEqual(stable["cards"], hovered["cards"])
+                view = evaluate({}, stable)
+                self.assertEqual(view["column"], 4)
+                self.assertEqual(view["confirmed"], 0)
+                self.assertEqual(view["route"][0]["room"], "Ritual Trial")
+                hidden = dict(hovered, nodes=[], options=[], column=None)
+                self.assertEqual(accumulate(stable, hidden)["nodes"], [a,b])
+                # If the first frame was covered, a full frame fixes its numbering.
+                restored = accumulate(accumulate({}, hovered), first)
+                self.assertEqual((restored["center"], restored["column"]), (.495,4))
+                self.assertEqual(restored["nodes"], [a,b])
+                self.assertEqual(len(restored["options"]), 2)
+
+    def test_actual_slide_and_new_floor_override_pitch_lock(self):
+        first = frame([option(a)], center=.495, hud={"floor":1})
+        pitch = .107 / 1.87
+        shifted = [[x+pitch, y] for x,y in (a,b)]
+        new = frame(nodes=shifted, center=.495+pitch, cards=[[.46,.24,.23,.17]])
+        stable = accumulate(accumulate({}, first), new)
+        self.assertEqual(stable["center"], new["center"])
+        self.assertEqual(len(stable["nodes"]), 2)
+        self.assertAlmostEqual(stable["nodes"][0][0], shifted[0][0], places=4)
+        self.assertEqual(stable["options"][0]["pos"], stable["nodes"][0])
+        for change in (dict(hud={"floor":2}, step=.1072), dict(step=.13), dict(aspect=1.73)):
+            fresh = accumulate(accumulate({}, first), dict(first, options=[], nodes=[b], **change))
+            self.assertEqual(fresh["nodes"], [b])
+            self.assertFalse(fresh["options"])
+            self.assertEqual(fresh["step"], change.get("step", .107))
+
     def test_live_board_slide_while_advancing_and_back(self):
         start = [.2952, .4528]
         one, fork, right = [.3572, .4156], [.4142, .4573], [.4711, .4991]

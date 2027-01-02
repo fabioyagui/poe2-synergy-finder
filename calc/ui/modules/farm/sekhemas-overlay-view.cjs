@@ -83,13 +83,22 @@ function minimap(data, places, future, goal, readable, t) {
   const rows = [...(data.rooms || []), ...(data.preview || [])];
   const path = [origin, goal, ...(data.route || []).map(r => r.pos)].filter(coords);
   const same = (a,b) => coords(a) && coords(b) && Math.abs(a[0]-b[0]) < .012 && Math.abs(a[1]-b[1]) < .02;
-  const columns = [...new Set(all.map(p => Math.round(p[0]*100)))].sort((a,b)=>a-b);
-  const minY = Math.min(...all.map(p=>p[1])), maxY = Math.max(...all.map(p=>p[1]));
-  const height = Math.min(244, Math.max(94, 52 + (maxY-minY)*512));
-  const width = 390, step = Math.min(104, (width-64)/Math.max(1,columns.length-1));
-  const center = p => [width/2 + (columns.indexOf(Math.round(p[0]*100)) - (columns.length-1)/2)*step,
-    height/2 + (p[1]-(minY+maxY)/2)*Math.min(512, (height-48)/(maxY-minY || 1))];
+  // Keep the same local projection as the route fills in. Leave a lane
+  // for every possible future column, with more space for this decision.
+  const height = 176, width = 390;
+  const pitch = data.step > .07 && data.step < .17 ? data.step : .107;
+  const lane = p => Math.round((p[0]-places[0][0])*innerWidth/innerHeight/pitch);
+  const columns = data.column === 5 ? [104,286] : data.column === 4 ? [50,195,340] :
+    data.column === 3 ? [27,139,251,363] : [26,118,209,278,321,350,375];
+  const center = p => {
+    const i = lane(p)+1;
+    const diff = (p[1]-(origin?.[1] ?? .46))/pitch;
+    return [columns[i] ?? width-12, Math.round(height/2 + 70*Math.tanh(diff*.83))];
+  };
   const map = vector('svg', {viewBox:'0 0 '+width+' '+height, class:'mini-board'});
+  for (const x of columns) {
+    map.append(vector('line',{x1:x,x2:x,y1:6,y2:height-6,class:'guide'}));
+  }
   const edges = [...(data.edges || []), ...(origin ? places.map(p=>[origin,p]) : [])];
   for (const [a,b] of edges) {
     if (!coords(a) || !coords(b)) continue;
@@ -105,11 +114,15 @@ function minimap(data, places, future, goal, readable, t) {
     const selected = same(goal,pos), here = same(origin,pos), known = row && readable(row);
     const next = path.some(p=>same(p,pos)), hidden = data.vision?.hiddenAll || data.vision?.hiddenRoom || row?.hiddenRoom;
     const color = here ? '#c1a578' : selected ? goColor : next ? '#85cfff' : known ? '#b1c2c7' : '#e8bb72';
-    const g = vector('g',{transform:'translate('+x+' '+y+')',color});
+    // A tall fork may bring two outer nodes close in this projection.
+    // Shrink only the icons at that edge. Keep their centres unchanged.
+    const gap = Math.min(40, ...all.filter(p => p !== pos && lane(p) === lane(pos)).map(p => Math.abs(center(p)[1]-y)));
+    const scale = Math.min(lane(pos)>2 ? .59 : 1, Math.max(.28,gap/38));
+    const g = vector('g',{transform:'translate('+x+' '+y+') scale('+scale+')',color});
     if (selected) g.append(vector('circle',{r:20,stroke:color,fill:'none',opacity:.4}));
     g.append(vector('circle',{r:17,stroke:color,'stroke-width':next?2.4:1.35,fill:selected?(tentative?'#39290d':'#143822'):next?'#132b3d':'#1a1611',
       'stroke-dasharray':known||here||selected?'none':'3 3'}));
-    const glyph = here ? icon('here') : hidden ? icon('lock') : row?.room && (!row.reward || data.vision?.hiddenReward) ?
+    const glyph = here ? icon('here') : hidden ? icon('lock') : row?.room ?
       icon(roomKey(row)) : !known ? icon('unknown') : rewardIcon(row.reward);
     for (const [k,v] of Object.entries({x:-12,y:-12,width:24,height:24})) glyph.setAttribute(k,v);
     g.append(glyph);
@@ -124,6 +137,7 @@ function minimap(data, places, future, goal, readable, t) {
   legend.className = 'mini-legend';
   const ahead = future.filter(p=>rows.some(r=>same(p,r.pos)&&readable(r))).length;
   if (goal) legend.append(icon('here',goColor), tentative ? t('Sugestão','Suggestion') : t('Agora','Now'));
+  else if (!data.vision?.hiddenAll) legend.append(icon('unknown','#e8bb72'),t('Falta ler','Unread'));
   if (future.length) legend.append(icon('eye','#85cfff'), t('Adiante ','Ahead ')+ahead+'/'+future.length);
   if (rows.some(r=>r.affliction && r.affliction !== '?')) legend.append(icon('danger','#ff946d'),t('Aflição','Affliction'));
   $('#mini').append(map,legend);
@@ -147,7 +161,9 @@ function layout(data) {
   const avoid = [...cards];
   if (data.serviceRect) {
     const [x, y, width, height] = data.serviceRect;
-    avoid.push([x*w-6, y*h-6, width*w+12, height*h+12]);
+    const service = [x*w-6, y*h-6, width*w+12, height*h+12];
+    avoid.push(service);
+    cards.push(service);
   }
   if (data.kind === 'rooms' && !boxes.length && coords(data.cursor)) {
     const [x, y] = data.cursor;
@@ -177,8 +193,15 @@ function place(panel, data, { avoid, pitch, plaques }) {
   const edges = data.kind === 'rooms' || data.kind === 'hud' ? ['left', 'right'] : right ? ['right', 'left'] : ['left', 'right'];
   const heights = data.kind === 'rooms' ? ['upper','middle','lower'] : ['middle','upper','lower'];
   const slots = edges.flatMap(edge => heights.map(v => edge + '-' + v));
+  // Measure once per density. Trying another corner need not force layout.
+  let measure = '';
+  let w, h;
   const trySlot = key => {
-    const { offsetWidth: w, offsetHeight: h } = panel;
+    const signature = [panel.className,panel.style.width,panel.style.maxWidth,panel.style.getPropertyValue('--cache-rows')].join('|');
+    if (signature !== measure) {
+      measure = signature;
+      w = panel.offsetWidth; h = panel.offsetHeight;
+    }
     const x = key.startsWith('strip') ? (innerWidth - w)/2 : key.startsWith('right') ? innerWidth - gap - w : gap;
     const bottom = base - h;
     const ideal = data.kind === 'hud' ? innerHeight*.32 : (top+bottom)/2;
@@ -240,6 +263,10 @@ function place(panel, data, { avoid, pitch, plaques }) {
     if (data.kind === 'rooms' || data.kind === 'shop') {
       panel.classList.add('dense');
       if (slots.includes(dock) && trySlot(dock) || slots.some(trySlot)) return;
+      if (data.kind === 'rooms') {
+        panel.classList.add('compact');
+        if (slots.includes(dock) && trySlot(dock) || slots.some(trySlot)) return;
+      }
     }
   }
   // Use the lower margin in small game windows. Never fall back over buffs.
@@ -251,62 +278,81 @@ function place(panel, data, { avoid, pitch, plaques }) {
   panel.hidden = true;
 }
 
-function pin(row, tone, { cards, pitch }, pinned = false) {
+// One projection for every room mark. A tooltip cuts a window through this
+// layer, never changes the side of the badge or the centre of the route.
+function maskMap({cards}) {
+  const mask = $('#room-mask');
+  if (!mask) return;
+  mask.replaceChildren(vector('rect', {width:innerWidth, height:innerHeight, fill:'white'}),
+    ...cards.map(([x,y,width,height]) => vector('rect', {x,y,width,height,fill:'black'})));
+}
+
+function boardLayer(geometry) {
+  const layer = vector('svg',{class:'trail','aria-hidden':true});
+  const mask = vector('mask',{id:'room-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:innerWidth,height:innerHeight});
+  const art = vector('g',{mask:'url(#room-mask)'});
+  geometry.lines = vector('g',{class:'links'});
+  geometry.pins = vector('g',{class:'badges'});
+  art.append(geometry.lines,geometry.pins);
+  layer.append(mask,art);
+  $('#marks').append(layer);
+  maskMap(geometry);
+}
+
+function pin(row, tone, geometry, pinned = false) {
   if (!coords(row.pos)) return;
+  const { cards, pitch, pins } = geometry;
   const x = row.pos[0]*innerWidth, y = row.pos[1]*innerHeight;
-  const radius = Math.max(13, .018*innerHeight);
-  const offsets = tone === 'offer' ? [[innerHeight*.28, 0]] : pinned ? [[0, 0], [0, -radius]] :
-    [[.45*pitch, -.16*pitch], [.45*pitch, .16*pitch], [-.45*pitch, .16*pitch]];
-  const offset = offsets.find(([dx, dy]) => x+dx >= radius && y+dy >= radius &&
-    x+dx+radius <= innerWidth && y+dy+radius <= innerHeight &&
-    !overlaps([x+dx-radius, y+dy-radius, 2*radius, 2*radius], cards));
-  if (!offset) return;
-  const [dx, dy] = offset;
+  const radius = Math.max(11, Math.min(.137*pitch, 24));
+  const label = row.label || (row.index == null ? '?' : row.index + 1);
+  if (pins && !pinned) {
+    const g = vector('g',{class:'pin '+tone,transform:'translate('+x+' '+y+')'});
+    const badge = vector('g',{transform:'translate('+(.32*pitch)+' '+(-.278*pitch)+')'});
+    const d = vector('circle',{class:'rim',r:.367*pitch});
+    const marker = vector('circle',{class:'disc',r:radius});
+    const sym = icon(({best:'here',seen:'seen',skip:'gauntlet',locked:'lock'})[tone] || 'unknown');
+    sym.removeAttribute('class');
+    for (const [k,v] of Object.entries({x:-.74*radius,y:-.74*radius,width:1.48*radius,height:1.48*radius,'stroke-width':2.8}))
+      sym.setAttribute(k,v);
+    badge.append(marker,sym);
+    g.append(d,badge);
+    pins.append(g);
+    return true;
+  }
+  // Pinned cards and shop offers have their own fixed anchor in the UI.
+  const dx = tone === 'offer' ? innerHeight*.28 : 0;
+  if (x+dx < radius || y < radius || x+dx+radius > innerWidth || y+radius > innerHeight ||
+      overlaps([x+dx-radius,y-radius,2*radius,2*radius], cards)) return false;
   const el = document.createElement('span');
   el.className = 'pin ' + tone;
-  el.textContent = row.label || (row.index == null ? '?' : row.index + 1);
-  el.style.left = (x + dx) + 'px';
-  el.style.top = (y + dy) + 'px';
-  const d = pitch*.74;
-  if (tone === 'best' && !pinned && !overlaps([x-d/2, y-d/2, d, d], cards)) {
-    el.classList.add('ring');
-    el.style.setProperty('--diameter', d + 'px');
-    el.style.setProperty('--dx', -dx + 'px');
-    el.style.setProperty('--dy', -dy + 'px');
-  }
+  el.textContent = label;
+  el.style.left = (x+dx)+'px';
+  el.style.top = y+'px';
   $('#marks').append(el);
   return true;
 }
 
-function trail(start, route, { pitch, cards }) {
-  // Recorte também o traçado. Uma linha entre duas salas livres pode cruzar um cartão.
-  const svg = (tag, values) => {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [k, v] of Object.entries(values)) el.setAttribute(k, v);
-    return el;
-  };
-  const path = svg('svg', { class: 'trail', 'aria-hidden': 'true' });
-  const mask = svg('mask', { id: 'route-mask', maskUnits: 'userSpaceOnUse', width: innerWidth, height: innerHeight });
-  mask.append(svg('rect', { width: innerWidth, height: innerHeight, fill: 'white' }));
-  for (const [x, y, width, height] of cards) mask.append(svg('rect', { x, y, width, height, fill: 'black' }));
-  const lines = svg('g', { mask: 'url(#route-mask)' });
+function trail(start, route, { pitch, lines }) {
+  if (!lines) return;
   const point = pos => [pos[0]*innerWidth, pos[1]*innerHeight];
-  let [x, y] = point(start);
-  const r = pitch*.37;
+  let [x,y] = point(start);
+  const r = pitch*.367;
   for (const step of route) {
     if (!coords(step?.pos)) break;
-    const [cx, cy] = point(step.pos);
+    const [cx,cy] = point(step.pos);
     const dist = Math.hypot(cx-x, cy-y);
     if (dist < 2*r || cx <= x) break;
     const dx = (cx-x)*r/dist, dy = (cy-y)*r/dist;
+    const segment = {x1:x+dx,y1:y+dy,x2:cx-dx,y2:cy-dy};
     const cls = step.now ? 'now' : 'later';
-    lines.append(svg('line', { x1: x+dx, y1: y+dy, x2: cx-dx, y2: cy-dy, class: cls }),
-      svg('circle', { cx, cy, r, class: cls }));
-    x = cx;
-    y = cy;
+    lines.append(vector('line',{...segment,class:'shadow'}),vector('line',{...segment,class:cls}));
+    if (step.now) {
+      const angle = Math.atan2(cy-y,cx-x)*180/Math.PI;
+      lines.append(vector('path',{class:'arrowhead',d:'M-5 -7 5 0 -5 7',
+        transform:'translate('+((x+cx)/2)+' '+((y+cy)/2)+') rotate('+angle+') scale('+Math.max(.74,pitch/115)+')'}));
+    } else lines.append(vector('circle',{cx,cy,r,class:cls}));
+    x=cx; y=cy;
   }
-  path.append(mask, lines);
-  $('#marks').prepend(path);
 }
 
 function position(rooms, best, pinned, t) {
@@ -325,11 +371,15 @@ const pathText = steps => (steps || []).map(r => [r.room?.replace(' Trial',''), 
   r.affliction].filter(Boolean).join(' · ')).join(' → ');
 
 function itinerary(data, t) {
+  if (!data.previousPlan?.length) return {
+    mode:t('Sekhemas','Sekhemas'), title:'', reason:t('Abra o mapa para comparar as saídas.', 'Open the map to compare exits.')
+  };
   $('#mini').append(routeStrip(data.previousPlan));
   return {mode: t('Rota salva', 'Saved plan'), title: '', reason: objective(data.previousPlan[0], t)};
 }
 
 function route(data, t, geometry) {
+  if (!data.pinned) boardLayer(geometry);
   const rooms = (data.rooms || []).filter(numbered);
   const v = data.vision || {};
   const avoid = data.action === 'avoid';
@@ -362,14 +412,18 @@ function route(data, t, geometry) {
   places.forEach((pos, i) => {
     const r = rooms.find(r => coords(pos) ? match(r, pos) : r.index === i);
     const goal = (r && r === best) || pos === target;
-    if (pos === target) pin({ pos, label:'➜' }, 'best', geometry);
-    else if (!r && !quiet) pin({ pos }, 'uncertain', geometry);
+    const avoided = r?.room === 'Gauntlet Trial' && data.avoidGauntlet !== false && !goal && hasType(r) && places.length > 1;
     const line = document.createElement('li'), name = document.createElement('span'), status = document.createElement('b');
     const read = r && full(r);
     const concealed = !hasType(r) && (hidden || v.hiddenRoom || r?.hiddenRoom || r?.room === 'Unknown Trial');
-    line.className = goal ? 'chosen' : read ? 'read' : '';
-    name.append(icon(concealed ? 'lock' : roomKey(r)), concealed ? t('Tipo oculto', 'Hidden type') :
-      short(r?.room) || (quiet || goal ? t('Saída ', 'Exit ') + (i+1) : t('Passe o mouse', 'Hover here')));
+    if (coords(pos)) pin({pos, label:goal ? '➜' : read ? '✓' : '?'},
+      goal ? 'best' : avoided ? 'skip' : concealed ? 'locked' : read ? 'seen' : 'uncertain', geometry, data.pinned);
+    line.className = goal ? 'chosen' : avoided ? 'avoid' : read ? 'read' : '';
+    const exit = places.length === 1 ? t('Saída','Exit') :
+      i === 0 ? (data.pinned ? t('Esquerda','Left') : t('Em cima','Top')) :
+      i === places.length-1 ? (data.pinned ? t('Direita','Right') : t('Embaixo','Bottom')) :
+      places.length === 3 ? t('Meio','Middle') : t('Saída ','Exit ')+(i+1);
+    name.append(icon(concealed ? 'lock' : roomKey(r)), concealed ? exit : short(r?.room) || exit);
     if (r?.reward && !v.hiddenReward && !r.hiddenReward) name.append(rewardIcon(r.reward), short(r.reward));
     if (r?.affliction && !(r.typeOnly && r.affliction === '?' && !r.hiddenAffliction)) {
       const penalty = document.createElement('small');
@@ -377,9 +431,9 @@ function route(data, t, geometry) {
         : r.affliction === '?' ? t('Aflição incerta','Unclear affliction') : r.affliction);
       name.append(penalty);
     }
-    status.append(icon(goal?'here':read?'seen':concealed?'lock':quiet?'eye':'unknown'));
-    status.append(goal ? (avoid && !hasType(r) ? t('Tente', 'Try') : t('Siga', 'Go')) : read ? t('Lida', 'Read')
-      : quiet ? (hasType(r) || r?.reward ? t('Parcial', 'Partial') : '') : r ? t('Conferir', 'Recheck') : t('Falta ler', 'Unread'));
+    status.append(icon(goal?'here':avoided?'gauntlet':read?'seen':concealed?'lock':quiet?'eye':'unknown'));
+    status.append(goal ? (avoid && !hasType(r) ? t('Tente', 'Try') : t('Siga', 'Go')) : avoided ? t('Evite','Avoid') : read ? t('Lida', 'Read')
+      : concealed ? t('Oculta','Hidden') : quiet ? t('Parcial', 'Partial') : r ? t('Conferir', 'Recheck') : t('Falta ler', 'Unread'));
     line.append(name, status);
     $('#choices').append(line);
   });
@@ -392,13 +446,6 @@ function route(data, t, geometry) {
     if (known) ahead++;
     if (known || !quiet) pin({pos, label: known ? '✓' : '?'}, known ? 'seen' : 'future', geometry);
   }
-  let marked = false;
-  for (const r of rooms) {
-    if ((target && match(r,target)) || (quiet && !full(r) && r !== best)) continue;
-    const drawn = pin({ ...r, label: r === best ? '➜' : readable(r) ? '✓' : '?' },
-      r === best ? 'best' : readable(r) ? 'seen' : 'uncertain', geometry, data.pinned);
-    if (r === best) marked = drawn;
-  }
   const types = rooms.filter(hasType).length;
   const count = (limited || avoid || hidden) && types >= seen ? types + '/' + (total ?? '–') +
     t(total === 1 ? ' tipo' : ' tipos', total === 1 ? ' type' : ' types')
@@ -407,14 +454,22 @@ function route(data, t, geometry) {
     if (target && coords(data.origin)) trail(data.origin, [{pos:target, now:true}], geometry);
     const exits = places.map(pos => ({pos}));
     const i = places.indexOf(target);
-    const name = i >= 0 && exits.length > 1 ? [t('Saída ', 'Exit ') + (i+1),
+    const choice = target && rooms.find(r => match(r,target));
+    const name = i >= 0 ? [hasType(choice) ? short(choice.room) : t('Saída ', 'Exit ') + (i+1),
       position(exits, exits[i], false, t)].filter(Boolean).join(' · ') : '';
     return {count, mode: any ? t('Sem preferência', 'No preference') : data.action === 'only'
-        ? t('Única saída', 'Only exit') : name, title: data.hint, detail: data.warning,
-      tone: target && !avoid ? 'best' : '', next: any || avoid ? '' : saved, tip: past};
+        ? t('Única saída', 'Only exit') : avoid ? t('Visão limitada','Restricted vision') : t('Rota salva','Saved plan'),
+      title: '', directive:name || t('Qualquer saída','Any exit'), symbol:hasType(choice) ? roomKey(choice) : 'here',
+      reason:data.hint, detail: data.warning,
+      tone: target && !avoid ? 'best' : 'provisional', next: any || avoid ? '' : saved, tip: past};
   }
+  const exits = places.map(pos => ({pos}));
+  const unread = !quiet && total && exits.find(e => coords(e.pos) && !rooms.some(r=>match(r,e.pos)&&full(r)));
+  const whereNext = unread && position(exits,unread,data.pinned,t);
   if (!best) return {
-    count, mode: 'Sekhemas', title: t('Compare as salas', 'Compare rooms'),
+    count, mode: t('Lendo o mapa', 'Reading map'), title: '',
+    directive: whereNext ? t('Leia a sala ', 'Read room · ') + whereNext :
+      limited ? t('Visão limitada', 'Restricted vision') : t('Compare as salas','Compare rooms'), symbol:'eye',
     detail: data.warning, next: saved, tip: past, reason: data.hint || (quiet ? '' : !total || seen === total
       ? t('Afaste o mouse para ver todas as saídas.', 'Move the mouse off the rooms to see all exits.')
       : t('Passe o mouse nas salas com ? até aparecer ✓.', 'Hover over each ? until it shows ✓.')),
@@ -426,13 +481,13 @@ function route(data, t, geometry) {
     else if (steps.length) trail(best.pos, steps, geometry);
   }
   if (steps.length) $('#next').append(routeStrip(steps));
-  const tip = limited ? '' : coords(best.pos) && !marked ? t('Afaste o mouse para ver a sala.', 'Move the cursor away to see the room.')
-    : !hidden && ahead < future.length && best.room?.endsWith(' Trial') ? t('Passe o mouse nas próximas salas para planejar a rota.',
+  const tip = limited ? '' : !hidden && ahead < future.length && best.room?.endsWith(' Trial') ? t('Passe o mouse nas próximas salas para planejar a rota.',
         'Hover over rooms ahead to plan the route.') : '';
   return {
-    count, tone: 'best', mode: [t('Vá aqui', 'Go here'), where].filter(Boolean).join(' · '),
+    count, tone: 'best', mode: t('Rota confirmada', 'Route confirmed'),
+    directive: [short(best.room),where].filter(Boolean).join(' · '), symbol: roomKey(best),
     title: '', detail: limited ? data.warning : '', tip: [!limited && data.warning, past, tip].filter(Boolean).join('  •  '),
-    reason: limited && data.hint || (best.affliction ? best.reason : objective(best,t) || best.reason),
+    reason: limited && data.hint || best.reason || objective(best,t),
   };
 }
 
@@ -465,12 +520,12 @@ function merchant(data, t, geometry) {
       t('Role a lista para encontrar', 'Scroll to find');
     name.append(row.name, where);
     const price = document.createElement('strong');
-    price.textContent = row.price;
+    price.append(icon('water'),String(row.price));
     item.append(name, price);
     $('#orders').append(item);
   }
   return {
-    ...head, tone: 'offer', title: t('Ordem de compra', 'Purchase order'),
+    ...head, tone: 'offer', title: t('Ordem de compra', 'Purchase order') + ' · ' + order.length,
     reason: first.reason,
   };
 }
@@ -619,10 +674,29 @@ function chests(data, t, geometry) {
 
 function altar(data, t) {
   const { seen, empty, cells = [], relics = [], hovered } = data.run?.altar || {};
-  const n = relics.length;
+  const read = relics.filter(r => r.mods?.length);
+  const n = read.length;
+  if (cells.length) {
+    const grid = document.createElement('div');
+    grid.className = 'altar-grid';
+    for (let y=0; y<4; ++y) for (let x=0; x<5; ++x) {
+      const cell = document.createElement('span');
+      if ((x===4 && y===0) || (x===0 && y===3)) cell.className = 'blocked';
+      else if (cells.some(([a,b])=>x===a && y===b)) cell.className = 'placed';
+      if (read.some(r => r.x === x && r.y === y)) cell.append(icon('seen'));
+      if (hovered?.x === x && hovered.y === y) cell.classList.add('inspecting');
+      grid.append(cell);
+    }
+    const caption = document.createElement('div');
+    caption.append(cells.length + t('/18 casas ocupadas','/18 slots filled'));
+    const legend = document.createElement('small');
+    legend.append(icon('seen'), t('Relíquia lida','Relic read'));
+    caption.append(legend);
+    $('#mini').append(grid, caption);
+  }
   const count = n ? n + t(n === 1 ? ' lida' : ' lidas', ' read') : '';
   const head = { right: true, mode: t('Altar de relíquias', 'Relic Altar'), count };
-  if (seen === true && empty === true && !cells.length && !n && !hovered) return {
+  if (seen === true && empty === true && !cells.length && !relics.length && !hovered) return {
     ...head, tone: 'empty', title: t('Altar vazio', 'Empty altar'),
     reason: t('Sumiram após o portal? Relogue com o mesmo personagem antes de confirmar.', 'Missing after a portal? Log back into the same character before confirming.'),
   };
@@ -639,26 +713,65 @@ function altar(data, t) {
   };
 }
 
-function stats(data, t) {
-  const { hud = {}, honourPct, stale } = data.run || {};
-  const parts = [];
-  const goals = { relics: t('Relíquias', 'Relics'), farm: t('Chaves', 'Keys'), safe: t('Concluir', 'Finish'),
-    speed: t('Velocidade', 'Speed'), nohit: t('Sem tomar hit', 'No hit') };
-  if (goals[data.goal]) parts.push(t('Meta · ', 'Goal · ') + goals[data.goal]);
-  if (amount(hud.floor) && hud.floor >= 1 && hud.floor <= 4)
-    parts.push(t('Andar ', 'Floor ') + hud.floor);
-  if (data.kind !== 'chests' && amount(honourPct) && honourPct <= 100) {
-    const label = stale ? t('Honra anterior', 'Last Honour') : t('Honra', 'Honour');
-    const numbers = amount(hud.current) && amount(hud.maximum) ? hud.current + '/' + hud.maximum + ' · ' : '';
-    parts.push(label + ' ' + numbers + honourPct + '%');
+function resources(data, t) {
+  const {hud = {}, honourPct, stale, boons, afflictions} = data.run || {};
+  const foot = $('#stats'), reserve = $('#reserve');
+  foot.replaceChildren();
+  reserve.replaceChildren();
+  if (data.kind === 'altar') return;
+  const add = (to, key, color, text) => {
+    const chip = document.createElement('span');
+    chip.append(icon(key,color), String(text));
+    to.append(chip);
+  };
+  const goal = { relics:t('Relíquias','Relics'), farm:t('Chaves','Keys'), safe:t('Concluir','Finish'),
+    speed:t('Velocidade','Speed'), nohit:t('Sem hit','No hit') }[data.goal];
+  if (hud.floor >= 1 && hud.floor <= 4) add(foot,'door','#f3cf8d',t('Andar ','Floor ')+hud.floor+'/4');
+  if (data.kind === 'chests') return;
+  const total = amount(hud.current) && amount(hud.maximum) && hud.maximum > 0 && hud.current <= hud.maximum;
+  const pct = total ? Math.round(hud.current*100/hud.maximum) : honourPct;
+  if (amount(pct) && pct <= 100) {
+    const prefix = stale ? t('Última ', 'Last ') : '';
+    add(foot,'heart',stale ? '#b3aa9b' : '#ff9380',prefix+(total ? hud.current+'/'+hud.maximum : pct+'%'));
+    const bar = document.createElement('div');
+    bar.className = 'honour' + (stale?' stale':pct<=35?' critical':'');
+    bar.style.setProperty('--filled',pct+'%');
+    foot.append(bar);
   }
-  if (data.kind === 'rooms' && amount(hud.water)) parts.push(hud.water + t(' de água', ' water'));
-  return parts.join(' · ');
+  if (data.kind !== 'shop' && amount(hud.water)) add(foot,'water','#74ceff',hud.water);
+  if (!['rooms','hud'].includes(data.kind)) return;
+  if (goal) add(reserve,'compass','#e8bc6b',goal);
+  for (const [kind, color] of [['bronze','#eea368'],['silver','#cfe1ef'],['gold','#ffd558']])
+    if (amount(hud[kind])) add(reserve,'key',color,hud[kind]);
+  if (boons) add(reserve,'ritual','#88eab1',boons);
+  if (afflictions) add(reserve,'danger','#ff9070',afflictions);
 }
 
-let current;
+function positionPanel(panel, data, geometry) {
+  panel.removeAttribute('style');
+  panel.classList.remove('strip','dense','compact');
+  panel.hidden = false;
+  place(panel, data, geometry);
+}
+
+let current, drawn = '', queued = false;
 function render(data) {
   const panel = $('aside');
+  const geometry = layout(data);
+  // The tooltip and pointer are occluders, never part of the map.
+  // A hover can update the clipping alone without remounting a single pin.
+  if (data.kind === 'rooms' && !data.pinned) {
+    const {cards, cursor, ...decision} = data;
+    const key = JSON.stringify([innerWidth,innerHeight,decision]);
+    if (drawn === key && $('#room-mask')) {
+      maskMap(geometry);
+      const r = panel.getBoundingClientRect();
+      if (panel.hidden || overlaps([r.x,r.y,r.width,r.height],geometry.avoid))
+        positionPanel(panel,data,geometry);
+      return;
+    }
+    drawn = key;
+  } else drawn = '';
   $('#marks').replaceChildren();
   $('#marks').classList.toggle('tentative', data.kind === 'rooms' && data.action === 'avoid');
   $('#mini').replaceChildren();
@@ -667,17 +780,14 @@ function render(data) {
   $('#choices').replaceChildren();
   $('#keys').textContent = '';
   $('#caches').replaceChildren();
-  const draw = { rooms: route, shop: merchant, altar, chests, pledge,
-    hud: data.previousPlan?.length ? itinerary : null }[data.kind];
+  const draw = { rooms: route, shop: merchant, altar, chests, pledge, hud: itinerary }[data.kind];
   if (!draw) {
     panel.hidden = true;
     return;
   }
   document.documentElement.lang = data.lang === 'en' ? 'en' : 'pt-BR';
   const t = (pt, en) => data.lang === 'en' ? en : pt;
-  const geometry = layout(data);
   const info = draw(data, t, geometry);
-  panel.removeAttribute('style');
   panel.className = [data.kind, info.right && 'right', info.tone].filter(Boolean).join(' ');
   $('#mode').replaceChildren(icon(({shop:'merchant', chests:'chest', altar:'ritual', pledge:'pledge'})[data.kind] || 'compass'),
     (data.paused ? t('Pausa · ', 'Paused · ') : '') + info.mode);
@@ -687,25 +797,25 @@ function render(data) {
   $('p').textContent = info.reason || '';
   if (info.next) $('#next').textContent = info.next;
   $('#tip').textContent = info.tip || '';
-  $('#stats').textContent = data.kind === 'altar' ? '' : stats(data, t);
-  if ((data.kind === 'rooms' || data.kind === 'pledge') && data.run?.hud) {
-    const {hud, honourPct, stale} = data.run;
-    const foot = $('#stats');
-    foot.replaceChildren();
-    if (hud.floor) foot.append(icon('door'), t('Andar ', 'Floor ') + hud.floor);
-    if (amount(hud.current) && hud.maximum)
-      foot.append(icon('heart','#ff978c'), (stale ? '~' : '')+hud.current+'/'+hud.maximum);
-    else if (amount(honourPct)) foot.append(icon('heart','#ff978c'), honourPct+'%');
-    if (amount(hud.water)) foot.append(icon('water','#75d9fd'), String(hud.water));
-  }
-  panel.hidden = false;
-  place(panel, data, geometry);
+const directive = $('#directive');
+  directive.replaceChildren();
+  if (info.directive) directive.append(icon(info.symbol), info.directive);
+  resources(data,t);
+  positionPanel(panel, data, geometry);
 }
 
+function schedule() {
+  if (queued || !current) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    render(current);
+  });
+}
 ipcRenderer.on('sekhemas', (_, data) => {
   if (current?.kind !== data.kind) dock = '';
   current = data;
-  render(data);
+  schedule();
 });
-window.addEventListener('resize', () => { if (current) render(current); });
-document.fonts.addEventListener('loadingdone', () => { if (current) render(current); });
+window.addEventListener('resize', schedule);
+document.fonts.addEventListener('loadingdone', () => { drawn = ''; schedule(); });

@@ -54,13 +54,14 @@ function show(data) {
   // O monitor é o da janela do jogo, mesmo em coordenadas negativas e com escalas distintas.
   const box = valid ? screen.screenToDipRect(null, { x, y, width, height }) : null;
   const serviceRect = service.sync(data, box);
-  const itinerary = kind === 'hud' && data.previousPlan?.length;
+  const { hud, honourPct, stale, altar, boons, afflictions } = data.run || {};
+  const itinerary = kind === 'hud' && (data.previousPlan?.length || (!stale && hud?.maximum));
   if (!box || service.focused() || (!itinerary && !['rooms', 'shop', 'altar', 'chests', 'pledge'].includes(kind))) return hide();
   const at = win.getBounds();
   if (Object.keys(box).some(k => Math.abs(at[k] - box[k]) > 1)) win.setBounds(box);
   const { rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview } = data;
-  const { hud, honourPct, stale, altar } = data.run || {};
-  const run = kind === 'altar' ? { altar } : { hud, honourPct, stale };
+  const run = kind === 'altar' ? { altar } : { hud, honourPct, stale,
+    boons: boons?.length, afflictions: afflictions?.length };
   const view = { kind, rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview, run, serviceRect };
   view.paused = data.paused === true;
   view.goal = data.state?.goal ?? data.goal;
@@ -77,7 +78,8 @@ function show(data) {
   if (kind === 'rooms') {
     const { complete, confirmed, expected, cards, step, pinned, route } = data;
     // Com caixas de OCR a posição do mouse não muda o desenho.
-    Object.assign(view, { complete, confirmed, expected, cards, step, pinned, route,
+    Object.assign(view, { complete, confirmed, expected, cards, step, pinned, route, column: data.column,
+      avoidGauntlet: data.state?.avoidGauntlet,
       future: data.future, origin: data.origin, edges: data.edges, center: data.center, history: data.history,
       previousPlan: data.previousPlan, action: data.action, hint: data.hint, target: data.target,
       warning: data.warning, vision: data.vision,
@@ -93,6 +95,7 @@ function show(data) {
 }
 
 async function poll() {
+  let delay = 320;
   try {
     const revision = service.revision();
     const data = await request();
@@ -100,6 +103,8 @@ async function poll() {
     if (!data?.active || data.turn !== turn) return app.quit();
     // Um GET iniciado antes da confirmação do POST pode trazer o estado anterior.
     if (revision === service.revision()) show(data);
+    // Only poll faster during a decision, on the local Hideout socket.
+    if (data.open && data.kind !== 'hud') delay = 135;
     failures = 0;
   } catch {
     if (win.isDestroyed()) return;
@@ -107,7 +112,7 @@ async function poll() {
     service.hide();
     if (++failures >= 6) return app.quit();
   }
-  timer = setTimeout(poll, 300);
+  timer = setTimeout(poll, delay);
 }
 
 app.whenReady().then(async () => {

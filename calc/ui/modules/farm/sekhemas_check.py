@@ -96,6 +96,62 @@ class Guidance(unittest.TestCase):
     def test_non_map_does_not_trigger_ocr(self):
         self.assertIsNone(vision.inspect(np.zeros((900,1600,3), np.uint8), self.fail))
 
+    def test_quiet_shop_retries_and_combat_keeps_normal_capture_rate(self):
+        from . import sekhemas_chests, sekhemas_shop
+        game = (11, [0,0,1000,600], [.5,.4])
+        guide = sk.Guide()
+        guide.turn = "test"
+        frames = [20, 40, 40, 40, 40, 60, 80]
+        clock = [0, .2, .5, 1, 2, 2.2, 2.4]
+        delays, passes, samples = [], [], []
+        i = -1
+
+        def tick(delay):
+            nonlocal i
+            delays.append(delay)
+            i += 1
+            if i == len(frames):
+                guide.turn = ""
+
+        def inspect(*args):
+            passes.append(i)
+            samples.append((guide.rect, guide.snapshot()))
+            if i == 1:
+                return dict(kind="shop", partial=True, water=330, stock=[dict(name="Hare Foot", price=None)])
+            if i == 5:
+                return frame("Chalice Trial", [.5,.3])
+            if i == 6:
+                return dict(kind="hud", hud={"floor":2})
+            return dict(kind="shop", water=330, stock=[dict(name="Hare Foot", price=150 if i == 0 else 220)])
+
+        with patch.object(windows, "foreground", lambda: game), patch.object(windows, "capture",
+                lambda _: np.full((600,1000,3),frames[i],np.uint8)), patch.object(vision, "inspect", inspect), \
+                patch.object(sekhemas_shop, "shop_signature", lambda image: image[:,:,0] if i < 5 else None), \
+                patch.object(sekhemas_chests, "is_paused", return_value=False), \
+                patch.object(sk, "time") as timer, patch.object(guide, "process") as process:
+            timer.monotonic.side_effect = lambda: clock[i]
+            timer.sleep.side_effect = tick
+            process.poll.return_value = None
+            guide._watch("test")
+        self.assertEqual(passes, [0,1,3,5,6])
+        self.assertIsNone(samples[1][0])  # Old prices hidden while decoding.
+        self.assertFalse(samples[2][1]["buy"])
+        self.assertEqual(samples[3][1]["cost"], 220)
+        self.assertEqual(delays[0], .32)
+        self.assertEqual(delays[-1], .32)
+        self.assertTrue(all(t < .32 for t in delays[1:-1]))
+
+    def test_retries_only_when_something_can_be_read(self):
+        self.assertEqual(sk._recheck_after({}, True), .75)
+        self.assertEqual(sk._recheck_after(dict(kind="shop", water=None), True), .75)
+        self.assertEqual(sk._recheck_after(dict(kind="shop", water=0), True), 4)
+        reading = dict(kind="rooms", cards=[[.2,.3,.2,.2]])
+        self.assertEqual(sk._recheck_after(reading, False), .75)
+        self.assertEqual(sk._recheck_after(dict(reading, paused=True), False), 4)
+        self.assertEqual(sk._recheck_after(dict(reading, preview=[{}]), False), 4)
+        self.assertEqual(sk._recheck_after(dict(reading, options=[{}], partial=True), False), .75)
+        self.assertEqual(sk._recheck_after(dict(kind="rooms", nodes=[[.5,.2]]), False), 4)
+
     @unittest.skipUnless(os.name == "nt" and os.getenv("SEKHEMAS_TEST_IMAGES"), "Optional local reference captures")
     def test_reference_maps(self):
         folder = Path(os.environ["SEKHEMAS_TEST_IMAGES"])

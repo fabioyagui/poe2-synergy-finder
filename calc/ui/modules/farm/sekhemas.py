@@ -123,7 +123,7 @@ def evaluate(state, reading, run=None):
                   preview=reading.get("preview", []), nodes=reading.get("nodes", []), lang=state.get("lang", "pt"))
     if reading.get("kind") == "rooms":
         result.update(decision({**state, "water": water}, reading, result))
-        result.update({k: reading.get(k) for k in ("cards", "step", "center", "cursor", "pinned", "future", "origin", "edges")})
+        result.update({k: reading.get(k) for k in ("cards", "column", "step", "center", "cursor", "pinned", "future", "origin", "edges")})
     if reading.get("kind") == "hud":
         result["previousPlan"] = reading.get("previousPlan", [])
     if reading.get("kind") == "pledge":
@@ -153,6 +153,23 @@ def decode(data):
     if image is None:
         raise ValueError
     return image
+
+
+def _recheck_after(reading, shop):
+    """Retry a missed OCR pass sooner on a still panel. Missing room
+    choices that have not been hovered yet need no extra OCR."""
+    kind = reading.get("kind")
+    if reading.get("paused"):
+        return 4
+    if kind == "shop":
+        return .75 if reading.get("partial") or reading.get("water") is None else 4
+    if shop:  # Price cups visible but the shop title was missed.
+        return .75
+    if kind == "rooms":
+        missed = reading.get("cards") and not reading.get("options") and not reading.get("preview")
+        if missed or reading.get("partial"):
+            return .75
+    return 4
 
 
 class Guide:
@@ -367,9 +384,12 @@ class Guide:
         from .sekhemas_pledge_read import pledge_signature
         from .sekhemas_windows import foreground, capture, ocr
         previous = last_game = None
-        seen, checked, revision = 0, 0, -1
+        seen, checked, revision, recheck = 0, 0, -1, 4
         while token == self.turn:
-            time.sleep(.32)
+            # Poll the pixels of open decision panels more often. Combat,
+            # pause menus and unfocused clients keep the normal cadence.
+            fast = self.rect and self.reading.get("kind") in ("rooms", "shop") and not self.reading.get("paused")
+            time.sleep(.15 if fast else .32)
             with self.lock:
                 if token != self.turn:
                     return
@@ -404,7 +424,7 @@ class Guide:
                 if same and previous is not None and previous.shape == thumb.shape:
                     delta = cv2.absdiff(thumb, previous)
                     unchanged = (delta > 18).sum() < (15 if shop else 8)
-                    if unchanged and now-checked < 4:
+                    if unchanged and now-checked < recheck:
                         if self.rect:
                             seen = now
                         continue
@@ -480,6 +500,7 @@ class Guide:
                         self.record(self.reading, state, run, view)
                         self.source, self.status, self.rect = "game", "reading", rect
                         seen = time.monotonic()
+                recheck = _recheck_after(reading or {}, shop)
                 previous, last_game, checked, revision = thumb, (hwnd, rect), time.monotonic(), version
             except Exception:
                 with self.lock:
