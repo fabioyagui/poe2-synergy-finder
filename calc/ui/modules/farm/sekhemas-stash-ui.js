@@ -1,5 +1,8 @@
 import { h, fill } from '../../js/dom.js';
 import { lang as defaultLang } from '../../js/i18n.js';
+import { buildIndex } from '../../js/trade.js';
+import { tradeUrl } from './breach-trade.js';
+import { tradeChoices } from './sekhemas-stash-trade.js';
 import { LIMIT, presets, setup, optionsFor, describe, compile, inspectItem } from './sekhemas-stash.js';
 
 const root = document.getElementById('stash');
@@ -161,13 +164,103 @@ function check(results, filter, state) {
       hits.map(p => button(p[lang], () => { states.delete(p); choose(p); }))));
 }
 
+// Use the same local catalog and initial league as Hideout. Changing the dropdown
+// here only affects this tab. The official site is contacted only by following the link.
+let tradeIndex, tradeLeague, loading = true;
+function loadTrade() {
+  loading = true;
+  fetch(new URL('../../data/index/trade.json', import.meta.url)).then(async response => {
+    if (!response.ok) throw new Error();
+    const index = buildIndex(await response.json());
+    if (!index.leagues?.length) throw new Error();
+    let saved;
+    try {
+      saved = localStorage.getItem('calc-ui:league');
+      const custom = JSON.parse(localStorage.getItem('calc-ui:leagues') || '[]');
+      if (saved && !index.leagues.includes(saved) && Array.isArray(custom) && custom.includes(saved)) index.leagues.push(saved);
+    } catch { /* No saved league. */ }
+    tradeLeague = index.leagues.includes(saved) ? saved : index.leagues[0];
+    tradeIndex = index;
+  }).catch(() => { tradeIndex = null; }).finally(() => {
+    loading = false;
+    root.querySelector('.trade')?.dispatchEvent(new Event('catalog'));
+  });
+}
+
+function tradePanel(state) {
+  const node = h('section', { class: 'trade', oncatalog: update });
+  let revision = 0;
+  const info = text => h('p', { class: 'trade-info' }, text);
+  function update() {
+    const id = ++revision;
+    // Drop the previous href synchronously, including during invalid edits.
+    if (loading) return fill(node, info(t('Lendo liga…', 'Loading league…')));
+    if (!tradeIndex) return fill(node, info(t('Catálogo local do Trade indisponível.', 'Local trade index unavailable.')),
+      button(t('Tentar de novo', 'Retry'), () => { loadTrade(); update(); }));
+    let choices;
+    try {
+      choices = tradeChoices(tradeIndex, state);
+    } catch (err) {
+      return fill(node, info(err.message === 'stat'
+        ? t('Mod ausente no catálogo do Trade. Confira a seleção.', 'Mod missing from the trade index. Check the selection.')
+        : t('Ajuste o filtro para gerar o link.', 'Adjust the filter to generate a link.')));
+    }
+    const { preset } = state;
+    const { type, query } = choices.find(c => c.type === state.tradeBase) || choices[0];
+    const all = state.levelOnly ? t('Qualquer item', 'Any item') : preset.screen && tab === 'jewels'
+      ? t('Todas as joias', 'All jewels') : baseName(preset);
+    const league = select(tradeIndex.leagues.map(l => [l,l]), tradeLeague, v => { tradeLeague = v; update(); });
+    const base = choices.length > 1 ? select(choices.map(c => [c.type, c.type || all]), type,
+      v => { state.tradeBase = v; update(); }) : h('strong', {}, type || all);
+    const note = info('');
+    if (state.levelOnly) note.textContent = t('Apenas nível. A busca inclui itens fora das Baryas.', 'Level only. Other item types are included.');
+    else if (!type && preset.screen && tab === 'jewels') note.textContent =
+      t('A busca geral pode incluir Time-Lost. Escolha uma base para restringir.', 'All jewels may include Time-Lost. Pick a base to narrow the search.');
+    else if (type && !state.base && choices[0].type) note.textContent =
+      t('O Trade busca uma base por vez. Escolha a que deseja acima.', 'Trade searches one base at a time. Pick one above.');
+    if (state.mods.some(m => m.enabled && m.id === 'rooms' && m.value > 1)) {
+      note.textContent += ' ' + t('Confira o número de salas no anúncio.', 'Check the room count on the listing.');
+    }
+    const open = h('a', { class: 'button primary', target: '_blank', rel: 'noopener noreferrer',
+      'aria-disabled': 'true' }, t('Abrir no Trade ↗', 'Open on Trade ↗'));
+    const fallback = h('input', { readOnly: true, hidden: true, 'aria-label': 'Trade URL' });
+    const copy = button(t('Copiar link', 'Copy link'), async () => {
+      try {
+        await navigator.clipboard.writeText(open.href);
+        copy.textContent = t('Copiado ✓', 'Copied ✓');
+      } catch {
+        fallback.value = open.href;
+        fallback.hidden = false;
+        fallback.select();
+        copy.textContent = t('Use Ctrl+C', 'Press Ctrl+C');
+      }
+    }, 'ghost');
+    copy.disabled = true;
+    fill(node, h('div', { class: 'between' }, h('h2', {}, 'Trade · Instant Buyout'), copy),
+      h('div', { class: 'trade-row' }, field(t('Liga', 'League'), league), field(t('Base no Trade', 'Trade base'), base), open),
+      note, fallback);
+    tradeUrl(tradeLeague, query).then(url => {
+      if (id !== revision) return;
+      open.href = url;
+      open.removeAttribute('aria-disabled');
+      copy.disabled = false;
+    }).catch(() => {
+      if (id === revision) note.textContent = t('Falha ao gerar o link localmente.', 'Could not generate a local link.');
+    });
+  }
+  return { node, update };
+}
+
 function editor(state) {
   const { preset, mods } = state;
+  const trade = tradePanel(state);
   const title = h('h2');
   const output = h('textarea', { readOnly: true, rows: 2, 'aria-label': 'Regex', spellcheck: false,
     onclick: e => e.target.select() });
   const message = h('span', { 'aria-live': 'polite' });
   const results = h('div', { class: 'results', 'aria-live': 'polite' });
+  let filter;
+  const testItem = () => filter ? check(results, filter, state) : fill(results);
   const copyLabel = t('Copiar regex', 'Copy regex');
   const copy = button(copyLabel, async () => {
     try {
@@ -181,24 +274,24 @@ function editor(state) {
   }, 'primary');
   function update() {
     copy.textContent = copyLabel;
+    trade.update();
     const changed = mods.some(m => !m.enabled || !Object.hasOwn(preset.values, m.id));
     if (tab === 'barya') {
       const { field, low, high } = state;
       title.textContent = field + (Number.isFinite(low + high) ? ' ' + low + (low === high ? '' : '–' + high) : '');
     } else title.textContent = changed && !preset.screen ? t('Filtro personalizado', 'Custom filter') : preset[lang];
     try {
-      const filter = compile(state);
+      filter = compile(state);
       output.value = filter.query;
       output.rows = Math.max(2, Math.ceil(filter.query.length / 68));
       copy.disabled = false;
       message.className = '';
       message.textContent = filter.query.length + ' / ' + LIMIT;
-      check(results, filter, state);
     } catch (err) {
       if (!(err instanceof RangeError)) throw err;
+      filter = null;
       output.value = '';
       copy.disabled = true;
-      fill(results);
       message.className = 'warn';
       message.textContent = ({
         empty: t('Marque ao menos um mod', 'Enable at least one mod'),
@@ -206,6 +299,7 @@ function editor(state) {
         length: t('Filtro longo demais', 'Filter too long'),
       })[err.message] || t('Confira os valores mínimos', 'Check the minimum values');
     }
+    testItem();
   }
   const bases = preset.bases.map(b => [b,b]);
   if (bases.length > 1) bases.unshift(['', baseName(preset)]);
@@ -226,7 +320,7 @@ function editor(state) {
         h('div', { class: 'between' }, h('h2', {}, t('Busca no baú', 'Stash search')), message),
         output, h('div', { class: 'between' }, h('p', {}, t('No baú em inglês, use ', 'In the English stash, press '),
           h('kbd', {}, 'Ctrl+F'), ' → ', h('kbd', {}, 'Ctrl+V')), copy)),
-      tester(results, update)));
+      trade.node, tester(results, testItem)));
   update();
   return content;
 }
@@ -247,3 +341,4 @@ function render() {
 }
 window.addEventListener('hashchange', () => { tab = getTab(); render(); });
 render();
+loadTrade();

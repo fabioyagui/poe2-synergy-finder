@@ -184,6 +184,15 @@ function integer(value, min, max) {
   return n;
 }
 
+export function sanctumFilter(m, requested) {
+  const n = Number(requested);
+  if (n < m.min || n > m.max || !Number.isInteger(n * (m.step === 1 ? 1 : 10))) {
+    throw new RangeError('Mínimo inválido para este modificador.');
+  }
+  if (m.min === m.max) return { id: m.stat };
+  return { id: m.stat, value: m.invert ? { max: -n } : { min: n } };
+}
+
 export function sekhemasQuery({ base, mods = {}, level, trials }) {
   const relic = RELIC_BASES.includes(base);
   if (!relic && !BARYA_BASES.includes(base)) throw new RangeError('Base desconhecida.');
@@ -194,12 +203,7 @@ export function sekhemasQuery({ base, mods = {}, level, trials }) {
     if (!m?.supported) throw new RangeError('Modificador incompatível com a base.');
     if (relic && sides.has(m.side)) throw new RangeError('Escolha até um prefixo e um sufixo.');
     sides.add(m.side);
-    const n = Number(requested);
-    if (n < m.min || n > m.max || !Number.isInteger(n * (m.step === 1 ? 1 : 10))) {
-      throw new RangeError('Mínimo inválido para este modificador.');
-    }
-    if (!relic || m.min === m.max) return { id: m.stat };
-    return { id: m.stat, value: m.invert ? { max: -n } : { min: n } };
+    return sanctumFilter(m, requested);
   });
   const query = { status: { option: 'securable' }, type: base, stats: [{ type: 'and', filters }] };
   if (relic) {

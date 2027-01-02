@@ -102,6 +102,14 @@ select:disabled { opacity: .55; cursor: default; }
 textarea { resize: vertical; display: block; margin: 9px 0; font: 14px/1.5 Consolas,monospace; -webkit-text-stroke: 0; }
 .search textarea { color: #fce2a7; font-size: 15px; min-height: 60px; field-sizing: content; }
 .search button { min-height: 43px; font: 19px var(--serif); padding-inline: 18px; }
+.trade { padding: 0 3px 14px; }
+.trade .between { margin-bottom: 5px; }
+.trade-row { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr) auto; gap: 12px; align-items: end; }
+.trade-row strong { display: flex; align-items: center; min-height: 39px; color: var(--text); font-weight: 400; }
+.trade-row a.button { display: grid; place-items: center; min-height: 41px; text-decoration: none; font: 19px var(--serif); }
+.trade-row a[aria-disabled] { filter: grayscale(1); pointer-events: none; opacity: .55; }
+.trade-info:not(:empty) { font-size: 15px; margin-top: 7px; }
+.trade input { width: 100%; margin-top: 8px; padding: 7px; }
 kbd { font: 14px Consolas,monospace; color: var(--text); }
 .tester { padding-top: 12px; background: url(../../art/ui/divider.webp) center top / 100% 6px no-repeat; }
 .tester textarea { margin-bottom: 0; }
@@ -124,6 +132,8 @@ footer { padding: 18px 5px 0; text-align: center; }
   .slot { grid-template-columns: 104px minmax(0,1fr) 78px; }
   .slot input[type="number"] { width: 78px; }
   .search .between { flex-wrap: wrap; }
+  .trade-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .trade-row a.button { grid-column: 1 / -1; }
 }
 @media (max-width: 790px) {
   .workbench { display: block; }
@@ -154,5 +164,8 @@ footer { padding: 18px 5px 0; text-align: center; }
   .search { padding: 10px; }
   .search button { width: 100%; }
   .search textarea { font-size: 13px; }
+  .trade-row { grid-template-columns: minmax(0,1fr); }
+  .trade-row strong { min-height: 24px; }
+  .trade h2 { font-size: 17px; }
   .inside { padding: 0 8px 12px; }
 }
