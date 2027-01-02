@@ -73,25 +73,20 @@ def manual(data):
     return dict(kind="rooms", options=options, manual=True)
 
 
-def accumulate(old, new):
+def accumulate(old, new, cursor=None):
     if new["kind"] == "rooms":
         return remember_map(old, new)
-    if new.get("paused") and old.get("kind") in ("shop", "rooms", "chests"):
+    if new["kind"] == "chests" or old.get("kind") == "chests" and new["kind"] == "hud":
+        from .sekhemas_chests import remember_chests
+        inventory = old if old.get("kind") == "chests" else {}
+        if inventory and "spends" not in inventory:
+            inventory = remember_chests({}, inventory)
+        return remember_chests(inventory, new, cursor)
+    if new.get("paused") and old.get("kind") in ("shop", "rooms"):
         if new["kind"] == "hud":
             new = dict(old, paused=True, hud={**old.get("hud", {}), **new.get("hud", {})})
-            if old["kind"] == "chests":
-                new["chests"] = [dict(r, visible=False, pos=None, rect=None) for r in old["chests"]]
             if old["kind"] == "rooms":
                 new["cards"] = [[.34, .16, .32, .45]]
-        elif old.get("kind") == new["kind"] == "chests":
-            # A name hidden by the pause menu remains in the list, without
-            # a marker. Revalidate positions on the first unpaused frame.
-            current = list(new["chests"])
-            for r in old["chests"]:
-                if not any(c["name"] == r["name"] and (not r.get("pos") or
-                           all(abs(a-b) < .02 for a, b in zip(c["pos"], r["pos"]))) for c in current if c.get("pos")):
-                    current.append(dict(r, visible=False, pos=None, rect=None))
-            new = dict(new, chests=current)
     if (old.get("kind") == new["kind"] == "shop" and not old.get("partial") and
             not new.get("partial") and new.get("water") is not None and old.get("water") == new["water"]):
         # Only stitch overlapping pages in the same unchanged shop. A purchase
@@ -131,11 +126,19 @@ def evaluate(state, reading, run=None):
         result.update({k: reading.get(k) for k in ("cards", "step", "center", "cursor", "pinned", "future", "origin", "edges")})
     if reading.get("kind") == "hud":
         result["previousPlan"] = reading.get("previousPlan", [])
+    if reading.get("kind") == "pledge":
+        from .sekhemas_pledge import advise
+        result.update(advise({**state, "water": water}, reading))
     if reading.get("kind") == "chests":
-        from .sekhemas_chests import rank_chests
-        counts = {**(run or {}).get("hud", {}), **reading.get("hud", {})}
-        result["chests"] = rank_chests(reading["chests"], counts, result["lang"])
+        result.update(chest_view(reading, run, result["lang"]))
     return result
+
+
+def chest_view(room, run, lang):
+    from .sekhemas_chests import rank_chests
+    counts = {**(run or {}).get("hud", {}), **room.get("hud", {})}
+    return dict(chests=rank_chests(room["chests"], counts, lang),
+                chestUncertain=sorted({key for key, _ in room.get("spends", [])}))
 
 
 def decode(data):
@@ -190,8 +193,15 @@ class Guide:
             state = effective(self.state, run)
             if live and state["overlayLang"]:
                 state["lang"] = state["overlayLang"]
-            return {**info, "state": self.state, "run": run, "diaryError": self.diary_error,
-                    **evaluate(state, self.reading, run)}
+            view = evaluate(state, self.reading, run)
+            if not live and self.trial().chest_list:
+                if view["kind"] == "chests":
+                    if self.source == "game" and not visible:
+                        view["chests"] = [dict(r, visible=False, pos=None, rect=None) for r in view["chests"]]
+                    view["chestList"] = {key: view[key] for key in ("chests", "chestUncertain")}
+                else:
+                    view["chestList"] = chest_view(self.trial().chest_list, run, state["lang"])
+            return {**info, "state": self.state, "run": run, "diaryError": self.diary_error, **view}
 
     def trial(self):
         if self.client not in self.trials:
@@ -202,11 +212,42 @@ class Guide:
 
     def clear(self):
         self.boards.clear()
+        self.forget_chests()
         self.resume_map = False
         self.resume_water = None
         self.version += 1
         self.reading, self.rect, self.source = {}, None, ""
         self.status = "waiting" if self.turn else "off"
+
+    def forget_chests(self):
+        self.trial().chest_list = {}
+        if self.reading.get("kind") == "chests":
+            self.reading, self.rect = {}, None
+
+    def observe(self, last, reading, cursor=None):
+        """Keep a reward room per client, independently of OCR misses and menus."""
+        trial = self.trial()
+        kind = reading["kind"]
+        floor = reading.get("hud", {}).get("floor")
+        if kind in ("altar", "rooms") or (floor and trial.hud.get("floor") not in (None, floor)):
+            trial.chest_list = {}
+        trial.observe(reading)
+        if kind == "chests" or trial.chest_list and kind == "hud":
+            scene = dict(reading, hud=dict(trial.hud))
+            trial.chest_list = accumulate(trial.chest_list, scene, cursor)
+            return trial.chest_list
+        if trial.chest_list:
+            # A merchant or another popup invalidates only screen coordinates.
+            trial.chest_list = accumulate(trial.chest_list, dict(kind="hud", hud=dict(trial.hud)))
+        return accumulate({} if last.get("kind") == "chests" else last, reading)
+
+    def record(self, reading, state, run, view):
+        if self.diary:
+            try:
+                self.diary.record(self.client, reading, state, run, view)
+                self.diary_error = False
+            except (OSError, sqlite3.Error, ValueError, TypeError):
+                self.diary_error = True
 
     def stop(self):
         with self.lock:
@@ -261,12 +302,28 @@ class Guide:
             elif op == "clearEffects":
                 self.trial().effects = dict(boons=[], afflictions=[], relicEffects=[])
                 self.version += 1
+            elif op in ("chest", "clearChests"):
+                trial = self.trial()
+                if request.get("trialId") != trial.id or not trial.chest_list:
+                    raise ValueError
+                if op == "clearChests":
+                    self.forget_chests()
+                else:
+                    from .sekhemas_chests import mark_chest
+                    mark_chest(trial.chest_list, request["id"], request["used"])
+                    if self.source == "game":
+                        run = trial.snapshot()
+                        state = effective(self.state, run)
+                        self.record(trial.chest_list, state, run, chest_view(trial.chest_list, run, state["lang"]))
+                self.version += 1
             elif op in ("config", "start"):
                 config = settings(request["state"])
                 resume = op == "start" and not self.turn and request.get("resumeMap") is True
                 water = _number(request.get("resumeWater")) if resume else None
                 if config["floor"] != self.state["floor"] and self.reading.get("kind") == "rooms":
                     self.clear()
+                if config["floor"] != self.state["floor"]:
+                    self.forget_chests()
                 self.state = config
                 if op == "start":
                     starting = not self.turn
@@ -294,8 +351,7 @@ class Guide:
             if not reading:
                 return "unknown"
             self.client = None
-            self.trial().observe(reading)
-            self.reading = accumulate(self.reading if self.source == "image" else {}, reading)
+            self.reading = self.observe(self.reading if self.source == "image" else {}, reading)
             run = self.trial().snapshot()
             remember_plan(self.reading, evaluate(effective(self.state, run), self.reading, run))
             self.source, self.status = "image", "off"
@@ -308,6 +364,7 @@ class Guide:
         from .sekhemas_shop import shop_signature
         from .sekhemas_chests import is_paused
         from .sekhemas_altar import altar_signature
+        from .sekhemas_pledge_read import pledge_signature
         from .sekhemas_windows import foreground, capture, ocr
         previous = last_game = None
         seen, checked, revision = 0, 0, -1
@@ -335,6 +392,8 @@ class Guide:
                 frame = capture(hwnd)
                 thumb = shop_signature(frame)
                 shop = thumb is not None
+                if thumb is None and self.reading.get("kind") == "pledge":
+                    thumb = pledge_signature(frame)
                 if not shop and self.reading.get("kind") == "altar":
                     thumb = altar_signature(frame)
                 if thumb is None:
@@ -349,11 +408,12 @@ class Guide:
                         if self.rect:
                             seen = now
                         continue
-                # Never keep a previous purchase visible while a changed shop is being processed.
+                # Hide old advice before decoding another set of costs.
                 with self.lock:
                     if token != self.turn:
                         return
-                    if self.reading.get("kind") == "shop" and not unchanged:
+                    if not unchanged and (self.reading.get("kind") == "shop" or
+                                          self.reading.get("kind") == "pledge" and previous is not None):
                         self.rect = None
                 reading = inspect(frame, ocr, cursor)
                 if (same and self.reading.get("kind") in ("rooms", "shop", "chests")
@@ -369,11 +429,20 @@ class Guide:
                     if self.client != hwnd:
                         self.client = hwnd
                         self.reading, self.source = {}, ""
-                    if not reading:
+                    if (not reading and same and self.reading.get("kind") == "chests"
+                            and now-seen < 2):
+                        # Bridge short OCR gaps without leaving an old marker
+                        # on the world or extending the timeout on a still image.
+                        self.reading = self.observe({}, {"kind": "hud"})
+                        thumb = None
+                    elif not reading:
                         self.rect, self.status = None, "waiting"
                     else:
                         last = self.reading if same and (now-seen < 12 or self.reading.get("kind") == "rooms") else {}
                         kind = reading["kind"]
+                        if kind == "pledge":
+                            # Compare the same cells from the first pass. Retry a partial read.
+                            thumb = None if reading.get("partial") else pledge_signature(frame)
                         floor = reading.get("hud", {}).get("floor", self.trial().hud.get("floor"))
                         if kind == "altar" or (self.trial().hud.get("floor") and floor != self.trial().hud.get("floor")):
                             self.boards.pop(hwnd, None)
@@ -401,20 +470,14 @@ class Guide:
                                              and abs(hover[1]-y) < .35*reading.get("step", .107)
                                              for x, y in reading.get("nodes", [])):
                                 reading["cards"] = [[hover[0]-.135, hover[1]-.25, .27, .205]]
-                        self.trial().observe(reading)
-                        self.reading = accumulate(last, reading)
+                        self.reading = self.observe(last, reading, cursor)
                         run = self.trial().snapshot()
                         state = effective(self.state, run)
                         view = evaluate(state, self.reading, run)
                         if kind == "rooms":
                             remember_plan(self.reading, view)
                             self.boards[hwnd] = self.reading
-                        if self.diary:
-                            try:
-                                self.diary.record(hwnd, self.reading, state, run, view)
-                                self.diary_error = False
-                            except (OSError, sqlite3.Error, ValueError, TypeError):
-                                self.diary_error = True
+                        self.record(self.reading, state, run, view)
                         self.source, self.status, self.rect = "game", "reading", rect
                         seen = time.monotonic()
                 previous, last_game, checked, revision = thumb, (hwnd, rect), time.monotonic(), version
@@ -464,6 +527,8 @@ def handle(handler):
                     if request.get("action") == "new":
                         guide.diary.new(guide.client)
                         guide.boards.clear()
+                        guide.forget_chests()
+                        guide.version += 1
                     return handler.answer(dict(ok=True, runs=guide.diary.list_runs()))
             guide.action(request, handler.server.server_address[1])
         result = guide.snapshot()

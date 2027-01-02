@@ -14,16 +14,42 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS runs (
     events TEXT NOT NULL)"""
 _ROOM = ("index", "room", "reward", "affliction", "reason", "visible", "exits")
 _OFFER = ("index", "name", "amount", "price", "reason", "buy", "visible")
-_CACHE = ("name", "key", "rank", "reason", "open")
+_CACHE = ("name", "key", "rank", "reason", "open", "used", "pending")
 
 
-def _rows(rows, fields):
+def _pledge(reading, view):
+    # Keep canonical game phrases and advice only. Never persist the panel,
+    # raw OCR, or a selection based on which offers later disappear.
+    offers = []
+    for row in view.get("offers", reading.get("offers", [])):
+        index = row.get("index")
+        if type(index) is not int or index < 0:
+            continue
+        offer = {"index": index}
+        for field in ("gain", "cost", "reason"):
+            value = row.get(field)
+            offer[field] = value[:240 if field == "reason" else 100] if isinstance(value, str) else ""
+        action = row.get("action")
+        offer["action"] = action if action in ("take", "consider", "skip") else "check"
+        offers.append(offer)
+    offers.sort(key=lambda r: r["index"])
+    complete = bool(view.get("complete") is True and not view.get("partial") and offers and all(
+        r["index"] == i and r["gain"] and r["cost"] for i, r in enumerate(offers)))
+    pick = view.get("pick")
+    if not complete or type(pick) is not int or not 0 <= pick < len(offers):
+        pick = None
+    hint = view.get("hint")
+    return dict(offers=offers, pick=pick, complete=complete,
+                hint=hint[:300] if complete and isinstance(hint, str) else "")
+
+
+def _rows(rows, fields, *, positions=True):
     # Avoid persisting the raw capture, OCR transcripts, window or trial IDs.
     result = []
     for row in rows:
         item = {k: row[k] for k in fields if k in row and type(row[k]) in (str, int, bool, type(None))}
         pos = row.get("pos")
-        if pos and len(pos) == 2 and all(0 <= x <= 1 for x in pos):
+        if positions and pos and len(pos) == 2 and all(0 <= x <= 1 for x in pos):
             item["pos"] = list(pos)
         result.append(item)
     return result
@@ -49,12 +75,20 @@ def _event(reading, run, view, floor):
                      preview=_rows(view.get("preview", reading.get("preview", [])), _ROOM),
                      previousRoutes=[],
                      route=_rows(view.get("route", []), _ROOM))
+    elif kind == "pledge":
+        event.update(_pledge(reading, view))
     elif kind == "shop":
         event.update(stock=_rows(view.get("stock", reading.get("stock", [])), _OFFER),
                      buy=[i for i in view.get("buy", []) if type(i) is int],
                      partial=bool(reading.get("partial") or view.get("partial")))
     elif kind == "chests":
-        event["chests"] = _rows(view.get("chests", reading.get("chests", [])), _CACHE)
+        rows = view.get("chests", reading.get("chests", []))
+        event["chests"] = _rows(rows, _CACHE, positions=False)
+        for item, row in zip(event["chests"], rows):
+            if type(row.get("id")) is int and row["id"] > 0:
+                item["id"] = row["id"]
+        uncertain = view.get("chestUncertain", reading.get("chestUncertain", []))
+        event["chestUncertain"] = [key for key in ("gold", "silver", "bronze") if key in uncertain]
     return event
 
 
@@ -165,12 +199,26 @@ def _observe(events, now, reading):
     if kind == "rooms":
         _observe_map(events, now, reading.get("origin"))
         return
+    if kind == "pledge" and not any(r["gain"] or r["cost"] for r in now["offers"]):
+        return
     if prev and prev["floor"] == now["floor"]:
         if kind == "hud":
             return
         if prev["kind"] == kind:
             if kind == "altar":
                 return
+            if kind == "pledge":
+                def sides(event):
+                    return [(r["index"], k, r[k]) for r in event["offers"] for k in ("gain", "cost") if r[k]]
+
+                # Never splice a gain from one capture with a cost from another.
+                # A partial view can improve, but cannot replace a complete one.
+                before, after = sides(prev), sides(now)
+                if not now["complete"] and (prev["complete"] or len(after) <= len(before)):
+                    return
+                if not prev["complete"] or before == after:
+                    events[-1] = dict(now, at=prev["at"])
+                    return
             if kind == "shop":
                 if not _complete(now):
                     return
@@ -190,9 +238,21 @@ def _observe(events, now, reading):
                 if purchase:
                     events[-1] = dict(prev, purchase=purchase)
             if kind == "chests":
-                def visible(event):
-                    return Counter((r["name"], r.get("open")) for r in event["chests"])
-                if visible(prev) == visible(now):
+                # Never infer opening from a label leaving the camera. Stable
+                # ids distinguish two identical caches without screen geometry.
+                def contents(event):
+                    return Counter((r.get("id"), r["name"], r.get("key"), r.get("open"), r.get("used"), r.get("pending"))
+                                   for r in event["chests"])
+                if (contents(prev) == contents(now) and
+                        prev.get("chestUncertain", []) == now["chestUncertain"]):
+                    return
+                # The tracked list grows as the player explores a room.
+                # Update that list in place, including corrections to 'used'.
+                def identities(event):
+                    return {(r.get("id"), r["name"]) for r in event["chests"]}
+                if (prev["chests"] and all("id" in r for r in prev["chests"]) and
+                        identities(prev) <= identities(now)):
+                    events[-1] = dict(now, at=prev["at"])
                     return
     events.append(now)
 
@@ -233,22 +293,29 @@ class Diary:
             runs = self.list_runs(1)
             if not runs or not runs[0]["events"] or not 0 <= time.time()-runs[0]["updated"] < 1800:
                 return None
-            entry = runs[0]["events"][-1]
+            events = runs[0]["events"]
+            entry = next((e for e in reversed(events) if e["kind"] != "pledge"), None)
+            if not entry or entry["floor"] != events[-1]["floor"] or not 0 <= time.time()-entry["at"] < 1800:
+                return None
             # Water can be absent in combat. Use the pre-restart observation
             # only for matching the diary, never as a new HUD reading.
             water = hud.get("water")
             if water is None:
                 water = previous_water
-            if (entry["kind"] != "rooms" or entry.get("confirmed") is None or
-                    entry.get("column") is None or entry.get("center") is None or
+            if (entry["kind"] != "rooms" or type(entry.get("column")) is not int or
                     (hud.get("floor") and entry.get("floor") != hud["floor"]) or
-                    entry.get("water") != water or entry["honour"] != hud["current"] or
+                    type(water) is not int or entry.get("water") != water or entry["honour"] != hud["current"] or
                     entry["maximum"] != hud["maximum"]):
                 return None
-            rows = [r for r in entry["rooms"] if r.get("pos")]
-            if len(rows) != len(entry["rooms"]) or not _path(entry):
+            if entry.get("confirmed") is None:
+                # A concealed fork still belongs to the same run. Continue
+                # the diary without recovering even a single unverified node.
+                self._sessions[client] = runs[0]["id"], events, entry["floor"]
                 return None
-            self._sessions[client] = runs[0]["id"], runs[0]["events"], None
+            rows = [r for r in entry["rooms"] if r.get("pos")]
+            if entry.get("center") is None or len(rows) != len(entry["rooms"]) or not _path(entry):
+                return None
+            self._sessions[client] = runs[0]["id"], events, entry["floor"]
             # Restore text only. The next live board must supply all exits
             # and links before a direction can be drawn on the parchment.
             return dict(kind="rooms", column=entry["column"], center=entry["center"],
@@ -257,7 +324,7 @@ class Diary:
 
     def record(self, client, reading, state, run, view):
         if type(client) is not int or client <= 0 or reading.get("kind") not in (
-                "hud", "rooms", "shop", "chests", "altar"):
+                "hud", "rooms", "shop", "chests", "altar", "pledge"):
             return
         if reading.get("manual") or any(source.get("source") in ("image", "manual") for source in (reading, view)):
             return

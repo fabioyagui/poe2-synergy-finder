@@ -79,6 +79,66 @@ class Decision(unittest.TestCase):
         self.assertEqual(partial["confirmed"], 0)
         self.assertFalse(evaluate({},frame([option(a,affliction="?"), option(b)]))["complete"])
 
+    def test_type_only_avoids_gauntlet_without_confirming_details(self):
+        gauntlet = dict(option(a, "Gauntlet Trial", "", "?"), typeOnly=True)
+        ritual = dict(option(b, "Ritual Trial", "", "?"), typeOnly=True)
+        for lang, uncertain in (("pt", "incerto"), ("en", "unknown")):
+            for known in ([gauntlet], [gauntlet, ritual], [ritual]):
+                result = evaluate(dict(lang=lang), frame(known))
+                self.assertEqual(result["target"], b)
+                self.assertEqual(result["action"], "avoid")
+                self.assertIn(uncertain if len(known) == 1 and known[0] == gauntlet else "Ritual", result["hint"])
+                self.assertFalse(result["complete"])
+                self.assertIsNone(result["confirmed"])
+                self.assertFalse(result["warning"])
+        self.assertFalse(evaluate(dict(avoidGauntlet=False), frame([gauntlet, ritual]))["action"])
+        self.assertFalse(evaluate({}, frame([option(a, "Gauntlet Trial")]))["action"])
+        self.assertFalse(evaluate({}, frame([gauntlet], nodes=[a], cards=[[.4,.3,.2,.2]]))["action"])
+        current = accumulate({}, frame([option(a), option(b, "Ritual Trial")]))
+        current = accumulate(current, frame([ritual]))
+        self.assertTrue(evaluate({}, current)["complete"])
+
+    def test_hide_types_respects_position_and_never_infers_a_type(self):
+        for smoke in ("Red Smoke", "Veiled Sight"):
+            state = dict(afflictions=[smoke])
+            for prior in ([], [option(c)]):
+                result = evaluate(state, frame(previousPlan=prior, edges=[[a,c],[b,c],[b,d]]))
+                self.assertEqual(result["action"], "any")
+                self.assertIn("qualquer", result["hint"])
+                self.assertIsNone(result["target"])
+            result = evaluate(state, frame(lastPlan=[option(b)], previousPlan=[option(a)]))
+            self.assertEqual((result["action"], result["target"]), ("saved", b))
+            result = evaluate(state, frame(previousPlan=[option(a, "Gauntlet Trial")]))
+            self.assertEqual((result["action"], result["target"]), ("avoid", b))
+            self.assertIn("incerto", result["hint"])
+        hidden = dict(option(a, "Unknown Trial"), hiddenRoom=True)
+        result = evaluate({}, frame([hidden, dict(hidden, pos=b)]))
+        self.assertEqual(result["action"], "any")
+        self.assertFalse(result["complete"])
+        self.assertIn("tipo oculto", result["warning"])
+        self.assertFalse(result["vision"]["names"])
+        self.assertFalse(evaluate({}, frame())["action"])
+
+    def test_partial_vision_gives_a_known_alternative_priority_over_lookahead(self):
+        gauntlet = option(a, "Gauntlet Trial", "Honour Tabana")
+        chalice = option(b, "Chalice Trial", "Bronze Key")
+        urgent = dict(goal="safe", honour=10)
+        board = frame([gauntlet, chalice], edges=[[a,c], [b,d]],
+                      preview=[option(c, reward="Merchant"), option(d, reward="Bronze Key")])
+        self.assertEqual(evaluate(urgent, board)["confirmed"], 0)
+        limited = dict(urgent, afflictions=["Purple Smoke"])
+        actual = evaluate(limited, board)
+        self.assertEqual(actual["confirmed"], 1)
+        self.assertEqual(actual["route"][0]["pos"], d)
+        self.assertNotIn("cura urgente", actual["rooms"][1]["reason"])
+        self.assertEqual(evaluate(dict(limited, avoidGauntlet=False), board)["confirmed"], 0)
+        fork = frame([chalice], [b], edges=[[b,c], [b,d]],
+                     preview=[dict(gauntlet, pos=c), dict(chalice, pos=d)])
+        self.assertEqual(evaluate(limited, fork)["route"][0]["pos"], d)
+        uncertain = evaluate(dict(afflictions=["Golden Smoke"]), frame([gauntlet]))
+        self.assertEqual((uncertain["action"], uncertain["target"]), ("avoid", b))
+        self.assertIsNone(uncertain["confirmed"])
+
     def test_hidden_and_stable_centers(self):
         reading = accumulate({}, frame())
         reading = accumulate(reading, frame([option(a, "Gauntlet Trial")]))

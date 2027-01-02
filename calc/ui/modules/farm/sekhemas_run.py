@@ -19,6 +19,7 @@ class Trial:
     def __init__(self):
         self.id = uuid4().hex
         self.hud, self.times = {}, {}
+        self.chest_list = {}
         self.cells, self.relics = set(), []
         self.previous = None
         self.seen = self.empty = False

@@ -72,6 +72,32 @@ class DiaryCheck(unittest.TestCase):
         self.assertNotIn("water", hud)
         self.assertNotIn("water", board)
 
+    def test_resume_incomplete_map_keeps_only_session_on_strict_match(self):
+        self.record("rooms", column=2, floor=4, water=413, options=[dict(room="Gauntlet Trial")])
+        hud = dict(current=1400, maximum=2100)
+        diary = Diary(self.path)
+        self.assertIsNone(diary.resume_map(10, hud, 413))
+        diary.record(10, dict(kind="rooms", column=3, hud=hud), dict(floor=1), {}, {})
+        run, = diary.list_runs()
+        self.assertEqual([e["floor"] for e in run["events"]], [4, 4])
+        self.assertTrue(all(e["confirmed"] is None and e["chosen"] is None and not e["route"]
+                            for e in run["events"]))
+        # A missing water value on both sides is never evidence of a match.
+        another = Diary(self.path)
+        self.assertIsNone(another.resume_map(10, hud))
+        another.record(10, dict(kind="rooms", column=4), dict(floor=1), {}, {})
+        self.assertEqual(len(another.list_runs()), 2)
+
+    def test_incomplete_map_mismatch_never_resumes_diary(self):
+        self.record("rooms", column=1, floor=4, water=0)
+        hud = dict(current=1400, maximum=2100, water=0, floor=4)
+        for key in hud:
+            diary = Diary(self.path)
+            self.assertIsNone(diary.resume_map(10, dict(hud, **{key:1})))
+            self.assertFalse(diary._sessions)
+        self.assertIsNone(diary.resume_map(10, hud))
+        self.assertEqual(diary._sessions[10][-1], 4)
+
     def test_repeat_hud_floor_and_altar(self):
         self.record("hud", floor=None)
         self.assertEqual(self.diary.list_runs(), [])
@@ -172,6 +198,58 @@ class DiaryCheck(unittest.TestCase):
         self.assertEqual(second["column"], 0)
         self.assertIsNone(second["chosen"])
 
+    def test_pledge_only_records_offers_and_advice(self):
+        a = dict(index=0, gain="Restore 579 of your Honour", cost="Remove Diverted River",
+                 reason="Low Honour", action="take", ocr="private-text", pos=[.1,.3])
+        b = dict(index=1, gain="Gain Adrenaline Vial", cost="Gain Hungry Fangs", action="skip")
+        full = dict(offers=[a, b], pick=0, complete=True, hint="Consider the first pledge",
+                    accepted=True, panel=[0,0,.4,.8], player="secret-player")
+        self.record("pledge", view=full, source="image")
+        self.record("pledge", view=full, manual=True)
+        self.record("pledge", view=dict(offers=[dict(index=0, gain="", cost="")]))
+        self.assertFalse(self.path.exists())
+        self.record("pledge", view=dict(full, offers=[dict(a, cost=""), b]))
+        partial, = self.events()
+        self.assertFalse(partial["complete"])
+        self.assertIsNone(partial["pick"])
+        self.assertFalse(partial["hint"])
+        for state in (full, dict(full, offers=[b, a]), dict(full, complete=False), full):
+            self.record("pledge", view=state)
+        event, = self.events()
+        self.assertEqual(event["at"], partial["at"])
+        self.assertEqual(event["pick"], 0)
+        self.assertTrue(event["complete"])
+        self.assertEqual(event["offers"][0]["reason"], a["reason"])
+        self.assertEqual(event["offers"][1]["cost"], b["cost"])
+        self.assertIsNone(event["chosen"])
+        self.assertIsNone(event["purchase"])
+        self.assertNotIn("accepted", event)
+        self.assertNotIn("panel", event)
+        self.assertNotIn("pos", event["offers"][0])
+        for secret in (b"private-text", b"secret-player", b"48221737", b"private-trial"):
+            self.assertNotIn(secret, self.path.read_bytes())
+        self.record("pledge", view=dict(full, offers=[dict(a, cost="Lose a random Minor Boon"), b]))
+        self.assertEqual(len(self.events()), 2)
+
+    def test_pledge_preserves_route_and_floor(self):
+        a = dict(index=0, room="Chalice Trial", reward="Pledge to Kochai", pos=[.32, .33])
+        b = dict(room="Ritual Trial", pos=[.43, .31])
+        self.record("rooms", column=1, center=.5, water=0, view=dict(rooms=[a], confirmed=0, route=[b]))
+        offers = [dict(index=0, gain="Remove Rapid Quicksand", cost="Gain a random Minor Affliction")]
+        self.record("pledge", offers=offers, floor=None)
+        self.assertEqual(self.events()[1]["floor"], 2)
+        diary = Diary(self.path)
+        hud = dict(current=1400, maximum=2100, water=0)
+        self.assertIsNone(diary.resume_map(10, dict(hud, floor=4)))
+        self.assertEqual(diary.resume_map(10, hud)["lastPlan"], [a, b])
+        diary.record(10, dict(kind="pledge", offers=offers), dict(floor=1), {}, {})
+        diary.record(10, dict(kind="rooms", column=2, origin=a["pos"], options=[b]), dict(floor=1), {}, {})
+        events = diary.list_runs()[0]["events"]
+        self.assertEqual([e["kind"] for e in events], ["rooms", "pledge", "rooms"])
+        self.assertEqual(events[0]["chosen"], a)
+        self.assertEqual(events[0]["route"], [b])
+        self.assertEqual(events[-1]["floor"], 2)
+
     def test_shop_partial_and_exact_delta(self):
         a = dict(index=0, name="Hare Foot", price=165, pos=[.2, .3])
         b = dict(index=1, name="Enchanted Urn", price=235)
@@ -207,6 +285,31 @@ class DiaryCheck(unittest.TestCase):
         self.record("chests", view=dict(chests=[b, dict(a, pos=[.2, .7])]))
         self.record("chests", chests=[b])
         self.assertEqual([len(e["chests"]) for e in self.events()], [2, 1])
+
+    def test_tracked_chests_ignore_camera_and_preserve_corrections(self):
+        first = dict(id=7, name="Silver Royal Cache", rank=1, key="silver", open=True, used=False)
+        second = dict(first, id=8, rank=2, open=False)
+        self.record("chests", view=dict(chests=[first]))
+        self.record("chests", view=dict(chests=[first, second]))
+        for i in range(8):
+            self.record("chests", view=dict(chests=[second, dict(first, pos=[.25, .1*i],
+                visible=i % 2 == 0, rect=[.2,.4,.3,.1])]))
+        event, = self.events()
+        self.assertEqual(event["chests"], [first, second])
+        self.record("chests", view=dict(chests=[first, dict(second, pending=True)], chestUncertain=["silver", "private-id"]))
+        event, = self.events()
+        self.assertEqual(event["chestUncertain"], ["silver"])
+        self.assertTrue(event["chests"][1]["pending"])
+        self.record("chests", view=dict(chests=[dict(first, open=False), dict(second, used=True)]))
+        event, = self.events()
+        self.assertEqual([r["id"] for r in event["chests"] if r["used"]], [8])
+        self.assertEqual(event["chestUncertain"], [])
+        self.record("chests", view=dict(chests=[first, second]))
+        event, = self.events()
+        self.assertFalse(any(r["used"] for r in event["chests"]))
+        self.record("chests", floor=3, view=dict(chests=[first, second]))
+        self.assertEqual([e["floor"] for e in self.events()], [2,3])
+        self.assertNotIn(b"private-id", self.path.read_bytes())
 
     def test_live_observations_with_evaluated_views(self):
         from .sekhemas import accumulate, evaluate, settings

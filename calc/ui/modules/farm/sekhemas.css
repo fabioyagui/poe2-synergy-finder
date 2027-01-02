@@ -47,6 +47,11 @@
 .sk-reward,.sk-bad { margin-left:14px; font-size:16px; display:inline-block; color:#f0c376 }
 .sk-bad,.sk-frame .sk-warning,.sk-frame .sk-error { color:#ffae89 }
 .sk-offer { grid-template-columns:minmax(0,1fr); font-variant-numeric:tabular-nums }
+.sk-pledge { grid-template-columns:32px repeat(2,minmax(0,1fr)); gap:5px 14px; overflow-wrap:anywhere }
+.sk-pledge > div { align-self:start }
+.sk-pledge > div span { color:#dfb5f6; font-size:18px }
+.sk-pledge p { grid-column:2/-1; margin:0 }
+.sk-pledge.good p b { color:var(--sk-mint) }
 .sk-frame .sk-water { margin:0; padding:10px 20px; color:#a8daef; background:#122029 }
 .sk-others summary { padding:12px 20px; border-top:1px solid #42351f; color:#ebc57f; cursor:pointer }
 .sk-frame .sk-warning,.sk-frame .sk-error,.sk-frame .sk-foot { margin:0; padding:12px 20px; border-top:1px solid #42351f }
@@ -56,6 +61,13 @@
 .sk-future li { margin-top:3px; padding-left:4px }
 .sk-future li::marker { color:var(--sk-dim); font-variant-numeric:tabular-nums }
 .sk-chests { padding:0 20px; border-top:1px solid var(--sk-rule); font-size:15px }
+.sk-cache-list { max-height:51vh; overflow-y:auto; scrollbar-gutter:stable }
+.sk-cache { padding-block:10px; overflow-wrap:anywhere }
+.sk-cache small b { color:#ffae89 }
+.sk-cache.used strong { color:var(--sk-dim) }
+.sk-cache.used .sk-index { color:var(--sk-mint); border-color:#699c80 }
+.sk-caches button { font-size:14px; min-height:34px }
+.sk-caches[inert] { opacity:.7 }
 .sk-chests summary { padding:13px 0; cursor:pointer; color:#ebc57f; font-size:16px }
 .sk-counts { display:inline-flex; flex-wrap:wrap; margin-left:15px; font-size:14px; font-variant-numeric:tabular-nums }
 .sk-chests strong { display:block; margin-top:6px; color:#f0cf8c }
@@ -126,6 +138,10 @@
  .sk-strip > div { padding:12px }
 }
 @media (max-width:650px) {
+ .sk-cache { grid-template-columns:32px minmax(0,1fr) }
+ .sk-cache button { grid-column:2; justify-self:start }
+ .sk-pledge { grid-template-columns:32px minmax(0,1fr) }
+ .sk-pledge > div { grid-column:2 }
  .sk-diary,.sk-chests { padding:0 14px }
  .sk-counts { display:flex; margin-left:0; margin-top:4px }
  .sk-event { grid-template-columns:minmax(0,1fr); gap:5px }

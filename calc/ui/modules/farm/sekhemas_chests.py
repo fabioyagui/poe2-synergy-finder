@@ -1,6 +1,8 @@
 """English reward plaques. Priorities are a farming preference, not market quotes."""
 
 import re
+from collections import defaultdict
+from itertools import count
 
 import cv2
 import numpy as np
@@ -43,10 +45,10 @@ def _labels():
 
 
 _LABELS = _labels()
+_CHEST_IDS = count(1)
 
 
-def rank_chests(chests, hud, lang="pt"):
-    """Return a fresh priority list. Each open=True consumes one available key."""
+def _unique(chests):
     items = []
     for chest in chests:
         label = _LABELS.get(_clean(chest.get("name", "")))
@@ -60,6 +62,12 @@ def rank_chests(chests, hud, lang="pt"):
                          for other, row in items):
                 continue
             items.append((label, chest))
+    return items
+
+
+def rank_chests(chests, hud, lang="pt"):
+    """Return a fresh priority list. Each open=True consumes one available key."""
+    items = _unique(chests)
     # One cache can also appear before the boss. Several visible caches or a
     # Spectrum cache identify the final reward room on a four-floor run.
     finished = (hud.get("afterZarokh") is True or any(label[2] == 0 for label, _ in items)
@@ -73,7 +81,11 @@ def rank_chests(chests, hud, lang="pt"):
         reason = en if english else pt
         if quality < 2:
             reason += " · " + _QUALITY[quality]
-        if type(count) is not int or count < 0:
+        if chest.get("used"):
+            note = "Already opened" if english else "Já aberto"
+        elif chest.get("pending"):
+            note = "Check which cache was opened" if english else "Confira qual foi aberto"
+        elif type(count) is not int or count < 0:
             note = "Key count unknown" if english else "Saldo de chaves desconhecido"
         elif count == 0:
             note = "Missing key" if english else "Falta a chave"
@@ -89,8 +101,93 @@ def rank_chests(chests, hud, lang="pt"):
         if note:
             reason += " · " + note
         rows.append(dict(chest, name=name, key=key, reason=reason, open=not note))
-    rows.sort(key=lambda row: not row["open"])
+    rows.sort(key=lambda row: (not row["open"], bool(row.get("used"))))
     return [dict(row, rank=i) for i, row in enumerate(rows, 1)]
+
+
+def _resolve(rows, spends):
+    """One missing key is evidence of a spend, not proof we followed the advice."""
+    by_id = {r["id"]: r for r in rows}
+    pending = []
+    for key, candidates in spends:
+        ids = [i for i in candidates if i in by_id and not by_id[i]["used"]]
+        missing = [i for i in ids if not by_id[i]["visible"]]
+        # A label can linger during the opening animation. Wait for it to
+        # disappear instead of assigning the key to another visible cache.
+        if len(missing) == 1:
+            by_id[missing[0]]["used"] = True
+        elif ids:
+            pending.append((key, missing or ids))
+    possible = {i for _, ids in pending for i in ids}
+    for row in rows:
+        row["pending"] = not row["used"] and row["id"] in possible
+    return pending
+
+
+def mark_chest(room, ident, used):
+    if type(ident) is not int or type(used) is not bool:
+        raise ValueError
+    row = next((r for r in room.get("chests", []) if r["id"] == ident), None)
+    if row is None:
+        raise ValueError
+    row["used"] = used
+    spends = list(room["spends"])
+    if used:
+        for index, (key, ids) in enumerate(spends):
+            if key == row["key"] and ident in ids:
+                spends.pop(index)
+                break
+    room["spends"] = _resolve(room["chests"], spends)
+
+
+def remember_chests(old, frame, cursor=None):
+    """A room inventory, independent of camera movement and key priority.
+
+    Identical names have no world id in a capture. Keep the highest simultaneous
+    count of each name, never add the counts of successive views. Positions
+    are valid for this frame only, including after a pause or focus change.
+    """
+    hud = {**old.get("hud", {}), **frame.get("hud", {})}
+    if old.get("hud", {}).get("floor") not in (None, hud.get("floor")):
+        old, hud = {}, dict(frame.get("hud", {}))
+    rows = [dict(r, visible=False, pos=None, rect=None) for r in old.get("chests", [])]
+    slots = defaultdict(list)
+    for row in rows:
+        slots[row["name"]].append(row)
+    for group in slots.values():
+        # Match the first still available slot first, including when only
+        # one of several identical plaques has come back into view.
+        group.sort(key=lambda r: (r["used"], r["id"]), reverse=True)
+    hovered = None
+    # Use the same duplicate-plaque rejection as a standalone photo. The
+    # actual recommendation is made once the entire room has been assembled.
+    for label, plaque in _unique(frame.get("chests", [])):
+        name, key = label[:2]
+        if slots[name]:
+            row = slots[name].pop()
+        else:
+            row = dict(id=next(_CHEST_IDS), name=name, key=key, used=False)
+            rows.append(row)
+        row.update(visible=True, pos=plaque.get("pos"), rect=plaque.get("rect"))
+        if cursor and row["rect"] and not frame.get("paused"):
+            x, y, w, h = row["rect"]
+            if x <= cursor[0] <= x+w and y <= cursor[1] <= y+h:
+                hovered = row["id"]
+
+    spends = list(old.get("spends", []))
+    for key in ("gold", "silver", "bronze"):
+        before, after = old.get("hud", {}).get(key), hud.get(key)
+        if type(before) is not int or type(after) is not int or not 0 <= after < before:
+            continue
+        candidates = [r for r in old["chests"] if r["key"] == key and not r["used"]]
+        seen = [r["id"] for r in candidates if r["visible"]]
+        ids = seen or [r["id"] for r in candidates]
+        if before - after == 1 and old.get("hovered") in ids:
+            ids = [old["hovered"]]
+        spends.extend((key, ids) for _ in range(min(before-after, len(ids))))
+    remaining = _resolve(rows, spends)
+    return dict(kind="chests", hud=hud, paused=bool(frame.get("paused")), chests=rows,
+                spends=remaining, hovered=hovered)
 
 
 def is_paused(im, ocr):

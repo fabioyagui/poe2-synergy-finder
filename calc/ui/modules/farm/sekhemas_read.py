@@ -10,6 +10,7 @@ from .sekhemas_shop import quick_shop, read_shop, _digits
 from .sekhemas_altar import read_altar
 from .sekhemas_effects import read_effects
 from .sekhemas_hud import read_hud
+from .sekhemas_pledge_read import read_pledge
 
 
 def _key(text):
@@ -125,7 +126,7 @@ def _text_rows(lines, width, height):
             yield text, (x+right)/(2*width), mid/height, (right-x)/(2*width)
 
 
-def parse(lines, width, height):
+def parse(lines, width, height, allow_title=False):
     """Match text by its position under each heading, even with several pinned cards."""
     centers = list(_text_rows(lines, width, height))
     result = []
@@ -137,20 +138,41 @@ def parse(lines, width, height):
             continue
         rows = sorted([(yy - y, txt) for txt, xx, yy, _ in centers
                        if abs(x - xx) * width < .075 * height and .024 < yy - y < .17])
-        if not rows:
-            continue
         boss = not room.endswith(" Trial")
+        if not rows:
+            # The caller must bind an isolated title to the hovered exit.
+            if allow_title and not boss and (_key(title) == _key(room) or room == "Unknown Trial"):
+                result.append(dict(room=room, reward="", affliction="?", typeOnly=True,
+                                   hiddenRoom=room == "Unknown Trial", visible=True,
+                                   _center=(x, y), _end=y, _box=[x-.14*height/width, y-.034, .28*height/width, .068]))
+            continue
         first = _key(rows[0][1])
         reward, count = _reward_span(rows)
-        if not boss and not (reward or first.startswith(("award", "contain", "reward", "afflict", "unknown"))):
+        if not boss and not (reward or first.startswith(("award", "contain", "reward", "afflict", "unknown", "hidden"))):
             continue
         penalty = "" if boss else _penalty(rows[count:])
+        flags = {}
+        if room == "Unknown Trial":
+            flags["hiddenRoom"] = True
+        for _, txt in rows:
+            key = _key(txt)
+            if "unknown" in key or "hidden" in key:
+                if "reward" in key:
+                    flags["hiddenReward"] = True
+                    reward = ""
+                if "affliction" in key:
+                    flags["hiddenAffliction"] = True
+                    penalty = "?"
         if not boss and not reward and not penalty:
             penalty = "?"
+        if not boss and not reward and (_key(title) == _key(room) or room == "Unknown Trial"):
+            # Golden Smoke can leave the title and a penalty but no reward.
+            # This is useful for avoiding Gauntlet, never a full scan.
+            flags["typeOnly"] = True
         end = y + rows[-1][0]
         half = max([.142 * height/width] + [span + .019 * height/width
                    for _, xx, yy, span in centers if abs(xx-x)*width < .075 * height and y-.02 <= yy <= end+.01])
-        result.append(dict(room=room, reward=reward, affliction=penalty, visible=True,
+        result.append(dict(room=room, reward=reward, affliction=penalty, visible=True, **flags,
                            _center=(x, y), _end=end, _box=[x-half, y-.034, half*2, end-y+.058]))
     return result
 
@@ -453,13 +475,24 @@ def read_map(im, ocr, grid, cursor=None):
     mono = 255 - cv2.convertScaleAbs(np.maximum(full.max(axis=2), 80), alpha=1.6, beta=-127)
     hh, ww = mono.shape
     lines = ocr(mono)
-    cards = parse(lines, ww, hh)
     nodes, step = grid["nodes"], grid["step"]
+    cards = parse(lines, ww, hh, allow_title=bool(cursor and nodes))
+    for card in cards:
+        if not card.get("typeOnly") or card["_end"] != card["_center"][1]:
+            continue
+        cx, cy = card["_center"]
+        card["pos"] = next((p for p in nodes + grid.get("future", []) if abs(p[0]-cx)*w/h < .34*step
+                            and .23*step < abs(p[1]-cy) < 1.6*step
+                            and np.hypot((cursor[0]-p[0])*w/h, cursor[1]-p[1]) < .36*step), None)
+    cards = [c for c in cards if "pos" not in c or (c["pos"] and len(cards) == 1)]
     rooms, preview, boxes = [], [], []
     for card in cards:
         x, y = card.pop("_center")
         end = card.pop("_end")
         boxes.append([round(v, 4) for v in card.pop("_box")])
+        if card.get("pos"):
+            (rooms if card["pos"] in nodes else preview).append(card)
+            continue
         if len(cards) > 1:
             card["pos"] = [round(x, 4), round(max(.04, y-.045), 4)]
         if len(cards) == 1 and card["room"].endswith(" Trial"):
@@ -516,6 +549,9 @@ def read_map(im, ocr, grid, cursor=None):
 
 
 def inspect(im, ocr, cursor=None):
+    pledge = read_pledge(im, ocr)
+    if pledge:
+        return pledge
     if quick_shop(im):
         shop = read_shop(im, ocr, list(BOONS))
         if shop:

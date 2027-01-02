@@ -34,6 +34,7 @@ h1 { margin: .45em 0 0; color: #fbe7b0; font: 1.24em/1.1 var(--serif); }
 .mini-board text { font-size:12px; font-weight:bold; }
 .mini-board .branch { stroke:#736a56; stroke-width:2.1; }
 .mini-board .go { stroke:#80f3ad; stroke-width:4; }
+.mini-board .try { stroke:#ffd477; stroke-width:3; stroke-dasharray:6 4; }
 .mini-board .then { stroke:#85cfff; stroke-width:3; stroke-dasharray:6 4; }
 .mini-legend, .rooms #stats:not(:empty), .itinerary, .itinerary span, #choices li span, #choices li b, #choices li small {
   display:flex; align-items:center; gap:.36em; flex-wrap:wrap; }
@@ -80,6 +81,25 @@ aside.hud #stats { display: none; }
 #orders li:first-child { color: #fff; font-weight: 700; }
 #orders small { display: block; color: #c2cfdb; font-weight: 400; }
 #orders strong { color: var(--accent); }
+aside.pledge { width:min(38vw,480px); }
+.pledge #mini, .pledge #orders li { display:grid; grid-template-columns:1.5em repeat(2,minmax(0,1fr));
+  gap:.24em .6em; text-align:left; align-items:start; font-size:.94em; }
+.pledge #mini:not(:empty) { font-family:var(--serif); margin:.72em 0 .22em; }
+.pledge #mini span:first-child { grid-column:2; }
+.pledge #mini span, .pledge #orders span { color:#f6d38e; }
+.pledge #mini span:last-child, .pledge #orders span:last-of-type { color:#dfacff; }
+.pledge #orders { margin:0; border-top:1px solid var(--border); }
+.pledge #orders li { padding:.5em 0; font-weight:400; }
+.pledge #orders li::before { content:none; }
+.pledge #orders b { color:#e5c18c; text-align:center; border:1px solid #8a683f; }
+.pledge #orders small { grid-column:2 / -1; color:#d8ccba; font-size:.93em; }
+.pledge #orders li.chosen { background:linear-gradient(90deg,#163d27cf,#163d2755); }
+.pledge #orders .chosen b { color:#062518; background:var(--accent); border-color:var(--accent); }
+.pledge #orders .chosen small { color:var(--accent); }
+.pledge.dense { font-size:clamp(13px,1.21vh,16px); padding:.72em; }
+.pledge.dense #orders li { padding:.25em 0; gap:.17em .4em; }
+.pledge.dense #mini { column-gap:.4em; }
+.pledge.dense #stats, .pledge.compact #orders small, .pledge.strip #mini, .pledge.strip #orders { display:none; }
 #detail:not(:empty) { margin-top: .34em; font-weight: 600; color: var(--accent); }
 p { margin: .38em 0 0; color: #e1ded4; display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 3; overflow: hidden; }
@@ -98,6 +118,9 @@ p:empty { display: none; }
   box-shadow: 0 1px 5px 1px #000c; background: var(--panel); color: var(--accent);
   font-weight: 750; font-variant-numeric: tabular-nums; }
 .pin.best, .pin.offer { color: #062518; background: var(--accent); border-color: #f7fff7; }
+#marks.tentative .pin.best { --accent:#ffd477; border-color:#ffe5af; }
+#marks.tentative .pin.ring::before, #marks.tentative .trail g circle.now { box-shadow:none;
+  stroke:#ffd477; fill:#ffd47724; stroke-dasharray:6 4; border-style:dashed; }
 .pin.ring::before { content: ''; position: absolute; width: var(--diameter); height: var(--diameter); border-radius: 50%;
   border: 2px solid var(--accent); box-shadow: 0 0 9px #36ff995c, inset 0 0 5px #36ff9944;
   transform: translate(var(--dx), var(--dy)); }
@@ -105,13 +128,30 @@ p:empty { display: none; }
 .chest-mark { position: absolute; border-radius: 100vmax; outline: 2px solid var(--accent);
   outline-offset: 1px; box-shadow: 0 0 9px 2px #56efa866; }
 .chests p { -webkit-line-clamp: 2; }
-#keys:not(:empty) { margin-top: .55em; color: #f3d490; font-weight: 600; font-variant-numeric: tabular-nums; }
-#caches { list-style: none; padding: 0; margin: .35em 0; font-size: .9em; color: #dfddcf; }
+.chests #next { color:#ffd684; }
+#keys:not(:empty), #keys span { display:flex; align-items:center; gap:.35em; flex-wrap:wrap; }
+#keys:not(:empty) { margin:.48em 0; color:#f3d490; font-weight:600; gap:.2em 1em; }
+#keys .others { display:none; order:2; color:#c0ad88; }
+#caches { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+  grid-template-rows:repeat(var(--cache-rows,1),auto); column-gap:1.2em;
+  list-style:none; padding:0; margin:.25em 0; font-size:.94em; color:#d9d2c3; }
 #caches:empty { display: none; }
-#caches li { border-top: 1px solid #ffffff1c; padding: .15em 0; }
-#caches .target { font-weight: 700; color: var(--accent); }
-.chests.dense { font-size: max(12px, 1.25vh); padding: .5em; }
-.chests.dense #caches li { padding: 0; }
+#caches li { display:grid; grid-template-columns:1.8em 1.2em 1fr auto; gap:.35em; align-items:center;
+  border-top:1px solid #ffffff1c; padding:.15em 0; }
+#caches b { text-align:center; font-variant-numeric:tabular-nums; }
+#caches .glyph { width:1.12em; height:1.12em; }
+#caches small { color:#ade0dd; font-weight:400; font-size:.88em; }
+#caches .away { color:#c5bda8; }
+#caches .target { font-weight:700; color:#98ffb4; background:linear-gradient(90deg,#1c412cd1,#183d2766); }
+#caches .recommended { color:#f8ecd3; }
+#caches .recommended b { color:#93ebb4; }
+#caches .pending, #caches .pending small { color:#ffd684; }
+#caches .used { opacity:.72; }
+.chests.dense { font-size:clamp(12px,1.1vh,16px); padding:.68em .85em; }
+.chests.dense #caches li { padding:0; line-height:1.16; }
+.chests.dense #stats, .chests.compact #caches .secondary { display:none; }
+.chests.compact #keys .others { display:inline; }
+.chests.compact #keys { margin:.25em 0; gap:.2em .65em; }
 .rooms.dense, .shop.dense { font-size:clamp(13px,1.25vh,16px); padding:.56em .77em; }
 .rooms.dense .mini-board { max-height:16vh; }
 .rooms.dense #choices li, .shop.dense #orders li { padding:.16em .24em; }
@@ -126,7 +166,7 @@ aside.strip:not([hidden]) { display: flex; width: min(94vw, 960px); gap: .24em 1
   padding: .48em .75em; flex-wrap: wrap; }
 .strip h1, .strip #detail:not(:empty), .strip p, .strip #stats:not(:empty) { margin: 0; padding: 0; border: 0; }
 .strip p { -webkit-line-clamp: 1; }
-.strip #tip, .strip.compact:not(.chests) p, .strip.compact #detail, .strip.compact #stats, .strip.compact #next { display: none; }
+.strip #tip, .strip.compact:not(.chests) p, .strip.compact #detail, .strip.compact #stats, .strip.compact:not(.chests) #next { display: none; }
 .rooms.strip.compact #choices li:not(.chosen) small { display:none; }
 .rooms.strip.compact #choices:has(.chosen) li:not(.chosen) { display:none; }
 @media (max-height: 560px) { p { -webkit-line-clamp: 2; } }

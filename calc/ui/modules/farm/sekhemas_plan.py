@@ -199,6 +199,33 @@ def vision(afflictions, relic_effects=None):
                 shorter="Black Smoke" in bad, randomRoom="Deceptive Mirror" in bad)
 
 
+def limited_map(v, rows):
+    # A missing OCR field is not evidence of a map penalty. A title by
+    # itself permits a type-only suggestion without assuming any debuff.
+    flags = ("hiddenRoom", "hiddenReward", "hiddenAffliction")
+    return any(v.get(k) for k in flags) or any(
+        r.get("typeOnly") or r.get("room") == "Unknown Trial" or any(r.get(k) for k in flags)
+        for r in rows)
+
+
+def room_type(row, v):
+    name = _name(row.get("room"))
+    if (row.get("visible") is False or row.get("hiddenRoom") or v.get("hiddenRoom")
+            or name not in ROOMS):
+        return ""
+    return name
+
+
+def type_priority(row, v):
+    name = room_type(row, v)
+    return 1 if not name else 2 if name == "Gauntlet Trial" else 0
+
+
+def rank_rooms(rows, v, avoid):
+    strict = avoid and limited_map(v, rows)
+    rows.sort(key=lambda r: (type_priority(r, v) if strict else 0, -r["score"]))
+
+
 def _amount(value):
     if isinstance(value, str) and value.strip().isascii() and value.strip().isdigit() and len(value.strip()) <= 9:
         value = int(value)
@@ -345,15 +372,17 @@ class _Run:
         room, reward, aff = (_name(row.get(k)) for k in ("room", "reward", "affliction"))
         hidden = row.get("visible") is False
         unknown = hidden or self.vision["hiddenAll"]
-        if hidden or self.vision["hiddenRoom"]:
+        if hidden or self.vision["hiddenRoom"] or row.get("hiddenRoom") or room == "Unknown Trial":
             room = ""
-        if hidden or self.vision["hiddenReward"]:
+        if hidden or self.vision["hiddenReward"] or row.get("hiddenReward"):
             reward = ""
-        if not aff and (hidden or self.vision["hiddenAffliction"]):
+        if hidden or self.vision["hiddenAffliction"] or row.get("hiddenAffliction"):
             aff = "?"
         risk, warning = self.penalty(aff)
-        if aff == "?" and self.vision["hiddenAffliction"]:
+        if aff == "?" and (self.vision["hiddenAffliction"] or row.get("hiddenAffliction")):
             warning = t("Aflição oculta no mapa.", "Affliction hidden on the map.")
+        elif row.get("typeOnly") and aff in ("", "?") and room:
+            warning = t("Só o tipo foi lido.", "Only the type was read.")
         entry = ROOMS.get(room)
         score = entry["scores"][self.mode] if entry else -8
         route = entry[self.lang] if entry else t("Tipo de sala oculto ou incerto.", "Room type hidden or unclear.")
@@ -381,11 +410,11 @@ class _Run:
                      t("Mate raros para buscar relíquias e encurtar a contagem.",
                        "Hunt rares for relic drops and a shorter timer."))
         if room == "Gauntlet Trial" and self.avoid_gauntlet:
-            # A preference, not a veto. Keep the actual trap penalties when
-            # healing is urgent. The seal disables traps but leaves the levers.
+            # With full vision urgent healing can change the choice. The
+            # seal disables traps but leaves the levers.
             urgent_shrine = (self.urgent and self.heal and reward in _SHRINES and value > 0
                              and not active & _NO_HEAL and self.water is not None and self.water >= 5)
-            if urgent_shrine:
+            if urgent_shrine and not limited_map(self.vision, [row]):
                 reason = t("A cura urgente pesa mais que evitar Gauntlet. ",
                            "Urgent healing outweighs avoiding Gauntlet. ") + reason
             elif "Imperial Seal" in self.boons:
@@ -409,6 +438,10 @@ class _Run:
             score -= 10
         ranked = dict(row, index=index, score=score + value - risk,
                       reason=" ".join(x for x in (warning, reason, route) if x))
+        if not room and (self.vision["hiddenRoom"] or row.get("hiddenRoom") or row.get("room") == "Unknown Trial"):
+            ranked.update(room="", hiddenRoom=True)
+        if not reward and (self.vision["hiddenReward"] or row.get("hiddenReward")):
+            ranked.update(reward="", hiddenReward=True)
         if unknown:
             ranked["visible"] = False
         if aff == "?":
@@ -560,7 +593,7 @@ def plan(state, options=None, stock=None):
     if stock is None:
         stock = state.get("stock")
     rooms = [run.room(i, x if isinstance(x, Mapping) else {}) for i, x in enumerate(options or [])]
-    rooms.sort(key=lambda x: -x["score"])
+    rank_rooms(rooms, run.vision, run.avoid_gauntlet)
     offers = [run.offer(i, x if isinstance(x, Mapping) else {}) for i, x in enumerate(stock or [])]
     for gift in offers:
         if gift["name"] == "Balbala's Gift" and gift["price"] and gift["score"]:

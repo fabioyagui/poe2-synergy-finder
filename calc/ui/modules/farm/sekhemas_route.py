@@ -1,5 +1,5 @@
 """Stable room positions and lookahead. All coordinates are fractions of the client."""
-from .sekhemas_plan import plan
+from .sekhemas_plan import ROOMS, limited_map, plan, rank_rooms, room_type, type_priority
 
 
 def _near(a, b, step, aspect, tolerance=.22):
@@ -12,19 +12,21 @@ def _boss(rows):
 
 def _known(row, vision=None):
     v = vision or {}
-    return (row.get("visible") is not False
-            and (bool(row.get("room")) or v.get("hiddenRoom", False))
+    return (not row.get("typeOnly") and bool(room_type(row, v))
             and (row.get("affliction") != "?" or v.get("hiddenAffliction", False))
             and (bool(row.get("reward")) or v.get("hiddenReward", False)))
 
 
 def _better(previous, latest):
     # A single missed text line must not erase a known penalty.
-    if previous and not latest.get("room") and previous.get("room"):
+    if previous and latest.get("room") not in ROOMS and previous.get("room") in ROOMS:
         return previous
     if not previous or previous.get("room") != latest.get("room"):
         return latest
-    if previous.get("affliction") not in ("", "?", None) and not latest.get("affliction"):
+    if latest.get("typeOnly") and not previous.get("typeOnly"):
+        return previous
+    if previous.get("affliction") not in ("", "?", None) and (not latest.get("affliction")
+            or latest.get("typeOnly") and latest.get("affliction") == "?"):
         return previous
     if _known(previous) and not _known(latest):
         return previous
@@ -173,6 +175,49 @@ def _warning(v, en):
     return " · ".join(filter(None, [", ".join(v.get("names", [])), ", ".join(labels)]))
 
 
+def _limited_exit(reading, rows, nodes, v, avoid, en):
+    """Suggest a live exit without claiming that its missing details were read."""
+    step, aspect = reading.get("step", .107), reading.get("aspect", 1.78)
+    def node(row):
+        return next((p for p in nodes if _near(p, row.get("pos"), step, aspect, .35)), None)
+
+    # Only the head of the itinerary for this column is eligible. The saved
+    # type must refer to a currently connected exit and agree with fresh text.
+    prior = reading.get("lastPlan") or reading.get("previousPlan") or []
+    saved = node(prior[0]) if prior else None
+    known = [(node(r), room_type(r, v)) for r in rows]
+    known = [(p, name) for p, name in known if p and name]
+    if saved and prior[0].get("room") in ROOMS and prior[0].get("visible") is not False:
+        seen = next((name for p, name in known if p == saved), None)
+        if seen and seen != prior[0]["room"]:
+            saved = None
+        elif not seen:
+            known.append((saved, prior[0]["room"]))
+    else:
+        saved = None
+    if avoid:
+        safe = [(p, name) for p, name in known if name != "Gauntlet Trial"]
+        if safe:
+            p, name = next(((p, name) for p, name in safe if p == saved), safe[0])
+            if p != saved:
+                return "avoid", p, (f"Take {name} to avoid Gauntlet." if en else
+                                    f"Siga por {name} para evitar Gauntlet.")
+        elif known:
+            other = next((p for p in nodes if all(p != q for q, _ in known)), None)
+            if other:
+                return "avoid", other, ("Try this exit. Its type is unknown. Avoid the known Gauntlet." if en else
+                                        "Tente esta saída. Tipo incerto. Evite a Gauntlet identificada.")
+    if saved:
+        return "saved", saved, ("Follow the previously read route." if en else
+                                "Siga a rota lida antes da perda de visão.")
+    if v.get("hiddenRoom") or known or any(r.get("hiddenRoom") or r.get("room") == "Unknown Trial" for r in rows):
+        return "any" if len(nodes) > 1 else "hidden", None, (
+            "No visible advantage. Take any available exit." if en else
+            "Sem vantagem visível. Siga por qualquer saída disponível.")
+    return "", None, ("Check the room titles to avoid Gauntlet." if en else
+                      "Confira os títulos das salas para evitar Gauntlet.")
+
+
 def decision(state, reading, result):
     rows = result["rooms"]
     nodes = reading.get("nodes", [])
@@ -183,7 +228,8 @@ def decision(state, reading, result):
         total = None
     v = result.get("vision", {})
     en = state.get("lang") == "en"
-    limited = any(v.get(k) for k in ("hiddenRoom", "hiddenReward", "hiddenAffliction"))
+    limited = limited_map(v, rows)
+    avoid = state.get("avoidGauntlet", True)
     ready = bool(rows and total == len(rows) and all(
         _known(r, v) or (manual or _boss(rows)) and r.get("visible") is not False and
         r.get("affliction") != "?" and r.get("room") for r in rows))
@@ -191,35 +237,30 @@ def decision(state, reading, result):
     if ready and not fixed and reading.get("edges"):
         route = _ahead(state, rows, reading, v)
     prior = reading.get("previousPlan", [])
-    warning = _warning(v, en)
+    # Explicit "Unknown" labels describe the visible map, not necessarily
+    # an identified affliction. Never add them to the trial's active effects.
+    flags = {k: v.get(k) or any(r.get(k) for r in rows)
+             for k in ("hiddenRoom", "hiddenReward", "hiddenAffliction")}
+    warning = _warning({**v, **flags}, en)
     # Separate a structural recommendation from an OCR confirmation. A
     # forced exit, for example, does not mean its reward has been read.
     action, hint, target = "", "", None
     if not fixed and total == 1:
         action, target = "only", nodes[0]
         hint = ("Only one exit. Take it." if en else "Só há uma saída. Siga por ela.")
-    elif not fixed and v.get("hiddenAll"):
-        saved = next((p for p in nodes if prior and _near(p, prior[0].get("pos"),
-                      reading.get("step", .107), reading.get("aspect", 1.78), .35)), None)
-        if saved:
-            action, target = "saved", saved
-            hint = ("Follow the previously read route." if en else "Siga a rota lida antes da perda de visão.")
-        else:
-            counts = [sum(a == p for a, _ in reading.get("edges", [])) for p in nodes]
-            if counts and min(counts) > 0 and max(counts) > min(counts):
-                action, target = "branches", nodes[counts.index(max(counts))]
-                hint = ("Take the branch with more visible exits." if en else "Prefira o ramo com mais saídas visíveis.")
-            else:
-                action = "any" if total and total > 1 else "hidden"
-                hint = ("No visible advantage. Take any available exit." if en else
-                        "Sem vantagem visível. Siga por qualquer saída disponível.")
+    elif limited and not fixed and total is not None and (flags["hiddenRoom"] or not ready and avoid):
+        action, target, hint = _limited_exit(reading, rows, nodes, v, avoid, en)
+    elif (limited and ready and avoid and room_type(rows[0], v) != "Gauntlet Trial" and
+          any(room_type(r, v) == "Gauntlet Trial" for r in rows)):
+        hint = ("Avoid Gauntlet while details are hidden." if en else
+                "Evite Gauntlet com os detalhes ocultos.")
     elif ready and not fixed and len(rows) > 1 and len({r["score"] for r in rows}) == 1 and not route:
         action = "any"
         hint = ("The visible choices tie. Take any exit." if en else "Empate pelo que está visível. Qualquer saída serve.")
     elif limited and not ready and not fixed:
         hint = ("Compare only the visible details. If identical, take either exit." if en else
                 "Compare só o que aparece. Se for igual, qualquer saída serve.")
-    if action in ("any", "saved", "hidden", "branches"):
+    if action in ("any", "saved", "hidden", "avoid"):
         ready, route = False, []
     return dict(expected=total, complete=ready, confirmed=rows[0]["index"] if ready else None,
                 route=route, partial=not ready, action=action, hint=hint, target=target, warning=warning,
@@ -254,10 +295,15 @@ def _ahead(state, rows, reading, vision):
         if r.get("affliction"):
             bad = [*bad, r["affliction"]]
         nxt = {**active, "afflictions": bad}
-        ranked = plan(nxt, children[tuple(r["pos"])])["rooms"]
+        child_plan = plan(nxt, children[tuple(r["pos"])])
+        ranked = child_plan["rooms"]
+        child_vision = child_plan["vision"]
+        strict = nxt.get("avoidGauntlet", True) and limited_map(child_vision, ranked)
         candidates = []
         for child in ranked:
-            if not _known(child, vision):
+            if not _known(child, child_vision):
+                continue
+            if strict and type_priority(child, child_vision) > type_priority(ranked[0], child_vision):
                 continue
             value, tail = paths(child, level-1, nxt)
             candidates.append((child["score"] + .55*value, [child, *tail]))
@@ -269,5 +315,5 @@ def _ahead(state, rows, reading, vision):
             tail = plans[r["index"]][:comparable]
             bonus = sum(.55**i * child["score"] for i, child in enumerate(tail, 1))
             r["score"] += round(max(-40, min(40, bonus)))
-        rows.sort(key=lambda r: -r["score"])
+        rank_rooms(rows, vision, state.get("avoidGauntlet", True))
     return plans[rows[0]["index"]]

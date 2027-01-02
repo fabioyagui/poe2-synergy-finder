@@ -10,6 +10,7 @@ const glyphs = {
   chalice: 'M6 3h12v5a6 6 0 0 1-12 0z M12 14v6 M7 21h10 M6 6H3q0 5 4 5 M18 6h3q0 5-4 5',
   escape: 'M14 2 5 14h6l-1 8 9-12h-6z',
   ritual: 'M12 2 8 9l4 6 4-6z M3 7l2 9 7 6 7-6 2-9 M12 15v7',
+  pledge: 'M12 2v19 M7 21h10 M4 6h16 M5 6 1 15q4 4 8 0L5 6 M1 15h8 M19 6l-4 9q4 4 8 0l-4-9 M15 15h8',
   hourglass: 'M5 3h14 M5 21h14 M7 3v4l10 10v4 M17 3v4L7 17v4 M10 6h4 M10 18h4',
   gauntlet: 'M3 20h18 M3 17l3-9 3 9 3-13 3 13 3-9 3 9',
   door: 'M4 21V10a8 8 0 0 1 16 0v11h-5V10a3 3 0 0 0-6 0v11z',
@@ -75,6 +76,8 @@ function routeStrip(steps) {
 // independent of the preference order. Never extrapolate a hidden link.
 function minimap(data, places, future, goal, readable, t) {
   if (data.pinned || !places.length || !places.every(coords)) return;
+  const tentative = data.action === 'avoid';
+  const goColor = tentative ? '#ffd477' : '#80f3ad';
   const all = [...places, ...future], origin = coords(data.origin) ? data.origin : null;
   if (origin) all.unshift(origin);
   const rows = [...(data.rooms || []), ...(data.preview || [])];
@@ -95,21 +98,22 @@ function minimap(data, places, future, goal, readable, t) {
   }
   path.slice(1).forEach((p,i)=>{
     const [x1,y1] = center(path[i]), [x2,y2] = center(p);
-    map.append(vector('line',{x1,y1,x2,y2,class: same(goal,p) ? 'go' : 'then'}));
+    map.append(vector('line',{x1,y1,x2,y2,class: same(goal,p) ? (tentative ? 'try' : 'go') : 'then'}));
   });
   for (const pos of all) {
     const [x,y] = center(pos), row = rows.find(r=>same(r.pos,pos));
     const selected = same(goal,pos), here = same(origin,pos), known = row && readable(row);
-    const next = path.some(p=>same(p,pos)), hidden = data.vision?.hiddenAll && !known;
-    const color = here ? '#c1a578' : selected ? '#80f3ad' : next ? '#85cfff' : known ? '#b1c2c7' : '#e8bb72';
+    const next = path.some(p=>same(p,pos)), hidden = data.vision?.hiddenAll || data.vision?.hiddenRoom || row?.hiddenRoom;
+    const color = here ? '#c1a578' : selected ? goColor : next ? '#85cfff' : known ? '#b1c2c7' : '#e8bb72';
     const g = vector('g',{transform:'translate('+x+' '+y+')',color});
     if (selected) g.append(vector('circle',{r:20,stroke:color,fill:'none',opacity:.4}));
-    g.append(vector('circle',{r:17,stroke:color,'stroke-width':next?2.4:1.35,fill:selected?'#143822':next?'#132b3d':'#1a1611',
+    g.append(vector('circle',{r:17,stroke:color,'stroke-width':next?2.4:1.35,fill:selected?(tentative?'#39290d':'#143822'):next?'#132b3d':'#1a1611',
       'stroke-dasharray':known||here||selected?'none':'3 3'}));
-    const glyph = here ? icon('here') : !known ? icon(hidden?'lock':'unknown') : rewardIcon(row.reward);
+    const glyph = here ? icon('here') : hidden ? icon('lock') : row?.room && (!row.reward || data.vision?.hiddenReward) ?
+      icon(roomKey(row)) : !known ? icon('unknown') : rewardIcon(row.reward);
     for (const [k,v] of Object.entries({x:-12,y:-12,width:24,height:24})) glyph.setAttribute(k,v);
     g.append(glyph);
-    if (row?.affliction) {
+    if (row?.affliction && row.affliction !== '?') {
       g.append(vector('circle',{cx:13,cy:-12,r:7,fill:'#74291f',stroke:'#ff946d'}));
       const dot = vector('text',{x:13,y:-8,'text-anchor':'middle',fill:'#ffe1ce'});
       dot.textContent = '!'; g.append(dot);
@@ -119,9 +123,9 @@ function minimap(data, places, future, goal, readable, t) {
   const legend = document.createElement('div');
   legend.className = 'mini-legend';
   const ahead = future.filter(p=>rows.some(r=>same(p,r.pos)&&readable(r))).length;
-  if (goal) legend.append(icon('here','#80f3ad'),t('Agora','Now'));
+  if (goal) legend.append(icon('here',goColor), tentative ? t('Sugestão','Suggestion') : t('Agora','Now'));
   if (future.length) legend.append(icon('eye','#85cfff'), t('Adiante ','Ahead ')+ahead+'/'+future.length);
-  if (rows.some(r=>r.affliction)) legend.append(icon('danger','#ff946d'),t('Aflição','Affliction'));
+  if (rows.some(r=>r.affliction && r.affliction !== '?')) legend.append(icon('danger','#ff946d'),t('Aflição','Affliction'));
   $('#mini').append(map,legend);
 }
 
@@ -132,7 +136,9 @@ function overlaps([x, y, w, h], boxes) {
 function layout(data) {
   const w = innerWidth, h = innerHeight;
   const pitch = h * (data.step > .07 && data.step < .17 ? data.step : .107);
-  const cards = (data.cards || []).filter(b => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite))
+  const boxes = [...(data.cards || [])];
+  if (data.kind === 'pledge') boxes.push(data.panel || [.5 - .4*h/w, .12, .8*h/w, .68]);
+  const cards = boxes.filter(b => Array.isArray(b) && b.length === 4 && b.every(Number.isFinite))
     .map(([x, y, a, b]) => [x*w - .015*h, y*h - .015*h, a*w + .03*h, b*h + .03*h]);
   // Se o OCR não conseguiu delimitar uma descrição, reserve espaço acima e abaixo do cursor.
   // Reserve the top of the client even if the effects change mid-fight.
@@ -143,7 +149,7 @@ function layout(data) {
     const [x, y, width, height] = data.serviceRect;
     avoid.push([x*w-6, y*h-6, width*w+12, height*h+12]);
   }
-  if (data.kind === 'rooms' && !cards.length && coords(data.cursor)) {
+  if (data.kind === 'rooms' && !boxes.length && coords(data.cursor)) {
     const [x, y] = data.cursor;
     if (Math.abs(x - .5)*w < 4*pitch && y > .13 && y < .83)
       avoid.push([x*w - 3.4*pitch, y*h - 2.6*pitch, 6.8*pitch, 5.2*pitch]);
@@ -162,7 +168,7 @@ function layout(data) {
 
 // Fixe a posição enquanto ela continuar livre, inclusive ao trocar de sala.
 let dock = '';
-function place(panel, data, { avoid, pitch }) {
+function place(panel, data, { avoid, pitch, plaques }) {
   const gap = Math.max(6, innerHeight * .012);
   const top = Math.ceil(innerHeight * .26);
   const base = Math.floor(innerHeight * .805);
@@ -185,22 +191,55 @@ function place(panel, data, { avoid, pitch }) {
     dock = key;
     return true;
   };
-  if (side >= 204 + 2*gap || data.kind === 'shop') {
+  if (data.kind === 'pledge') {
+    // The contract may be off-centre. Fit into either free margin and
+    // preserve the physical order of the offers even when space is tight.
+    const margins = edges.map(edge => {
+      const space = Math.min(innerWidth, ...avoid.filter(([, y, , h]) => y+h > top && y < base)
+        .map(([x, , w]) => edge === 'left' ? x : innerWidth - x - w));
+      return { edge, width: Math.floor(space - 2*gap) };
+    }).sort((a,b) => b.width - a.width);
+    for (const cls of ['', 'dense', 'compact']) {
+      if (cls) panel.classList.add(cls);
+      for (const {edge, width} of margins) {
+        if (width < 145) continue;
+        panel.style.maxWidth = width + 'px';
+        if (trySlot(edge + '-middle')) return;
+      }
+    }
+    panel.style.maxWidth = '';
+    panel.classList.add('strip');
+    if (!trySlot('strip-bottom')) panel.hidden = true;
+    return;
+  }
+  if (data.kind === 'chests') {
+    // Keep the list anchored at its top as it grows. In crowded rooms
+    // protect the first target even if a lower priority label needs space.
+    const order = ['left-upper','right-upper','left-lower','right-lower'];
+    if (order.includes(dock)) order.unshift(order.splice(order.indexOf(dock), 1)[0]);
+    const caches = $('#caches');
+    const hard = avoid.length;
+    const primary = caches.querySelectorAll('li:not(.secondary)').length;
+    for (const [columns, density] of [[1,0], [1,1], [1,2], [2,1], [2,2], [3,2]]) {
+      const n = density === 2 ? primary : caches.childElementCount;
+      if (columns > n && columns > 1) continue;
+      panel.classList.toggle('dense', density > 0);
+      panel.classList.toggle('compact', density > 1);
+      panel.style.width = Math.floor(Math.min(innerWidth*.32*columns, (density ? 425 : 510)*columns)) + 'px';
+      panel.style.setProperty('--cache-rows', Math.max(1, Math.ceil(n/columns)));
+      avoid.push(...plaques);
+      if (order.some(trySlot)) return;
+      avoid.length = hard;
+      if (density === 2 && order.some(trySlot)) return;
+    }
+    panel.style.width = '';
+    panel.style.removeProperty('--cache-rows');
+  } else if (side >= 204 + 2*gap || data.kind === 'shop') {
     panel.style.maxWidth = Math.floor(side - 2*gap) + 'px';
     if (slots.includes(dock) && trySlot(dock) || slots.some(trySlot)) return;
     if (data.kind === 'rooms' || data.kind === 'shop') {
       panel.classList.add('dense');
       if (slots.includes(dock) && trySlot(dock) || slots.some(trySlot)) return;
-    }
-  }
-  if (data.kind === 'chests') {
-    // Deixe as placas livres mesmo quando há muitos nomes de baús.
-    panel.classList.add('dense');
-    for (const edge of edges) {
-      const space = Math.min(side, ...avoid.map(([x, , w]) => edge === 'left' ? x : innerWidth - x - w));
-      if (space < 148 + 2*gap) continue;
-      panel.style.maxWidth = Math.floor(space - 2*gap) + 'px';
-      if (trySlot(edge + '-middle')) return;
     }
   }
   // Use the lower margin in small game windows. Never fall back over buffs.
@@ -293,18 +332,30 @@ function itinerary(data, t) {
 function route(data, t, geometry) {
   const rooms = (data.rooms || []).filter(numbered);
   const v = data.vision || {};
-  const readable = r => r.visible !== false && (v.hiddenAffliction || r.affliction !== '?') &&
-    (r.room || v.hiddenRoom) && (v.hiddenReward || r.reward || (r.room && !r.room.endsWith(' Trial')));
-  const seen = new Set(rooms.filter(readable).map(r => r.index)).size;
+  const avoid = data.action === 'avoid';
+  const restricted = r => r.hiddenRoom || r.hiddenReward || r.hiddenAffliction;
+  const limited = v.hiddenAll || restricted(v) ||
+    rooms.some(r => restricted(r) || r.typeOnly || r.room === 'Unknown Trial');
+  const hasType = r => r?.room && r.room !== 'Unknown Trial' && !r.hiddenRoom && !v.hiddenRoom &&
+    !v.hiddenAll && r.visible !== false;
+  // Comparing what is visible is not the same as reading a whole card.
+  // A forced or provisional choice must never turn an unknown into a check mark.
+  const readable = r => hasType(r) && !r.typeOnly && (v.hiddenAffliction || r.affliction !== '?') &&
+    (v.hiddenReward || r.reward || !r.room.endsWith(' Trial'));
+  const full = r => readable(r) && !restricted(r) && !restricted(v);
+  const seen = new Set(rooms.filter(full).map(r => r.index)).size;
   const total = amount(data.expected) && data.expected > 0 ? data.expected : null;
-  const best = data.complete === true && !data.partial && total === rooms.length && seen === total &&
+  const best = !avoid && data.complete === true && !data.partial && total === rooms.length &&
+    new Set(rooms.filter(readable).map(r => r.index)).size === total &&
     rooms.find(r => r.index === data.confirmed);
   const match = (r, pos) => coords(r.pos) && Math.abs(r.pos[0]-pos[0]) < .02 && Math.abs(r.pos[1]-pos[1]) < .032;
   const places = !data.pinned && data.nodes?.length ? data.nodes.filter(coords)
     : [...rooms].sort((a, b) => a.index-b.index).map(r => r.pos);
   const any = data.action === 'any' || data.action === 'hidden';
   const target = !best && coords(data.target) && places.find(p => match({pos:p}, data.target));
-  const hidden = v.hiddenAll || data.action === 'saved' || data.action === 'branches';
+  const hidden = v.hiddenAll || data.action === 'saved' || data.action === 'branches' || data.action === 'hidden';
+  const guided = hidden || any || avoid || data.action === 'only';
+  const quiet = guided || limited;
   const last = data.history?.at(-1);
   const past = last ? t('Concluída · ', 'Completed · ') + pathText([last]) : '';
   const saved = data.previousPlan?.length ? t('Plano anterior · ', 'Prior plan · ') + pathText(data.previousPlan) : '';
@@ -312,20 +363,23 @@ function route(data, t, geometry) {
     const r = rooms.find(r => coords(pos) ? match(r, pos) : r.index === i);
     const goal = (r && r === best) || pos === target;
     if (pos === target) pin({ pos, label:'➜' }, 'best', geometry);
-    else if (!r && !hidden && !any) pin({ pos }, 'uncertain', geometry);
+    else if (!r && !quiet) pin({ pos }, 'uncertain', geometry);
     const line = document.createElement('li'), name = document.createElement('span'), status = document.createElement('b');
-    const read = r && readable(r);
+    const read = r && full(r);
+    const concealed = !hasType(r) && (hidden || v.hiddenRoom || r?.hiddenRoom || r?.room === 'Unknown Trial');
     line.className = goal ? 'chosen' : read ? 'read' : '';
-    name.append(icon(hidden && !r ? 'lock' : roomKey(r)), r ? short(r.room) : hidden ? t('Oculta', 'Hidden')
-      : goal ? t('Saída', 'Exit') : t('Passe o mouse', 'Hover here'));
-    if (r?.reward) name.append(rewardIcon(r.reward), short(r.reward));
-    if (r?.affliction) {
+    name.append(icon(concealed ? 'lock' : roomKey(r)), concealed ? t('Tipo oculto', 'Hidden type') :
+      short(r?.room) || (quiet || goal ? t('Saída ', 'Exit ') + (i+1) : t('Passe o mouse', 'Hover here')));
+    if (r?.reward && !v.hiddenReward && !r.hiddenReward) name.append(rewardIcon(r.reward), short(r.reward));
+    if (r?.affliction && !(r.typeOnly && r.affliction === '?' && !r.hiddenAffliction)) {
       const penalty = document.createElement('small');
-      penalty.append(icon('danger'), r.affliction === '?' ? t('Aflição incerta','Unclear affliction') : r.affliction);
+      penalty.append(icon('danger'), v.hiddenAffliction || r.hiddenAffliction ? t('Aflição oculta','Hidden affliction')
+        : r.affliction === '?' ? t('Aflição incerta','Unclear affliction') : r.affliction);
       name.append(penalty);
     }
-    status.append(icon(goal?'here':read?'seen':hidden?'lock':'unknown'));
-    status.append(goal ? t('Siga', 'Go') : read ? t('Lida', 'Read') : hidden ? '' : r ? t('Conferir', 'Recheck') : t('Falta ler', 'Unread'));
+    status.append(icon(goal?'here':read?'seen':concealed?'lock':quiet?'eye':'unknown'));
+    status.append(goal ? (avoid && !hasType(r) ? t('Tente', 'Try') : t('Siga', 'Go')) : read ? t('Lida', 'Read')
+      : quiet ? (hasType(r) || r?.reward ? t('Parcial', 'Partial') : '') : r ? t('Conferir', 'Recheck') : t('Falta ler', 'Unread'));
     line.append(name, status);
     $('#choices').append(line);
   });
@@ -336,26 +390,32 @@ function route(data, t, geometry) {
   for (const pos of future) {
     const known = (data.preview || []).some(r => match(r, pos) && readable(r));
     if (known) ahead++;
-    if (known || !hidden) pin({pos, label: known ? '✓' : '?'}, known ? 'seen' : 'future', geometry);
+    if (known || !quiet) pin({pos, label: known ? '✓' : '?'}, known ? 'seen' : 'future', geometry);
   }
   let marked = false;
   for (const r of rooms) {
-    if ((target && match(r,target)) || (hidden && !readable(r))) continue;
+    if ((target && match(r,target)) || (quiet && !full(r) && r !== best)) continue;
     const drawn = pin({ ...r, label: r === best ? '➜' : readable(r) ? '✓' : '?' },
       r === best ? 'best' : readable(r) ? 'seen' : 'uncertain', geometry, data.pinned);
     if (r === best) marked = drawn;
   }
-  const count = seen + '/' + (total ?? '–') + t(total === 1 ? ' lida' : ' lidas', ' read');
+  const types = rooms.filter(hasType).length;
+  const count = (limited || avoid || hidden) && types >= seen ? types + '/' + (total ?? '–') +
+    t(total === 1 ? ' tipo' : ' tipos', total === 1 ? ' type' : ' types')
+    : seen + '/' + (total ?? '–') + t(total === 1 ? ' lida' : ' lidas', ' read');
   if (!best && (any || target)) {
     if (target && coords(data.origin)) trail(data.origin, [{pos:target, now:true}], geometry);
-    const name = target && places.length > 1 ? t('Saída ', 'Exit ') + (places.indexOf(target)+1) : '';
+    const exits = places.map(pos => ({pos}));
+    const i = places.indexOf(target);
+    const name = i >= 0 && exits.length > 1 ? [t('Saída ', 'Exit ') + (i+1),
+      position(exits, exits[i], false, t)].filter(Boolean).join(' · ') : '';
     return {count, mode: any ? t('Sem preferência', 'No preference') : data.action === 'only'
         ? t('Única saída', 'Only exit') : name, title: data.hint, detail: data.warning,
-      tone: target ? 'best' : '', next: any ? '' : saved, tip: past};
+      tone: target && !avoid ? 'best' : '', next: any || avoid ? '' : saved, tip: past};
   }
   if (!best) return {
     count, mode: 'Sekhemas', title: t('Compare as salas', 'Compare rooms'),
-    detail: data.warning, next: saved, tip: past, reason: data.hint || (!total || seen === total
+    detail: data.warning, next: saved, tip: past, reason: data.hint || (quiet ? '' : !total || seen === total
       ? t('Afaste o mouse para ver todas as saídas.', 'Move the mouse off the rooms to see all exits.')
       : t('Passe o mouse nas salas com ? até aparecer ✓.', 'Hover over each ? until it shows ✓.')),
   };
@@ -366,13 +426,13 @@ function route(data, t, geometry) {
     else if (steps.length) trail(best.pos, steps, geometry);
   }
   if (steps.length) $('#next').append(routeStrip(steps));
-  const tip = coords(best.pos) && !marked ? t('Afaste o mouse para ver a sala.', 'Move the cursor away to see the room.')
+  const tip = limited ? '' : coords(best.pos) && !marked ? t('Afaste o mouse para ver a sala.', 'Move the cursor away to see the room.')
     : !hidden && ahead < future.length && best.room?.endsWith(' Trial') ? t('Passe o mouse nas próximas salas para planejar a rota.',
         'Hover over rooms ahead to plan the route.') : '';
   return {
     count, tone: 'best', mode: [t('Vá aqui', 'Go here'), where].filter(Boolean).join(' · '),
-    title: '', tip: [data.warning, past, tip].filter(Boolean).join('  •  '),
-    reason: best.affliction ? best.reason : objective(best,t) || best.reason,
+    title: '', detail: limited ? data.warning : '', tip: [!limited && data.warning, past, tip].filter(Boolean).join('  •  '),
+    reason: limited && data.hint || (best.affliction ? best.reason : objective(best,t) || best.reason),
   };
 }
 
@@ -415,53 +475,145 @@ function merchant(data, t, geometry) {
   };
 }
 
-function chests(data, t, { avoid }) {
-  const rows = (data.chests || []).filter(row => row?.name);
-  const first = rows.find(row => row.open === true);
-  const w = innerWidth, h = innerHeight, gap = Math.max(5, .012*h);
-  const groups = new Map();
-  let location = '';
+function pledge(data, t) {
+  const rows = (data.offers || []).filter(numbered).sort((a, b) => a.index - b.index);
+  const both = r => r.gain?.trim() && r.cost?.trim();
+  const read = rows.filter(both).length;
+  const full = data.complete === true && !data.partial && read > 0 && read === rows.length &&
+    rows.every((r, i) => r.index === i);
+  const pick = full && rows.find(r => r.index === data.pick && r.action === 'take');
+  const skip = full && data.pick == null && rows.every(r => r.action === 'skip');
+  const headings = $('#mini');
+  for (const label of [t('Benefício', 'Benefit'), t('Custo', 'Cost')]) {
+    const cell = document.createElement('span');
+    cell.textContent = label;
+    headings.append(cell);
+  }
   for (const row of rows) {
-    groups.set(row.name, (groups.get(row.name) || 0) + 1);
-    if (row.visible === false || !coords(row.pos)) continue;
+    const li = document.createElement('li');
+    if (row === pick) li.className = 'chosen';
+    const badge = document.createElement('b');
+    badge.textContent = row.index + 1;
+    li.append(badge);
+    for (const text of [row.gain, row.cost]) {
+      const cell = document.createElement('span');
+      cell.textContent = text?.trim() || t('Não lido', 'Unread');
+      li.append(cell);
+    }
+    if (full && row.reason) {
+      const note = document.createElement('small');
+      note.textContent = row.reason;
+      li.append(note);
+    }
+    $('#orders').append(li);
+  }
+  return {
+    mode: pick ? t('Aceite o pacto ', 'Take pledge ') + (pick.index + 1) :
+      skip ? t('Pactos · feche sem aceitar', 'Pledges · skip all') :
+      full ? t('Confira os pactos', 'Review pledges') : t('Pactos · leitura parcial', 'Pledges · partial scan'),
+    count: rows.length ? read + '/' + rows.length + t(rows.length === 1 ? ' lido' : ' lidos', ' read') : '',
+    title: '', tone: pick ? 'best' : '',
+    reason: full ? data.hint : t('Não aceite ainda. Afaste o cursor e confira os dois lados.', 'Wait. Move the cursor away and check both sides.'),
+  };
+}
+
+function chests(data, t, geometry) {
+  const { avoid } = geometry;
+  geometry.plaques = [];
+  const rows = (data.chests || []).filter(row => row?.name);
+  const keys = { bronze:'Bronze', silver:t('Prata','Silver'), gold:t('Ouro','Gold') };
+  const colors = { bronze:'#edae79', silver:'#d1deec', gold:'#ffcf60' };
+  const pending = Object.keys(keys).filter(key => data.chestUncertain?.includes(key));
+  const visible = row => !data.paused && row.visible !== false && coords(row.pos);
+  // A hidden #1 remains #1 until the next key reading confirms an opening.
+  const order = rows.filter(row => row.open === true && !row.used && !row.pending);
+  const first = order[0];
+  const w = innerWidth, h = innerHeight, gap = Math.max(5, .012*h);
+  let location = '';
+  // Give each recommended opening its own number. Group only the remainder
+  // and never merge a used cache with a namesake that is still unopened.
+  const remaining = new Map();
+  for (const row of rows) {
+    if (order.includes(row)) continue;
+    const group = [row.name, !!row.pending, !!row.used].join('|');
+    if (!remaining.has(group)) remaining.set(group, []);
+    remaining.get(group).push(row);
+  }
+  const other = [...remaining.values()].sort(([a],[b]) => Number(!!b.pending) - Number(!!a.pending));
+  const grouped = [...order.map(row => [row]), ...other];
+  let secondary = 0;
+  for (const [index, group] of grouped.entries()) {
+    const [row] = group;
+    const item = document.createElement('li'), rank = document.createElement('b');
+    const name = document.createElement('span'), status = document.createElement('small');
+    const recommended = index < order.length;
+    const n = group.length, here = group.filter(visible).length;
+    rank.textContent = row.used ? '✓' : row.pending ? '?' : recommended ? index + 1 : '–';
+    name.textContent = row.name + (n > 1 ? ' ×' + n : '');
+    status.textContent = row.used ? t('Aberto','Opened') : row.pending ? t('Conferir','Check') :
+      here ? (n > 1 ? here + '/' + n + ' ' : '') + t('Na tela','On screen') :
+      t('Fora da tela','Off screen');
+    item.className = row === first ? 'target' : recommended ? 'recommended' : row.pending ? 'pending' : '';
+    if (!recommended && !row.pending && (order.length || index >= 5)) {
+      item.classList.add('secondary');
+      secondary += n;
+    }
+    if (row.used) item.classList.add('used');
+    if (!here) status.className = 'away';
+    item.append(rank, icon('key', colors[row.key]), name, status);
+    $('#caches').append(item);
+  }
+  if (secondary) {
+    const note = document.createElement('span');
+    note.className = 'others';
+    note.textContent = '+' + secondary + t(' no Hideout', ' in Hideout');
+    $('#keys').append(note);
+  }
+  for (const row of rows) {
+    if (!visible(row)) continue;
     const exact = Array.isArray(row.rect) && row.rect.length === 4 && row.rect.every(Number.isFinite)
       && row.rect[2] > 0 && row.rect[3] > 0;
     const width = Math.max(.27, .014*row.name.length);
     const [x, y, a, b] = exact ? row.rect :
       [row.pos[0] - width*h/(2*w), row.pos[1] - .03, width*h/w, .06];
-    avoid.push([x*w-gap, y*h-gap, a*w+2*gap, b*h+2*gap]);
-    if (row !== first) continue;
+    const plaque = [x*w-gap, y*h-gap, a*w+2*gap, b*h+2*gap];
+    if (row !== first) {
+      geometry.plaques.push(plaque);
+      continue;
+    }
+    const blocked = overlaps(plaque, avoid);
+    avoid.push(plaque);
     const [cx, cy] = row.pos;
     location = [cy < .35 ? t('alto', 'top') : cy > .65 ? t('baixo', 'bottom') : '',
       cx < .35 ? t('esquerda', 'left') : cx > .65 ? t('direita', 'right') : ''].filter(Boolean).join(' · ')
       || t('centro', 'centre');
+    if (blocked) continue;
     // Contorno transparente, sem número nem texto em cima da placa do jogo.
     const el = document.createElement('span');
     el.className = 'chest-mark best';
     Object.assign(el.style, { left: x*100 + '%', top: y*100 + '%', width: a*100 + '%', height: b*100 + '%' });
     $('#marks').append(el);
   }
-  for (const [name, n] of groups) {
-    const item = document.createElement('li');
-    item.textContent = name + (n > 1 ? ' × ' + n : '');
-    if (name === first?.name) item.className = 'target';
-    $('#caches').append(item);
-  }
   const hud = data.run?.hud || {};
-  const keyCount = (key, label) => label + ' ' + (amount(hud[key]) ? hud[key] : '—');
-  $('#keys').textContent = [t('Chaves', 'Keys'), keyCount('bronze', 'Bronze'),
-    keyCount('silver', t('Prata', 'Silver')), keyCount('gold', t('Ouro', 'Gold'))].join(' · ');
-  const count = rows.length + t(rows.length === 1 ? ' baú' : ' baús', rows.length === 1 ? ' chest' : ' chests');
+  for (const [key, label] of Object.entries(keys)) {
+    const count = document.createElement('span');
+    count.append(icon('key', colors[key]), label + ' ' + (amount(hud[key]) ? hud[key] : '—'));
+    $('#keys').append(count);
+  }
+  const count = rows.length + t(rows.length === 1 ? ' visto' : ' vistos', ' seen') +
+    ' · ' + rows.filter(visible).length + t(' na tela', ' on screen');
+  const next = pending.length ? t('Confirme no Hideout qual baú abriu', 'Confirm the opened chest in Hideout') +
+    ' · ' + pending.map(k => keys[k]).join(', ') : '';
   if (!first) return {
-    count, mode: 'Sekhemas', title: t('Nenhum baú indicado', 'No chest recommended'),
-    reason: rows.find(row => row.reason)?.reason || t('Confira os nomes e as chaves.', 'Check the labels and your keys.'),
+    count, next, mode: t('Baús da sala', 'Room chests'), title: '',
+    reason: rows.find(row => !row.used && row.reason)?.reason ||
+      (rows.length && rows.every(r => r.used) ? t('Todos abertos.', 'All opened.') :
+        t('Confira os nomes e as chaves.', 'Check the labels and your keys.')),
   };
-  const keys = { bronze: t('Chave de bronze', 'Bronze Key'), silver: t('Chave de prata', 'Silver Key'),
-    gold: t('Chave de ouro', 'Gold Key') };
   return {
-    count, mode: t('Abra primeiro', 'Open first'), tone: 'best', title: first.name,
-    detail: [keys[first.key], location].filter(Boolean).join(' · '), reason: first.reason,
-    tip: location ? '' : t('Volte ao jogo para localizar o baú.', 'Resume to locate this chest.'),
+    count, next, mode: t('Ordem de abertura', 'Opening order'), tone: 'best', title: '',
+    detail: [location ? t('Primeiro', 'First') + ' · ' + location :
+      t('Localize o primeiro', 'Find the first chest'), first.reason].filter(Boolean).join(' · '),
   };
 }
 
@@ -508,13 +660,14 @@ let current;
 function render(data) {
   const panel = $('aside');
   $('#marks').replaceChildren();
+  $('#marks').classList.toggle('tentative', data.kind === 'rooms' && data.action === 'avoid');
   $('#mini').replaceChildren();
   $('#next').replaceChildren();
   $('#orders').replaceChildren();
   $('#choices').replaceChildren();
   $('#keys').textContent = '';
   $('#caches').replaceChildren();
-  const draw = { rooms: route, shop: merchant, altar, chests,
+  const draw = { rooms: route, shop: merchant, altar, chests, pledge,
     hud: data.previousPlan?.length ? itinerary : null }[data.kind];
   if (!draw) {
     panel.hidden = true;
@@ -526,7 +679,7 @@ function render(data) {
   const info = draw(data, t, geometry);
   panel.removeAttribute('style');
   panel.className = [data.kind, info.right && 'right', info.tone].filter(Boolean).join(' ');
-  $('#mode').replaceChildren(icon(({shop:'merchant', chests:'chest', altar:'ritual'})[data.kind] || 'compass'),
+  $('#mode').replaceChildren(icon(({shop:'merchant', chests:'chest', altar:'ritual', pledge:'pledge'})[data.kind] || 'compass'),
     (data.paused ? t('Pausa · ', 'Paused · ') : '') + info.mode);
   $('#count').textContent = info.count || '';
   $('h1').textContent = info.title;
@@ -535,7 +688,7 @@ function render(data) {
   if (info.next) $('#next').textContent = info.next;
   $('#tip').textContent = info.tip || '';
   $('#stats').textContent = data.kind === 'altar' ? '' : stats(data, t);
-  if (data.kind === 'rooms' && data.run?.hud) {
+  if ((data.kind === 'rooms' || data.kind === 'pledge') && data.run?.hud) {
     const {hud, honourPct, stale} = data.run;
     const foot = $('#stats');
     foot.replaceChildren();

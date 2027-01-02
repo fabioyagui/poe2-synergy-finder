@@ -55,7 +55,7 @@ function show(data) {
   const box = valid ? screen.screenToDipRect(null, { x, y, width, height }) : null;
   const serviceRect = service.sync(data, box);
   const itinerary = kind === 'hud' && data.previousPlan?.length;
-  if (!box || service.focused() || (!itinerary && !['rooms', 'shop', 'altar', 'chests'].includes(kind))) return hide();
+  if (!box || service.focused() || (!itinerary && !['rooms', 'shop', 'altar', 'chests', 'pledge'].includes(kind))) return hide();
   const at = win.getBounds();
   if (Object.keys(box).some(k => Math.abs(at[k] - box[k]) > 1)) win.setBounds(box);
   const { rooms, stock, buy, water, cost, remaining, lang, partial, nodes, preview } = data;
@@ -65,8 +65,15 @@ function show(data) {
   view.paused = data.paused === true;
   view.goal = data.state?.goal ?? data.goal;
   if (itinerary) view.previousPlan = data.previousPlan;
-  if (kind === 'chests') view.chests = data.chests;
+  if (kind === 'chests') {
+    view.chests = data.chests;
+    view.chestUncertain = data.chestUncertain;
+  }
   if (kind === 'shop') view.waterNote = data.waterNote;
+  if (kind === 'pledge') {
+    const { offers, pick, complete, hint, panel, cards } = data;
+    Object.assign(view, { offers, pick, complete, hint, panel, cards });
+  }
   if (kind === 'rooms') {
     const { complete, confirmed, expected, cards, step, pinned, route } = data;
     // Com caixas de OCR a posição do mouse não muda o desenho.
