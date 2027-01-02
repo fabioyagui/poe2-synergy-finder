@@ -81,6 +81,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path.partition("?")[0] == "/local/farm/stash-catalog":
+            from modules.farm import stash_catalog
+            return stash_catalog.handle(self)
         if self.path in ("/local/farm/sekhemas", "/local/farm/sekhemas/live", "/local/farm/sekhemas/catalog"):
             from modules.farm import sekhemas
             return sekhemas.handle(self)
@@ -91,6 +94,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self.answer(squire()) if self.own_page() else self.send_error(403)
 
     def do_POST(self):
+        if self.path == "/local/farm/stash-catalog":
+            from modules.farm import stash_catalog
+            return stash_catalog.handle(self)
         if self.path in ("/local/farm/sekhemas", "/local/farm/sekhemas/read"):
             from modules.farm import sekhemas
             return sekhemas.handle(self)

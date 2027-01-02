@@ -436,11 +436,23 @@ function setup(el, catalog, first) {
     else run('', body);
   });
   const searches = market(t);
+  // Load only on demand. Keep the catalog mounted so closing the panel
+  // doesn't interrupt a scan or the current Trial.
+  const stashFrame = h('iframe', { title: 'Stash Filter' });
+  const stashDialog = h('dialog', { class:'sk-stash', 'aria-label':'Stash Filter' },
+    h('div', { class:'sk-actions' }, h('strong', {}, 'Stash Filter'),
+      h('small', {}, t('Fechar o painel mantém o leitor ativo.', 'Closing this panel keeps the reader running.')),
+      button(t('Fechar ×', 'Close ×'), () => stashDialog.close())),
+    stashFrame);
+  const stashFilter = button('Stash Filter', () => {
+    if (!stashFrame.hasAttribute('src')) stashFrame.src = new URL('./stash-catalog.html', import.meta.url).href;
+    stashDialog.showModal();
+  });
   const stash = button(t('Regex do baú ↗', 'Stash regex ↗'), () =>
     window.open(new URL('./sekhemas-stash.html', import.meta.url), '_blank', 'noopener'));
   const trade = button(t('Relíquias e Baryas ↓', 'Relics & Baryas ↓'), () => searches.scrollIntoView({ block: 'start' }));
   fill(el, h('div', { class: 'sk-frame' }, h('header', {}, h('h2', {}, 'Trial of the Sekhemas'), lamp,
-    h('div', { class: 'sk-actions' }, file, clear, upload, stash, trade, service, toggle)), note, receipts,
+    h('div', { class: 'sk-actions' }, file, clear, upload, stashFilter, stash, trade, service, toggle)), stashDialog, note, receipts,
     trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, chests.list, chests.node, chestJewels(), trial.panel, edit)),
     history.node, searches,
     h('footer', {}, h('strong', {}, t('Guias em vídeo', 'Video guides')),

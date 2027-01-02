@@ -334,7 +334,12 @@ function render() {
   fill(root, h('header', { class: 'mast' }, h('span', {}, 'Hideout'), h('h1', {}, title),
     button(lang === 'pt' ? 'EN' : 'PT', () => { lang = lang === 'pt' ? 'en' : 'pt'; render(); }, 'ghost')),
     h('nav', {}, Object.entries(names()).map(([key, label]) =>
-      pressed([icon(icons[key]), label], tab === key, () => choose(current[key].preset)))),
+      pressed([icon(icons[key]), label], tab === key, () => choose(current[key].preset))),
+      button(t('Catalogar', 'Scan stash'), () => {
+        const url = new URL('./stash-catalog.html', import.meta.url);
+        if (window === window.top) window.open(url, '_blank', 'noopener');
+        else location.assign(url);
+      })),
     h('div', { class: 'workbench' }, library(state.preset), editor(state)),
     h('footer', {}, t('Prévia local para o jogo em inglês. Os filtros ajudam na triagem. O preço depende dos demais mods e do mercado.',
       'Local preview for the English client. These filters help sort items. Prices depend on other mods and the market.')));

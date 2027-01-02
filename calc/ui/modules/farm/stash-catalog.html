@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="../../">
+  <title>Hideout · Catálogo do baú</title>
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="modules/farm/stash-catalog.css">
+</head>
+<body>
+  <div id="overlay" hidden></div>
+  <main id="catalog" hidden>
+    <header>
+      <a href="modules/farm/sekhemas-stash.html#jewels">‹ Filtros do stash</a>
+      <h1>Catálogo do baú</h1>
+      <span id="league">Hideout</span>
+    </header>
+    <section class="controls">
+      <div class="setup">
+        <button class="primary" id="start">Ativar overlay</button>
+        <label><input id="hover" type="checkbox" checked> Ler ao passar o mouse</label>
+      </div>
+      <div class="status">
+        <strong id="state" role="status">Conectando ao Hideout…</strong>
+        <p>Deixe a descrição em inglês aparecer. Use <kbd>Ctrl+C</kbd> sobre o item para conferir os valores.</p>
+      </div>
+      <button id="manual">Colar itens</button>
+      <button id="clear">Limpar aba</button>
+    </section>
+    <p id="error" role="alert"></p>
+    <section class="layout">
+      <article class="panel inventory">
+        <div id="metrics"></div>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Buscar por nome, base ou mod" aria-label="Buscar por nome, base ou mod">
+          <select id="kind" aria-label="Tipo de item"><option value="">Todos os tipos</option>
+            <option value="jewel">Joias</option><option value="relic">Relíquias</option>
+            <option value="barya">Baryas</option><option value="other">Outros</option>
+          </select>
+          <select id="order" aria-label="Ordenação"><option value="priority">Prioridade</option><option value="latest">Últimos lidos</option></select>
+        </div>
+        <div class="columns"><label><input type="checkbox" id="all" aria-label="Selecionar todos os visíveis"> Item</label><span>Leitura</span><span>Triagem</span></div>
+        <div id="list"></div>
+        <div class="bottom">
+          <span id="shown"></span>
+          <button id="suggest">Marcar destaques</button>
+          <button id="deselect">Desmarcar</button>
+        </div>
+      </article>
+      <aside>
+        <section class="panel lookup">
+          <div class="line"><h2>Localizar no baú</h2><b id="picked"></b></div>
+          <textarea id="regex" readonly rows="3" aria-label="Regex do baú" placeholder="Marque itens na lista para gerar a busca"></textarea>
+          <div class="line">
+            <div id="pages"><button id="prev" aria-label="Busca anterior">‹</button><span id="page"></span><button id="next" aria-label="Próxima busca">›</button></div>
+            <button class="primary" id="copy">Copiar regex</button>
+          </div>
+          <p id="coverage"></p>
+        </section>
+        <section class="panel" id="detail"></section>
+      </aside>
+    </section>
+    <footer>O leitor funciona com o PoE 2 em primeiro plano e pausa após 15 minutos sem leituras.
+      Os itens ficam neste navegador. As imagens ficam só na memória durante a leitura.
+      <span id="market"></span></footer>
+    <dialog id="paste">
+      <h2>Adicionar ao catálogo</h2>
+      <p>Cole o texto do jogo em inglês. Para vários itens, mantenha o cabeçalho de cada um.</p>
+      <textarea id="input" rows="10" placeholder="Item Class: Jewels&#10;Rarity: Rare" aria-label="Texto do jogo"></textarea>
+      <p id="invalid" role="alert"></p>
+      <div class="line"><button id="cancel">Fechar</button><button id="add" class="primary">Adicionar</button></div>
+    </dialog>
+  </main>
+  <script type="module" src="modules/farm/stash-catalog-ui.js"></script>
+</body>
+</html>
