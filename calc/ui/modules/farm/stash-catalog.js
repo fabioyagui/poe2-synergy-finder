@@ -169,24 +169,90 @@ export function tradeQuery(entry, index, selected) {
   return buildQuery(index, { type:item.base, category:'jewel', props:[], lines, wide:true });
 }
 
-export function record(list, event, session) {
+// Each slot is [tab start, grid size, column, row, width, height]. A partially
+// covered relic may first be seen as a single cell anywhere inside its outline.
+function samePlace(a, b) {
+  if (!a.pos || !b.pos) return !a.pos && !b.pos && JSON.stringify(a.item) === JSON.stringify(b.item);
+  if (a.session !== b.session) return false;
+  if (a.slot || b.slot) {
+    if (!a.slot || !b.slot) return false;
+    const [tab,n,x,y,w,h] = a.slot, [other,size,u,v,p,q] = b.slot;
+    return tab === other && n === size && x < u+p && u < x+w && y < v+q && v < y+h;
+  }
+  // While waiting for the grid even a two-pixel move can cross a divider.
+  const tolerance = a.pendingSlot || b.pendingSlot ? 0 : 4;
+  return Math.hypot(a.pos[0]-b.pos[0],a.pos[1]-b.pos[1]) <= tolerance;
+}
+
+function upsert(list, next, merged) {
+  for (let i=list.length-1; i>=0; --i) {
+    const prev = list[i];
+    if (prev.item.base !== next.item.base && !(prev.source !== next.source &&
+        prev.item.kind === next.item.kind && prev.item.kind !== 'other')) continue;
+    if (!samePlace(prev,next)) continue;
+    list.splice(i,1);
+    const replaced = next.key;
+    // Keep the original selection and any verified Ctrl+C text, but always
+    // advance the id and the position shown by the overlay.
+    next = {...next,key:prev.key};
+    if (prev.source === 'copy' && next.source === 'ocr') {
+      next.source = 'copy';
+      next.item = prev.item;
+    }
+    if (prev.slot && prev.slot[4]*prev.slot[5] > next.slot[4]*next.slot[5]) next.slot = prev.slot;
+    merged?.(next,replaced);
+    if (!next.slot || next.slot[4]*next.slot[5] === 1) break;
+  }
+  list.push(next);
+  return next;
+}
+
+// Geometry can arrive on the next poll, or after reopening an older catalog.
+// Replay only from the first affected entry, keeping the user's display order.
+export function attachSlots(list, session, slots, merged) {
+  // Before the overlay drew marks, saved rows only had the session/id key.
+  const seqOf = e => e.seq ?? Number(e.key.slice(session.length+1));
+  const first = list.findIndex(e=>e.session === session && !e.slot && slots.has(seqOf(e)));
+  if (first < 0) return false;
+  for (const e of list.splice(first)) {
+    const slot = e.session === session && (e.slot || slots.get(seqOf(e)));
+    if (slot) upsert(list,{...e,seq:seqOf(e),slot,pendingSlot:false},merged);
+    else list.push(e);
+  }
+  return true;
+}
+
+// The same relic can stay under the cursor while it is dragged outside the
+// stash. Group consecutive identical tooltips only after the grid has caught
+// up, never across known positions or across different rolls.
+export function groupLooseReads(list, session, located, merged) {
+  let changed = false;
+  for (let i=1; i<list.length; i++) {
+    const a = list[i-1], b = list[i];
+    if (a.slot || b.slot || a.session !== session || b.session !== session ||
+        a.source !== 'ocr' || b.source !== 'ocr' || !a.pos || !b.pos ||
+        a.item.kind !== 'relic' || !a.item.mods.length || a.item.name !== b.item.name ||
+        a.item.base !== b.item.base || a.item.rarity !== b.item.rarity ||
+        (a.item.ilvl && b.item.ilvl && a.item.ilvl !== b.item.ilvl) ||
+        JSON.stringify(a.item.mods) !== JSON.stringify(b.item.mods)) continue;
+    const seq = b.seq ?? Number(b.key.slice(session.length+1));
+    const prev = a.seq ?? Number(a.key.slice(session.length+1));
+    if (!(seq < located && prev < located && Math.abs(seq-prev) <= 4)) continue;
+    const entry = {...b,seq,key:a.key,item:b.item.ilvl ? b.item : a.item,
+      readings:(a.readings || 1)+(b.readings || 1)};
+    list.splice(i-1,2,entry);
+    merged?.(entry,b.key);
+    i--;
+    changed = true;
+  }
+  return changed;
+}
+
+export function record(list, event, session, merged) {
   const item = parseItem(event.text);
   if (!item) return null;
   const pos = Number.isFinite(event.x) && Number.isFinite(event.y) ? [event.x,event.y] : null;
   const source = event.source === 'ocr' ? 'ocr' : 'copy';
-  const sameSpot = e => pos && e.pos && e.session === session && Math.hypot(e.pos[0]-pos[0], e.pos[1]-pos[1]) < 14;
-  // Two equal physical items can exist. Only merge re-reads at the same
-  // cursor location, or exact repeated manual pastes lacking coordinates.
-  const signature = JSON.stringify(item);
-  const old = list.findLast(e => (sameSpot(e) && (e.item.base === item.base ||
-    (source === 'copy' && e.source === 'ocr' && e.item.kind === item.kind))) ||
-    (!pos && !e.pos && JSON.stringify(e.item) === signature));
-  if (old && old.source === 'copy' && source === 'ocr') {
-    old.seq = event.id;
-    return old;
-  }
-  if (old) list.splice(list.indexOf(old), 1);
-  const entry = { session, seq:event.id, pos, source, item, key: old?.key ?? session + '/' + event.id };
-  list.push(entry);
-  return entry;
+  return upsert(list,{session,seq:event.id,pos,source,item,key:session + '/' + event.id,
+    slot:event.slot,pendingSlot:event.pendingSlot},merged);
 }

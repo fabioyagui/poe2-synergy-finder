@@ -9,9 +9,12 @@ export function positions(state, list, evaluate) {
   const occupied = new Set(), cells = [];
   // Re-reading a slot refreshes its marker. Never pile ticks on top of a relic.
   for (let i=board.marks.length-1; i>=0; i--) {
-    const [id,col,row,w,h] = board.marks[i];
+    const [id,...bounds] = board.marks[i];
     const entry = byId.get(id);
-    if (!entry || col<0 || row<0 || col+w>n || row+h>n) continue;
+    if (!entry) continue;
+    const [col,row,w,h] = entry.slot?.[0] === board.floor && entry.slot[1] === n ?
+      entry.slot.slice(2) : bounds;
+    if (col<0 || row<0 || col+w>n || row+h>n) continue;
     const slots = [];
     for (let j=row;j<row+h;j++) for (let k=col;k<col+w;k++) slots.push(j*n+k);
     if (slots.some(s=>occupied.has(s))) continue;

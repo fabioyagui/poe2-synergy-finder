@@ -27,6 +27,13 @@ class FootprintCheck(unittest.TestCase):
         self.assertEqual(shape.footprint(None, self.grid, [6, 9], "Urn Relic"), [0, 0, 1, 1])
         self.assertEqual(shape.footprint(self.frame, self.grid, [365, 368], "Ruby"), [11, 11, 1, 1])
 
+    def test_jewel_at_an_empty_divider(self):
+        self.frame[12:36, 10:33] = 150
+        self.assertEqual(shape.footprint(self.frame,self.grid,[37,24],"Ruby"), [0,0,1,1])
+        self.assertEqual(shape.footprint(self.frame,self.grid,[41,24],"Ruby"), [1,0,1,1])
+        self.frame[12:36, 40:63] = 125
+        self.assertEqual(shape.footprint(self.frame,self.grid,[37,24],"Ruby"), [1,0,1,1])
+
     def test_templates(self):
         rng = np.random.default_rng(5)
         for base, (w, h) in shape.SIZES.items():
@@ -39,6 +46,15 @@ class FootprintCheck(unittest.TestCase):
                     for y in range(2, 2+h):
                         self.assertEqual(shape.footprint(self.frame, self.grid, self.at(x, y), text),
                                          [3, 2, w, h], (base, x, y))
+
+    def test_unique_relic_has_different_art(self):
+        text = "Rarity: Unique\nThe Peacemaker's Draught\nAmphora Relic\n--------\nItem Level: 81"
+        self.frame[58:70, 42:60] = 125
+        self.frame[88:100, 50:52] = 125
+        for y in [1,2,3]:
+            self.assertEqual(shape.footprint(self.frame, self.grid, self.at(1,y), text), [1,1,1,3])
+        self.frame[88:100] = 0
+        self.assertEqual(shape.footprint(self.frame, self.grid, self.at(1,2), text), [1,2,1,1])
 
     @patch.object(shape, "_templates", return_value=())
     def test_missing_art_and_ambiguity(self, _):

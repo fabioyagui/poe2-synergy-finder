@@ -2,7 +2,7 @@ import { $, h, fill } from '../../js/dom.js';
 import { buildIndex } from '../../js/trade.js';
 import { tradeUrl } from './breach-trade.js';
 import { marketIndex } from './stash-catalog-value.js';
-import { record, describeItem, tradeQuery } from './stash-catalog.js';
+import { record, attachSlots, groupLooseReads, describeItem, tradeQuery } from './stash-catalog.js';
 import { searches } from './stash-catalog-regex.js';
 import { painter } from './stash-catalog-marks.js';
 
@@ -13,6 +13,8 @@ const endpoint = '/local/farm/stash-catalog';
 const labels = {high:'Destaque', check:'Conferir', low:'Sem sinal'};
 const rank = { high:3, check:2, low:1 };
 const list = [], selected = new Set(), excluded = new Set(), manual = new Set(), analyzed = new WeakMap();
+const slots = new Map();
+let located = 0, waitingForSlot = 0;
 let index, market, league, session = '', after = 0, focus, view = '', pages = [], page = 0;
 let state = {}, running = false, pending = false, timer, connected = false, single = 0;
 const el = (tag, cls, ...children) => h(tag, { class:cls }, children);
@@ -24,6 +26,8 @@ const summary = item => [item.name !== item.base && item.base, item.ilvl && 'iLv
 const count = entry => entry.known + '/' + entry.rows.length;
 const readLabel = entry => entry.rows.length ? count(entry) + ' mods' :
   entry.item.area ? 'Área ' + entry.item.area : 'Sem mods';
+const place = e => e.slot ? 'L' + (e.slot[3]+1) + ' · C' + (e.slot[2]+1) :
+  e.readings ? e.readings + ' leituras' : '';
 function icon(base) {
   const slug = base.toLowerCase().replace(/^time-lost /,'').replaceAll(' ','-');
   const art = /^(?:ruby|emerald|sapphire|diamond|(?:amphora|coffer|incense|seal|tapestry|urn|vase)-relic)$/.test(slug)
@@ -70,11 +74,20 @@ function restore() {
     after = data.after;
   } catch { text('error','Não foi possível restaurar a última aba.'); }
 }
-function ingest(event, id) {
-  const e = record(list, event, id);
-  if (!e) return false;
+function suggest(e) {
   if (details(e).value.priority === 'high' && !excluded.has(e.key)) selected.add(e.key);
   else if (!manual.has(e.key)) selected.delete(e.key);
+}
+function merged(e, replaced) {
+  if (focus === replaced) focus = e.key;
+  if (manual.has(replaced) || excluded.has(replaced)) mark(e,manual.has(replaced));
+  selected.delete(replaced); excluded.delete(replaced); manual.delete(replaced);
+  suggest(e);
+}
+function ingest(event, id) {
+  const e = record(list, event, id, merged);
+  if (!e) return false;
+  suggest(e);
   if (list.length > 576) {
     const first = list.shift();
     selected.delete(first.key); excluded.delete(first.key); manual.delete(first.key);
@@ -200,7 +213,8 @@ function render() {
         onchange:ev=>{mark(e,ev.target.checked);save();render();}}),
       h('button',{class:'open',onclick:()=>{focus=e.key;render();}},
         el('span','identity',icon(e.item.base),el('span','',el('strong','',e.item.name),el('small','',reason(e)))),
-        el('span','reading',e.visual?'Visual':'Texto',el('small',e.review?'amber':'', readLabel(e))),
+        el('span','reading',e.visual?'Visual':'Texto',el('small',e.review?'amber':'', readLabel(e)),
+          place(e) && el('small','',place(e))),
         el('span','priority',pill(e.value.priority),e.value.median && el('small','green',price(e.value.median)))))) :
     el('div','empty',el('div','trio',icon('Ruby'),icon('Seal Relic'),icon('Djinn Barya')),
       el('h2','',list.length ? 'Nenhum item neste filtro' : 'Sua aba começa aqui'),
@@ -233,7 +247,7 @@ async function sync(op) {
   const ticket = ++single;
   let more = false;
   try {
-    const response = await fetch(endpoint + (op ? '' : '?' + new URLSearchParams({ session, after })),{
+    const response = await fetch(endpoint + (op ? '' : '?' + new URLSearchParams({ session, after, located })),{
       cache:'no-store', signal:AbortSignal.timeout(op ? 8000 : 3600),
       ...(op ? {method:'POST',headers:{'Content-Type':'application/json','X-Hideout':'farm'},
         body:JSON.stringify(op === 'start' ? {op,hover:$('hover').checked} : {op})} : {}),
@@ -246,12 +260,32 @@ async function sync(op) {
     if (overlay) window.stashOverlay?.position(!running ? 'stopped' : data.open ? data.rect : null);
     if (data.session !== session) {
       session = data.session; after = 0; changed = true;
+      slots.clear(); located = waitingForSlot = 0;
     }
+    // The server can locate a read after delivering its text. Retain positions
+    // for later pages and reconcile previously saved rows on the first poll.
+    const positions = data.slots ?? data.board?.marks.map(([id,...box]) =>
+      [id,data.board.floor,data.board.grid[4],...box]) ?? [];
+    for (const [id,...slot] of positions) {
+      slots.set(id,slot);
+      if (data.slots) located = Math.max(located,id);
+    }
+    while (slots.size > 576) slots.delete(slots.keys().next().value);
+    if (positions.length && attachSlots(list,session,slots,merged)) changed = true;
     for (const event of data.items) {
       if (event.id <= after) continue;
-      ingest(event,session);
+      const slot = slots.get(event.id);
+      // Give the grid worker one poll to catch up before showing a provisional
+      // duplicate. Do not hold up older pages or Ctrl+C with OCR disabled.
+      const pendingSlot = !slot && data.hover && !!data.board;
+      if (pendingSlot && running && event.id === data.seq && event.id !== waitingForSlot) {
+        waitingForSlot = event.id;
+        break;
+      }
+      ingest({...event,slot,pendingSlot},session);
       after = event.id; changed = true;
     }
+    if ((positions.length || changed) && groupLooseReads(list,session,located,merged)) changed = true;
     more = data.more;
     if (changed) { save(); render(); }
     if (overlay) paint(state,list,details);

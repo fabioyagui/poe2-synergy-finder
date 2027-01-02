@@ -137,7 +137,26 @@ def _resume(request):
                 any(v is not None and (type(v) is not int or not 0 <= v < 65536) for v in (event["x"], event["y"]))):
             raise ValueError
         previous = event["id"]
-    return session, items
+    slots = request.get("slots", [])
+    floor = request.get("floor", 0)
+    markers = request.get("markers", True)
+    mark_after = request.get("markAfter", 0)
+    if (not isinstance(slots, list) or len(slots) > len(items) or type(markers) is not bool or
+            any(type(v) is not int or not 0 <= v <= previous for v in (floor, mark_after))):
+        raise ValueError
+    located = {e["id"] for e in items if e["x"] is not None and e["y"] is not None}
+    last_id = last_floor = last_n = 0
+    for slot in slots:
+        if not isinstance(slot, list) or len(slot) != 7 or any(type(v) is not int for v in slot):
+            raise ValueError
+        i, start, n, x, y, w, h = slot
+        if (i not in located or i <= last_id or not last_floor <= start <= floor or start >= i or
+                (start < floor < i) or (last_floor < start < last_id) or
+                (start == last_floor and last_n and n != last_n) or
+                n not in (12, 24) or not 0 <= x < x + w <= n or not 0 <= y < y + h <= n):
+            raise ValueError
+        last_id, last_floor, last_n = i, start, n
+    return session, items, slots, floor, markers, mark_after
 
 
 class Catalog:
@@ -150,6 +169,8 @@ class Catalog:
         self.seq = 0
         self.items = deque(maxlen=576)  # uma aba quad
         self.board = None
+        self.slots = {}
+        self.floor = 0
         self.markers = True
         self.mark_after = 0
 
@@ -198,14 +219,17 @@ class Catalog:
             self.seq = 0
             self.items.clear()
             self.board = None
+            self.slots.clear()
+            self.floor = 0
             self.mark_after = 0
             if resume:
-                self.session, items = resume
+                self.session, items, slots, self.floor, self.markers, self.mark_after = resume
                 self.items.extend(items)
+                self.slots.update((s[0], s) for s in slots)
                 self.seq = items[-1]["id"]
             self.hover, self.ocr_error = hover, False
             if hover:
-                self.ocr_worker = threading.Thread(target=self._watch_hover, args=(self.process, reader.foreground),
+                self.ocr_worker = threading.Thread(target=self._watch_hover, args=(self.process, reader.foreground, self.seq),
                                                    daemon=True, name="StashTooltip")
                 try:
                     self.ocr_worker.start()
@@ -215,8 +239,21 @@ class Catalog:
     def _record(self, text, source, mouse):
         if text and (item := _item(text)):
             self.last = time.monotonic()
-            self.seq += 1
             x, y = mouse or (None, None)
+            # Moving inside the last confirmed outline can trigger a new OCR
+            # pass. Keep the history space for other items and real changes.
+            slot = self.slots.get(self.seq)
+            if (slot and self.seq > self.mark_after and mouse and self.board and self.board[2]
+                    and self.rect == self.board[1] and self.last - self.board[0] < 2.2
+                    and self.items[-1]["text"] == item and self.items[-1]["source"] == source):
+                _, start, n, col, row, w, h = slot
+                x0, y0, dx, dy, side = self.board[2]["grid"]
+                if (start == self.floor and side == n and
+                        x0 + col*dx <= x < x0 + (col+w)*dx and y0 + row*dy <= y < y0 + (row+h)*dy):
+                    return
+            self.seq += 1
+            if len(self.items) == self.items.maxlen:
+                self.slots.pop(self.items[0]["id"], None)
             self.items.append(dict(id=self.seq, text=item, source=source, x=x, y=y))
 
     def _watch(self, process, reader):
@@ -239,7 +276,19 @@ class Catalog:
                     return
             time.sleep(.07)
 
-    def _watch_hover(self, process, foreground):
+    def _remember_board(self, rect, state):
+        # A marcação visual expira ao sair do jogo, mas o catálogo ainda
+        # precisa reconhecer as releituras ao voltar ou abrir outra aba.
+        self.board = (time.monotonic(), rect, state)
+        if not state:
+            return
+        self.floor = state["floor"]
+        n = state["grid"][4]
+        for i, col, row, w, h in state["marks"]:
+            if self.items and i >= self.items[0]["id"] and i not in self.slots:
+                self.slots[i] = [i, self.floor, n, col, row, w, h]
+
+    def _watch_hover(self, process, foreground, restored_through=0):
         # OCR pode demorar mais que o intervalo entre duas cópias do jogador.
         reader = None
         try:
@@ -247,6 +296,14 @@ class Catalog:
             try:
                 from .stash_catalog_marks import Board
                 board = Board()
+                restored_size = None
+                with self.lock:
+                    board.floor = board.last = self.floor
+                    for i, start, n, *area in self.slots.values():
+                        if start == board.floor:
+                            restored_size = n
+                            board.marks[i] = [i, *area]
+                            board.last = max(board.last, i)
             except ImportError:
                 board = None
             while True:
@@ -254,7 +311,7 @@ class Catalog:
                 with self.lock:
                     if process is not self.process:
                         return
-                    reader.track_board = bool(board and self.markers and (self.seq > self.mark_after))
+                    reader.track_board = board is not None
                 hwnd, rect, mouse = _position(foreground())
                 text = reader.poll(rect, mouse)  # Sem foco, limpa a posição anterior.
                 if text and hwnd and mouse and _position(foreground())[:2] == (hwnd, rect):
@@ -264,9 +321,16 @@ class Catalog:
                 frame, reader.frame = reader.frame, None
                 if board is not None and reader.track_board and frame is not None and hwnd:
                     with self.lock:
-                        items = list(self.items)
+                        items = [e for e in self.items if e["id"] > board.floor]
                     try:
                         board.observe(frame, items)
+                        if restored_size and board.grid:
+                            # Outra aba aberta durante a atualização. Só as leituras
+                            # feitas depois da retomada pertencem à nova grade.
+                            if board.grid[4] != restored_size:
+                                board.floor = max(board.floor, restored_through)
+                                board.marks = {i: m for i, m in board.marks.items() if i > board.floor}
+                            restored_size = None
                         state = board.snapshot()
                     except Exception:
                         # An unavailable grid must not disable tooltip or clipboard reading.
@@ -275,7 +339,7 @@ class Catalog:
                         del frame
                     with self.lock:
                         if process is self.process:
-                            self.board = (time.monotonic(), rect, state)
+                            self._remember_board(rect, state)
         except Exception:
             # Até uma falha nativa do OpenCV deve desligar só a leitura visual.
             with self.lock:
@@ -285,10 +349,12 @@ class Catalog:
             if reader:
                 reader.close()
 
-    def snapshot(self, after=0, session=None):
+    def snapshot(self, after=0, session=None, located=0):
         with self.lock:
             if session is not None and session != self.session:
                 after = 0
+            if session != self.session:
+                located = 0
             page, size = [], 0
             for event in self.items:
                 if event["id"] > after:
@@ -300,6 +366,7 @@ class Catalog:
                        and time.monotonic() - self.board[0] < 2.2)
             return dict(active=self.process is not None, open=self.rect is not None, rect=self.rect,
                         markers=self.markers, markAfter=self.mark_after, board=self.board[2] if visible else None,
+                        floor=self.floor, slots=[self.slots[i] for i in sorted(self.slots) if i > located],
                         seq=self.seq, session=self.session, items=page, error=self.error,
                         hover=self.hover, ocrError=self.ocr_error,
                         more=bool(page and page[-1]["id"] < self.seq))
@@ -321,11 +388,13 @@ def handle(handler):
         try:
             query = parse_qs(url.query, keep_blank_values=True, max_num_fields=8)
             after = int(query.get("after", ["0"])[0])
-            if after < 0:
+            located = int(query.get("located", ["0"])[0])
+            if after < 0 or located < 0:
                 raise ValueError
         except ValueError:
             return handler.send_error(400)
-        return handler.answer(catalog.snapshot(after, query.get("session", [None])[0]))
+        session = query.get("session", [None])[0]
+        return handler.answer(catalog.snapshot(after, session, located) if located else catalog.snapshot(after, session))
     if handler.command != "POST":
         return handler.send_error(405)
     if origin != home or handler.headers.get("X-Hideout") != "farm":
