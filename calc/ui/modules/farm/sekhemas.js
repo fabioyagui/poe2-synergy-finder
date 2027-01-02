@@ -436,9 +436,11 @@ function setup(el, catalog, first) {
     else run('', body);
   });
   const searches = market(t);
+  const stash = button(t('Regex do baú ↗', 'Stash regex ↗'), () =>
+    window.open(new URL('./sekhemas-stash.html', import.meta.url), '_blank', 'noopener'));
   const trade = button(t('Relíquias e Baryas ↓', 'Relics & Baryas ↓'), () => searches.scrollIntoView({ block: 'start' }));
   fill(el, h('div', { class: 'sk-frame' }, h('header', {}, h('h2', {}, 'Trial of the Sekhemas'), lamp,
-    h('div', { class: 'sk-actions' }, file, clear, upload, trade, service, toggle)), note, receipts,
+    h('div', { class: 'sk-actions' }, file, clear, upload, stash, trade, service, toggle)), note, receipts,
     trial.strip, h('div', { class: 'sk-layout' }, side, h('div', { class: 'sk-board' }, guide, chests.list, chests.node, chestJewels(), trial.panel, edit)),
     history.node, searches,
     h('footer', {}, h('strong', {}, t('Guias em vídeo', 'Video guides')),

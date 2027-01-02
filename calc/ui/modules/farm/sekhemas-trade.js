@@ -124,7 +124,7 @@ export const BARYA_MODS = [
 const areaMin = [1, 45, 60, 75];
 
 // Padrões ingleses do jogo. Uma leitura parcial não pode selecionar outro mod.
-const patterns = {
+export const relicPatterns = {
   speed: '#% increased Movement Speed',
   honour: '#% increased maximum Honour',
   restored: '#% increased Honour restored',
@@ -167,7 +167,7 @@ export function fromAltar(base, lines = []) {
   const matches = {};
   for (const line of lines) {
     const key = normal(line.replace(/\d+(?:\.\d+)?/, '#'));
-    const mod = candidates.find(m => normal(patterns[m.id]) === key ||
+    const mod = candidates.find(m => normal(relicPatterns[m.id]) === key ||
       (m.id === 'rooms' && key === '#additionalroomsarerevealedonthetrialmap'));
     if (!mod) continue;
     const value = Number(line.match(/\d+(?:\.\d+)?/)?.[0] ?? 1);
